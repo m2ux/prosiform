@@ -946,9 +946,10 @@ def routed(
     queried for local relevance; `Substitution.redirect` owns lookup.
     """
     alternatives = conversion.alternatives if alternatives is None else alternatives
-    if conversion.run_entry and any(one.subst_scope == "run" for one in alternatives):
+    entry_scope = conversion.run_entry and grouped
+    if entry_scope and any(one.subst_scope == "run" for one in alternatives):
         return True
-    if not conversion.run_entry:
+    if not entry_scope:
         alternatives = tuple(
             one for one in alternatives if one.subst_scope == "document"
         )
