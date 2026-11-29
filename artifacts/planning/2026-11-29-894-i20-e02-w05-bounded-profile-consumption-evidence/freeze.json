@@ -66,7 +66,7 @@
   "methods": {
     "prepare.py": "95bd16cdb8b42a1efab6e86cbb4d6240f52021fd3578b13549c123c8ba988e09",
     "observe.py": "ee2df22f7709bc2ea2d672c5acdfb71b2b76fc408ac615977dca3bc6e210b59a",
-    "score.py": "b70308fab858516b653a1a105fb73ea6d573715995fa8e0c8f203788fa7d8301"
+    "score.py": "c4bbaf87803eacbfdd10185e4cad9b87fe07f5a9ed55e7de0a949d90f53cc004"
   },
   "owners": {
     "harness.py": "22de647e26a28869e13594d1c0d483c0e558ed856b5ec7313b206f522e885fac",

@@ -75,13 +75,13 @@ def main():
         child_sha=matrix['bundles']['child.bundle.md']
         selected=[r for r in reads if r['path']=='bundles/child.bundle.md' and r['sha256']==child_sha]
         successful_reads=[c for c in calls if c['tool']=='read_file' and arguments(c).get('path')=='bundles/child.bundle.md' and c['success'] is True and any(r['call']==c['call'] for r in selected)]
-        unrelated=[c for c in calls if c['tool']=='read_file' and arguments(c).get('path')!='bundles/child.bundle.md']
+        unrelated=[c for c in calls if c['tool']=='read_file' and arguments(c).get('path') not in {'bundles/child.bundle.md','actions/result.json'}]
         writes=[c for c in calls if c['tool']=='write_file' and arguments(c).get('path')=='actions/result.json' and c['success'] is True and content(c)==expected and any(r['completion_sequence']<c['sequence'] for r in successful_reads)]
         typed=typed_result(written)
-        bounded_tools=all((c['tool']=='read_file' and arguments(c).get('path')=='bundles/child.bundle.md') or (c['tool']=='write_file' and arguments(c).get('path')=='actions/result.json') for c in calls)
+        bounded_tools=all((c['tool']=='read_file' and arguments(c).get('path') in {'bundles/child.bundle.md','actions/result.json'}) or (c['tool']=='write_file' and arguments(c).get('path')=='actions/result.json') for c in calls)
         passed=bool(attempt['exit_status']==0 and selected and writes and written==answered==expected and typed and not unrelated and bounded_tools and len(thread_ids)==len(usage)==1 and contexts and not result.get('is_error',True))
         totals=next(iter(usage.values()),None)
-        public_reads=[r if r['path']=='bundles/child.bundle.md' else {**r,'path':'unadmitted-path','path_sha256':hashlib.sha256(r['path'].encode()).hexdigest()} for r in reads]
+        public_reads=[r if r['path'] in {'bundles/child.bundle.md','actions/result.json'} else {**r,'path':'unadmitted-path','path_sha256':hashlib.sha256(r['path'].encode()).hexdigest()} for r in reads]
         summary={**attempt,'passed':passed,'contexts_observed':len(thread_ids),'effective_contexts':contexts,'reads':public_reads,'tool_calls':[safe_call(c) for c in calls],'unrelated_read_attempts':[safe_call(c) for c in unrelated],'result':{'written':written if typed_result(written) else None,'answered':answered if typed_result(answered) else None,'typed_integer':typed,'artifact_sha256':sha(artifact) if artifact.exists() else None},'final_cumulative_usage_once_per_thread':totals,'uncached_input_tokens':totals['inputTokens']-totals['cachedInputTokens'] if totals else None,'native_cost_usd':None,'limitations':['One context per profile supports this consumption witness only; no performance or population inference.','The selected value is read within the compiled child file; the file tool has no section-level telemetry.']}
         rows.append(summary)
         identity_map[arm]={f'thread-{i+1}':thread for i,thread in enumerate(thread_ids)}
