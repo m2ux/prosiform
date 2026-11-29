@@ -44,9 +44,9 @@ One document can state independent local component and test choice groups, while
 | [W04](https://github.com/m2ux/prosiform/pull/898) | Preset listing without bundling | AC8 | W03 | | | ✓ |
 | [W05](https://github.com/m2ux/prosiform/commit/3e01271d76e5e9a255fdee5e507128d555e7a1f2) | Bounded changed-pick mechanism evidence | AC9 | W03 | | | ✓ |
 | [W06](https://github.com/m2ux/prosiform/commit/3082ce26d3cf590338af1980f3afd8dae4612af5) | Matched pick execution | | W04, W05 | | | ✓ |
-| [W07](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/) | Native child transport and pick acceptance | AC11 | W06 | W08, W09 | | |
-| [W08](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/) | Evaluation of repeated and named picks | AC12 | W04 | W07, W09 | | |
-| [W09](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/) | Ephemeral child events and matched execution | AC10, AC13 | W06 | W07, W08 | | |
+| [W07](https://github.com/m2ux/prosiform/pull/899) | Native child transport and pick acceptance | AC11 | W06 | W08, W09 | | |
+| [W08](https://github.com/m2ux/prosiform/pull/899) | Evaluation of repeated and named picks | AC12 | W04 | W07, W09 | | |
+| [W09](https://github.com/m2ux/prosiform/pull/899) | Ephemeral child events and matched execution | AC10, AC13 | W06 | W07, W08 | | |
 
 ## Acceptance Criteria
 

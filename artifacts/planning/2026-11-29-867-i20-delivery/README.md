@@ -22,6 +22,7 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 | [E01 W04](../2026-11-29-870-i20-e01-w04-preset-listing-without-bundling/README.md) | W04 delivery scope and evidence |
 | [E01 W05](../2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/README.md) | W05 delivery scope and evidence |
 | [E01 W06](../2026-11-29-870-i20-e01-w06-matched-pick-execution/README.md) | Separately bounded execution with current credential source |
+| [E01 W07 + W08 + W09](../2026-11-29-870-i20-e01-w07-native-child-transport-and/README.md) | Reviewed source and frozen comparison in [draft PR #899](https://github.com/m2ux/prosiform/pull/899) |
 | [E01 architecture](../2026-11-29-896-local-choice-groups/architecture-overview.md) | Measured review structure and ordered paths |
 | [e01-graph.json](e01-graph.json) | Exact-head changed-symbol contexts and flow traces |
 | [e01-index-status.txt](e01-index-status.txt) | Exact-head index freshness |
@@ -40,3 +41,9 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 | Scoped substitutions | https://github.com/m2ux/prosiform/issues/894 |
 | Ledger | https://github.com/m2ux/prosiform/issues/868 |
 | Imports | https://github.com/m2ux/prosiform/issues/869 |
+
+## Current Delivery Gate
+
+E01 and I20 remain In Progress. Joined W07–W09 link draft PR #899; their Done cells and AC10–AC13 remain open. Source review passes and 904 evaluation tests pass. The final public synthetic pair is frozen at 3590ca53c9b81a226cf28797d122b12fd41c0ee5be34687b484bf9bf830052a1.
+
+Automatic approval rejected native execution before any authentication copy, workspace, attempt marker or new context. The same reserved session/worktree waits for explicit user authorization of these frozen inputs, OpenAI Codex inference and the temporary auth-only login snapshot. E02, E03 and E04 remain Backlog under the confirmed delivery order.
