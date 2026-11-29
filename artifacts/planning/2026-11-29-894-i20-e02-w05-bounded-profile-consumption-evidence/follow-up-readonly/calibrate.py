@@ -10,7 +10,7 @@ spec=importlib.util.spec_from_file_location('scorer',record/'score.py')
 scorer=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(scorer)
 results=[]
-for mutation in ('none','unrelated-read','missing-write-completion','wrong-value','extra-tool','wrong-read-hash','late-read','failed-read','malformed-arguments','own-result-read','failed-own-result-read'):
+for mutation in ('none','unrelated-read','missing-write-completion','wrong-value','extra-tool','wrong-read-hash','late-read','failed-read','malformed-arguments','own-result-read','failed-own-result-read','malformed-path','extra-created-thread'):
     with tempfile.TemporaryDirectory(prefix='pf-e02-w05-calibration-') as scratch:
         root=Path(scratch)
         scorer.RECORD=root/'public'
@@ -31,7 +31,7 @@ for mutation in ('none','unrelated-read','missing-write-completion','wrong-value
             read_reply={'type':'codex_request','message':{'id':10,'result':{'success':mutation!='failed-read'}}}
             if mutation!='late-read':
                 events.append(read_reply)
-            events.append({'id':1,'method':'item/tool/call','params':{'threadId':'private-calibration-thread','tool':'write_file','arguments':'invalid non-object' if mutation=='malformed-arguments' else {'path':'actions/result.json','content':json.dumps(result),'append':False}}})
+            events.append({'id':1,'method':'item/tool/call','params':{'threadId':'private-calibration-thread','tool':'write_file','arguments':'invalid non-object' if mutation=='malformed-arguments' else {'path':[] if mutation=='malformed-path' else 'actions/result.json','content':json.dumps(result),'append':False}}})
             if mutation=='late-read':
                 events.append(read_reply)
             if mutation!='missing-write-completion':
@@ -43,6 +43,8 @@ for mutation in ('none','unrelated-read','missing-write-completion','wrong-value
                 events.append({'type':'codex_request','message':{'id':11,'result':{'success':mutation=='own-result-read'}}})
             if mutation in ('unrelated-read','extra-tool'):
                 events.append({'id':2,'method':'item/tool/call','params':{'threadId':'private-calibration-thread','tool':'read_file' if mutation=='unrelated-read' else 'pf','arguments':{'path':'profiles/production.md'}}})
+            if mutation=='extra-created-thread':
+                events.append({'id':30,'result':{'thread':{'id':'private-extra-created-thread'}}})
             events.extend([{'method':'thread/tokenUsage/updated','params':{'threadId':'private-calibration-thread','tokenUsage':{'total':{'inputTokens':100,'cachedInputTokens':20,'outputTokens':10,'totalTokens':110}}}},{'method':'thread/tokenUsage/updated','params':{'threadId':'private-calibration-thread','tokenUsage':{'total':{'inputTokens':200,'cachedInputTokens':40,'outputTokens':20,'totalTokens':220}}}},{'type':'result','is_error':False,'result':json.dumps(result)}])
             (raw/'raw.jsonl').write_text(''.join(json.dumps(e)+'\n' for e in events))
             attempts.append({'arm':arm,'exit_status':0,'elapsed_seconds':1,'raw_sha256':scorer.sha(raw/'raw.jsonl'),'bridge_sha256':None,'stderr_sha256':None})

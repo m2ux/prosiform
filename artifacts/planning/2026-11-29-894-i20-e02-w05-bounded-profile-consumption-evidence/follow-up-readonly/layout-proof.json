@@ -1,0 +1,55 @@
+{
+  "source_copy_destination": "consumer workspace/source",
+  "bundle_copy_destination": "consumer workspace/bundles",
+  "actual_external_uris": [
+    {
+      "bundle": "entry-codex+fixture.bundles/entry-codex+fixture.bundle.md",
+      "uri": "child.bundle.md",
+      "public_resolves": true,
+      "native_workspace_resolves": true
+    },
+    {
+      "bundle": "entry-codex+fixture.bundles/child.bundle.md",
+      "uri": "../source/profiles/fixture.md#report-owner",
+      "public_resolves": true,
+      "native_workspace_resolves": true
+    },
+    {
+      "bundle": "entry-codex+production.bundles/entry-codex+production.bundle.md",
+      "uri": "child.bundle.md",
+      "public_resolves": true,
+      "native_workspace_resolves": true
+    },
+    {
+      "bundle": "entry-codex+production.bundles/child.bundle.md",
+      "uri": "../source/profiles/production.md#report-owner",
+      "public_resolves": true,
+      "native_workspace_resolves": true
+    },
+    {
+      "bundle": "entry-claude+fixture.bundles/entry-claude+fixture.bundle.md",
+      "uri": "child.bundle.md",
+      "public_resolves": true,
+      "native_workspace_resolves": true
+    },
+    {
+      "bundle": "entry-claude+fixture.bundles/child.bundle.md",
+      "uri": "../source/profiles/fixture.md#report-owner",
+      "public_resolves": true,
+      "native_workspace_resolves": true
+    },
+    {
+      "bundle": "entry-claude+production.bundles/entry-claude+production.bundle.md",
+      "uri": "child.bundle.md",
+      "public_resolves": true,
+      "native_workspace_resolves": true
+    },
+    {
+      "bundle": "entry-claude+production.bundles/child.bundle.md",
+      "uri": "../source/profiles/production.md#report-owner",
+      "public_resolves": true,
+      "native_workspace_resolves": true
+    }
+  ],
+  "verified_not_assumed": true
+}

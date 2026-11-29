@@ -8,3 +8,7 @@ No native inference context starts during preparation.
 - A configuration-only readback confirmed max_depth zero, but its surrounding check guessed an unspecified concurrency default as six. The actual value was null. The final check compares the observed null and zero depth; its positive readback is preflight.json.
 
 - The first scorer calibration correctly reached projection validation, where an overly broad forbidden-word guard matched the safe instructionSources key. The final projection uses an exact forbidden key check and restricts published tool arguments/results to declared paths and typed synthetic content. All six calibration cases then passed.
+
+- The follow-up scorer calibration caught an attempt to treat the final textual result as a native response object while adding pre-turn creation counting. Object discrimination now precedes that access; the complete calibration passes before source freezing. No native context starts during this correction.
+
+- A follow-up documentation/index staging heredoc contained a syntax error before its Python program executed; the following publication attempt stopped on unstaged files. No native or source action occurred. A saved script completes the same staging and publication.

@@ -12,6 +12,9 @@ def typed_result(value):
     return isinstance(value,dict) and set(value)=={'board_number'} and type(value['board_number']) is int
 def arguments(call):
     return call['arguments'] if isinstance(call['arguments'],dict) else {}
+def named_path(call):
+    value=arguments(call).get('path')
+    return value if isinstance(value,str) else None
 def content(call):
     try:
         return json.loads(arguments(call).get('content'))
@@ -21,7 +24,7 @@ def safe_call(call):
     held={k:v for k,v in call.items() if k!='arguments'}
     args=arguments(call)
     held['arguments_sha256']=hashlib.sha256(json.dumps(call['arguments'],sort_keys=True).encode()).hexdigest()
-    if call['tool'] in {'read_file','write_file'} and args.get('path') in {'bundles/child.bundle.md','actions/result.json'}:
+    if call['tool'] in {'read_file','write_file'} and isinstance(args.get('path'),str) and args.get('path') in {'bundles/child.bundle.md','actions/result.json'}:
         held['path']=args['path']
         if call['tool']=='write_file':
             value=content(call)
@@ -43,7 +46,8 @@ def main():
         result={}
         for sequence,event in enumerate(events):
             params=event.get('params',{})
-            thread=params.get('threadId') or event.get('threadId')
+            response_result=event.get('result') if isinstance(event.get('result'),dict) else {}
+            thread=params.get('threadId') or event.get('threadId') or response_result.get('thread',{}).get('id')
             if thread and thread not in thread_ids:
                 thread_ids.append(thread)
             if event.get('method')=='thread/tokenUsage/updated':
@@ -74,11 +78,11 @@ def main():
         matrix=next(r for r in json.loads((RECORD/'matrix.json').read_text()) if r['harness']=='codex' and r['profile']==arm)
         child_sha=matrix['bundles']['child.bundle.md']
         selected=[r for r in reads if r['path']=='bundles/child.bundle.md' and r['sha256']==child_sha]
-        successful_reads=[c for c in calls if c['tool']=='read_file' and arguments(c).get('path')=='bundles/child.bundle.md' and c['success'] is True and any(r['call']==c['call'] for r in selected)]
-        unrelated=[c for c in calls if c['tool']=='read_file' and arguments(c).get('path') not in {'bundles/child.bundle.md','actions/result.json'}]
-        writes=[c for c in calls if c['tool']=='write_file' and arguments(c).get('path')=='actions/result.json' and c['success'] is True and content(c)==expected and any(r['completion_sequence']<c['sequence'] for r in successful_reads)]
+        successful_reads=[c for c in calls if c['tool']=='read_file' and named_path(c)=='bundles/child.bundle.md' and c['success'] is True and any(r['call']==c['call'] for r in selected)]
+        unrelated=[c for c in calls if c['tool']=='read_file' and named_path(c) not in {'bundles/child.bundle.md','actions/result.json'}]
+        writes=[c for c in calls if c['tool']=='write_file' and named_path(c)=='actions/result.json' and c['success'] is True and content(c)==expected and any(r['completion_sequence']<c['sequence'] for r in successful_reads)]
         typed=typed_result(written)
-        bounded_tools=all((c['tool']=='read_file' and arguments(c).get('path') in {'bundles/child.bundle.md','actions/result.json'}) or (c['tool']=='write_file' and arguments(c).get('path')=='actions/result.json') for c in calls)
+        bounded_tools=all((c['tool']=='read_file' and named_path(c) in {'bundles/child.bundle.md','actions/result.json'}) or (c['tool']=='write_file' and named_path(c)=='actions/result.json') for c in calls)
         passed=bool(attempt['exit_status']==0 and selected and writes and written==answered==expected and typed and not unrelated and bounded_tools and len(thread_ids)==len(usage)==1 and contexts and not result.get('is_error',True))
         totals=next(iter(usage.values()),None)
         public_reads=[r if r['path'] in {'bundles/child.bundle.md','actions/result.json'} else {**r,'path':'unadmitted-path','path_sha256':hashlib.sha256(r['path'].encode()).hexdigest()} for r in reads]

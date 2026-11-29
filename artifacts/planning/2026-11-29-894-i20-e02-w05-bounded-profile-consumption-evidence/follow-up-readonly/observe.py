@@ -116,13 +116,17 @@ def main():
     assert release['followup_contexts_max']==2 and release['task_created_contexts_max']==4 and release['task_inference_turns_max']==2
     assert freeze['source_refresh_complete'] is True
     assert sha(INITIAL/'freeze.json')==freeze['initial_freeze_sha256']
-    assert json.loads((INITIAL/'result.json').read_text())['created_contexts']==2
+    assert sha(INITIAL/'result.json')==freeze['initial_result_sha256']
+    initial_result=json.loads((INITIAL/'result.json').read_text())
+    assert initial_result['created_contexts']==2 and initial_result['turn_start_requests']==0
     for name,digest in freeze['methods'].items():
         assert sha(RECORD/name)==digest
     for name,digest in freeze['initial_methods'].items():
         assert sha(INITIAL/name)==digest
     assert sha(INITIAL/'consumer-prompt.txt')==freeze['consumer_prompt_sha256']
     assert sha(RECORD/'matrix.json')==freeze['matrix_sha256']
+    for name,digest in freeze['source'].items():
+        assert sha(RECORD/'source'/name)==digest
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=PRODUCT,text=True).strip()==freeze['product_revision']
     assert not subprocess.check_output(['git','status','--porcelain'],cwd=PRODUCT)
     assert sha(Path(shutil.which('codex')))==freeze['native_client']['sha256']

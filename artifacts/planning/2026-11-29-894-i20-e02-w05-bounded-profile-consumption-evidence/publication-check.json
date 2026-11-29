@@ -13,5 +13,5 @@
     "frozen-scorer-result.json": "49a4628dc5cb791db7295f515a52cc33af185ee9b213ff3698f3ad2bdb36a843"
   },
   "followup_native_contexts_started": 0,
-  "followup_source_refresh_pending": true
+  "followup_source_refresh_pending": false
 }
