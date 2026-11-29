@@ -2,5 +2,5 @@
 
 - [x] Read the delivered source and admitted scope
 - [x] Implement and validate the declared work
-- [ ] Review and publish the evidence — in progress
-- [ ] Record confirmed delivery
+- [x] Review and publish the evidence
+- [ ] Record confirmed delivery — coordinator merge and tracker synchronization

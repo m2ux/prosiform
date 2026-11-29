@@ -21,6 +21,9 @@ W04 owns the preset-listing compiler change. W05 prepares its bounded observatio
 | [final-contract.log](final-contract.log) | Final conformance and independence checks |
 | [final-fixture.log](final-fixture.log) | Final changed clause-declaration check |
 | [public-worker-listing.txt](public-worker-listing.txt) | Actual listing of the public two-axis worker |
+| [delivery.md](delivery.md) | Verified task PR and coordinator handoff |
+| [pr-readback.json](pr-readback.json) | Published PR body, head and base readback |
+| [check-runs.json](check-runs.json) | Initial exact-head CI readback |
 | [todos.md](todos.md) | Delivery steps |
 
 ## Links
