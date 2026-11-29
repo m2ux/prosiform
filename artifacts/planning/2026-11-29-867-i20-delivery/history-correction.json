@@ -1,0 +1,15 @@
+{
+  "user_approval": true,
+  "approval_date": "2026-11-29",
+  "branch": "engineering",
+  "lease": "f1620094751f8ae4dc5baae6dc99440f62129122",
+  "corrected_tip": "80ede88556dedc7bad87955168d77a649e6fe534",
+  "tree_before": "ec67c218d2ea172576e2f20bbef0b6459a0882c1",
+  "tree_after": "ec67c218d2ea172576e2f20bbef0b6459a0882c1",
+  "tree_exactly_equal": true,
+  "all_later_work_preserved": true,
+  "safe_w06_commit": "3082ce26d3cf590338af1980f3afd8dae4612af5",
+  "raw_publication_is_ancestor": false,
+  "github_cache_purge_verified": false,
+  "untracked_review_methods_preserved": true
+}

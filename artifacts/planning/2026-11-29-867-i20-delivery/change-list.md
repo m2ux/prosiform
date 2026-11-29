@@ -22,3 +22,5 @@
 - Applied — Task creation and Folded work: E01 W07 adopts unmet AC10 from delivered W06 and covers new AC11 for the supported V2 child adapter. W06 retains its bounded failed control and unstarted candidate. W07 owns the adapter correction, its tests and one separately released four-context pair; no original allocation is retried.
 
 - Applied — Task creation and Folded work: joined E01 W08/AC12 repairs evaluation callers of the repeatable entry-pick contract on W07's task branch. Native W07 keeps the generic scorer's unavailable-target result and establishes feature destination through actual child read SHA and native receipts, retaining all root-route, command/order, source-read, history, binding, status and usage checks. No new native context or retry is released by this plan.
+
+- Applied — user-approved publication-history correction: engineering retains every later file with identical trees; W06 delivery links its reachable observation-only commit. No product source, frozen instrument or native allocation changes.

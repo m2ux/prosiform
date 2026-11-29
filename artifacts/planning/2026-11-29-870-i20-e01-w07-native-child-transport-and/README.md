@@ -23,3 +23,14 @@ The existing Codex adapter observes fresh V2 children and inherited tools before
 - [Retained failed control](../2026-11-29-870-i20-e01-w06-matched-pick-execution/outcome.md)
 
 The held unit contains W07 and W08 on one task branch. Its independent file groups have separate implementations and one integrated validation/review gate. The bounded native observation retains the generic verdict and verifies the actual child-selected source through independent tool receipts.
+
+## Source Review
+
+| Artifact | What It Holds |
+| --- | --- |
+| [source-review.json](source-review.json) | Actual independent source-review verdict |
+| [source-review-proof.json](source-review-proof.json) | Anonymous immutable public input verification |
+| [source-review-attempt.json](source-review-attempt.json) | Actual model, cost, isolation and duration |
+| [source-review-adjudication.md](source-review-adjudication.md) | Scope, findings and rejected speculative observations |
+| [verify-review-source.py](verify-review-source.py) | Public-byte verification and packet method |
+| [review-execution.py](review-execution.py) | Isolated bounded source-review method |
