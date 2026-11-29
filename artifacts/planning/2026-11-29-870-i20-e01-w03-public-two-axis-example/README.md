@@ -25,6 +25,9 @@ The source base is e4cefefb2927c02788922c67817c14c94e26c3e6 on i20/e01/main. The
 | [initial-check-all.log](initial-check-all.log) | Retained initial check findings |
 | [check-all.log](check-all.log) | Exact-head complete check output |
 
+| [delivery.md](delivery.md) | Exact-head task PR handoff and remaining coordinator work |
+| [pr-readback.json](pr-readback.json) | Saved PR identity, base, head and initial CI state |
+
 ## Links
 
 | Resource | Link |

@@ -3,5 +3,5 @@
 - [x] Read the delivered compiler, authoring guidance and declared example scope
 - [x] Author the examples and guide refinements
 - [x] Verify example bindings, source/bundle differences and required checks
-- [ ] Review and publish the task pull request — in progress
-- [ ] Record confirmed delivery
+- [x] Inspect sources and bundles, validate the PR body and publish the task pull request
+- [ ] Record coordinator-confirmed review, CI and delivery — coordinator handoff
