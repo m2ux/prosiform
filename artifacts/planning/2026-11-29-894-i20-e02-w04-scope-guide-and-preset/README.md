@@ -63,8 +63,12 @@ Document entry-owned profile substitution and expose its declared scope through 
 | [validation/source-e6d48ca506ece69dd2e51e924d5cf4b9e84cb752.json](validation/source-e6d48ca506ece69dd2e51e924d5cf4b9e84cb752.json) | Source-bound delivery evidence |
 | [validation/source-stability.json](validation/source-stability.json) | Source-bound delivery evidence |
 
+| [agent-review.json](agent-review.json) | Independent review at the exact task and base heads |
+
 ## Links
 
 - [Epic](https://github.com/m2ux/prosiform/issues/894)
 - [Epic draft](https://github.com/m2ux/prosiform/pull/901)
 - [Merged implementation](https://github.com/m2ux/prosiform/pull/900)
+
+- [Task PR](https://github.com/m2ux/prosiform/pull/902)

@@ -1,0 +1,33 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/902",
+    "head": "54f9ef65f8a4a007faf552a4047ca165d30d92a8",
+    "base": "46f0ae0b2abe5a52fd2e52b38ba190c98114f60d",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-894-i20-e02-w04-scope-guide-and-preset/agent-review.json",
+    "reviewer": "/root/i20_e02_w04/review",
+    "reviewed_at": "2026-11-29T21:11:38Z",
+    "scope": "Reviewed the complete 13-file integration diff from 46f0ae0b2abe5a52fd2e52b38ba190c98114f60d through the initial head 73901b10a68d3a7027594df66e6d0760e291a366, then each fix delta through 54f9ef65f8a4a007faf552a4047ca165d30d92a8. Read listing.details, rows and render; their sole public CLI caller list_presets; read_declaration and bounded frontmatter ownership; Preset records and metadata decoding of scope/declaration presence; the affected formatting tests, listing fixtures and their publication/budget/refusal controls. Reviewed all changed guide/glossary/invocation/release prose against the governing selection owners and actual four-way source/root/child bundles, deferred-workflow controls, inactive-wrapper controls and off-entry refusal cases. The change serves a bounded local CLI invocation and retains the existing output-byte guard. No unrelated observations were excluded and no unresolved speculative defect was found.",
+    "criteria": "AC6: checked the public synthetic four harness/profile combinations, field-specific board selection and concrete deferred report-owner link, literal guide invocation, separate output snapshots and actual run-folder navigation, application-defined profile-group terminology, initial-entry map ownership, same-source/cached activation references, deferral boundary, precedence owner links, stub remedy and unreleased nested grammar description. Independently verified 85 observing input hashes against immutable reviewed Git bytes and all 12 emitted bundles against actual and expected SHA-256 values. AC7: confirmed declared document/run scopes survive empty pairs while absent substitution settings add no line. Independently ran inspection in a fresh source copy: status 0, empty stderr, exact scope lines, and before/after path sets both contain entry.md alone despite -c and absent/out. Source target names remain unaccessed by the inspection call path; unresolved choices and invalid body text do not trigger bundling.",
+    "validation": "Final make check passes at the exact reviewed head: 2,192 build tests, 1,473 harness tests, 900 corpus cases, lock, lint, format, typing, reachability, installed-wheel smoke, layout, tables, online links (463 documents), vocabulary, invocation, conformance, independence and release guards. Read the complete final result through releases, not only counts. Independently verified all 5,106 submitted source-byte inventory entries against immutable Git objects, resolving tracked fixture symlinks from Git to match the captured read_bytes semantics. Reviewed the source-stability receipt for the frozen final acceptance. Thirteen source-bound observations and the fresh-root literal guide command pass at the reviewed head; both literal-command bundles match expected bytes. Earlier setup, vocabulary, independence and guide-command failures remain preserved in the published results. Native W05, paid inference and unrelated evaluation callers are outside this review; fresh GitHub CI remains a separate pre-merge requirement. Published evidence: https://github.com/m2ux/prosiform/blob/d2e109e2e5b14d20021bd2cda2d44044ff2cf7b9/artifacts/planning/2026-11-29-894-i20-e02-w04-scope-guide-and-preset/results.md and its linked validation receipts.",
+    "findings": [
+      {
+        "description": "F1: The original guide used a custom output folder while claiming byte equality with default-folder expected bundles; the extra path level changes the concrete deferred URI. The guide now uses the exact manifest command, and its fresh-root rerun matches both expected bundles. Rechecked the fix and the final snapshot/run-folder explanation at the reviewed head.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/d2e109e2e5b14d20021bd2cda2d44044ff2cf7b9/artifacts/planning/2026-11-29-894-i20-e02-w04-scope-guide-and-preset/results.md#resolved-observations"
+      },
+      {
+        "description": "F2: New dispatch and diagnostic prose used three forms of the glossary's avoided include term, failing the repository vocabulary guard. Commit 080c89a982f69cebffd0018727e3904ffe4ca267 supplies current rule-owner wording; the final complete vocabulary and documentation checks pass.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/080c89a982f69cebffd0018727e3904ffe4ca267"
+      },
+      {
+        "description": "F3: The new fixture's description and carried claim used an avoided word and a capitalized harness name absent from the governing contract vocabulary, failing the independence guard. Commit e6d48ca506ece69dd2e51e924d5cf4b9e84cb752 uses generic observable wording in both source and assertion. Rechecked the delta, fresh inspection receipt and final independence result; no guard exception or selection policy was added.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/e6d48ca506ece69dd2e51e924d5cf4b9e84cb752"
+      }
+    ]
+  }
+]
