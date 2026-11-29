@@ -9,6 +9,7 @@ dispatch class by one record built to fail that check and no earlier one.
 """
 
 import json
+import shlex
 from dataclasses import replace
 from pathlib import Path
 
@@ -26,6 +27,7 @@ from score import (
     bundles,
     names,
     pf_runs,
+    pick_paths,
     read_reads,
     read_starts,
     read_trace,
@@ -38,6 +40,8 @@ from workflow import (
     Scenario,
     StatedRun,
     Workflow,
+    bundle_reference,
+    effective_presets,
     entry_bundle,
     workflows,
 )
@@ -1231,7 +1235,6 @@ def test_quoted_shell_operators_remain_bundler_argument_text() -> None:
         "pf target.md > >out",
         "pf target.md 'unterminated",
         "pf target.md target.md",
-        """pf '[Target](target.md "?")' --pick checks --pick checks""",
         "pf --pick checks",
         "pf target.md --pick checks",
         """pf '[Target](target.md "checks")' --pick checks""",
@@ -1490,9 +1493,126 @@ def test_a_published_link_runs_its_destination_under_its_title(command: str) -> 
     assert pf_runs((command,)) == [StatedRun(None, "target.md", frozenset({"checks"}))]
 
 
-def test_a_pick_stands_where_the_pick_token_stands() -> None:
+def test_entry_picks_retain_their_requested_groups_and_order() -> None:
     [run] = pf_runs(("""pf '[Target](target.md "checks,?")' --pick Draft""",))
-    assert run == StatedRun(None, "target.md", frozenset({"checks", "draft"}))
+    assert run == StatedRun(None, "target.md", frozenset({"checks", "?"}), ("Draft",))
+
+
+@pytest.fixture
+def choice_source(tmp_path: Path) -> Path:
+    (tmp_path / "target.md").write_text(
+        "---\nprosiform:\n  audit: {}\n"
+        "  alpha:\n    choice: {group: component, states: Component alpha.}\n"
+        "    subst: [{component.md: alpha.md}]\n"
+        "  beta:\n    choice: {group: component, states: Component beta.}\n"
+        "    subst: [{component.md: beta.md}]\n"
+        "  small:\n    choice: {group: test, states: Test small.}\n"
+        "    subst: [{test.md: small.md}]\n"
+        "  large:\n    choice: {group: test, states: Test large.}\n"
+        "    subst: [{test.md: large.md}]\n"
+        "---\n# Target\n\n[Component](component.md) and [Test](test.md).\n"
+    )
+    for name in ("component", "test", "alpha", "beta", "small", "large"):
+        (tmp_path / f"{name}.md").write_text(
+            f"---\nprosiform: {{}}\n---\n# {name.title()}\n\n{name} selected.\n"
+        )
+    return tmp_path
+
+
+@pytest.mark.parametrize(
+    "presets,picks,status,code",
+    [
+        ({"?component", "?test"}, ("alpha", "small"), 0, None),
+        ({"?component", "?test"}, ("small", "alpha"), 0, None),
+        ({"alpha", "?test"}, ("small",), 0, None),
+        ({"?", "?test"}, (" ALPHA ", "Small"), 0, None),
+        ({"alpha", "small"}, (), 0, None),
+        ({"?component", "?test"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
+        ({"?component", "?test"}, ("alpha", "alpha", "small"), 2, "E_INVALID_USAGE"),
+        ({"?component", "?test"}, ("alpha", "beta", "small"), 2, "E_INVALID_USAGE"),
+        ({"?component", "?test"}, ("alpha,small",), 2, "E_INVALID_USAGE"),
+        ({"?component", "?test"}, ("missing", "small"), 2, "E_INVALID_USAGE"),
+        ({"alpha", "?test"}, ("alpha", "small"), 2, "E_INVALID_USAGE"),
+        ({"alpha", "?missing"}, ("small",), 2, "E_INVALID_USAGE"),
+        ({"?component"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
+        (set(), ("alpha", "small"), 2, "E_INVALID_USAGE"),
+    ],
+)
+def test_named_and_repeated_picks_match_actual_cli_selection(
+    choice_source: Path,
+    presets: set[str],
+    picks: tuple[str, ...],
+    status: int,
+    code: str | None,
+) -> None:
+    requested = StatedRun(None, "target.md", frozenset(presets), picks)
+    ran = bundle_reference(choice_source, requested, choice_source / "out")
+    assert ran.returncode == status, ran.stderr.decode()
+    expected = StatedRun(None, "target.md", frozenset({"alpha", "small"}))
+    scenario = Scenario("two-groups", {}, (), runs=(expected,))
+    command = shlex.join(("pf", *requested.args))
+    assert bundles(scenario, (command,), (), root=choice_source) == (
+        None if status == 0 else Failure.MISSED_RUN
+    )
+    if status == 0:
+        assert effective_presets(choice_source, requested) == frozenset(
+            {"alpha", "small"}
+        )
+        assert (
+            choice_source
+            / "out"
+            / entry_bundle("target.md", frozenset({"alpha", "small"}))
+        ).is_file()
+    else:
+        assert code is not None
+        assert code in ran.stderr.decode()
+        assert not (choice_source / "out").exists()
+
+
+def test_repeated_picks_preserve_listing_order_and_picked_path(
+    choice_source: Path,
+) -> None:
+    requested = StatedRun(
+        None,
+        "target.md",
+        frozenset({"audit", "?component", "?test"}),
+        ("alpha", "small"),
+    )
+    scenario = Scenario("two-groups", {}, (), runs=(requested,))
+    assert effective_presets(choice_source, requested) == frozenset(
+        {"audit", "alpha", "small"}
+    )
+    selected = shlex.join(("pf", *requested.args))
+    listing = shlex.join(("pf", *replace(requested, picks=()).args))
+    assert bundles(scenario, (selected,), (), root=choice_source) is None
+    assert pick_paths(scenario, (selected,), (), root=choice_source) == (FIRST_RUN,)
+    assert bundles(scenario, (listing, selected), (), root=choice_source) is None
+    assert pick_paths(scenario, (listing, selected), (), root=choice_source) == (
+        AFTER_LISTING,
+    )
+    assert (
+        bundles(scenario, (selected, listing), (), root=choice_source)
+        == Failure.MISORDERED_RUN
+    )
+
+
+def test_a_valid_wrong_pick_satisfies_no_expected_selected_run(
+    choice_source: Path,
+) -> None:
+    requested = StatedRun(None, "target.md", frozenset({"alpha", "?test"}), ("large",))
+    ran = bundle_reference(choice_source, requested, choice_source / "out")
+    assert ran.returncode == 0, ran.stderr.decode()
+    expected = StatedRun(None, "target.md", frozenset({"alpha", "?test"}), ("small",))
+    scenario = Scenario("expected-small", {}, (), runs=(expected,))
+    command = shlex.join(("pf", *requested.args))
+    assert bundles(scenario, (command,), (), root=choice_source) == Failure.MISSED_RUN
+
+
+def test_preset_listing_satisfies_no_compilation_or_guide_run() -> None:
+    assert pf_runs(("pf --presets target.md",)) == []
+    for required in (StatedRun(None), StatedRun(None, "target.md")):
+        scenario = Scenario("required", {}, (), runs=(required,))
+        assert bundles(scenario, ("pf --presets target.md",), ()) == Failure.MISSED_RUN
 
 
 ROUTE = """'[Route](reference/work-kind.md#route "?")'"""
@@ -1510,8 +1630,7 @@ PICKED = picked("task")
 AGENT_PICKS = [
     (item.name, pick)
     for item in CORPUS["agent-pick"].scenarios
-    for pick in (item.runs[0].pick,)
-    if pick is not None
+    for pick in item.runs[0].picks
 ]
 """Each agent-pick scenario beside the alternative its input picks."""
 

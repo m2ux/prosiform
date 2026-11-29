@@ -73,14 +73,13 @@ the session's commands beside its starts, and each start the commands its
 own sub-agent ran. A command is a `pf` run in each segment `;`, `&&`,
 `||`, `|`, `&` or a newline separate whose first word is `pf` or a path
 ending `/pf`. The bundler's own grammar and entry reader read its one
-positional entry, a published link or a plain path, and an optional
-`--pick`: a link's destination is the run's reference and its title the
-names it selects, the pick standing where `?` stands, and a plain path
-selects none. A run the bundler refuses, a stray or repeated `--pick`
-among them, or one in a segment that does not split whole, is malformed
-and bundles nothing. A reference names a stated one when it is
-that reference or ends `/` and that reference, and its effective matching
-named presets agree. Informational
+positional entry, a published link or a plain path, and ordered repeatable
+`--pick` values. A link's destination is the run's reference and its title
+carries fixed selections and local-group requests. The compiler's local-choice
+owner resolves each pick against its requested group. A refused selection,
+or a segment that does not split whole, bundles nothing. A reference names a
+stated one when it is that reference or ends `/` and that reference, and its
+effective matching named presets agree. Informational
 calls bundle nothing and satisfy no bare guide run. Each agent's runs, the
 session's and each started sub-agent's, are held to the runs stated for it:
 
@@ -172,7 +171,7 @@ from prosiform.cli import (
 from prosiform.cli import (
     parser as command_parser,
 )
-from prosiform.tags import PICK
+from prosiform.limits import Crossed
 
 PF = "pf"
 
@@ -554,12 +553,11 @@ def pf_runs(commands: tuple[str, ...]) -> list[StatedRun | None]:
 
     A run is a command whose first word is `pf` or a path ending `/pf`, since
     a command may name the build by a directory. The bundler's own grammar
-    reads its positional entry and its pick, and its own entry reader the
-    link the entry publishes: the link's destination and title tags, or a
-    plain path carrying none. A pick stands where `?` stands, the token
-    itself selecting nothing. An entry the bundler refuses, a pick beside
-    an entry whose title carries no `?` among them, is invalid usage, as is
-    a command that does not split whole and whose first word names `pf`.
+    reads its positional entry and ordered picks; its entry reader preserves
+    title tokens and pick occurrences separately. `workflow.effective_presets`
+    owns metadata-bound selection. An entry the bundler refuses is invalid
+    usage, as is a command that does not split whole and whose first word
+    names `pf`. Informational calls supply no run.
     """
     runs: list[StatedRun | None] = []
     for command in commands:
@@ -574,7 +572,7 @@ def pf_runs(commands: tuple[str, ...]) -> list[StatedRun | None]:
             except CommandFailure:
                 runs.append(None)
                 continue
-            if parsed.help or parsed.version or parsed.codes:
+            if parsed.help or parsed.version or parsed.codes or parsed.presets:
                 continue
             if parsed.entry is None:
                 runs.append(None if len(words) > 1 else StatedRun(None))
@@ -585,8 +583,14 @@ def pf_runs(commands: tuple[str, ...]) -> list[StatedRun | None]:
                 runs.append(None)
                 continue
             fragment = "" if reference.fragment is None else f"#{reference.fragment}"
-            tags = reference.tags if parsed.pick is None else reference.tags - {PICK}
-            runs.append(StatedRun(None, reference.path + fragment, tags))
+            runs.append(
+                StatedRun(
+                    None,
+                    reference.path + fragment,
+                    reference.tags,
+                    reference.entry_picks,
+                )
+            )
     return runs
 
 
@@ -595,14 +599,23 @@ def _names(made: StatedRun | None, stated: StatedRun, root: Path | None) -> bool
     if made is None:
         return False
     if made.entry is None or stated.entry is None:
-        return made.entry == stated.entry and made.tags == stated.tags
+        return (
+            made.entry == stated.entry
+            and made.presets == stated.presets
+            and made.picks == stated.picks
+        )
     if not (made.entry == stated.entry or made.entry.endswith(f"/{stated.entry}")):
         return False
     if root is None or not (root / stated.entry.partition("#")[0]).is_file():
-        return made.tags == stated.tags
-    return effective_presets(
-        root, replace(made, entry=stated.entry)
-    ) == effective_presets(root, stated)
+        return made.presets == stated.presets and tuple(
+            pick.strip().casefold() for pick in made.picks
+        ) == tuple(pick.strip().casefold() for pick in stated.picks)
+    try:
+        return effective_presets(
+            root, replace(made, entry=stated.entry)
+        ) == effective_presets(root, stated)
+    except (CommandFailure, Crossed, OSError):
+        return False
 
 
 def _held_to(
@@ -636,8 +649,8 @@ def _picked(
     held: list[StatedRun] = []
     paths: list[str] = []
     for due in stated:
-        if due.pick is not None:
-            listing = replace(due, pick=None)
+        if due.picks:
+            listing = replace(due, picks=())
             if any(_names(run, listing, root) for run in made):
                 held.append(listing)
                 paths.append(AFTER_LISTING)
