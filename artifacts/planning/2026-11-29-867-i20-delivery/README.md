@@ -49,8 +49,8 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 | Ledger | https://github.com/m2ux/prosiform/issues/868 |
 | Imports | https://github.com/m2ux/prosiform/issues/869 |
 
-## Current Delivery Gate
+## Current Delivery
 
-E01 is Done; I20 remains In Progress. Joined W07–W09 are delivered by merged PR #899; all ten E01 rows and thirteen criteria are complete. Source review passes and 904 evaluation tests pass. The final public synthetic pair is frozen at 3590ca53c9b81a226cf28797d122b12fd41c0ee5be34687b484bf9bf830052a1.
+E01 is Done: PR #896 merges into main at dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f, and issue #870 is closed as completed. All ten E01 rows and thirteen criteria are verified. Its native evidence retains one approved four-context pair, independent actual-outcome review, cache accounting and the separate generic encrypted-target verdict.
 
-Automatic approval rejected native execution before any authentication copy, workspace, attempt marker or new context. The user explicitly authorizes the frozen public inputs, OpenAI Codex gpt-6.1-sol/high inference, at most four fresh contexts and the temporary auth-only login snapshot. The same reserved session/worktree completes one W09 control/candidate pair: four distinct contexts, 315,904 tokens and 72.960 summed arm seconds. Both feature gates and independent actual-outcome review pass. The encrypted-target generic scorer retains undispatched separately. PR #899 is merged into the epic base. PR #896 is ready with current graph-backed architecture, exact-head checks and published agent review. The user merges PR #896 into main at dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f. E01 closes as completed. E02 is Ready and its W00 prerequisites are available on main. E03 and E04 remain Backlog.
+E02 W00 is reserved and In Progress. Its scope specimens establish canonical nested substitution and entry-owned run mappings before contract admission. Both required E01 output commits are available on main. E03 and E04 remain Backlog under the confirmed priority order.
