@@ -8,7 +8,7 @@ The local resolver has 67 focused returned-record and diagnostic checks. These o
 
 ## Compiler Corpus
 
-The fifteen core manifests and twelve additional manifests in W02's Component inventory are authorized. Their row-to-case inventory and actual build results are pending. Source/invocation behavior belongs to those corpus cases.
+The seventy-eight manifests in W02's Component inventory are authorized after the final matrix audit. Their row-to-case inventory and actual build results are pending. Source/invocation behavior belongs to those corpus cases.
 
 ## Boundaries
 

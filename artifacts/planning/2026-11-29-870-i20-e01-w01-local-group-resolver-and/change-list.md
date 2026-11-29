@@ -6,4 +6,6 @@
 
 - Folded work — W02 aligns the current source, selection, glossary, reference and dispatch guidance with local groups, named requests and fixed brief bindings; W03 retains its executable examples and final guidance acceptance.
 
+- Folded work — W02 completes the admitted matrix with fifty-one further single-run manifests, including the later-entry/current-stub boundary, grouped brief and operator refusals, scalar metadata defects, additive/stub scope, per-axis conflict order and independent copies. The obsolete comma-list pick reader assertion is corrected in its existing test owner. This completes the fixture-scope audit; subsequent additions require demonstrated failures.
+
 The acceptance criteria, lanes and priority retain their admitted values. Native classifier trials remain paused.
