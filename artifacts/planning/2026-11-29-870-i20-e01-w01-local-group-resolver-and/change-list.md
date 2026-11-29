@@ -12,4 +12,6 @@
 
 - Folded work — The existing declaration-order diagnostic check calls the local choice resolver that owns that result; the obsolete global rerun helper carries no compatibility modes.
 
+- Folded work — twenty-nine existing corpus owners record the admitted guide, repeated-pick, group diagnostic and relevance rules. Their original functional observations remain authoritative; self-inclusion and selected-union defects are corrected in source before expectation migration. Supporting source and expected files remain owned by each declared manifest.
+
 The acceptance criteria, lanes and priority retain their admitted values. Native classifier trials remain paused.
