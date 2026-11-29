@@ -725,5 +725,27 @@
         "src/tests/test_selection.py"
       ]
     }
+  },
+  "closure": {
+    "product_sha": "c0851e9de1f180f3b3aeb78aca0cbd64b29081fb",
+    "previous_reviewed_sha": "6517ce6941f072eadda5ea7d2376a0f356bfba52",
+    "evidence_sha": "32a34ce0f93015d556e883106379ba2546012953",
+    "input_sha256": "55916ba6f8abf85ac9c491f361556a4788d6cb93c7c4929697dfbc9654aa638f",
+    "input_bytes": 63330,
+    "complete_delta_paths": [
+      "docs/README.md",
+      "docs/composition.md",
+      "docs/hierarchy.md",
+      "fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/manifest.toml",
+      "fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/body.md",
+      "fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/epic-body.md",
+      "fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/guide.md",
+      "fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/stage.md",
+      "fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/task-body.md",
+      "fixtures/choice-groups/an-ordinary-entry-pick-without-alternatives-is-refused/manifest.toml",
+      "fixtures/choice-groups/an-ordinary-entry-pick-without-alternatives-is-refused/source/checked.md",
+      "fixtures/choice-groups/an-ordinary-entry-pick-without-alternatives-is-refused/source/default.md",
+      "fixtures/choice-groups/an-ordinary-entry-pick-without-alternatives-is-refused/source/guide.md"
+    ]
   }
 }

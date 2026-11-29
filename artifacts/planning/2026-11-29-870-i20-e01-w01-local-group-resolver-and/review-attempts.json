@@ -1,7 +1,7 @@
 {
   "product_sha": "6517ce6941f072eadda5ea7d2376a0f356bfba52",
   "requested_model": "claude-sonnet-5-5",
-  "source_review_complete": false,
+  "source_review_complete": true,
   "attempts": [
     {
       "id": "approval-01",
@@ -72,6 +72,20 @@
       "duration_ms": 174226,
       "cost_usd": 0.2574902,
       "verdict": "REQUEST CHANGES"
+    },
+    {
+      "id": "closure-low",
+      "effort": "low",
+      "limit_seconds": 600,
+      "budget_usd": 3,
+      "status": "completed",
+      "exit_status": 0,
+      "receipt": "review-closure.json",
+      "duration_ms": 16378,
+      "cost_usd": 0.12539999999999998,
+      "verdict": "PASS",
+      "input_sha256": "55916ba6f8abf85ac9c491f361556a4788d6cb93c7c4929697dfbc9654aa638f"
     }
-  ]
+  ],
+  "accepted_product_sha": "c0851e9de1f180f3b3aeb78aca0cbd64b29081fb"
 }

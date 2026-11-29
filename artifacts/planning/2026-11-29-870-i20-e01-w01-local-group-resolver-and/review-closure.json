@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 16187,
+  "stop_reason": "end_turn",
+  "session_id": "2b3177d4-9a9e-4076-91c7-d1a55572c0ba",
+  "total_cost_usd": 0.12539999999999998,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 26174,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2070,
+    "output_tokens_details": {
+      "thinking_tokens": 1162
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 26174,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2070,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 26174,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 26174
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 2070,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 26174,
+      "webSearchRequests": 0,
+      "costUSD": 0.12539999999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1162,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 26174,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "**PASS.** This is a source review of the closure delta only. I observed no runtime behaviour and did not reread the unchanged compiler, whose byte-identity is taken from the supplied hashes.\n\n**Pass B finding 1: whole-document dispatch.** The new fixture `a-whole-document-dispatch-needs-its-relevant-choice` is consistent with the contract.\n- `stage.md` declares an unnamed group (`Task` and `Epic`). Whole-document selection includes `Given` and `Notes`, and both link `body.md`, which both alternatives re-route, so the group is relevant.\n- The first link, `[\u21c9 Stage](stage.md)`, has no selector. The contract says a dispatch with no selector \"is a fixed dispatch and obeys ordinary cardinality\", so it must fail with `E_ALTERNATIVE_UNRESOLVED`, exit 2.\n- The expected location (guide.md line 8, column 1) matches the first dispatch link in `guide.md`. The chain, reference and resolved fields are consistent with that.\n- The second link, `\"?\"`, would also be refused, because its default brief `#given` routes through the open group (P15). The plain dispatch comes first in document order, so the fixture's expectation is unambiguous.\n- The fixture description and the invalid-input explanation match this reading.\n\n**Pass B finding 2: no-choice ordinary entry.** `an-ordinary-entry-pick-without-alternatives-is-refused` matches the contract.\n- The entry title is `other, ?`, and `guide.md` declares no alternatives. A bare `?` with no remaining relevant group is invalid, and an entry selector defect is `E_INVALID_USAGE`, exit 2.\n- The selector phase runs before the pick phase, so the surplus `--pick draft` is suppressed and cannot change the code.\n- The source resolves: `body.md` is routed by `default` and `checks`, so there is no dangling link.\n\n**Pass B finding 3: guide pins.** The diff moves `README.md`, `composition.md` and `hierarchy.md` to `25b9048e\u2026`. Review B had reported `hierarchy.md` and `composition.md` still at `119c12e2\u2026`, so this closes that remainder. I could not see the other guide pages, so I take them as already aligned, as the closure states.\n\n**Residual limits, not defects.**\n- Fixture diagnostic substrings such as `\"bare ?\"` and `\"no unresolved relevant choice group\"` cannot be checked against the unchanged compiler's wording from this delta.\n- The `clauses` names in the manifests are unverified.\n- Passing fixtures would be needed to confirm runtime behaviour.\n\nI found no new defect introduced by the delta.",
+  "ttft_ms": 10114,
+  "type": "result",
+  "duration_ms": 16378,
+  "uuid": "d7097d4d-d758-4580-944e-b1194b5d72d0",
+  "ttft_stream_ms": 1719,
+  "time_to_request_ms": 190,
+  "first_content_frame_ms": 1719,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

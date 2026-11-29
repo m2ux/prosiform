@@ -1,0 +1,157 @@
+{
+  "product_sha": "c0851e9de1f180f3b3aeb78aca0cbd64b29081fb",
+  "previous_reviewed_sha": "6517ce6941f072eadda5ea7d2376a0f356bfba52",
+  "evidence_sha": "32a34ce0f93015d556e883106379ba2546012953",
+  "input_sha256": "55916ba6f8abf85ac9c491f361556a4788d6cb93c7c4929697dfbc9654aa638f",
+  "input_bytes": 63330,
+  "complete_delta_paths": [
+    "docs/README.md",
+    "docs/composition.md",
+    "docs/hierarchy.md",
+    "fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/manifest.toml",
+    "fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/body.md",
+    "fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/epic-body.md",
+    "fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/guide.md",
+    "fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/stage.md",
+    "fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/task-body.md",
+    "fixtures/choice-groups/an-ordinary-entry-pick-without-alternatives-is-refused/manifest.toml",
+    "fixtures/choice-groups/an-ordinary-entry-pick-without-alternatives-is-refused/source/checked.md",
+    "fixtures/choice-groups/an-ordinary-entry-pick-without-alternatives-is-refused/source/default.md",
+    "fixtures/choice-groups/an-ordinary-entry-pick-without-alternatives-is-refused/source/guide.md"
+  ],
+  "anonymous_sources": [
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c0851e9de1f180f3b3aeb78aca0cbd64b29081fb/docs/README.md",
+      "sha256": "29232cc688f12c575833bebd7a1100ca47240c1e925e9673cd14c62f13d45b26",
+      "bytes": 2517,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c0851e9de1f180f3b3aeb78aca0cbd64b29081fb/docs/composition.md",
+      "sha256": "d76065811dd890305bb4694b72428676739e8bcb282f8b088896a9daecf28683",
+      "bytes": 25532,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c0851e9de1f180f3b3aeb78aca0cbd64b29081fb/docs/hierarchy.md",
+      "sha256": "ce3b6337f2424118416aaeeb1a781bdbf929fa6fb89556e7ebeb9e9b282fc178",
+      "bytes": 14708,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c0851e9de1f180f3b3aeb78aca0cbd64b29081fb/fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/manifest.toml",
+      "sha256": "0552dba4d051f23ec80d7d06a7ba39465ef9c6dc8505c1e2a56c72fd1a0e3ec9",
+      "bytes": 608,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c0851e9de1f180f3b3aeb78aca0cbd64b29081fb/fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/body.md",
+      "sha256": "2baf575765cff2819d78b04499aa44a4fc6a301ff6a61e0aac9f598ef9c066cd",
+      "bytes": 49,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c0851e9de1f180f3b3aeb78aca0cbd64b29081fb/fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/epic-body.md",
+      "sha256": "2baf575765cff2819d78b04499aa44a4fc6a301ff6a61e0aac9f598ef9c066cd",
+      "bytes": 49,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c0851e9de1f180f3b3aeb78aca0cbd64b29081fb/fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/guide.md",
+      "sha256": "15169c7dacf730f1e1dd79c2e8f59cc0c36690b75bf1f01b6d1e0503bf32f8d7",
+      "bytes": 94,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c0851e9de1f180f3b3aeb78aca0cbd64b29081fb/fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/stage.md",
+      "sha256": "2ffcddd45370e111c5756bd26bc7d1146078893d4196e65d23c20c345898f738",
+      "bytes": 304,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c0851e9de1f180f3b3aeb78aca0cbd64b29081fb/fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/task-body.md",
+      "sha256": "2baf575765cff2819d78b04499aa44a4fc6a301ff6a61e0aac9f598ef9c066cd",
+      "bytes": 49,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c0851e9de1f180f3b3aeb78aca0cbd64b29081fb/fixtures/choice-groups/an-ordinary-entry-pick-without-alternatives-is-refused/manifest.toml",
+      "sha256": "2cf0140ab48895ebfe8b27e2de26f242e1f2989ee9e37d4fe5b71c926c521c1c",
+      "bytes": 505,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c0851e9de1f180f3b3aeb78aca0cbd64b29081fb/fixtures/choice-groups/an-ordinary-entry-pick-without-alternatives-is-refused/source/checked.md",
+      "sha256": "660d824929a1c22aa77f4135176e58d3c0be603d27aa8cab2773fcffa24fe8eb",
+      "bytes": 38,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c0851e9de1f180f3b3aeb78aca0cbd64b29081fb/fixtures/choice-groups/an-ordinary-entry-pick-without-alternatives-is-refused/source/default.md",
+      "sha256": "cf2514875566672cfaddf893476769a4f149ed6d84d9d7a2fc682cfd99c54493",
+      "bytes": 38,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c0851e9de1f180f3b3aeb78aca0cbd64b29081fb/fixtures/choice-groups/an-ordinary-entry-pick-without-alternatives-is-refused/source/guide.md",
+      "sha256": "0550ecdcc57937a724f24b7b34111e1a8d5146de5e01387d45833ced65b76e80",
+      "bytes": 169,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c0851e9de1f180f3b3aeb78aca0cbd64b29081fb/AGENTS.md",
+      "sha256": "8c642f3a0693729921410f6b58ee6c12494bd7fd3fe38409732f8a77c8f4892f",
+      "bytes": 1609,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/25b9048ed3bb710ee428c76492fa15ce772732c0/artifacts/planning/2026-11-26-prosiform-preset-architecture/choice-groups-contract.md",
+      "sha256": "697c824f53ed9e57a17d6c2bbb40b3a4554eb8c9857dfcb3ce024ff6bb34aeb0",
+      "bytes": 15030,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/25b9048ed3bb710ee428c76492fa15ce772732c0/artifacts/planning/2026-11-26-prosiform-preset-architecture/choice-groups-matrix.md",
+      "sha256": "eb6fc43ba7022d1ce22d38144b213db2db7f71897d45184a1e59173d10e987f0",
+      "bytes": 14093,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/32a34ce0f93015d556e883106379ba2546012953/artifacts/planning/2026-11-29-870-i20-e01-w01-local-group-resolver-and/review-A-low.json",
+      "sha256": "995c1f26432a9938aba756ead1c123852ccd0075e94acfe36a3664a8860cf95d",
+      "bytes": 5972,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/32a34ce0f93015d556e883106379ba2546012953/artifacts/planning/2026-11-29-870-i20-e01-w01-local-group-resolver-and/review-B-low.json",
+      "sha256": "9200e59a5d5aab7798c5aea6c0154380cfa7fb96da2e19e32497b1cf105fd740",
+      "bytes": 5966,
+      "anonymous": true,
+      "equals_git": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/32a34ce0f93015d556e883106379ba2546012953/artifacts/planning/2026-11-29-870-i20-e01-w01-local-group-resolver-and/review-core-equivalence.json",
+      "sha256": "6decf49f04d3b574c4b885954f77fb102377eb3ccf6910012781c5da9578ef79",
+      "bytes": 6290,
+      "anonymous": true,
+      "equals_git": true
+    }
+  ]
+}

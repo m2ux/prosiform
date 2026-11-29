@@ -6,5 +6,5 @@
 - [x] Complete both complementary cross-family static source reviews
 - [x] Address bounded review findings and pass exact-head required checks
 - [x] Publish task PR #895 with linked evidence
-- [ ] Close the public delta review and refresh GitHub Checks
+- [x] Close the public delta review and refresh GitHub Checks
 - [ ] Coordinator current-head merge and live delivery synchronization

@@ -28,6 +28,8 @@ The product base is current main cbcfd090ae48b4df6e62edd5913aada151c1cd2a. The u
 | [review-approval-01.json](review-approval-01.json) | Pre-execution rejection receipt |
 | [public-source-proof.json](public-source-proof.json) | Anonymous public-source availability and byte equality |
 | [review-inputs.json](review-inputs.json) | Complete complementary immutable review scopes |
+| [review-closure-proof.json](review-closure-proof.json) | Anonymous immutable closure source proof |
+| [review-closure.json](review-closure.json) | Bounded final delta review receipt |
 | [review-core-equivalence.json](review-core-equivalence.json) | Unchanged compiler and test bytes across review closure |
 | [review-B-low.json](review-B-low.json) | Complete corpus and guide review receipt |
 | [review-A-low.json](review-A-low.json) | Complete compiler review receipt |
@@ -45,4 +47,4 @@ The product base is current main cbcfd090ae48b4df6e62edd5913aada151c1cd2a. The u
 
 ## Checked Product
 
-Product commit c0851e9de1f180f3b3aeb78aca0cbd64b29081fb passes the complete required target set. Source review remains pending as [review.md](review.md) records. GitHub Checks are refreshing for the review closure head; the prior reviewed head passed. The coordinator owns task merge and live issue/board synchronization.
+Product commit c0851e9de1f180f3b3aeb78aca0cbd64b29081fb passes the complete required target set. The cross-family source review and GitHub Checks pass on the accepted head, as [review.md](review.md) records. The coordinator owns task merge and live issue/board synchronization.
