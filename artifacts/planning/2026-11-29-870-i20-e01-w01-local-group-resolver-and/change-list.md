@@ -24,4 +24,6 @@
 
 - Folded work — A demonstrated layout-only entry validates its initial included fragment before local selector resolution, preserving the existing target-not-found boundary and its entry context.
 
+- Folded work — three existing frontmatter manifests point to the admitted local-alternative metadata clause; their source and expected behavior retain their bytes. The normative design names that clause at the W00 revision.
+
 The acceptance criteria, lanes and priority retain their admitted values. Native classifier trials remain paused.
