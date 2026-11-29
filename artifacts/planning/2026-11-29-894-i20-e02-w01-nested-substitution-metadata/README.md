@@ -17,6 +17,8 @@ Implement canonical nested substitution metadata, convert maintained sources and
 | [change-list.md](change-list.md) | Applied and held scope decisions |
 | [source-inventory.json](source-inventory.json) | Pre-change source and expected-bundle hashes |
 
+| [additional-source-inventory.json](additional-source-inventory.json) | Exact further active input paths and pre-change hashes |
+
 ## Links
 
 - [Epic](https://github.com/m2ux/prosiform/issues/894)
