@@ -32,9 +32,9 @@ An author selects a profile once at the entry, and every dispatched bundle resol
 
 ## Delivery Checkpoint
 
-W00 and AC1 are complete. Joined W01–W03 retains its reservations and isolated candidate while the operator decides whether an explicitly selected run-wide profile may be unused with warnings, or actual-use relevance must be proved across dispatched children before selection. The latter needs a separately scoped discovery specimen before production work resumes. E02 remains In Progress.
+W00 and AC1 are complete. Joined W01–W03 retains its reservations and isolated candidate while the operator decides whether an explicitly selected run-wide profile may be unused with warnings, or actual-use relevance must be proved across dispatched children before selection. The latter needs a separately scoped discovery specimen. E02 remains In Progress.
 
-The [held candidate evidence](https://github.com/m2ux/prosiform/blob/bb15e557169eab7bc9a1613a641293d13527fd82/artifacts/planning/2026-11-29-894-i20-e02-w01-nested-substitution-metadata/fit-checkpoint/README.md) records 199 passing metadata tests, six passing selected source fixtures and seven equal baseline/current bundle hashes. Complete scope/refusal acceptance and full repository checks remain open. No product merge or further acceptance criterion is recorded.
+The [resumed independent checks](https://github.com/m2ux/prosiform/blob/514e8eff42d1211fe05bb363f447014543dfc0b0/artifacts/planning/2026-11-29-894-i20-e02-w01-nested-substitution-metadata/resume-independent-controls/README.md) record 649 passing focused build tests and 33 passing source fixtures. Conflicting profile choices report the alternative-cardinality diagnostic before mapping conflicts; ordinary same-layer conflicts retain their mapping diagnostic and declaration origins. Owner lint passes; 21 frozen historical source/result files retain their hashes. Complete acceptance, full repository checks and product PR/review/merge remain open; no further criterion is ticked.
 
 ## Work Breakdown
 
