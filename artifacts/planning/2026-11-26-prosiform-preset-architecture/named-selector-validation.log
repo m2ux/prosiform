@@ -1,0 +1,91 @@
+COMMAND: python3 skills/work-planner/scripts/format.py /tmp/i20-named-selector-drafts/initiative.json --epic /tmp/i20-named-selector-drafts/e00.json --epic /tmp/i20-named-selector-drafts/e01.json --epic /tmp/i20-named-selector-drafts/e02.json --epic /tmp/i20-named-selector-drafts/e03.json
+#867 initiative (open): 0 fixed, 0 to apply, 0 to decide
+
+COMMAND: python3 skills/work-planner/scripts/format.py /tmp/i20-named-selector-drafts/e00.json --initiative /tmp/i20-named-selector-drafts/initiative.json
+#890 epic (closed): 0 fixed, 0 to apply, 0 to decide
+
+COMMAND: python3 skills/work-planner/scripts/format.py /tmp/i20-named-selector-drafts/e01.json --initiative /tmp/i20-named-selector-drafts/initiative.json
+#870 epic (open): 0 fixed, 0 to apply, 0 to decide
+
+COMMAND: python3 skills/work-planner/scripts/format.py /tmp/i20-named-selector-drafts/e02.json --initiative /tmp/i20-named-selector-drafts/initiative.json
+#868 epic (open): 0 fixed, 0 to apply, 0 to decide
+
+COMMAND: python3 skills/work-planner/scripts/format.py /tmp/i20-named-selector-drafts/e03.json --initiative /tmp/i20-named-selector-drafts/initiative.json
+#869 epic (open): 0 fixed, 0 to apply, 0 to decide
+
+COMMAND: python3 skills/work-planner/scripts/deps.py I=/tmp/i20-named-selector-drafts/initiative.md E00=/tmp/i20-named-selector-drafts/e00.md E00:W00=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e00/w00.md E00:W01=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e00/w01.md E00:W02=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e00/w02.md E00:W03=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e00/w03.md E00:W04=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e00/w04.md E01=/tmp/i20-named-selector-drafts/e01.md E01:W00=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e01/w00.md E01:W01=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e01/w01.md E01:W02=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e01/w02.md E01:W03=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e01/w03.md E01:W04=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e01/w04.md E01:W05=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e01/w05.md E02=/tmp/i20-named-selector-drafts/e02.md E02:W00=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e02/w00.md E02:W01=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e02/w01.md E02:W02=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e02/w02.md E02:W03=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e02/w03.md E02:W04=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e02/w04.md E03=/tmp/i20-named-selector-drafts/e03.md E03:W00=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e03/w00.md E03:W01=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e03/w01.md E03:W02=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e03/w02.md E03:W03=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e03/w03.md R=/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/decisions.md
+--- problems
+none
+
+--- joins: candidate units, rows of one epic extending one file
+E01:W00, E01:W04 extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md: split by rule, E01:W04 needs E01:W01, which needs E01:W00
+E01:W02, E01:W04 extend main:README.md, main:docs/validation.md, main:invocation.md, main:src/prosiform/cli.py: split by rule, E01:W04 needs E01:W03, which needs E01:W02
+E02:W01, E02:W04 extend main:src/prosiform/ledger.py: split by rule, E02:W04 needs E02:W02, which needs E02:W01
+E02:W02, E02:W04 extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md, main:README.md, main:docs/validation.md, main:invocation.md, main:src/prosiform/cli.py: split by rule, E02:W04 needs E02:W03, which needs E02:W02
+
+--- advisory: numbering against start order
+none
+
+--- levels (0 = can start now)
+0 E00:W00 - Ledger specimen set
+0 E00:W01 - Preset import specimen set
+0 E00:W02 - Choice group specimen set
+1 E00:W03 - Combined specimen set and open points
+2 E00:W04 - Scrutiny ruling folded into the design
+3 E01:W00 - Named-pick specimens, contract and frozen controls
+3 E02:W00 - Ledger contract and frozen controls
+4 E01:W01 - Local group resolver and cardinality
+4 E03:W00 - Pure import contract and controls
+5 E01:W02 - Pick dispatch deferral and ledger
+5 E03:W01 - Pure capture and direct levels
+6 E01:W03 - Public two-axis example and guide
+6 E02:W01 - Ledger projection and serialization
+7 E01:W04 - Preset listing without bundling
+7 E01:W05 - Bounded changed-pick mechanism evidence
+7 E02:W02 - CLI publication and check mode
+8 E02:W03 - Public ledger contract and example
+8 E03:W02 - Nested origins refusals and ledger
+9 E02:W04 - Ledger verification of a published set
+9 E03:W03 - Public reuse example and equivalence
+
+--- component contention: rows of different epics extending one file
+E01:W00 and E02:W00 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E01:W00 and E02:W02 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E01:W00 and E02:W04 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E01:W00 and E03:W00 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E01:W02 and E02:W01 both extend main:src/prosiform/dispatch.py
+E01:W02 and E02:W02 both extend main:src/prosiform/cli.py, main:src/tests/test_cli.py, main:invocation.md, main:README.md, main:docs/validation.md
+E01:W02 and E02:W04 both extend main:src/prosiform/cli.py, main:invocation.md, main:README.md, main:docs/validation.md
+E01:W02 and E03:W02 both extend main:src/prosiform/metadata.py, main:src/prosiform/closure.py, main:src/prosiform/cli.py, main:invocation.md, main:README.md, main:docs/validation.md
+E01:W03 and E02:W03 both extend main:docs/glossary.md
+E01:W03 and E03:W03 both extend main:docs/sources.md, main:docs/selection.md, main:docs/glossary.md
+E01:W04 and E02:W00 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E01:W04 and E02:W02 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md, main:src/prosiform/cli.py, main:invocation.md, main:README.md, main:docs/validation.md
+E01:W04 and E02:W04 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md, main:src/prosiform/cli.py, main:invocation.md, main:README.md, main:docs/validation.md
+E01:W04 and E03:W00 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E01:W04 and E03:W02 both extend main:src/prosiform/cli.py, main:src/prosiform/listing.py, main:src/tests/test_preset_listing.py, main:invocation.md, main:README.md, main:docs/validation.md
+E02:W00 and E03:W00 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E02:W01 and E03:W02 both extend main:src/prosiform/ledger.py, main:src/tests/test_ledger.py
+E02:W02 and E03:W00 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E02:W02 and E03:W02 both extend main:src/prosiform/cli.py, main:invocation.md, main:README.md, main:docs/validation.md
+E02:W03 and E03:W03 both extend main:docs/architecture.md, main:docs/glossary.md
+E02:W04 and E03:W00 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E02:W04 and E03:W02 both extend main:src/prosiform/cli.py, main:src/prosiform/ledger.py, main:invocation.md, main:README.md, main:docs/validation.md
+
+--- epic priority (epics sharing a number start together)
+4 E00
+3 E01
+2 E02
+1 E03
+
+--- longest chains: 9, each of 10 steps
+on every chain: E00:W03, E00:W04, E01:W00, E01:W01, E01:W02
+E00:W00 -> E00:W03 -> E00:W04 -> E01:W00 -> E01:W01 -> E01:W02 -> E02:W01 -> E02:W02 -> E02:W03 -> E02:W04
+E00:W01 -> E00:W03 -> E00:W04 -> E01:W00 -> E01:W01 -> E01:W02 -> E02:W01 -> E02:W02 -> E02:W03 -> E02:W04
+E00:W02 -> E00:W03 -> E00:W04 -> E01:W00 -> E01:W01 -> E01:W02 -> E02:W01 -> E02:W02 -> E02:W03 -> E02:W04
+E00:W00 -> E00:W03 -> E00:W04 -> E01:W00 -> E01:W01 -> E01:W02 -> E02:W01 -> E02:W02 -> E03:W02 -> E03:W03
+E00:W01 -> E00:W03 -> E00:W04 -> E01:W00 -> E01:W01 -> E01:W02 -> E02:W01 -> E02:W02 -> E03:W02 -> E03:W03
+E00:W02 -> E00:W03 -> E00:W04 -> E01:W00 -> E01:W01 -> E01:W02 -> E02:W01 -> E02:W02 -> E03:W02 -> E03:W03
+E00:W00 -> E00:W03 -> E00:W04 -> E01:W00 -> E01:W01 -> E01:W02 -> E01:W03 -> E01:W04 -> E03:W02 -> E03:W03
+E00:W01 -> E00:W03 -> E00:W04 -> E01:W00 -> E01:W01 -> E01:W02 -> E01:W03 -> E01:W04 -> E03:W02 -> E03:W03
+E00:W02 -> E00:W03 -> E00:W04 -> E01:W00 -> E01:W01 -> E01:W02 -> E01:W03 -> E01:W04 -> E03:W02 -> E03:W03

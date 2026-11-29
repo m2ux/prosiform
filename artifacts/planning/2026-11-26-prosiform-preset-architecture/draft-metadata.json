@@ -14,30 +14,30 @@
       "title": "[I20:E00] Design Specimens: Each Proposed Form Scrutinised as Files Before Its Contract",
       "priority": 4
     },
-    "E01": {
-      "title": "[I20:E01] Build Ledger: Each Bundle Identifies Its Effective Sources and Selections",
-      "priority": 3
-    },
     "E02": {
-      "title": "[I20:E02] Preset Imports: Pure Settings Retain Their Scope and Origins",
+      "title": "[I20:E02] Build Ledger: Each Bundle Identifies Its Effective Sources and Selections",
       "priority": 2
     },
     "E03": {
-      "title": "[I20:E03] Local Choice Groups: Independent Component and Test Alternatives",
+      "title": "[I20:E03] Preset Imports: Pure Settings Retain Their Scope and Origins",
       "priority": 1
+    },
+    "E01": {
+      "title": "[I20:E01] Local Choice Groups: Independent Alternatives and Named Picks",
+      "priority": 3
     }
   },
   "task_counts": {
     "E00": 5,
-    "E01": 5,
-    "E02": 4,
-    "E03": 6
+    "E02": 5,
+    "E03": 4,
+    "E01": 6
   },
   "published_issues": {
     "I": 867,
     "E00": 890,
-    "E01": 868,
-    "E02": 869,
-    "E03": 870
+    "E02": 868,
+    "E03": 869,
+    "E01": 870
   }
 }

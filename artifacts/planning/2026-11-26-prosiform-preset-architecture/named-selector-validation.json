@@ -1,0 +1,51 @@
+{
+  "scope": "Planning integration only; no feature implementation or native trials",
+  "issue_checks": [
+    {
+      "tool": "format.py",
+      "input": "/tmp/i20-named-selector-drafts/initiative.json",
+      "exit": 0
+    },
+    {
+      "tool": "format.py",
+      "input": "/tmp/i20-named-selector-drafts/e00.json",
+      "exit": 0
+    },
+    {
+      "tool": "format.py",
+      "input": "/tmp/i20-named-selector-drafts/e01.json",
+      "exit": 0
+    },
+    {
+      "tool": "format.py",
+      "input": "/tmp/i20-named-selector-drafts/e02.json",
+      "exit": 0
+    },
+    {
+      "tool": "format.py",
+      "input": "/tmp/i20-named-selector-drafts/e03.json",
+      "exit": 0
+    },
+    {
+      "tool": "deps.py",
+      "input": "I=/tmp/i20-named-selector-drafts/initiative.md",
+      "exit": 0
+    }
+  ],
+  "candidate_matrix_checked": true,
+  "candidate_links_checked": true,
+  "existing_task_numbers_and_lanes_preserved": true,
+  "new_tasks": 0,
+  "epic_priorities": {
+    "E00": 4,
+    "E01": 3,
+    "E02": 2,
+    "E03": 1
+  },
+  "affected_issues": [
+    867,
+    868,
+    869,
+    870
+  ]
+}

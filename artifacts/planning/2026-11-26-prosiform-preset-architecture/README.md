@@ -4,14 +4,23 @@
 
 ## Executive Summary
 
-The confirmed goal is inspectable effective configuration, explicit pure settings reuse and local independent component and test choices, each form accepted from specimen files before its contract is written. The plan has four epics and twenty tasks, ordered specimens, ledger, imports, choices, with priorities 4, 3, 2 and 1 and two capability lanes.
+The confirmed goal is inspectable effective configuration, explicit pure settings reuse and local independent component and test choices, each form accepted from specimen files before its contract is written. The plan has four epics and twenty tasks, ordered specimens, choices, ledger, imports, with priorities E00=4, E01=3, E02=2 and E03=1 and two capability lanes.
 
 The fixed 0.36.0 source and bundle baseline, generic valid and refused controls, complete-name, origin and scope constraints and a bounded changed-pick checkpoint keep new syntax separate from existing behavior. Runtime profiles, structured effort descriptors and reviewer presets remain deferred. The bundler features are planned; implementation has not started.
+
+## Named Selector Addition
+
+The [confirmed epic map](named-selector-renumber-map.md) makes choices E01 #870, ledger E02 #868 and imports E03 #869, retaining issue URLs and delivered commit links.
+
+The user adds named ?group requests to E01. [Plan and task ownership](named-selectors-plan.md) and [candidate source/result files](specimens/named-selectors/README.md) cover independent harness/profile choices. E01 W00 scrutinises the added forms before contract changes; The user prioritises E01 ahead of the remaining features; the task graph and later integration owners are updated while lanes and task numbers stay fixed.
 
 ## Artifacts
 
 | Artifact | What it holds |
 | --- | --- |
+| [named-selectors-plan.md](named-selectors-plan.md) | Named pick scope, existing task ownership and specimen gate |
+| [named-selector-todos.md](named-selector-todos.md) | Plan integration and publication checks |
+| [specimens/named-selectors/README.md](specimens/named-selectors/README.md) | Candidate named-selector files and their pending scrutiny |
 | [decisions.md](decisions.md) | Rulings, the lane map, joins and conventions |
 | [design.md](design.md) | Proposed forms and the design link rule |
 | [draft-metadata.json](draft-metadata.json) | Identities, priorities, lanes and task counts |
@@ -21,24 +30,24 @@ The fixed 0.36.0 source and bundle baseline, generic valid and refused controls,
 | [e00/w03.md](e00/w03.md) | Task work item and its declared files |
 | [e00/w04.md](e00/w04.md) | Task work item and its declared files |
 | [e00-body.md](e00-body.md) | Design-specimen scope and five tasks |
+| [e02/w00.md](e02/w00.md) | Task work item and its declared files |
+| [e02/w01.md](e02/w01.md) | Task work item and its declared files |
+| [e02/w02.md](e02/w02.md) | Task work item and its declared files |
+| [e02/w03.md](e02/w03.md) | Task work item and its declared files |
+| [e02/w04.md](e02/w04.md) | Task work item and its declared files |
+| [e02-body.md](e02-body.md) | Build-ledger scope and five tasks |
+| [e03/w00.md](e03/w00.md) | Task work item and its declared files |
+| [e03/w01.md](e03/w01.md) | Task work item and its declared files |
+| [e03/w02.md](e03/w02.md) | Task work item and its declared files |
+| [e03/w03.md](e03/w03.md) | Task work item and its declared files |
+| [e03-body.md](e03-body.md) | Pure-import scope and four tasks |
 | [e01/w00.md](e01/w00.md) | Task work item and its declared files |
 | [e01/w01.md](e01/w01.md) | Task work item and its declared files |
 | [e01/w02.md](e01/w02.md) | Task work item and its declared files |
 | [e01/w03.md](e01/w03.md) | Task work item and its declared files |
 | [e01/w04.md](e01/w04.md) | Task work item and its declared files |
-| [e01-body.md](e01-body.md) | Build-ledger scope and five tasks |
-| [e02/w00.md](e02/w00.md) | Task work item and its declared files |
-| [e02/w01.md](e02/w01.md) | Task work item and its declared files |
-| [e02/w02.md](e02/w02.md) | Task work item and its declared files |
-| [e02/w03.md](e02/w03.md) | Task work item and its declared files |
-| [e02-body.md](e02-body.md) | Pure-import scope and four tasks |
-| [e03/w00.md](e03/w00.md) | Task work item and its declared files |
-| [e03/w01.md](e03/w01.md) | Task work item and its declared files |
-| [e03/w02.md](e03/w02.md) | Task work item and its declared files |
-| [e03/w03.md](e03/w03.md) | Task work item and its declared files |
-| [e03/w04.md](e03/w04.md) | Task work item and its declared files |
-| [e03/w05.md](e03/w05.md) | Task work item and its declared files |
-| [e03-body.md](e03-body.md) | Local-choice scope and six tasks |
+| [e01/w05.md](e01/w05.md) | Task work item and its declared files |
+| [e01-body.md](e01-body.md) | Local-choice scope and six tasks |
 | [goal-trace.md](goal-trace.md) | Goal coverage and the findings of each review |
 | [initiative-body.md](initiative-body.md) | Initiative criteria and epic links |
 | [ledger-contract.md](ledger-contract.md) | Each 0.36.0 feature and schema field mapped to a ledger field or an exclusion, and the frozen controls |
@@ -195,6 +204,6 @@ The fixed 0.36.0 source and bundle baseline, generic valid and refused controls,
 | Documentation at 0.36.0 | https://github.com/m2ux/prosiform/tree/8cedda4cc06b0486168addc05f057161192a22a6/docs |
 | I20 Preset Configuration | https://github.com/m2ux/prosiform/issues/867 |
 | E00 Design Specimens | https://github.com/m2ux/prosiform/issues/890 |
-| E01 Build Ledger | https://github.com/m2ux/prosiform/issues/868 |
-| E02 Preset Imports | https://github.com/m2ux/prosiform/issues/869 |
-| E03 Local Choice Groups | https://github.com/m2ux/prosiform/issues/870 |
+| E02 Build Ledger | https://github.com/m2ux/prosiform/issues/868 |
+| E03 Preset Imports | https://github.com/m2ux/prosiform/issues/869 |
+| E01 Local Choice Groups | https://github.com/m2ux/prosiform/issues/870 |

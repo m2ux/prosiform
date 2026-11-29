@@ -1,49 +1,58 @@
 ## Overview
 
-An entry or local preset can explicitly reuse pure settings from a named preset in another captured source without importing its body or changing the receiving role. Effective origins remain visible in the build ledger.
+An operator can request a machine-readable ledger alongside the validated bundle set, read it without publishing, and hold a published set to it. The ledger identifies what the bundler selected and why; agent execution and transport receipts remain separate evidence.
 
 ## Problem
 
-- Repeated entry maps and substitution settings have separate owners across source files.
-- Reuse must preserve the declaring source's path meaning and the distinction between ordinary local routing, entry level maps and explicit entry stubs.
+- Effective source hashes, selected regions, presets, substitutions and dispatch configuration are recorded internally or reconstructed by callers, with no published result contract.
+- A structured ledger must share the bundle set's atomic publication and refusal boundary.
+- A published set carries nothing a later reader can hold its sources and bundles to.
 
 ## Proposal
 
-- **A narrow import declaration.**
-  The proposed imports list names a source-relative Markdown path and an exact preset name, selecting exactly one named preset declaration by the existing complete-name normalization.
-- **No body and no default.**
-  An import reads only the target's own levels, substitutions and pure imports, and counts that declaration as selected; no implicit default or body is selected.
-- **Pure settings and local roles.**
-  Imported declarations contain only levels, substitutions and imports. The receiving preset owns its existing choice, stub, brief, group and capability role.
-- **Existing reach.**
-  Imported levels affect dispatch only where the entry-map rules permit them; substitutions retain the receiving role's existing reach.
-- **Explicit origins.**
-  Keys resolve from their original declaring source and substitutes keep the existing key-relative meaning. Existing selected-over-default layering remains explicit.
-- **Explicit conflicts.**
-  Equal contributions coalesce with every origin recorded; incompatible values in one flattened preset fail with both origins. Missing sources or presets, impure targets and cycles refuse the build.
-- **Ordinary accounting.**
-  A source read only for an import counts toward the budgets. An imported substitution warns as unused once, where no importing document names its key.
+- **After local choices.**
+  The projection consumes delivered local-group selection facts. Publication aligns the accepted ledger clauses with the groups-only admitted contract, preserving the completed contract evidence.
+- **Explicit output selection.**
+  The proposed `--ledger` option adds one YAML ledger inside the run's bundle-set folder. Without the option, the generated Markdown is identical to the frozen baseline.
+- **Recorded build facts.** The ledger carries:
+  - a schema version, the build and profile identity and the invocation;
+  - source-relative paths and hashes, selected regions, effective presets and their origins;
+  - substitutions, brief references, dispatch and deferral targets, levels and resolved model names;
+  - the hash of each bundle.
+- **Stated exclusions.**
+  The ledger asserts no runtime effort, provider observation, delivery or semantic completeness, and records no warning.
+- **Atomic publication.**
+  The ledger uses the existing capture, provenance and publication paths; a failure publishes neither a partial ledger nor a mixed bundle set.
+- **Inspection without publication.**
+  A check-mode run with the option writes the same ledger to standard output and publishes nothing.
+- **A digest of the ledger.**
+  The option writes the ledger's SHA-256 beside it in the standard checksum format, so a change to the ledger itself is reported.
+- **Verification.**
+  The proposed `--verify` option holds a published ledger to its digest, re-hashes the sources and bundles the ledger names and reports each that differs, under codes of its own.
+- **A published schema.**
+  A JSON Schema for the ledger sits with the corpus, which holds each fixture's ledger to it.
 
 ## Work Breakdown
 
 | Task | Description | Coverage | Depends on | Joins | Lane | Done |
 | --- | --- | --- | --- | --- | --- | --- |
-| [W00](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e02/w00.md) | Pure import contract and controls | AC1 | [E01:W00](https://github.com/m2ux/prosiform/issues/868) | | 1 | |
-| [W01](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e02/w01.md) | Pure capture and direct levels | AC2 | W00 | | 2 | |
-| [W02](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e02/w02.md) | Nested origins refusals and ledger | AC3, AC4 | W01, [E01:W02](https://github.com/m2ux/prosiform/issues/868) | | 1 | |
-| [W03](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e02/w03.md) | Public reuse example and equivalence | AC5 | W02 | | 2 | |
+| [W00](https://github.com/m2ux/prosiform/commit/fbe054d280ca3eed4b535442a20937707439c5ce) | Ledger contract and frozen controls | AC1 | [E00:W04](https://github.com/m2ux/prosiform/issues/890) | | 1 | ✓ |
+| [W01](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e02/w01.md) | Ledger projection and serialization | AC2 | W00, [E01:W02](https://github.com/m2ux/prosiform/issues/870) | | 2 | |
+| [W02](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e02/w02.md) | CLI publication and check mode | AC3, AC4, AC5 | W01 | | 1 | |
+| [W03](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e02/w03.md) | Public ledger contract and example | AC6 | W02 | | 2 | |
+| [W04](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/e02/w04.md) | Ledger verification of a published set | AC7 | W03 | | 2 | |
 
 ## Acceptance Criteria
 
-- [ ] **AC1.** The pure import contract fixes the supported fields, exact target selection, lexical origins and conflict and cycle boundary against frozen controls, as the contract review shows.
-- [ ] **AC2.** The pure capture service returns only the exact normalized named preset metadata with its captured source identity, as direct-level and purity tests show.
-- [ ] **AC3.** Nested levels and substitutions retain lexical origins and receiving-role scope, with missing, impure, cyclic or conflicting imports refusing publication, as the origin and scope corpus and negative fixtures show.
-- [ ] **AC4.** The ledger traces imported settings to the captured declarations that contributed them, as ledger and import integration tests and `make check` show.
-- [ ] **AC5.** The documented reusable-settings example bundles to the same Markdown as its inline-settings control, as the paired example check and documentation checks show.
+- [x] **AC1.** The ledger schema and frozen source and bundle controls state which values are build facts and which are outside the ledger, as the contract and specimen review shows.
+- [ ] **AC2.** The requested ledger identifies each output's effective source, selection, dispatch and invocation facts deterministically, as ledger unit and corpus tests show.
+- [ ] **AC3.** Enabling ledger output preserves the baseline Markdown bundle bytes, as paired output-hash fixtures show.
+- [ ] **AC4.** Ledger and bundle-set publication share the existing complete-or-refused result boundary, as publication and failure tests and `make check` show.
+- [ ] **AC5.** A check-mode run with the ledger option writes the ledger to standard output and publishes nothing, as the check-mode fixtures show.
+- [ ] **AC6.** The public invocation contract and executable example describe and exercise the delivered ledger, as documentation and corpus checks show.
+- [ ] **AC7.** A published set whose source or bundle bytes differ from its `ledger.yaml`, or whose ledger differs from its digest, is reported with the differing path, as the verification fixtures show.
 
 ## References
 
-- **R1.** [Planning record](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture) — the import design, valid and invalid matrix and work items.
-- **R2.** [Key-relative Substitutes](https://github.com/m2ux/prosiform/issues/830) — the existing path-origin contract that imports preserve.
-- **R3.** [Entry Stubs](https://github.com/m2ux/prosiform/issues/833) — explicit run-scoped fixture substitutions retain their current role.
-- **R4.** [Capability Levels](https://github.com/m2ux/prosiform/issues/827) — the entry alone supplies the run's level map.
+- **R1.** [Planning record](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture) — scope, ledger design, frozen controls and work items.
+- **R2.** [Publication and delivery](https://github.com/m2ux/prosiform/blob/8cedda4cc06b0486168addc05f057161192a22a6/docs/bundles.md#publication) — existing publication boundaries.

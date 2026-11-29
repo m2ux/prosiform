@@ -1,0 +1,18 @@
+HAND-WRITTEN EXPECTATIONS FOR W00 SCRUTINY; NOT ACTUAL BUNDLER OUTPUT
+
+pf '[Workflow](workflow.md "?harness, ?profile")' --pick codex --pick fixture
+  Expected: codex in harness; fixture in profile; exactly those two routed sources.
+
+pf '[Workflow](workflow.md "codex, ?profile")' --pick production
+  Expected: codex remains fixed; production answers the profile request.
+
+pf '[Workflow](workflow.md "?")' --pick claude --pick fixture
+  Expected: the bare request resolves the same group model.
+
+An unknown ?missing selector is refused naming the missing local group.
+A missing profile pick is refused naming profile and its alternatives.
+codex, ?harness, ?profile is refused for contradicting a fixed harness group.
+Two picks from one group are refused naming both values and their group.
+A dispatch with both ?harness and ?profile open is refused, with a remedy per open group.
+A dispatch with codex fixed and ?profile open preserves codex on each published choice.
+A deferred link preserves both ?harness and ?profile until its entry picks them.

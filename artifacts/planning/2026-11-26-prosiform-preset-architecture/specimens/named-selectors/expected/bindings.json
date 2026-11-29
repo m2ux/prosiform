@@ -1,0 +1,29 @@
+{
+  "status": "hand-written expected selections; not build output",
+  "cases": [
+    {
+      "harness": "codex",
+      "profile": "fixture",
+      "harness_source": "harness-codex.md",
+      "profile_source": "profiles/fixture.md"
+    },
+    {
+      "harness": "codex",
+      "profile": "production",
+      "harness_source": "harness-codex.md",
+      "profile_source": "profiles/production.md"
+    },
+    {
+      "harness": "claude",
+      "profile": "fixture",
+      "harness_source": "harness-claude.md",
+      "profile_source": "profiles/fixture.md"
+    },
+    {
+      "harness": "claude",
+      "profile": "production",
+      "harness_source": "harness-claude.md",
+      "profile_source": "profiles/production.md"
+    }
+  ]
+}

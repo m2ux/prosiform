@@ -1,13 +1,13 @@
 # Confirmed Goal And Boundary
 
-Plan an incremental extension of the Python Prosiform bundler in four stages: specimen sets of every proposed form first, then a build ledger, explicit pure preset imports, and named local exclusive component and test choice groups. An author can reuse narrowly scoped settings and select independent local alternatives, while an operator can inspect the effective sources and configuration of each bundle.
+Plan an incremental extension of the Python Prosiform bundler in four stages: specimen sets of every proposed form first, then named local exclusive choices, a build ledger and explicit pure preset imports. An author can reuse narrowly scoped settings and select independent local alternatives, while an operator can inspect the effective sources and configuration of each bundle.
 
 ## Goal Clauses
 
 - The requester scrutinises every proposed form as files, and rules on it, before its contract is written.
 - An operator can inspect the exact effective configuration behind a build, without publishing it, and can hold a published set to that record.
 - An author can reuse narrowly scoped level and substitution settings.
-- An author can select independent local component and test alternatives, at a dispatch or at the entry, and can list a document's choices without bundling it.
+- An author can request independent local groups with named selectors such as ?harness and ?profile, mix fixed and open selections, and select component and test alternatives, at a dispatch or at the entry, and can list a document's choices without bundling it.
 - Authored policy stays readable and selection outcomes stay observable.
 
 ## Boundary
@@ -18,8 +18,8 @@ The ledger is one YAML file named for the single word `ledger`. It records build
 
 Runtime profiles remain a harness boundary. Structured model and effort values and focused reviewer presets are exploratory follow-up concerns, excluded from implementation here. Permissions, secrets, sessions and capacity do not belong in presets. This work introduces no generic inheritance, automatic global context or inline-brief behavior.
 
-Public sources and specimens use generic synthetic components and tests only. No private application source, names, findings, journals or fixture content is part of the upstream plan.
+Public sources and specimens use generic synthetic components, tests and harness/profile selector examples only. Group names imply no provider execution or session configuration. No private application source, names, findings, journals or fixture content is part of the upstream plan.
 
 ## Standing
 
-The planning scope is feature-scale and user-approved, so no proposal is required. The order is Design Specimens, Build Ledger, Preset Imports, Local Choice Groups, with epic priorities 4, 3, 2 and 1. Each row carries a lane marking the model class its delivery needs. Implementation has not been authorized.
+The planning scope is feature-scale and user-approved, so no proposal is required. The current order is E00 Design Specimens (complete), E01 Local Choice Groups, E02 Build Ledger and E03 Preset Imports, with priorities 4, 3, 2 and 1 respectively. The user prioritises E01 for earliest delivery. Each row carries a lane marking the model class its delivery needs. Implementation has not been authorized.

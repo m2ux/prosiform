@@ -6,21 +6,21 @@ Each case of the [deterministic matrix](specimen-matrix.md#deterministic-matrix)
 
 | Fixture | Task | Build | Expected |
 | --- | --- | --- | --- |
-| `a-requested-ledger-names-each-bundle-s-sources` | E01:W02 | The ledger specimen's [run](specimens/ledger/run/) tree: `pf --ledger -o bundles '[Run](entry.md "recorded")'` | The bundles pf 0.36.0 wrote, and the specimen ledger |
-| `a-ledger-leaves-the-bundles-unchanged` | E01:W02 | The [valid-two-bindings](specimens/valid-two-bindings/) control: `pf --ledger -o bundles entry.md` | The bundle hashes in [baseline.json](specimens/baseline.json), and [fixed.ledger.yaml](specimens/ledger/fixed.ledger.yaml) |
-| `a-failing-run-publishes-no-ledger` | E01:W02 | The [missing-component](specimens/missing-component/) control: `pf --ledger -o bundles entry.md` | Exit 2, the control's diagnostic, and no run folder |
-| `a-check-run-writes-the-ledger-to-standard-output` | E01:W02 | The run tree: `pf -c --ledger -o bundles '[Run](entry.md "recorded")'` | Standard output equal to the first fixture's ledger; an empty `bundles` folder |
-| `links-from-two-sources-to-one-bundle-are-two-rows` | E01:W02 | An entry selecting a section of a grouped document by fragment, the entry and that section each dispatching one target whose `default` names a brief and a level the entry's level map names, run with `--budget depth=4` | Two `dispatches` rows naming one bundle, a `briefs` row and brief region for each, the fragment's `lines`, the region's `group`, and the overridden budget |
-| `a-requested-ledger-is-published-with-its-digest` | E01:W02 | An entry declaring two alternatives, run as `pf --ledger -o bundles '[Pick](entry.md "?")' --pick beta` | A digest `sha256sum -c` passes, `picks: ["beta"]`, and `beta` in force in `content.choices` |
-| `an-unchanged-set-verifies` | E01:W04 | The first fixture's published set | Verification passes |
-| `a-changed-source-is-reported` | E01:W04 | That set with a source edited | The source reported |
-| `a-changed-bundle-is-reported` | E01:W04 | That set with a bundle edited | The bundle reported |
-| `a-set-without-a-ledger-is-refused` | E01:W04 | A run folder written without `--ledger` | Refused for its missing ledger |
-| `a-missing-bundle-is-reported` | E01:W04 | That set with a bundle removed | The bundle reported |
-| `a-bundle-the-ledger-does-not-name-is-reported` | E01:W04 | That set with a bundle added | The bundle reported |
-| `a-ledger-this-build-cannot-read-is-refused` | E01:W04 | That set with a ledger stating `schema: 2` and its digest rewritten | Refused before any other file is opened |
-| `a-changed-ledger-is-reported` | E01:W04 | That set with the ledger edited and its digest kept | The ledger reported |
-| `a-ledger-without-its-digest-is-reported` | E01:W04 | That set with `ledger.yaml.sha256` removed | The missing digest reported |
+| `a-requested-ledger-names-each-bundle-s-sources` | E02:W02 | The ledger specimen's [run](specimens/ledger/run/) tree: `pf --ledger -o bundles '[Run](entry.md "recorded")'` | The bundles pf 0.36.0 wrote, and the specimen ledger |
+| `a-ledger-leaves-the-bundles-unchanged` | E02:W02 | The [valid-two-bindings](specimens/valid-two-bindings/) control: `pf --ledger -o bundles entry.md` | The bundle hashes in [baseline.json](specimens/baseline.json), and [fixed.ledger.yaml](specimens/ledger/fixed.ledger.yaml) |
+| `a-failing-run-publishes-no-ledger` | E02:W02 | The [missing-component](specimens/missing-component/) control: `pf --ledger -o bundles entry.md` | Exit 2, the control's diagnostic, and no run folder |
+| `a-check-run-writes-the-ledger-to-standard-output` | E02:W02 | The run tree: `pf -c --ledger -o bundles '[Run](entry.md "recorded")'` | Standard output equal to the first fixture's ledger; an empty `bundles` folder |
+| `links-from-two-sources-to-one-bundle-are-two-rows` | E02:W02 | An entry selecting a section of a grouped document by fragment, the entry and that section each dispatching one target whose `default` names a brief and a level the entry's level map names, run with `--budget depth=4` | Two `dispatches` rows naming one bundle, a `briefs` row and brief region for each, the fragment's `lines`, the region's `group`, and the overridden budget |
+| `a-requested-ledger-is-published-with-its-digest` | E02:W02 | An entry declaring two alternatives, run as `pf --ledger -o bundles '[Pick](entry.md "?")' --pick beta` | A digest `sha256sum -c` passes, `picks: ["beta"]`, and `beta` in force in `content.choices` |
+| `an-unchanged-set-verifies` | E02:W04 | The first fixture's published set | Verification passes |
+| `a-changed-source-is-reported` | E02:W04 | That set with a source edited | The source reported |
+| `a-changed-bundle-is-reported` | E02:W04 | That set with a bundle edited | The bundle reported |
+| `a-set-without-a-ledger-is-refused` | E02:W04 | A run folder written without `--ledger` | Refused for its missing ledger |
+| `a-missing-bundle-is-reported` | E02:W04 | That set with a bundle removed | The bundle reported |
+| `a-bundle-the-ledger-does-not-name-is-reported` | E02:W04 | That set with a bundle added | The bundle reported |
+| `a-ledger-this-build-cannot-read-is-refused` | E02:W04 | That set with a ledger stating `schema: 2` and its digest rewritten | Refused before any other file is opened |
+| `a-changed-ledger-is-reported` | E02:W04 | That set with the ledger edited and its digest kept | The ledger reported |
+| `a-ledger-without-its-digest-is-reported` | E02:W04 | That set with `ledger.yaml.sha256` removed | The missing digest reported |
 
 ## Each Case
 
@@ -40,15 +40,15 @@ Each case of the [deterministic matrix](specimen-matrix.md#deterministic-matrix)
 | Serialization and publication refusal | `a-failing-run-publishes-no-ledger`; `src/tests/test_ledger_publication.py` for a ledger the run cannot serialize, a folder it cannot write, and the ledger or digest write failing once the bundles are staged | No bundle, ledger or digest published, and an earlier set left standing; exit 3 with `E_PUBLICATION_FAILED` where publication fails | Build ledger: Publication |
 | Unchanged Markdown bytes | `a-ledger-leaves-the-bundles-unchanged` | Bundle hashes equal to the frozen baseline | Build ledger: Unchanged bundles |
 | Links from two sources reaching one bundle | `links-from-two-sources-to-one-bundle-are-two-rows` | Two rows, one for each source writing the link | What the ledger records: `dispatches` |
-| An unchanged set | `an-unchanged-set-verifies` | Success | Stated by E01:W04 |
-| A source-changed set | `a-changed-source-is-reported` | The differing source path | Stated by E01:W04 |
-| A bundle-changed set | `a-changed-bundle-is-reported` | The differing bundle path | Stated by E01:W04 |
-| A ledgerless set | `a-set-without-a-ledger-is-refused` | Refusal | Stated by E01:W04 |
-| A missing bundle | `a-missing-bundle-is-reported` | The missing bundle | Stated by E01:W04 |
-| An unlisted bundle | `a-bundle-the-ledger-does-not-name-is-reported` | The unlisted bundle | Stated by E01:W04 |
-| A ledger the build cannot read | `a-ledger-this-build-cannot-read-is-refused` | Refusal naming the schema number | Stated by E01:W04 |
-| A ledger differing from its digest | `a-changed-ledger-is-reported` | The ledger reported | Stated by E01:W04 |
-| A ledger with no digest | `a-ledger-without-its-digest-is-reported` | The missing digest reported | Stated by E01:W04 |
+| An unchanged set | `an-unchanged-set-verifies` | Success | Stated by E02:W04 |
+| A source-changed set | `a-changed-source-is-reported` | The differing source path | Stated by E02:W04 |
+| A bundle-changed set | `a-changed-bundle-is-reported` | The differing bundle path | Stated by E02:W04 |
+| A ledgerless set | `a-set-without-a-ledger-is-refused` | Refusal | Stated by E02:W04 |
+| A missing bundle | `a-missing-bundle-is-reported` | The missing bundle | Stated by E02:W04 |
+| An unlisted bundle | `a-bundle-the-ledger-does-not-name-is-reported` | The unlisted bundle | Stated by E02:W04 |
+| A ledger the build cannot read | `a-ledger-this-build-cannot-read-is-refused` | Refusal naming the schema number | Stated by E02:W04 |
+| A ledger differing from its digest | `a-changed-ledger-is-reported` | The ledger reported | Stated by E02:W04 |
+| A ledger with no digest | `a-ledger-without-its-digest-is-reported` | The missing digest reported | Stated by E02:W04 |
 
 ## Beyond The Corpus
 

@@ -2,6 +2,10 @@
 
 A future extension design. The fixed control is released pf 0.36.0 at `8cedda4cc06b0486168addc05f057161192a22a6`. A passing control does not claim these proposed fields exist. Each form below is a proposal until its specimen set carries the requester's ruling; [decisions.md](decisions.md#scrutiny-rulings-2026-11-27) holds the rulings made.
 
+## Delivery Order
+
+E01 delivers local choices and named picks first. E02 later projects their facts into the ledger and admits the accepted ledger clauses on the groups-only contract. E03 later adds pure imports and imported-origin listing. Each build pins only the contract surface it implements.
+
 ## Specimens
 
 Each feature has a specimen set under `specimens/`: sources written in the proposed form, the expected output, the nearest build the 0.36.0 release accepts and a README naming what the form needs from the bundler. Output the release wrote is retained with its command and diagnostics. A hand-written file says so in its first line. A combined set shows the three features in one run and lists each design point settled at scrutiny.
@@ -34,6 +38,8 @@ The target carries only levels, subst and recursive pure imports. Brief, level, 
 A substitution key retains the source directory that declared it; the substitute retains existing key-relative resolution. Import graph identity is the captured source and the normalized preset name, and each identity resolves once, so a declaration reached along several chains is one origin. Cycles, missing or unsafe sources, missing presets and impurity refuse publication. A missing source or preset reports `E_TARGET_NOT_FOUND`, an impure target `E_INVALID_CONVERSION_METADATA`, a conflict `E_INVALID_USAGE` and a cycle the new `E_IMPORT_CYCLE`. A source read only for an import counts toward the file and byte budgets and is rechecked before publication. An imported pair is silent in an importer that does not use it, and warns once where no importer in the run names its key. A receiving ordinary preset stays local; the existing entry-map and entry-stub roles keep their reach. Imports add no role and no global context channel.
 
 ## Local Exclusive Groups
+
+The [named-selector plan](named-selectors-plan.md) adds candidate ?group tokens under E01 W00 scrutiny. Its candidate files require a ruling before these accepted contract forms are extended.
 
 `choice` holds an alternative's choice line as a string, or as a mapping of `group` and `states` where the alternative belongs to a named local exclusive axis. An alternative written as a string belongs to the document's one unnamed group under the same resolver. A mapping holds both keys and no other, each a non-empty string holding no line break, and one that does not fails as a malformed `choice` does. The layout `group` of a preset is separate. Preset names remain complete document-local names; group membership creates no global registry and no tag namespace.
 

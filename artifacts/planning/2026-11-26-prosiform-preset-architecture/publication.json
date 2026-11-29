@@ -13,9 +13,9 @@
   },
   "task_counts": {
     "E00": 5,
-    "E01": 5,
-    "E02": 4,
-    "E03": 6
+    "E02": 5,
+    "E03": 4,
+    "E01": 6
   },
   "private_application_content_published": false,
   "proposed_forms_implemented": false,
@@ -28,15 +28,15 @@
       "number": 890,
       "url": "https://github.com/m2ux/prosiform/issues/890"
     },
-    "E01": {
+    "E02": {
       "number": 868,
       "url": "https://github.com/m2ux/prosiform/issues/868"
     },
-    "E02": {
+    "E03": {
       "number": 869,
       "url": "https://github.com/m2ux/prosiform/issues/869"
     },
-    "E03": {
+    "E01": {
       "number": 870,
       "url": "https://github.com/m2ux/prosiform/issues/870"
     }

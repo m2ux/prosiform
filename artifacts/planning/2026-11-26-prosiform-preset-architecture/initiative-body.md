@@ -1,6 +1,6 @@
 ## Overview
 
-An author can reuse narrowly scoped preset settings and select independent local component and test alternatives, while an operator can inspect the exact effective sources and configuration behind every published bundle. The goal the reviews test against is reproducible, local configuration with readable authored policy, observable selection results and forms accepted from specimen files.
+An author can reuse narrowly scoped preset settings and select independent local alternatives through named pick tokens, while an operator can inspect the exact effective sources and configuration behind every published bundle. The goal the reviews test against is reproducible, local configuration with readable authored policy, observable selection results and forms accepted from specimen files.
 
 ## Problem
 
@@ -27,8 +27,10 @@ Effective configuration is spread across sources, and nothing published relates,
   A second option holds a published set to its ledger, and the ledger to a digest written with it, so a changed source, bundle or ledger is reported.
 - **Pure explicit imports.**
   A preset imports a named source's levels and substitutions, retaining their lexical origins and the receiving preset's scope, with explicit conflict and cycle refusals.
+- **Choices first.**
+  Deliver local choices ahead of ledger and imports, in that priority order. The initial specimen scrutiny is complete. Later features own their integration with delivered choices.
 - **Named local choices.**
-  Alternatives name local exclusive groups, so independent component and test selections stay separate from optional stubs and additive presets.
+  Alternatives name local exclusive groups, so component/test and harness/profile selections remain independent. Tokens such as ?harness and ?profile request those groups explicitly; fixed and open selections compose without combined presets.
 - **A listing without a build.**
   One option prints a document's presets, grouped alternatives and imports, publishing nothing.
 - **One observable contract.**
@@ -39,14 +41,14 @@ Effective configuration is spread across sources, and nothing published relates,
 | Epic | Description | Coverage | Depends on | Done |
 | --- | --- | --- | --- | --- |
 | [E00](https://github.com/m2ux/prosiform/issues/890) | Design Specimens | AC5 | | ✓ |
-| [E01](https://github.com/m2ux/prosiform/issues/868) | Build Ledger | AC1, AC3, AC4, AC5, AC6 | [E00](https://github.com/m2ux/prosiform/issues/890) | |
-| [E02](https://github.com/m2ux/prosiform/issues/869) | Preset Imports | AC1, AC2, AC3, AC4, AC5 | [E00](https://github.com/m2ux/prosiform/issues/890) | |
-| [E03](https://github.com/m2ux/prosiform/issues/870) | Local Choice Groups | AC1, AC2, AC3, AC4, AC5, AC7 | [E00](https://github.com/m2ux/prosiform/issues/890) | |
+| [E01](https://github.com/m2ux/prosiform/issues/870) | Local Choice Groups | AC1, AC2, AC3, AC4, AC5, AC7 | [E00](https://github.com/m2ux/prosiform/issues/890) | |
+| [E02](https://github.com/m2ux/prosiform/issues/868) | Build Ledger | AC1, AC3, AC4, AC5, AC6 | [E00](https://github.com/m2ux/prosiform/issues/890) | |
+| [E03](https://github.com/m2ux/prosiform/issues/869) | Preset Imports | AC1, AC2, AC3, AC4, AC5, AC7 | [E00](https://github.com/m2ux/prosiform/issues/890) | |
 
 ## Acceptance Criteria
 
 - [ ] **AC1.** A published build's effective source bindings, local selections and invocation can be reconstructed from its ledger with the authored bundle text unchanged, as the ledger corpus and end-to-end checks show.
-- [ ] **AC2.** Reused settings and independent local selections retain their declared scope and source-relative meaning through dispatch and deferral, as the preset-scope corpus shows.
+- [ ] **AC2.** Reused settings and named local selections retain their declared scope and source-relative meaning through dispatch and deferral, as the preset-scope and named-selector corpus shows.
 - [ ] **AC3.** Invalid configuration publishes no partial result and identifies the conflicting or incomplete declaration, as the refusal and publication fixtures show.
 - [ ] **AC4.** Public usage examples agree with the delivered configuration contract and preserve their authored outcomes, as `make check` and the bounded changed-behavior record show.
 - [ ] **AC5.** The delivered configuration contract states only forms accepted from specimen files, as the planning record's rulings and the contract's clauses show.

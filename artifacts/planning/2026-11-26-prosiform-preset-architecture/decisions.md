@@ -2,6 +2,8 @@
 
 ## Standing Decisions
 
+- Current delivery order: E01 first among remaining epics, at priority 3; E02 follows at 2 and E03 at 1. E00 is complete at 4. This supersedes the historical code order recorded below on 2026-11-27.
+
 - I20 is feature planning on board 18 under `theme:python`. No proposal is required.
 - Existing doc-only patterns remain with I12; the frozen Rust contract target stays independent. No other issue is amended by this plan.
 - Imports reference a path and one exact normalized preset name. Only that metadata declaration is selected; no implicit default and no body. Only levels, subst and pure imports are admitted; imported and local conflicts fail within a flattened preset. Selected-over-default layering stays distinct.
@@ -13,7 +15,7 @@
 The user reviewed the published plan against pf 0.36.0 and ruled on each point.
 
 - **Reference release.** pf 0.36.0 at `8cedda4cc06b0486168addc05f057161192a22a6` is the baseline. The five retained controls reproduce under it byte for byte: exit status, diagnostics and bundle hashes.
-- **Specimen stage.** A new first epic, Design Specimens, holds one specimen set for each feature, a combined set and the scrutiny ruling. The existing epics follow it as E01 to E03, and each contract row waits on the ruling.
+- **Specimen stage.** A new first epic, Design Specimens, holds one specimen set for each feature, a combined set and the scrutiny ruling. The existing epics follow it as E02 to E01, and each contract row waits on the ruling.
 - **Record name.** The file is named for one word, `ledger`, and written by `--ledger`. "Manifest" names the corpus fixture declaration and "provenance" is a glossary term, so neither is used. Its notation was first TOML and is YAML, as [Scrutiny Rulings](#scrutiny-rulings-2026-11-27) records.
 - **Order of code work.** The three features are built in turn, each end to end, and the epic priorities carry that order: an epic of a lower number waits while a higher one runs. Local Choice Groups is last, since it alone changes behaviour pf 0.36.0 has. The parallel work is the three specimen rows.
 - **Lanes.** Two capability lanes with cross-family review, as [Lanes](#lanes) states.
@@ -55,7 +57,7 @@ The Review part of each lane `1` row runs on a model of another family than the 
 
 ## Joins
 
-- E02:W01, E02:W02 remain split: capture and lookup is a separately reviewable source-boundary service the complete resolver consumes, and the two rows sit in different lanes.
+- E03:W01, E03:W02 remain split: capture and lookup is a separately reviewable source-boundary service the complete resolver consumes, and the two rows sit in different lanes.
 
 ## Conventions
 
@@ -73,3 +75,11 @@ The Review part of each lane `1` row runs on a model of another family than the 
 ## Public Boundary
 
 Publish only the curated generic scope, draft bodies, work items, design, matrix, public synthetic controls and specimens, review and validation records. Raw live tracker captures, local helper scripts and host-specific command logs are coordinator evidence, never public source requirements. No private application source, names, findings or journals enter the upstream record.
+
+## Named Selector Planning, 2026-11-29
+
+The user requests integration of ?harness and ?profile into I20. This is folded work in E01, preserving its six task identities, dependency edges, lanes and priority. Named tokens request local groups, and the existing repeatable-pick work answers them. The single-open-group dispatch limit remains. E01 W00 owns scrutiny of the new candidate files before contract text; E00's completed ruling is not reopened. No implementation or new agent observation is started. See [Named Pick Selectors](named-selectors-plan.md).
+
+## E01-First Delivery, 2026-11-29
+
+The user directs E01 to be prioritised for earliest completion. Its W00 consumes completed E00 W04, and its W02 depends on its own resolver without ledger/import code. E02 W01 consumes E01 W02 selection facts; E02 W02 aligns the accepted staged ledger clauses with the admitted groups contract before publication. E03 W02 adds import origins to the E01 W04 listing. E02 W00 remains delivered with its commit and evidence intact. Task numbers and lanes are preserved. The derived priority map is E00=4, E01=3, E02=2, E03=1.

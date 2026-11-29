@@ -5,12 +5,12 @@
 | Goal clause | Initiative criteria | Epics | Epic criteria | Source requirement |
 | --- | --- | --- | --- | --- |
 | Scrutinise every proposed form as files before its contract | AC5 | E00 | E00 AC1–AC5 | [scope.md](scope.md) clause 1 |
-| Inspect the exact effective configuration behind a build, unpublished too | AC1, AC3 | E01, E02, E03 | E01 AC1–AC5; E02 AC4; E03 AC4 | [scope.md](scope.md) clause 2 |
-| Hold a published set to its record | AC6 | E01 | E01 AC7 | [scope.md](scope.md) clause 2 |
-| Reuse narrowly scoped level and substitution settings | AC2, AC3 | E02 | E02 AC1–AC3 | [scope.md](scope.md) clause 3 |
-| Select independent local component and test alternatives | AC2, AC3 | E03 | E03 AC1–AC6 | [scope.md](scope.md) clause 4 |
-| List a document's choices without bundling it | AC7 | E03 | E03 AC8 | [scope.md](scope.md) clause 4 |
-| Preserve readable authored policy and observable outcomes | AC4 | E01, E02, E03 | E01 AC6; E02 AC5; E03 AC7, AC9 | [scope.md](scope.md) clause 5 |
+| Inspect the exact effective configuration behind a build, unpublished too | AC1, AC3 | E02, E03, E01 | E02 AC1–AC5; E03 AC4; E01 AC4 | [scope.md](scope.md) clause 2 |
+| Hold a published set to its record | AC6 | E02 | E02 AC7 | [scope.md](scope.md) clause 2 |
+| Reuse narrowly scoped level and substitution settings | AC2, AC3 | E03 | E03 AC1–AC3 | [scope.md](scope.md) clause 3 |
+| Select independent local groups through bare and named requests | AC2, AC3 | E01 | E01 AC1–AC6 | [scope.md](scope.md) clause 4 |
+| List a document's choices without bundling it | AC7 | E01, E03 | E01 AC8; E03 AC6 | [scope.md](scope.md) clause 4 |
+| Preserve readable authored policy and observable outcomes | AC4 | E02, E03, E01 | E02 AC6; E03 AC5; E01 AC7, AC9 | [scope.md](scope.md) clause 5 |
 
 Every epic criterion has one delivering task row; every task has at most three criteria.
 
@@ -47,7 +47,7 @@ Findings of the review against pf 0.36.0, each with its evidence and disposition
 
 ## Standing
 
-No content or structural finding remains open in the drafts, and no design point remains open: [decisions.md](decisions.md#scrutiny-rulings-2026-11-27) holds each ruling.
+The accepted forms retain their [2026-11-27 rulings](decisions.md#scrutiny-rulings-2026-11-27). The named-selector addition has an explicit E01 W00 specimen-scrutiny gate before contract text; candidate syntax is not recorded as a delivered or accepted form.
 
 ## Cross-Family Review Of The Specimen Sets, 2026-11-27
 
@@ -84,3 +84,19 @@ A Codex session reviewed the decisions, the design, the plan and the four sets r
 - **Two specimens named a wrong place.** The ledgerless case states its own working directory, and the unused-pair warning names the key as its author wrote it.
 - **The schema had no rule across the three deliveries.** The user ruled for one schema, numbered 1 and whole from the ledger epic. The later epics write fields it already admits, and the schema file is the ledger epic's alone.
 
+
+## Named Selector Integration, 2026-11-29
+
+- Named pick requests extend the existing independent-group goal under initiative AC2/AC3 and E01 AC1–AC7. Every criterion retains its delivering row; W02 retains three criteria.
+- W00 owns new specimen scrutiny before contract work, so the delivered E00 scope is preserved. The candidate files are not recorded as accepted or implemented.
+- W01 resolves requests, W02 owns token parsing and publication, W03 owns the guide, W04 exposes existing group identities and W05 retains its bounded mechanism observation.
+- E01 supplies selection facts before ledger/import implementation. E02 owns their ledger projection; E03 owns imported-origin listing. Pure imports retain their scope and admit no choice role.
+- No task is added, and task numbers, lanes and native-run allowances are preserved. The subsequent E01-first directive changes dependencies and priority labels as recorded below. The deterministic matrix covers all four harness/profile pairs and invalid named requests.
+
+## E01-First Ordering Review, 2026-11-29
+
+- E01's ledger/import prerequisites are removed at the mechanism boundary: its own metadata and captured group selections suffice for picks and local listing.
+- Later E02 projection consumes E01 W02; its publication row reconciles the already accepted ledger clauses with the groups-first admitted contract. E02 W00 stays delivered.
+- E03 W02 consumes E01 W04 for the import-origin listing extension. E03 AC6 is owned by W02, which retains at most three criteria.
+- The staged ledger contract cannot be pinned by a groups-only build. E01 W00 starts from the current admitted design link, and E02 W02 owns later ledger-clause admission, preserving frozen evidence and the conformance boundary.
+- Priority E01=3 precedes E02=2 and E03=1, with completed E00=4. No source implementation or status advancement is implied by the label changes.
