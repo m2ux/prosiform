@@ -93,7 +93,7 @@ flowchart TD
 
 ## The pick token
 
-Bare `?` and named `?group` tokens among a link's title tags are [pick tokens](glossary.md#references). A named request identifies one complete normalized local choice group, as [Sources](sources.md#frontmatter) defines it: `?HARNESS` requests `harness`, while `?har` names a different group and `? harness` is malformed. A bare request opens every otherwise unresolved relevant group, including the unnamed group, excluding groups fixed by explicit alternatives. Repeated equivalent requests and bare/named requests union by group. An exhausted bare request is invalid.
+Bare `?` and named `?group` tokens among a link's title tags are [pick tokens](glossary.md#references). A named request identifies one complete normalized local choice group, as [Sources](sources.md#frontmatter) defines it: `?HARNESS` requests `harness`, while `?har` names a different group and `? harness` is malformed. A bare request opens every otherwise unresolved relevant group, the unnamed group among them, excluding groups fixed by explicit alternatives. Repeated equivalent requests and bare/named requests union by group. An exhausted bare request is invalid.
 
 Requests are accepted on `¬` and `¬↳` deferrals, a `⇉` picking dispatch, and a command-line link entry. An ordinary link, immediate composition and a `⫽` dispatch-set member refuse them. The outer operator of a command-line entry is ignored; its title still supplies requests. A diagram link's tooltip supplies the same title grammar.
 
