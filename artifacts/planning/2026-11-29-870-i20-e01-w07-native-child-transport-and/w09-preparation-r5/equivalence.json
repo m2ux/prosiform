@@ -1,0 +1,31 @@
+{
+  "state": "prepared-not-released",
+  "product_head": "1c5f7d3a93a13796772c79a2c98e9aea9d89edcb",
+  "freeze_sha256": "3590ca53c9b81a226cf28797d122b12fd41c0ee5be34687b484bf9bf830052a1",
+  "source_bundle_and_compiler_modules_match_w07_exactly": true,
+  "compiler_bytes_match_completed_30ee_full_check": true,
+  "reviewed_runtime_owner_revision": "217ed9434b66c9638b32db43997a8029385f8025",
+  "runtime_owner_sha256": "dd7a5a73f6db7f740a2f6f9b46c882fe510fd789932e7d581505206f205ebeec",
+  "test_only_bridge": "Explicit unsolicited-turn usage identity; runtime owner byte-identical to independent PASS.",
+  "matched_prompt_sha256": "e79727e63731172d14baa70b3e2605bd293797b8a5f7543cb4b36b8701fac057",
+  "selected_child_bytes": 602,
+  "selected_child_sha256": "575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96",
+  "native_contexts_started": 0,
+  "attempt_native_workspace_absent": true,
+  "native_client_sha256_matches_w07": true,
+  "historical_contexts": 5,
+  "known_historical_token_subset": 437899,
+  "aggregate_all_attempt_tokens": null,
+  "native_cost_usd": null,
+  "retained_unreleased": [
+    "w09-preparation",
+    "w09-preparation-r2",
+    "scratch-r3",
+    "scratch-r4"
+  ],
+  "existing_public_snapshots": {
+    "revision": "c297d9a31ed942386b7a01942d21d22d835079c5",
+    "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2",
+    "manifest": "snapshot-manifest.json"
+  }
+}

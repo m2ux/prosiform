@@ -1,0 +1,156 @@
+{
+  "state": "prepared-not-released",
+  "prepared_at": "2026-11-29T17:14:11.618902+00:00",
+  "product": "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e01/w07-native-child-transport-and",
+  "product_head": "1c5f7d3a93a13796772c79a2c98e9aea9d89edcb",
+  "workspaces_root": "/tmp/pf-i20-w09-final-r5/workspaces",
+  "baseline_source": "cbcfd090ae48b4df6e62edd5913aada151c1cd2a",
+  "harness": "codex",
+  "model": "gpt-6.1-sol",
+  "effort": "high",
+  "contexts_max": 4,
+  "arms_max": 2,
+  "timeout_seconds_per_arm": 600,
+  "token_cap_per_arm": 500000,
+  "cost_usd": null,
+  "native_client": {
+    "executable": "/home/mike1/.codex/packages/standalone/releases/0.172.0-x86_64-unknown-linux-musl/bin/codex",
+    "sha256": "ad83b94c093f0cdd8176a6bc8005a461bdf23a759863e157d40f562b8a9d664d",
+    "version": "codex-cli 0.172.0",
+    "command": [
+      "/home/mike1/.local/bin/codex",
+      "--config",
+      "features.multi_agent_v2=true",
+      "--config",
+      "features.multi_agent_v2_dynamic_tools=true",
+      "--config",
+      "agents.max_concurrent_threads_per_session=1",
+      "--config",
+      "agents.max_depth=1",
+      "--config",
+      "agents.default_subagent_model=\"gpt-6.1-sol\"",
+      "--config",
+      "agents.default_subagent_reasoning_effort=\"high\""
+    ]
+  },
+  "scenario_adapters": {
+    "changed-pick-run.py": "a1f1a2ed6eef4f0fcaac0468fb7f92e7e5a4280765f792a3aafbedcaf548f5ee",
+    "changed-pick-observe.py": "66af05f37dac4fec258ddc5386d05c3a02a05baeabd086a51eba74bdcd1ad4b2",
+    "changed-pick-preflight.py": "a4e4c71ef50e2abd82db7c8ef4a08769fdc13d6bfdd6eba16e24f7ef3c72866b"
+  },
+  "adapter": {
+    "run.py": "87979961e772e73725ee94f0afd4d57556bfcc5e4b18979c334a1242d9dd2cb7",
+    "harness.py": "22de647e26a28869e13594d1c0d483c0e558ed856b5ec7313b206f522e885fac",
+    "codex_agent.py": "dd7a5a73f6db7f740a2f6f9b46c882fe510fd789932e7d581505206f205ebeec",
+    "score.py": "2d4d5ca3092a864bfa2dbcdf9b6535399665b35f1ca0c4ac9fec221ac556f188",
+    "workflow.py": "85f07ea28334d99266726208932a295c9c3e3c0157b9e35d33b02fc21ffa630b",
+    "instruction-bundle-set.md": "72196f528b6ab4f6000ec05af66271e5261d4fd61263d85d494200b92df78465",
+    "RUNBOOK.md": "94e90e6c2f328b36ba608a7e5cea9ca71004a70c292519fac2e34f75810aae85"
+  },
+  "arms": {
+    "control": {
+      "sources": {
+        "bundle-set/component-alpha.md": "2866f6fab7065a5bcfc134a3678b4c6ff897230821d7e11291a1d6b23a3ec9e3",
+        "bundle-set/component.md": "b2e888badbbc123e62c5319ac372c6a882607ac2650ddfc9037d79cb1708311b",
+        "bundle-set/states/choose.md": "238d2250f6a261a2cf4ee4addc660ad39a1b83215f39294d16da11f6e44dc115",
+        "bundle-set/states/entry.md": "bc9e52e4cb27483bac78c864aad837d4aef66d065b3c13ff4862781ad2f07e33",
+        "bundle-set/states/exit.md": "b6b3a8045b4c4caaf5f703f0ce7603c073e67059fc9abc44fae18c21b31412e6",
+        "bundle-set/test-large.md": "5cbe251cd707027a83feacea2bfbaf1b23dbd96a5d80a0eb7928a308390f10fb",
+        "bundle-set/test-small.md": "cda731907ed79a4272be012455e5e3de0ce24b12a62ed86b5d7b285489dc4db4",
+        "bundle-set/test.md": "c24498ede28604db2d4eaefa4950b3f2d928faa8c3caa01189e588830b60c04d",
+        "bundle-set/worker.md": "8321918dd661944804c5107ee093d822dac455aef9362e0f7b14a237802e5b6a",
+        "bundle-set/workflow.md": "91ed480ea9d81256581cef9d2ffe3ecb0877450caf2952d96614b5556e391b68",
+        "scenarios.toml": "b32bfc3e9fd891c8dad2b773806bd251ad3a569b081418e7432125bbcf69f428"
+      },
+      "bundles": {
+        "worker__check-alpha+large.bundle.md": "cdcd429ba22ab1311fb9e4690e161efcb388eff9dbda9e4260b45ae38a6a1f48",
+        "worker__check-alpha+small.bundle.md": "575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96",
+        "workflow.bundle.md": "fa31b1d6ae3796c50ad85d6dd79f3840bab27a64611dfb1159314ab35f2df8b3"
+      },
+      "compiler": {
+        "revision": "cbcfd090ae48b4df6e62edd5913aada151c1cd2a",
+        "package": "/home/mike1/.local/share/uv/tools/prosiform/lib/python3.13/site-packages/prosiform",
+        "executable": "/home/mike1/.local/share/uv/tools/prosiform/bin/pf",
+        "version": "pf 0.37.0 (prosiform-markdown)",
+        "python_modules": {
+          "__init__.py": "baf371533409bb23fb4de79ab2f3c22d8b546bc79de63c87afb7fe1937b55896",
+          "access.py": "ec2b8230a3b7ce07c59b016f93291643f3884e9a64ede086af67e83174ebbc44",
+          "bundle.py": "12a14f0d5d3419880ea6906dd96879a0b3bec64af7264b3f354a8dee5c4d9f31",
+          "candidate.py": "2b85950933fca92f80c9d22ddbcbf79fe979b4b56fbebe1413282f448971d572",
+          "cli.py": "bff7ea0fb25daf2d84c35a4761cdfbfa37b6aeb5f8bba30a0183d99ecead6523",
+          "closure.py": "21ad57372f0014ba19e2c5f2e20f6195ce7596932770ff64689d9a7566c45a00",
+          "composition.py": "c32e3dccf8edaed8be5081d3ecb8c2c70ef964b325215d498a7ae4090444c382",
+          "diagnostics.py": "c83d57db8facdf4d4c81ff693153edaabfeaa784f89df6a71fade1fc4e1bc340",
+          "dispatch.py": "b3074a7ac26fcf18f0d3ad4d9b833194927b1627ac03a9215aec4d035074e9b3",
+          "entry.py": "958ba38faa4af2a097da07175327fd267cb3b7aa94a8d714727ba67f282cb497",
+          "grouping.py": "131ef88d81bd22273ad4b3dafaf8f254dad9370911c481201bb63022ccb3a8b3",
+          "heading.py": "c8ab1a93d5641faeda9a4bffab80187691ae96bb739ebed246324ff65f38bc46",
+          "limits.py": "8376c8c624cf674605dc40dcb9fde5f9c8c5a0d52b91453b8348770a1d9ab1b2",
+          "marks.py": "41cc73ada9362cb7a5b4f271a45e3cb700190058c72e92b644db0ddadfd00dd8",
+          "metadata.py": "9fe8f247d194a331fe92ebcbbc767d46f46ad5311702c437848d452eede3d0dd",
+          "preamble.py": "de3249b4adbf160553f0ce0205f5a0ead52bc3a6b44ad2d2e499b886586e80eb",
+          "profile.py": "b57ce33645c2d040161c3e03f2fd8680bcb53189cc60368b3c6e7ffbd71a521f",
+          "provenance.py": "ae72dfc7ba56e7ad88ac3ae48acf681935b8c0bead293c65be544e6d8109899d",
+          "pruning.py": "6d0167f8d356274fea64b81748b0b403ca82b64ed7a25f3c63326c6ab0a67463",
+          "rewrite.py": "e1c314b2e8d109bff3235ddc53f0d248ff81afe097f402108ec458eea0abd19e",
+          "source.py": "fea02e5a78b7f1b541b24dcab5ba898032e4fbf78c0f4669d7795a41291debfd",
+          "tags.py": "14ab40559b35699c2dc68cfcd83136bab247ac8aaef930f25eddcaf74382aa86"
+        }
+      },
+      "instruction_sha256": "e79727e63731172d14baa70b3e2605bd293797b8a5f7543cb4b36b8701fac057"
+    },
+    "candidate": {
+      "sources": {
+        "bundle-set/component-alpha.md": "2866f6fab7065a5bcfc134a3678b4c6ff897230821d7e11291a1d6b23a3ec9e3",
+        "bundle-set/component.md": "b2e888badbbc123e62c5319ac372c6a882607ac2650ddfc9037d79cb1708311b",
+        "bundle-set/states/choose.md": "06b830180a0328a830ca476153971deef8ee076052bb8ca3c11ba5c6beb72c0d",
+        "bundle-set/states/entry.md": "bc9e52e4cb27483bac78c864aad837d4aef66d065b3c13ff4862781ad2f07e33",
+        "bundle-set/states/exit.md": "b6b3a8045b4c4caaf5f703f0ce7603c073e67059fc9abc44fae18c21b31412e6",
+        "bundle-set/test-large.md": "5cbe251cd707027a83feacea2bfbaf1b23dbd96a5d80a0eb7928a308390f10fb",
+        "bundle-set/test-small.md": "cda731907ed79a4272be012455e5e3de0ce24b12a62ed86b5d7b285489dc4db4",
+        "bundle-set/test.md": "c24498ede28604db2d4eaefa4950b3f2d928faa8c3caa01189e588830b60c04d",
+        "bundle-set/worker.md": "07487ed6a0564db5d738f49bd0f76ca4ef77f139560d7fb8f1a7a3c036df58d7",
+        "bundle-set/workflow.md": "91ed480ea9d81256581cef9d2ffe3ecb0877450caf2952d96614b5556e391b68",
+        "scenarios.toml": "b32bfc3e9fd891c8dad2b773806bd251ad3a569b081418e7432125bbcf69f428"
+      },
+      "bundles": {
+        "worker__check-alpha+large.bundle.md": "cdcd429ba22ab1311fb9e4690e161efcb388eff9dbda9e4260b45ae38a6a1f48",
+        "worker__check-alpha+small.bundle.md": "575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96",
+        "workflow.bundle.md": "d701b7b7ee6a4457b3a92aa4b70f39dcdad112e590e11ab26df183ad13b27418"
+      },
+      "compiler": {
+        "revision": "1c5f7d3a93a13796772c79a2c98e9aea9d89edcb",
+        "package": "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e01/w07-native-child-transport-and/src/prosiform",
+        "executable": "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e01/w07-native-child-transport-and/src/.venv/bin/pf",
+        "version": "pf 0.37.0 (prosiform-markdown)",
+        "python_modules": {
+          "__init__.py": "baf371533409bb23fb4de79ab2f3c22d8b546bc79de63c87afb7fe1937b55896",
+          "access.py": "ec2b8230a3b7ce07c59b016f93291643f3884e9a64ede086af67e83174ebbc44",
+          "bundle.py": "12a14f0d5d3419880ea6906dd96879a0b3bec64af7264b3f354a8dee5c4d9f31",
+          "candidate.py": "2b85950933fca92f80c9d22ddbcbf79fe979b4b56fbebe1413282f448971d572",
+          "choice_groups.py": "3ee225dc9a1a5060b16d0c3c306004c7577611509c8b2b02a4516aaa330a7d36",
+          "cli.py": "6b7ca7e8ce41fab5eec78337500a2cc544a01bd45a8261fd81b4932c67770bdb",
+          "closure.py": "c2b2452425c54d644ffd35f3c12840527e49aae945716480c78c717e463d7ae2",
+          "composition.py": "c32e3dccf8edaed8be5081d3ecb8c2c70ef964b325215d498a7ae4090444c382",
+          "diagnostics.py": "c83d57db8facdf4d4c81ff693153edaabfeaa784f89df6a71fade1fc4e1bc340",
+          "dispatch.py": "b3074a7ac26fcf18f0d3ad4d9b833194927b1627ac03a9215aec4d035074e9b3",
+          "entry.py": "958ba38faa4af2a097da07175327fd267cb3b7aa94a8d714727ba67f282cb497",
+          "grouping.py": "131ef88d81bd22273ad4b3dafaf8f254dad9370911c481201bb63022ccb3a8b3",
+          "heading.py": "c8ab1a93d5641faeda9a4bffab80187691ae96bb739ebed246324ff65f38bc46",
+          "limits.py": "8376c8c624cf674605dc40dcb9fde5f9c8c5a0d52b91453b8348770a1d9ab1b2",
+          "listing.py": "e5f2db1764bcd8dbe255f66b1b58ec9c036dea9d95fd00c20ad83fe81343e9ab",
+          "marks.py": "41cc73ada9362cb7a5b4f271a45e3cb700190058c72e92b644db0ddadfd00dd8",
+          "metadata.py": "27b73bba2d68541b777203b7c300b37dd394061ba1a0fab0f38d05ab420f5a88",
+          "preamble.py": "de3249b4adbf160553f0ce0205f5a0ead52bc3a6b44ad2d2e499b886586e80eb",
+          "profile.py": "b57ce33645c2d040161c3e03f2fd8680bcb53189cc60368b3c6e7ffbd71a521f",
+          "provenance.py": "ae72dfc7ba56e7ad88ac3ae48acf681935b8c0bead293c65be544e6d8109899d",
+          "pruning.py": "6d0167f8d356274fea64b81748b0b403ca82b64ed7a25f3c63326c6ab0a67463",
+          "rewrite.py": "e1c314b2e8d109bff3235ddc53f0d248ff81afe097f402108ec458eea0abd19e",
+          "source.py": "fea02e5a78b7f1b541b24dcab5ba898032e4fbf78c0f4669d7795a41291debfd",
+          "tags.py": "2d447354edaa21c9c87f8a3ba0d843301d57596f15e048df515fc3ef7c502c51"
+        }
+      },
+      "instruction_sha256": "e79727e63731172d14baa70b3e2605bd293797b8a5f7543cb4b36b8701fac057"
+    }
+  }
+}

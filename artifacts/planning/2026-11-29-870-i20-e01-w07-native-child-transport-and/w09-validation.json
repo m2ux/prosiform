@@ -1,21 +1,37 @@
 {
-  "product_revision": "a053683dabc8bfd6651375d1ceca2b370a3f207b",
-  "reviewed_base_revision": "7364bf4d9e1524d262992e8fff96b2edbd4cd738",
+  "product_revision": "1c5f7d3a93a13796772c79a2c98e9aea9d89edcb",
+  "reviewed_runtime_revision": "217ed9434b66c9638b32db43997a8029385f8025",
+  "runtime_owner_byte_identical_to_independent_pass": true,
+  "make_check_revision": "30ee0cb8fdd40d185c8308225aef6c2e7b7a31eb",
   "make_check_passed": true,
+  "compiler_byte_identity_bridge": true,
   "source_tests": 2192,
   "harness_tests": 1395,
   "corpus_fixtures": 822,
-  "evaluation_tests_passed": 900,
-  "native_adapter_tests_passed": 56,
+  "evaluation_revision": "217ed9434b66c9638b32db43997a8029385f8025",
+  "evaluation_tests_passed": 904,
+  "native_adapter_tests_passed": 60,
+  "final_test_only_targeted_checks_passed": 3,
+  "ruff_passed": true,
+  "mypy_files": 117,
   "named_calibration_checks": 55,
   "missing_fact_checks": 34,
-  "make_check_log_sha256": "7b7bc4dc5af7f76ea953b88a80310f7cc3bd8ea770d61e7f72d08a12f28678b8",
-  "evaluation_log_sha256": "798645927687c11172aa9eb2c51d2e3ae794b6d41662881003babff7e3ea1657",
+  "reverse_activity_regressions": {
+    "separate_response_groups": "failed-before-passed-after",
+    "shared_response_group": "failed-before-passed-after"
+  },
+  "stale_turn_fixture": "Usage names its existing unsolicited-turn; no incidental turn is introduced.",
   "logs_retained_locally": true,
-  "early_creation_activity_regression": "reproduced unfinished before fix; correct native turn completion after fix",
-  "late_followup_activity_regressions": "distinct new child turn accepted; prior Question never reused",
+  "receipt_sha256": {
+    "pf-i20-w09-r3-check.log": "199ad62d13fd0780b3b228ef60a559d93628cac667ab883b5ace47f006a4f361",
+    "pf-i20-w09-call-order-eval-harness.log": "b868037980bba89c5ab0e37681f028bd567778d9368c3aa2972f534913bc6d33",
+    "pf-i20-w09-call-order-focused.log": "e8acea1e1ba645a9f35aa5c0b94d42d996aa513a396216745741663ac61af598",
+    "pf-i20-w09-reversed-followup-before.log": "85c7bd950c08636e18fb71e9a4bf378be24568885418f33b14a9ac0547027f9e",
+    "pf-i20-w09-explicit-turn-focused.log": "c61779e93ffe469610f0af057c1029955fdc8b43d60be6f756bb174d2d95c1d6"
+  },
   "native_contexts_started_by_w09": 0,
   "native_attempt_marker_absent": true,
-  "delta_review_pending": true,
-  "new_native_release_required": true
+  "independent_order_review": "PASS",
+  "new_native_release_required": true,
+  "active_freeze_sha256": "3590ca53c9b81a226cf28797d122b12fd41c0ee5be34687b484bf9bf830052a1"
 }
