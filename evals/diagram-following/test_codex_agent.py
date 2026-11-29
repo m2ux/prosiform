@@ -273,7 +273,7 @@ def test_followup_cannot_consume_an_unsolicited_turn_before_its_raw_call() -> No
         *finished("child", "Done: unrelated.", "unsolicited-turn"),
         *followup,
         call("b", "child", tool="followup_task"),
-        usage("child", 70),
+        usage("child", 70, "unsolicited-turn"),
         usage("root", 100),
         *finished("root", "Done."),
     ]
