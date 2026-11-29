@@ -1,27 +1,27 @@
 {
-  "product_sha": "6517ce6941f072eadda5ea7d2376a0f356bfba52",
+  "product_sha": "c0851e9de1f180f3b3aeb78aca0cbd64b29081fb",
   "base_sha": "cbcfd090ae48b4df6e62edd5913aada151c1cd2a",
   "check": "make check-all",
   "required_target_set": "identical to make check CHECKS",
   "exit_status": 0,
   "source_tests": 2189,
-  "harness_tests": 1348,
+  "harness_tests": 1350,
   "corpus": {
-    "fixtures": 793,
-    "pass": 793,
+    "fixtures": 795,
+    "pass": 795,
     "fail": 0,
     "awaited": 0
   },
-  "new_choice_fixtures": 82,
-  "new_choice_fixture_files": 650,
-  "changed_files": 706,
+  "new_choice_fixtures": 84,
+  "new_choice_fixture_files": 660,
+  "changed_files": 719,
   "legacy_expected_bundle_diffs": [],
   "conformance": {
     "clauses": 401,
     "uncovered": 74,
     "stale_declarations": 0
   },
-  "check_log_sha256": "ecaa558f9bbfbc34f34edd89551da907e3f72cb7491e4363c43e7086b8ab425c",
+  "check_log_sha256": "793584dcf6f972fb54c3a6d192d4e7b79af3bd6ecf51d6b0a7d3fc142f7aab73",
   "retained_local_failure_log_sha256": {
     "pf-i20-joined-check-01.log": "57cc25b6ff25dabae80610aa9982db30e95f761ad79fee1d87675f110d785fbe",
     "pf-i20-joined-check-02.log": "387ddc4180cded49dd9b69679f28c1bdeebebf1a64f6ee8e1b6cb9634c104eae",
@@ -32,6 +32,7 @@
     "pf-i20-full-corpus-migrated-first.log": "e1662c5d339577a7ab0198f4788eaf411ea332bde6ba0cba1fd5c928cf7c4124"
   },
   "native_trials": 0,
-  "cross_family_review": "two complete low-effort public source reviews running; no pass claimed",
-  "task_pr": "https://github.com/m2ux/prosiform/pull/895"
+  "cross_family_review": "A PASS; B findings addressed in byte-identical compiler/test closure; final delta review pending",
+  "task_pr": "https://github.com/m2ux/prosiform/pull/895",
+  "prior_exact_head_evidence": "67f972f09372014001d79e6b3b267a9f184e01f7"
 }

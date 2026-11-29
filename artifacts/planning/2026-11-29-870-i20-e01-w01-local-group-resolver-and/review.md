@@ -2,7 +2,7 @@
 
 ## Source Review Status
 
-The required cross-family source review is incomplete. Two complementary low-effort passes are running against public product commit 6517ce6941f072eadda5ea7d2376a0f356bfba52, with 600-second and USD 3 bounds each. They cover every changed path: A covers the compiler and returned-fact tests with full callers; B covers the complete remaining corpus, documentation and tests with relevant full definitions. Neither pass assumes the other's result or native execution.
+Complete complementary static reviews ran on public product commit 6517ce6941f072eadda5ea7d2376a0f356bfba52. [Pass A](review-A-low.json) returned PASS; [Pass B](review-B-low.json) requested two missing corpus observations and alignment of three active guide pins. No compiler correctness defect with a public counterexample was asserted. The bounded closure delta at c0851e9de1f180f3b3aeb78aca0cbd64b29081fb retains byte-identical compiler and source-test trees, proved by [the equivalence inventory](review-core-equivalence.json). Final closure review is pending; no complete review pass is claimed yet.
 
 ## Inputs And Isolation
 
@@ -18,3 +18,12 @@ The required cross-family source review is incomplete. Two complementary low-eff
 ## Review Focus
 
 The independent review examines local identity, first-selector and ordered-pick phases, per-group aggregation before preset conflicts, exact dispatch-context transport, direct proof versus self-selected content, deferred future responsibility, current budget ceilings and captured-input integrity. This is static source review; no native caller/child trial or W05 arm is consumed.
+
+
+## Findings And Bounded Closure
+
+1. B's whole-document dispatch coverage gap is addressed by `a-whole-document-dispatch-needs-its-relevant-choice`. The original whole target followed by a picking target carries the default brief and routed Notes. It observes the admitted target-cardinality refusal at the first link, while existing copy/brief checks retain their original purposes.
+2. B's ordinary-only entry uncertainty is addressed by `an-ordinary-entry-pick-without-alternatives-is-refused`, using the exact former input. The local contract intentionally refuses an exhausted bare request before validating an ordinary pick; successful ordinary presets remain observed separately.
+3. B's active pin inconsistency is addressed in docs/README.md, hierarchy.md and composition.md. Historical frozen pins and evidence remain intact.
+
+A's remaining points are explicitly uncertainties rather than established defects: repeated discovery cost under per-traversal ceilings, the dispatch-record invariant behind exact cache lookup, and pre-existing whitespace stub matching. Current Limits owns immutable ceilings and each traversal counts its distinct selected sources; group tests and corpus observe the admitted supplied-ceiling/context boundaries without claiming a global work budget. Current dispatch records are populated by dispatch_choices before compose and keyed by target fragment/authored tags; the carried/copy and P17a cases observe supported contexts. Ordinary/stub key grammar is preserved. Root inspection resolves A's profile operator uncertainty: profile.marked_tag delegates to marks.marked, whose operators exclude question mark; selector/group validation owns question-prefixed tokens and operator-bearing group names. R12/R21 and entry controls observe those boundaries. No runtime or native observation is inferred from either review.

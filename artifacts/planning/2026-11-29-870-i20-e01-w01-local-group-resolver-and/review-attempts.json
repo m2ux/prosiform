@@ -52,18 +52,26 @@
       "effort": "low",
       "limit_seconds": 600,
       "budget_usd": 3,
-      "status": "running",
+      "status": "completed",
       "input_sha256": "766a1d6e3a95029c40533f15dae6b370b238ddedeb20a57b4fa75946fb51df62",
-      "provider_receipt": null
+      "exit_status": 0,
+      "receipt": "review-A-low.json",
+      "duration_ms": 181477,
+      "cost_usd": 0.2514202,
+      "verdict": "PASS"
     },
     {
       "id": "B-low",
       "effort": "low",
       "limit_seconds": 600,
       "budget_usd": 3,
-      "status": "running",
+      "status": "completed",
       "input_sha256": "0c0cc3345b3f4203f6bebbf9390b66691ddcd929ac5d43df4bf761f4dca41dd4",
-      "provider_receipt": null
+      "exit_status": 0,
+      "receipt": "review-B-low.json",
+      "duration_ms": 174226,
+      "cost_usd": 0.2574902,
+      "verdict": "REQUEST CHANGES"
     }
   ]
 }

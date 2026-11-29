@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 174063,
+  "stop_reason": "end_turn",
+  "session_id": "603dec08-77fc-4534-87ad-7dad70d5be0b",
+  "total_cost_usd": 0.2574902,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 333,
+    "cache_read_input_tokens": 301042,
+    "output_tokens": 22605,
+    "output_tokens_details": {
+      "thinking_tokens": 21304
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 333,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 22605,
+        "cache_read_input_tokens": 301042,
+        "cache_creation_input_tokens": 333,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 333
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 22605,
+      "cacheReadInputTokens": 301042,
+      "cacheCreationInputTokens": 333,
+      "webSearchRequests": 0,
+      "costUSD": 0.2574902,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 21304,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 333,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "**REQUEST CHANGES.** I found no hard correctness defect in `choice_groups.py` or `metadata.py` or in any fixture expectation I traced by hand. The findings below are test-coverage and consistency issues, with the uncertainty stated. I made no runtime observations. `cli.py` is only partly supplied, so I could not trace its code paths.\n\n**1. Two tests were rewritten to avoid a path, which drops an observation (medium confidence).**\n- Owner: `src/tests/test_cli.py`, `test_a_picking_dispatch_s_brief_fails_at_the_picking_dispatch`.\n- The parametrized case `([\"[\u21c9 Stage](stage.md)\"], \"stage.md#given\", COPY_REMEDY)` became `[\u21c9 Stage](stage.md#given)`.\n- The inline case `'1. [\u21c9 Stage](stage.md)\\n2. [\u21c9 Stage](stage.md \"?\")'` became `stage.md#steps`.\n- Minimal counterexample: a whole-document `\u21c9` dispatch of a document with a default brief and a routed `## Notes` link is no longer exercised. Neither the failing copy diagnostic nor the success case for that shape is observed.\n- If the whole-document dispatch now fails earlier at the carried-document cardinality check, that is a real change in diagnostic order. It is untested and undocumented, and the contract's phase ordering does not mention it.\n- Uncertainty: I cannot see `cli.py`, so I cannot tell whether the old input is unreachable or merely unchecked.\n- Needed: keep a whole-document brief dispatch case, or add a fixture or test that pins the new outcome.\n\n**2. An end-to-end entry-pick observation was removed (low to medium confidence).**\n- Owner: `src/tests/test_entry_presets.py`, renamed from `test_both_consumers_call_the_shared_reader`.\n- The old test ran `'[Guide](guide.md \"other, ?\")' --pick draft` through `invoke` and asserted exit status 0.\n- The new test only calls `cli.entry(...)` and checks `tags` and `entry_picks`. Nothing here confirms that the entry's pick still bundles with a `?` title and one pick.\n- The fixtures `an-entry-names-one-pick-for-each-open-group` and `a-fixed-harness-entry-requests-a-named-profile` cover entry picks with named groups.\n- Gap: the old case used a `guide.md` without declared alternatives, so it has no equivalent fixture.\n- Needed: confirm this is intended and cover it with a fixture if so.\n\n**3. The design-link pin is only partly migrated (low confidence).**\n- Owner: docs.\n- The diff moves the design links in `README.md`, `glossary.md`, `references.md`, `selection.md`, `sources.md`, `validation.md` and `invocation.md` to `25b9048e\u2026`.\n- `docs/hierarchy.md` and `docs/composition.md` still link `119c12e2\u2026`.\n- `references.md` now cites a `#local-choice-groups` anchor that only exists at the new pin. Both pins may be valid, but the docs point at two design revisions.\n- Needed: update the remaining links or state why they stay.\n\n**Verified as consistent:**\n- Selector phase order: lexical raw-token order, then picks in command-line order, then cardinality.\n- Unnamed-group handling and group-identity normalization.\n- Filename identity: declared spelling, code-point sort, percent-encoding. This includes the `\" Codex \"` case.\n- Reserved `?` preset names.\n- The guide and help text against the fixture `stdout_contains` strings.\n\n**Not covered by the supplied evidence:** the whole of `cli.py`, the diagnostics text for brief-dependency failures, and the `N22` irrelevant-request case. The map itself discloses the `N22` limit.",
+  "ttft_ms": 164639,
+  "type": "result",
+  "duration_ms": 174226,
+  "uuid": "6e416e20-1cf9-45d2-9e93-793705aa9522",
+  "ttft_stream_ms": 5040,
+  "time_to_request_ms": 160,
+  "first_content_frame_ms": 5040,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

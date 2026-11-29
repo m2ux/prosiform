@@ -1,8 +1,11 @@
 README.md
 checks/tests/test_authoring.py
+docs/README.md
 docs/architecture.md
+docs/composition.md
 docs/dispatch.md
 docs/glossary.md
+docs/hierarchy.md
 docs/references.md
 docs/selection.md
 docs/sources.md
@@ -400,6 +403,12 @@ fixtures/choice-groups/a-stub-is-an-invalid-pick/source/harness.md
 fixtures/choice-groups/a-stub-is-an-invalid-pick/source/production.md
 fixtures/choice-groups/a-stub-is-an-invalid-pick/source/profile.md
 fixtures/choice-groups/a-stub-is-an-invalid-pick/source/workflow.md
+fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/manifest.toml
+fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/body.md
+fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/epic-body.md
+fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/guide.md
+fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/stage.md
+fixtures/choice-groups/a-whole-document-dispatch-needs-its-relevant-choice/source/task-body.md
 fixtures/choice-groups/an-alternative-declared-brief-is-refused/manifest.toml
 fixtures/choice-groups/an-alternative-declared-brief-is-refused/source/claude.md
 fixtures/choice-groups/an-alternative-declared-brief-is-refused/source/codex.md
@@ -473,6 +482,10 @@ fixtures/choice-groups/an-open-group-dependent-brief-is-refused/source/profile.m
 fixtures/choice-groups/an-open-group-dependent-brief-is-refused/source/workflow.md
 fixtures/choice-groups/an-operator-bearing-choice-group-is-refused/manifest.toml
 fixtures/choice-groups/an-operator-bearing-choice-group-is-refused/source/workflow.md
+fixtures/choice-groups/an-ordinary-entry-pick-without-alternatives-is-refused/manifest.toml
+fixtures/choice-groups/an-ordinary-entry-pick-without-alternatives-is-refused/source/checked.md
+fixtures/choice-groups/an-ordinary-entry-pick-without-alternatives-is-refused/source/default.md
+fixtures/choice-groups/an-ordinary-entry-pick-without-alternatives-is-refused/source/guide.md
 fixtures/choice-groups/an-ordinary-link-selector-is-refused/manifest.toml
 fixtures/choice-groups/an-ordinary-link-selector-is-refused/source/claude.md
 fixtures/choice-groups/an-ordinary-link-selector-is-refused/source/codex.md

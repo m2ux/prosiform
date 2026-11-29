@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 181304,
+  "stop_reason": "end_turn",
+  "session_id": "4c6892bf-3e2b-4d7e-bcca-50091bc07bd2",
+  "total_cost_usd": 0.2514202,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 333,
+    "cache_read_input_tokens": 197042,
+    "output_tokens": 23038,
+    "output_tokens_details": {
+      "thinking_tokens": 21858
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 333,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 23038,
+        "cache_read_input_tokens": 197042,
+        "cache_creation_input_tokens": 333,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 333
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 23038,
+      "cacheReadInputTokens": 197042,
+      "cacheCreationInputTokens": 333,
+      "webSearchRequests": 0,
+      "costUSD": 0.2514202,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 21858,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 333,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "**PASS**: I found no concrete defect with a public counterexample in the supplied Pass A source. This is a source read only, with no runtime observation, and test counts are not treated as proof.\n\nI traced these paths and found each consistent with the contract and the supplied tests:\n\n- **Selector phase order.** `_requests` validates the lexically first normalized raw token, then `_picks` validates in command-line order, then cardinality and the dispatch limit run together, and only then do union checks run. `governing` calls `local_choices` before re-raising `agreed` or `layer` conflicts. That keeps same-group multiplicity and missing groups ahead of routing and layout conflicts (R31).\n- **Pending failures.** In `traverse` and `dispatch_choices`, `local_choices` runs before `context.pending` is raised. Selector and pick failures therefore pre-empt discovered cardinality and union failures, as required.\n- **Direct proof versus discovery.** The `choice_context` shortcut is conservative. It skips discovery only when every declared group is already selected or requested, or when the first lexical selector refusal is `malformed`, `unknown` or `fixed`. Discovery can only widen relevance and the selected union, so the shortcut cannot hide a refusal that discovery would add. Self-selected unions are rechecked by `resolved` and `governing` on the final traversal.\n- **Dispatch cache.** Records are keyed by `(fragment, authored tags)`, and the selector tokens are part of the authored tags. `alternatives_of` therefore sees the exact open group.\n- **Deferral relevance.** It uses the later-entry map with the carried names and no caller stub pairs, and it does not overwrite the dispatch record. This matches P17a.\n\nResidual risks, none of which I can turn into a counterexample from the supplied source:\n\n1. **Work and budget accounting.**\n   - Each `choice_context` runs a nested `traverse` with fresh per-traversal counters (`total`, `read`, `seen`), so input bytes and file counts are not aggregated across the run.\n   - `dispatch_choices` runs for every dispatch link in every fixed-point round, and again in the postponed loop.\n   - Nothing here bounds the total repeated discovery, so cost is roughly dispatch count times closure size.\n   - Whether this breaches a stated ceiling depends on `limits` semantics beyond what was supplied.\n2. **`alternatives_of` invariant.**\n   - It uses `next(...)` with no default and relies on `dispatch_choices` having recorded every picking-dispatch hop that `compose` later emits.\n   - I traced the brief, composed-copy and postponed paths and found them covered.\n   - A hop reachable only under a copy-specific substitution would raise `StopIteration` and surface as `E_UNEXPECTED_INTERNAL_ERROR`. I could not confirm or refute that case from the supplied sources.\n3. **Whitespace-keyed stub names.** `execute` adds `name.strip().casefold()` to `run`, while `matching_presets` and `entry_stubs` compare stubs with `name.casefold()`. A stub key with surrounding whitespace behaves as before, but the two spellings now diverge. This looks pre-existing and outside the choice contract.\n4. **Tag handling in source titles.** `marked_tag` now receives `tag_names(tags)` in `entry`, so a selector token carrying an operator mark is checked only by the resolver. The source-title path in `profile` was not supplied, so I could not confirm the equivalent check there.",
+  "ttft_ms": 173374,
+  "type": "result",
+  "duration_ms": 181477,
+  "uuid": "01697126-7600-4acc-ae51-66e8ed3c7a2d",
+  "ttft_stream_ms": 1217,
+  "time_to_request_ms": 171,
+  "first_content_frame_ms": 1217,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

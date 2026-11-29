@@ -1,4 +1,4 @@
-Product commit: 6517ce6941f072eadda5ea7d2376a0f356bfba52
+Product commit: c0851e9de1f180f3b3aeb78aca0cbd64b29081fb
 
 cd src && uv lock --check
 uv run --project src --frozen ruff check --config src/pyproject.toml src/prosiform src/tests checks evals
@@ -9,11 +9,11 @@ Success: no issues found in 115 source files
 python3 checks/reachability.py
 reachability check: 577 definition(s), each reached
 cd src && uv run --frozen pytest
-2189 passed in 7.34s
+2189 passed in 7.65s
 uv run --project src --frozen pytest --config-file src/pyproject.toml --rootdir . checks/tests
-1348 passed in 10.98s
+1350 passed in 10.47s
 uv run --project src --frozen python checks/corpus.py
-corpus check: 793 fixture(s), 793 pass, 0 fail, 0 awaited, 0 unexpected pass
+corpus check: 795 fixture(s), 795 pass, 0 fail, 0 awaited, 0 unexpected pass
 python3 checks/smoke.py
 smoke check: the installed command is named on the path, independent of the working directory, independent of this repository
 python3 checks/layout.py

@@ -109,3 +109,8 @@ Retained earlier observations distinguish expectation corrections from product d
 - No corpus result establishes a native caller/child behavioral trial, listing CLI, ledger schema or import implementation.
 
 - `an-invalid-entry-fragment-preempts-selector-resolution` preserves the initial target-fragment boundary for layout-only groups: the missing fragment reports `E_TARGET_NOT_FOUND`, exit 1, before an unknown selector. Its entry reference and chain are asserted; a command-line entry has no writing-source coordinate.
+
+## Cross-Family Review Closure Observations
+
+- `a-whole-document-dispatch-needs-its-relevant-choice` retains the original whole-document plain dispatch followed by a picking dispatch, with a default brief and routed Notes. Target cardinality refuses the first link at its writing coordinate before brief publication; the existing in-process copy/brief diagnostic checks retain their own fragments and assertions. This extends the P05/P15 boundary without claiming successful publication.
+- `an-ordinary-entry-pick-without-alternatives-is-refused` pins the original ordinary-only entry with title `other, ?` and `--pick draft`. The bare request is exhausted before picks are validated, under the admitted request-before-pick phase order; the admitted contract intentionally refuses its former success.
