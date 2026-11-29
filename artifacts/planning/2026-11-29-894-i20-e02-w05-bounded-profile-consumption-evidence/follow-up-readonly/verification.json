@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "followup_freeze_sha256": "d64a00da5357d8dbfff60d869be9080fd5f119673f8a61f3f8036d5022156502",
+  "methods_match_reviewed_freeze": true,
+  "raw_hashes_verified": true,
+  "raw_or_auth_material_published": false,
+  "opaque_native_identifiers_published": false,
+  "copied_auth_removed": true,
+  "four_distinct_created_contexts_verified": true,
+  "followup_has_no_fork_or_parent_thread": true,
+  "verification_method_sha256": "162286661eee660118b00765fca0ab82631bd2ac62de9b4c72c77e2f3b1a9823",
+  "arms": [
+    {
+      "arm": "fixture",
+      "created_contexts": 1,
+      "inference_turn_starts": 1,
+      "actual_tool_reply_bytes_match_selected_child": true,
+      "selected_child_sha256": "c5c66e3c9aafecb4ba5944e97b5c4af733cd7f9d40303e2e5d4ae511b4993d28",
+      "successful_selected_read_precedes_successful_write": true,
+      "only_admitted_tools": true,
+      "typed_artifact_equals_native_final": true,
+      "usage_is_final_cumulative_receipt_once": true,
+      "raw_sha256": "ddd66793405227e9df34df8a3c0c85d646b4eec99d91b70b470c60249f2bec8a",
+      "public_projection_sha256": "102a001aff29d08764689c5fabb01be06e24c3e230ac85a9e1c3d7093085a4e5",
+      "artifact_sha256": "99789c2530cb2c10e8b50f019c30533d5fe1dc845c1212ea23a829c029f14afa"
+    },
+    {
+      "arm": "production",
+      "created_contexts": 1,
+      "inference_turn_starts": 1,
+      "actual_tool_reply_bytes_match_selected_child": true,
+      "selected_child_sha256": "be80fcc8ca66a9a574ea8b26f88a6f960734543567d98a5e5838c71dcf877cef",
+      "successful_selected_read_precedes_successful_write": true,
+      "only_admitted_tools": true,
+      "typed_artifact_equals_native_final": true,
+      "usage_is_final_cumulative_receipt_once": true,
+      "raw_sha256": "a7558857ac9f7cf7d3314aa908d28dde56bc1ad60c38b0a76df85fb4f45f7fad",
+      "public_projection_sha256": "00ed008d0ef883b6d92fda848efdbc56087a81005f0529bdf02ef32040e61ca1",
+      "artifact_sha256": "a9c86d6276b2484db926a1ee8e9aa1826d34e2b0b672e54e96a9aa03ed8a2da6"
+    }
+  ]
+}

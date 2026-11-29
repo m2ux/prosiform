@@ -1,0 +1,42 @@
+{
+  "selected_field_consumption_passed": true,
+  "product_revision": "916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85",
+  "initial_attempts": {
+    "created_contexts": 2,
+    "inference_turn_starts": 0,
+    "passed": false,
+    "usage": null,
+    "result": "result.json"
+  },
+  "followup": {
+    "created_contexts": 2,
+    "inference_turn_starts": 2,
+    "passed": true,
+    "result": "follow-up-readonly/result.json",
+    "freeze_sha256": "d64a00da5357d8dbfff60d869be9080fd5f119673f8a61f3f8036d5022156502"
+  },
+  "task_created_contexts": 4,
+  "task_created_contexts_max": 4,
+  "task_inference_turn_starts": 2,
+  "task_inference_turn_starts_max": 2,
+  "threads_with_usage": 2,
+  "known_final_cumulative_usage_sum": {
+    "totalTokens": 112226,
+    "inputTokens": 111787,
+    "cachedInputTokens": 86400,
+    "cacheWriteInputTokens": 0,
+    "outputTokens": 439,
+    "reasoningOutputTokens": 82
+  },
+  "known_uncached_input_tokens": 25387,
+  "native_cost_usd": null,
+  "dynamic_tool_calls": 4,
+  "unrelated_profile_reads": 0,
+  "observed_elapsed_seconds_total": 26.798,
+  "limitations": [
+    "Two initial contexts have no native usage receipt; no inference turn was submitted.",
+    "One fresh consuming context per profile; no performance, reliability-rate or population claim.",
+    "Tool telemetry identifies the complete compiled child file; its selected field is included and typed result matches.",
+    "Consumer enters the compiled child directly; a native parent dispatch is outside this bounded observation."
+  ]
+}

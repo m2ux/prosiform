@@ -1,0 +1,80 @@
+{
+  "arm": "fixture",
+  "exit_status": 0,
+  "elapsed_seconds": 12.055,
+  "raw_sha256": "ddd66793405227e9df34df8a3c0c85d646b4eec99d91b70b470c60249f2bec8a",
+  "bridge_sha256": "33d7a4cdb9ce30986a22c3065838c14bf0f6f7bc7d87bcb4445de8985c96f847",
+  "stderr_sha256": "8e88b2a6effc09d1d9edbaad9b950b41c79604722e0631d2f6cb857d2e76064d",
+  "passed": true,
+  "contexts_observed": 1,
+  "effective_contexts": [
+    {
+      "type": "effective_context",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "provider": "openai",
+      "approvalPolicy": "never",
+      "instructionSources": [],
+      "writable_roots": [],
+      "network_access": false,
+      "runtime_roots": []
+    }
+  ],
+  "reads": [
+    {
+      "sequence": 52,
+      "path": "bundles/child.bundle.md",
+      "sha256": "c5c66e3c9aafecb4ba5944e97b5c4af733cd7f9d40303e2e5d4ae511b4993d28",
+      "bytes": 460,
+      "call": "tool-1"
+    }
+  ],
+  "tool_calls": [
+    {
+      "call": "tool-1",
+      "sequence": 51,
+      "tool": "read_file",
+      "success": true,
+      "completion_sequence": 53,
+      "arguments_sha256": "5949ebedf24cdf14aac5639897f1ea413f27cfe96a9f220c207655e85ed28d2a",
+      "path": "bundles/child.bundle.md"
+    },
+    {
+      "call": "tool-2",
+      "sequence": 83,
+      "tool": "write_file",
+      "success": true,
+      "completion_sequence": 84,
+      "arguments_sha256": "0a49c05ff05c00a7e049c385b9608be5a52f0f957a5c8d463d706b5975f6fe06",
+      "path": "actions/result.json",
+      "typed_content": {
+        "board_number": 810001
+      }
+    }
+  ],
+  "unrelated_read_attempts": [],
+  "result": {
+    "written": {
+      "board_number": 810001
+    },
+    "answered": {
+      "board_number": 810001
+    },
+    "typed_integer": true,
+    "artifact_sha256": "99789c2530cb2c10e8b50f019c30533d5fe1dc845c1212ea23a829c029f14afa"
+  },
+  "final_cumulative_usage_once_per_thread": {
+    "totalTokens": 56979,
+    "inputTokens": 56762,
+    "cachedInputTokens": 43648,
+    "cacheWriteInputTokens": 0,
+    "outputTokens": 217,
+    "reasoningOutputTokens": 38
+  },
+  "uncached_input_tokens": 13114,
+  "native_cost_usd": null,
+  "limitations": [
+    "One context per profile supports this consumption witness only; no performance or population inference.",
+    "The selected value is read within the compiled child file; the file tool has no section-level telemetry."
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "contexts_observed": 2,
+  "contexts_max": 2,
+  "arms": [
+    {
+      "arm": "fixture",
+      "passed": true,
+      "elapsed_seconds": 12.055,
+      "raw_sha256": "ddd66793405227e9df34df8a3c0c85d646b4eec99d91b70b470c60249f2bec8a",
+      "bridge_sha256": "33d7a4cdb9ce30986a22c3065838c14bf0f6f7bc7d87bcb4445de8985c96f847",
+      "stderr_sha256": "8e88b2a6effc09d1d9edbaad9b950b41c79604722e0631d2f6cb857d2e76064d",
+      "final_cumulative_usage_once_per_thread": {
+        "totalTokens": 56979,
+        "inputTokens": 56762,
+        "cachedInputTokens": 43648,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 217,
+        "reasoningOutputTokens": 38
+      },
+      "uncached_input_tokens": 13114,
+      "native_cost_usd": null
+    },
+    {
+      "arm": "production",
+      "passed": true,
+      "elapsed_seconds": 12.759,
+      "raw_sha256": "a7558857ac9f7cf7d3314aa908d28dde56bc1ad60c38b0a76df85fb4f45f7fad",
+      "bridge_sha256": "6b624ba4ac003a1f1f62301ac8d85b8e30b6e9f345f5f98085fefd30054eb13f",
+      "stderr_sha256": "8e88b2a6effc09d1d9edbaad9b950b41c79604722e0631d2f6cb857d2e76064d",
+      "final_cumulative_usage_once_per_thread": {
+        "totalTokens": 55247,
+        "inputTokens": 55025,
+        "cachedInputTokens": 42752,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 222,
+        "reasoningOutputTokens": 44
+      },
+      "uncached_input_tokens": 12273,
+      "native_cost_usd": null
+    }
+  ],
+  "method_sha256": "015c939da35be8dec0307c8cb2904e1db63b2d019bf75d3d915f807ea15316bf"
+}
