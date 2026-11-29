@@ -209,6 +209,55 @@ def test_a_parent_ending_with_a_running_child_records_unfinished() -> None:
     assert result["tokens"] is None
 
 
+def test_auto_forwarded_child_turn_can_complete_before_started_activity() -> None:
+    events = [
+        *group("a"),
+        *finished("child", "Done.", "early-child-turn"),
+        usage("child", 30, "early-child-turn"),
+        call("a", "child"),
+        usage("root", 100),
+        *finished("root", "Done."),
+    ]
+    result = summarize(events, "root")
+    assert result["starts"][0]["returned"] == "done"
+    assert result["tokens"] == 130
+
+
+@pytest.mark.parametrize("new_turn", [True, False])
+def test_followup_uses_a_distinct_turn_even_before_interacted_activity(
+    new_turn: bool,
+) -> None:
+    followup = group("b", response="followup-response")
+    followup[0]["params"]["item"].update(
+        {
+            "name": "collaboration.followup_task",
+            "arguments": json.dumps({"message": "Follow work.md with south."}),
+        }
+    )
+    events = [
+        *group("a"),
+        call("a", "child"),
+        *finished("child", "Question: which option?", "first-turn"),
+        *followup,
+    ]
+    if new_turn:
+        events.extend(finished("child", "Done: south.", "followup-turn"))
+    events.extend(
+        [
+            call("b", "child", tool="followup_task"),
+            usage("child", 70),
+            usage("root", 100),
+            *finished("root", "Done."),
+        ]
+    )
+    result = summarize(events, "root")
+    assert [start["returned"] for start in result["starts"]] == [
+        "question",
+        "done" if new_turn else "unfinished",
+    ]
+    assert result["tokens"] == (170 if new_turn else None)
+
+
 def test_missing_native_response_boundaries_are_a_plumbing_fault() -> None:
     events = [
         *group("a")[:1],

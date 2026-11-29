@@ -300,12 +300,16 @@ def projected_item(item: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
-    """Read native dispatch, response groups, reports and cumulative usage."""
+    """Read native dispatch, response groups, reports and cumulative usage.
+
+    Each dispatch consumes a distinct child turn; native child events can
+    precede their parent UI activity.
+    """
     pending: dict[tuple[str, str], list[str]] = {}
     groups: dict[tuple[str, str], tuple[str, str]] = {}
     calls: dict[tuple[str, str], dict[str, Any]] = {}
+    call_positions: dict[tuple[str, str], int] = {}
     starts: dict[tuple[str, str], tuple[int, dict[str, Any]]] = {}
-    reports: dict[str, list[tuple[int, str]]] = {}
     turn_first: dict[tuple[str, str], int] = {}
     turn_done: dict[tuple[str, str], int] = {}
     turn_text: dict[tuple[str, str], str] = {}
@@ -346,6 +350,7 @@ def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
                             "a native call ID has conflicting arguments"
                         )
                     calls[identity] = item
+                    call_positions.setdefault(identity, index)
         elif method == "rawResponse/completed":
             if isinstance(params.get("usage"), dict):
                 raw_usage[(thread, params["responseId"])] = params["usage"][
@@ -379,7 +384,6 @@ def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
                 and item.get("type") == "agentMessage"
                 and item.get("phase") == FINAL
             ):
-                reports.setdefault(thread, []).append((index, item["text"]))
                 turn_text[key] = item["text"]
                 if thread == root:
                     final = item["text"]
@@ -424,12 +428,14 @@ def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
                         "prompt": target,
                         "status": "completed",
                         "creation": creation,
+                        "callPosition": call_positions[identity],
                     },
                 ),
             )
         )
     ordered.sort(key=lambda entry: entry[1][0])
-    for identifier, (position, item) in ordered:
+    assigned_turns: set[tuple[str, str]] = set()
+    for identifier, (_position, item) in ordered:
         receivers = item.get("receiverThreadIds", [])
         if item.get("status") != "completed" or not receivers:
             continue
@@ -441,36 +447,25 @@ def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
         returned = []
         for agent in receivers:
             child_threads.add(agent)
-            next_start = next(
-                (
-                    later
-                    for _, (later, dispatch) in ordered
-                    if later > position
-                    and agent in dispatch.get("receiverThreadIds", [])
-                ),
-                len(events),
-            )
+            continuing = any(held[0] == agent for held in assigned_turns)
             child_turn = next(
                 (
                     key
                     for key, first in turn_first.items()
-                    if key[0] == agent and position <= first < next_start
+                    if key[0] == agent
+                    and key not in assigned_turns
+                    and (
+                        item["creation"] or continuing or item["callPosition"] <= first
+                    )
                 ),
                 None,
             )
+            if child_turn is not None:
+                assigned_turns.add(child_turn)
             ended = turn_done.get(child_turn) if child_turn is not None else None
-            complete_reports = [
-                (at, text)
-                for at, text in reports.get(agent, [])
-                if position <= at < next_start
-            ]
-            if ended is None:
-                report = None
-            else:
-                report = next(
-                    (text for at, text in complete_reports if ended <= at < next_start),
-                    turn_text.get(child_turn) if child_turn is not None else None,
-                )
+            report = (
+                turn_text.get(child_turn) if ended is not None and child_turn else None
+            )
             lines = (
                 [line.strip() for line in report.splitlines() if line.strip()]
                 if report is not None
