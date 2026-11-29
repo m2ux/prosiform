@@ -2,32 +2,24 @@
 
 ## Current Result
 
-Final source frozen; no native contexts started. Compiler source is integrated E01 741b4b3bfa07093342494a9effc0949c0d99bc16. The invoked compiler packages, bundle bytes, client binary, adapter scripts, instruction and workspace root are pinned. Static cross-family review and coordinator native release remain pending.
+The one released control attempt stopped on unauthorized credential refresh in 1.892 seconds. One root and zero children started; no workflow state or source/bundle read occurred. The candidate did not start. Usage and native cost are unavailable, not zero. This environmental refusal establishes no feature behavior or performance acceptance; AC9 remains open.
 
-## Instrument-Fit Checkpoint
+## Prepared And Verified
 
-The public synthetic scenario is supported by the unchanged scenario parser, bundle capture, native Codex adapter and scorer. Preliminary compiler source 599b3f81a65441f7ec39eda709b536e377c5aabf and released baseline cbcfd090ae48b4df6e62edd5913aada151c1cd2a both passed exact invoked-package source equality.
+The compiler source is integrated E01 741b4b3bfa07093342494a9effc0949c0d99bc16. Both invoked compiler module sets and bytes match their immutable revisions. Both selected child bundles contain their Contract and are byte-identical at SHA-256 575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96; caller bundles retain the named-versus-unnamed pick presentation difference. Source, client, owners, scripts, instructions and workspace are frozen in the unit final-v1/freeze.json.
 
-The control uses alpha as an ordinary preset with an unnamed test pick; the candidate uses fixed component group alpha and named ?test. Both small child bundles have SHA-256 dd0c2c36dc969ce227db4056b8b2ca52a6ddb2cafd4cd40e700e13b5ed6e84e1. Both large child bundles have SHA-256 febf7aeb611062c002f32e28d93423d79b0395086f60e99b579bd903fdf49bf1. Caller bundle hashes differ, as expected. These are preliminary compiler facts, not a final native freeze.
+The single supported native V1 mode is read back with multi_agent_v2=false, one child slot, depth one and matched child defaults. Raw native fork_context=false is required for history isolation. Calibration passes 42 named synthetic checks plus 22 missing-fact checks. These are instrument facts, not native behavior evidence.
 
-The first deterministic preparation failed because the scenario adapter supplied presets as a TOML array; the existing parser expects a comma-separated string. The adapter was corrected, and the complete preparation succeeded. No model was invoked by either preparation. The failed probe remains recorded here.
+## Static Review
 
-Supplemental synthetic calibration passes 25 named checks and 16 missing-fact controls. It includes native-shaped transcript parsing, failed child writes, caller-only writes, source/cwd/bytes/model/effort/lineage/status corruptions and a process-group stop on a second unique child start. Syntax compilation of all three scripts passes. These are instrument checks, with zero model contexts.
+Actual first-party Claude Sonnet 5.5 reviews retained every initial finding and both narrow deltas. Final narrow closure is PASS at engineering 7666e2fa578f61046d997fbf79a34bbdd3ea8259. Its non-blocking assumptions were verified against the exact frozen source and bytes. Static review cost totals USD 0.463546; this is separate from unavailable native cost. No tools or web calls occurred inside those reviews.
 
-## Context Boundary
+## Failure And Continuation
 
-The existing native adapter is retained. Its native configuration-only probe reads back one concurrent child slot, V1 depth one, default child model gpt-6.1-sol and high reasoning. The thin receipt monitor stops the arm on an observed extra start; a failed control gate prevents candidate execution. Neither concurrency nor the monitor is claimed as pre-creation lifetime enforcement. Acceptance requires exactly four observed contexts. Final source freeze and explicit release remain pending.
+The isolated auth-only profile copied an older persistent evaluation snapshot. Coordinator metadata-only comparison found that snapshot expired and the host credential unexpired. No credential contents are published. The unchanged preflight verified credential-file/configuration availability; it did not establish refresh health. The complete native error, gate, source/configuration audit and pair stop are retained in the unit record.
 
-The first configuration probe used the existing eval-owned home. The application generated a skills directory there, causing its next strict preflight to refuse that home. A fresh scratch eval root with an auth-only credential copy and the unchanged adapter isolation flags passes configuration readback. No credential contents are recorded. These probes start no model threads. The historical eval home and all unrelated data are preserved.
+A separately planned bounded execution task will use a fresh auth-only host snapshot, the same compiler/bundles/model and a new explicit four-context release. The failed root remains part of cumulative observations. No current-task retry, replacement model, additional case or private classifier trial is authorized.
 
-## Review
+## Earlier Instrument Evidence
 
-Cross-family static adjudication and final source/bundle review are pending. Native observations are pending. No AC9 completion is claimed.
-
-## Static Review Corrections
-
-The actual different-family review returned REQUEST CHANGES. All fourteen items are retained with implemented corrections or pinned-owner dispositions in the unit record. Corrected calibration passes 38 named checks and 20 missing-fact controls. The reviewed v3 freeze retains unchanged source741b and bundle bytes, with corrected scenario adapters. Narrow closure and native release remain pending; zero native contexts have started.
-
-## Current V1 Freeze
-
-The final contract/fork/receipt correction delta is recorded in the unit final-delta.md. Native V1 configuration is read back explicitly; child bundles contain their own complete answer contract. Calibration passes 42 named checks and 22 missing-fact controls. The current freeze is final-v1/freeze.json. Zero native contexts; narrow closure and coordinator release are pending.
+The instrument-fit and superseded final/final-reviewed snapshots preserve the initial source-format correction, config-only probes, static review findings and source-completeness correction. They are not the current released attempt. The current unit README links every source/bundle snapshot, review, calibration and native receipt.

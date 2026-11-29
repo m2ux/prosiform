@@ -1,0 +1,48 @@
+{
+  "source_head": "741b4b3bfa07093342494a9effc0949c0d99bc16",
+  "compiler": {
+    "revision": "cbcfd090ae48b4df6e62edd5913aada151c1cd2a",
+    "package": "/home/mike1/.local/share/uv/tools/prosiform/lib/python3.13/site-packages/prosiform",
+    "executable": "/home/mike1/.local/share/uv/tools/prosiform/bin/pf",
+    "version": "pf 0.37.0 (prosiform-markdown)",
+    "python_modules": {
+      "__init__.py": "baf371533409bb23fb4de79ab2f3c22d8b546bc79de63c87afb7fe1937b55896",
+      "access.py": "ec2b8230a3b7ce07c59b016f93291643f3884e9a64ede086af67e83174ebbc44",
+      "bundle.py": "12a14f0d5d3419880ea6906dd96879a0b3bec64af7264b3f354a8dee5c4d9f31",
+      "candidate.py": "2b85950933fca92f80c9d22ddbcbf79fe979b4b56fbebe1413282f448971d572",
+      "cli.py": "bff7ea0fb25daf2d84c35a4761cdfbfa37b6aeb5f8bba30a0183d99ecead6523",
+      "closure.py": "21ad57372f0014ba19e2c5f2e20f6195ce7596932770ff64689d9a7566c45a00",
+      "composition.py": "c32e3dccf8edaed8be5081d3ecb8c2c70ef964b325215d498a7ae4090444c382",
+      "diagnostics.py": "c83d57db8facdf4d4c81ff693153edaabfeaa784f89df6a71fade1fc4e1bc340",
+      "dispatch.py": "b3074a7ac26fcf18f0d3ad4d9b833194927b1627ac03a9215aec4d035074e9b3",
+      "entry.py": "958ba38faa4af2a097da07175327fd267cb3b7aa94a8d714727ba67f282cb497",
+      "grouping.py": "131ef88d81bd22273ad4b3dafaf8f254dad9370911c481201bb63022ccb3a8b3",
+      "heading.py": "c8ab1a93d5641faeda9a4bffab80187691ae96bb739ebed246324ff65f38bc46",
+      "limits.py": "8376c8c624cf674605dc40dcb9fde5f9c8c5a0d52b91453b8348770a1d9ab1b2",
+      "marks.py": "41cc73ada9362cb7a5b4f271a45e3cb700190058c72e92b644db0ddadfd00dd8",
+      "metadata.py": "9fe8f247d194a331fe92ebcbbc767d46f46ad5311702c437848d452eede3d0dd",
+      "preamble.py": "de3249b4adbf160553f0ce0205f5a0ead52bc3a6b44ad2d2e499b886586e80eb",
+      "profile.py": "b57ce33645c2d040161c3e03f2fd8680bcb53189cc60368b3c6e7ffbd71a521f",
+      "provenance.py": "ae72dfc7ba56e7ad88ac3ae48acf681935b8c0bead293c65be544e6d8109899d",
+      "pruning.py": "6d0167f8d356274fea64b81748b0b403ca82b64ed7a25f3c63326c6ab0a67463",
+      "rewrite.py": "e1c314b2e8d109bff3235ddc53f0d248ff81afe097f402108ec458eea0abd19e",
+      "source.py": "fea02e5a78b7f1b541b24dcab5ba898032e4fbf78c0f4669d7795a41291debfd",
+      "tags.py": "14ab40559b35699c2dc68cfcd83136bab247ac8aaef930f25eddcaf74382aa86"
+    }
+  },
+  "cwd": "/tmp/pf-i20-w05-final-741b-v4/workspaces/control",
+  "prompt_sha256": "c43bd6b57f107a608a7e3a06ca938cb24179341736644ee533d781fd782711d1",
+  "codex_version": "codex-cli 0.172.0",
+  "configuration": {
+    "native_contexts_started": 0,
+    "agents": {
+      "max_concurrent_threads_per_session": 1,
+      "max_depth": 1,
+      "default_subagent_model": "gpt-6.1-sol",
+      "default_subagent_reasoning_effort": "high"
+    },
+    "multi_agent_v2": false,
+    "harness_mode": "v1",
+    "limit_meaning": "one concurrently open spawned agent; not a lifetime creation cap"
+  }
+}

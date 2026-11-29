@@ -14,6 +14,21 @@ W04 owns the preset-listing compiler change. W05 prepares its bounded observatio
 | --- | --- |
 | [w05.md](w05.md) | Declared scope, criteria and checks |
 | [todos.md](todos.md) | Delivery steps |
+| [Outcome](outcome.md) | Actual authentication refusal and remaining acceptance |
+| [Outcome facts](outcome.json) | Exact context counts, unknown usage and source identity |
+| [Follow-up proposal](execution-follow-up-proposal.md) | Separate bounded execution after authentication repair |
+| [Final static PASS](final-static-closure-review.json) | Actual different-family final narrow closure |
+| [Final static input proof](final-static-closure-proof.json) | Anonymous public input verification |
+| [Final static attempt](final-static-closure-attempt.json) | Actual model/time/cost and input identity |
+| [Final source confirmation](final-source-confirmation.json) | All non-blocking source/pin assumptions checked |
+| [Native release](native-attempt/release.json) | Exact one-pair authorization |
+| [Native attempt](native-attempt/attempt.json) | Create-only attempt marker |
+| [Control transcript](native-attempt/native/control/transcript.jsonl) | Complete actual native event stream |
+| [Control session](native-attempt/native/control/session.json) | Authentication refusal and unavailable usage |
+| [Control gate](native-attempt/native/control/gate.json) | Failed evidence gate |
+| [Control source/configuration audit](native-attempt/execution/control.json) | Compiler, source, prompt and V1 readback |
+| [Pair stop](native-attempt/pair.json) | Candidate not started after failed control |
+| [Credential-material check](native-attempt/credential-scan.json) | Publication check, with credential files excluded |
 | [Narrow closure receipt](static-closure-review.json) | Actual fourteen-finding closure and remaining malformed-receipt fix |
 | [Narrow closure proof](static-closure-proof.json) | Anonymous immutable delta and owner input verification |
 | [Narrow closure attempt](static-closure-attempt.json) | Actual static model/input/time/cost limits |

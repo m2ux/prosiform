@@ -1,6 +1,6 @@
 {
-  "state": "final-v1-frozen-narrow-closure-and-native-release-pending",
-  "native_contexts_started": 0,
+  "state": "frozen-instrumentation-complete-native-auth-refusal",
+  "native_contexts_started": 1,
   "preliminary_freeze": {
     "state": "prepared-not-released",
     "prepared_at": "2026-11-29T12:06:27.128731+00:00",
@@ -292,7 +292,7 @@
   },
   "final_freeze_pending": null,
   "runtime_bound_pending": null,
-  "review_pending": "different-family static adjudication",
+  "review_pending": null,
   "supplemental_calibration": {
     "instrument_only": true,
     "native_contexts": 0,
@@ -1297,5 +1297,41 @@
     "remaining": "malformed receipt boundary; implemented with explicit negatives",
     "duration_ms": 48192,
     "cost_usd": 0.198822
-  }
+  },
+  "native_outcome": {
+    "state": "auth-environment-refusal",
+    "classification": "defect: credential refresh, not compiler/workflow behavior",
+    "source": "741b4b3bfa07093342494a9effc0949c0d99bc16",
+    "freeze_sha256": "d7f151537a6d27cd9dec04ee77cda920df97ce50fb6ab8ff098b200bf10aa701",
+    "model_requested": "gpt-6.1-sol",
+    "effort_requested": "high",
+    "backend": "V1",
+    "native_roots_started": 1,
+    "native_children_started": 0,
+    "candidate_started": false,
+    "duration_seconds": 1.892,
+    "tokens": null,
+    "usage_state": "unavailable, not zero",
+    "native_cost_usd": null,
+    "error_code": "unauthorized",
+    "feature_behavior_observed": false,
+    "ac9_satisfied": false,
+    "retry_authorized": false,
+    "credential_category": "isolated eval-owned file snapshot",
+    "isolated_codex_home": "/tmp/pf-i20-w05-eval/config/codex",
+    "credential_copy_source": "/home/mike1/projects/eval/prosiform/config/codex/auth.json",
+    "credential_contents_retained": false,
+    "coordinator_metadata_diagnosis": "persistent eval snapshot expired; active host snapshot unexpired; no interactive login required",
+    "next": "separate bounded execution task after root-owned replan and fresh auth-only host snapshot"
+  },
+  "final_static_closure": {
+    "verdict": "PASS",
+    "source": "7666e2fa578f61046d997fbf79a34bbdd3ea8259",
+    "provider": "firstParty",
+    "model": "claude-sonnet-5-5",
+    "duration_ms": 35215,
+    "cost_usd": 0.124564
+  },
+  "static_review_cost_total_usd": 0.463546,
+  "next": "Root-owned separate bounded execution task; AC9 remains open"
 }

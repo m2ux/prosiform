@@ -1,0 +1,174 @@
+{
+  "kind": "final-contract-fork-receipt-delta-only",
+  "revision": "7666e2fa578f61046d997fbf79a34bbdd3ea8259",
+  "previous_review_revision": "fb3246fb14874b6e9815ae25c6764ef20bc99d8f",
+  "files": [
+    {
+      "path": "artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-run.py",
+      "bytes": 18628,
+      "sha256": "86dd803cb5cd36648268c61cc9f8915c5c0721fac23f2cd3765b4e2c5ff9ce27",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/7666e2fa578f61046d997fbf79a34bbdd3ea8259/artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-run.py",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-observe.py",
+      "bytes": 9511,
+      "sha256": "a264519ed5342f3aecb5881d79bea977972a7a871324a1642ffe09c1aacf5cd4",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/7666e2fa578f61046d997fbf79a34bbdd3ea8259/artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-observe.py",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-preflight.py",
+      "bytes": 11630,
+      "sha256": "a4821760249185a3e7737f09b9456ee2cee4f79698d2161585d8a06cc774b70a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/7666e2fa578f61046d997fbf79a34bbdd3ea8259/artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-preflight.py",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-delta.md",
+      "bytes": 2461,
+      "sha256": "7ab918bcfa204272d3694d8ee5c67f33bd3f3f619daf2d6bcba5e1a632eb1412",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/7666e2fa578f61046d997fbf79a34bbdd3ea8259/artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-delta.md",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/native-v1-evidence.json",
+      "bytes": 1426,
+      "sha256": "4b2de3c19f12f8088dd4032aa75315591bbbe511aadf3445a1b61bd3a2a8965c",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/7666e2fa578f61046d997fbf79a34bbdd3ea8259/artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/native-v1-evidence.json",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-v1/bundles/candidate/worker__check-alpha+small.bundle.md",
+      "bytes": 602,
+      "sha256": "575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/7666e2fa578f61046d997fbf79a34bbdd3ea8259/artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-v1/bundles/candidate/worker__check-alpha%2Bsmall.bundle.md",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-v1/inputs/control/bundle-set/worker.md",
+      "bytes": 696,
+      "sha256": "8321918dd661944804c5107ee093d822dac455aef9362e0f7b14a237802e5b6a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/7666e2fa578f61046d997fbf79a34bbdd3ea8259/artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-v1/inputs/control/bundle-set/worker.md",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-v1/inputs/candidate/bundle-set/worker.md",
+      "bytes": 816,
+      "sha256": "07487ed6a0564db5d738f49bd0f76ca4ef77f139560d7fb8f1a7a3c036df58d7",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/7666e2fa578f61046d997fbf79a34bbdd3ea8259/artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-v1/inputs/candidate/bundle-set/worker.md",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-v1/calibration.json",
+      "bytes": 5489,
+      "sha256": "19901a268f9e10101b34a201ef88ba3aacbb2244b2c15aa07dbce45e1975f4ca",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/7666e2fa578f61046d997fbf79a34bbdd3ea8259/artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-v1/calibration.json",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-v1/freeze.json",
+      "bytes": 10469,
+      "sha256": "d7f151537a6d27cd9dec04ee77cda920df97ce50fb6ab8ff098b200bf10aa701",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/7666e2fa578f61046d997fbf79a34bbdd3ea8259/artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-v1/freeze.json",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-v1/config-preflight.json",
+      "bytes": 350,
+      "sha256": "10b78da73acf4d404869ec2d51682ce64afd11477a266db30484b4fa83aafd9f",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/7666e2fa578f61046d997fbf79a34bbdd3ea8259/artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-v1/config-preflight.json",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/static-closure-review.json",
+      "bytes": 5034,
+      "sha256": "54350577f26df6e7981375a8e60763c689b9e25d7968ff0f0c1a35498d8b8da9",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/7666e2fa578f61046d997fbf79a34bbdd3ea8259/artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/static-closure-review.json",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-run.py",
+      "bytes": 17916,
+      "sha256": "8123c11f810d134b42f2b26b734d5c387602b29c2a174a30aefc745b9f42f573",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/fb3246fb14874b6e9815ae25c6764ef20bc99d8f/artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-run.py",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-observe.py",
+      "bytes": 8350,
+      "sha256": "6a8255a1c172d82c7802baddebda74d540b998b3b457a3a4301a9fdee610880c",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/fb3246fb14874b6e9815ae25c6764ef20bc99d8f/artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-observe.py",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-preflight.py",
+      "bytes": 10808,
+      "sha256": "5302060b88113a615475c30b3512c5b39dfef894cc847fa4367a5b00b358f03d",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/fb3246fb14874b6e9815ae25c6764ef20bc99d8f/artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-preflight.py",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-protocol.md",
+      "bytes": 7348,
+      "sha256": "4749cc9812f48f94c77807be22289648a899f1ffec32dd2ffc2f67e5cc300f73",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/fb3246fb14874b6e9815ae25c6764ef20bc99d8f/artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-protocol.md",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/static-review-adjudication.md",
+      "bytes": 4142,
+      "sha256": "8248bb639b9712534c7370c0aaecc8bdb1988c347033977983bc1eebe9efd741",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/fb3246fb14874b6e9815ae25c6764ef20bc99d8f/artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/static-review-adjudication.md",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/owner-evidence.json",
+      "bytes": 20918,
+      "sha256": "2fa97bf9c4a8554114027798c3eb8857c2e7f2bdf0c1ccd3c8dca196dca4f4a9",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/fb3246fb14874b6e9815ae25c6764ef20bc99d8f/artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/owner-evidence.json",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-reviewed/calibration.json",
+      "bytes": 4896,
+      "sha256": "ffb9af443fdfecdaca2939e715c6d00c657773e7ef877ed7111252f563913e0d",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/fb3246fb14874b6e9815ae25c6764ef20bc99d8f/artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-reviewed/calibration.json",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-reviewed/freeze.json",
+      "bytes": 10412,
+      "sha256": "012920ee35589fabf86383964c79de7783556b6f5add72d4fee50572b0ca1a46",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/fb3246fb14874b6e9815ae25c6764ef20bc99d8f/artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/final-reviewed/freeze.json",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/static-review.json",
+      "bytes": 11332,
+      "sha256": "606abd28040110b29c5be676b340cb7136652357874a44a4a99f879c0920a548",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/fb3246fb14874b6e9815ae25c6764ef20bc99d8f/artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/static-review.json",
+      "anonymous_verified": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.172.0/codex-rs/core/src/tools/handlers/multi_agents/spawn.rs",
+      "sha256": "b2dfc71e5227aa7a06cc9e3651453ade0691c369d1075ab04d711df4815b5c90",
+      "facts": [
+        "fork_context has boolean type",
+        "false selects no FullHistory fork",
+        "in-progress model field reflects explicit model argument"
+      ],
+      "anonymous_verified": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.172.0/codex-rs/core/src/tools/handlers/multi_agents_spec.rs",
+      "sha256": "e24132911b9da01e84691dd8e3ae1179f8b9a53b6653adc703dee2250abc9d0b",
+      "facts": [
+        "V1 spawn schema exposes fork_context"
+      ],
+      "anonymous_verified": true
+    }
+  ],
+  "input_sha256": "0ef936d782c7a24e19cfc9feda215498280fdf9d53a0c67d882b77ec78f8bf46",
+  "input_bytes": 49004
+}

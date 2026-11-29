@@ -1,0 +1,19 @@
+{
+  "approved": true,
+  "approved_by": "I20 delivery coordinator /root",
+  "authority": "User requested delivery of I20; E01 W05 predeclares one public synthetic matched observation. Private classifier trials remain paused.",
+  "released_at": "2026-11-29T12:40:09.612926+00:00",
+  "freeze_sha256": "d7f151537a6d27cd9dec04ee77cda920df97ce50fb6ab8ff098b200bf10aa701",
+  "model": "gpt-6.1-sol",
+  "effort": "high",
+  "native_contexts_max": 4,
+  "arms_max": 2,
+  "timeout_seconds_per_arm": 600,
+  "token_cap_per_arm": 500000,
+  "destination": "First-party OpenAI through the existing isolated Codex adapter",
+  "inputs": "Only frozen public synthetic sources/bundles, public compiler guide and trial-local paths",
+  "harness_mode": "Explicit V1, fork_context=false; one caller and one child per arm",
+  "review_receipt_sha256": "cd1763c9d5bd7943d3a4cb4ae0fa30b945a1414c631beae829a56bfb1ed0530b",
+  "review_assumptions": "Owner requests raw events; pinned V1 source maps call IDs; signal import present; frozen scripts/prompts match; child bundles byte-identical",
+  "stop": "No retry, model change or additional case. Stop before candidate on failed control; retain every attempt."
+}
