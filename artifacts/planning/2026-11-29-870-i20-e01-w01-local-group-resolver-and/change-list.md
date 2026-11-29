@@ -26,4 +26,6 @@
 
 - Folded work — three existing frontmatter manifests point to the admitted local-alternative metadata clause; their source and expected behavior retain their bytes. The normative design names that clause at the W00 revision.
 
+- Folded work — the active carried-reference refusal fixture uses the project vocabulary in its directory identity and declaration; admitted source labels and descriptions retain the same observable behavior under plain contract terms. Historical failed receipts keep their original hashes.
+
 The acceptance criteria, lanes and priority retain their admitted values. Native classifier trials remain paused.
