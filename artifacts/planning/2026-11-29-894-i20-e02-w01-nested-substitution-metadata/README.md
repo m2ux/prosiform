@@ -1,0 +1,21 @@
+# Entry-Owned Profile Substitution
+
+> I20 E02 W01–W03 · Created 2026-11-29
+
+Implement canonical nested substitution metadata, convert maintained sources and carry entry-owned profile mappings through child bundles as one atomic unit. W00 supplies source-bound syntax and transport scrutiny; production validation, scope guards and diagnostic provenance belong here.
+
+## Artifacts
+
+| Artifact | What It Holds |
+| --- | --- |
+| [w01.md](w01.md) | Metadata scope and checks |
+| [w02.md](w02.md) | Maintained source inventory and preserved outcomes |
+| [w03.md](w03.md) | Entry capture, transport, refusals and contract |
+| [todos.md](todos.md) | Delivery steps |
+| [analysis.md](analysis.md) | Scope, implementation ownership and fit |
+
+## Links
+
+- [Epic](https://github.com/m2ux/prosiform/issues/894)
+- [Accepted scrutiny](../2026-11-26-prosiform-preset-architecture/scoped-substitution/scrutiny.md)
+- [Source and bundle observations](../2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/observations.md)
