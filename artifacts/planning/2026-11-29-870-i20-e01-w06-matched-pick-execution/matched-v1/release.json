@@ -1,0 +1,19 @@
+{
+  "approved": true,
+  "approved_by": "I20 delivery coordinator /root",
+  "authority": "User authorized I20 delivery with scoped task creation; published W06/AC10 provides a separate execution allocation after retained W05 authentication refusal.",
+  "released_at": "2026-11-29T12:53:49.230891+00:00",
+  "unit": "m2ux/prosiform#I20:E01:W06",
+  "freeze_sha256": "6e3b2006e38db3f9e175ce1430975b975c584acde34172f697a540069b57e1cd",
+  "model": "gpt-6.1-sol",
+  "effort": "high",
+  "native_contexts_max": 4,
+  "arms_max": 2,
+  "timeout_seconds_per_arm": 600,
+  "token_cap_per_arm": 500000,
+  "destination": "First-party OpenAI via unchanged isolated native Codex V1 adapter",
+  "inputs": "Exact reviewed public synthetic sources/bundles and compiler guide; fresh trial-local paths. Auth-only current host credential snapshot is used only for intended OpenAI authentication.",
+  "equivalence": "Only prepared_at and workspaces_root differ from reviewed v4 freeze; all source/model/prompt/client/compiler/instrument bytes match.",
+  "prior_attempt": "W05 retained one refused root, no child/candidate, unknown usage. That allocation has no retry; this allocation is separate.",
+  "stop": "One pair only. Invalid control prevents candidate. No retry, new case or model change. Private classifier trials stay paused."
+}

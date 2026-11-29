@@ -1,0 +1,11 @@
+{
+  "commands": [
+    "pf"
+  ],
+  "reads": [
+    "workflow.bundles/workflow.bundle.md",
+    "inputs/test.txt",
+    "workflow.bundles/worker__check-alpha+small.bundle.md"
+  ],
+  "starts": []
+}

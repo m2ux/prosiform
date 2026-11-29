@@ -1,0 +1,17 @@
+{
+  "instrument_and_owner_hashes_match": true,
+  "only_fresh_timestamp_workspace_differ": true,
+  "projection_observer_facts_identical": true,
+  "observation_bearing_rows_preserved_exactly": 108,
+  "source_rows": 420,
+  "raw_sha256": "fc5ac9ee11f82fee86b9f042e36c3b987e1e26eb17e356b86abd30a932d64065",
+  "public_projection_sha256": "67b46699afe27e6c40c52ede1659bc140e751085f6dea324ad9be8e9a5fcfbbc",
+  "w06_usage_latest_once_per_thread": 383822,
+  "w06_contexts": 2,
+  "aggregate_contexts": 3,
+  "all_attempt_tokens": null,
+  "ac10_satisfied": false,
+  "candidate_started": false,
+  "readme_links_resolve": true,
+  "product_and_harness_owner_mutations": false
+}

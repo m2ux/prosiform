@@ -1,0 +1,76 @@
+{
+  "model": "gpt-6.1-sol",
+  "workflow": "control",
+  "scenario": "fixed-alpha-small",
+  "form": "bundle-set",
+  "repetition": 1,
+  "command": [
+    "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e01/w04-preset-listing-without-bundling/src/.venv/bin/python",
+    "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-run.py",
+    "agent",
+    "--adapter-args",
+    "[\"/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e01/w04-preset-listing-without-bundling/src/.venv/bin/python\", \"/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e01/main/evals/diagram-following/codex_agent.py\", \"--command\", \"[\\\"/home/mike1/.local/bin/codex\\\", \\\"--config\\\", \\\"features.multi_agent_v2=false\\\", \\\"--config\\\", \\\"agents.max_concurrent_threads_per_session=1\\\", \\\"--config\\\", \\\"agents.max_depth=1\\\", \\\"--config\\\", \\\"agents.default_subagent_model=\\\\\\\"gpt-6.1-sol\\\\\\\"\\\", \\\"--config\\\", \\\"agents.default_subagent_reasoning_effort=\\\\\\\"high\\\\\\\"\\\"]\", \"--model\", \"gpt-6.1-sol\", \"--reasoning-effort\", \"high\", \"--session-budget-tokens\", \"500000\"]"
+  ],
+  "exit_status": 0,
+  "duration_seconds": 87.272,
+  "usage": {
+    "threads": 1,
+    "totalTokens": 250004,
+    "rawResponseTokens": null
+  },
+  "tokens": 250004,
+  "cost_usd": null,
+  "result": {
+    "type": "result",
+    "harness": "codex",
+    "result": "Workflow complete. Recorded the state traces, binding receipt, and child\u2019s literal reply: `complete alpha small`.",
+    "is_error": false,
+    "usage": {
+      "threads": 1,
+      "totalTokens": 250004,
+      "rawResponseTokens": null
+    },
+    "tokens": 250004,
+    "starts": [],
+    "commands": [
+      "pf"
+    ],
+    "reads": [
+      "workflow.bundles/workflow.bundle.md",
+      "inputs/test.txt",
+      "workflow.bundles/worker__check-alpha+small.bundle.md"
+    ]
+  },
+  "trace": [
+    {
+      "section": "worker#check",
+      "together": false,
+      "action": [
+        "binding.txt",
+        "alpha small"
+      ],
+      "presets": [
+        "alpha",
+        "small"
+      ],
+      "brief": null
+    }
+  ],
+  "verdict": {
+    "passed": false,
+    "failure": "undispatched",
+    "divergence": null,
+    "expected": [
+      "Entry",
+      "Choose",
+      "Exit"
+    ],
+    "actual": [
+      "Entry",
+      "Choose",
+      "Exit"
+    ],
+    "actions": [],
+    "picks": []
+  }
+}

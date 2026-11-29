@@ -1,0 +1,43 @@
+{
+  "reviewed_freeze": "/tmp/pf-i20-w05-final-741b-v4/freeze.json",
+  "reviewed_freeze_sha256": "d7f151537a6d27cd9dec04ee77cda920df97ce50fb6ab8ff098b200bf10aa701",
+  "fresh_freeze": "/tmp/pf-i20-w06-final-741b/freeze.json",
+  "fresh_freeze_sha256": "6e3b2006e38db3f9e175ce1430975b975c584acde34172f697a540069b57e1cd",
+  "differences": {
+    "prepared_at": {
+      "reviewed": "2026-11-29T12:35:07.488875+00:00",
+      "fresh": "2026-11-29T12:52:48.043162+00:00"
+    },
+    "workspaces_root": {
+      "reviewed": "/tmp/pf-i20-w05-final-741b-v4/workspaces",
+      "fresh": "/tmp/pf-i20-w06-final-741b/workspaces"
+    }
+  },
+  "all_other_freeze_fields_byte_equal": true,
+  "agent_facing_material_equal": true,
+  "attempt_marker_absent": true,
+  "native_contexts_started": 0,
+  "credential_repair": {
+    "required_auth_present": true,
+    "last_refresh": "2026-11-22T05:54:01.262632009Z",
+    "access_token_expiry_utc": "2026-12-02T05:54:02+00:00",
+    "access_token_unexpired": true,
+    "auth_only_initial_files": [
+      "auth.json"
+    ],
+    "source": "current host auth snapshot",
+    "contents_or_fingerprint_published": false
+  },
+  "configuration": {
+    "native_contexts_started": 0,
+    "agents": {
+      "max_concurrent_threads_per_session": 1,
+      "max_depth": 1,
+      "default_subagent_model": "gpt-6.1-sol",
+      "default_subagent_reasoning_effort": "high"
+    },
+    "multi_agent_v2": false,
+    "harness_mode": "v1",
+    "limit_meaning": "one concurrently open spawned agent; not a lifetime creation cap"
+  }
+}

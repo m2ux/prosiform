@@ -2,24 +2,26 @@
 
 ## Current Result
 
-The one released control attempt stopped on unauthorized credential refresh in 1.892 seconds. One root and zero children started; no workflow state or source/bundle read occurred. The candidate did not start. Usage and native cost are unavailable, not zero. This environmental refusal establishes no feature behavior or performance acceptance; The separately planned AC10 native comparison remains open.
+The separately released [W06 control](../2026-11-29-870-i20-e01-w06-matched-pick-execution/outcome.md) authenticates, issues one child spawn and observes a second native context, then fails the required fresh-child protocol. The candidate does not start and AC10 remains unmet. No retry occurs. The effective collaboration interface uses fork_turns=none and task_name; the frozen instrument requires native V1 fork_context=false and receiverThreadIds. Missing child evaluation-file transport is inferred from caller commentary, execution-environment stderr and absent child file receipts; encrypted child messages are not inspected. The caller reads the selected bundle and writes the expected binding and literal answer itself; these caller actions do not establish actual child reads or writes. The second context's child role is inferred, without the required native receiver-ID lineage proof.
 
-## Prepared And Verified
+## Usage And Bounds
 
-The compiler source is integrated E01 741b4b3bfa07093342494a9effc0949c0d99bc16. Both invoked compiler module sets and bytes match their immutable revisions. Both selected child bundles contain their Contract and are byte-identical at SHA-256 575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96; caller bundles retain the named-versus-unnamed pick presentation difference. Source, client, owners, scripts, instructions and workspace are frozen in the unit final-v1/freeze.json.
+W06 uses two actual native contexts. The latest cumulative raw usage is 250,004 caller tokens plus 133,818 child tokens: 383,822, counted once per thread. The unchanged owner reports one thread and 250,004 tokens, which omits this protocol's child. The control takes 87.272 seconds, within its 600-second and 500,000-token allowances; this readback does not establish child-inclusive enforcement by the owner. Native dollar cost is unavailable.
 
-The single supported native V1 mode is read back with multi_agent_v2=false, one child slot, depth one and matched child defaults. Raw native fork_context=false is required for history isolation. Calibration passes 42 named synthetic checks plus 22 missing-fact checks. These are instrument facts, not native behavior evidence.
+The preserved [W05 authentication refusal](../2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/outcome.md) uses one root with unknown usage. Across both attempts, three contexts are observed; aggregate token usage and native cost remain unknown. Root model/high readbacks are available in W06. Child model/high are requested/configured, while actual child model/effort and the required history proof remain unavailable. One failed control provides no matched efficiency, general reliability or throughput comparison.
 
-## Static Review
+## Source And Instrument
 
-Actual first-party Claude Sonnet 5.5 reviews retained every initial finding and both narrow deltas. Final narrow closure is PASS at engineering 7666e2fa578f61046d997fbf79a34bbdd3ea8259. Its non-blocking assumptions were verified against the exact frozen source and bytes. Static review cost totals USD 0.463546; this is separate from unavailable native cost. No tools or web calls occurred inside those reviews.
+Product source is integrated E01 741b4b3bfa07093342494a9effc0949c0d99bc16; baseline is cbcfd090ae48b4df6e62edd5913aada151c1cd2a. Compiler module bytes match their immutable revisions. W06 freeze SHA256 is 6e3b2006e38db3f9e175ce1430975b975c584acde34172f697a540069b57e1cd. Only its preparation timestamp and workspace path differ from reviewed v4. Sources, caller/child bundles, prompts, client, scripts, owners, model and effort match exactly. Both selected child bundles have SHA256 575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96. Product and harness-owner code are unchanged.
 
-## Failure And Continuation
+Config-only readback confirms multi_agent_v2=false, depth one, one concurrently open child slot and matched defaults. Calibration passes 42 named synthetic checks plus 22 missing-fact checks. These instrument facts do not establish runtime tool transport. The raw control reveals a protocol mismatch despite that configuration.
 
-The isolated auth-only profile copied an older persistent evaluation snapshot. Coordinator metadata-only comparison found that snapshot expired and the host credential unexpired. No credential contents are published. The unchanged preflight verified credential-file/configuration availability; it did not establish refresh health. The complete native error, gate, source/configuration audit and pair stop are retained in the unit record.
+## Review And Publication
 
-A separately planned bounded execution task will use a fresh auth-only host snapshot, the same compiler/bundles/model and a new explicit four-context release. The failed root remains part of cumulative observations. No current-task retry, replacement model, additional case or private classifier trial is authorized.
+The accepted W05 different-family source review remains source-byte applicable, with USD 0.463546 reported static-review cost. W06's actual different-family [result review](../2026-11-29-870-i20-e01-w06-matched-pick-execution/review.json) adjudicates the immutable corrected public observation receipts; its own cost is retained separately.
 
-## Earlier Instrument Evidence
+The public native stream omits provider instruction/tool-definition/reasoning frames. Its [projection manifest](../2026-11-29-870-i20-e01-w06-matched-pick-execution/matched-v1/publication-projection.json) retains original local identity, line numbers, omission counts and exact frozen-observer equivalence. The [publication record](../2026-11-29-870-i20-e01-w06-matched-pick-execution/publication.md) identifies the initial raw publication and corrective fast-forward. No credential content is published or sent to the reviewer.
 
-The instrument-fit and superseded final/final-reviewed snapshots preserve the initial source-format correction, config-only probes, static review findings and source-completeness correction. They are not the current released attempt. The current unit README links every source/bundle snapshot, review, calibration and native receipt.
+## Continuation
+
+AC9's frozen mechanism evidence and preserved refusal remain delivered. AC10's valid matched fresh-child comparison is open. An adapter/tool-transport correction requires a scoped plan and new release; this allocation has no retry, candidate run or case/model expansion. Private classifier trials stay paused.

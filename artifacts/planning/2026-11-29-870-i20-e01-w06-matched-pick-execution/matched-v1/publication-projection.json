@@ -1,0 +1,368 @@
+{
+  "original_local_path": "/tmp/pf-i20-w06-final-741b/native/control/transcript.jsonl",
+  "original_sha256": "fc5ac9ee11f82fee86b9f042e36c3b987e1e26eb17e356b86abd30a932d64065",
+  "original_bytes": 597397,
+  "original_rows": 420,
+  "public_projection_sha256": "06a8f55122a754ed4fc28045b6d0e7662000af3181aa9045fa9b5240146640c4",
+  "public_projection_bytes": 398651,
+  "public_rows": 420,
+  "line_numbers_preserved": true,
+  "omission_counts": {
+    "additional_tools": 2,
+    "provider developer instruction frame": 8,
+    "reasoning": 45,
+    "encrypted tool message": 7,
+    "encrypted_content": 7
+  },
+  "omissions": [
+    {
+      "line": 17,
+      "path": "/params/item",
+      "reason": "additional_tools"
+    },
+    {
+      "line": 18,
+      "path": "/params/item",
+      "reason": "provider developer instruction frame"
+    },
+    {
+      "line": 19,
+      "path": "/params/item",
+      "reason": "provider developer instruction frame"
+    },
+    {
+      "line": 20,
+      "path": "/params/item",
+      "reason": "provider developer instruction frame"
+    },
+    {
+      "line": 21,
+      "path": "/params/item",
+      "reason": "provider developer instruction frame"
+    },
+    {
+      "line": 105,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 106,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 107,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 108,
+      "path": "/params/item/arguments/parsed-json/message",
+      "reason": "encrypted tool message"
+    },
+    {
+      "line": 120,
+      "path": "/params/item",
+      "reason": "additional_tools"
+    },
+    {
+      "line": 121,
+      "path": "/params/item",
+      "reason": "provider developer instruction frame"
+    },
+    {
+      "line": 122,
+      "path": "/params/item",
+      "reason": "provider developer instruction frame"
+    },
+    {
+      "line": 123,
+      "path": "/params/item",
+      "reason": "provider developer instruction frame"
+    },
+    {
+      "line": 124,
+      "path": "/params/item",
+      "reason": "provider developer instruction frame"
+    },
+    {
+      "line": 126,
+      "path": "/params/item/content/1/encrypted_content",
+      "reason": "encrypted_content"
+    },
+    {
+      "line": 127,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 128,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 129,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 156,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 157,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 158,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 159,
+      "path": "/params/item/arguments/parsed-json/message",
+      "reason": "encrypted tool message"
+    },
+    {
+      "line": 171,
+      "path": "/params/item/content/1/encrypted_content",
+      "reason": "encrypted_content"
+    },
+    {
+      "line": 172,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 173,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 174,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 179,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 180,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 181,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 182,
+      "path": "/params/item/arguments/parsed-json/message",
+      "reason": "encrypted tool message"
+    },
+    {
+      "line": 189,
+      "path": "/params/item/content/1/encrypted_content",
+      "reason": "encrypted_content"
+    },
+    {
+      "line": 201,
+      "path": "/params/item/arguments/parsed-json/message",
+      "reason": "encrypted tool message"
+    },
+    {
+      "line": 209,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 210,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 211,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 216,
+      "path": "/params/item/content/1/encrypted_content",
+      "reason": "encrypted_content"
+    },
+    {
+      "line": 221,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 222,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 223,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 261,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 262,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 263,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 264,
+      "path": "/params/item/arguments/parsed-json/message",
+      "reason": "encrypted tool message"
+    },
+    {
+      "line": 276,
+      "path": "/params/item/content/1/encrypted_content",
+      "reason": "encrypted_content"
+    },
+    {
+      "line": 277,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 278,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 279,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 284,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 285,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 286,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 293,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 294,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 295,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 296,
+      "path": "/params/item/arguments/parsed-json/message",
+      "reason": "encrypted tool message"
+    },
+    {
+      "line": 308,
+      "path": "/params/item/content/1/encrypted_content",
+      "reason": "encrypted_content"
+    },
+    {
+      "line": 309,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 310,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 311,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 316,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 317,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 318,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 333,
+      "path": "/params/item/arguments/parsed-json/message",
+      "reason": "encrypted tool message"
+    },
+    {
+      "line": 340,
+      "path": "/params/item/content/1/encrypted_content",
+      "reason": "encrypted_content"
+    },
+    {
+      "line": 346,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 347,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 348,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 386,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 387,
+      "path": "/params/item",
+      "reason": "reasoning"
+    },
+    {
+      "line": 388,
+      "path": "/params/item",
+      "reason": "reasoning"
+    }
+  ],
+  "observation_derive_exactly_equal": true,
+  "original_retained_locally": true,
+  "credentials_included": false,
+  "scope": "Provider system/developer messages, tool definitions, reasoning, encrypted_content and opaque encrypted tool-message arguments are omitted. Observation-bearing call identities/metadata, read/write responses, configuration/model/usage events and results remain."
+}

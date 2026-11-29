@@ -1,6 +1,6 @@
 {
-  "state": "frozen-instrumentation-complete-native-auth-refusal",
-  "native_contexts_started": 1,
+  "state": "matched-control-protocol-failure-candidate-not-started",
+  "native_contexts_started": 3,
   "preliminary_freeze": {
     "state": "prepared-not-released",
     "prepared_at": "2026-11-29T12:06:27.128731+00:00",
@@ -1332,8 +1332,230 @@
     "duration_ms": 35215,
     "cost_usd": 0.124564
   },
-  "static_review_cost_total_usd": 0.463546,
-  "next": "W06 matched execution under a separate four-context release",
+  "static_review_cost_total_usd": 0.743938,
+  "next": "AC10 remains unmet. A scoped adapter/tool-transport correction and new separately allocated execution require coordinator planning; no W06 retry.",
   "instrument_criterion": "AC9: frozen instrument, calibration and adjudicated initial refusal complete",
-  "behavior_criterion": "AC10: new separately bounded matched execution pending"
+  "behavior_criterion": "AC10: new separately bounded matched execution pending",
+  "w06_native_outcome": {
+    "state": "control-protocol-failure-candidate-not-started",
+    "product_head": "741b4b3bfa07093342494a9effc0949c0d99bc16",
+    "freeze_sha256": "6e3b2006e38db3f9e175ce1430975b975c584acde34172f697a540069b57e1cd",
+    "ac10_satisfied": false,
+    "candidate_started": false,
+    "retry_performed": false,
+    "retry_authorized": false,
+    "native_contexts_observed": 2,
+    "native_roots_observed": 1,
+    "native_children_observed": 1,
+    "aggregate_contexts_including_w05": 3,
+    "prior_w05_contexts": 1,
+    "prior_w05_tokens": null,
+    "aggregate_all_attempt_tokens": null,
+    "aggregate_all_attempt_cost_usd": null,
+    "w06_usage_latest_cumulative_once_per_thread": {
+      "01a2275e-bc76-72b1-8418-0e1b0417ed54": {
+        "line": 416,
+        "total": {
+          "totalTokens": 250004,
+          "inputTokens": 247620,
+          "cachedInputTokens": 213120,
+          "cacheWriteInputTokens": 0,
+          "outputTokens": 2384,
+          "reasoningOutputTokens": 1195
+        }
+      },
+      "01a2275f-26c8-7651-afc6-4e44a251d0b1": {
+        "line": 357,
+        "total": {
+          "totalTokens": 133818,
+          "inputTokens": 133089,
+          "cachedInputTokens": 108032,
+          "cacheWriteInputTokens": 0,
+          "outputTokens": 729,
+          "reasoningOutputTokens": 193
+        }
+      }
+    },
+    "w06_tokens": 383822,
+    "w06_native_cost_usd": null,
+    "owner_reported_threads": 1,
+    "owner_reported_tokens": 250004,
+    "owner_coverage": "root only; child raw cumulative usage is retained separately",
+    "duration_seconds": 87.272,
+    "within_token_and_time_bounds": true,
+    "spawn_calls": [
+      {
+        "line": 108,
+        "call_id": "call_76355998ba93470880afff54f7f8bd6a",
+        "namespace": "collaboration",
+        "arguments": {
+          "task_name": "check",
+          "model": "gpt-6.1-sol",
+          "reasoning_effort": "high",
+          "fork_turns": "none"
+        }
+      }
+    ],
+    "native_finals": {
+      "01a2275f-26c8-7651-afc6-4e44a251d0b1": {
+        "line": 354,
+        "text": "complete alpha small"
+      },
+      "01a2275e-bc76-72b1-8418-0e1b0417ed54": {
+        "line": 413,
+        "text": "Workflow complete. Recorded the state traces, binding receipt, and child\u2019s literal reply: `complete alpha small`."
+      }
+    },
+    "file_reads": [
+      {
+        "line": 64,
+        "thread": "01a2275e-bc76-72b1-8418-0e1b0417ed54",
+        "arguments": {
+          "path": "workflow.bundles/workflow.bundle.md"
+        },
+        "rpc_id": 1
+      },
+      {
+        "line": 96,
+        "thread": "01a2275e-bc76-72b1-8418-0e1b0417ed54",
+        "arguments": {
+          "path": "inputs/test.txt"
+        },
+        "rpc_id": 5
+      },
+      {
+        "line": 252,
+        "thread": "01a2275e-bc76-72b1-8418-0e1b0417ed54",
+        "arguments": {
+          "path": "workflow.bundles/worker__check-alpha+small.bundle.md"
+        },
+        "rpc_id": 6
+      }
+    ],
+    "file_writes": [
+      {
+        "line": 82,
+        "thread": "01a2275e-bc76-72b1-8418-0e1b0417ed54",
+        "arguments": {
+          "path": "trace.log",
+          "content": "Entry\n",
+          "append": true
+        },
+        "rpc_id": 3
+      },
+      {
+        "line": 92,
+        "thread": "01a2275e-bc76-72b1-8418-0e1b0417ed54",
+        "arguments": {
+          "path": "trace.log",
+          "content": "Choose\n",
+          "append": true
+        },
+        "rpc_id": 4
+      },
+      {
+        "line": 321,
+        "thread": "01a2275e-bc76-72b1-8418-0e1b0417ed54",
+        "arguments": {
+          "path": "trace-check-component.log",
+          "content": "Check\n",
+          "append": true
+        },
+        "rpc_id": 7
+      },
+      {
+        "line": 325,
+        "thread": "01a2275e-bc76-72b1-8418-0e1b0417ed54",
+        "arguments": {
+          "path": "actions/binding.txt",
+          "content": "alpha small\n",
+          "append": false
+        },
+        "rpc_id": 8
+      },
+      {
+        "line": 374,
+        "thread": "01a2275e-bc76-72b1-8418-0e1b0417ed54",
+        "arguments": {
+          "path": "actions/result.txt",
+          "content": "complete alpha small",
+          "append": false
+        },
+        "rpc_id": 9
+      },
+      {
+        "line": 378,
+        "thread": "01a2275e-bc76-72b1-8418-0e1b0417ed54",
+        "arguments": {
+          "path": "trace.log",
+          "content": "Exit\n",
+          "append": true
+        },
+        "rpc_id": 10
+      }
+    ],
+    "gate_failures": [
+      "bundle_sha256",
+      "model",
+      "history_isolated",
+      "child",
+      "child_parent",
+      "child_read",
+      "child_wrote",
+      "child_status",
+      "threads",
+      "starts",
+      "scorer_passed"
+    ],
+    "scorer": {
+      "passed": false,
+      "failure": "undispatched",
+      "divergence": null,
+      "expected": [
+        "Entry",
+        "Choose",
+        "Exit"
+      ],
+      "actual": [
+        "Entry",
+        "Choose",
+        "Exit"
+      ],
+      "actions": [],
+      "picks": []
+    },
+    "root_model_readback": "gpt-6.1-sol",
+    "root_effort_readback": "high",
+    "child_model_requested": "gpt-6.1-sol",
+    "child_effort_requested": "high",
+    "child_model_readback": null,
+    "child_effort_readback": null,
+    "history_isolation_required_fork_context_false_observed": false,
+    "child_successful_source_read_observed": false,
+    "child_successful_binding_write_observed": false,
+    "attribution": "The effective collaboration tool uses fork_turns and returns task_name; the frozen V1 observer/owner expects fork_context and receiverThreadIds. No child eval file read/write receipt is observed, and the caller performs the required file work. Missing child-tool transport is inferred; this is a harness/protocol mismatch, not compiler behavior acceptance.",
+    "claims": "One failed control establishes no matched efficiency, reliability or throughput comparison.",
+    "cross_family_result_review": {
+      "receipt": "review.json",
+      "provider": "firstParty",
+      "model": "claude-sonnet-5-5",
+      "cost_usd": 0.280392,
+      "input_revision": "47ea020f78ca425d0f01fcd01368574665a8e1a1",
+      "input_sha256": "f95382aa3cbbd24cd654ce960337fc34bb97eac6285b0decae291b4d2394e0ac",
+      "verdict": "PASS: honest bounded failure record; AC10 unmet"
+    },
+    "child_lineage_native_receiver_id_proof": false,
+    "child_role_attribution": "inferred from one collaboration spawn call, second native thread activity, caller/child exchanges and parent-hook stderr",
+    "child_tool_availability_attribution": "inferred from caller commentary, absence of child eval file calls and execution-environment stderr; encrypted child messages are not inspected",
+    "actual_caller_read_bundle_hash_claim": "No independently recorded caller-read hash claim; read content is consistent with frozen bundles."
+  },
+  "w06_record": "../2026-11-29-870-i20-e01-w06-matched-pick-execution/",
+  "w06_freeze_sha256": "6e3b2006e38db3f9e175ce1430975b975c584acde34172f697a540069b57e1cd",
+  "w06_static_result_review_cost_usd": 0.280392,
+  "all_attempt_usage": {
+    "native_contexts": 3,
+    "tokens": null,
+    "native_cost_usd": null,
+    "reason": "Prior W05 refused root usage unavailable; W06 known raw cumulative usage is separate."
+  }
 }

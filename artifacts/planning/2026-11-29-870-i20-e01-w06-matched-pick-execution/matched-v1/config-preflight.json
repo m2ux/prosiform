@@ -1,0 +1,12 @@
+{
+  "native_contexts_started": 0,
+  "agents": {
+    "max_concurrent_threads_per_session": 1,
+    "max_depth": 1,
+    "default_subagent_model": "gpt-6.1-sol",
+    "default_subagent_reasoning_effort": "high"
+  },
+  "multi_agent_v2": false,
+  "harness_mode": "v1",
+  "limit_meaning": "one concurrently open spawned agent; not a lifetime creation cap"
+}

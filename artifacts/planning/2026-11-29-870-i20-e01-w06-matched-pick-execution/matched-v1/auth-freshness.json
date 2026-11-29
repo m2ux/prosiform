@@ -1,0 +1,11 @@
+{
+  "required_auth_present": true,
+  "last_refresh": "2026-11-22T05:54:01.262632009Z",
+  "access_token_expiry_utc": "2026-12-02T05:54:02+00:00",
+  "access_token_unexpired": true,
+  "auth_only_initial_files": [
+    "auth.json"
+  ],
+  "source": "current host auth snapshot",
+  "contents_or_fingerprint_published": false
+}
