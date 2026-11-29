@@ -1,0 +1,111 @@
+--- problems
+none
+
+--- joins: candidate units, rows of one epic extending one file
+E03:W01, E03:W04 extend main:src/prosiform/ledger.py: split by rule, E03:W04 needs E03:W02, which needs E03:W01
+E03:W02, E03:W04 extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md, main:README.md, main:docs/validation.md, main:invocation.md, main:src/prosiform/cli.py: split by rule, E03:W04 needs E03:W03, which needs E03:W02
+
+--- advisory: numbering against start order
+none
+
+--- levels (0 = can start now)
+0 E00:W00 - Ledger specimen set
+0 E00:W01 - Preset import specimen set
+0 E00:W02 - Choice group specimen set
+1 E00:W03 - Combined specimen set and open points
+2 E00:W04 - Scrutiny ruling folded into the design
+3 E01:W00 - Named-pick specimens, contract and frozen controls
+3 E03:W00 - Ledger contract and frozen controls
+4 E01:W01 - Local group resolver and cardinality
+4 E01:W02 - Pick dispatch deferral and ledger
+4 E04:W00 - Pure import contract and controls
+5 E01:W03 - Public two-axis example and guide
+5 E02:W00 - Scope specimens and contract
+5 E04:W01 - Pure capture and direct levels
+6 E01:W04 - Preset listing without bundling
+6 E01:W05 - Bounded changed-pick mechanism evidence
+6 E02:W01 - Nested substitution metadata
+6 E02:W02 - Maintained source and corpus shape
+6 E02:W03 - Entry mapping and child transport
+7 E01:W06 - Matched pick execution
+7 E02:W04 - Scope guide and preset listing
+7 E03:W01 - Ledger projection and serialization
+8 E02:W05 - Bounded profile consumption evidence
+8 E03:W02 - CLI publication and check mode
+9 E03:W03 - Public ledger contract and example
+9 E04:W02 - Nested origins refusals and ledger
+10 E03:W04 - Ledger verification of a published set
+10 E04:W03 - Public reuse example and equivalence
+
+--- component contention: rows of different epics extending one file
+E01:W00 and E02:W03 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E01:W00 and E03:W00 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E01:W00 and E03:W02 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E01:W00 and E03:W04 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E01:W00 and E04:W00 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E01:W01 and E03:W03 both extend main:docs/architecture.md
+E01:W01 and E04:W03 both extend main:docs/architecture.md
+E01:W02 and E02:W01 both extend main:src/prosiform/metadata.py
+E01:W02 and E02:W02 both extend main:src/prosiform/closure.py, main:src/prosiform/cli.py, main:src/tests/test_dispatch_variants.py, main:src/tests/test_cli.py, main:invocation.md, main:docs/sources.md, main:src/tests/test_entry_presets.py, main:src/tests/test_selection.py
+E01:W02 and E02:W03 both extend main:src/prosiform/closure.py, main:src/prosiform/cli.py, main:README.md
+E01:W02 and E02:W04 both extend main:invocation.md, main:README.md, main:docs/validation.md, main:docs/sources.md, main:docs/selection.md, main:docs/glossary.md, main:docs/dispatch.md
+E01:W02 and E03:W01 both extend main:src/prosiform/dispatch.py
+E01:W02 and E03:W02 both extend main:src/prosiform/cli.py, main:src/tests/test_cli.py, main:invocation.md, main:README.md, main:docs/validation.md, main:fixtures/README.md
+E01:W02 and E03:W03 both extend main:docs/glossary.md
+E01:W02 and E03:W04 both extend main:src/prosiform/cli.py, main:invocation.md, main:README.md, main:docs/validation.md
+E01:W02 and E04:W02 both extend main:src/prosiform/metadata.py, main:src/prosiform/closure.py, main:src/prosiform/cli.py, main:invocation.md, main:README.md, main:docs/validation.md
+E01:W02 and E04:W03 both extend main:docs/sources.md, main:docs/selection.md, main:docs/glossary.md
+E01:W03 and E02:W02 both extend main:docs/sources.md
+E01:W03 and E02:W04 both extend main:docs/sources.md, main:docs/selection.md, main:docs/dispatch.md, main:docs/glossary.md
+E01:W03 and E03:W02 both extend main:fixtures/README.md
+E01:W03 and E03:W03 both extend main:docs/glossary.md
+E01:W03 and E04:W03 both extend main:docs/sources.md, main:docs/selection.md, main:docs/glossary.md
+E01:W04 and E02:W02 both extend main:src/prosiform/cli.py, main:invocation.md
+E01:W04 and E02:W03 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md, main:src/prosiform/cli.py, main:README.md
+E01:W04 and E02:W04 both extend main:src/prosiform/listing.py, main:src/tests/test_preset_listing.py, main:invocation.md, main:README.md, main:docs/validation.md
+E01:W04 and E03:W00 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E01:W04 and E03:W02 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md, main:src/prosiform/cli.py, main:invocation.md, main:README.md, main:docs/validation.md, main:fixtures/README.md
+E01:W04 and E03:W03 both extend main:docs/architecture.md
+E01:W04 and E03:W04 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md, main:src/prosiform/cli.py, main:invocation.md, main:README.md, main:docs/validation.md
+E01:W04 and E04:W00 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E01:W04 and E04:W02 both extend main:src/prosiform/cli.py, main:src/prosiform/listing.py, main:src/tests/test_preset_listing.py, main:invocation.md, main:README.md, main:docs/validation.md
+E01:W04 and E04:W03 both extend main:docs/architecture.md
+E02:W01 and E04:W02 both extend main:src/prosiform/metadata.py
+E02:W02 and E03:W02 both extend main:src/prosiform/cli.py, main:src/tests/test_cli.py, main:invocation.md
+E02:W02 and E03:W04 both extend main:src/prosiform/cli.py, main:invocation.md
+E02:W02 and E04:W02 both extend main:src/prosiform/cli.py, main:src/prosiform/closure.py, main:invocation.md
+E02:W02 and E04:W03 both extend main:docs/sources.md
+E02:W03 and E03:W00 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E02:W03 and E03:W02 both extend main:src/prosiform/cli.py, engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md, main:README.md
+E02:W03 and E03:W04 both extend main:src/prosiform/cli.py, engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md, main:README.md
+E02:W03 and E04:W00 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E02:W03 and E04:W02 both extend main:src/prosiform/cli.py, main:src/prosiform/closure.py, main:README.md
+E02:W04 and E03:W02 both extend main:invocation.md, main:README.md, main:docs/validation.md
+E02:W04 and E03:W03 both extend main:docs/glossary.md, main:docs/bundles.md
+E02:W04 and E03:W04 both extend main:invocation.md, main:README.md, main:docs/validation.md
+E02:W04 and E04:W02 both extend main:invocation.md, main:README.md, main:src/prosiform/listing.py, main:src/tests/test_preset_listing.py, main:docs/validation.md
+E02:W04 and E04:W03 both extend main:docs/sources.md, main:docs/selection.md, main:docs/glossary.md
+E03:W00 and E04:W00 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E03:W01 and E04:W02 both extend main:src/prosiform/ledger.py, main:src/tests/test_ledger.py
+E03:W02 and E04:W00 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E03:W02 and E04:W02 both extend main:src/prosiform/cli.py, main:invocation.md, main:README.md, main:docs/validation.md
+E03:W03 and E04:W03 both extend main:docs/architecture.md, main:docs/glossary.md
+E03:W04 and E04:W00 both extend engineering:artifacts/planning/2026-10-17-prosiform-v1/design.md
+E03:W04 and E04:W02 both extend main:src/prosiform/cli.py, main:src/prosiform/ledger.py, main:invocation.md, main:README.md, main:docs/validation.md
+not checked, no file read: E00:W00, E00:W01, E00:W02, E00:W03, E00:W04
+
+--- epic priority (epics sharing a number start together)
+5 E00
+4 E01
+3 E02
+2 E03
+1 E04
+
+--- longest chains: 6, each of 11 steps
+on every chain: E00:W03, E00:W04, E01:W00, E01:W02, E02:W00, E02:W03, E03:W01, E03:W02
+E00:W00 -> E00:W03 -> E00:W04 -> E01:W00 -> E01:W02 -> E02:W00 -> E02:W03 -> E03:W01 -> E03:W02 -> E03:W03 -> E03:W04
+E00:W01 -> E00:W03 -> E00:W04 -> E01:W00 -> E01:W02 -> E02:W00 -> E02:W03 -> E03:W01 -> E03:W02 -> E03:W03 -> E03:W04
+E00:W02 -> E00:W03 -> E00:W04 -> E01:W00 -> E01:W02 -> E02:W00 -> E02:W03 -> E03:W01 -> E03:W02 -> E03:W03 -> E03:W04
+E00:W00 -> E00:W03 -> E00:W04 -> E01:W00 -> E01:W02 -> E02:W00 -> E02:W03 -> E03:W01 -> E03:W02 -> E04:W02 -> E04:W03
+E00:W01 -> E00:W03 -> E00:W04 -> E01:W00 -> E01:W02 -> E02:W00 -> E02:W03 -> E03:W01 -> E03:W02 -> E04:W02 -> E04:W03
+E00:W02 -> E00:W03 -> E00:W04 -> E01:W00 -> E01:W02 -> E02:W00 -> E02:W03 -> E03:W01 -> E03:W02 -> E04:W02 -> E04:W03

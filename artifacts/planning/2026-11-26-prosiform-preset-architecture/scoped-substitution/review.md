@@ -38,3 +38,7 @@ F44 is included in the entry-mapping task and its public guide. The outcome-by-o
 ## Publication Boundary
 
 The reviewed scope, numbering and priorities are published. Live issue bodies have passed saved-context format checks, and the full-board queue admits the scoped choices task. Out-of-scope ranks and unrelated board reconciliation stay outside this delivery authorization. Implementation and observations use their own reserved delivery records.
+
+## Authentication Refusal Execution Boundary
+
+- E01:W05, E01:W06 remain split: the frozen instrument and first refused attempt retain their original allocation; a separate release grants the repaired-auth matched pair its own four-context limit. Shared aggregate result files are updated serially after the producer record is delivered.

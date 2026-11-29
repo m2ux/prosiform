@@ -16,3 +16,5 @@
 - Applied — Folded W04 inventory: the new listing module has its architecture inventory row declared before implementation. W05 preparation runs concurrently; native release waits for the final integrated compiler source.
 
 - Applied — Task creation and Folded work: E01 W05/AC9 deliver the frozen instrument and retained initial authentication refusal; new W06/AC10 own one separately released matched pair using the current host credential source. The refused root remains counted separately, the original four-context allocation has no retry, and the new allocation permits at most four fresh contexts. Model, source and task material retain their reviewed identities.
+
+- Applied — Folded planning metadata: the delivered public example fixture directory shorthand expands to its exact published file inventory, so dependency validation sees files rather than a directory. No product bytes change.
