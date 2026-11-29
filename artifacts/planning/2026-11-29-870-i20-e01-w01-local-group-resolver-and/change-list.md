@@ -30,4 +30,14 @@
 
 - Folded work — the active entry self-selection regression identity uses the contract vocabulary; its source and expected bundle remain identical. Historical failed inputs and their hashes retain their original identities.
 
+- Folded work — Cross-family review B retains the whole-document plain dispatch and default brief observation as a corpus refusal; its manifest owns source and expected support.
+
+- Folded work — Cross-family review B pins the exact admitted migration from ordinary entry pick with an exhausted bare request to refusal; its manifest owns source and expected support.
+
+- Folded work — Cross-family review B aligns the active contract index pin with the admitted W00 contract.
+
+- Folded work — Cross-family review B aligns active hierarchy contract pins with admitted W00.
+
+- Folded work — Cross-family review B aligns active composition contract pins with admitted W00.
+
 The acceptance criteria, lanes and priority retain their admitted values. Native classifier trials remain paused.
