@@ -1,0 +1,20 @@
+description = "A whole-document plain dispatch needs its relevant choice before the later picking dispatch or default brief is published."
+
+clauses = ["Local choice groups", "Local choice groups — Publication"]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_ALTERNATIVE_UNRESOLVED"
+message_contains = ["missing alternative", "Task: One task.", "Epic: Many tasks."]
+reference = "stage.md"
+resolved = "stage.md"
+source = "stage.md"
+chain = ["guide.md", "stage.md"]
+location = {file = "guide.md", line = 8, column = 1}

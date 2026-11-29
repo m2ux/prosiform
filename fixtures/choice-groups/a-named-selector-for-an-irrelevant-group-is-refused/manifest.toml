@@ -1,0 +1,15 @@
+description = "The selected harness section contains no profile route, so its earlier irrelevant profile request is refused before a later unknown group and the missing harness choice."
+
+clauses = ["Local choice groups", "Local choice groups — Requests"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md#harness-only \"?profile,?z_unknown\")"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["irrelevant", "profile"]

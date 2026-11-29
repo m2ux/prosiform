@@ -111,8 +111,8 @@ def test_a_picking_dispatch_has_a_plain_heading_and_local_graph_label(
     written(
         tmp_path,
         "read.md",
-        "---\nprosiform:\n  fast:\n    choice: fast read\n"
-        "  deep:\n    choice: deep read\n---\n# Read\n",
+        "---\nprosiform:\n  fast:\n    choice: fast read\n    group: {reads: 1}\n"
+        "  deep:\n    choice: deep read\n    group: {reads: 1}\n---\n# Read\n",
     )
     written(
         tmp_path,
@@ -138,8 +138,9 @@ def test_distinct_pick_dispatches_keep_their_names_and_choices(
         tmp_path,
         "read.md",
         "---\nprosiform:\n" + settings + "  fast:\n    choice: Fast read.\n"
-        "  deep:\n    choice: Deep read.\n"
-        "  taped:\n    choice: Taped read.\n---\n# Read\n\n"
+        "    group: {reads: 1}\n  deep:\n    choice: Deep read.\n"
+        "    group: {reads: 1}\n  taped:\n    choice: Taped read.\n"
+        "    group: {reads: 1}\n---\n# Read\n\n"
         "## Inspect Code\n\nRead code.\n\n"
         "## Inspect Tests\n\nRead tests.\n\n"
         "## Inspect Configuration\n\nRead configuration.\n\n"
@@ -190,8 +191,8 @@ def test_a_pick_and_lift_cannot_name_distinct_selections_with_one_heading(
     written(
         tmp_path,
         "pick.md",
-        "---\nprosiform:\n  fast:\n    choice: Fast read.\n"
-        "  deep:\n    choice: Deep read.\n---\n# Pick\n",
+        "---\nprosiform:\n  fast:\n    choice: Fast read.\n    group: {reads: 1}\n"
+        "  deep:\n    choice: Deep read.\n    group: {reads: 1}\n---\n# Pick\n",
     )
     links = ['[⇉ Inspect](pick.md "?")', "[⇉ Inspect](read.md)"]
     if not picking_first:
@@ -204,7 +205,10 @@ def test_a_pick_and_lift_cannot_name_distinct_selections_with_one_heading(
 
 
 def test_distinct_pick_selections_cannot_share_one_heading(tmp_path: Path) -> None:
-    source = "---\nprosiform:\n  fast:\n    choice: Fast read.\n---\n# Read\n"
+    source = (
+        "---\nprosiform:\n  fast:\n    choice: Fast read.\n"
+        "    group: {reads: 1}\n---\n# Read\n"
+    )
     written(tmp_path, "one.md", source)
     written(tmp_path, "two.md", source)
     written(

@@ -1,0 +1,12 @@
+description = "Equivalent named requests select one local group each, and complete case-insensitive picks retain declared preset spelling in the filename."
+
+clauses = ["Local choice groups", "Presets — Bundle selection identity", "Local choice groups — Entry picks"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"?profile, ?HARNESS, ?harness\")", "--pick", "fixture", "--pick", " CODEX "]
+
+[expected]
+exit_status = 0
+bundles = ["expected/workflow-Codex+Fixture.bundle.md"]
+diagnostics = []

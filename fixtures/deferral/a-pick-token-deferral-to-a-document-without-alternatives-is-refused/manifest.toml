@@ -16,7 +16,7 @@ exit_status = 1
 [[expected.diagnostics]]
 severity = "error"
 code = "E_UNSUPPORTED_CONSTRUCT"
-message_contains = ["carries the pick token '?'", "declares no alternative to pick"]
+message_contains = ["bare ?", "no unresolved relevant choice group"]
 reference = "body.md"
 resolved = "body.md"
 source = "guide.md:8"

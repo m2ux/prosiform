@@ -1,0 +1,15 @@
+description = "An ordinary preset cannot answer a requested local choice group."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"?\")", "--pick", "Small"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["Small"]

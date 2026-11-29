@@ -293,21 +293,21 @@ def test_a_bare_command_prints_the_guide(tmp_path: Path) -> None:
 
 def test_the_guide_states_each_rule_an_agent_follows_a_bundle_by() -> None:
     for rule in (
-        "pf -o <folder> '<link>' [--pick <alternative>]",
+        "pf -o <folder> '<link>' [--pick <alternative>]...",
         "pf -o <folder> <document>[#<section>]",
         "-o <folder> folder the run's bundles are written into",
         "<link> a link as a bundle publishes it: a Markdown link, "
         "or a Mermaid click or class diagram link line",
         "<document> one document, or document#section, "
         "named from the working directory",
-        "--pick <alternative> the alternative a link whose title carries ? "
-        "leaves to you",
+        "--pick <alternative> one member of a requested group; repeat for each "
+        "open group in the entry's title",
         "1 a failure stopped the run: report its diagnostics and go no further",
         "2 invalid usage or option combination",
         "Run pf on a link in a bundle as written, quoted as one argument, "
         "from the folder that bundle is in, never on a ⇉ or ⫽ link.",
-        "When its title carries ?, add --pick naming the alternative that fits "
-        "your task if you know it, or when pf lists the alternatives",
+        "When its title carries ? or ?group, add one --pick naming the alternative "
+        "that fits each requested group if you know it, or when pf lists the groups",
         "\u21b3 names a section to inline",
         "keep it in context",
         "Do not open its source yourself: read the bundle pf writes.",
@@ -318,7 +318,8 @@ def test_the_guide_states_each_rule_an_agent_follows_a_bundle_by() -> None:
         "one per value where that step applies to several.",
         "A failure cancels nothing; all",
         "failures return together.",
-        "? among a link's title tags leaves the pick to you, made with --pick.",
+        "? among a link's title tags leaves each unresolved relevant group to you; "
+        "?group names one local group. Give one --pick per requested group.",
         "On a ⇉ link it points at a sub-section listing one ⇉ line for each "
         "alternative beside its choice line: hand on the one bundle whose "
         "choice line fits your work",
@@ -1345,9 +1346,8 @@ def unresolved_of(run: Run) -> dict[str, Any]:
     assert diagnostic["code"] == ALTERNATIVE_UNRESOLVED
     assert diagnostic["source"] == "work-kind.md"
     assert diagnostic["message"] == (
-        "work-kind.md needs one alternative in force:\n"
-        "  Epic  Lists its tasks.\n"
-        "  Task  One pull request."
+        "missing alternative for choice group "
+        "(Epic: Lists its tasks.; Task: One pull request.)"
     )
     return diagnostic
 
@@ -1387,8 +1387,8 @@ def test_an_entry_carrying_no_pick_token_is_refused_with_a_remedy_the_run_accept
     )
     diagnostic = unresolved_of(invoke("-d", "json", entry, cwd=kinds))
     assert diagnostic["remedy"] == (
-        "name the alternative that fits your task in the title or tooltip of "
-        "each link reaching it, a link entry's among them"
+        "Select one alternative for choice group "
+        "(Epic: Lists its tasks.; Task: One pull request.) in the title."
     )
     assert invoke(entry, "--pick", "epic", cwd=kinds).status == USAGE_FAILURE
     written(
@@ -1410,12 +1410,12 @@ ROUTED_BRIEF = (
     "## Notes\n\nSee [the body](body.md#body).\n"
 )
 BRIEF_REMEDY = (
-    "write the brief 'stage.md#given' so it bundles with no alternative in "
-    "force, since the picking dispatch carrying it leaves the pick to its agent"
+    "Make the brief independent of the open choice group; "
+    "declare it in default or an ordinary preset."
 )
 COPY_REMEDY = (
-    "name the alternative that fits your task in the title of the directive "
-    "or dispatch placing this copy"
+    "Select one alternative for choice group "
+    "(Task: One task.; Epic: Many tasks.) in the title."
 )
 
 
@@ -1423,7 +1423,7 @@ COPY_REMEDY = (
     ("links", "reference", "remedy"),
     [
         (['[⇉ Stage](stage.md "?")'], "stage.md#given", BRIEF_REMEDY),
-        (["[⇉ Stage](stage.md)"], "stage.md#given", COPY_REMEDY),
+        (["[⇉ Stage](stage.md#given)"], "stage.md#given", COPY_REMEDY),
         (
             ["[↳ Steps](stage.md#steps)", '[⇉ Stage](stage.md "?")'],
             "stage.md#given",
@@ -1468,7 +1468,7 @@ def test_a_picking_dispatch_s_brief_fails_at_the_picking_dispatch(
         tmp_path,
         "guide.md",
         DECLARED + "# Guide\n\n## Plan\n\n"
-        '1. [⇉ Stage](stage.md)\n2. [⇉ Stage](stage.md "?")\n',
+        '1. [⇉ Stage](stage.md#steps)\n2. [⇉ Stage](stage.md "?")\n',
     )
     run = invoke("-d", "json", "guide.md", cwd=tmp_path)
     assert run.status == USAGE_FAILURE, run.stderr
@@ -1639,15 +1639,17 @@ def test_a_first_run_pick_bundles_the_named_alternative(
 
 
 @pytest.mark.parametrize("pick", ["bogus", "checks"])
-def test_a_pick_naming_no_alternative_is_refused_with_a_rerun_remedy(
-    kinds: Path, pick: str
-) -> None:
+def test_a_pick_naming_no_alternative_is_invalid_usage(kinds: Path, pick: str) -> None:
     """The entry still carries `?`, so the rerun names another pick."""
     link = '[¬ Body](work-kind.md "?")'
-    diagnostic = unresolved_of(invoke("-d", "json", link, "--pick", pick, cwd=kinds))
-    assert diagnostic["remedy"] == (
-        "rerun with --pick naming the alternative that fits your task"
-    )
+    refused = invoke("-d", "json", link, "--pick", pick, cwd=kinds)
+    assert refused.status == USAGE_FAILURE
+    assert refused.bundles == {}
+    [diagnostic] = refused.diagnostics()
+    assert diagnostic["code"] == INVALID_USAGE
+    assert diagnostic["message"].startswith(f"invalid pick {pick!r}:")
+    assert "one --pick" in diagnostic["remedy"]
+    assert "Epic: Lists its tasks.; Task: One pull request." in diagnostic["remedy"]
     run = invoke(link, "--pick", "epic", cwd=kinds)
     assert run.status == SUCCESS, run.stderr
 
@@ -1657,7 +1659,8 @@ def test_a_pick_after_the_listing_bundles_the_named_alternative(kinds: Path) -> 
     link = '[¬ Body](work-kind.md "?")'
     diagnostic = unresolved_of(invoke("-d", "json", link, cwd=kinds))
     assert diagnostic["remedy"] == (
-        "rerun with --pick naming the alternative that fits your task"
+        "Select one alternative for choice group "
+        "(Epic: Lists its tasks.; Task: One pull request.) with one --pick."
     )
     run = invoke(link, "--pick", "epic", cwd=kinds)
     assert run.status == SUCCESS, run.stderr
@@ -1761,7 +1764,11 @@ def refused_link(run: Run) -> dict[str, Any]:
 def test_a_deferral_publishes_its_pick_token_as_authored(
     kinds: Path, link: str, destination: str, title: str
 ) -> None:
-    written(kinds, "work-kind.md", WORK_KIND + POPULATE)
+    written(
+        kinds,
+        "work-kind.md",
+        WORK_KIND + POPULATE + "\nRead [the body](body.md).\n",
+    )
     written(
         kinds,
         "guide.md",
@@ -1785,16 +1792,26 @@ def test_a_link_to_a_silent_document_keeps_the_pick_token_as_text(
 
 
 @pytest.mark.parametrize(
-    ("title", "stated"),
+    ("title", "code", "status", "message"),
     [
-        ("", "names no alternative"),
-        (' "checks"', "names no alternative"),
-        (' "epic, task"', "names 'Epic', 'Task'"),
-        (' "epic, ?"', "names 'Epic' beside the pick token '?'"),
+        ("", ALTERNATIVE_UNRESOLVED, USAGE_FAILURE, "missing alternative"),
+        (' "checks"', ALTERNATIVE_UNRESOLVED, USAGE_FAILURE, "missing alternative"),
+        (
+            ' "epic, task"',
+            ALTERNATIVE_UNRESOLVED,
+            USAGE_FAILURE,
+            "several alternatives",
+        ),
+        (
+            ' "epic, ?"',
+            UNSUPPORTED_CONSTRUCT,
+            INPUT_FAILURE,
+            "bare ? has no unresolved",
+        ),
     ],
 )
-def test_a_deferral_stating_no_one_pick_is_refused(
-    kinds: Path, title: str, stated: str
+def test_a_deferral_stating_no_usable_group_choice_is_refused(
+    kinds: Path, title: str, code: str, status: int, message: str
 ) -> None:
     written(
         kinds,
@@ -1802,14 +1819,15 @@ def test_a_deferral_stating_no_one_pick_is_refused(
         DECLARED
         + f"# Guide\n\n## Plan\n\nPopulate [¬ the body](work-kind.md{title}).\n",
     )
-    diagnostic = refused_link(invoke("-d", "json", "guide.md", cwd=kinds))
+    run = invoke("-d", "json", "guide.md", cwd=kinds)
+    assert run.status == status, run.stderr
+    assert run.bundles == {}
+    [diagnostic] = run.diagnostics()
+    assert diagnostic["code"] == code
     assert diagnostic["reference"] == "work-kind.md"
     assert diagnostic["resolved"] == "work-kind.md"
-    assert diagnostic["message"] == (
-        f"the deferred link 'work-kind.md' {stated}; work-kind.md declares the "
-        "alternatives 'Epic', 'Task', and the link must name exactly one of them "
-        "or carry '?' alone"
-    )
+    assert diagnostic["message"].startswith(message)
+    assert diagnostic["location"] == {"file": "guide.md", "line": 8, "column": 1}
 
 
 @pytest.mark.parametrize("title", [' "checks"'])
@@ -1838,10 +1856,10 @@ def test_an_entry_title_naming_the_targets_alternative_is_no_deferrals_pick(
         "guide.md",
         DECLARED + "# Guide\n\n## Plan\n\nPopulate [¬ the body](work-kind.md).\n",
     )
-    diagnostic = refused_link(
+    diagnostic = unresolved_of(
         invoke("-d", "json", '[Guide](guide.md "epic")', cwd=kinds)
     )
-    assert "names no alternative" in diagnostic["message"]
+    assert "missing alternative" in diagnostic["message"]
 
 
 def test_a_deferral_whose_later_run_fails_otherwise_needs_no_pick(
@@ -1873,8 +1891,8 @@ def test_a_deferral_whose_later_run_fails_for_want_of_a_pick_is_refused(
         "guide.md",
         DECLARED + "# Guide\n\n## Plan\n\nPopulate [¬ the body](work-kind.md).\n",
     )
-    diagnostic = refused_link(invoke("-d", "json", "guide.md", cwd=kinds))
-    assert "names no alternative" in diagnostic["message"]
+    diagnostic = unresolved_of(invoke("-d", "json", "guide.md", cwd=kinds))
+    assert "missing alternative" in diagnostic["message"]
 
 
 @pytest.mark.parametrize("title", ["Checks,?"])
@@ -1915,11 +1933,7 @@ def test_a_dispatch_naming_an_alternative_beside_the_pick_token_is_refused(
         + '# Guide\n\n## Plan\n\nPopulate [⇉ the body](work-kind.md "epic, ?").\n',
     )
     diagnostic = refused_link(invoke("-d", "json", "guide.md", cwd=kinds))
-    assert diagnostic["message"] == (
-        "the dispatch 'work-kind.md' names 'Epic' beside the pick token '?'; "
-        "work-kind.md declares the alternatives 'Epic', 'Task', and the link must "
-        "name exactly one of them or carry '?' alone"
-    )
+    assert diagnostic["message"] == "bare ? has no unresolved relevant choice group"
 
 
 def test_a_dispatch_carrying_the_pick_token_to_no_alternatives_is_refused(
@@ -1931,10 +1945,7 @@ def test_a_dispatch_carrying_the_pick_token_to_no_alternatives_is_refused(
         DECLARED + '# Guide\n\n## Plan\n\nPopulate [⇉ the body](body.md "?").\n',
     )
     diagnostic = refused_link(invoke("-d", "json", "guide.md", cwd=kinds))
-    assert diagnostic["message"] == (
-        "the dispatch 'body.md' carries the pick token '?', but body.md "
-        "declares no alternative to pick"
-    )
+    assert diagnostic["message"] == "bare ? has no unresolved relevant choice group"
 
 
 def test_a_pick_token_on_a_deferral_to_no_alternatives_is_refused(
@@ -1946,10 +1957,7 @@ def test_a_pick_token_on_a_deferral_to_no_alternatives_is_refused(
         DECLARED + '# Guide\n\n## Plan\n\nPopulate [¬ the body](body.md "?").\n',
     )
     diagnostic = refused_link(invoke("-d", "json", "guide.md", cwd=kinds))
-    assert diagnostic["message"] == (
-        "the deferred link 'body.md' carries the pick token '?', but body.md "
-        "declares no alternative to pick"
-    )
+    assert diagnostic["message"] == "bare ? has no unresolved relevant choice group"
 
 
 TWO_SECTIONS = DECLARED + (
@@ -2572,8 +2580,8 @@ def test_a_picking_dispatch_of_its_own_document_warns_once(root: Path) -> None:
     written(
         root,
         "stage.md",
-        "---\nprosiform:\n  epic:\n    choice: An epic.\n"
-        "  task:\n    choice: A task.\n---\n# Stage\n\n"
+        "---\nprosiform:\n  epic:\n    choice: An epic.\n    group: {kinds: 1}\n"
+        "  task:\n    choice: A task.\n    group: {kinds: 1}\n---\n# Stage\n\n"
         '## Run\n\nThen [⇉ other](#other "?").\n\n## Other\n\nDo it.\n',
     )
     written(root, "guide.md", DECLARED + '# Guide\n\n[⇉ Stage](stage.md#run "epic")\n')
@@ -3676,8 +3684,8 @@ def test_a_deferring_click_carries_the_pick_token(root: Path) -> None:
     written(
         root,
         "kinds.md",
-        "---\nprosiform:\n  epic:\n    choice: An epic.\n"
-        "  task:\n    choice: A task.\n---\n# Kinds\n\nKinds.\n",
+        "---\nprosiform:\n  epic:\n    choice: An epic.\n    group: {kinds: 1}\n"
+        "  task:\n    choice: A task.\n    group: {kinds: 1}\n---\n# Kinds\n\nKinds.\n",
     )
     flow(root, "Kind[¬ Kind]", 'click Kind "kinds.md" "?"')
     run = invoke("guide.md", cwd=root)
@@ -3691,8 +3699,8 @@ def test_a_dispatching_click_carrying_the_pick_token_points_at_its_pick(
     written(
         root,
         "kinds.md",
-        "---\nprosiform:\n  epic:\n    choice: An epic.\n"
-        "  task:\n    choice: A task.\n---\n# Kinds\n\nKinds.\n",
+        "---\nprosiform:\n  epic:\n    choice: An epic.\n    group: {kinds: 1}\n"
+        "  task:\n    choice: A task.\n    group: {kinds: 1}\n---\n# Kinds\n\nKinds.\n",
     )
     flow(root, "Kind[⇉ Kind]", 'click Kind "kinds.md" "?"')
     run = invoke("guide.md", cwd=root)

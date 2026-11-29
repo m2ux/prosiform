@@ -1,0 +1,14 @@
+description = "A trimmed preset name beginning with a question mark occupies the reserved selector namespace."
+
+clauses = ["Local choice groups", "Local choice groups — Local identity"]
+
+[invocation]
+cwd = "source"
+arguments = ["workflow.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_CONVERSION_METADATA"

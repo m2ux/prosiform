@@ -1,0 +1,11 @@
+description = "A named entry request and its selected alternative validate a ten-link chain under the explicitly raised depth budget, publishing nothing."
+
+clauses = ["Local choice groups", "Resource limits"]
+
+[invocation]
+cwd = "source"
+arguments = ["-c", "[Workflow](workflow.md \"?h\")", "--pick", "c", "--budget", "depth=16"]
+
+[expected]
+exit_status = 0
+diagnostics = []

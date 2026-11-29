@@ -1,0 +1,15 @@
+description = "A harness choice supplies no profile member, so the relevant missing profile is refused."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_ALTERNATIVE_UNRESOLVED"
+message_contains = ["profile", "Fixture", "Production"]

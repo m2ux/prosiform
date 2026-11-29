@@ -1,0 +1,15 @@
+description = "A bare entry request is exhausted when both relevant groups are already fixed."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"Codex,Fixture,?\")"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["?"]

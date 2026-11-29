@@ -1,0 +1,15 @@
+description = "A pick cannot answer the explicitly fixed harness when only the profile is requested."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"Codex,?profile\")", "--pick", "Codex"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["harness", "Codex"]

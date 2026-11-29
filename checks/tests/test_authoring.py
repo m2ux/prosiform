@@ -191,7 +191,7 @@ def test_dispatch_guidance_names_the_published_heading(name: str) -> None:
 
 def test_architecture_module_inventory_matches_the_package() -> None:
     text = (ROOT / "docs/architecture.md").read_text()
-    documented = set(re.findall(r"^\| `([a-z]+)` \|", text, re.MULTILINE))
+    documented = set(re.findall(r"^\| `([a-z_]+)` \|", text, re.MULTILINE))
     implemented = {
         path.stem
         for path in (ROOT / "src/prosiform").glob("*.py")

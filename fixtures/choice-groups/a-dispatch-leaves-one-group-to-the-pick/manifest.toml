@@ -1,0 +1,12 @@
+description = "A bare dispatch request excludes its fixed harness and publishes one child for each profile member with that harness retained."
+
+clauses = ["Local choice groups", "Local choice groups — Publication", "Link classification and resource handling — The pick token"]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/workflow-Codex+Fixture.bundle.md", "expected/workflow-Codex+Production.bundle.md", "expected/guide.bundle.md"]
+diagnostics = []

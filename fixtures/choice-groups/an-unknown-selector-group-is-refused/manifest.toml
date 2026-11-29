@@ -1,0 +1,15 @@
+description = "A complete undeclared local group request is refused before any missing entry pick is reported."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"?harness,?missing\")"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["missing"]

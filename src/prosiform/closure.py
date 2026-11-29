@@ -13,6 +13,7 @@ from types import MappingProxyType
 from unicodedata import category, name
 from urllib.parse import quote
 
+from prosiform.choice_groups import Resolution
 from prosiform.marks import (
     BLANKS,
     DEFERRAL_MARK,
@@ -26,7 +27,8 @@ from prosiform.marks import (
 from prosiform.metadata import DEFAULT, Conversion, Preset
 from prosiform.profile import is_markdown
 from prosiform.source import ANCHOR, ENCODING, external
-from prosiform.tags import PICK, picks
+from prosiform.tags import names as tag_names
+from prosiform.tags import picks
 
 MARKS = (DISPATCH_MARK, INLINE_MARK)
 
@@ -95,6 +97,8 @@ class Reference:
     `walk` the authored access path. `redirected` records substitution,
     `title` the containing section's title, `tags` the requested preset
     names, and `composes` and `defers` the occurrence's operation flags.
+    `entry_picks` holds unvalidated command-line occurrences and `choices`
+    an entry's validated local selection facts.
     """
 
     original: str
@@ -109,6 +113,8 @@ class Reference:
     composes: bool = False
     tags: frozenset[str] = frozenset()
     defers: bool = False
+    entry_picks: tuple[str, ...] = ()
+    choices: Resolution | None = None
 
 
 def matching_presets(
@@ -126,7 +132,12 @@ def matching_presets(
         for preset in conversion.presets
         if preset.name.casefold() != DEFAULT
         and (
-            preset.name.casefold() in tags
+            (
+                preset.name.strip().casefold()
+                if preset.choice is not None
+                else preset.name.casefold()
+            )
+            in tags
             or (preset.stub is not None and preset.name.casefold() in conversion.run)
         )
     )
@@ -551,17 +562,23 @@ def picking(opening: str, tags: frozenset[str]) -> bool:
 def alternatives_of(
     reference: Reference, conversion: Conversion
 ) -> tuple[tuple[Reference, Preset], ...]:
-    """Each alternative a picking dispatch publishes a bundle for, in declaration order.
+    """Expand the captured open group of one validated dispatch in declaration order.
 
-    Each is the dispatch's reference with the alternative standing in its
-    tags where the pick token stands, beside the fixed tags, so each
-    bundle selects that alternative and the ordinary presets the link
-    names.
+    `cli.dispatch_choices` owns the exact dispatch-context records held in
+    `conversion.choice_selections`. Each child keeps `tags.names` and adds
+    its member's normalized complete name. A missing record violates the
+    caller's validation invariant.
     """
-    fixed = reference.tags - {PICK}
+    resolution = next(
+        result
+        for fragment, tags, result in conversion.choice_selections
+        if fragment == reference.fragment and tags == reference.tags
+    )
+    group = next(one.group for one in resolution.groups if one.requested)
+    fixed = tag_names(reference.tags)
     return tuple(
-        (replace(reference, tags=fixed | {one.name.casefold()}), one)
-        for one in conversion.alternatives
+        (replace(reference, tags=fixed | {one.name.strip().casefold()}), one)
+        for one in group.alternatives
     )
 
 
@@ -674,7 +691,7 @@ def model_of(target: Reference, conversion: Conversion) -> str | None:
     A target with no selected level yields none. A selected level absent
     from the conversion's model map raises `Unmapped`.
     """
-    level = level_of(target.tags - {PICK}, conversion)
+    level = level_of(tag_names(target.tags), conversion)
     if level is None:
         return None
     model = dict(conversion.models).get(level)
@@ -686,8 +703,8 @@ def model_of(target: Reference, conversion: Conversion) -> str | None:
 def briefing(target: Reference, conversion: Conversion) -> Reference | None:
     """Build the composing reference for the section `brief_of` selects.
 
-    The reference keeps the target's context and tags except the pick
-    token, names the decoded brief fragment, and sets the composition
+    The reference keeps the target's context and `tags.names`, names the
+    decoded brief fragment, and sets the composition
     flag. A target with no brief yields none.
     """
     brief = brief_of(target.tags, conversion)
@@ -697,7 +714,7 @@ def briefing(target: Reference, conversion: Conversion) -> Reference | None:
         target,
         original=f"{target.walk or target.path}{brief}",
         fragment=admissible(decoded(brief[1:], FRAGMENT_PART), FRAGMENT_PART),
-        tags=target.tags - {PICK},
+        tags=tag_names(target.tags),
         composes=True,
         defers=False,
     )

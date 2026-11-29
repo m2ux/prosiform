@@ -1,0 +1,12 @@
+description = "An entry request sees the steps section reached through its own reference and resolves the local alternative routing that section requires."
+
+clauses = ["Local choice groups", "Presets — Exactly one alternative", "Self-reference and ancestor-reference behavior"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Stage](stage.md#hand-off \"?\")", "--pick", "alpha"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/stage__hand-off-alpha.bundle.md"]
+diagnostics = []

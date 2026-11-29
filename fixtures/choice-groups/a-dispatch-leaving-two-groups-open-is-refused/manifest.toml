@@ -1,0 +1,15 @@
+description = "A dispatch leaving both local groups open fails and identifies both groups without publishing children."
+
+clauses = ["Local choice groups", "Local choice groups — Publication"]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_ALTERNATIVE_UNRESOLVED"
+message_contains = ["harness", "profile"]

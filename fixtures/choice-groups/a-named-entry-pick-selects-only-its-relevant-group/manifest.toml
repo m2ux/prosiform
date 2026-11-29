@@ -1,0 +1,12 @@
+description = "The profile-only entry requires its named profile pick and no irrelevant harness member."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md#profile-only \"?profile\")", "--pick", "Fixture"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/workflow__profile-only-Fixture.bundle.md"]
+diagnostics = []

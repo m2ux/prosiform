@@ -1,4 +1,4 @@
-description = "A deferred link names the alternative epic beside the pick token ?, making the pick and leaving it to the agent at once, so the run refuses the link with E_UNSUPPORTED_CONSTRUCT, naming the target's alternatives, and publishes nothing."
+description = "A deferred link fixes epic in its only local choice group, leaving no unresolved relevant group for its bare request, so publication fails with E_UNSUPPORTED_CONSTRUCT and no bundle."
 
 clauses = [
   "Link classification and resource handling — The pick token",
@@ -16,7 +16,7 @@ exit_status = 1
 [[expected.diagnostics]]
 severity = "error"
 code = "E_UNSUPPORTED_CONSTRUCT"
-message_contains = ["names 'epic' beside the pick token '?'", "declares the alternatives 'epic', 'task'"]
+message_contains = ["bare ?", "no unresolved relevant choice group"]
 reference = "work-kind.md"
 resolved = "work-kind.md"
 source = "guide.md:8"

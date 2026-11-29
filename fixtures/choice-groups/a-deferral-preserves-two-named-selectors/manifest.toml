@@ -1,0 +1,12 @@
+description = "A deferral publishes both authored local requests for the later entry while withholding the target content."
+
+clauses = ["Local choice groups", "Local choice groups — Publication"]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/guide.bundle.md"]
+diagnostics = []

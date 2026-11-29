@@ -1,0 +1,17 @@
+description = "A dispatch uses the current entry stub map and needs no local harness choice while a deferral to the same section validates its later harness request without that map and carries the permitted run name."
+
+clauses = ["Local choice groups", "Local choice groups — Requests", "Presets — A deferral carries the run's names"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Guide](guide.md \"Offline\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/guide-Offline.bundle.md", "expected/workflow__harness-only.bundle.md"]
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_SUBST_USED"
+source = "harness.md"
+resolved = "offline.md"

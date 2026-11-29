@@ -1,0 +1,15 @@
+description = "A named request contradicting its fixed harness is refused even while another group remains open."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"Codex,?harness,?profile\")"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["harness", "Codex"]
