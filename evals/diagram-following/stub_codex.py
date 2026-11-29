@@ -12,6 +12,33 @@ def emit(value: dict[str, Any]) -> None:
     print(json.dumps(value), flush=True)
 
 
+def notice(method: str, thread: str, **params: Any) -> None:
+    emit(
+        {
+            "method": method,
+            "params": {"threadId": thread, "turnId": thread + "-turn", **params},
+        }
+    )
+
+
+def finish(thread: str, tokens: int) -> None:
+    notice(
+        "thread/tokenUsage/updated",
+        thread,
+        tokenUsage={"total": {"totalTokens": tokens}},
+    )
+    notice(
+        "item/completed",
+        thread,
+        item={"type": "agentMessage", "phase": "final_answer", "text": "Done."},
+    )
+    notice(
+        "turn/completed",
+        thread,
+        turn={"id": thread + "-turn", "status": "completed", "error": None},
+    )
+
+
 for line in sys.stdin:
     request = json.loads(line)
     if "id" not in request:
@@ -37,7 +64,11 @@ for line in sys.stdin:
                                 "shell_tool",
                             )
                         }
-                        | {"skip_host_skill_discovery": True},
+                        | {
+                            "skip_host_skill_discovery": True,
+                            "multi_agent_v2": True,
+                            "multi_agent_v2_dynamic_tools": True,
+                        },
                         "project_doc_max_bytes": 0,
                     },
                     "layers": [
@@ -62,20 +93,21 @@ for line in sys.stdin:
                 "result": {
                     "thread": {"id": "root"},
                     "model": "gpt-6.1-sol",
+                    "reasoningEffort": "medium",
                     "instructionSources": [],
                 },
             }
         )
     elif method == "turn/start":
         Path("turn-request.json").write_text(json.dumps(request["params"]))
-        emit({"id": identifier, "result": {"turn": {"id": "t"}}})
+        emit({"id": identifier, "result": {"turn": {"id": "root-turn"}}})
         emit(
             {
                 "id": 100,
                 "method": "item/tool/call",
                 "params": {
                     "threadId": "root",
-                    "turnId": "t",
+                    "turnId": "root-turn",
                     "callId": "pf-1",
                     "tool": "pf",
                     "arguments": {
@@ -108,37 +140,95 @@ for line in sys.stdin:
                 },
             }
         )
-    elif identifier == 100:
+    elif identifier == 101:
         emit(
             {
-                "method": "thread/tokenUsage/updated",
+                "id": 102,
+                "method": "item/tool/call",
                 "params": {
-                    "threadId": "root",
-                    "turnId": "t",
-                    "tokenUsage": {"total": {"totalTokens": 120}},
-                },
-            }
-        )
-        emit(
-            {
-                "method": "item/completed",
-                "params": {
-                    "threadId": "root",
-                    "turnId": "t",
-                    "item": {
-                        "type": "agentMessage",
-                        "phase": "final_answer",
-                        "text": "Done.",
+                    "threadId": "child",
+                    "turnId": "child-turn",
+                    "callId": "write-1",
+                    "tool": "write_file",
+                    "arguments": {
+                        "path": "actions/child.txt",
+                        "content": "child receipt",
+                        "append": False,
                     },
                 },
             }
         )
-        emit(
-            {
-                "method": "turn/completed",
-                "params": {
-                    "threadId": "root",
-                    "turn": {"id": "t", "status": "completed", "error": None},
-                },
-            }
+    elif identifier == 102:
+        finish("child", 30)
+        finish("root", 120)
+    elif identifier == 103:
+        notice(
+            "thread/tokenUsage/updated",
+            "root",
+            tokenUsage={"total": {"totalTokens": 120}},
         )
+        emit({"id": 104, "method": "native/unsupported", "params": {}})
+    elif identifier == 100:
+        if os.environ.get("STUB_CODEX_FAIL_AFTER_READ"):
+            emit(
+                {
+                    "id": 103,
+                    "method": "item/tool/call",
+                    "params": {
+                        "threadId": "root",
+                        "turnId": "root-turn",
+                        "callId": "read-root",
+                        "tool": "read_file",
+                        "arguments": {"path": "guide.txt"},
+                    },
+                }
+            )
+            continue
+        if os.environ.get("STUB_CODEX_CHILD"):
+            notice(
+                "rawResponseItem/completed",
+                "root",
+                item={
+                    "type": "function_call",
+                    "name": "spawn_agent",
+                    "namespace": "collaboration",
+                    "call_id": "spawn-1",
+                    "arguments": json.dumps(
+                        {
+                            "message": "gAAAAAsynthetic-opaque-dispatch",
+                            "fork_turns": "none",
+                            "model": "gpt-6.1-sol",
+                            "reasoning_effort": "medium",
+                        }
+                    ),
+                },
+            )
+            for method in ("item/started", "item/completed"):
+                notice(
+                    method,
+                    "root",
+                    item={
+                        "type": "subAgentActivity",
+                        "id": "spawn-1",
+                        "kind": "started",
+                        "agentThreadId": "child",
+                        "model": "gpt-6.1-sol",
+                        "reasoningEffort": "medium",
+                    },
+                )
+            notice("rawResponse/completed", "root", responseId="response-1")
+            emit(
+                {
+                    "id": 101,
+                    "method": "item/tool/call",
+                    "params": {
+                        "threadId": "child",
+                        "turnId": "child-turn",
+                        "callId": "read-1",
+                        "tool": "read_file",
+                        "arguments": {"path": "guide.txt"},
+                    },
+                }
+            )
+            continue
+        finish("root", 120)
