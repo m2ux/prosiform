@@ -15,7 +15,7 @@ def sha(text: bytes) -> str:
 
 def gate(facts: dict, expected: dict) -> list[str]:
     """Return each mismatched frozen fact; missing evidence fails the same check."""
-    keys = ("source_head", "cwd", "bundle_sha256", "model", "effort", "child_effort_configured", "child_effort_readback", "child_completed", "dynamic_tools", "harness_mode", "history_isolated", "root", "roots", "child", "child_parent", "child_read", "child_wrote", "child_status", "caller_status", "result", "threads", "starts", "usage_proven", "observed_contexts", "root_route", "command_checks", "picked_paths", "source_reads_ok", "native_ok", "caller_wrote_result", "tokens_in_budget", "time_in_budget", "exit_status")
+    keys = ("source_head", "cwd", "bundle_sha256", "model", "effort", "root_effective_effort", "child_effort_configured", "child_effective_effort", "child_completed", "dynamic_tools", "harness_mode", "history_isolated", "root", "roots", "child", "child_parent", "child_read", "child_wrote", "child_status", "caller_status", "result", "threads", "starts", "usage_proven", "observed_contexts", "root_route", "command_checks", "picked_paths", "source_reads_ok", "native_ok", "caller_wrote_result", "tokens_in_budget", "time_in_budget", "exit_status")
     return [name for name in keys if facts.get(name) != expected.get(name)]
 
 
@@ -77,7 +77,7 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
                     child_writes.append((params.get("threadId"), params["arguments"].get("path"), params["arguments"].get("content", ""), params["arguments"].get("append", False)))
         elif "id" in row and "result" in row and row["id"] in client_requests:
             request = client_requests[row["id"]]
-            if request.get("method") in {"thread/start", "thread/resume"}:
+            if request.get("method") == "thread/start":
                 result = row["result"]
                 thread = result.get("thread", {}).get("id")
                 if thread:
@@ -133,8 +133,7 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
     audit = json.loads((session.parent.parent.parent / "execution" / (arm + ".json")).read_text())
     created_arguments = spawn_arguments.get(next(iter(spawn)), {}) if len(spawn) == 1 else {}
     result_path = session.parent / "actions/result.txt"
-    model_values = {configs[thread].get("model") for thread in (root, child) if thread in configs}
-    model_values.add(activities.get(child, {}).get("model"))
+    model_values = {configs.get(root, {}).get("model"), activities.get(child, {}).get("model")}
     adapter = harness.Codex()
     commands = adapter.commands(transcript)
     reads = adapter.reads(transcript)
@@ -147,10 +146,11 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
         "source_head": audit.get("source_head"),
         "cwd": cwd,
         "bundle_sha256": read_hashes.get((child, read)),
-        "model": next(iter(model_values)) if len(model_values) == 1 and root in configs and child in configs else None,
+        "model": next(iter(model_values)) if len(model_values) == 1 and root in configs and child in activities else None,
         "effort": effort,
+        "root_effective_effort": configs.get(root, {}).get("reasoningEffort"),
         "child_effort_configured": audit.get("configuration", {}).get("agents", {}).get("default_subagent_reasoning_effort"),
-        "child_effort_readback": activities.get(child, {}).get("reasoningEffort") if configs.get(child, {}).get("reasoningEffort") == activities.get(child, {}).get("reasoningEffort") else None,
+        "child_effective_effort": activities.get(child, {}).get("reasoningEffort"),
         "child_completed": child in completed_turns,
         "dynamic_tools": audit.get("configuration", {}).get("multi_agent_v2_dynamic_tools"),
         "harness_mode": audit.get("configuration", {}).get("harness_mode"),
@@ -192,9 +192,9 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
         "source_head": freeze["product_head"],
         "cwd": str(Path(freeze["workspaces_root"]) / arm),
         "bundle_sha256": freeze["arms"][arm]["bundles"][filename],
-        "model": freeze["model"], "effort": freeze["effort"],
+        "model": freeze["model"], "effort": freeze["effort"], "root_effective_effort": freeze["effort"],
         "child_effort_configured": freeze["effort"],
-        "child_effort_readback": freeze["effort"], "child_completed": True, "dynamic_tools": True,
+        "child_effective_effort": freeze["effort"], "child_completed": True, "dynamic_tools": True,
         "harness_mode": "v2", "history_isolated": True,
         "root": True, "roots": 1, "child": True, "child_parent": True,
         "child_read": True, "child_wrote": True,

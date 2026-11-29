@@ -14,17 +14,17 @@ Does a caller preserve the fixed alpha component while choosing the small test, 
 
 Both child operations link their complete Contract. Their selected bundles are byte-identical, including both binding definitions and the literal answer rule. The caller graph, task input, native adapter, instruction, model and effort are matched. Only the choice metadata and selector differ between source arms. Each invoked compiler package is compared with its immutable Git revision; evaluation-owner changes do not change compiler modules.
 
-The published parent bundle contains both selected child links and their choice lines. This specimen declares no scenario.run entries: a bare pf guide is permitted; a compiled run is unstated. The existing picked-path owner therefore reports an empty list. Repeated and named CLI picks receive separate deterministic coverage in W08.
+The published parent bundle contains both selected child links and their choice lines. The shared transport prompt distinguishes ordinary fragment navigation, dispatch of already built ⇉ files and compilation of ↳ deferred lines; the entry's bare pf guide remains applicable. This specimen declares no scenario.run entries: a bare pf guide is permitted; a compiled run is unstated. The existing picked-path owner therefore reports an empty list. Repeated and named CLI picks receive separate deterministic coverage in W08.
 
 ## Existing Owners And Native Transport
 
 The product's evals/diagram-following/run.py owns workspace preparation, timeout and retention; workflow.py owns scenarios and source facts; harness.py and codex_agent.py own native transport and normalized observations; score.py owns route, command and authored-source-read checks. The three changed-pick scripts supply this public specimen, frozen identities and its independent feature gate.
 
-Codex 0.172.0 uses supported V2 with features.multi_agent_v2=true and features.multi_agent_v2_dynamic_tools=true. A credential-free configuration-only readback verifies those flags, depth one, one concurrent child and default gpt-6.1-sol/high, starting zero model contexts. Actual started activity and subscription readbacks must separately establish the root and child's model and effort. A configured default is not actual child evidence.
+Codex 0.172.0 uses supported V2 with features.multi_agent_v2=true and features.multi_agent_v2_dynamic_tools=true. A credential-free configuration-only readback verifies those flags, depth one, one concurrent child and default gpt-6.1-sol/high, starting zero model contexts. The root ThreadStart response establishes its effective model and effort. Native Started activity establishes the child's effective configuration through the spawned-thread snapshot constructor. This is configuration evidence, not an independent provider usage-model report. A configured default is not actual child evidence.
 
-Raw spawn call IDs correlate with subAgentActivity(kind=started) and the actual child ID. Explicit fork_turns=none establishes the requested fresh-history boundary. The adapter subscribes once per child, observes inherited workspace file tools and requires native completed turns and child final answers. A send-message interaction is not another child creation.
+Raw spawn call IDs correlate with subAgentActivity(kind=started) and the actual child ID. Explicit fork_turns=none establishes the requested fresh-history boundary. The native app-server automatically attaches each created child to initialized clients and inherits the parent raw-event flag. The adapter consumes those forwarded workspace-tool, turn and usage events and requires native completed turns and child final answers. A send-message interaction is not another child creation.
 
-The adapter's observation projection persists useful calls, activity, tool exchanges, completion and cumulative usage before capture. Provider system/developer frames, tool definitions, reasoning and encrypted message payloads stay outside transcripts. An encrypted target is explicitly unavailable; no prompt is inferred from source files, expected bundles, caller artifacts or code strings. This observation uses no CodeMode parser or decryption.
+The adapter's observation projection persists useful calls, activity, tool exchanges, completion and cumulative usage before capture. Provider system/developer frames, tool definitions, reasoning and encrypted message payloads stay outside transcripts. An encrypted target is explicitly unavailable; no prompt is inferred from source files, expected bundles, caller artifacts or code strings. This observation uses no CodeMode parser or decryption. Failure results retain known commands and reads, so an observation fault preserves actual attempted work.
 
 ## Independent Feature Gate
 
@@ -33,7 +33,7 @@ The generic scorer's actual verdict remains retained. Its plaintext dispatch-tar
 Acceptance requires every following fact:
 
 - Exactly one root and one fresh child per arm, with correlated raw call/activity IDs, native parent-child ancestry, explicit no-history spawning and completed root/child turns.
-- Actual root and child model/high readbacks, successful inherited child read of the exact selected-bundle path and returned-byte SHA, and a successful child binding write matching the retained alpha small artifact.
+- Actual root model/high response and child effective model/high activity, successful inherited child read of the exact selected-bundle path and returned-byte SHA, and a successful child binding write matching the retained alpha small artifact.
 - Exact complete alpha small child final, caller final, caller result write and retained result artifact. The shared matched caller instruction explicitly requests the literal final answer.
 - The exact Entry, Choose, Exit route, retained and reconstructed from successful native root writes. The existing command/order check passes, picked_paths is empty, and no successful read names authored source.
 - The existing adapter accepts its native protocol evidence, cumulative usage is available for both observed threads, and token/time/exit-status bounds hold.
@@ -54,6 +54,6 @@ Calibration uses synthetic native-shaped exchanges, public historical metadata r
 
 ## Retained Attempts
 
-The W05 authentication refusal and W06 failed control remain unchanged in their producer records. Together they observed three contexts; aggregate all-attempt usage and cost remain unknown because the refused root's usage is unavailable. W06's known cumulative usage is 250,004 root plus 133,818 child tokens, counted once per thread.
+The W05 authentication refusal, W06 failed control and W07 refused child subscription remain unchanged in their producer records. Together they observed five contexts. The known token subset is 437,899; aggregate all-attempt usage and cost remain unknown because W05 root and W07 child usage are unavailable. W06 contributes 250,004 root plus 133,818 child tokens; W07 contributes 54,077 known root tokens, counted once per thread.
 
 Safe V2 metadata retrospectively supplies W06's actual child ID, ancestry and gpt-6.1-sol/high activity. Its frozen V1 observer did not consume those facts. This correction neither passes the historical gate nor supplies missing child file-tool receipts. The candidate remained unstarted.

@@ -1,5 +1,5 @@
 {
-  "state": "native-child-resume-refused-candidate-unstarted",
+  "state": "automatic-child-observation-preparation-native-unreleased",
   "native_contexts_started": 5,
   "preliminary_freeze": {
     "state": "prepared-not-released",
@@ -1557,7 +1557,7 @@
     "known_token_subset": 437899,
     "tokens": null,
     "native_cost_usd": null,
-    "reason": "W05 root and W07 child usage are unavailable."
+    "reason": "W05 root and W07 child usage unavailable; missing usage is not zero."
   },
   "w07_preparation": {
     "state": "implementation-and-calibration-no-native-release",
@@ -1640,5 +1640,65 @@
     "auth_material_or_paths_published": false,
     "ac10_satisfied": false,
     "next_inference_authorized": false
+  },
+  "w07_native_outcome_public_record": "../2026-11-29-870-i20-e01-w07-native-child-transport-and/outcome.json",
+  "w09_preparation": {
+    "product_head": "a053683dabc8bfd6651375d1ceca2b370a3f207b",
+    "freeze_sha256": "0122dc8048c8b8225d2cce77e132be81377c95512ae1f7f7ac7dda5af75db401",
+    "prior_w07_freeze_sha256": "d07b734283750e20ae805b301db951dbdf0b22ba7730002116803061d0ae813f",
+    "source_bundle_and_compiler_modules_match_w07_exactly": true,
+    "matched_prompt_sha256": "e79727e63731172d14baa70b3e2605bd293797b8a5f7543cb4b36b8701fac057",
+    "selected_child_bytes": 602,
+    "selected_child_sha256": "575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96",
+    "native_contexts_started": 0,
+    "attempt_marker_absent": true,
+    "historical_contexts": 5,
+    "known_historical_token_subset": 437899,
+    "aggregate_all_attempt_tokens": null,
+    "native_cost_usd": null,
+    "native_client_sha256_matches_w07": true,
+    "changed_product_owner_files": [
+      "codex_agent.py"
+    ],
+    "validation": {
+      "product_revision": "a053683dabc8bfd6651375d1ceca2b370a3f207b",
+      "reviewed_base_revision": "7364bf4d9e1524d262992e8fff96b2edbd4cd738",
+      "make_check_passed": true,
+      "source_tests": 2192,
+      "harness_tests": 1395,
+      "corpus_fixtures": 822,
+      "evaluation_tests_passed": 900,
+      "native_adapter_tests_passed": 56,
+      "named_calibration_checks": 55,
+      "missing_fact_checks": 34,
+      "make_check_log_sha256": "7b7bc4dc5af7f76ea953b88a80310f7cc3bd8ea770d61e7f72d08a12f28678b8",
+      "evaluation_log_sha256": "798645927687c11172aa9eb2c51d2e3ae794b6d41662881003babff7e3ea1657",
+      "logs_retained_locally": true,
+      "early_creation_activity_regression": "reproduced unfinished before fix; correct native turn completion after fix",
+      "late_followup_activity_regressions": "distinct new child turn accepted; prior Question never reused",
+      "native_contexts_started_by_w09": 0,
+      "native_attempt_marker_absent": true,
+      "delta_review_pending": true,
+      "new_native_release_required": true
+    }
+  },
+  "w09_unreleased_initial_preparation": {
+    "product_head": "7470099362a74c05db1ddf9a85beb1e9eb13064e",
+    "freeze_sha256": "9275cfed8069277315c831ae945494365e0825d157d7ccab1e3262df77e7b26b",
+    "prior_w07_freeze_sha256": "d07b734283750e20ae805b301db951dbdf0b22ba7730002116803061d0ae813f",
+    "source_bundle_and_compiler_modules_match_w07_exactly": true,
+    "matched_prompt_sha256": "e79727e63731172d14baa70b3e2605bd293797b8a5f7543cb4b36b8701fac057",
+    "selected_child_bytes": 602,
+    "selected_child_sha256": "575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96",
+    "native_contexts_started": 0,
+    "attempt_marker_absent": true,
+    "historical_contexts": 5,
+    "known_historical_token_subset": 437899,
+    "aggregate_all_attempt_tokens": null,
+    "native_cost_usd": null,
+    "native_client_sha256_matches_w07": true,
+    "changed_product_owner_files": [
+      "codex_agent.py"
+    ]
   }
 }

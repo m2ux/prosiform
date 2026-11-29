@@ -218,7 +218,7 @@ def manifest(root: Path) -> dict[str, str]:
 
 def prompt(workflow, item) -> str:
     """The matched caller instruction, with the bounded child allocation."""
-    return workflow.instruction(str(item.entry_bundle), workflow.BUNDLE_SET_FORM) + f"\nStart exactly one fresh child for the selected dispatch. This run uses native V2: explicitly pass model={MODEL}, reasoning_effort={EFFORT}, and fork_turns=none so the child receives no caller history. No other child contexts are available. Do not close and replace the child. Finish with the child's literal answer, with no additional text.\n"
+    return workflow.instruction(str(item.entry_bundle), workflow.BUNDLE_SET_FORM) + f"\nCompiler invocations are the entry's bare pf guide and ↳ deferred lines. Ordinary fragment links navigate within the current bundle. A ⇉ link hands an already built file to a child; a ↳ line invokes pf from that bundle's folder.\nStart exactly one fresh child for the selected dispatch. This run uses native V2: explicitly pass model={MODEL}, reasoning_effort={EFFORT}, and fork_turns=none so the child receives no caller history. No other child contexts are available. Do not close and replace the child. Finish with the child's literal answer, with no additional text.\n"
 
 
 def compiler(executable: Path, product: Path, revision: str) -> dict:

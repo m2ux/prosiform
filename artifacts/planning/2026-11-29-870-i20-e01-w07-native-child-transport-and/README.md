@@ -11,6 +11,10 @@ The existing Codex adapter observes fresh V2 children and inherited tools before
 | [w07.md](w07.md) | Native owner, declared files and validation boundary |
 | [w08.md](w08.md) | Entry-pick scorer and affected evaluation callers |
 | [w09.md](w09.md) | Automatic child observations and separately bounded comparison |
+| [w09-source-proof.json](w09-source-proof.json) | Pinned automatic-delivery and effective-child-configuration owners |
+| [w09-validation.json](w09-validation.json) | Exact final-head check counts and retained local-log hashes |
+| [w09-preparation/](w09-preparation/) | Retained initial unreleased W09 preparation |
+| [w09-preparation-r2/](w09-preparation-r2/) | Active race-safe source/bundle/prompt freeze and zero-context calibration |
 | [todos.md](todos.md) | Delivery steps |
 | [analysis.md](analysis.md) | Native source boundary and retained metadata correction |
 | [preparation/](preparation/) | Exact source/bundle/prompt snapshots, freeze, equivalence, calibration and credential-free config evidence |

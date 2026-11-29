@@ -25,7 +25,7 @@ def main() -> None:
     spec.loader.exec_module(owner)
     expected = {
         "source_head": "source-a", "cwd": "/trial/candidate",
-        "bundle_sha256": "bytes-a", "model": "gpt-6.1-sol", "effort": "high", "child_effort_configured": "high", "child_effort_readback": "high", "child_completed": True, "dynamic_tools": True,
+        "bundle_sha256": "bytes-a", "model": "gpt-6.1-sol", "effort": "high", "root_effective_effort": "high", "child_effort_configured": "high", "child_effective_effort": "high", "child_completed": True, "dynamic_tools": True,
         "root": True, "roots": 1, "child": True, "child_parent": True,
         "child_read": True, "child_wrote": True,
         "child_status": "complete alpha small", "caller_status": "complete alpha small", "result": "complete alpha small",
@@ -63,14 +63,13 @@ def main() -> None:
         caller_prompt = runner.prompt(workflow, specimen)
         assert caller_prompt.startswith("workflow.bundles/workflow.bundle.md describes a workflow.")
         assert workflow.BUNDLE_SET_FORM == "bundle-set"
+        assert "Ordinary fragment links navigate" in caller_prompt and "A ⇉ link hands an already built file" in caller_prompt and "↳ deferred lines" in caller_prompt
         assert "fork_turns=none" in caller_prompt and "Finish with the child's literal answer" in caller_prompt
         rows.append({"name": "matched-prompt-entry-form-and-transport", "synthetic": True, "entry": "workflow.bundles/workflow.bundle.md", "form": workflow.BUNDLE_SET_FORM, "failures": []})
         freeze = {"product": str(args.product.resolve()), "product_head": "source-a", "workspaces_root": str(root / "workspaces"), "model": "gpt-6.1-sol", "effort": "high", "token_cap_per_arm": 500000, "timeout_seconds_per_arm": 600, "arms": {"candidate": {"bundles": {"worker__check-alpha+small.bundle.md": owner.sha(b"the actual child bundle")}}}}
         events = [
             {"type": "codex_request", "message": {"id": 1, "method": "thread/start", "params": {"cwd": str(root / "workspaces/candidate")}}},
             {"id": 1, "result": {"thread": {"id": "parent"}, "model": "gpt-6.1-sol", "reasoningEffort": "high"}},
-            {"type": "codex_request", "message": {"id": 2, "method": "thread/resume", "params": {"threadId": "child"}}},
-            {"id": 2, "result": {"thread": {"id": "child"}, "model": "gpt-6.1-sol", "reasoningEffort": "high"}},
             {"type": "codex_request", "message": {"id": 3, "method": "turn/start", "params": {"effort": "high"}}},
             {"method": "item/completed", "params": {"threadId": "parent", "item": {"type": "subAgentActivity", "kind": "started", "id": "start", "agentThreadId": "child", "model": "gpt-6.1-sol", "reasoningEffort": "high"}}},
             {"id": "read", "method": "item/tool/call", "params": {"threadId": "child", "tool": "read_file", "arguments": {"path": "workflow.bundles/worker__check-alpha+small.bundle.md"}}},
@@ -108,25 +107,30 @@ def main() -> None:
             actual, due = owner.derive(transcript, records / "session.json", freeze, "candidate")
             return owner.gate(actual, due)
 
+        assert not any(row.get("message", {}).get("method") == "thread/resume" for row in events)
         assert observed(events, audit) == []
         rows.append({"name": "parse-complete-synthetic-transcript", "synthetic": True, "failures": []})
         for name, index, field, value, expected_failure in (
             ("native-cwd", 0, ("message", "params", "cwd"), "/elsewhere", "cwd"),
-            ("native-child-model", 3, ("result", "model"), "another-model", "model"),
-            ("native-effort", 4, ("message", "params", "effort"), "low", "effort"),
-            ("native-parent-lineage", 5, ("params", "threadId"), "elsewhere", "child_parent"),
-            ("native-read-bytes", 7, ("message", "result", "contentItems"), [{"text": "wrong bundle"}], "bundle_sha256"),
-            ("native-final-status", 9, ("params", "item", "text"), "done", "child_status"),
-            ("native-failed-child-write", 10, ("message", "result", "success"), False, "child_wrote"),
-            ("native-caller-only-write", 8, ("params", "threadId"), "parent", "child_wrote"),
-            ("native-failed-read", 7, ("message", "result", "success"), False, "child_read"),
-            ("native-same-basename-other-directory", 6, ("params", "arguments", "path"), "elsewhere/worker__check-alpha+small.bundle.md", "child_read"),
-            ("native-wrong-write-content", 8, ("params", "arguments", "content"), "beta small", "child_wrote"),
-            ("native-wrong-child-receiver", 5, ("params", "item", "agentThreadId"), "other-child", "child_read"),
-            ("native-malformed-read-arguments", 6, ("params", "arguments"), None, "child_read"),
-            ("native-malformed-tool-result", 7, ("message", "result"), None, "child_read"),
-            ("native-inherited-history", 11, ("params", "item", "arguments"), json.dumps({"fork_turns": "all"}), "history_isolated"),
-            ("native-missing-fork-argument", 11, ("params", "item", "arguments"), json.dumps({}), "history_isolated"),
+            ("native-root-effective-effort", 1, ("result", "reasoningEffort"), None, "root_effective_effort"),
+            ("native-child-effective-effort", 3, ("params", "item", "reasoningEffort"), "low", "child_effective_effort"),
+            ("native-child-missing-effort", 3, ("params", "item", "reasoningEffort"), None, "child_effective_effort"),
+            ("native-child-missing-model", 3, ("params", "item", "model"), None, "model"),
+            ("native-child-model", 3, ("params", "item", "model"), "another-model", "model"),
+            ("native-effort", 2, ("message", "params", "effort"), "low", "effort"),
+            ("native-parent-lineage", 3, ("params", "threadId"), "elsewhere", "child_parent"),
+            ("native-read-bytes", 5, ("message", "result", "contentItems"), [{"text": "wrong bundle"}], "bundle_sha256"),
+            ("native-final-status", 7, ("params", "item", "text"), "done", "child_status"),
+            ("native-failed-child-write", 8, ("message", "result", "success"), False, "child_wrote"),
+            ("native-caller-only-write", 6, ("params", "threadId"), "parent", "child_wrote"),
+            ("native-failed-read", 5, ("message", "result", "success"), False, "child_read"),
+            ("native-same-basename-other-directory", 4, ("params", "arguments", "path"), "elsewhere/worker__check-alpha+small.bundle.md", "child_read"),
+            ("native-wrong-write-content", 6, ("params", "arguments", "content"), "beta small", "child_wrote"),
+            ("native-wrong-child-receiver", 3, ("params", "item", "agentThreadId"), "other-child", "child_read"),
+            ("native-malformed-read-arguments", 4, ("params", "arguments"), None, "child_read"),
+            ("native-malformed-tool-result", 5, ("message", "result"), None, "child_read"),
+            ("native-inherited-history", 9, ("params", "item", "arguments"), json.dumps({"fork_turns": "all"}), "history_isolated"),
+            ("native-missing-fork-argument", 9, ("params", "item", "arguments"), json.dumps({}), "history_isolated"),
         ):
             changed = json.loads(json.dumps(events))
             target = changed[index]
@@ -137,12 +141,12 @@ def main() -> None:
             assert expected_failure in failures
             rows.append({"name": name, "synthetic": True, "failures": failures})
         for index, field, value, due in (
-            (17, ("params", "item", "text"), "wrong caller reply", "caller_status"),
-            (18, ("params", "turn", "status"), "interrupted", "native_ok"),
-            (19, ("commands",), ["pf worker.md"], "command_checks"),
-            (19, ("reads",), ["worker.md"], "source_reads_ok"),
-            (23, ("params", "tokenUsage", "total", "totalTokens"), 31, "usage_proven"),
-            (23, ("params", "threadId"), "unmatched-child", "observed_contexts"),
+            (15, ("params", "item", "text"), "wrong caller reply", "caller_status"),
+            (16, ("params", "turn", "status"), "interrupted", "native_ok"),
+            (17, ("commands",), ["pf worker.md"], "command_checks"),
+            (17, ("reads",), ["worker.md"], "source_reads_ok"),
+            (21, ("params", "tokenUsage", "total", "totalTokens"), 31, "usage_proven"),
+            (21, ("params", "threadId"), "unmatched-child", "observed_contexts"),
         ):
             changed = json.loads(json.dumps(events))
             target = changed[index]
@@ -155,23 +159,23 @@ def main() -> None:
         failures = observed([event for event in events if not (event.get("method") == "thread/tokenUsage/updated" and event.get("params", {}).get("threadId") == "child")], audit)
         assert "usage_proven" in failures
         rows.append({"name": "native-missing-child-cumulative-usage", "synthetic": True, "failures": failures})
-        failures = observed([event for index, event in enumerate(events) if index != 17], audit)
+        failures = observed([event for index, event in enumerate(events) if index != 15], audit)
         assert "caller_status" in failures
         rows.append({"name": "native-missing-caller-final-with-correct-artifact", "synthetic": True, "failures": failures})
         failures = observed(events, {**audit, "source_head": "source-b"})
         assert "source_head" in failures
         rows.append({"name": "measured-source-readback", "synthetic": True, "failures": failures})
         for name, changed, due in (
-            ("missing-child-read", [row for index,row in enumerate(events) if index not in (6,7)], "child_read"),
-            ("missing-child-write-response", [row for index,row in enumerate(events) if index != 10], "child_wrote"),
+            ("missing-child-read", [row for index,row in enumerate(events) if index not in (4,5)], "child_read"),
+            ("missing-child-write-response", [row for index,row in enumerate(events) if index != 8], "child_wrote"),
         ):
             failures = observed(changed, audit)
             assert due in failures
             rows.append({"name": name, "synthetic": True, "failures": failures})
         collided = json.loads(json.dumps(events))
-        collided[6]['id'] = 2
-        collided[7]['message']['id'] = 2
-        collided = collided[:3] + collided[6:8] + collided[3:6] + collided[8:]
+        collided[4]['id'] = 1
+        collided[5]['message']['id'] = 1
+        collided = collided[:1] + collided[4:6] + collided[1:4] + collided[6:]
         assert observed(collided,audit) == []
         rows.append({"name":"directional-rpc-id-collision","synthetic":True,"failures":[]})
         for field,value,due in (("tokens",500001,"tokens_in_budget"),("duration_seconds",601,"time_in_budget"),("usage",None,"threads")):

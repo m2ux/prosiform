@@ -2,6 +2,18 @@
 
 ## Current Result
 
+The released W07 control creates one child, then its explicit observation-resume request is refused. The candidate does not start. Its minimal public outcome retains two contexts, 54,077 known root tokens, unknown child/total usage and 27.428 seconds. Two unstated compilation attempts are independent observed behavior. Across W05/W06/W07, five contexts and a 437,899-token known subset are retained; aggregate usage and native cost remain unknown. Complete projected receipts remain local.
+
+W09 uses the existing automatic child listener and native effective-configuration activity, retains partial error facts and clarifies shared link roles. Its new source and prompt freeze starts no native context. A new explicit release remains required after full checks and independent delta review.
+
+## Retained W06 Result
+
+The released W07 control creates one child, then its explicit observation-resume request is refused. The candidate does not start. Its minimal public outcome retains two contexts, 54,077 known root tokens, unknown child/total usage and 27.428 seconds. Two unstated compilation attempts are independent observed behavior. Across W05/W06/W07, five contexts and a 437,899-token known subset are retained; aggregate usage and native cost remain unknown. Complete projected receipts remain local.
+
+W09 uses the existing automatic child listener and native effective-configuration activity, retains partial error facts and clarifies shared link roles. Its new source and prompt freeze starts no native context. A new explicit release remains required after full checks and independent delta review.
+
+## Retained W06 Result
+
 The [released native control](../2026-11-29-870-i20-e01-w07-native-child-transport-and/outcome.md) stops on a refused explicit child-resume operation. The candidate does not start. It observes two new contexts and 54,077 known root tokens, with child and total usage unknown. Two unstated compilation attempts are independently retained. Across all attempts, five contexts are observed and the known token subset is 437,899; total usage and native cost remain unknown. Native acceptance is open.
 
 The further source-backed continuation uses existing automatic child delivery and a separately reviewed allocation. The public failed-outcome report contains allowlisted metrics and hashes; complete projected receipts remain local.

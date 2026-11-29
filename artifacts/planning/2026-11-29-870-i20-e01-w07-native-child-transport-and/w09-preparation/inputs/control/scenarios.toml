@@ -1,0 +1,9 @@
+[[scenario]]
+name = "fixed-alpha-small"
+path = ["Entry", "Choose", "Exit"]
+inputs = { "test.txt" = "small" }
+
+[[scenario.trace]]
+dispatch = "worker#check"
+presets = "alpha, small"
+action = { file = "binding.txt", value = "alpha small" }

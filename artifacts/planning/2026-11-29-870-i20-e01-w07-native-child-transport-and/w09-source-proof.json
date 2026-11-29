@@ -1,0 +1,52 @@
+{
+  "native_client_version": "0.172.0",
+  "source_tag": "rust-v0.172.0",
+  "native_contexts_started_by_this_investigation": 0,
+  "existing_public_observation_proof": "autoattach-proof.json",
+  "effective_configuration_evidence": true,
+  "independent_provider_usage_model_report": false,
+  "sources": [
+    {
+      "path": "codex-rs/app-server/src/lib.rs",
+      "line": 1355,
+      "fact": "Created threads attach to initialized client connections.",
+      "sha256": "b2e13ff8723a112318156348d7ad17a64347809ef326eb6e9aa3167cbdc053b5",
+      "url": "https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/app-server/src/lib.rs#L1355"
+    },
+    {
+      "path": "codex-rs/app-server/src/request_processors/thread_lifecycle.rs",
+      "line": 191,
+      "fact": "Created-child listeners inherit parent experimental raw events and install one reader per runtime.",
+      "sha256": "20af46cec30640ab7221c75bcf6d279dec48d29e3536e3d67259fd0fb5532cfb",
+      "url": "https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/app-server/src/request_processors/thread_lifecycle.rs#L191"
+    },
+    {
+      "path": "codex-rs/core/src/agent/control/spawn.rs",
+      "line": 47,
+      "fact": "effective_spawn_config reads the spawned thread snapshot and resolves reasoning effort through actual model metadata.",
+      "sha256": "1695d742465ddacec28d3460dc95588a87e45fcf7163a23a026f9fa7d8a19b44",
+      "url": "https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/agent/control/spawn.rs#L47"
+    },
+    {
+      "path": "codex-rs/core/src/agent/control/spawn.rs",
+      "line": 966,
+      "fact": "V2 captures effective startup configuration before the child can publish later-turn metadata.",
+      "sha256": "1695d742465ddacec28d3460dc95588a87e45fcf7163a23a026f9fa7d8a19b44",
+      "url": "https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/agent/control/spawn.rs#L966"
+    },
+    {
+      "path": "codex-rs/core/src/thread_spawn.rs",
+      "line": 118,
+      "fact": "ThreadSpawnResult returns the actual spawned runtime and effective configuration snapshot.",
+      "sha256": "f94e3e276ff6fa950a99cd4aa0e993dc914574c410b9f7c18ffb4f6b0ed5fc4f",
+      "url": "https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/thread_spawn.rs#L118"
+    },
+    {
+      "path": "codex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs",
+      "line": 162,
+      "fact": "SubAgentActivity Started model/effort fields consume that returned snapshot, not requested argument strings.",
+      "sha256": "440d1558ccd53dcf49ae08979a35cb44db5e8c55a7068b5cb00ac5add20a4504",
+      "url": "https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs#L162"
+    }
+  ]
+}

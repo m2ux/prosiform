@@ -1,0 +1,19 @@
+{
+  "product_head": "a053683dabc8bfd6651375d1ceca2b370a3f207b",
+  "freeze_sha256": "0122dc8048c8b8225d2cce77e132be81377c95512ae1f7f7ac7dda5af75db401",
+  "prior_w07_freeze_sha256": "d07b734283750e20ae805b301db951dbdf0b22ba7730002116803061d0ae813f",
+  "source_bundle_and_compiler_modules_match_w07_exactly": true,
+  "matched_prompt_sha256": "e79727e63731172d14baa70b3e2605bd293797b8a5f7543cb4b36b8701fac057",
+  "selected_child_bytes": 602,
+  "selected_child_sha256": "575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96",
+  "native_contexts_started": 0,
+  "attempt_marker_absent": true,
+  "historical_contexts": 5,
+  "known_historical_token_subset": 437899,
+  "aggregate_all_attempt_tokens": null,
+  "native_cost_usd": null,
+  "native_client_sha256_matches_w07": true,
+  "changed_product_owner_files": [
+    "codex_agent.py"
+  ]
+}
