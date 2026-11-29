@@ -28,3 +28,7 @@ Implement canonical nested substitution metadata, convert maintained sources and
 - [Epic](https://github.com/m2ux/prosiform/issues/894)
 - [Accepted scrutiny](../2026-11-26-prosiform-preset-architecture/scoped-substitution/scrutiny.md)
 - [Source and bundle observations](../2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/observations.md)
+
+## Current Decision
+
+[Profile validity](profile-validity-decision.md) records the operator-approved unused-profile warning policy and resumed atomic implementation. Earlier checkpoints retain their historical observations.

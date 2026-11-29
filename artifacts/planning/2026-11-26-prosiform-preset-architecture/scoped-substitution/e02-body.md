@@ -15,6 +15,8 @@ An author selects a profile once at the entry, and every dispatched bundle resol
 
 - **Nested substitution settings.**
   The canonical subst value is a mapping containing scope and pairs. Document is the ordinary default scope; run is explicit. Existing list-shaped values are refused after maintained sources and fixtures adopt the canonical shape.
+- **Entry configuration relevance.**
+  An explicitly selected run profile is valid without a consumed setting. Unused settings warn once across the bundle set; ordinary writer-local choices retain their selected-content relevance rules.
 - **Entry-owned run mappings.**
   A selected named entry preset may state run scope, including a choice alternative. Default presets cannot establish run scope. Included sources may declare inactive run-scoped presets but cannot activate them.
 - **Inactive trial declarations.**
@@ -32,9 +34,9 @@ An author selects a profile once at the entry, and every dispatched bundle resol
 
 ## Delivery Checkpoint
 
-W00 and AC1 are complete. Joined W01–W03 retains its reservations and isolated candidate while the operator decides whether an explicitly selected run-wide profile may be unused with warnings, or actual-use relevance must be proved across dispatched children before selection. The latter needs a separately scoped discovery specimen. E02 remains In Progress.
+The operator approves explicitly selected run-wide profiles even when no flow consumes their settings. Unused settings produce warnings; actual-use discovery across child bundles is not required for entry run configuration. Writer-local choice relevance retains its existing rules. The existing joined W01–W03 unit resumes with its worktree and reservations preserved; no discovery task or additional traversal is admitted. E02 remains In Progress.
 
-The [resumed independent checks](https://github.com/m2ux/prosiform/blob/514e8eff42d1211fe05bb363f447014543dfc0b0/artifacts/planning/2026-11-29-894-i20-e02-w01-nested-substitution-metadata/resume-independent-controls/README.md) record 649 passing focused build tests and 33 passing source fixtures. Conflicting profile choices report the alternative-cardinality diagnostic before mapping conflicts; ordinary same-layer conflicts retain their mapping diagnostic and declaration origins. Owner lint passes; 21 frozen historical source/result files retain their hashes. Complete acceptance, full repository checks and product PR/review/merge remain open; no further criterion is ticked.
+W00 and AC1 are complete. The [independent checks](https://github.com/m2ux/prosiform/blob/514e8eff42d1211fe05bb363f447014543dfc0b0/artifacts/planning/2026-11-29-894-i20-e02-w01-nested-substitution-metadata/resume-independent-controls/README.md) record 649 passing focused tests and 33 passing source fixtures. Complete scope/refusal acceptance, full repository checks and product PR/review/merge remain open.
 
 ## Work Breakdown
 

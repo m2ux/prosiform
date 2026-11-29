@@ -21,6 +21,7 @@ The canonical subst value is a mapping containing required pairs and optional sc
 - Ordinary and choice presets default to document scope. A selected named compilation-entry preset may explicitly declare run scope. Default cannot establish run scope.
 - An included source may declare inactive run-scoped ordinary/choice presets and trial stubs. An entry tag activates no equally named nested preset. Explicit off-entry activation is refused at its reference and declaration, including when the source is cached. Explicit stub selection retains E_STUB_OFF_ENTRY.
 - A trial stub declaring substitution pairs states scope run explicitly. A document-scoped or scope-omitted stub mapping is invalid. Choice and stub remain distinct roles; a stub without substitution settings retains its established role.
+- A selected named run profile supplies build configuration even when no selected link consumes its pairs. Entry run configuration needs no actual-use discovery across child bundles; genuinely unused pairs warn once across the bundle set. Writer-local choice relevance retains its selected-content rules.
 - A trial wrapper owns its entry map. An included workflow consumes that map without activating its own run preset. Run-profile choices remain relevant when only a child consumes their setting links. Entry activation, choice/brief independence and deferred-name rules retain their established owners.
 
 ## Lexical Paths And Fields
