@@ -22,4 +22,6 @@
 
 - Folded work — The fixture-family catalogue names the local choice-group corpus alongside the other public source and invocation families.
 
+- Folded work — A demonstrated layout-only entry validates its initial included fragment before local selector resolution, preserving the existing target-not-found boundary and its entry context.
+
 The acceptance criteria, lanes and priority retain their admitted values. Native classifier trials remain paused.
