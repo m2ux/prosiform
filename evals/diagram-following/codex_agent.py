@@ -302,7 +302,7 @@ def projected_item(item: dict[str, Any]) -> dict[str, Any] | None:
 def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
     """Read native dispatch, response groups, reports and cumulative usage.
 
-    Each dispatch consumes a distinct child turn; native child events can
+    Dispatches consume distinct child turns in raw-call order; native child events can
     precede their parent UI activity. Follow-up turns start after their raw call.
     """
     pending: dict[tuple[str, str], list[str]] = {}
@@ -394,7 +394,7 @@ def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
     last_group: dict[str, tuple[str, str]] = {}
     child_threads: set[str] = set()
     ordered: list[tuple[tuple[str, str], tuple[int, dict[str, Any]]]] = []
-    for identity, (position, activity) in starts.items():
+    for identity, (_position, activity) in starts.items():
         raw_call = calls.get(identity)
         if raw_call is None:
             raise ProtocolError("a native child activity has no matching call ID")
@@ -422,7 +422,7 @@ def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
             (
                 identity,
                 (
-                    position,
+                    call_positions[identity],
                     {
                         "receiverThreadIds": [child],
                         "prompt": target,

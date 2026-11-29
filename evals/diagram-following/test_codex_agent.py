@@ -148,8 +148,8 @@ def test_native_response_groups_survive_interleaved_child_starts(
         (row["actor"], row["group"], row["together"]) for row in result["starts"]
     ] == [
         ("root", "response-1", False),
-        ("first", "child-response", False),
         ("root", "response-1", True),
+        ("first", "child-response", False),
     ]
     assert all(row["returned"] == "done" for row in result["starts"])
     assert result["tokens"] == 240
@@ -158,8 +158,8 @@ def test_native_response_groups_survive_interleaved_child_starts(
     starts = Codex().starts(transcript)
     assert [(start.actor, start.group, start.together) for start in starts] == [
         ("root", "response-1", False),
-        ("first", "child-response", False),
         ("root", "response-1", True),
+        ("first", "child-response", False),
     ]
     assert all(start.parent is None and start.commands == () for start in starts)
 
@@ -312,6 +312,60 @@ def test_multiple_followups_each_consume_their_own_native_turn() -> None:
         "question",
         "question",
         "done",
+    ]
+    assert result["tokens"] == 170
+
+
+@pytest.mark.parametrize("together", [False, True])
+def test_queued_followups_use_raw_call_order_with_reversed_activities(
+    together: bool,
+) -> None:
+    followups = (
+        group("b", "c", response="followup-response")
+        if together
+        else [*group("b", response="response-b"), *group("c", response="response-c")]
+    )
+    for held in followups:
+        item = held["params"].get("item")
+        if item:
+            item.update(
+                {
+                    "name": "collaboration.followup_task",
+                    "arguments": json.dumps({"message": "Follow " + item["call_id"]}),
+                }
+            )
+    result = summarize(
+        [
+            *group("a"),
+            call("a", "child"),
+            *finished("child", "Question: first?", "first-turn"),
+            *followups,
+            *finished("child", "Question: second?", "turn-b"),
+            *finished("child", "Done.", "turn-c"),
+            call("c", "child", tool="followup_task"),
+            call("b", "child", tool="followup_task"),
+            usage("child", 70),
+            usage("root", 100),
+            *finished("root", "Done."),
+        ],
+        "root",
+    )
+    assert [
+        (start["target"], start["returned"], start["group"], start["together"])
+        for start in result["starts"][1:]
+    ] == [
+        (
+            "Follow b",
+            "question",
+            "followup-response" if together else "response-b",
+            False,
+        ),
+        (
+            "Follow c",
+            "done",
+            "followup-response" if together else "response-c",
+            together,
+        ),
     ]
     assert result["tokens"] == 170
 
