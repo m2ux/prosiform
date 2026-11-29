@@ -62,8 +62,19 @@ Document entry-owned profile substitution and expose its declared scope through 
 | [validation/source-before.json](validation/source-before.json) | Source-bound delivery evidence |
 | [validation/source-e6d48ca506ece69dd2e51e924d5cf4b9e84cb752.json](validation/source-e6d48ca506ece69dd2e51e924d5cf4b9e84cb752.json) | Source-bound delivery evidence |
 | [validation/source-stability.json](validation/source-stability.json) | Source-bound delivery evidence |
-
 | [agent-review.json](agent-review.json) | Independent review at the exact task and base heads |
+| [delivery/pf-w04-ci-watch.log](delivery/pf-w04-ci-watch.log) | Confirmed delivery evidence |
+| [delivery/pf-w04-head-checks.json](delivery/pf-w04-head-checks.json) | Confirmed delivery evidence |
+| [delivery/pf-w04-head-status.json](delivery/pf-w04-head-status.json) | Confirmed delivery evidence |
+| [delivery/pf-w04-links.json](delivery/pf-w04-links.json) | Confirmed delivery evidence |
+| [delivery/pf-w04-merge-response.json](delivery/pf-w04-merge-response.json) | Confirmed delivery evidence |
+| [delivery/pf-w04-pr-before-merge.json](delivery/pf-w04-pr-before-merge.json) | Confirmed delivery evidence |
+| [delivery/pf-w04-pr-merged.json](delivery/pf-w04-pr-merged.json) | Confirmed delivery evidence |
+| [delivery/pf-w04-reviews.json](delivery/pf-w04-reviews.json) | Confirmed delivery evidence |
+| [delivery/pf-w04-target-protection.json](delivery/pf-w04-target-protection.json) | Confirmed delivery evidence |
+| [delivery/pf-w04-target-protection.stderr](delivery/pf-w04-target-protection.stderr) | Confirmed delivery evidence |
+| [delivery/pf-w04-target-rules.json](delivery/pf-w04-target-rules.json) | Confirmed delivery evidence |
+| [handoff.md](handoff.md) | Confirmed delivery evidence |
 
 ## Links
 

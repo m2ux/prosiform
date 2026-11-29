@@ -1,0 +1,47 @@
+Refreshing run status every 15 seconds. Press Ctrl+C to quit.
+
+* i20/e02/w04-scope-guide-and-preset Checks m2ux/prosiform#902 · 46310725205
+Triggered via pull_request about 1 minute ago
+
+JOBS
+* Checks (ID 141496265987)
+  ✓ Set up job
+  ✓ Check out the repository
+  ✓ Decide whether the change is checked
+  - Report that the checks did not run
+  ✓ Install uv
+  * Run the checks
+  * Run the eval harness
+  * Post Install uv
+  * Post Check out the repository
+Refreshing run status every 15 seconds. Press Ctrl+C to quit.
+
+* i20/e02/w04-scope-guide-and-preset Checks m2ux/prosiform#902 · 46310725205
+Triggered via pull_request about 2 minutes ago
+
+JOBS
+* Checks (ID 141496265987)
+  ✓ Set up job
+  ✓ Check out the repository
+  ✓ Decide whether the change is checked
+  - Report that the checks did not run
+  ✓ Install uv
+  ✓ Run the checks
+  - Run the eval harness
+  ✓ Post Install uv
+  * Post Check out the repository
+✓ i20/e02/w04-scope-guide-and-preset Checks m2ux/prosiform#902 · 46310725205
+Triggered via pull_request about 2 minutes ago
+
+JOBS
+✓ Checks in 2m6s (ID 141496265987)
+  ✓ Set up job
+  ✓ Check out the repository
+  ✓ Decide whether the change is checked
+  - Report that the checks did not run
+  ✓ Install uv
+  ✓ Run the checks
+  - Run the eval harness
+  ✓ Post Install uv
+  ✓ Post Check out the repository
+  ✓ Complete job
