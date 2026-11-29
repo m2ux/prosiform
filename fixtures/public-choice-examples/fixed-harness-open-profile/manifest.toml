@@ -1,0 +1,12 @@
+description = "A fixed harness remains selected while the entry chooses its profile."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Run](harness-profiles/workflow.md \"codex, ?profile\")", "--pick", "fixture"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/harness-profiles_workflow-codex+fixture.bundle.md"]
+diagnostics = []

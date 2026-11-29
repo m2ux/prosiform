@@ -1,0 +1,12 @@
+description = "The selected component is alpha and the selected test is large."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Check](worker.md \"alpha, large, grouped\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/worker-alpha+grouped+large.bundle.md"]
+diagnostics = []

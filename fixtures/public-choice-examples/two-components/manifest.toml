@@ -1,0 +1,17 @@
+description = "Two component choices are refused."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Check](worker.md \"alpha, beta, small, grouped\")"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_ALTERNATIVE_UNRESOLVED"
+source = "worker.md"
+resolved = "worker.md"
+message_contains = ["component", "alpha", "beta"]

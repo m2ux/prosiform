@@ -122,6 +122,8 @@ In a `⫽ Dispatch Set` sub-section holding a member that carries a brief, every
 
 Two `⇉` links in one section with the same text and effective selection share one sub-section, and so do two naming one target with the same title tags, under the first one's text, as they share one destination. A lifted sub-section, or a heading a brief emits, past H6 fails with `E_HEADING_DEPTH_OVERFLOW`, as a set's does. Using the same dispatch text for a different selection fails with `E_HEADING_COLLISION`. A `brief` naming another document, or a fragment no reference decodes, fails with `E_INVALID_CONVERSION_METADATA`, and one naming a heading its document lacks with `E_TARGET_NOT_FOUND`. A `brief` in force for a link that is no dispatch has no effect.
 
+The [component/test entry](../example/local-choice-groups/entry.md) demonstrates a group-independent Contract brief around a test pick, with the component fixed. Its four explicitly selected children retain complete component and test definitions. The [harness/profile entry](../example/local-choice-groups/harness-profiles/entry.md) demonstrates the same boundary with either group open; neither dispatch opens both groups. The [example guide](../example/local-choice-groups/README.md#dispatch-and-deferral) links the source and byte-checked bundles.
+
 ## Models
 
 A workflow's stages ask different things of the model that runs them: some read and record, others weigh evidence and judge. A stage declares the capability level its work needs, and the entry maps each level to a model, so each sub-agent starts on the model its stage needs:

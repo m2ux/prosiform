@@ -1,0 +1,12 @@
+description = "Named requests accept the two independent entry picks."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Run](harness-profiles/workflow.md \"?harness, ?profile\")", "--pick", "claude", "--pick", "production"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/harness-profiles_workflow-claude+production.bundle.md"]
+diagnostics = []

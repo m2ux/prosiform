@@ -32,6 +32,8 @@ The tool is `prosiform`. It bundles; what it produces is a bundle.
 | **pick** | The member selected for one local choice group by its complete alternative name in a reference title or one entry `--pick`. [Selection](selection.md#presets-in-force) states its local scope and count. |
 | **routing pair** | A `subst` pair any preset but a stub states. It routes its document's links where its author declared rather than standing in for material under test, so a link using it raises no report, as [the substitution mapping](selection.md#the-substitution-mapping) states. |
 
+The [two-axis example](../example/local-choice-groups/README.md) shows independent alternatives beside an additive ordinary preset and a separate entry stub.
+
 ## References
 
 | Term | Definition |

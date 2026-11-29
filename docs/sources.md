@@ -75,6 +75,8 @@ A choice mapping holds exactly `group` and `states`, both valid strings, and its
 
 Frontmatter counts toward the byte budgets and obeys the nesting budget independently of Markdown containers. It supplies no headings, links or rendered content.
 
+The [two-axis source example](../example/local-choice-groups/README.md) separates choice groups from layout and trial material. Its [harness/profile declaration](../example/local-choice-groups/harness-profiles/workflow.md) uses application-defined group names and explicit links to each alternative's document. These names inspect no skill entry and imply no inherited settings.
+
 ## The profile
 
 Sources are parsed under one versioned grammar, `prosiform-markdown`, reported by `-v`. It is CommonMark with pipe tables and double-tilde strikethrough, and task-list markers are preserved as written rather than rendered as checkboxes.
