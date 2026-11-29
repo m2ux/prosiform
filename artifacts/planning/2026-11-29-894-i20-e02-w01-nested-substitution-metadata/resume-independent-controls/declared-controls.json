@@ -1,0 +1,360 @@
+{
+  "pending": "profile-validity semantics; no discovery or contract admission",
+  "criterion_checks": {
+    "AC2": [
+      "canonical-shape-source-controls",
+      "metadata-record-assertions"
+    ],
+    "AC3": [
+      "held-source-hash-preservation"
+    ],
+    "AC5": [
+      "fixed-cardinality-before-map-conflict",
+      "ordinary-same-layer-conflict"
+    ]
+  },
+  "paths": [
+    "fixtures/run-substitution-refusals/shape-legacy-list/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-legacy-list/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-empty-object/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-empty-object/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-missing-pairs/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-missing-pairs/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-scalar-pairs/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-scalar-pairs/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-null-pairs/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-null-pairs/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-mapping-pairs/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-mapping-pairs/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-unknown-scope/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-unknown-scope/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-number-scope/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-number-scope/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-boolean-scope/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-boolean-scope/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-null-scope/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-null-scope/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-sequence-scope/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-sequence-scope/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-unknown-key/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-unknown-key/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-nonstring-key/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-nonstring-key/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-duplicate-pairs/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-duplicate-pairs/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-duplicate-scope/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-duplicate-scope/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-scalar-shape/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-scalar-shape/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-null-shape/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-null-shape/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-scalar-pair/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-scalar-pair/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-empty-pair/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-empty-pair/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-multi-key-pair/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-multi-key-pair/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-nonstring-pair-key/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-nonstring-pair-key/source/entry.md",
+    "fixtures/run-substitution-refusals/shape-nonstring-pair-value/manifest.toml",
+    "fixtures/run-substitution-refusals/shape-nonstring-pair-value/source/entry.md",
+    "fixtures/run-substitution-refusals/default-run/manifest.toml",
+    "fixtures/run-substitution-refusals/default-run/source/entry.md",
+    "fixtures/run-substitution-refusals/stub-omitted-scope/manifest.toml",
+    "fixtures/run-substitution-refusals/stub-omitted-scope/source/entry.md",
+    "fixtures/run-substitution-refusals/stub-document-scope/manifest.toml",
+    "fixtures/run-substitution-refusals/stub-document-scope/source/entry.md",
+    "fixtures/run-substitution-scope/shape-empty-document-default/manifest.toml",
+    "fixtures/run-substitution-scope/shape-empty-document-default/source/entry.md",
+    "fixtures/run-substitution-scope/shape-empty-document-default/expected/entry.bundle.md",
+    "fixtures/run-substitution-scope/shape-explicit-document-default/manifest.toml",
+    "fixtures/run-substitution-scope/shape-explicit-document-default/source/entry.md",
+    "fixtures/run-substitution-scope/shape-explicit-document-default/expected/entry.bundle.md",
+    "fixtures/run-substitution-scope/shape-empty-run-preset/manifest.toml",
+    "fixtures/run-substitution-scope/shape-empty-run-preset/source/entry.md",
+    "fixtures/run-substitution-scope/shape-empty-run-preset/expected/entry-selected.bundle.md",
+    "fixtures/run-substitution-scope/shape-empty-trial/manifest.toml",
+    "fixtures/run-substitution-scope/shape-empty-trial/source/entry.md",
+    "fixtures/run-substitution-scope/shape-empty-trial/expected/entry-selected.bundle.md",
+    "fixtures/run-substitution-scope/shape-trial-without-substitution/manifest.toml",
+    "fixtures/run-substitution-scope/shape-trial-without-substitution/source/entry.md",
+    "fixtures/run-substitution-scope/shape-trial-without-substitution/expected/entry-selected.bundle.md",
+    "fixtures/run-substitution-refusals/conflicting-profiles/manifest.toml",
+    "fixtures/run-substitution-refusals/equal-pairs-with-conflicting-profile-choices/manifest.toml",
+    "fixtures/run-substitution-refusals/equal-pairs-with-conflicting-profile-choices/source/entry.md",
+    "fixtures/run-substitution-refusals/same-layer-conflict-without-alternatives/manifest.toml",
+    "fixtures/run-substitution-refusals/same-layer-conflict-without-alternatives/source/entry.md"
+  ],
+  "cases": [
+    [
+      "run-substitution-refusals/shape-legacy-list",
+      "selected",
+      "{subst: []}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      "must be a mapping",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-empty-object",
+      "selected",
+      "{subst: {}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      ".pairs must be a list",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-missing-pairs",
+      "selected",
+      "{subst: {scope: run}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      ".pairs must be a list",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-scalar-pairs",
+      "selected",
+      "{subst: {pairs: wrong}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      ".pairs must be a list",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-null-pairs",
+      "selected",
+      "{subst: {pairs: null}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      ".pairs must be a list",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-mapping-pairs",
+      "selected",
+      "{subst: {pairs: {}}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      ".pairs must be a list",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-unknown-scope",
+      "selected",
+      "{subst: {scope: ambient, pairs: []}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      ".scope must be document or run",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-number-scope",
+      "selected",
+      "{subst: {scope: 1, pairs: []}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      ".scope must be document or run",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-boolean-scope",
+      "selected",
+      "{subst: {scope: true, pairs: []}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      ".scope must be document or run",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-null-scope",
+      "selected",
+      "{subst: {scope: null, pairs: []}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      ".scope must be document or run",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-sequence-scope",
+      "selected",
+      "{subst: {scope: [run], pairs: []}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      ".scope must be document or run",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-unknown-key",
+      "selected",
+      "{subst: {pairs: [], other: true}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      "holds only pairs and scope",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-nonstring-key",
+      "selected",
+      "{subst: {pairs: [], 1: run}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      "holds only pairs and scope",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-duplicate-pairs",
+      "selected",
+      "{subst: {pairs: [], pairs: []}}",
+      1,
+      "E_INVALID_FRONTMATTER",
+      "duplicate YAML key 'pairs'",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-duplicate-scope",
+      "selected",
+      "{subst: {scope: run, scope: document, pairs: []}}",
+      1,
+      "E_INVALID_FRONTMATTER",
+      "duplicate YAML key 'scope'",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-scalar-shape",
+      "selected",
+      "{subst: wrong}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      "must be a mapping",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-null-shape",
+      "selected",
+      "{subst: null}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      "must be a mapping",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-scalar-pair",
+      "selected",
+      "{subst: {pairs: [wrong]}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      ".pairs[0] must be a mapping",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-empty-pair",
+      "selected",
+      "{subst: {pairs: [{}]}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      ".pairs[0] must be a mapping",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-multi-key-pair",
+      "selected",
+      "{subst: {pairs: [{a.md: b.md, c.md: d.md}]}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      ".pairs[0] must be a mapping",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-nonstring-pair-key",
+      "selected",
+      "{subst: {pairs: [{1: b.md}]}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      "must name its original reference with a string key",
+      null
+    ],
+    [
+      "run-substitution-refusals/shape-nonstring-pair-value",
+      "selected",
+      "{subst: {pairs: [{a.md: 1}]}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      "must map a nonempty original",
+      null
+    ],
+    [
+      "run-substitution-refusals/default-run",
+      "default",
+      "{subst: {scope: run, pairs: []}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      "requires document scope in default and explicit run scope in a stub",
+      null
+    ],
+    [
+      "run-substitution-refusals/stub-omitted-scope",
+      "selected",
+      "{stub: Public synthetic trial, subst: {pairs: []}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      "requires document scope in default and explicit run scope in a stub",
+      null
+    ],
+    [
+      "run-substitution-refusals/stub-document-scope",
+      "selected",
+      "{stub: Public synthetic trial, subst: {scope: document, pairs: []}}",
+      1,
+      "E_INVALID_CONVERSION_METADATA",
+      "requires document scope in default and explicit run scope in a stub",
+      null
+    ],
+    [
+      "run-substitution-scope/shape-empty-document-default",
+      "default",
+      "{subst: {pairs: []}}",
+      0,
+      null,
+      null,
+      "entry.bundle.md"
+    ],
+    [
+      "run-substitution-scope/shape-explicit-document-default",
+      "default",
+      "{subst: {scope: document, pairs: []}}",
+      0,
+      null,
+      null,
+      "entry.bundle.md"
+    ],
+    [
+      "run-substitution-scope/shape-empty-run-preset",
+      "selected",
+      "{subst: {scope: run, pairs: []}}",
+      0,
+      null,
+      null,
+      "entry-selected.bundle.md"
+    ],
+    [
+      "run-substitution-scope/shape-empty-trial",
+      "selected",
+      "{stub: Public synthetic trial, subst: {scope: run, pairs: []}}",
+      0,
+      null,
+      null,
+      "entry-selected.bundle.md"
+    ],
+    [
+      "run-substitution-scope/shape-trial-without-substitution",
+      "selected",
+      "{stub: Public synthetic trial}",
+      0,
+      null,
+      null,
+      "entry-selected.bundle.md"
+    ]
+  ]
+}

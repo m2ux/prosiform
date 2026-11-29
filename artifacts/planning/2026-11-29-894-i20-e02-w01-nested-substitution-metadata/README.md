@@ -21,6 +21,8 @@ Implement canonical nested substitution metadata, convert maintained sources and
 
 | [fit-checkpoint/README.md](fit-checkpoint/README.md) | Held candidate, focused checks, exact source/bundle hashes and failed observations |
 
+| [resume-independent-controls/README.md](resume-independent-controls/README.md) | Resumed metadata and diagnostic-order controls while profile validity remains pending |
+
 ## Links
 
 - [Epic](https://github.com/m2ux/prosiform/issues/894)
