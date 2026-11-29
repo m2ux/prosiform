@@ -6,6 +6,8 @@ import importlib.util
 import json
 from pathlib import Path
 import tempfile
+import subprocess
+import sys
 
 
 def main() -> None:
@@ -15,7 +17,7 @@ def main() -> None:
     spec.loader.exec_module(owner)
     expected = {
         "source_head": "source-a", "cwd": "/trial/candidate",
-        "bundle_sha256": "bytes-a", "model": "gpt-6.1-sol", "effort": "high",
+        "bundle_sha256": "bytes-a", "model": "gpt-6.1-sol", "effort": "high", "child_effort_default": "high",
         "root": True, "child": True, "child_parent": True,
         "child_read": True, "child_wrote": True,
         "child_status": "complete alpha small", "result": "complete alpha small",
@@ -45,7 +47,7 @@ def main() -> None:
         records.mkdir(parents=True)
         (records / "actions").mkdir()
         (root / "execution").mkdir()
-        audit = {"source_head": "source-a"}
+        audit = {"source_head": "source-a", "configuration": {"agents": {"default_subagent_reasoning_effort": "high"}}}
         freeze = {"product_head": "source-a", "model": "gpt-6.1-sol", "effort": "high", "arms": {"candidate": {"bundles": {"worker__check-alpha+small.bundle.md": owner.sha(b"the actual child bundle")}}}}
         events = [
             {"type": "codex_request", "message": {"id": 1, "method": "thread/start", "params": {"cwd": str(root / "workspaces/candidate")}}},
@@ -58,10 +60,12 @@ def main() -> None:
             {"type": "codex_request", "message": {"id": "read", "result": {"success": True, "contentItems": [{"type": "inputText", "text": "the actual child bundle"}]}}},
             {"id": "write", "method": "item/tool/call", "params": {"threadId": "child", "tool": "write_file", "arguments": {"path": "actions/binding.txt", "content": "alpha small"}}},
             {"method": "item/completed", "params": {"threadId": "child", "item": {"type": "agentMessage", "phase": "final_answer", "text": "complete alpha small"}}},
+            {"type": "codex_request", "message": {"id": "write", "result": {"success": True, "contentItems": [{"type": "inputText", "text": "Written."}]}}},
         ]
         session = {"usage": {"threads": 2}, "verdict": {"passed": True}}
         (records / "session.json").write_text(json.dumps(session))
         (records / "actions/result.txt").write_text("complete alpha small")
+        (records / "actions/binding.txt").write_text("alpha small")
 
         def observed(items, execution):
             transcript = records / "transcript.jsonl"
@@ -79,6 +83,8 @@ def main() -> None:
             ("native-parent-lineage", 5, ("params", "threadId"), "elsewhere", "child_parent"),
             ("native-read-bytes", 7, ("message", "result", "contentItems"), [{"text": "wrong bundle"}], "bundle_sha256"),
             ("native-final-status", 9, ("params", "item", "text"), "done", "child_status"),
+            ("native-failed-child-write", 10, ("message", "result", "success"), False, "child_wrote"),
+            ("native-caller-only-write", 8, ("params", "threadId"), "parent", "child_wrote"),
         ):
             changed = json.loads(json.dumps(events))
             target = changed[index]
@@ -88,9 +94,16 @@ def main() -> None:
             failures = observed(changed, audit)
             assert expected_failure in failures
             rows.append({"name": name, "synthetic": True, "failures": failures})
-        failures = observed(events, {"source_head": "source-b"})
+        failures = observed(events, {**audit, "source_head": "source-b"})
         assert "source_head" in failures
         rows.append({"name": "measured-source-readback", "synthetic": True, "failures": failures})
+    with tempfile.TemporaryDirectory() as folder:
+        fixture = Path(folder) / "adapter_fixture.py"
+        fixture.write_text('import json,time\nfor name in ("one","two"):\n print(json.dumps({"method":"item/started","params":{"item":{"type":"collabAgentToolCall","tool":"spawnAgent","id":name,"prompt":"a child"}}}),flush=True)\ntime.sleep(15)\n')
+        guarded = subprocess.run([sys.executable, str(Path(__file__).with_name("changed-pick-run.py")), "agent", "--adapter-args", json.dumps([sys.executable, str(fixture)])], capture_output=True, text=True, timeout=5, start_new_session=True)
+        assert guarded.returncode != 0
+        assert '"reason": "extra child start"' in guarded.stdout
+        rows.append({"name": "stop-extra-start-process-group", "synthetic": True, "returncode": guarded.returncode, "failures": []})
     print(json.dumps({"instrument_only": True, "native_contexts": 0, "checks": rows, "missing_fact_checks": len(expected)}, indent=2))
 
 

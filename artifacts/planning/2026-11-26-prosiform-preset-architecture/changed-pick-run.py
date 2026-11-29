@@ -8,9 +8,13 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+from queue import Queue, Empty
 import shutil
+import signal
 import subprocess
 import sys
+import threading
+import time
 from datetime import UTC, datetime
 
 MODEL = "gpt-6.1-sol"
@@ -18,6 +22,83 @@ EFFORT = "high"
 CAP = 500_000
 TIMEOUT = 600
 BASELINE = "cbcfd090ae48b4df6e62edd5913aada151c1cd2a"
+AGENT_CONFIG = {
+    "agents.max_concurrent_threads_per_session": 1,
+    "agents.max_depth": 1,
+    "agents.default_subagent_model": MODEL,
+    "agents.default_subagent_reasoning_effort": EFFORT,
+}
+
+
+def client() -> list[str]:
+    """Select one spawned-agent capacity and the matched child defaults."""
+    return [shutil.which("codex"), *(word for key, value in AGENT_CONFIG.items() for word in ("--config", key + "=" + json.dumps(value)))]
+
+
+def configuration(env: dict[str, str], cwd: Path, owner) -> dict:
+    """Read allowed native capacity/default settings without starting a model thread."""
+    command = [*client(), "app-server", "--strict-config"]
+    for feature in owner.DISABLED:
+        command.extend(["--disable", feature])
+    for key, value in owner.CONFIG.items():
+        command.extend(["--config", key + "=" + json.dumps(value)])
+    process = subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    messages = [
+        {"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "prosiform_pick_preflight", "version": "1"}, "capabilities": {"experimentalApi": True}}},
+        {"method": "initialized"},
+        {"id": 2, "method": "config/read", "params": {"includeLayers": False, "cwd": str(cwd)}},
+    ]
+    for message in messages:
+        process.stdin.write(json.dumps(message) + "\n")
+        process.stdin.flush()
+    try:
+        lines = Queue()
+        def read_lines():
+            for line in process.stdout:
+                lines.put(line)
+        threading.Thread(target=read_lines, daemon=True).start()
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            try:
+                line = lines.get(timeout=max(0, deadline - time.monotonic()))
+            except Empty:
+                break
+            response = json.loads(line)
+            if response.get("id") == 2:
+                if "error" in response:
+                    raise ValueError("native configuration preflight refused")
+                agents = response["result"]["config"]["agents"]
+                keys = ("max_concurrent_threads_per_session", "max_depth", "default_subagent_model", "default_subagent_reasoning_effort")
+                measured = {key: agents.get(key) for key in keys}
+                for key in keys:
+                    assert measured[key] == AGENT_CONFIG["agents." + key], (key, measured)
+                return {"native_contexts_started": 0, "agents": measured, "limit_meaning": "one concurrently open spawned agent; not a lifetime creation cap"}
+        raise ValueError("native configuration preflight supplied no complete readback")
+    finally:
+        process.terminate()
+        process.communicate(timeout=5)
+
+
+def guarded_agent(command: list[str]) -> int:
+    """Forward unchanged native adapter events and stop an extra child start immediately."""
+    process = subprocess.Popen(command, stdin=sys.stdin, stdout=subprocess.PIPE, stderr=sys.stderr, text=True, bufsize=1)
+    starts = set()
+    for line in process.stdout:
+        print(line, end="", flush=True)
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if event.get("method") not in {"item/started", "item/completed"}:
+            continue
+        item = event.get("params", {}).get("item", {})
+        if item.get("type") == "collabAgentToolCall" and item.get("tool") in {"spawnAgent", "sendInput", "followupTask"} and item.get("prompt"):
+            starts.add(item["id"])
+            if len(starts) > 1:
+                print(json.dumps({"type": "pick_observation_stop", "reason": "extra child start", "observed_start_calls": len(starts)}), flush=True)
+                os.killpg(os.getpgrp(), signal.SIGTERM)
+                return 2
+    return process.wait()
 
 
 def digest(path: Path) -> str:
@@ -170,6 +251,8 @@ def prepare(arguments) -> None:
         "baseline_source": BASELINE, "harness": "codex", "model": MODEL, "effort": EFFORT,
         "contexts_max": 4, "arms_max": 2, "timeout_seconds_per_arm": TIMEOUT,
         "token_cap_per_arm": CAP, "cost_usd": None,
+        "native_client": {"executable": str(Path(shutil.which("codex")).resolve()), "sha256": digest(Path(shutil.which("codex"))), "version": subprocess.check_output(["codex", "--version"], text=True).strip(), "command": client()},
+        "scenario_adapters": {name: digest(Path(__file__).with_name(name)) for name in ("changed-pick-run.py", "changed-pick-observe.py", "changed-pick-preflight.py")},
         "adapter": {name: digest(owners / name) for name in ("run.py", "harness.py", "codex_agent.py", "score.py", "workflow.py", "instruction-bundle-set.md", "RUNBOOK.md")},
         "arms": sources,
     }
@@ -188,6 +271,13 @@ def execute(arguments) -> None:
     product = Path(pins["product"])
     assert subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=product, text=True).strip() == pins["product_head"]
     run, harness, workflow = load_owners(product)
+    import codex_agent
+    assert digest(Path(shutil.which("codex"))) == pins["native_client"]["sha256"]
+    assert client() == pins["native_client"]["command"]
+    for name, value in pins["scenario_adapters"].items():
+        assert digest(Path(__file__).with_name(name)) == value
+    for name, value in pins["adapter"].items():
+        assert digest(product / "evals/diagram-following" / name) == value
     adapter = harness.harness_named("codex")
     config = arguments.eval_root / "config"
     assert adapter.preflight(config, output / "workspaces", tuple(output.glob("inputs/*/bundle-set"))) is None
@@ -207,18 +297,36 @@ def execute(arguments) -> None:
         assert measured == pins["arms"][arm]["compiler"]
         env = adapter.environment(config, os.environ.copy())
         env["PATH"] = str(pf.parent) + os.pathsep + old_path
-        argv = adapter.argv([shutil.which("codex")], MODEL, CAP, reasoning_effort=EFFORT)
+        argv = adapter.argv(client(), MODEL, CAP, reasoning_effort=EFFORT)
+        guarded = [sys.executable, str(Path(__file__).resolve()), "agent", "--adapter-args", json.dumps(argv)]
         instruction = workflow.instruction(workflow.BUNDLE_SET_FORM, str(item.entry_bundle))
         instruction += "\nStart exactly one fresh child for the selected dispatch, using the current model and high reasoning effort. No other child contexts are available.\n"
         bundles = {p.name: p.read_bytes() for p in bundle_dir.iterdir()}
         audit = output / "execution" / (arm + ".json")
         audit.parent.mkdir(exist_ok=True)
-        audit.write_text(json.dumps({"source_head": pins["product_head"], "compiler": measured, "cwd": str(output / "workspaces" / arm), "prompt_sha256": hashlib.sha256(instruction.encode()).hexdigest(), "codex_version": subprocess.check_output(["codex", "--version"], text=True).strip()}, indent=2) + "\n")
-        run.start(run.Session(MODEL, item.name, scenario.name, "bundle-set", 1), item, scenario, argv, instruction, {(item.name, "bundle-set"): bundles}, output / "native" / arm, output / "workspaces" / arm, env, TIMEOUT, adapter)
+        audit.write_text(json.dumps({"source_head": pins["product_head"], "compiler": measured, "cwd": str(output / "workspaces" / arm), "prompt_sha256": hashlib.sha256(instruction.encode()).hexdigest(), "codex_version": subprocess.check_output(["codex", "--version"], text=True).strip(), "configuration": configuration(env, output, codex_agent)}, indent=2) + "\n")
+        run.start(run.Session(MODEL, item.name, scenario.name, "bundle-set", 1), item, scenario, guarded, instruction, {(item.name, "bundle-set"): bundles}, output / "native" / arm, output / "workspaces" / arm, env, TIMEOUT, adapter)
         print(arm + " complete", flush=True)
+        observer_path = Path(__file__).with_name("changed-pick-observe.py")
+        spec = importlib.util.spec_from_file_location("pick_observer", observer_path)
+        observer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(observer)
+        records = output / "native" / arm
+        facts, expected = observer.derive(records / "transcript.jsonl", records / "session.json", pins, arm)
+        failures = observer.gate(facts, expected)
+        (records / "gate.json").write_text(json.dumps({"facts": facts, "expected": expected, "failures": failures}, indent=2) + "\n")
+        if failures:
+            print(arm + " fails; pair stops: " + ", ".join(failures), flush=True)
+            return
 
 
 def main() -> None:
+    if len(sys.argv) > 1 and sys.argv[1] == "agent":
+        parser = argparse.ArgumentParser()
+        parser.add_argument("agent")
+        parser.add_argument("--adapter-args", required=True)
+        args = parser.parse_args()
+        sys.exit(guarded_agent(json.loads(args.adapter_args)))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("prepare", "execute"))
     parser.add_argument("--product", type=Path, required=True)

@@ -291,6 +291,200 @@
     "native_contexts": 0
   },
   "final_freeze_pending": "W04 integration",
-  "runtime_bound_pending": "verify supported concurrency/depth settings; protocol stops on extra starts",
-  "review_pending": "different-family static adjudication"
+  "runtime_bound_pending": null,
+  "review_pending": "different-family static adjudication",
+  "supplemental_calibration": {
+    "instrument_only": true,
+    "native_contexts": 0,
+    "checks": [
+      {
+        "name": "matching-instrument-facts",
+        "synthetic": true,
+        "failures": []
+      },
+      {
+        "name": "reject-source_head",
+        "synthetic": true,
+        "failures": [
+          "source_head"
+        ]
+      },
+      {
+        "name": "reject-cwd",
+        "synthetic": true,
+        "failures": [
+          "cwd"
+        ]
+      },
+      {
+        "name": "reject-bundle_sha256",
+        "synthetic": true,
+        "failures": [
+          "bundle_sha256"
+        ]
+      },
+      {
+        "name": "reject-model",
+        "synthetic": true,
+        "failures": [
+          "model"
+        ]
+      },
+      {
+        "name": "reject-effort",
+        "synthetic": true,
+        "failures": [
+          "effort"
+        ]
+      },
+      {
+        "name": "reject-child_status",
+        "synthetic": true,
+        "failures": [
+          "child_status"
+        ]
+      },
+      {
+        "name": "reject-child_parent",
+        "synthetic": true,
+        "failures": [
+          "child_parent"
+        ]
+      },
+      {
+        "name": "reject-child_read",
+        "synthetic": true,
+        "failures": [
+          "child_read"
+        ]
+      },
+      {
+        "name": "reject-child_wrote",
+        "synthetic": true,
+        "failures": [
+          "child_wrote"
+        ]
+      },
+      {
+        "name": "reject-threads",
+        "synthetic": true,
+        "failures": [
+          "threads"
+        ]
+      },
+      {
+        "name": "reject-starts",
+        "synthetic": true,
+        "failures": [
+          "starts"
+        ]
+      },
+      {
+        "name": "reject-result",
+        "synthetic": true,
+        "failures": [
+          "result"
+        ]
+      },
+      {
+        "name": "reject-scorer_passed",
+        "synthetic": true,
+        "failures": [
+          "scorer_passed"
+        ]
+      },
+      {
+        "name": "parse-complete-synthetic-transcript",
+        "synthetic": true,
+        "failures": []
+      },
+      {
+        "name": "native-cwd",
+        "synthetic": true,
+        "failures": [
+          "cwd"
+        ]
+      },
+      {
+        "name": "native-child-model",
+        "synthetic": true,
+        "failures": [
+          "model"
+        ]
+      },
+      {
+        "name": "native-effort",
+        "synthetic": true,
+        "failures": [
+          "effort"
+        ]
+      },
+      {
+        "name": "native-parent-lineage",
+        "synthetic": true,
+        "failures": [
+          "child_parent"
+        ]
+      },
+      {
+        "name": "native-read-bytes",
+        "synthetic": true,
+        "failures": [
+          "bundle_sha256"
+        ]
+      },
+      {
+        "name": "native-final-status",
+        "synthetic": true,
+        "failures": [
+          "child_status"
+        ]
+      },
+      {
+        "name": "native-failed-child-write",
+        "synthetic": true,
+        "failures": [
+          "child_wrote"
+        ]
+      },
+      {
+        "name": "native-caller-only-write",
+        "synthetic": true,
+        "failures": [
+          "child_wrote"
+        ]
+      },
+      {
+        "name": "measured-source-readback",
+        "synthetic": true,
+        "failures": [
+          "source_head"
+        ]
+      },
+      {
+        "name": "stop-extra-start-process-group",
+        "synthetic": true,
+        "returncode": -15,
+        "failures": []
+      }
+    ],
+    "missing_fact_checks": 16
+  },
+  "native_config_preflight": {
+    "native_contexts_started": 0,
+    "agents": {
+      "max_concurrent_threads_per_session": 1,
+      "max_depth": 1,
+      "default_subagent_model": "gpt-6.1-sol",
+      "default_subagent_reasoning_effort": "high"
+    },
+    "limit_meaning": "one concurrently open spawned agent; not a lifetime creation cap"
+  },
+  "review_fixes": [
+    "successful child write response and actual matching artifact",
+    "failed and caller-only child write negatives",
+    "full control gate before candidate",
+    "observed extra start process-group stop",
+    "explicit requested/default child effort distinct from optional actual child readback"
+  ]
 }

@@ -15,7 +15,7 @@ def sha(text: bytes) -> str:
 
 def gate(facts: dict, expected: dict) -> list[str]:
     """Return each mismatched frozen fact; missing evidence fails the same check."""
-    keys = ("source_head", "cwd", "bundle_sha256", "model", "effort", "root", "child", "child_parent", "child_read", "child_wrote", "child_status", "result", "threads", "starts", "scorer_passed")
+    keys = ("source_head", "cwd", "bundle_sha256", "model", "effort", "child_effort_default", "root", "child", "child_parent", "child_read", "child_wrote", "child_status", "result", "threads", "starts", "scorer_passed")
     return [name for name in keys if facts.get(name) != expected.get(name)]
 
 
@@ -46,7 +46,11 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
                 if request.get("method") == "item/tool/call" and request["params"].get("tool") == "read_file":
                     content = message["result"].get("contentItems", [])
                     text = "".join(item.get("text", "") for item in content)
-                    read_hashes[(request["params"].get("threadId"), request["params"]["arguments"]["path"])] = sha(text.encode())
+                    if message["result"].get("success") is True:
+                        read_hashes[(request["params"].get("threadId"), request["params"]["arguments"]["path"])] = sha(text.encode())
+                if request.get("method") == "item/tool/call" and request["params"].get("tool") == "write_file" and message["result"].get("success") is True:
+                    params = request["params"]
+                    child_writes.append((params.get("threadId"), params["arguments"].get("path"), params["arguments"].get("content", "")))
         elif "id" in row and "result" in row and row["id"] in pending:
             request = pending[row["id"]]
             if request.get("method") in {"thread/start", "thread/resume"}:
@@ -61,8 +65,6 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
             params = row["params"]
             if params.get("tool") == "read_file":
                 child_reads.append((params.get("threadId"), params["arguments"].get("path")))
-            if params.get("tool") == "write_file":
-                child_writes.append((params.get("threadId"), params["arguments"].get("path"), params["arguments"].get("content", "")))
         elif row.get("method") == "item/completed":
             params = row["params"]
             item = params.get("item", {})
@@ -74,7 +76,16 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
     child = children[0] if len(children) == 1 else None
     filename = "worker__check-alpha+small.bundle.md"
     read = next((path for thread, path in child_reads if thread == child and Path(path).name == filename), None)
-    wrote = any(thread == child and Path(path).as_posix() == "actions/binding.txt" and text.strip() == "alpha small" for thread, path, text in child_writes)
+    binding = session.parent / "actions/binding.txt"
+    def relative(path):
+        named = Path(path)
+        if not named.is_absolute():
+            return named.as_posix()
+        try:
+            return named.relative_to(cwd).as_posix()
+        except (TypeError, ValueError):
+            return None
+    wrote = any(thread == child and relative(path) == "actions/binding.txt" and text.strip() == "alpha small" for thread, path, text in child_writes) and binding.is_file() and binding.read_text().strip() == "alpha small"
     session_data = json.loads(session.read_text())
     audit = json.loads((session.parent.parent.parent / "execution" / (arm + ".json")).read_text())
     result_path = session.parent / "actions/result.txt"
@@ -85,6 +96,8 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
         "bundle_sha256": read_hashes.get((child, read)),
         "model": next(iter(model_values)) if len(model_values) == 1 and root in configs and child in configs else None,
         "effort": effort,
+        "child_effort_default": audit.get("configuration", {}).get("agents", {}).get("default_subagent_reasoning_effort"),
+        "child_effort_readback": configs.get(child, {}).get("reasoningEffort"),
         "root": root is not None,
         "child": child is not None,
         "child_parent": any(parent == root and child in item.get("receiverThreadIds", []) for parent, item in spawn.values()),
@@ -101,6 +114,7 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
         "cwd": str(session.parent.parent.parent / "workspaces" / arm),
         "bundle_sha256": freeze["arms"][arm]["bundles"][filename],
         "model": freeze["model"], "effort": freeze["effort"],
+        "child_effort_default": freeze["effort"],
         "root": True, "child": True, "child_parent": True,
         "child_read": True, "child_wrote": True,
         "child_status": "complete alpha small", "result": "complete alpha small",

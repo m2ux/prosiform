@@ -25,7 +25,9 @@ W04 owns the preset-listing compiler change. W05 prepares its bounded observatio
 | [Control bundles](instrument-fit/bundles/control/workflow.bundle.md) | Preliminary caller and child bundle set |
 | [Candidate bundles](instrument-fit/bundles/candidate/workflow.bundle.md) | Preliminary caller and child bundle set |
 | [Preliminary freeze](instrument-fit/freeze.json) | Exact source/package/owner identities |
-| [Calibration receipt](instrument-fit/calibration.json) | Instrument-only observed checks |
+| [Calibration receipt](instrument-fit/calibration.json) | Initial instrument-only observed checks |
+| [Supplemental calibration](instrument-fit/calibration-complete.json) | Native-shaped parsing, write-success and extra-start controls |
+| [Native configuration preflight](instrument-fit/native-config-preflight.json) | Supported settings read back without model contexts |
 
 ## Links
 

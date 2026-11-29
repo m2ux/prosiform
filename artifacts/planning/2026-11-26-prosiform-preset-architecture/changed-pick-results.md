@@ -12,11 +12,13 @@ The control uses alpha as an ordinary preset with an unnamed test pick; the cand
 
 The first deterministic preparation failed because the scenario adapter supplied presets as a TOML array; the existing parser expects a comma-separated string. The adapter was corrected, and the complete preparation succeeded. No model was invoked by either preparation. The failed probe remains recorded here.
 
-Synthetic receipt calibration passes the positive case, thirteen direct wrong-fact controls, fifteen missing-fact controls, the complete synthetic transcript parser and seven transcript/source-readback corruptions. Syntax compilation of all three scripts passes. This is instrument evidence only.
+Supplemental synthetic calibration passes 25 named checks and 16 missing-fact controls. It includes native-shaped transcript parsing, failed child writes, caller-only writes, source/cwd/bytes/model/effort/lineage/status corruptions and a process-group stop on a second unique child start. Syntax compilation of all three scripts passes. These are instrument checks, with zero model contexts.
 
 ## Context Boundary
 
-The existing native adapter is retained. The coordinator clarified that the planned four-context observation is not a new hostile-agent containment requirement. The final protocol will verify supported concurrency/depth configuration, allocate exactly one child per arm, and stop/fail on extra starts with actual counts retained. Concurrency is not claimed as a lifetime cap. Final source freeze and explicit release remain pending.
+The existing native adapter is retained. Its native configuration-only probe reads back one concurrent child slot, V1 depth one, default child model gpt-6.1-sol and high reasoning. The thin receipt monitor stops the arm on an observed extra start; a failed control gate prevents candidate execution. Neither concurrency nor the monitor is claimed as pre-creation lifetime enforcement. Acceptance requires exactly four observed contexts. Final source freeze and explicit release remain pending.
+
+The first configuration probe used the existing eval-owned home. The application generated a skills directory there, causing its next strict preflight to refuse that home. A fresh scratch eval root with an auth-only credential copy and the unchanged adapter isolation flags passes configuration readback. No credential contents are recorded. These probes start no model threads. The historical eval home and all unrelated data are preserved.
 
 ## Review
 
