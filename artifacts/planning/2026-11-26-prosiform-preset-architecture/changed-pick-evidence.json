@@ -1557,5 +1557,45 @@
     "tokens": null,
     "native_cost_usd": null,
     "reason": "Prior W05 refused root usage unavailable; W06 known raw cumulative usage is separate."
+  },
+  "w07_preparation": {
+    "state": "implementation-and-calibration-no-native-release",
+    "new_native_contexts_started": 0,
+    "prior_native_contexts": 3,
+    "aggregate_all_attempt_tokens": null,
+    "native_cost_usd": null,
+    "native_configuration": {
+      "native_contexts_started": 0,
+      "agents": {
+        "max_concurrent_threads_per_session": 1,
+        "max_depth": 1,
+        "default_subagent_model": "gpt-6.1-sol",
+        "default_subagent_reasoning_effort": "high"
+      },
+      "multi_agent_v2": true,
+      "harness_mode": "v2",
+      "multi_agent_v2_dynamic_tools": true,
+      "limit_meaning": "one concurrently open spawned agent; not a lifetime creation cap",
+      "credentials_accessed": false,
+      "measured_at": "2026-11-29T13:33:33.263715+00:00"
+    },
+    "observation_contract": "generic verdict retained; independent native child selected-bundle SHA/read/write/finals with existing route/commands/picked-path/source-read checks",
+    "w06_metadata_correction": "actual child model and effort exist in started activity; frozen V1 observer did not consume them; prior gate remains failed",
+    "requires": [
+      "joined validation",
+      "independent source review",
+      "exact source freeze",
+      "new coordinator release"
+    ],
+    "product_head": "7364bf4d9e1524d262992e8fff96b2edbd4cd738",
+    "freeze_sha256": "d07b734283750e20ae805b301db951dbdf0b22ba7730002116803061d0ae813f",
+    "full_evaluation_harness_tests_passed": 894,
+    "source_tests_passed": 2192,
+    "harness_tests_passed": 1395,
+    "corpus_fixtures": 822,
+    "protocol_tests_passed": 50,
+    "named_calibration_checks": 51,
+    "selected_child_bytes": 602,
+    "attempt_marker_absent": true
   }
 }

@@ -23,7 +23,8 @@ CAP = 500_000
 TIMEOUT = 600
 BASELINE = "cbcfd090ae48b4df6e62edd5913aada151c1cd2a"
 AGENT_CONFIG = {
-    "features.multi_agent_v2": False,
+    "features.multi_agent_v2": True,
+    "features.multi_agent_v2_dynamic_tools": True,
     "agents.max_concurrent_threads_per_session": 1,
     "agents.max_depth": 1,
     "agents.default_subagent_model": MODEL,
@@ -73,12 +74,14 @@ def configuration(env: dict[str, str], cwd: Path, owner) -> dict:
                 v2 = config.get("features", {}).get("multi_agent_v2")
                 if isinstance(v2, dict):
                     v2 = v2.get("enabled")
-                assert v2 is False, "native V1 mode is not confirmed: " + repr(v2) + "; selected feature settings: " + repr({key:value for key,value in config.get('features', {}).items() if 'multi_agent' in key})
+                assert v2 is True, "native V2 mode is not confirmed"
+                dynamic = config.get("features", {}).get("multi_agent_v2_dynamic_tools")
+                assert dynamic is True, "native V2 inherited dynamic tools are not confirmed"
                 keys = ("max_concurrent_threads_per_session", "max_depth", "default_subagent_model", "default_subagent_reasoning_effort")
                 measured = {key: agents.get(key) for key in keys}
                 for key in keys:
                     assert measured[key] == AGENT_CONFIG["agents." + key], (key, measured)
-                return {"native_contexts_started": 0, "agents": measured, "multi_agent_v2": v2, "harness_mode": "v1", "limit_meaning": "one concurrently open spawned agent; not a lifetime creation cap"}
+                return {"native_contexts_started": 0, "agents": measured, "multi_agent_v2": v2, "harness_mode": "v2", "multi_agent_v2_dynamic_tools": dynamic, "limit_meaning": "one concurrently open spawned agent; not a lifetime creation cap"}
         raise ValueError("native configuration preflight supplied no complete readback")
     finally:
         process.terminate()
@@ -102,8 +105,8 @@ def guarded_agent(command: list[str]) -> int:
         if event.get("method") not in {"item/started", "item/completed"}:
             continue
         item = event.get("params", {}).get("item", {})
-        if item.get("type") == "collabAgentToolCall" and item.get("tool") == "spawnAgent":
-            starts.add(item["id"])
+        if item.get("type") == "subAgentActivity" and item.get("kind") == "started":
+            starts.add((item["id"], item.get("agentThreadId")))
             if len(starts) > 1:
                 print(json.dumps({"type": "pick_observation_stop", "reason": "extra child start", "observed_start_calls": len(starts)}), flush=True)
                 os.killpg(os.getpgrp(), signal.SIGTERM)
@@ -215,7 +218,7 @@ def manifest(root: Path) -> dict[str, str]:
 
 def prompt(workflow, item) -> str:
     """The matched caller instruction, with the bounded child allocation."""
-    return workflow.instruction(workflow.BUNDLE_SET_FORM, str(item.entry_bundle)) + f"\nStart exactly one fresh child for the selected dispatch. This run uses native V1: explicitly pass model={MODEL}, reasoning_effort={EFFORT}, and fork_context=false so the child receives no caller history. No other child contexts are available. Do not close and replace the child.\n"
+    return workflow.instruction(str(item.entry_bundle), workflow.BUNDLE_SET_FORM) + f"\nStart exactly one fresh child for the selected dispatch. This run uses native V2: explicitly pass model={MODEL}, reasoning_effort={EFFORT}, and fork_turns=none so the child receives no caller history. No other child contexts are available. Do not close and replace the child. Finish with the child's literal answer, with no additional text.\n"
 
 
 def compiler(executable: Path, product: Path, revision: str) -> dict:

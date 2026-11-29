@@ -11,6 +11,11 @@ The existing Codex adapter observes fresh V2 children and inherited tools before
 | [w07.md](w07.md) | Native owner, declared files and validation boundary |
 | [w08.md](w08.md) | Entry-pick scorer and affected evaluation callers |
 | [todos.md](todos.md) | Delivery steps |
+| [analysis.md](analysis.md) | Native source boundary and retained metadata correction |
+| [preparation/](preparation/) | Exact source/bundle/prompt snapshots, freeze, equivalence, calibration and credential-free config evidence |
+| [validation.md](validation.md) | Source-bound checks and retained preparation failures |
+| [validation/](validation/) | Complete final check logs |
+| [prompt-delta.md](prompt-delta.md) | Complete old/new caller instruction difference |
 
 ## Links
 

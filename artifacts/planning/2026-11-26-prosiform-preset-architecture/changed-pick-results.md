@@ -25,3 +25,11 @@ The public native stream omits provider instruction/tool-definition/reasoning fr
 ## Continuation
 
 AC9's frozen mechanism evidence and preserved refusal remain delivered. AC10's valid matched fresh-child comparison is open. An adapter/tool-transport correction requires a scoped plan and new release; this allocation has no retry, candidate run or case/model expansion. Private classifier trials stay paused.
+
+## W07 And W08 Preparation
+
+The joined unit repairs the existing V2 adapter and the evaluation's current entry-pick callers. Its explicitly reviewed observation contract retains the generic opaque-target verdict and separately requires native child reads, exact selected-bundle SHA, both bindings, literal child/caller answers and native writes. Existing root-route, command/order, picked-path and authored-source-read checks remain mandatory. No new native context has started in this preparation.
+
+The corrected public W06 metadata establishes the actual child ID and gpt-6.1-sol/high activity retrospectively. The earlier statement that these facts were unavailable describes the frozen V1 observer, not absence from the retained native metadata. Its original failure and missing child file-tool receipts remain retained. A metadata replay counts two threads and 383,822 known tokens; it is not fresh acceptance.
+
+A credential-free configuration-only readback verifies V2, inherited dynamic tools, depth one and one concurrent child with matched defaults. The independent gate's calibration passes with a generic undispatched verdict; wrong or missing caller final, native root completion, wrong source reads and unstated commands fail even when expected artifacts remain correct. Source review, final joined checks, exact freeze and a new explicit coordinator release remain prerequisites to the bounded pair.

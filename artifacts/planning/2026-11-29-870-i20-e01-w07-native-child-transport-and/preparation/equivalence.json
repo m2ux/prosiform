@@ -1,0 +1,26 @@
+{
+  "native_contexts_started": 0,
+  "product_head": "7364bf4d9e1524d262992e8fff96b2edbd4cd738",
+  "freeze_sha256": "d07b734283750e20ae805b301db951dbdf0b22ba7730002116803061d0ae813f",
+  "prior_freeze_sha256": "6e3b2006e38db3f9e175ce1430975b975c584acde34172f697a540069b57e1cd",
+  "exact_source_and_bundle_equivalence_to_w06": true,
+  "exact_compiler_module_equivalence_to_w06": true,
+  "selected_child_bytes": 602,
+  "selected_child_sha256": "575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96",
+  "matched_instruction_sha256": "b3e2031179632a2220a0bb8c17ff10977bc797049c537b0005c6b66f1f1e1cc1",
+  "old_instruction_sha256": "c43bd6b57f107a608a7e3a06ca938cb24179341736644ee533d781fd782711d1",
+  "attempt_marker_absent": true,
+  "native_client_exactly_matches_w06": {
+    "sha256": true,
+    "version": true
+  },
+  "changed_owner_files": [
+    "harness.py",
+    "codex_agent.py",
+    "score.py",
+    "workflow.py"
+  ],
+  "historical_contexts": 3,
+  "aggregate_all_attempt_tokens": null,
+  "native_cost_usd": null
+}

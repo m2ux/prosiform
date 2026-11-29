@@ -1,50 +1,59 @@
 # Bounded Changed-Pick Observation
 
-## Question
+## Question And Matched Arms
 
-Does a caller preserve the fixed alpha component while choosing the small test from one published dispatch pick, and does its fresh child actually read the selected bundle and return the literal complete alpha small answer?
-
-## Matched Arms
+Does a caller preserve the fixed alpha component while choosing the small test, and does its fresh child actually read the selected bundle, write both bindings and return the literal complete alpha small answer?
 
 | Property | Control | Candidate |
 | --- | --- | --- |
-| Compiler source | Released 0.37.0, cbcfd090ae48b4df6e62edd5913aada151c1cd2a | Integrated E01 source 741b4b3bfa07093342494a9effc0949c0d99bc16 |
+| Compiler modules | Released 0.37.0, cbcfd090ae48b4df6e62edd5913aada151c1cd2a | E01 modules at 741b4b3bfa07093342494a9effc0949c0d99bc16 |
 | Fixed component | Ordinary alpha substitution preset | Selected alpha in local component group |
 | Open test request | Bare ? for one unnamed test group | Named ?test for the test group |
 | Task input | test.txt: small | test.txt: small |
-| Expected child answer | complete alpha small | complete alpha small |
+| Literal answer | complete alpha small | complete alpha small |
 
-Both child operations link their own Contract explicitly, so the child bundle contains its literal answer definition without caller history. The control's single test axis is the existing mechanism. The candidate explicitly separates two local groups. The component and test definitions, task input, parent graph, child operation, instruction, native adapter, model and effort are matched. Source differences are confined to the choice metadata and pick selector. Each invoked compiler package is compared byte-for-byte with its declared immutable Git revision.
+Both child operations link their complete Contract. Their selected bundles are byte-identical, including both binding definitions and the literal answer rule. The caller graph, task input, native adapter, instruction, model and effort are matched. Only the choice metadata and selector differ between source arms. Each invoked compiler package is compared with its immutable Git revision; evaluation-owner changes do not change compiler modules.
 
-## Instrument Owners
+The published parent bundle contains both selected child links and their choice lines. This specimen declares no scenario.run entries: a bare pf guide is permitted; a compiled run is unstated. The existing picked-path owner therefore reports an empty list. Repeated and named CLI picks receive separate deterministic coverage in W08.
 
-The product's evals/diagram-following/run.py owns workspace preparation, session timeout and record retention; workflow.py owns scenario parsing and bundle capture; harness.py and codex_agent.py own native configuration, tools, child subscriptions and usage; score.py owns graph, dispatch and source-read scoring. Their code is imported unchanged. The three declared scripts supply one synthetic scenario, exact identity checks and receipt calibration.
+## Existing Owners And Native Transport
 
-The installed opencode binary is absent. The existing native Codex adapter is selected explicitly in its supported V1 mode, with features.multi_agent_v2=false verified by a no-model configuration readback: gpt-6.1-sol with high reasoning effort, first-party OpenAI destination. This is a public I20 observation, independent of paused private classifier trials. Inputs consist only of the public synthetic task sources and generated bundles, the public compiler guide and workspace-relative trial files. No private registry, classifier instructions, repository data or fixture board is supplied.
+The product's evals/diagram-following/run.py owns workspace preparation, timeout and retention; workflow.py owns scenarios and source facts; harness.py and codex_agent.py own native transport and normalized observations; score.py owns route, command and authored-source-read checks. The three changed-pick scripts supply this public specimen, frozen identities and its independent feature gate.
 
-## Bounds And Release
+Codex 0.172.0 uses supported V2 with features.multi_agent_v2=true and features.multi_agent_v2_dynamic_tools=true. A credential-free configuration-only readback verifies those flags, depth one, one concurrent child and default gpt-6.1-sol/high, starting zero model contexts. Actual started activity and subscription readbacks must separately establish the root and child's model and effort. A configured default is not actual child evidence.
 
-- One matched pair, control then candidate
-- One fresh caller and one fresh child per arm: at most four fresh contexts total
-- At most 600 seconds and 500,000 aggregate tokens per arm; no dollar cost is reported by this native adapter
-- No retry, replacement model, extra case or full default matrix
-- Preserve every attempt; a failed or incomplete observation remains evidence
-- Native release requires final W04 integration, exact source and bundle freeze, instrument calibration, coordinator review and an explicit one-child-per-arm protocol
+Raw spawn call IDs correlate with subAgentActivity(kind=started) and the actual child ID. Explicit fork_turns=none establishes the requested fresh-history boundary. The adapter subscribes once per child, observes inherited workspace file tools and requires native completed turns and child final answers. A send-message interaction is not another child creation.
 
-The unchanged adapter records native child starts. The protocol allocates one fresh child per arm, explicitly forbids closing/replacing it, and configures one concurrently open spawned child (two contexts including the caller), V1 depth one, and default child model gpt-6.1-sol/high. The native configuration-only readback verifies these values without creating a model thread. Concurrency is not a lifetime cap. A thin receipt monitor forwards the unchanged native adapter stream and terminates the arm process group immediately on the second unique spawnAgent creation call it observes, including one without prompt text. Follow-up messages do not create contexts. This detects an attempted excess; it does not guarantee interception before native creation. The raw stream and actual known counts are retained. An extra start fails the observation and stops the pair; no candidate follows an invalid control and no retry follows either arm. Acceptance requires exactly four observed contexts across the pair. This is a bounded observation, not hostile-agent containment. Native execution remains held pending final source freeze and coordinator release.
+The adapter's observation projection persists useful calls, activity, tool exchanges, completion and cumulative usage before capture. Provider system/developer frames, tool definitions, reasoning and encrypted message payloads stay outside transcripts. An encrypted target is explicitly unavailable; no prompt is inferred from source files, expected bundles, caller artifacts or code strings. This observation uses no CodeMode parser or decryption.
 
-## Freeze
+## Independent Feature Gate
 
-The final preparation at integrated source 741b4b3bfa07093342494a9effc0949c0d99bc16 records the product commit, both invoked compiler package/module identities, every input/source/bundle hash, imported harness/scorer/runbook hashes, model, effort, token/time/context bounds and exact workspace shape. The final freeze and release are separate from the preliminary instrument-fit source. The instruction hash, workspace root and all three scenario-adapter hashes are fixed before release; publishing the receipt elsewhere preserves its original expected working directory. Each arm verifies its source, compiler and bundle identities before starting. A create-only attempt marker prevents silently replacing an earlier native run.
+The generic scorer's actual verdict remains retained. Its plaintext dispatch-target requirement cannot match an unavailable encrypted target. The independent gate consumes actual child-selected source receipts and reuses the existing root-route, command/order, picked-path and authored-source-read owners.
 
-## Acceptance And Calibration
+Acceptance requires every following fact:
 
-The unchanged scorer must pass the three-state parent path and selected dispatch action. The supplemental gate requires exactly one root and one child, a native parent-child relationship, one root and one unique created child, model readbacks for both, high reasoning requested at the root and configured for the child, the child's actual read of the selected bundle with matching returned bytes, the child's successful write-tool response and matching retained binding artifact, its literal complete alpha small final answer and the caller's retained result. The exact normalized selected-child path and its successful read response are required. Tokens, elapsed time and exit status must meet the frozen allowances. After both passing arms, the pair must contain four distinct native thread IDs. Raw native creation arguments must explicitly show V1 fork_context=false; distinct IDs alone do not establish history isolation. The matched caller explicitly passes the frozen model and reasoning effort. The gate fails when evidence is missing; malformed or unreadable receipts are recorded as failures. Child-specific effort readback must be reported separately from the root's requested high effort; a matching root request alone does not prove a child-specific setting.
+- Exactly one root and one fresh child per arm, with correlated raw call/activity IDs, native parent-child ancestry, explicit no-history spawning and completed root/child turns.
+- Actual root and child model/high readbacks, successful inherited child read of the exact selected-bundle path and returned-byte SHA, and a successful child binding write matching the retained alpha small artifact.
+- Exact complete alpha small child final, caller final, caller result write and retained result artifact. The shared matched caller instruction explicitly requests the literal final answer.
+- The exact Entry, Choose, Exit route, retained and reconstructed from successful native root writes. The existing command/order check passes, picked_paths is empty, and no successful read names authored source.
+- The existing adapter accepts its native protocol evidence, cumulative usage is available for both observed threads, and token/time/exit-status bounds hold.
 
-Calibration uses explicitly synthetic event structures. Positive fixtures exercise parsing; wrong source readback, working directory, bundle bytes, model, effort, lineage, status, result, child writes and count are rejected. This calibrates the instrument, not native behavior. The synthetic subprocess negative emits a second child start then would sleep fifteen seconds; the monitor terminates its process group within the five-second calibration timeout. A complete control gate runs before the candidate may start. Native records, if released, include raw events, tool responses, final artifacts, session verdicts and cumulative usage once per observed thread.
+Caller-produced bindings, correct expected files, opaque dispatches or configured capabilities alone cannot establish child work. Missing, malformed or contradictory receipts fail. The gate retains the generic verdict and all contributing native facts even when they disagree with feature acceptance.
 
-## Triage And Claims
+## Bounds, Freeze And Release
 
-Use the existing runbook's miss, defect and unclear distinctions. A miss retains a valid opportunity the agent did otherwise. A source, transport, scorer, login or instrument defect stops the pair and is escalated. No failed session is replaced. Unlike a historical matrix run, this bounded task preserves failed evidence in its planning record. It writes no baseline.
+- Exactly one separately released pair, control then candidate; invalid control stops the candidate.
+- One fresh caller and child per arm: at most four new contexts; no retry, replacement model or extra case.
+- At most 600 seconds and 500,000 aggregate tokens per arm; native dollar cost remains unavailable.
+- One concurrent child and depth one. Concurrency is not a lifetime creation limit. A monitor records and stops on a second unique started activity, including one without a prompt; it does not claim interception before creation.
+- Preserve every attempt, including all earlier refusals and failed controls.
 
-The caller presentation differs only in the local group name and named selector; both selected child bundle bodies are identical. Both child bundles are already byte-identical in the preliminary source comparison, so unchanged child material receives equivalence evidence, not additional native runs. The changed caller presentation receives at most the one matched pair after release. This cannot establish general reliability, throughput, timing or performance equivalence. All deterministic combinations remain owned by the compiler matrix.
+Preparation records source HEAD, compiler module identities, inputs, bundles, prompt, native client, imported owner and instrument hashes, model/effort, bounds and workspace roots. A create-only attempt marker prevents replacement. Review and a new explicit coordinator release bind those exact bytes before inference. Authentication for a released run uses a fresh auth-only host snapshot outside the output tree; host login is not changed.
+
+Calibration uses synthetic native-shaped exchanges, public historical metadata replay, malformed/missing receipt controls, actual CLI cases and process-group stop controls. These establish instrument behavior, not fresh feature acceptance. Private classifier trials stay paused.
+
+## Retained Attempts
+
+The W05 authentication refusal and W06 failed control remain unchanged in their producer records. Together they observed three contexts; aggregate all-attempt usage and cost remain unknown because the refused root's usage is unavailable. W06's known cumulative usage is 250,004 root plus 133,818 child tokens, counted once per thread.
+
+Safe V2 metadata retrospectively supplies W06's actual child ID, ancestry and gpt-6.1-sol/high activity. Its frozen V1 observer did not consume those facts. This correction neither passes the historical gate nor supplies missing child file-tool receipts. The candidate remained unstarted.

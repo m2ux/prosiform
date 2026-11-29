@@ -15,12 +15,20 @@ def sha(text: bytes) -> str:
 
 def gate(facts: dict, expected: dict) -> list[str]:
     """Return each mismatched frozen fact; missing evidence fails the same check."""
-    keys = ("source_head", "cwd", "bundle_sha256", "model", "effort", "child_effort_configured", "harness_mode", "history_isolated", "root", "roots", "child", "child_parent", "child_read", "child_wrote", "child_status", "result", "threads", "starts", "scorer_passed", "tokens_in_budget", "time_in_budget", "exit_status")
+    keys = ("source_head", "cwd", "bundle_sha256", "model", "effort", "child_effort_configured", "child_effort_readback", "child_completed", "dynamic_tools", "harness_mode", "history_isolated", "root", "roots", "child", "child_parent", "child_read", "child_wrote", "child_status", "caller_status", "result", "threads", "starts", "usage_proven", "observed_contexts", "root_route", "command_checks", "picked_paths", "source_reads_ok", "native_ok", "caller_wrote_result", "tokens_in_budget", "time_in_budget", "exit_status")
     return [name for name in keys if facts.get(name) != expected.get(name)]
 
 
 def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dict, dict]:
     """Normalize only native requests, responses and tool receipts, never agent claims."""
+    product = Path(freeze["product"])
+    sys.path.insert(0, str(product / "src"))
+    sys.path.insert(0, str(product / "evals/diagram-following"))
+    import harness
+    import score
+    import workflow
+    specimen = workflow.read_workflow(Path(freeze["workspaces_root"]).parent / "inputs" / arm)
+    scenario = specimen.scenarios[0]
     rows = [json.loads(line) for line in transcript.read_text().splitlines() if line.strip()]
     client_requests = {}
     server_requests = {}
@@ -30,12 +38,22 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
     effort = None
     roots = []
     completed = {}
+    completed_turns = set()
+    activities = {}
     spawn = {}
     child_reads = []
+    native_usage = {}
+    native_thread_ids = set()
     child_writes = []
     read_hashes = {}
     spawn_arguments = {}
+    spawn_call_parents = {}
     for row in rows:
+        native_thread = row.get("params", {}).get("threadId")
+        if row.get("method") and native_thread:
+            native_thread_ids.add(native_thread)
+        if row.get("method") == "thread/tokenUsage/updated":
+            native_usage[native_thread] = row["params"]["tokenUsage"]["total"]["totalTokens"]
         if row.get("type") == "codex_request":
             message = row["message"]
             if "method" in message:
@@ -56,7 +74,7 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
                         read_hashes[(request["params"].get("threadId"), request["params"]["arguments"]["path"])] = sha(text.encode())
                 if request.get("method") == "item/tool/call" and request["params"].get("tool") == "write_file" and message["result"].get("success") is True:
                     params = request["params"]
-                    child_writes.append((params.get("threadId"), params["arguments"].get("path"), params["arguments"].get("content", "")))
+                    child_writes.append((params.get("threadId"), params["arguments"].get("path"), params["arguments"].get("content", ""), params["arguments"].get("append", False)))
         elif "id" in row and "result" in row and row["id"] in client_requests:
             request = client_requests[row["id"]]
             if request.get("method") in {"thread/start", "thread/resume"}:
@@ -77,6 +95,7 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
                     continue
                 if isinstance(args, dict):
                     spawn_arguments[item.get("call_id")] = args
+                    spawn_call_parents[item.get("call_id")] = row.get("params", {}).get("threadId")
         elif row.get("method") == "item/tool/call":
             server_requests[row["id"]] = row
             params = row["params"]
@@ -84,15 +103,20 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
                 continue
             if params.get("tool") == "read_file":
                 child_reads.append((params.get("threadId"), params["arguments"].get("path")))
+        elif row.get("method") == "turn/completed":
+            if row.get("params", {}).get("turn", {}).get("status") == "completed":
+                completed_turns.add(row["params"].get("threadId"))
         elif row.get("method") == "item/completed":
             params = row["params"]
             item = params.get("item", {})
-            if item.get("type") == "collabAgentToolCall" and item.get("tool") == "spawnAgent":
+            if item.get("type") == "subAgentActivity" and item.get("kind") == "started":
                 spawn[item["id"]] = (params.get("threadId"), item)
+                activities[item.get("agentThreadId")] = item
             if item.get("type") == "agentMessage" and item.get("phase") == "final_answer":
                 completed[params.get("threadId")] = item.get("text", "").strip()
-    children = list(dict.fromkeys(child for parent, item in spawn.values() for child in item.get("receiverThreadIds", [])))
+    children = list(dict.fromkeys(child for parent, item in spawn.values() for child in [item.get("agentThreadId")] if child))
     child = children[0] if len(children) == 1 else None
+    native_thread_ids.update(children)
     filename = "worker__check-alpha+small.bundle.md"
     binding = session.parent / "actions/binding.txt"
     def relative(path):
@@ -104,12 +128,21 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
         except (TypeError, ValueError):
             return None
     read = next((path for thread, path in child_reads if thread == child and relative(path) == "workflow.bundles/" + filename and (child, path) in read_hashes), None)
-    wrote = any(thread == child and relative(path) == "actions/binding.txt" and text.strip() == "alpha small" for thread, path, text in child_writes) and binding.is_file() and binding.read_text().strip() == "alpha small"
+    wrote = any(thread == child and relative(path) == "actions/binding.txt" and text.strip() == "alpha small" for thread, path, text, append in child_writes) and binding.is_file() and binding.read_text().strip() == "alpha small"
     session_data = json.loads(session.read_text())
     audit = json.loads((session.parent.parent.parent / "execution" / (arm + ".json")).read_text())
     created_arguments = spawn_arguments.get(next(iter(spawn)), {}) if len(spawn) == 1 else {}
     result_path = session.parent / "actions/result.txt"
     model_values = {configs[thread].get("model") for thread in (root, child) if thread in configs}
+    model_values.add(activities.get(child, {}).get("model"))
+    adapter = harness.Codex()
+    commands = adapter.commands(transcript)
+    reads = adapter.reads(transcript)
+    root_trace = ""
+    for thread, path, content, append in child_writes:
+        if thread == root and relative(path) == "trace.log" and isinstance(content, str):
+            root_trace = (root_trace if append else "") + content
+    native_result = session_data.get("result") or {}
     facts = {
         "source_head": audit.get("source_head"),
         "cwd": cwd,
@@ -117,22 +150,37 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
         "model": next(iter(model_values)) if len(model_values) == 1 and root in configs and child in configs else None,
         "effort": effort,
         "child_effort_configured": audit.get("configuration", {}).get("agents", {}).get("default_subagent_reasoning_effort"),
-        "child_effort_readback": configs.get(child, {}).get("reasoningEffort", "unavailable"),
+        "child_effort_readback": activities.get(child, {}).get("reasoningEffort") if configs.get(child, {}).get("reasoningEffort") == activities.get(child, {}).get("reasoningEffort") else None,
+        "child_completed": child in completed_turns,
+        "dynamic_tools": audit.get("configuration", {}).get("multi_agent_v2_dynamic_tools"),
         "harness_mode": audit.get("configuration", {}).get("harness_mode"),
-        "history_isolated": created_arguments.get("fork_context") is False,
+        "history_isolated": created_arguments.get("fork_turns") == "none",
         "spawn_arguments": created_arguments,
         "root": root is not None,
         "roots": len(roots),
         "root_id": root,
         "child": child is not None,
         "child_id": child,
-        "child_parent": any(parent == root and child in item.get("receiverThreadIds", []) for parent, item in spawn.values()),
+        "child_parent": any(parent == root and child == item.get("agentThreadId") and spawn_call_parents.get(item.get("id")) == parent for parent, item in spawn.values()),
         "child_read": read is not None,
         "child_wrote": wrote,
         "child_status": completed.get(child),
+        "caller_status": completed.get(root),
         "result": result_path.read_text().strip() if result_path.is_file() else None,
         "threads": (session_data.get("usage") or {}).get("threads"),
         "starts": len(spawn),
+        "observed_contexts": len(native_thread_ids),
+        "native_usage": native_usage,
+        "usage_proven": set(native_usage) == {root, child} and all(isinstance(value, int) and value >= 0 for value in native_usage.values()) and sum(native_usage.values()) == session_data.get("tokens"),
+        "root_route": score.read_trace(session.parent) == scenario.path and tuple(root_trace.splitlines()) == scenario.path,
+        "command_checks": score.bundles(scenario, commands, (), root=specimen.run_root) is None,
+        "picked_paths": list(score.pick_paths(scenario, commands, (), root=specimen.run_root)),
+        "source_reads_ok": not score.sources_read(specimen, reads),
+        "native_ok": native_result.get("is_error") is False and root in completed_turns,
+        "caller_wrote_result": any(thread == root and relative(path) == "actions/result.txt" and content.strip() == "complete alpha small" for thread, path, content, append in child_writes),
+        "generic_verdict": session_data.get("verdict"),
+        "commands": list(commands),
+        "reads": list(reads),
         "scorer_passed": (session_data.get("verdict") or {}).get("passed"),
         "tokens": session_data.get("tokens"),
         "duration_seconds": session_data.get("duration_seconds"),
@@ -146,11 +194,12 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
         "bundle_sha256": freeze["arms"][arm]["bundles"][filename],
         "model": freeze["model"], "effort": freeze["effort"],
         "child_effort_configured": freeze["effort"],
-        "harness_mode": "v1", "history_isolated": True,
+        "child_effort_readback": freeze["effort"], "child_completed": True, "dynamic_tools": True,
+        "harness_mode": "v2", "history_isolated": True,
         "root": True, "roots": 1, "child": True, "child_parent": True,
         "child_read": True, "child_wrote": True,
-        "child_status": "complete alpha small", "result": "complete alpha small",
-        "threads": 2, "starts": 1, "scorer_passed": True,
+        "child_status": "complete alpha small", "caller_status": "complete alpha small", "result": "complete alpha small",
+        "threads": 2, "starts": 1, "usage_proven": True, "observed_contexts": 2, "root_route": True, "command_checks": True, "picked_paths": [], "source_reads_ok": True, "native_ok": True, "caller_wrote_result": True,
         "tokens_in_budget": True, "time_in_budget": True, "exit_status": 0,
     }
     return facts, expected

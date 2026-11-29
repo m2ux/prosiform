@@ -1,0 +1,40 @@
+{
+  "native_contexts_started": 0,
+  "classification": "historical safe-metadata replay, not fresh acceptance",
+  "publication_omission_markers_normalized_to_unavailable": 7,
+  "safe_input_sha256": "06a8f55122a754ed4fc28045b6d0e7662000af3181aa9045fa9b5240146640c4",
+  "owner_sha256": "800dbf5802c94723b5dabffa8b898088cd0142afdfe57afce58d7052c8a9ced2",
+  "result": {
+    "type": "result",
+    "harness": "codex",
+    "result": "Workflow complete. Recorded the state traces, binding receipt, and child\u2019s literal reply: `complete alpha small`.",
+    "is_error": false,
+    "usage": {
+      "threads": 2,
+      "totalTokens": 383822,
+      "rawResponseTokens": 383822,
+      "knownTokens": 383822,
+      "threadsWithUsage": 2
+    },
+    "tokens": 383822,
+    "starts": [
+      {
+        "target": "",
+        "returned": "done",
+        "together": false,
+        "actor": "01a2275e-bc76-72b1-8418-0e1b0417ed54",
+        "group": "resp_01f9c68330d98f52016b0c207e2b7087d28e77f6062bf8d7dc",
+        "creation": true,
+        "targetAvailable": false
+      }
+    ],
+    "commands": [
+      "pf"
+    ],
+    "reads": [
+      "workflow.bundles/workflow.bundle.md",
+      "inputs/test.txt",
+      "workflow.bundles/worker__check-alpha+small.bundle.md"
+    ]
+  }
+}
