@@ -1,9 +1,9 @@
 ---
 prosiform:
   Café:
-    subst: [{live.md: cached.md}]
+    subst: {pairs: [{live.md: cached.md}]}
   Release Candidate:
-    subst: [{draft.md: reviewed.md}]
+    subst: {pairs: [{draft.md: reviewed.md}]}
 ---
 # Material
 

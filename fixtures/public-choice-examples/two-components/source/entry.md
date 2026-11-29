@@ -2,7 +2,7 @@
 prosiform:
   recorded:
     stub: The requested component uses recorded data.
-    subst: [{component.md: recorded-data.md}]
+    subst: {scope: run, pairs: [{component.md: recorded-data.md}]}
 ---
 # Component Checks
 

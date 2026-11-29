@@ -1,5 +1,5 @@
 ---
-prosiform: {default: {subst: [{unrelated.md: stand-in.md}]}}
+prosiform: {default: {subst: {pairs: [{unrelated.md: stand-in.md}]}}}
 ---
 # Guide
 

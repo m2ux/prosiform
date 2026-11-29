@@ -1,7 +1,7 @@
 ---
 prosiform:
   mirror:
-    subst: [{net.md: cache.md}]
+    subst: {pairs: [{net.md: cache.md}]}
 ---
 # Fetch
 

@@ -3,7 +3,7 @@ prosiform:
   default:
     group: {modes: 1}
   Checks:
-    subst: [{notes.md: stub.md}]
+    subst: {pairs: [{notes.md: stub.md}]}
 ---
 # Rules
 

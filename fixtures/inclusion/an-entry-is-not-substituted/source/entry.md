@@ -1,7 +1,7 @@
 ---
 prosiform:
   default:
-    subst: [{entry.md: stand-in.md}]
+    subst: {pairs: [{entry.md: stand-in.md}]}
 ---
 # Entry
 

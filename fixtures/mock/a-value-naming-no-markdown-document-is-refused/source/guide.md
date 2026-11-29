@@ -1,5 +1,5 @@
 ---
-prosiform: {default: {subst: [{rules.md: notes.txt}]}}
+prosiform: {default: {subst: {pairs: [{rules.md: notes.txt}]}}}
 ---
 # Guide
 

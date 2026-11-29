@@ -3,7 +3,7 @@ prosiform:
   default:
     brief: "#given"
   task:
-    subst: [{rules.md: task-rules.md}]
+    subst: {pairs: [{rules.md: task-rules.md}]}
 ---
 # Investigate
 

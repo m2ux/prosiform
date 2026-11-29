@@ -1,9 +1,9 @@
 ---
 prosiform:
   default:
-    subst: [{body.md: default.md}]
+    subst: {pairs: [{body.md: default.md}]}
   checks:
-    subst: [{body.md: checked.md}]
+    subst: {pairs: [{body.md: checked.md}]}
   draft: {}
 ---
 # Checks and Draft

@@ -1107,7 +1107,7 @@ def test_the_real_target_of_a_preset_deferral_leads_elsewhere(tmp_path: Path) ->
         tmp_path,
         "preset-deferral",
         f"{BUNDLE_SET_FORM}/reference/fetch.md",
-        "prosiform:\n  mirror:\n    subst: [{net.md: cache.md}]\n",
+        "prosiform:\n  mirror:\n    subst: {pairs: [{net.md: cache.md}]}\n",
         "prosiform:\n  mirror: {}\n",
     )
     [scenario] = workflow.scenarios
@@ -1291,7 +1291,7 @@ def test_bundle_reference_selects_declared_presets_and_reads_qualified_output(
 ) -> None:
     """The eval's real bundler call preserves title tags and effective naming."""
     (tmp_path / "entry.md").write_text(
-        "---\nprosiform:\n  Checks:\n    subst: [{old.md: new.md}]\n---\n"
+        "---\nprosiform:\n  Checks:\n    subst: {pairs: [{old.md: new.md}]}\n---\n"
         "# Entry\n\n[Read](old.md)\n"
     )
     for name in ("old", "new"):

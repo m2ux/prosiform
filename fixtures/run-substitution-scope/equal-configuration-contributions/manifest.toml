@@ -1,0 +1,12 @@
+description = "equal configuration contributions"
+
+clauses = ["Conversion metadata — subst holds colon pairs", "Link classification and resource handling — The substitution mapping", "Presets — Stubs"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Entry](entry.md \"first, second\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/child.bundle.md", "expected/entry-first+second.bundle.md"]
+diagnostics = []

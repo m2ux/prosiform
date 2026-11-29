@@ -2,7 +2,7 @@
 prosiform:
   c:
     choice: {group: h, states: The choice is c.}
-    subst: [{body.md: chosen.md}]
+    subst: {pairs: [{body.md: chosen.md}]}
 ---
 # Workflow
 

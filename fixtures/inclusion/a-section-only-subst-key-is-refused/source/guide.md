@@ -1,7 +1,7 @@
 ---
 prosiform:
   default:
-    subst: [{"#Checks": stub.md}]
+    subst: {pairs: [{"#Checks": stub.md}]}
 ---
 # Guide
 

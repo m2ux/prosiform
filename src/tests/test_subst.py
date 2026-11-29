@@ -224,15 +224,17 @@ def test_a_pair_is_served_by_a_reference_its_document_writes() -> None:
 
 
 def stating(document: Path, subst: str) -> None:
-    """One document whose `default` preset states the `subst` list given."""
+    """One document whose default states the ordered substitution pairs given."""
     text = document.read_text()
     if text.startswith(DECLARED):
         text = (
-            f"---\nprosiform:\n  default:\n    subst: {subst}\n---\n"
+            f"---\nprosiform:\n  default:\n    subst: {{pairs: {subst}}}\n---\n"
             + text[len(DECLARED) :]
         )
     else:
-        text = text.replace("  default:\n", f"  default:\n    subst: {subst}\n", 1)
+        text = text.replace(
+            "  default:\n", f"  default:\n    subst: {{pairs: {subst}}}\n", 1
+        )
     document.write_text(text)
 
 
@@ -241,8 +243,8 @@ def stubbing(document: Path, subst: str) -> None:
     text = document.read_text()
     assert text.startswith(DECLARED)
     document.write_text(
-        f"---\nprosiform:\n  mock:\n    stub: A stand-in.\n    subst: {subst}\n---\n"
-        + text[len(DECLARED) :]
+        "---\nprosiform:\n  mock:\n    stub: A stand-in.\n"
+        f"    subst: {{scope: run, pairs: {subst}}}\n---\n" + text[len(DECLARED) :]
     )
 
 
@@ -866,7 +868,7 @@ def test_an_entry_stub_redirects_every_documents_links() -> None:
 
 def test_an_entry_stub_holds_over_a_documents_pair_for_one_key() -> None:
     assert identity(inside("guide.md", "rules.md", STUBBED)) == "recorded.md"
-    assert STUBBED.redirects.served(("entry.md", ("rules.md", None)), RECORDED)
+    assert STUBBED.redirects.served(("entry.md", ("rules.md", None)), RECORDED, "trial")
 
 
 def test_a_stand_in_reaches_the_material_it_stands_in_for() -> None:
@@ -923,7 +925,7 @@ def presetted(tree: Path, presets: str) -> None:
 
 
 def test_a_default_pair_publishes_the_substitute_as_a_route(tree: Path) -> None:
-    presetted(tree, "  default:\n    subst: [{rules.md: stand-in.md}]\n")
+    presetted(tree, "  default:\n    subst: {pairs: [{rules.md: stand-in.md}]}\n")
     status, published = invoke(tree, "guide.md")
     assert status == 0
     assert "# Stand-in" in published
@@ -939,8 +941,8 @@ def test_a_selected_presets_pair_holds_over_defaults(tree: Path) -> None:
     )
     presetted(
         tree,
-        "  default:\n    subst: [{rules.md: other.md}]\n"
-        "  Keep:\n    subst: [{rules.md: stand-in.md}]\n",
+        "  default:\n    subst: {pairs: [{rules.md: other.md}]}\n"
+        "  Keep:\n    subst: {pairs: [{rules.md: stand-in.md}]}\n",
     )
     status, published = invoke(tree, "entry.md")
     assert status == 0
@@ -959,7 +961,7 @@ def test_a_document_under_no_subst_bundles_its_links_as_authored(
 
 
 def test_a_pair_no_link_names_warns_unused_naming_its_document(tree: Path) -> None:
-    presetted(tree, "  default:\n    subst: [{unrelated.md: stand-in.md}]\n")
+    presetted(tree, "  default:\n    subst: {pairs: [{unrelated.md: stand-in.md}]}\n")
     status, said = voices(tree, "-c", "-o", str(tree / "out"), "guide.md")
     assert status == 0
     assert [(one["code"], one["source"]) for one in said] == [
@@ -974,7 +976,8 @@ def test_a_pair_reached_only_by_a_heading_outside_the_selection_stays_quiet(
 ) -> None:
     """A route is weighed against the links its document writes, selected or not."""
     (tree / "guide.md").write_text(
-        "---\nprosiform:\n  default:\n    subst: [{rules.md: stand-in.md}]\n---\n"
+        "---\nprosiform:\n  default:\n"
+        "    subst: {pairs: [{rules.md: stand-in.md}]}\n---\n"
         "# Guide\n\n## Keep\n\nFollow the guide.\n\n## [\u00ac Rules](rules.md)\n\n"
         "Read the rules.\n"
     )
@@ -991,8 +994,8 @@ def test_two_tag_selections_selecting_disagreeing_pairs_are_refused(tree: Path) 
     )
     presetted(
         tree,
-        "  Plan:\n    subst: [{rules.md: other.md}]\n"
-        "  Review:\n    subst: [{rules.md: stand-in.md}]\n",
+        "  Plan:\n    subst: {pairs: [{rules.md: other.md}]}\n"
+        "  Review:\n    subst: {pairs: [{rules.md: stand-in.md}]}\n",
     )
     status, said = voices(tree, "-c", "-o", str(tree / "out"), "entry.md")
     assert status == 2
@@ -1003,7 +1006,7 @@ def test_two_tag_selections_selecting_disagreeing_pairs_are_refused(tree: Path) 
 def test_a_pair_whose_substitute_names_no_markdown_document_is_refused(
     tree: Path,
 ) -> None:
-    presetted(tree, "  default:\n    subst: [{rules.md: notes.txt}]\n")
+    presetted(tree, "  default:\n    subst: {pairs: [{rules.md: notes.txt}]}\n")
     status, said = voices(tree, "-c", "-o", str(tree / "out"), "guide.md")
     assert status == 2
     assert [one["code"] for one in said] == ["E_INVALID_USAGE"]
@@ -1017,7 +1020,8 @@ def test_a_preset_pair_reads_the_same_from_any_working_directory(
     (tmp_path / "out").mkdir()
     (tmp_path / "modes").mkdir()
     (tmp_path / "modes" / "plan.md").write_text(
-        "---\nprosiform:\n  default:\n    subst: [{../rules.md: stand-in.md}]\n"
+        "---\nprosiform:\n  default:\n"
+        "    subst: {pairs: [{../rules.md: stand-in.md}]}\n"
         "---\n# Plan\n\n## Keep\n\nSee [the rules](../rules.md).\n"
     )
     (tmp_path / "rules.md").write_text(DECLARED + "# Rules\n\nThe rules.\n")
@@ -1040,7 +1044,7 @@ def test_a_section_only_substitute_names_a_section_of_its_keys_document(
     (tmp_path / "docs").mkdir()
     (tmp_path / "guide.md").write_text(
         "---\nprosiform:\n  default:\n"
-        '    subst: [{docs/rules.md#strict: "#lenient"}]\n'
+        '    subst: {pairs: [{docs/rules.md#strict: "#lenient"}]}\n'
         "---\n# Guide\n\nSee [the rules](docs/rules.md#strict).\n"
     )
     (tmp_path / "docs" / "rules.md").write_text(
@@ -1063,7 +1067,10 @@ def test_a_substitutes_fragment_only_link_names_its_own_section() -> None:
 
 def test_two_documents_declaring_one_key_are_two_pairs(tree: Path) -> None:
     """A pair is its document's, so the one no link of its document used warns."""
-    pair = "---\nprosiform:\n  default:\n    subst: [{rules.md: stand-in.md}]\n---\n"
+    pair = (
+        "---\nprosiform:\n  default:\n"
+        "    subst: {pairs: [{rules.md: stand-in.md}]}\n---\n"
+    )
     (tree / "guide.md").write_text(
         DECLARED + "# Guide\n\nSee [one](one.md) and [two](two.md).\n"
     )
@@ -1079,11 +1086,11 @@ def test_two_documents_declaring_one_key_are_two_pairs(tree: Path) -> None:
 
 def test_a_folder_side_is_refused_naming_the_entry(tree: Path) -> None:
     """A pair names one document or one section, so a separator ending a side fails."""
-    presetted(tree, "  default:\n    subst: [{rules/: stubs/}]\n")
+    presetted(tree, "  default:\n    subst: {pairs: [{rules/: stubs/}]}\n")
     status, said = voices(tree, "-c", "-o", str(tree / "out"), "guide.md")
     assert status == 1
     assert [one["code"] for one in said] == ["E_INVALID_CONVERSION_METADATA"]
-    assert "prosiform.default.subst[0] side 'rules/'" in said[0]["message"]
+    assert "prosiform.default.subst.pairs[0] side 'rules/'" in said[0]["message"]
 
 
 TAGGED = frozenset({"task"})
@@ -1132,7 +1139,7 @@ def test_a_copy_routing_its_dispatches_apart_from_the_group_places_its_own(
         "## Read\n\nSee [the stage](stage.md#given).\n"
     )
     (tmp_path / "stage.md").write_text(
-        "---\nprosiform:\n  task:\n    subst: [{run.md: task-run.md}]\n---\n"
+        "---\nprosiform:\n  task:\n    subst: {pairs: [{run.md: task-run.md}]}\n---\n"
         "# Stage\n\n## Given\n\n"
         "Hand on [⫽ Run](run.md) and [⫽ Other](other.md).\n"
     )
@@ -1158,8 +1165,8 @@ def test_a_default_pair_in_force_for_a_copy_alone_routes_quietly(
         "## Review\n\nCheck the [↳ Other](stage.md#other).\n"
     )
     (tree / "stage.md").write_text(
-        "---\nprosiform:\n  default:\n    subst: [{rules.md: other.md}]\n"
-        "  task:\n    subst: [{rules.md: stand-in.md}]\n---\n"
+        "---\nprosiform:\n  default:\n    subst: {pairs: [{rules.md: other.md}]}\n"
+        "  task:\n    subst: {pairs: [{rules.md: stand-in.md}]}\n---\n"
         "# Stage\n\n## Given\n\nRead [the rules](rules.md).\n\n"
         "## Other\n\nNothing.\n"
     )
@@ -1177,8 +1184,8 @@ def test_a_copys_presets_clash_with_no_including_references(tree: Path) -> None:
         '## Read\n\nSee [the stage](stage.md#given "first").\n'
     )
     (tree / "stage.md").write_text(
-        "---\nprosiform:\n  first:\n    subst: [{rules.md: other.md}]\n"
-        "  second:\n    subst: [{rules.md: stand-in.md}]\n---\n"
+        "---\nprosiform:\n  first:\n    subst: {pairs: [{rules.md: other.md}]}\n"
+        "  second:\n    subst: {pairs: [{rules.md: stand-in.md}]}\n---\n"
         "# Stage\n\n## Given\n\nRead [the rules](rules.md).\n"
     )
     (tree / "other.md").write_text(DECLARED + "# Other\n\nOther.\n")
@@ -1199,8 +1206,8 @@ def test_two_including_references_mapping_one_key_apart_are_refused(
         '## Read\n\nSee [the stage](stage.md#given "first").\n'
     )
     (tree / "stage.md").write_text(
-        "---\nprosiform:\n  first:\n    subst: [{rules.md: other.md}]\n"
-        "  second:\n    subst: [{rules.md: stand-in.md}]\n---\n"
+        "---\nprosiform:\n  first:\n    subst: {pairs: [{rules.md: other.md}]}\n"
+        "  second:\n    subst: {pairs: [{rules.md: stand-in.md}]}\n---\n"
         "# Stage\n\n## Given\n\nRead [the rules](rules.md).\n"
     )
     (tree / "other.md").write_text(DECLARED + "# Other\n\nOther.\n")
@@ -1236,9 +1243,9 @@ def test_a_copys_route_stays_quiet_beside_a_groups_ordinary_pair(tree: Path) -> 
     )
     (tree / "stage.md").write_text(
         "---\nprosiform:\n"
-        "  test:\n    subst: [{rules.md: stand-in.md}]\n"
-        "  alpha:\n    choice: A.\n    subst: [{rules.md: other.md}]\n"
-        "  beta:\n    choice: B.\n    subst: [{notes.md: other.md}]\n---\n"
+        "  test:\n    subst: {pairs: [{rules.md: stand-in.md}]}\n"
+        "  alpha:\n    choice: A.\n    subst: {pairs: [{rules.md: other.md}]}\n"
+        "  beta:\n    choice: B.\n    subst: {pairs: [{notes.md: other.md}]}\n---\n"
         "# Stage\n\n## Given\n\nRead [the rules](rules.md).\n"
     )
     (tree / "other.md").write_text(DECLARED + "# Other\n\nOther.\n")

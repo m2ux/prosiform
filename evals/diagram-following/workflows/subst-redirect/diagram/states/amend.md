@@ -2,7 +2,8 @@
 prosiform:
   default:
     subst:
-      - {inspect.md#inspect: ../alternates/handbook.md#inspect}
+      pairs:
+        - {inspect.md#inspect: ../alternates/handbook.md#inspect}
 ---
 # Amend
 

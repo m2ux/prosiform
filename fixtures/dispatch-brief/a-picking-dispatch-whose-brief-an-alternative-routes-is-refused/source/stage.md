@@ -4,10 +4,10 @@ prosiform:
     brief: "#given"
   Task:
     choice: One pull request's worth of work.
-    subst: [{body.md: task-body.md}]
+    subst: {pairs: [{body.md: task-body.md}]}
   Epic:
     choice: Lists its tasks in a Work Breakdown table.
-    subst: [{body.md: epic-body.md}]
+    subst: {pairs: [{body.md: epic-body.md}]}
 ---
 # Stage
 

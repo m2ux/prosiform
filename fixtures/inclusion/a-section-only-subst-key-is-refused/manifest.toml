@@ -17,11 +17,11 @@ exit_status = 2
 [[expected.diagnostics]]
 severity = "error"
 code = "E_INVALID_USAGE"
-message_contains = ["prosiform.default.subst[0] key '#Checks' names a section alone"]
+message_contains = ["prosiform.default.subst.pairs[0] key '#Checks' names a section alone"]
 reference = "guide.md"
 chain = ["guide.md"]
 
 [expected.diagnostics.location]
 file = "guide.md"
 line = 4
-column = 13
+column = 21

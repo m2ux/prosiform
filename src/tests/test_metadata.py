@@ -87,12 +87,12 @@ def test_every_key_names_a_preset_holding_a_mapping() -> None:
     result = parse(
         "prosiform:\n"
         "  default: {group: {rules: 2}}\n"
-        "  Target: {subst: [{checks.md: stub.md}]}"
+        "  Target: {subst: {pairs: [{checks.md: stub.md}]}}"
     )
     assert [one.name for one in result.presets] == ["default", "Target"]
     assert joined(result) == ("rules", 2)
     assert result.presets[1].substs == (
-        Subst("checks.md", "stub.md", Location("rules/a.md", 4, 20)),
+        Subst("checks.md", "stub.md", Location("rules/a.md", 4, 28)),
     )
 
 
@@ -129,18 +129,48 @@ def test_an_empty_preset_states_nothing() -> None:
     )
 
 
-def test_subst_holds_a_list() -> None:
-    assert parse(preset("subst: []")).default == Preset("default")
+def test_subst_holds_ordered_pairs_and_a_default_document_scope() -> None:
+    result = parse(preset("subst: {pairs: []}")).default
+    assert result.substs == ()
+    assert result.subst_scope == "document"
+    assert result.subst_location == Location("rules/a.md", 2, 30)
     with pytest.raises(InvalidMetadata) as caught:
         parse(preset("subst: x"))
-    assert "prosiform.default.subst must be a list" in str(caught.value)
+    assert "prosiform.default.subst must be a mapping" in str(caught.value)
+
+
+def test_substitution_records_retain_scope_pair_order_and_lexical_origins() -> None:
+    result = parse(
+        "prosiform:\n"
+        "  selected:\n"
+        "    subst:\n"
+        "      scope: run\n"
+        "      pairs:\n"
+        '        - {"../profiles/current.md#board": "fixture.md#board"}\n'
+        '        - {"../profiles/current.md#owner": "#recorded-owner"}'
+    )
+    one = result.presets[0]
+    assert one.subst_scope == "run"
+    assert one.subst_location == Location("rules/a.md", 5, 7)
+    assert one.substs == (
+        Subst(
+            "../profiles/current.md#board",
+            "fixture.md#board",
+            Location("rules/a.md", 7, 11),
+        ),
+        Subst(
+            "../profiles/current.md#owner",
+            "#recorded-owner",
+            Location("rules/a.md", 8, 11),
+        ),
+    )
 
 
 def test_a_choice_line_declares_an_alternative() -> None:
     text = (
         "prosiform:\n"
         "  default: {group: {rules: 2}}\n"
-        "  Epic: {choice: Lists its tasks., subst: [{body.md: epic.md}]}\n"
+        "  Epic: {choice: Lists its tasks., subst: {pairs: [{body.md: epic.md}]}}\n"
         "  checks: {group: {reviews: 1}}\n"
         '  Task: {choice: "One pull request\'s worth of work."}'
     )
@@ -153,7 +183,7 @@ def test_a_choice_line_declares_an_alternative() -> None:
     ]
     assert [one.name for one in result.alternatives] == ["Epic", "Task"]
     assert result.alternatives[0].substs == (
-        Subst("body.md", "epic.md", Location("rules/a.md", 4, 44)),
+        Subst("body.md", "epic.md", Location("rules/a.md", 4, 52)),
     )
 
 
@@ -272,8 +302,8 @@ def test_a_malformed_group_pair_is_refused_at_its_value(value: str) -> None:
 
 def test_a_subst_entry_is_a_colon_pair() -> None:
     text = preset(
-        "subst: [{rules.md: stub.md}, {a.md#Checks: b/c%20d.md}, "
-        '{"rules.md#Step 1: Setup": stub.md}]'
+        "subst: {pairs: [{rules.md: stub.md}, {a.md#Checks: b/c%20d.md}, "
+        '{"rules.md#Step 1: Setup": stub.md}]}'
     )
     assert parse(text).default.substs == (
         Subst(
@@ -324,12 +354,12 @@ def test_a_subst_entry_is_a_colon_pair() -> None:
 def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
     entries: str, at: int, entry: str, said: str
 ) -> None:
-    text = preset("subst: [" + entries + "]")
+    text = preset("subst: {pairs: [" + entries + "]}")
     with pytest.raises(InvalidMetadata) as caught:
         parse(text)
     diagnostic = caught.value.diagnostic
     assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
-    assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+    assert f"prosiform.default.subst.pairs[{at}] {said}" in diagnostic.message
     assert diagnostic.location == Location("rules/a.md", 2, text.rindex(entry) + 1)
 
 
@@ -480,7 +510,7 @@ def test_duplicate_diagnostic_formats() -> None:
 
 
 def test_error_marks_and_no_related() -> None:
-    text = preset('subst: [{x: y}], prosiform-bad: "x"')
+    text = preset('subst: {pairs: [{x: y}]}, prosiform-bad: "x"')
     with pytest.raises(InvalidMetadata) as caught:
         parse(text)
     column = text.index("prosiform-bad") + 1
@@ -508,7 +538,7 @@ def test_extreme_canonical_duplicates(first: str, second: str) -> None:
 
 
 def test_tab_and_unicode_column() -> None:
-    text = preset('subst: [{"\t": y}], prosiform-bad: x')
+    text = preset('subst: {pairs: [{"\t": y}]}, prosiform-bad: x')
     with pytest.raises(InvalidMetadata) as caught:
         parse(text)
     column = text.index("prosiform-bad") + 1

@@ -1,0 +1,15 @@
+description = "shape nonstring pair value"
+
+clauses = ["Conversion metadata — subst holds colon pairs", "Metadata failures"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Entry](entry.md \"selected\")"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_CONVERSION_METADATA"
+message_contains = ["must map a nonempty original"]

@@ -56,8 +56,8 @@ def test_the_published_deferred_command_matches_immediate_selected_content(
         tmp_path,
         "library/task notes.md",
         "---\nprosiform:\n"
-        "  Café:\n    subst: [{live.md: cached.md}]\n"
-        "  Release Candidate:\n    subst: [{draft.md: reviewed.md}]\n"
+        "  Café:\n    subst: {pairs: [{live.md: cached.md}]}\n"
+        "  Release Candidate:\n    subst: {pairs: [{draft.md: reviewed.md}]}\n"
         f"---\n# Material\n\n## {heading}\n\n"
         "Read [page](live.md#details) and [notes](draft.md#details).\n",
     )

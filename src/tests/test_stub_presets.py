@@ -12,7 +12,7 @@ from prosiform.metadata import InvalidMetadata
 STUB = (
     "---\nprosiform:\n  recorded:\n"
     "    stub: Reads the recorded reference.\n"
-    "    subst: [{reference.md: stub.md}]\n---\n"
+    "    subst: {scope: run, pairs: [{reference.md: stub.md}]}\n---\n"
 )
 STAGE = DECLARED + "# Stage\n\n1. Read the [Reference](reference.md).\n"
 
@@ -82,7 +82,7 @@ def test_an_entry_stub_holds_over_the_stage_s_own_pair(tmp_path: Path) -> None:
     written(
         tmp_path,
         "stage.md",
-        "---\nprosiform:\n  default:\n    subst: [{reference.md: draft.md}]\n"
+        "---\nprosiform:\n  default:\n    subst: {pairs: [{reference.md: draft.md}]}\n"
         "---\n# Stage\n\n1. Read the [Reference](reference.md).\n",
     )
     written(tmp_path, "draft.md", DECLARED + "# Reference\n\nDRAFT\n")
@@ -99,15 +99,6 @@ def test_a_run_naming_no_stub_is_silent(tmp_path: Path) -> None:
     assert run.status == 0, run.stderr
     assert run.stderr == ""
     assert "[⇉ Stage](stage.bundle.md)" in run.bundle
-
-
-def test_a_stub_below_the_entry_is_refused(tmp_path: Path) -> None:
-    tree(tmp_path, "Hand over [⇉ Stage](stage.md).", stubbed=False)
-    written(tmp_path, "stage.md", STUB + "# Stage\n\n1. Read [it](reference.md).\n")
-    run = invoke('[Entry](entry.md "recorded")', cwd=tmp_path)
-    assert run.status == 1
-    assert codes(run.stderr) == ["E_STUB_OFF_ENTRY"]
-    assert run.bundles == {}
 
 
 def test_an_entry_name_leaves_an_ordinary_preset_unselected(tmp_path: Path) -> None:

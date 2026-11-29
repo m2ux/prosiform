@@ -1,0 +1,12 @@
+description = "codex production"
+
+clauses = ["Conversion metadata — subst holds colon pairs", "Link classification and resource handling — The substitution mapping", "Presets — Stubs"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Entry](entry.md \"codex, production\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/child.bundle.md", "expected/entry-codex+production.bundle.md"]
+diagnostics = []

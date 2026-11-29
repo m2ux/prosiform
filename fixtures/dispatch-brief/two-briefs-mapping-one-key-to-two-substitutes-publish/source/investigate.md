@@ -3,9 +3,9 @@ prosiform:
   default:
     brief: "#given"
   first:
-    subst: [{rules.md: first-rules.md}]
+    subst: {pairs: [{rules.md: first-rules.md}]}
   second:
-    subst: [{rules.md: second-rules.md}]
+    subst: {pairs: [{rules.md: second-rules.md}]}
 ---
 # Investigate
 

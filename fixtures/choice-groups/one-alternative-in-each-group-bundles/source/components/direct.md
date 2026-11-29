@@ -5,25 +5,29 @@ prosiform:
       group: component
       states: The requested component is alpha.
     subst:
-      - component.md: alpha.md
+      pairs:
+        - component.md: alpha.md
   beta:
     choice:
       group: component
       states: The requested component is beta.
     subst:
-      - component.md: beta.md
+      pairs:
+        - component.md: beta.md
   small:
     choice:
       group: test
       states: The test is small.
     subst:
-      - test.md: small.md
+      pairs:
+        - test.md: small.md
   large:
     choice:
       group: test
       states: The test is large.
     subst:
-      - test.md: large.md
+      pairs:
+        - test.md: large.md
 ---
 # Check Component
 

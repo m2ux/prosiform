@@ -1,7 +1,7 @@
 ---
 prosiform:
   default:
-    subst: [{../references/rules.md: strict-rules.md}]
+    subst: {pairs: [{../references/rules.md: strict-rules.md}]}
 ---
 # Check
 

@@ -179,6 +179,7 @@ from prosiform.metadata import (
     DEFAULT,
     GROUP,
     INVALID_CONVERSION_METADATA,
+    STUB,
     SUBST,
     Conversion,
     InvalidMetadata,
@@ -649,7 +650,7 @@ def substs(conversion: Conversion) -> None:
                     raise InvalidMetadata(
                         Diagnostic(
                             ERROR,
-                            f"prosiform.{preset.name}.{SUBST}[{at}] side "
+                            f"prosiform.{preset.name}.{SUBST}.pairs[{at}] side "
                             f"{side!r} {refusal}",
                             INVALID_CONVERSION_METADATA,
                             location=pair.location,
@@ -717,7 +718,7 @@ def stated_once(conversion: Conversion, found: Reference) -> None:
     for preset in conversion.presets:
         keys: dict[tuple[str, str | None], int] = {}
         for at, pair in enumerate(preset.substs):
-            entry = f"prosiform.{preset.name}.{SUBST}[{at}]"
+            entry = f"prosiform.{preset.name}.{SUBST}.pairs[{at}]"
             if not components(pair.original).path:
                 raise preset_refusal(
                     f"{entry} key {pair.original!r} names a section alone, and a "
@@ -746,7 +747,7 @@ def stated_once(conversion: Conversion, found: Reference) -> None:
                     pair.location,
                 )
             if key in keys:
-                earlier = f"prosiform.{preset.name}.{SUBST}[{keys[key]}]"
+                earlier = f"prosiform.{preset.name}.{SUBST}.pairs[{keys[key]}]"
                 raise preset_refusal(
                     f"{entry} key {pair.original!r} names the identity the key of "
                     f"{earlier} names, so the preset maps one reference twice",
@@ -772,7 +773,7 @@ def agreed(
     resolution; `document` names the declaring document.
     """
     stated: Membership | None = None
-    substitutes: dict[tuple[str, str | None], tuple[str, Subst]] = {}
+    substitutes: dict[tuple[str, str, tuple[str, str | None]], tuple[str, Subst]] = {}
     selected = f"selected by tags {sorted(tags)!r}"
     for preset in matching_presets(conversion, tags):
         one = preset.membership
@@ -798,7 +799,14 @@ def agreed(
             raise PresetDisagreement(failure.status, failure.diagnostic)
         for pair in preset.substs:
             key = subst_identity(pair.original, document)
-            named_first, first_pair = substitutes.setdefault(key, (preset.name, pair))
+            named_first, first_pair = substitutes.setdefault(
+                (
+                    preset.subst_scope,
+                    "trial" if preset.stub is not None else "route",
+                    key,
+                ),
+                (preset.name, pair),
+            )
             if identity(subst_reference(first_pair, document)) != identity(
                 subst_reference(pair, document)
             ):
@@ -825,13 +833,16 @@ class Governed:
 
     `preset` names its declaration, `pair` holds the authored entry and
     `substitute` its resolved reference. `routing` distinguishes an
-    authored route from a trial stand-in.
+    authored route from a trial stand-in. `scope` identifies document or run
+    reach; `declarations` retains the preset and pair of each equal contribution.
     """
 
     preset: str
     pair: Subst
     substitute: Reference
     routing: bool = False
+    scope: str = "document"
+    declarations: tuple[tuple[str, Subst], ...] = ()
 
 
 def subst_reference(pair: Subst, document: str) -> Reference:
@@ -923,15 +934,26 @@ def routed(
 ) -> bool:
     """Whether alternatives affect the selected content of one document.
 
-    A group pair matters where `grouped` is true; a substitution matters
-    where a selected link names its key. `selection` owns the selected
+    An entry group containing a run-scoped alternative supplies configuration
+    independently of consumed links, including an empty no-override profile.
+    Off-entry relevance considers document-scoped alternatives alone.
+    A document-local group matters through layout where `grouped` is true,
+    or a selected link naming a pair's key. `selection` owns the selected
     regions and `preambled` decides whether to add the introduction.
     `names` and `subst_identity` own link-key matching. The supplied
     `alternatives` narrow the query to one group; an absent value queries
-    them all. Only the entry-stub part of `substitution` redirects the
-    selected link identities used by this relevance query.
+    them all. The entry's captured layers redirect the selected identities
+    queried for local relevance; `Substitution.redirect` owns lookup.
     """
     alternatives = conversion.alternatives if alternatives is None else alternatives
+    if path == substitution.entry and any(
+        one.subst_scope == "run" for one in alternatives
+    ):
+        return True
+    if path != substitution.entry:
+        alternatives = tuple(
+            one for one in alternatives if one.subst_scope == "document"
+        )
     if grouped and any(one.membership is not None for one in alternatives):
         return True
     chosen = selection(path, tokens, references, entries)
@@ -951,7 +973,11 @@ def routed(
         entries,
     ):
         read_regions += introduction.regions
-    entry_map = Substitution(entry=substitution.entry, stubs=substitution.stubs)
+    entry_map = Substitution(
+        entry=substitution.entry,
+        stubs=substitution.stubs,
+        configuration=substitution.configuration,
+    )
     written = frozenset(
         (found.path, found.fragment)
         for use in uses(tokens, read_regions)
@@ -1242,28 +1268,38 @@ def layer(
     above: dict[tuple[str, str | None], Governed],
     preset: Preset,
     path: str,
+    scope: str = "document",
 ) -> tuple[Governed, Governed] | None:
     """Layer one selected preset's substitution pairs into `above`.
 
-    A stub's pair is marked as a stand-in and other pairs as routes.
-    A stand-in takes precedence over an agreeing route. A different
-    substitute for an existing key is returned with the earlier pair
-    and left out of the mapping. `subst_identity` and `subst_reference`
-    own reference resolution.
+    `scope` selects declarations belonging to this layer. Equal contributions
+    retain each declaration origin; a trial contribution marks the result as
+    a stand-in. Incompatible substitutes return both contributions. The caller
+    holds trial and configuration in distinct layers. `subst_identity` and
+    `subst_reference` own lexical resolution.
     """
+    if preset.subst_scope != scope:
+        return None
     for pair in preset.substs:
         one = Governed(
             preset.name,
             pair,
             subst_reference(pair, path),
             preset.stub is None,
+            scope,
+            ((preset.name, pair),),
         )
         key = subst_identity(pair.original, path)
         first = above.setdefault(key, one)
         if identity(first.substitute) != identity(one.substitute):
             return first, one
-        if first.routing and not one.routing:
-            above[key] = one
+        declarations = first.declarations + (
+            () if (preset.name, pair) in first.declarations else one.declarations
+        )
+        above[key] = replace(
+            one if first.routing and not one.routing else first,
+            declarations=declarations,
+        )
     return None
 
 
@@ -2625,9 +2661,11 @@ def verify_cached(root: Path, one: Reference, captured: Mapping[str, Capture]) -
         raise changed(one.path, "source identity changed", one.chain)
 
 
-def stubbed(source: Source, run: frozenset[str]) -> Source:
-    """One source as a run reads it: its settings holding the run's names."""
-    return replace(source, conversion=replace(source.conversion, run=run))
+def stubbed(source: Source, run: frozenset[str], entry: bool = True) -> Source:
+    """Attach run names and whether this source owns the entry selection."""
+    return replace(
+        source, conversion=replace(source.conversion, run=run, run_entry=entry)
+    )
 
 
 def levelled(
@@ -2721,7 +2759,7 @@ def checked_models(hops: Sequence[Hop], read: Mapping[str, Source]) -> None:
 
 
 def run_names(entry: Reference) -> frozenset[str]:
-    """The names a run selects stubs by: those its entry's title gives.
+    """The names the entry selects its run configuration and trial presets by.
 
     `tags.names` excludes selector requests and `default` selects no named
     preset, so neither supplies a run name.
@@ -2729,58 +2767,107 @@ def run_names(entry: Reference) -> frozenset[str]:
     return tag_names(entry.tags) - {DEFAULT}
 
 
-def entry_stubs(
-    entry: Reference, conversion: Conversion
+def entry_pairs(
+    entry: Reference, conversion: Conversion, trial: bool
 ) -> dict[tuple[str, str | None], Governed]:
-    """The entry's selected stub pairs, layered by `layer`.
+    """Capture one selected entry layer through `layer` and its conflict checks.
 
-    `run_names` owns selectable names; `subst_identity` and
-    `subst_reference` own reference resolution. A conflict returned by
-    `layer` produces `disagreeing`.
+    Trial stubs and run configuration are distinct layers. `run_names` owns
+    selectable names; `subst_identity` and `subst_reference` own resolution.
     """
     pairs: dict[tuple[str, str | None], Governed] = {}
     for preset in conversion.presets:
-        if preset.stub is not None and preset.name.casefold() in run_names(entry):
-            clash = layer(pairs, preset, entry.path)
+        if (
+            preset.subst_scope == "run"
+            and (preset.stub is not None) == trial
+            and preset.name.strip().casefold() in run_names(entry)
+        ):
+            clash = layer(pairs, preset, entry.path, "run")
             if clash is not None:
                 raise disagreeing(*clash, entry.path, entry)
     return pairs
 
 
 def staked(
-    substitution: Substitution, entry: Reference, read: Mapping[str, Source]
+    substitution: Substitution,
+    entry: Reference,
+    read: Mapping[str, Source],
+    tokens: Sequence[Token],
 ) -> Substitution:
-    """The mapping with its run entry and selected stub pairs.
+    """Bind the selected entry's trial and configuration maps once per run.
 
-    A mapping with an entry is retained. Otherwise `entry_stubs`
-    supplies the pairs and `closure.Substitution.stubbed` binds them.
+    An inherited mapping stays fixed across child builds. Entry selection
+    resolves before the caller retains the captured mapping. `local_choices`
+    checks conflicting fixed alternatives before map contributions combine.
     """
     if substitution.entry is not None:
         return substitution
-    pairs = entry_stubs(entry, read[entry.path].conversion)
+    conversion = read[entry.path].conversion
+    selected = picked(conversion, [entry])
+    if any(
+        sum(one.choice_group == group.name for one in selected) > 1
+        for group in choice_groups(
+            (one, one.choice_group) for one in conversion.presets
+        )
+    ):
+        local_choices(
+            entry.path,
+            conversion,
+            tokens,
+            [entry],
+            [entry],
+            substitution=substitution,
+            mode="entry" if entry.entry_picks else "defer",
+            picks=entry.entry_picks,
+        )
     return substitution.stubbed(
-        entry.path, {key: one.substitute for key, one in pairs.items()}
+        entry.path,
+        {
+            key: one.substitute
+            for key, one in entry_pairs(entry, conversion, True).items()
+        },
+        {
+            key: one.substitute
+            for key, one in entry_pairs(entry, conversion, False).items()
+        },
     )
 
 
 def stub_off_entry(one: Reference, conversion: Conversion) -> None:
-    """Refuse a stub declared by a document other than the run's entry.
+    """Refuse explicit off-entry activation of a trial or run preset.
 
-    A stub binds trial material, and the run's entry is its one channel:
-    its pairs reach every document the run bundles, so a document under
-    test carries none.
+    Inactive declarations are permitted. Selection is checked on every
+    reference, including references whose source has already been captured.
+    The diagnostic locates the selecting reference and the declaration.
     """
-    stub = next((preset for preset in conversion.presets if preset.stub), None)
-    if stub is not None:
-        raise input_failure(
-            f"{one.path!r} declares the stub {stub.name!r}, and a stub is "
-            f"declared by the run's entry alone, whose pairs reach every "
-            f"document the run bundles",
-            code=STUB_OFF_ENTRY,
-            remedy="declare the stub in the run's entry",
+    for preset in matching_presets(conversion, one.tags):
+        if preset.stub is None and preset.subst_scope != "run":
+            continue
+        location = preset.subst_location or preset.stub_location
+        diagnostic = Diagnostic(
+            ERROR,
+            f"{one.path!r} selects {preset.name!r} off the run's entry",
+            code=STUB_OFF_ENTRY if preset.stub is not None else INVALID_USAGE,
             reference=one.original,
             resolved=one.path,
-            chain=one.chain,
+            chain=one.chain or None,
+            remedy="select the preset on the compilation entry",
+            location=None if one.origin is None else located(one.origin),
+            related=None
+            if location is None
+            else (
+                RelatedLocation(
+                    location.file,
+                    location.line,
+                    location.column,
+                    f"prosiform.{preset.name}."
+                    f"{SUBST if preset.subst_location is not None else STUB} "
+                    "is declared here",
+                ),
+            ),
+        )
+        raise Failure(
+            INPUT_FAILURE if preset.stub is not None else USAGE_FAILURE, diagnostic
         )
 
 
@@ -2953,7 +3040,7 @@ def traverse(
     dependencies of the discovering round.
 
     `staked` binds the run mapping, `stubbed` attaches its names and
-    `stub_off_entry` checks declarations. `confirm` checks withheld
+    `stub_off_entry` checks explicit activation. `confirm` checks withheld
     targets after closure. `choice_context` supplies selected unions for
     `local_choices`, while `dispatch_choices` retains dispatch resolution.
     Discovery-only calls disable `validate_withheld`; `discovery` then retains
@@ -2974,6 +3061,7 @@ def traverse(
     dispatching: dict[tuple[str, frozenset[str]], Hop] = {}
     composed_itself: dict[tuple[Location | None, str | None], Diagnostic] = {}
     total = 0
+    inherited_mapping = substitution.entry is not None
     entry = substitution.entry or requested[0].path
 
     def load(one: Reference) -> None:
@@ -2985,6 +3073,8 @@ def traverse(
         nonlocal total
         verify_cached(root, one, captured)
         if one.path in read:
+            if one.path != entry:
+                stub_off_entry(one, read[one.path].conversion)
             return
         limits.hold(FILES, len(read) + 1)
         if captured_entry is not None and one.path == captured_entry[0]:
@@ -2996,7 +3086,7 @@ def traverse(
             opened = read_document(root, one, limits, total)
         if one.path != entry:
             stub_off_entry(one, opened.source.conversion)
-        source = stubbed(opened.source, run)
+        source = stubbed(opened.source, run, one.path == entry)
         environment: dict[str, Any] = {}
         try:
             tokens = parse(source.text, limits.of(NESTING), environment)
@@ -3018,7 +3108,9 @@ def traverse(
     while frontier:
         for one in frontier:
             load(one)
-        substitution = staked(substitution, requested[0], read)
+        substitution = staked(
+            substitution, requested[0], read, parsed[requested[0].path]
+        )
         if not entered_choices:
             normalized: list[Reference] = []
             for one in requested:
@@ -3062,7 +3154,14 @@ def traverse(
             if discovery is not None:
                 discovery[:] = found
             for path, source in read.items():
-                read[path] = stubbed(source, run)
+                read[path] = stubbed(source, run, path == entry)
+            if not inherited_mapping:
+                substitution = staked(
+                    replace(substitution, entry=None, stubs={}, configuration={}),
+                    requested[0],
+                    read,
+                    parsed[requested[0].path],
+                )
             entered_choices = True
         discovered: list[Reference] = []
         reselecting: list[Reference] = []
@@ -3235,7 +3334,7 @@ def traverse(
                     suppressed, one.path, opened.source, one.chain
                 ) from suppressed
             total += opened.size
-            read[one.path] = stubbed(opened.source, run)
+            read[one.path] = stubbed(opened.source, run, one.path == entry)
             captured[one.path] = opened.capture
             parsed[one.path] = tokens
         confirm(parsed[one.path], one)
@@ -3246,11 +3345,12 @@ def traverse(
             )
             source = replace(
                 source,
-                conversion=replace(source.conversion, run=run_names(later_entry)),
+                conversion=replace(
+                    source.conversion, run=run_names(later_entry), run_entry=True
+                ),
             )
-            pairs = entry_stubs(later_entry, source.conversion)
-            later_map = Substitution().stubbed(
-                one.path, {key: held.substitute for key, held in pairs.items()}
+            later_map = staked(
+                Substitution(), later_entry, {one.path: source}, parsed[one.path]
             )
             discovered_context = choice_context(
                 root,
@@ -4451,7 +4551,7 @@ def substituted(
             location=None if one.origin is None else located(one.origin),
         )
         for one in mapping.redirects.targets()
-        if (*one.pair, one.declared) not in quiet
+        if one.layer != "configuration" and (*one.pair, one.declared) not in quiet
     ]
 
 
@@ -4761,7 +4861,8 @@ class Bundled:
     and `copied` hold group and copy substitution pairs; `linked` holds
     authored target identities by source. `models` is the run's level
     map and `substitution` its reference mapping. `choices` holds its local
-    `ChoiceScope` records.
+    `ChoiceScope` records. `run_pairs` retains entry-layer declaration evidence
+    independently of each document and copy's governing pairs.
     """
 
     text: str
@@ -4780,9 +4881,18 @@ class Bundled:
     models: tuple[tuple[str, str], ...] = ()
     substitution: Substitution = UNSUBSTITUTED
     choices: tuple[ChoiceScope, ...] = ()
+    run_pairs: tuple[tuple[tuple[str, str | None], Governed], ...] = ()
 
     def in_force(self) -> Iterator[tuple[str, tuple[str, str | None], Governed]]:
         """Each pair in force for a document, its group's then its copies', by path."""
+        if self.substitution.entry is not None:
+            for key, pair in self.run_pairs:
+                for preset, declaration in pair.declarations:
+                    yield (
+                        self.substitution.entry,
+                        key,
+                        replace(pair, preset=preset, pair=declaration),
+                    )
         held = [
             *(((path, 0, ()), pairs) for path, pairs in self.pairs.items()),
             *(
@@ -4792,7 +4902,10 @@ class Bundled:
         ]
         for (path, _kind, _tags), pairs in sorted(held, key=lambda one: one[0]):
             for key, pair in pairs.items():
-                yield path, key, pair
+                for preset, declaration in pair.declarations or (
+                    (pair.preset, pair.pair),
+                ):
+                    yield path, key, replace(pair, preset=preset, pair=declaration)
 
 
 def bundle_one(
@@ -4828,7 +4941,7 @@ def bundle_one(
     except Crossed as crossed:
         raise crossing(crossed) from crossed
     requested = found[: len(requested)]
-    substitution = staked(substitution, requested[0], read)
+    substitution = staked(substitution, requested[0], read, parsed[requested[0].path])
     if models is None:
         models = entry_models(requested[0], read[requested[0].path].conversion)
     read = levelled(read, models)
@@ -4924,6 +5037,15 @@ def bundle_one(
         models,
         substitution,
         choices,
+        tuple(
+            (key, one)
+            for trial in (True, False)
+            for key, one in entry_pairs(
+                requested[0], read[requested[0].path].conversion, trial
+            ).items()
+        )
+        if entry is None
+        else (),
     )
 
 
@@ -5009,11 +5131,11 @@ def routes(
 def unused_pairs(bundles: Iterable[Bundled], mapping: Substitution) -> list[Diagnostic]:
     """One warning for each `subst` pair in force that no reference used.
 
-    A pair is in force for the links its declaring document writes, so
-    one no reference of the run named substitutes nothing. A routing
-    pair routes whatever the document is bundled for, so it is unused
-    only where no link of its document names its key, a link outside
-    the selection naming it as one inside does. The warning
+    A run pair is unused where no selected reference in the bundle set used
+    that layer's declared substitute. Document-local routing is unused where
+    no link its document writes names its key, including links outside selected
+    content. `Redirects.served` supplies layer-specific use. Equal contributions
+    retain each declaration. The warning
     carries the key as its author wrote it as `source`, names the
     declaring document and preset in its message, and carries no
     location: bundle by bundle, each bundle's documents by path, and each
@@ -5032,19 +5154,31 @@ def unused_pairs(bundles: Iterable[Bundled], mapping: Substitution) -> list[Diag
             f"{path!r} names "
             + (
                 "no link its document writes"
-                if one.routing
+                if one.routing and one.scope == "document"
                 else "no reference the run resolved where it is in force"
             )
             + ", so it substitutes nothing",
             code=SUBST_UNUSED,
             source=one.pair.original,
-            remedy="name an identity the declaring document links, or drop the pair",
+            remedy=(
+                "name an identity the declaring document links, or drop the pair"
+                if one.scope == "document"
+                else "reference the setting in selected content, or drop the pair"
+            ),
         )
         for (path, _preset, key), one in held.items()
         if not (
-            names(written[path], key)
-            if one.routing
-            else mapping.redirects.served((path, key), one.substitute)
+            names(written.get(path, frozenset()), key)
+            if one.routing and one.scope == "document"
+            else mapping.redirects.served(
+                (path, key),
+                one.substitute,
+                "document"
+                if one.scope == "document"
+                else "configuration"
+                if one.routing
+                else "trial",
+            )
         )
     ]
 

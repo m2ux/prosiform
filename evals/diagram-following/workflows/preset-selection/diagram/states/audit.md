@@ -4,7 +4,8 @@ prosiform:
     group: {audits: 1}
   review:
     subst:
-      - {../notes/policy.md: strict-policy.md}
+      pairs:
+        - {../notes/policy.md: strict-policy.md}
 ---
 # Audit
 

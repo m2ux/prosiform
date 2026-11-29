@@ -7,7 +7,9 @@ prosiform:
   recorded:
     stub: The source's material is answered from a recording.
     subst:
-      - ../rules/source.md: ../stand-ins/source.md
+      scope: run
+      pairs:
+        - ../rules/source.md: ../stand-ins/source.md
 ---
 # Tally, Alone
 

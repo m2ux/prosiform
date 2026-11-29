@@ -112,11 +112,13 @@ class Preset:
     """One named preset's values.
 
     `name` identifies the preset. `membership` holds its group pair,
-    and `substs` its substitution entries in declaration order.
+    and `substs` its substitution entries in declaration order. `subst_scope`
+    holds their declared scope and `subst_location` locates that setting.
     `choice` holds an alternative's choice line and `choice_group` its local
     group identity or None. `stub` holds a stand-in's
     line and `brief` a section fragment. `level` holds a capability
     level and `levels` the declared level-to-model pairs in order.
+    `stub_location` locates a trial declaration independently of its pairs.
     """
 
     name: str
@@ -128,6 +130,9 @@ class Preset:
     level: str | None = None
     levels: tuple[tuple[str, str], ...] = ()
     choice_group: str | None = None
+    subst_scope: str = "document"
+    subst_location: Location | None = None
+    stub_location: Location | None = None
 
 
 @dataclass(frozen=True)
@@ -138,7 +143,8 @@ class Conversion:
     holds the presets in declaration order. `run` holds the run's names
     and `models` its level-to-model pairs. `choice_selections` holds the
     validated dispatch resolutions `cli.dispatch_choices` records, each
-    indexed by fragment and authored title tags.
+    indexed by fragment and authored title tags. `run_entry` identifies the
+    source owning the run's selection.
     """
 
     declared: bool = False
@@ -146,6 +152,7 @@ class Conversion:
     run: frozenset[str] = frozenset()
     models: tuple[tuple[str, str], ...] = ()
     choice_selections: tuple[tuple[str | None, frozenset[str], Resolution], ...] = ()
+    run_entry: bool = False
 
     @property
     def default(self) -> Preset:
@@ -165,7 +172,7 @@ class Conversion:
 
         A name matching a non-stub preset of this document is excluded,
         because publishing it would select a preset the current reference
-        did not select. `cli.entry_stubs` owns run stub selection.
+        did not select. `cli.entry_pairs` owns run-layer selection.
         """
         declared = {
             preset.name.strip().casefold()
@@ -555,10 +562,6 @@ def _preset(preset: str, mapping: _Node) -> Preset:
             raise _fail(
                 INVALID_CONVERSION_METADATA, f"unknown field {name}", key.location
             )
-        if key.value == SUBST and value.kind != "seq":
-            raise _fail(
-                INVALID_CONVERSION_METADATA, f"{name} must be a list", value.location
-            )
         if key.value == CHOICE and preset.strip().casefold() == DEFAULT:
             raise _fail(
                 INVALID_CONVERSION_METADATA,
@@ -619,11 +622,28 @@ def _preset(preset: str, mapping: _Node) -> Preset:
     choice = (
         _choice(named + CHOICE, fields[CHOICE]) if CHOICE in fields else (None, None)
     )
-    held = fields[SUBST].children if SUBST in fields else []
+    scope, held = (
+        _substitution(named + SUBST, fields[SUBST])
+        if SUBST in fields
+        else ("document", [])
+    )
+    if SUBST in fields and (
+        (preset.casefold() == DEFAULT and scope == "run")
+        or (STUB in fields and scope != "run")
+    ):
+        raise _fail(
+            INVALID_CONVERSION_METADATA,
+            f"{named}{SUBST} requires document scope in default and explicit "
+            "run scope in a stub",
+            fields[SUBST].location,
+        )
     return Preset(
         preset,
         _membership(preset, named + GROUP, fields[GROUP]) if GROUP in fields else None,
-        tuple(_subst(f"{named}{SUBST}[{at}]", entry) for at, entry in enumerate(held)),
+        tuple(
+            _subst(f"{named}{SUBST}.pairs[{at}]", entry)
+            for at, entry in enumerate(held)
+        ),
         choice[1],
         fields[STUB].value if STUB in fields else None,
         fields[BRIEF].value if BRIEF in fields else None,
@@ -639,7 +659,48 @@ def _preset(preset: str, mapping: _Node) -> Preset:
         if LEVELS in fields
         else (),
         choice[0],
+        scope,
+        fields[SUBST].location if SUBST in fields else None,
+        fields[STUB].location if STUB in fields else None,
     )
+
+
+def _substitution(name: str, node: _Node) -> tuple[str, list[_Node]]:
+    """Read required ordered pairs and optional document or run scope.
+
+    The value is a mapping containing only pairs and scope. Pairs is a list;
+    scope defaults to document. `_subst` validates each pair and the YAML
+    reader rejects duplicate keys.
+    """
+    if node.kind != "map":
+        raise _fail(
+            INVALID_CONVERSION_METADATA, f"{name} must be a mapping", node.location
+        )
+    fields: dict[str, _Node] = {}
+    for key, value in zip(node.children[::2], node.children[1::2], strict=True):
+        if key.kind != "str" or key.value not in {"pairs", "scope"}:
+            raise _fail(
+                INVALID_CONVERSION_METADATA,
+                f"{name} holds only pairs and scope",
+                key.location,
+            )
+        fields[key.value] = value
+    if "pairs" not in fields or fields["pairs"].kind != "seq":
+        raise _fail(
+            INVALID_CONVERSION_METADATA,
+            f"{name}.pairs must be a list",
+            fields.get("pairs", node).location,
+        )
+    scope = fields.get("scope")
+    if scope is not None and (
+        scope.kind != "str" or scope.value not in {"document", "run"}
+    ):
+        raise _fail(
+            INVALID_CONVERSION_METADATA,
+            f"{name}.scope must be document or run",
+            scope.location,
+        )
+    return "document" if scope is None else scope.value, fields["pairs"].children
 
 
 def _choice(name: str, node: _Node) -> tuple[str | None, str]:

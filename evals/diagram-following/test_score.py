@@ -1503,13 +1503,13 @@ def choice_source(tmp_path: Path) -> Path:
     (tmp_path / "target.md").write_text(
         "---\nprosiform:\n  audit: {}\n"
         "  alpha:\n    choice: {group: component, states: Component alpha.}\n"
-        "    subst: [{component.md: alpha.md}]\n"
+        "    subst: {pairs: [{component.md: alpha.md}]}\n"
         "  beta:\n    choice: {group: component, states: Component beta.}\n"
-        "    subst: [{component.md: beta.md}]\n"
+        "    subst: {pairs: [{component.md: beta.md}]}\n"
         "  small:\n    choice: {group: test, states: Test small.}\n"
-        "    subst: [{test.md: small.md}]\n"
+        "    subst: {pairs: [{test.md: small.md}]}\n"
         "  large:\n    choice: {group: test, states: Test large.}\n"
-        "    subst: [{test.md: large.md}]\n"
+        "    subst: {pairs: [{test.md: large.md}]}\n"
         "---\n# Target\n\n[Component](component.md) and [Test](test.md).\n"
     )
     for name in ("component", "test", "alpha", "beta", "small", "large"):

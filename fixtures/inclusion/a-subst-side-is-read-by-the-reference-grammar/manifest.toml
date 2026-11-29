@@ -16,11 +16,11 @@ exit_status = 1
 [[expected.diagnostics]]
 severity = "error"
 code = "E_INVALID_CONVERSION_METADATA"
-message_contains = ["prosiform.default.subst[1] side 'stub.md?draft' carries the query 'draft'"]
+message_contains = ["prosiform.default.subst.pairs[1] side 'stub.md?draft' carries the query 'draft'"]
 reference = "guide.md"
 chain = ["guide.md"]
 
 [expected.diagnostics.location]
 file = "guide.md"
-line = 6
-column = 9
+line = 7
+column = 11

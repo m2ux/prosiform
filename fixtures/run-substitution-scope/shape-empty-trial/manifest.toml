@@ -1,0 +1,12 @@
+description = "shape empty trial"
+
+clauses = ["Conversion metadata — subst holds colon pairs", "Metadata failures"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Entry](entry.md \"selected\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry-selected.bundle.md"]
+diagnostics = []

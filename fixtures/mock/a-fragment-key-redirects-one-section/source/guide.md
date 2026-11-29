@@ -1,5 +1,5 @@
 ---
-prosiform: {default: {subst: [{rules.md#escalation: stand-in.md}]}}
+prosiform: {default: {subst: {pairs: [{rules.md#escalation: stand-in.md}]}}}
 ---
 # Guide
 

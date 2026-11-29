@@ -1,6 +1,6 @@
 # Glossary
 
-Every term the contract uses, defined once. A term defined here means this and nothing else in the [design](https://github.com/m2ux/prosiform/blob/25b9048ed3bb710ee428c76492fa15ce772732c0/artifacts/planning/2026-10-17-prosiform-v1/design.md), the acceptance criteria, the fixture corpus and the tool's own diagnostics. The design italicises a term where it first uses it, and the vocabulary check holds this file to defining each one.
+Every term the contract uses, defined once. A term defined here means this and nothing else in the [design](https://github.com/m2ux/prosiform/blob/6e7cce290dfce147571cb86a351a62d62397ce25/artifacts/planning/2026-10-17-prosiform-v1/design.md), the acceptance criteria, the fixture corpus and the tool's own diagnostics. The design italicises a term where it first uses it, and the vocabulary check holds this file to defining each one.
 
 The tool is `prosiform`. It bundles; what it produces is a bundle.
 
@@ -25,7 +25,7 @@ The tool is `prosiform`. It bundles; what it produces is a bundle.
 | **frontmatter** | A leading delimited YAML block, validated and retained as source metadata, excluded from Markdown content and dependency discovery. |
 | **preset** | A named mapping of conversion settings a document declares in `prosiform` to govern its own content. `default` always applies; the reaching link's title supplies comma-separated complete names selecting matching presets above it. A link entry's title supplies the entry's names through that same grammar, and a plain path supplies none. Headings and visible labels select no presets. Distinct from the profile, the grammar a run implements. |
 | **alternative** | A preset holding `choice`, whose choice line states when to select it and whose local choice group identifies the exclusive set it belongs to. A string choice belongs to the unnamed local group; a mapping names its group and states. [Selection](selection.md#presets-in-force) requires one member of each relevant group and counts each composed copy separately. |
-| **stub** | A preset holding `stub`, whose one-line value states what it stands in for. It binds trial material: the run's entry alone declares it, its title selects it, and its `subst` pairs redirect the links of every document the run bundles, as [Selection](selection.md#presets-in-force) states. |
+| **stub** | A preset holding `stub`, whose one-line value states the trial material it stands in for. [Selection](selection.md#presets-in-force) owns its entry activation and inactive declarations. |
 | **level** | The capability level a document's work needs, which a preset's `level` states, a word the workflow chooses. A dispatch of the document is published with the model the run's level map gives it, as [Dispatch](dispatch.md#models) states. |
 | **level map** | The `levels` the presets the run's entry puts in force state, each level mapped to a model name. Every dispatch the run bundles resolves its target's level against it, in every bundle, as [Dispatch](dispatch.md#models) states. |
 | **choice line** | The nonempty one-line statement an alternative carries in a string `choice` or its mapping's `states`, explaining when to pick it. [Sources](sources.md#frontmatter) states its declaration. |
