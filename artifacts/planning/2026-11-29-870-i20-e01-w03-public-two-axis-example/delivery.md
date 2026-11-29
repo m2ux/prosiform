@@ -15,3 +15,7 @@
 - Folded work, I20 E01 W03: explicit neutral component/test slot files, recorded-data.md and the corpus family catalogue row are declared.
 
 No held scope change or known product defect remains. Native observation and run-scoped profile transport remain with their planned tasks.
+
+## Confirmed Delivery
+
+PR [#897](https://github.com/m2ux/prosiform/pull/897) is merged into i20/e01/main at 599b3f81a65441f7ec39eda709b536e377c5aabf. Its source tree equals checked head 3dd4d8c9f583f21e1f96a5aebd3d92e5a3cad4ec. Exact-head checks and coordinator review passed. W03 and AC7 are complete; W04 and W05 remain.

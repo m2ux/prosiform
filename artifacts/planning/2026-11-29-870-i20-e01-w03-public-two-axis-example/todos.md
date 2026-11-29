@@ -4,4 +4,4 @@
 - [x] Author the examples and guide refinements
 - [x] Verify example bindings, source/bundle differences and required checks
 - [x] Inspect sources and bundles, validate the PR body and publish the task pull request
-- [ ] Record coordinator-confirmed review, CI and delivery — coordinator handoff
+- [x] Record coordinator-confirmed review, CI and delivery — PR #897 merged at 599b3f81a65441f7ec39eda709b536e377c5aabf

@@ -40,7 +40,7 @@ One document can state independent local component and test choice groups, while
 | [W00](https://github.com/m2ux/prosiform/commit/25b9048ed3bb710ee428c76492fa15ce772732c0) | Named-pick specimens, contract and frozen controls | AC1 | [E00:W04](https://github.com/m2ux/prosiform/issues/890) | | | ✓ |
 | [W01](https://github.com/m2ux/prosiform/pull/895) | Local group resolver and cardinality | AC2, AC3 | W00 | W02 | | ✓ |
 | [W02](https://github.com/m2ux/prosiform/pull/895) | Pick dispatch deferral and ledger | AC4, AC5, AC6 | W00 | W01 | | ✓ |
-| [W03](https://github.com/m2ux/prosiform/pull/897) | Public two-axis example and guide | AC7 | W02 | | | |
+| [W03](https://github.com/m2ux/prosiform/pull/897) | Public two-axis example and guide | AC7 | W02 | | | ✓ |
 | [W04](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e01/w04.md) | Preset listing without bundling | AC8 | W03 | | | |
 | [W05](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e01/w05.md) | Bounded changed-pick mechanism evidence | AC9 | W03 | | | |
 
@@ -52,7 +52,7 @@ One document can state independent local component and test choice groups, while
 - [x] **AC4.** Published dispatches, deferrals and briefs preserve fixed, open and chosen groups, as named-pick integration fixtures and `make check` show.
 - [x] **AC5.** A dispatch leaving more than one group open is refused with a remedy for each open group, as the refusal fixtures show.
 - [x] **AC6.** Named and bare pick tokens resolve their requested local groups at the entry when one `--pick` names a member of each open group, as the entry-pick fixtures show.
-- [ ] **AC7.** The public contract and executable two-axis examples describe bare, named and mixed fixed/open picks, as documentation and example checks show.
+- [x] **AC7.** The public contract and executable two-axis examples describe bare, named and mixed fixed/open picks, as documentation and example checks show.
 - [ ] **AC8.** A listing of one document names its presets, its alternatives by choice group and its stubs, publishing nothing, as the listing fixtures show.
 - [ ] **AC9.** A representative changed pick mechanism has a predeclared observation bounded to four fresh contexts, with remaining combinations covered by the deterministic binding matrix and unchanged paths by exact bundle equivalence, as the changed-behavior record shows.
 
