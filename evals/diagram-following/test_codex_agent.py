@@ -258,6 +258,64 @@ def test_followup_uses_a_distinct_turn_even_before_interacted_activity(
     assert result["tokens"] == (170 if new_turn else None)
 
 
+def test_followup_cannot_consume_an_unsolicited_turn_before_its_raw_call() -> None:
+    followup = group("b", response="followup-response")
+    followup[0]["params"]["item"].update(
+        {
+            "name": "collaboration.followup_task",
+            "arguments": json.dumps({"message": "Follow work.md with south."}),
+        }
+    )
+    events = [
+        *group("a"),
+        call("a", "child"),
+        *finished("child", "Question: which option?", "first-turn"),
+        *finished("child", "Done: unrelated.", "unsolicited-turn"),
+        *followup,
+        call("b", "child", tool="followup_task"),
+        usage("child", 70),
+        usage("root", 100),
+        *finished("root", "Done."),
+    ]
+    result = summarize(events, "root")
+    assert [start["returned"] for start in result["starts"]] == [
+        "question",
+        "unfinished",
+    ]
+    assert result["tokens"] is None
+
+
+def test_multiple_followups_each_consume_their_own_native_turn() -> None:
+    events = [
+        *group("a"),
+        call("a", "child"),
+        *finished("child", "Question: first?", "first-turn"),
+    ]
+    for identifier, text in (("b", "Question: second?"), ("c", "Done.")):
+        followup = group(identifier, response="response-" + identifier)
+        followup[0]["params"]["item"].update(
+            {
+                "name": "collaboration.followup_task",
+                "arguments": json.dumps({"message": "Follow work.md with answer."}),
+            }
+        )
+        events.extend(
+            [
+                *followup,
+                *finished("child", text, "turn-" + identifier),
+                call(identifier, "child", tool="followup_task"),
+            ]
+        )
+    events.extend([usage("child", 70), usage("root", 100), *finished("root", "Done.")])
+    result = summarize(events, "root")
+    assert [start["returned"] for start in result["starts"]] == [
+        "question",
+        "question",
+        "done",
+    ]
+    assert result["tokens"] == 170
+
+
 def test_missing_native_response_boundaries_are_a_plumbing_fault() -> None:
     events = [
         *group("a")[:1],

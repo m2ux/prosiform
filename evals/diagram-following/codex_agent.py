@@ -303,7 +303,7 @@ def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
     """Read native dispatch, response groups, reports and cumulative usage.
 
     Each dispatch consumes a distinct child turn; native child events can
-    precede their parent UI activity.
+    precede their parent UI activity. Follow-up turns start after their raw call.
     """
     pending: dict[tuple[str, str], list[str]] = {}
     groups: dict[tuple[str, str], tuple[str, str]] = {}
@@ -447,16 +447,13 @@ def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
         returned = []
         for agent in receivers:
             child_threads.add(agent)
-            continuing = any(held[0] == agent for held in assigned_turns)
             child_turn = next(
                 (
                     key
                     for key, first in turn_first.items()
                     if key[0] == agent
                     and key not in assigned_turns
-                    and (
-                        item["creation"] or continuing or item["callPosition"] <= first
-                    )
+                    and (item["creation"] or item["callPosition"] <= first)
                 ),
                 None,
             )
