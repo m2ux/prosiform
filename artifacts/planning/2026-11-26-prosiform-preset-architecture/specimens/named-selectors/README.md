@@ -1,6 +1,6 @@
 # Named Selector Candidates
 
-Status: candidate files for E03 W00 scrutiny. Proposed metadata and ?group syntax are not supported by the frozen 0.36.0 baseline or claimed as delivered. Every file in expected/ is hand-written, not actual build output. No build or agent was run for this plan addition.
+Status: candidate files for E01 W00 scrutiny. Proposed metadata and ?group syntax are not supported by the frozen 0.36.0 baseline or claimed as delivered. Every file in expected/ is hand-written, not actual build output. No build or agent was run for this plan addition.
 
 ## Files
 
