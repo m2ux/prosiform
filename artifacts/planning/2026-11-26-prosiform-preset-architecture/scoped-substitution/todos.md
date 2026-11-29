@@ -6,3 +6,6 @@
 - [x] Publish the reviewed draft planning record
 - [ ] Confirm changed epic priorities and numbering
 - [ ] Save issues and read back the published plan and board state
+
+- [x] Fold F44 outcomes into scoped-substitution task coverage
+- [ ] Transfer F44 tracker state after the taking epic is published

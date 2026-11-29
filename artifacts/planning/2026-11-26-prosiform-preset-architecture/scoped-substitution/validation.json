@@ -102,5 +102,15 @@
     "native_trials": false,
     "claim": "Existing trial-stub map transports a selected field through dispatch and rewrites deferred setting paths; the proposed ordinary run scope remains unimplemented."
   },
-  "scope_implementation_delivered": false
+  "scope_implementation_delivered": false,
+  "folded_f44": {
+    "issue": 893,
+    "source_outcomes_mapped": 5,
+    "taking_task": "E02:W03",
+    "documentation_task": "E02:W04",
+    "taking_task_criteria": 3,
+    "joined_unit_criteria": 5,
+    "additional_task_rows": 0,
+    "source_issue_closed": false
+  }
 }

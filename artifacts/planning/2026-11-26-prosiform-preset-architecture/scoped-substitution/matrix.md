@@ -8,7 +8,7 @@ These are planned checks, not executed results. Corpus-observable behavior belon
 | Selection | All harness/profile pairings, fixed harness/open profile, missing and contradictory profile choices, unchanged brief independence |
 | Reach | Ordinary inclusion, inline composition, dispatch briefs, transitive dispatch, repeated references and group deduplication |
 | Fields | Whole-file mapping preserves anchors, explicit fragment wins, field-only selection carries no unrelated setting, fragments belong to their writing source |
-| Entry ownership | Inactive nested run declaration, explicit nested selection, cached selection, matching tag names, default run scope and a wrapper-owned fixture map |
+| Entry ownership | Inactive nested run and trial-stub declarations, explicit nested selection with E_STUB_OFF_ENTRY for stubs, cached selection, matching tag names, default run scope and a wrapper-owned fixture map |
 | Precedence | Exact section before whole document, trial over configuration over writer-local at the same key, same-layer conflicts refuse, equal contributions remain attributable |
 | Publication | Deterministic bundle identity, separate profile output sets, check mode, output collision and refusal leave no partial set |
 | Deferral | Setting links target the concrete selected file/heading; a separately compiled deferred flow establishes its own configuration |

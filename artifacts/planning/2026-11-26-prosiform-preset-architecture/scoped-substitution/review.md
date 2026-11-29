@@ -29,6 +29,12 @@
 - E02:W02, E02:W04 remain split: canonical source conversion belongs to the joined compatibility unit; public guidance and scope inspection extend its admitted behavior.
 - E04:W01, E04:W02 remain split: exact metadata capture has its own source-boundary tests; nested resolution and origin projection consume that separately reviewable service.
 
+- E02:W03, E02:W04 remain split: the joined implementation unit owns runtime admission and its design link; the guide/listing unit documents admitted behavior and extends inspection.
+
+## F44 Integration
+
+F44 is included in the entry-mapping task and its public guide. The outcome-by-outcome [transfer map](f44-transfer.md) preserves all source criteria. The implementation row holds three criteria and its joined unit five; no new task or priority is introduced. The source issue stays open until the taking epic is saved and read back.
+
 ## Publication Boundary
 
 The draft record can be reviewed on engineering. Tracker titles, priorities, bodies and statuses retain their live state until the changed priority map is confirmed. No code implementation, native trial or board advancement starts from this request.

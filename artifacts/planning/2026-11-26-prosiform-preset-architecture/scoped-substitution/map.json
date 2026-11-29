@@ -39,5 +39,12 @@
     "E00 completion and historical controls"
   ],
   "native_trials_started": false,
-  "public_data": "Generic synthetic sources and public pf code references only"
+  "public_data": "Generic synthetic sources and public pf code references only",
+  "folded_work": {
+    "issue": 893,
+    "destination": "E02:W03",
+    "documentation": "E02:W04",
+    "status": "Draft destination; source remains open until saved transfer",
+    "additional_tasks": 0
+  }
 }

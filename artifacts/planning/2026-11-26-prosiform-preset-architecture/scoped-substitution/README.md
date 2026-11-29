@@ -20,6 +20,10 @@ A separate scope epic follows named choices and precedes the ledger and imports.
 
 All active task lanes are empty under the user's no-lanes decision. The tracker retains the existing map until confirmation.
 
+## Included Hotfix
+
+[F44 declaration/selection work](f44-transfer.md) is included in the entry-mapping task and public guide. All five original outcomes are retained; no separate implementation task is planned. The source issue remains open until the taking epic is published.
+
 ## Artifacts
 
 | Artifact | What it holds |
@@ -50,6 +54,7 @@ All active task lanes are empty under the user's no-lanes decision. The tracker 
 | [e04/w02.md](e04/w02.md) | Task scope, exact declared files, review and checks |
 | [e04/w03.md](e04/w03.md) | Task scope, exact declared files, review and checks |
 | [e04-body.md](e04-body.md) | Complete issue body draft for review before publication |
+| [f44-transfer.md](f44-transfer.md) | Planning evidence, design, source inventory or validation |
 | [initiative-body.md](initiative-body.md) | Complete issue body draft for review before publication |
 | [map.json](map.json) | Planning evidence, design, source inventory or validation |
 | [matrix.md](matrix.md) | Planning evidence, design, source inventory or validation |
