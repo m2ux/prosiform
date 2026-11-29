@@ -14,6 +14,9 @@ The existing Codex adapter observes fresh V2 children and inherited tools before
 | [analysis.md](analysis.md) | Native source boundary and retained metadata correction |
 | [preparation/](preparation/) | Exact source/bundle/prompt snapshots, freeze, equivalence, calibration and credential-free config evidence |
 | [validation.md](validation.md) | Source-bound checks and retained preparation failures |
+| [outcome.md](outcome.md) | Minimal public failed-control report; complete receipts retained locally |
+| [outcome.json](outcome.json) | Allowlisted counts, known usage and full-receipt SHA |
+| [autoattach-proof.json](autoattach-proof.json) | Separate zero-context native owner investigation |
 | [validation/](validation/) | Complete final check logs |
 | [prompt-delta.md](prompt-delta.md) | Complete old/new caller instruction difference |
 

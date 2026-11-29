@@ -19,3 +19,11 @@ W06's safe native started activity contains the child ID and actual gpt-6.1-sol/
 ## Configuration Probe
 
 Automatic approval review rejected copying credentials for a configuration-only probe as unnecessary. An empty isolated home then supplied the supported V2/tool-inheritance/capacity readback without credentials or model contexts. Authentication for any separately released pair remains a distinct necessary operation.
+
+## Automatic Native Attachment Investigation
+
+This is source-only evidence after the failed W07 allocation, not a native retry. The corrected W06 stream contains zero client thread/resume requests and nevertheless carries the child completed turn, literal final and latest cumulative usage. Pinned app-server lib.rs:1355 passes initialized connections to created-thread attachment; request_processors/thread_lifecycle.rs:191 inherits the parent's raw-event flag and :419 installs the listener once per runtime. A new resume RPC is unnecessary for this stdio backend.
+
+The explicit resume path reads stored metadata even for a loaded child (thread_processor.rs:4843 and :5210). The exact failed native server reason was not retained; source-supported store-read failure is not presented as recovered error text. Removing unnecessary resume and consuming actual auto-forwarded facts is the smallest supported repair candidate. No owner code changed during this investigation.
+
+The already compiled parent contains an ordinary local Apply link beside the actual ⇉ child-file choices. The shared bundle-set driver phrase Run a link in a bundle can be read too broadly. A future balanced transport clarification can distinguish ordinary fragment navigation, ⇉ dispatch of built files and ↳ compiler deferral, without supplying a selection or answer. The two observed unstated compiler attempts remain independent agent behavior in the failed outcome.

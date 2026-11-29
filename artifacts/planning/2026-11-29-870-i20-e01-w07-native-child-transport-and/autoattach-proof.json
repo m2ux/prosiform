@@ -1,0 +1,41 @@
+{
+  "native_contexts_started": 0,
+  "input_safe_sha256": "06a8f55122a754ed4fc28045b6d0e7662000af3181aa9045fa9b5240146640c4",
+  "w06_client_thread_resume_requests": 0,
+  "w06_native_child_completed_turns": [
+    "completed"
+  ],
+  "w06_latest_child_cumulative_tokens": 133818,
+  "source_tag": "rust-v0.172.0",
+  "source_owners": [
+    {
+      "path": "codex-rs/app-server/src/lib.rs",
+      "line": 1355,
+      "fact": "Every created thread is attached to initialized client connections."
+    },
+    {
+      "path": "codex-rs/app-server/src/request_processors/thread_lifecycle.rs",
+      "line": 191,
+      "fact": "Created children inherit the parent experimental_raw_events flag and install the native listener for those connections."
+    },
+    {
+      "path": "codex-rs/app-server/src/request_processors/thread_lifecycle.rs",
+      "line": 419,
+      "fact": "subscribe_and_install_listener owns the attachment; each runtime has one event reader."
+    },
+    {
+      "path": "codex-rs/app-server/src/request_processors/thread_processor.rs",
+      "line": 4843,
+      "fact": "Explicit resume reads stored metadata even when a thread is already loaded."
+    },
+    {
+      "path": "codex-rs/app-server/src/request_processors/thread_processor.rs",
+      "line": 5210,
+      "fact": "The explicit resume store read can fail before listener attachment."
+    }
+  ],
+  "conclusion": "Explicit child resume is unnecessary for this native stdio backend. Auto-forwarded native child receipts are an existing supported owner seam.",
+  "current_server_refusal_detail": "not retained; store-read failure is source-supported narrowing, not recovered native error text",
+  "new_inference_permitted": false,
+  "w06_child_final_observed": true
+}
