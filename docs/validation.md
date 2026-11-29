@@ -108,7 +108,7 @@ A run that publishes may warn: `W_COINCIDENT_HEADING`, `W_COMPOSE_SELF`, `W_DISP
 
 ## Budgets
 
-Each budget is a deterministic limit that fails the run rather than truncating a bundle. Every budget holds per bundle, because each bundle is read by one agent from its own entry.
+Each budget is a deterministic limit that fails the run rather than truncating a bundle. For bundling, every budget holds per bundle, because each bundle is read by one agent from its own entry. A preset listing applies output-bytes to its complete text before writing it.
 
 The [budgets table](../invocation.md#budgets) names each budget, its default and what it counts, and [Output budget](output-budget.md#the-named-budgets) what each bounds. Crossing one fails with `E_RESOURCE_LIMIT`, naming the budget and the figure the run had counted when it crossed it, so an `output-bytes` refusal names the bundle as far as the part that crossed it rather than the whole.
 
