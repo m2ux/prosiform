@@ -40,7 +40,7 @@ One document can state independent local component and test choice groups, while
 | [W00](https://github.com/m2ux/prosiform/commit/25b9048ed3bb710ee428c76492fa15ce772732c0) | Named-pick specimens, contract and frozen controls | AC1 | [E00:W04](https://github.com/m2ux/prosiform/issues/890) | | | ✓ |
 | [W01](https://github.com/m2ux/prosiform/pull/895) | Local group resolver and cardinality | AC2, AC3 | W00 | W02 | | ✓ |
 | [W02](https://github.com/m2ux/prosiform/pull/895) | Pick dispatch deferral and ledger | AC4, AC5, AC6 | W00 | W01 | | ✓ |
-| [W03](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e01/w03.md) | Public two-axis example and guide | AC7 | W02 | | | |
+| [W03](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-870-i20-e01-w03-public-two-axis-example/) | Public two-axis example and guide | AC7 | W02 | | | |
 | [W04](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e01/w04.md) | Preset listing without bundling | AC8 | W03 | | | |
 | [W05](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e01/w05.md) | Bounded changed-pick mechanism evidence | AC9 | W03 | | | |
 
