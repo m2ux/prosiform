@@ -2771,16 +2771,12 @@ def entry_pairs(
 ) -> dict[tuple[str, str | None], Governed]:
     """Capture one selected entry layer through `layer` and its conflict checks.
 
-    Trial stubs and run configuration are distinct layers. `run_names` owns
-    selectable names; `subst_identity` and `subst_reference` own resolution.
+    Trial stubs and run configuration are distinct layers. `matching_presets`
+    owns selectable identity; `subst_identity` and `subst_reference` own resolution.
     """
     pairs: dict[tuple[str, str | None], Governed] = {}
-    for preset in conversion.presets:
-        if (
-            preset.subst_scope == "run"
-            and (preset.stub is not None) == trial
-            and preset.name.strip().casefold() in run_names(entry)
-        ):
+    for preset in matching_presets(conversion, run_names(entry)):
+        if preset.subst_scope == "run" and (preset.stub is not None) == trial:
             clash = layer(pairs, preset, entry.path, "run")
             if clash is not None:
                 raise disagreeing(*clash, entry.path, entry)
