@@ -1,6 +1,6 @@
 description = "A listing names a document s presets."
 
-clauses = ["Preset listing — Declarations alone", "Preset listing — Declared roles and order"]
+clauses = ["CLI contract — --presets DOC", "Preset listing", "Preset listing — Declarations alone", "Preset listing — Declared roles and order"]
 
 [invocation]
 cwd = "source"
