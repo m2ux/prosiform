@@ -124,8 +124,8 @@ def matching_presets(
 
     Tags hold normalized complete names. An unmatched name adds nothing,
     and the reserved default token supplies no named selection. A stub
-    the run's own names select matches whatever the tags name, since
-    the run selects its entry's stubs wherever it bundles the entry.
+    the original entry context's run names select also matches there;
+    `Conversion.run_entry` identifies that owning context.
     """
     return tuple(
         preset

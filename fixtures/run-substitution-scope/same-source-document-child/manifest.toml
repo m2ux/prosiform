@@ -1,0 +1,15 @@
+description = "A same-source child uses document-local settings under the captured map."
+
+clauses = ["Presets — Stubs", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Root](entry.md#root \"fixture\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry__child-draft.bundle.md", "expected/entry__root-fixture.bundle.md"]
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_DISPATCH_SELF"

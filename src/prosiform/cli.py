@@ -946,11 +946,9 @@ def routed(
     queried for local relevance; `Substitution.redirect` owns lookup.
     """
     alternatives = conversion.alternatives if alternatives is None else alternatives
-    if path == substitution.entry and any(
-        one.subst_scope == "run" for one in alternatives
-    ):
+    if conversion.run_entry and any(one.subst_scope == "run" for one in alternatives):
         return True
-    if path != substitution.entry:
+    if not conversion.run_entry:
         alternatives = tuple(
             one for one in alternatives if one.subst_scope == "document"
         )
@@ -2594,6 +2592,7 @@ def briefed(hop: Hop, conversion: Conversion) -> Reference | None:
     origin and replaces its final chain hop with the brief identity.
     """
     target = hop.target
+    conversion = replace(conversion, run_entry=False)
     try:
         found = briefing(target, conversion)
     except Briefs as two:
@@ -2728,7 +2727,7 @@ def checked_models(hops: Sequence[Hop], read: Mapping[str, Source]) -> None:
     dispatch from its captured resolution.
     """
     for hop in hops:
-        conversion = read[hop.target.path].conversion
+        conversion = replace(read[hop.target.path].conversion, run_entry=False)
         targets = (
             [one for one, _alternative in alternatives_of(hop.target, conversion)]
             if picks(hop.target.tags)
@@ -2838,9 +2837,11 @@ def stub_off_entry(one: Reference, conversion: Conversion) -> None:
 
     Inactive declarations are permitted. Selection is checked on every
     reference, including references whose source has already been captured.
+    A later reference to the entry source is off-entry too. Implicit matching
+    of the original entry's trial names supplies no explicit activation.
     The diagnostic locates the selecting reference and the declaration.
     """
-    for preset in matching_presets(conversion, one.tags):
+    for preset in matching_presets(replace(conversion, run_entry=False), one.tags):
         if preset.stub is None and preset.subst_scope != "run":
             continue
         location = preset.subst_location or preset.stub_location
@@ -2952,6 +2953,8 @@ def choice_context(
             validate_withheld=False,
             discovery=discovered,
             captured_entry=(reference.path, Opened(source, capture.size, capture)),
+            entry_owned=mode == "defer"
+            or (mode == "entry" and source.conversion.run_entry),
         )
     except Crossed:
         if mode != "defer":
@@ -3007,6 +3010,7 @@ def traverse(
     validate_withheld: bool = True,
     discovery: list[Reference] | None = None,
     captured_entry: tuple[str, Opened] | None = None,
+    entry_owned: bool = True,
 ) -> tuple[
     dict[str, Source],
     dict[str, list[Token]],
@@ -3045,6 +3049,8 @@ def traverse(
     `local_choices`, while `dispatch_choices` retains dispatch resolution.
     Discovery-only calls disable `validate_withheld`; `discovery` then retains
     the known references after each completed round for `choice_context`.
+    `entry_owned` identifies the original compilation context; its initial
+    reference is retained separately from later references to the same source.
     """
     read: dict[str, Source] = {}
     parsed: dict[str, list[Token]] = {}
@@ -3063,6 +3069,7 @@ def traverse(
     total = 0
     inherited_mapping = substitution.entry is not None
     entry = substitution.entry or requested[0].path
+    entry_reference = requested[0]
 
     def load(one: Reference) -> None:
         """Read and parse one path, or reuse its `captured_entry` snapshot.
@@ -3073,7 +3080,7 @@ def traverse(
         nonlocal total
         verify_cached(root, one, captured)
         if one.path in read:
-            if one.path != entry:
+            if not (entry_owned and one is entry_reference):
                 stub_off_entry(one, read[one.path].conversion)
             return
         limits.hold(FILES, len(read) + 1)
@@ -3084,9 +3091,9 @@ def traverse(
             limits.hold(INPUT_BYTES, total + opened.size)
         else:
             opened = read_document(root, one, limits, total)
-        if one.path != entry:
+        if not (entry_owned and one is entry_reference):
             stub_off_entry(one, opened.source.conversion)
-        source = stubbed(opened.source, run, one.path == entry)
+        source = stubbed(opened.source, run, entry_owned and one.path == entry)
         environment: dict[str, Any] = {}
         try:
             tokens = parse(source.text, limits.of(NESTING), environment)
@@ -3154,7 +3161,7 @@ def traverse(
             if discovery is not None:
                 discovery[:] = found
             for path, source in read.items():
-                read[path] = stubbed(source, run, path == entry)
+                read[path] = stubbed(source, run, entry_owned and path == entry)
             if not inherited_mapping:
                 substitution = staked(
                     replace(substitution, entry=None, stubs={}, configuration={}),
@@ -3334,7 +3341,9 @@ def traverse(
                     suppressed, one.path, opened.source, one.chain
                 ) from suppressed
             total += opened.size
-            read[one.path] = stubbed(opened.source, run, one.path == entry)
+            read[one.path] = stubbed(
+                opened.source, run, entry_owned and one.path == entry
+            )
             captured[one.path] = opened.capture
             parsed[one.path] = tokens
         confirm(parsed[one.path], one)
@@ -3435,11 +3444,16 @@ def dispatch_choices(
     an included dispatch target under this run's entry map; deferrals and
     carried/copy unions have their own resolution paths and store no record.
     A growing traversal replaces the key's result before publication.
+    Target resolution uses child-entry metadata while cached source metadata
+    retains its original ownership role.
     """
     source = read[reference.path]
+    target_source = replace(
+        source, conversion=replace(source.conversion, run_entry=False)
+    )
     context = choice_context(
         root,
-        source,
+        target_source,
         parsed[reference.path],
         captured[reference.path],
         reference,
@@ -3451,7 +3465,7 @@ def dispatch_choices(
     )
     resolution = local_choices(
         reference.path,
-        source.conversion,
+        target_source.conversion,
         parsed[reference.path],
         context.references,
         [context.references[0]],
@@ -4936,7 +4950,13 @@ def bundle_one(
     declared_entries(requested, declarations)
     try:
         read, parsed, defined, captured, found, hops, _ = traverse(
-            root, requested, limits, declarations, substitution, run
+            root,
+            requested,
+            limits,
+            declarations,
+            substitution,
+            run,
+            entry_owned=entry is None,
         )
     except Crossed as crossed:
         raise crossing(crossed) from crossed
@@ -4956,7 +4976,9 @@ def bundle_one(
     folder = BundleFolder(root.as_posix(), written.as_posix())
 
     def dispatched_file(reference: Reference) -> str:
-        effective = bundle_selection(reference, read[reference.path].conversion)
+        effective = bundle_selection(
+            reference, replace(read[reference.path].conversion, run_entry=False)
+        )
         file = bundle_file(effective)
         earlier = named.setdefault(file, effective)
         if earlier != effective:
@@ -4980,7 +5002,7 @@ def bundle_one(
     dispatching: dict[BundleSelection, Hop] = {}
     own: list[Hop] = []
     for hop in hops:
-        conversion = read[hop.target.path].conversion
+        conversion = replace(read[hop.target.path].conversion, run_entry=False)
         targets = (
             [one for one, _alternative in alternatives_of(hop.target, conversion)]
             if picks(hop.target.tags)
