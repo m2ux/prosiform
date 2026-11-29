@@ -94,3 +94,5 @@ All active task lanes are empty under the user's no-lanes decision. The tracker 
 | --- | --- |
 | I20 | https://github.com/m2ux/prosiform/issues/867 |
 | Python theme board | https://github.com/users/m2ux/projects/18 |
+
+- [e01/w07.md](e01/w07.md) — Native V2 child observation and bounded changed-pick acceptance

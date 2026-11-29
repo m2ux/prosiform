@@ -43,7 +43,8 @@ One document can state independent local component and test choice groups, while
 | [W03](https://github.com/m2ux/prosiform/pull/897) | Public two-axis example and guide | AC7 | W02 | | | ✓ |
 | [W04](https://github.com/m2ux/prosiform/pull/898) | Preset listing without bundling | AC8 | W03 | | | ✓ |
 | [W05](https://github.com/m2ux/prosiform/commit/3e01271d76e5e9a255fdee5e507128d555e7a1f2) | Bounded changed-pick mechanism evidence | AC9 | W03 | | | ✓ |
-| [W06](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-870-i20-e01-w06-matched-pick-execution/) | Matched pick execution | AC10 | W04, W05 | | | |
+| [W06](https://github.com/m2ux/prosiform/commit/caee3bdffbdbc88a1ee2859733f10813a0cb18ba) | Matched pick execution | | W04, W05 | | | ✓ |
+| [W07](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e01/w07.md) | Native child transport and pick acceptance | AC10, AC11 | W06 | | | |
 
 ## Acceptance Criteria
 
@@ -57,6 +58,8 @@ One document can state independent local component and test choice groups, while
 - [x] **AC8.** A listing of one document names its presets, its alternatives by choice group and its stubs, publishing nothing, as the listing fixtures show.
 - [x] **AC9.** The changed-pick instrument has frozen source and bundle identities, calibrated receipt checks, exact unchanged-path equivalence and an adjudicated initial attempt, as the instrument and refusal record shows.
 - [ ] **AC10.** One separately released matched control/candidate pair uses at most four fresh native contexts and retains both local bindings and the literal answer through actual fresh-child reads, as the source-bound observation record shows.
+
+- [ ] **AC11.** The native Codex adapter correlates fresh V2 child activity, inherited tools, completed answers and cumulative child usage without persisting provider instructions or reasoning, as its protocol and counterfactual tests show.
 
 ## References
 

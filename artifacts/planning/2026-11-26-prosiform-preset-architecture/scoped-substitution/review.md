@@ -42,3 +42,10 @@ The reviewed scope, numbering and priorities are published. Live issue bodies ha
 ## Authentication Refusal Execution Boundary
 
 - E01:W05, E01:W06 remain split: the frozen instrument and first refused attempt retain their original allocation; a separate release grants the repaired-auth matched pair its own four-context limit. Shared aggregate result files are updated serially after the producer record is delivered.
+
+
+## Native Child Observation Gap
+
+- The completed bounded control retains its failed result and unstarted candidate. The further task adopts its unmet native criterion and depends on its delivered record; the completed row's Coverage is empty under Task grain.
+- E01:W05, E01:W07 remain split: the immutable instrument and initial refused attempt are retained; the further task owns the supported V2 adapter and instrument changes together with their tests and its separately released comparison. Shared aggregate evidence files are updated serially.
+- E01:W06, E01:W07 remain split: the bounded failed control is immutable evidence; the further task changes the native adapter and receipt interpretation. No original allocation grants another attempt.
