@@ -1,0 +1,43 @@
+{
+  "product_revision": "30ee0cb8fdd40d185c8308225aef6c2e7b7a31eb",
+  "engineering_revision": "8565e2784dcf619eb1b97c76e912ab2d6d07f56a",
+  "previous_reviewed_product": "a053683dabc8bfd6651375d1ceca2b370a3f207b",
+  "files": [
+    {
+      "path": "evals/diagram-following/codex_agent.py",
+      "revision": "30ee0cb8fdd40d185c8308225aef6c2e7b7a31eb",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/30ee0cb8fdd40d185c8308225aef6c2e7b7a31eb/evals/diagram-following/codex_agent.py",
+      "bytes": 35740,
+      "sha256": "4d53e45ef2f05768c776cb7e5b2928889490dbb87dfea7d036b596cf8e2a904b",
+      "anonymous_verified": true
+    },
+    {
+      "path": "evals/diagram-following/test_codex_agent.py",
+      "revision": "30ee0cb8fdd40d185c8308225aef6c2e7b7a31eb",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/30ee0cb8fdd40d185c8308225aef6c2e7b7a31eb/evals/diagram-following/test_codex_agent.py",
+      "bytes": 32902,
+      "sha256": "d735eb32a5c0cf282e677a984f817a0758feba4bccac502ed0f1c118378a958f",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/delta-source-review.json",
+      "revision": "8565e2784dcf619eb1b97c76e912ab2d6d07f56a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/8565e2784dcf619eb1b97c76e912ab2d6d07f56a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/delta-source-review.json",
+      "bytes": 4626,
+      "sha256": "0d6f1809d2b627879df562d66ba4abf266166879a753e055dd5848e024d32187",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/delta-source-review-adjudication.md",
+      "revision": "8565e2784dcf619eb1b97c76e912ab2d6d07f56a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/8565e2784dcf619eb1b97c76e912ab2d6d07f56a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/delta-source-review-adjudication.md",
+      "bytes": 1041,
+      "sha256": "1c8ddd4b6ec9a62ae2c0461431661152bb9552d01ce01a85b7f5a28002d5fab5",
+      "anonymous_verified": true
+    }
+  ],
+  "input_sha256": "19bf03363adc43d8a26ac95ec998733347adc917dcfe49127544841a030b5306",
+  "input_bytes": 79480,
+  "kind": "narrow follow-up association closure",
+  "native_contexts_started_by_review": 0
+}

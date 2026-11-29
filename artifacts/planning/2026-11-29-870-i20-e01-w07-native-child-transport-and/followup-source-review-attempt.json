@@ -1,0 +1,22 @@
+{
+  "input_sha256": "19bf03363adc43d8a26ac95ec998733347adc917dcfe49127544841a030b5306",
+  "input_bytes": 79480,
+  "product_revision": "30ee0cb8fdd40d185c8308225aef6c2e7b7a31eb",
+  "engineering_revision": "8565e2784dcf619eb1b97c76e912ab2d6d07f56a",
+  "model_requested": "claude-sonnet-5-5",
+  "effort_requested": "low",
+  "max_budget_usd": 3,
+  "timeout_seconds": 600,
+  "tools": false,
+  "mcp_servers": {},
+  "session_persistence": false,
+  "isolated_auth_only_home": true,
+  "empty_cwd": true,
+  "native_codex_contexts": 0,
+  "started_at": "2026-11-29T17:08:48Z",
+  "exit_status": 0,
+  "wall_seconds": 23.58932401399943,
+  "actual_model": "claude-sonnet-5-5",
+  "actual_provider": "firstParty",
+  "cost_usd": 0.143706
+}

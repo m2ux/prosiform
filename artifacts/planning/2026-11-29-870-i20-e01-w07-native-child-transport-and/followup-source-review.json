@@ -1,0 +1,63 @@
+{
+  "result": "**REQUEST CHANGES**\n\nThis is a source-only review and makes no native execution claim.\n\n**Finding: follow-up turn assignment still depends on the position of the late parent `interacted` activity.**\n\nOwner: `codex_agent.summarize`, in the `ordered.sort(key=lambda entry: entry[1][0])` step and the `child_turn = next(...)` allocation that follows it. The regression-test owner is `test_codex_agent.py`.\n\nThe repair adds `item[\"callPosition\"] <= first`, which stops a follow-up from taking a turn that began before its raw call. It still assigns the earliest unassigned turn to whichever dispatch is processed first, and dispatches are processed in order of their activity position, not their raw-call position.\n\nThe task says late `interacted` metadata is allowed, and follow-ups to one child are unbounded. Take two follow-ups, b and c, to the same child:\n- Both raw calls are issued before the child's queued turn-b and turn-c start, for example in one response group or while the child is still busy.\n- The `interacted` activity for c arrives before the one for b.\n\nc is then processed first. Its `callPosition` is at or before the first event of both turns, so it takes turn-b, and b takes turn-c.\n\nThe reported dispositions are swapped. If b is a question and c is done, the result reports done and then question. The `together` and group attribution also follow the wrong order.\n\nThe `callPosition <= first` guard cannot prevent this, because both turns start after both raw calls.\n\nThe new `test_multiple_followups_each_consume_their_own_native_turn` places each `interacted` activity right after its own turn and in raw-call order. It therefore never exercises this ordering. The stale-turn test passes for the intended reason only because the helper's `usage(\"child\", ...)` default turn creates an incidental key.\n\n**Fix:**\n- For each child, allocate turns to dispatches in raw-call order, using `callPosition`.\n- Keep the activity position only for tie-breaking or for creations.\n- Add a regression test with two queued follow-ups whose `interacted` activities arrive in reverse order, with different dispositions.\n\nThe creation behavior that allows a turn before the parent's `started` UI, and the stale-turn guard, otherwise look correct.",
+  "is_error": false,
+  "subtype": "success",
+  "total_cost_usd": 0.143706,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 29553,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2549,
+    "output_tokens_details": {
+      "thinking_tokens": 1810
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 29553,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2549,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 29553,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 29553
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 2549,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 29553,
+      "webSearchRequests": 0,
+      "costUSD": 0.143706,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1810,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 29553,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "num_turns": 1,
+  "stop_reason": "end_turn",
+  "duration_ms": 21813,
+  "receipt_sha256": "8d790e2b4b1404a115193c7b4f0567d97669f2918e2c80c096cecaa72c055a35",
+  "scope": "source-only follow-up association review; no native execution"
+}

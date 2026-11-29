@@ -53,3 +53,14 @@ The held unit contains W07, W08 and W09 on one task branch. Its independent file
 | [delta-source-review-adjudication.md](delta-source-review-adjudication.md) | Coordinator disposition and native release boundary |
 | [verify-delta-review-source.py](verify-delta-review-source.py) | Public-byte verification and delta packet method |
 | [delta-review-execution.py](delta-review-execution.py) | Bounded isolated delta review method |
+
+## Follow-Up Association Review
+
+| Artifact | What It Holds |
+| --- | --- |
+| [followup-source-review.json](followup-source-review.json) | Actual REQUEST CHANGES and original-receipt hash |
+| [followup-source-review-proof.json](followup-source-review-proof.json) | Anonymous public owner and review-byte verification |
+| [followup-source-review-attempt.json](followup-source-review-attempt.json) | Actual provider, cost and isolation |
+| [followup-source-review-adjudication.md](followup-source-review-adjudication.md) | Pending call-order repair and release hold |
+| [verify-followup-review-source.py](verify-followup-review-source.py) | Narrow public-source packet method |
+| [followup-review-execution.py](followup-review-execution.py) | Isolated bounded review method |
