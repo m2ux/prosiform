@@ -21,6 +21,7 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 | [E01 W03](../2026-11-29-870-i20-e01-w03-public-two-axis-example/README.md) | Public two-axis examples and guide |
 | [E01 W04](../2026-11-29-870-i20-e01-w04-preset-listing-without-bundling/README.md) | W04 delivery scope and evidence |
 | [E01 W05](../2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/README.md) | W05 delivery scope and evidence |
+| [E01 W06](../2026-11-29-870-i20-e01-w06-matched-pick-execution/README.md) | Separately bounded execution with current credential source |
 | [E01 architecture](../2026-11-29-896-local-choice-groups/architecture-overview.md) | Measured review structure and ordered paths |
 | [e01-graph.json](e01-graph.json) | Exact-head changed-symbol contexts and flow traces |
 | [e01-index-status.txt](e01-index-status.txt) | Exact-head index freshness |
