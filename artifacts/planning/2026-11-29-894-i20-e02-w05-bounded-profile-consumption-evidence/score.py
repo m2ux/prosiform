@@ -28,6 +28,7 @@ def main():
     identity_map={}
     for attempt in json.loads((PRIVATE/'attempts.json').read_text()):
         arm=attempt['arm']
+        assert sha(PRIVATE/arm/'raw.jsonl')==attempt['raw_sha256'], 'protected raw hash mismatch'
         events=[json.loads(line) for line in (PRIVATE/arm/'raw.jsonl').read_text().splitlines()]
         thread_ids=[]
         usage={}

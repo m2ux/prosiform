@@ -34,7 +34,7 @@ for mutation in ('none','unrelated-read','missing-write-completion','wrong-value
                 events.append({'id':2,'method':'item/tool/call','params':{'threadId':'private-calibration-thread','tool':'read_file' if mutation=='unrelated-read' else 'pf','arguments':{'path':'profiles/production.md'}}})
             events.extend([{'method':'thread/tokenUsage/updated','params':{'threadId':'private-calibration-thread','tokenUsage':{'total':{'inputTokens':100,'cachedInputTokens':20,'outputTokens':10,'totalTokens':110}}}},{'method':'thread/tokenUsage/updated','params':{'threadId':'private-calibration-thread','tokenUsage':{'total':{'inputTokens':200,'cachedInputTokens':40,'outputTokens':20,'totalTokens':220}}}},{'type':'result','is_error':False,'result':json.dumps(result)}])
             (raw/'raw.jsonl').write_text(''.join(json.dumps(e)+'\n' for e in events))
-            attempts.append({'arm':arm,'exit_status':0,'elapsed_seconds':1,'raw_sha256':None,'bridge_sha256':None,'stderr_sha256':None})
+            attempts.append({'arm':arm,'exit_status':0,'elapsed_seconds':1,'raw_sha256':scorer.sha(raw/'raw.jsonl'),'bridge_sha256':None,'stderr_sha256':None})
             matrix.append({'harness':'codex','profile':arm,'bundles':{'child.bundle.md':'selected-hash'}})
         (scorer.PRIVATE/'attempts.json').write_text(json.dumps(attempts))
         (scorer.RECORD/'matrix.json').write_text(json.dumps(matrix))

@@ -63,9 +63,6 @@ for client in ('codex','claude'):
         assert f'../profiles/{profile}.md#report-owner' in child
         rows.append({'harness':client,'profile':profile,'argv':argv,'exit_status':result.returncode,'bundle_directory':str(out.relative_to(RECORD)),'bundles':files(out),'selected_value_only':True,'owner_body_absent':True})
 write(RECORD/'matrix.json',json.dumps(rows,indent=2)+'\n')
-for method in ('observe.py','score.py'):
-    shutil.copyfile(Path('/tmp/pf-e02-w05-'+method),RECORD/method)
-shutil.copyfile(Path(__file__),RECORD/'prepare.py')
 native=Path(shutil.which('codex'))
 freeze={'state':'prepared-awaiting-source-bound-review','product_revision':REV,'product_tree':subprocess.check_output(['git','rev-parse','HEAD^{tree}'],cwd=PRODUCT,text=True).strip(),'compiler':compiler,'model':'gpt-6.1-sol','effort':'high','provider':'openai','harness':'frozen native Codex bridge','native_client':{'path':str(native.resolve()),'sha256':sha(native),'version':subprocess.check_output([str(native),'--version'],text=True).strip()},'contexts_max':2,'arm_order':['fixture','production'],'tokens_per_context':100000,'seconds_per_context':300,'cost_usd':None,'consumer_prompt_sha256':sha(RECORD/'consumer-prompt.txt'),'source':files(source),'matrix_sha256':sha(RECORD/'matrix.json'),'methods':{p.name:sha(p) for p in (RECORD/'prepare.py',RECORD/'observe.py',RECORD/'score.py')},'owners':{p.name:sha(p) for p in (owners/'harness.py',owners/'codex_agent.py',RECORD.parents[0]/'2026-11-26-prosiform-preset-architecture/changed-pick-run.py')},'workspaces_root':'/tmp/pf-e02-w05-workspaces','protected_capture_root':'/tmp/pf-e02-w05-private','source_inputs':'public synthetic source plus selected compiled bundles only; no expected values or scorer','allowed_result':'actions/result.json'}
 write(RECORD/'freeze.json',json.dumps(freeze,indent=2)+'\n')
