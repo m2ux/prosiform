@@ -1,0 +1,292 @@
+........................................................................ [ 11%]
+........................................................................ [ 22%]
+...................................................................FFFFF [ 33%]
+FF...................................................................... [ 44%]
+........................................................................ [ 55%]
+........................................................................ [ 66%]
+........................................................................ [ 77%]
+........................................................................ [ 89%]
+.......................................................................  [100%]
+=================================== FAILURES ===================================
+_ test_a_subst_side_is_read_by_the_reference_grammar[{rules.md: "stub%zz.md"}-stub%zz.md-carries the escape '%zz'] _
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-85/test_a_subst_side_is_read_by_t0')
+entry = '{rules.md: "stub%zz.md"}', side = 'stub%zz.md'
+clause = "carries the escape '%zz'"
+
+    @pytest.mark.parametrize(
+        "entry,side,clause",
+        [
+            ('{rules.md: "stub%zz.md"}', "stub%zz.md", "carries the escape '%zz'"),
+            ('{rules.md: "stub%2Fx.md"}', "stub%2Fx.md", "decodes to a path separator"),
+            ('{"/rules.md": stub.md}', "/rules.md", "names the root-relative path"),
+            ('{"C:/rules.md": stub.md}', "C:/rules.md", "names the drive path"),
+            ('{"rules\\\\x.md": stub.md}', "rules\\x.md", "with a backslash"),
+            (
+                '{rules.md: "https://example.com/stub.md"}',
+                "https://example.com/stub.md",
+                "carries a scheme or an authority, so it names no local document",
+            ),
+        ],
+    )
+    def test_a_subst_side_is_read_by_the_reference_grammar(
+        root: Path, entry: str, side: str, clause: str
+    ) -> None:
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  default:\n    subst:\n"
+            f"      - {{a.md: b.md}}\n      - {entry}\n---\n# Guide\n",
+        )
+        run = invoke("-d", "json", "guide.md", cwd=root)
+        assert run.status == INPUT_FAILURE, run.stderr
+        [diagnostic] = run.diagnostics()
+        assert diagnostic["code"] == INVALID_CONVERSION_METADATA
+        message = diagnostic["message"]
+>       assert message.startswith(f"prosiform.default.subst.pairs[1] side {side!r} ")
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x72ad0e05cf30>("prosiform.default.subst.pairs[1] side 'stub%zz.md' ")
+E        +    where <built-in method startswith of str object at 0x72ad0e05cf30> = 'prosiform.default.subst must be a mapping'.startswith
+
+src/tests/test_cli.py:2725: AssertionError
+_ test_a_subst_side_is_read_by_the_reference_grammar[{rules.md: "stub%2Fx.md"}-stub%2Fx.md-decodes to a path separator] _
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-85/test_a_subst_side_is_read_by_t1')
+entry = '{rules.md: "stub%2Fx.md"}', side = 'stub%2Fx.md'
+clause = 'decodes to a path separator'
+
+    @pytest.mark.parametrize(
+        "entry,side,clause",
+        [
+            ('{rules.md: "stub%zz.md"}', "stub%zz.md", "carries the escape '%zz'"),
+            ('{rules.md: "stub%2Fx.md"}', "stub%2Fx.md", "decodes to a path separator"),
+            ('{"/rules.md": stub.md}', "/rules.md", "names the root-relative path"),
+            ('{"C:/rules.md": stub.md}', "C:/rules.md", "names the drive path"),
+            ('{"rules\\\\x.md": stub.md}', "rules\\x.md", "with a backslash"),
+            (
+                '{rules.md: "https://example.com/stub.md"}',
+                "https://example.com/stub.md",
+                "carries a scheme or an authority, so it names no local document",
+            ),
+        ],
+    )
+    def test_a_subst_side_is_read_by_the_reference_grammar(
+        root: Path, entry: str, side: str, clause: str
+    ) -> None:
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  default:\n    subst:\n"
+            f"      - {{a.md: b.md}}\n      - {entry}\n---\n# Guide\n",
+        )
+        run = invoke("-d", "json", "guide.md", cwd=root)
+        assert run.status == INPUT_FAILURE, run.stderr
+        [diagnostic] = run.diagnostics()
+        assert diagnostic["code"] == INVALID_CONVERSION_METADATA
+        message = diagnostic["message"]
+>       assert message.startswith(f"prosiform.default.subst.pairs[1] side {side!r} ")
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x72ad0cc9f6f0>("prosiform.default.subst.pairs[1] side 'stub%2Fx.md' ")
+E        +    where <built-in method startswith of str object at 0x72ad0cc9f6f0> = 'prosiform.default.subst must be a mapping'.startswith
+
+src/tests/test_cli.py:2725: AssertionError
+_ test_a_subst_side_is_read_by_the_reference_grammar[{"/rules.md": stub.md}-/rules.md-names the root-relative path] _
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-85/test_a_subst_side_is_read_by_t2')
+entry = '{"/rules.md": stub.md}', side = '/rules.md'
+clause = 'names the root-relative path'
+
+    @pytest.mark.parametrize(
+        "entry,side,clause",
+        [
+            ('{rules.md: "stub%zz.md"}', "stub%zz.md", "carries the escape '%zz'"),
+            ('{rules.md: "stub%2Fx.md"}', "stub%2Fx.md", "decodes to a path separator"),
+            ('{"/rules.md": stub.md}', "/rules.md", "names the root-relative path"),
+            ('{"C:/rules.md": stub.md}', "C:/rules.md", "names the drive path"),
+            ('{"rules\\\\x.md": stub.md}', "rules\\x.md", "with a backslash"),
+            (
+                '{rules.md: "https://example.com/stub.md"}',
+                "https://example.com/stub.md",
+                "carries a scheme or an authority, so it names no local document",
+            ),
+        ],
+    )
+    def test_a_subst_side_is_read_by_the_reference_grammar(
+        root: Path, entry: str, side: str, clause: str
+    ) -> None:
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  default:\n    subst:\n"
+            f"      - {{a.md: b.md}}\n      - {entry}\n---\n# Guide\n",
+        )
+        run = invoke("-d", "json", "guide.md", cwd=root)
+        assert run.status == INPUT_FAILURE, run.stderr
+        [diagnostic] = run.diagnostics()
+        assert diagnostic["code"] == INVALID_CONVERSION_METADATA
+        message = diagnostic["message"]
+>       assert message.startswith(f"prosiform.default.subst.pairs[1] side {side!r} ")
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x72ad0e05d110>("prosiform.default.subst.pairs[1] side '/rules.md' ")
+E        +    where <built-in method startswith of str object at 0x72ad0e05d110> = 'prosiform.default.subst must be a mapping'.startswith
+
+src/tests/test_cli.py:2725: AssertionError
+_ test_a_subst_side_is_read_by_the_reference_grammar[{"C:/rules.md": stub.md}-C:/rules.md-names the drive path] _
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-85/test_a_subst_side_is_read_by_t3')
+entry = '{"C:/rules.md": stub.md}', side = 'C:/rules.md'
+clause = 'names the drive path'
+
+    @pytest.mark.parametrize(
+        "entry,side,clause",
+        [
+            ('{rules.md: "stub%zz.md"}', "stub%zz.md", "carries the escape '%zz'"),
+            ('{rules.md: "stub%2Fx.md"}', "stub%2Fx.md", "decodes to a path separator"),
+            ('{"/rules.md": stub.md}', "/rules.md", "names the root-relative path"),
+            ('{"C:/rules.md": stub.md}', "C:/rules.md", "names the drive path"),
+            ('{"rules\\\\x.md": stub.md}', "rules\\x.md", "with a backslash"),
+            (
+                '{rules.md: "https://example.com/stub.md"}',
+                "https://example.com/stub.md",
+                "carries a scheme or an authority, so it names no local document",
+            ),
+        ],
+    )
+    def test_a_subst_side_is_read_by_the_reference_grammar(
+        root: Path, entry: str, side: str, clause: str
+    ) -> None:
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  default:\n    subst:\n"
+            f"      - {{a.md: b.md}}\n      - {entry}\n---\n# Guide\n",
+        )
+        run = invoke("-d", "json", "guide.md", cwd=root)
+        assert run.status == INPUT_FAILURE, run.stderr
+        [diagnostic] = run.diagnostics()
+        assert diagnostic["code"] == INVALID_CONVERSION_METADATA
+        message = diagnostic["message"]
+>       assert message.startswith(f"prosiform.default.subst.pairs[1] side {side!r} ")
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x72ad0cc9fcf0>("prosiform.default.subst.pairs[1] side 'C:/rules.md' ")
+E        +    where <built-in method startswith of str object at 0x72ad0cc9fcf0> = 'prosiform.default.subst must be a mapping'.startswith
+
+src/tests/test_cli.py:2725: AssertionError
+_ test_a_subst_side_is_read_by_the_reference_grammar[{"rules\\\\x.md": stub.md}-rules\\x.md-with a backslash] _
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-85/test_a_subst_side_is_read_by_t4')
+entry = '{"rules\\\\x.md": stub.md}', side = 'rules\\x.md'
+clause = 'with a backslash'
+
+    @pytest.mark.parametrize(
+        "entry,side,clause",
+        [
+            ('{rules.md: "stub%zz.md"}', "stub%zz.md", "carries the escape '%zz'"),
+            ('{rules.md: "stub%2Fx.md"}', "stub%2Fx.md", "decodes to a path separator"),
+            ('{"/rules.md": stub.md}', "/rules.md", "names the root-relative path"),
+            ('{"C:/rules.md": stub.md}', "C:/rules.md", "names the drive path"),
+            ('{"rules\\\\x.md": stub.md}', "rules\\x.md", "with a backslash"),
+            (
+                '{rules.md: "https://example.com/stub.md"}',
+                "https://example.com/stub.md",
+                "carries a scheme or an authority, so it names no local document",
+            ),
+        ],
+    )
+    def test_a_subst_side_is_read_by_the_reference_grammar(
+        root: Path, entry: str, side: str, clause: str
+    ) -> None:
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  default:\n    subst:\n"
+            f"      - {{a.md: b.md}}\n      - {entry}\n---\n# Guide\n",
+        )
+        run = invoke("-d", "json", "guide.md", cwd=root)
+        assert run.status == INPUT_FAILURE, run.stderr
+        [diagnostic] = run.diagnostics()
+        assert diagnostic["code"] == INVALID_CONVERSION_METADATA
+        message = diagnostic["message"]
+>       assert message.startswith(f"prosiform.default.subst.pairs[1] side {side!r} ")
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x72ad0cd551d0>("prosiform.default.subst.pairs[1] side 'rules\\\\x.md' ")
+E        +    where <built-in method startswith of str object at 0x72ad0cd551d0> = 'prosiform.default.subst must be a mapping'.startswith
+
+src/tests/test_cli.py:2725: AssertionError
+_ test_a_subst_side_is_read_by_the_reference_grammar[{rules.md: "https://example.com/stub.md"}-https://example.com/stub.md-carries a scheme or an authority, so it names no local document] _
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-85/test_a_subst_side_is_read_by_t5')
+entry = '{rules.md: "https://example.com/stub.md"}'
+side = 'https://example.com/stub.md'
+clause = 'carries a scheme or an authority, so it names no local document'
+
+    @pytest.mark.parametrize(
+        "entry,side,clause",
+        [
+            ('{rules.md: "stub%zz.md"}', "stub%zz.md", "carries the escape '%zz'"),
+            ('{rules.md: "stub%2Fx.md"}', "stub%2Fx.md", "decodes to a path separator"),
+            ('{"/rules.md": stub.md}', "/rules.md", "names the root-relative path"),
+            ('{"C:/rules.md": stub.md}', "C:/rules.md", "names the drive path"),
+            ('{"rules\\\\x.md": stub.md}', "rules\\x.md", "with a backslash"),
+            (
+                '{rules.md: "https://example.com/stub.md"}',
+                "https://example.com/stub.md",
+                "carries a scheme or an authority, so it names no local document",
+            ),
+        ],
+    )
+    def test_a_subst_side_is_read_by_the_reference_grammar(
+        root: Path, entry: str, side: str, clause: str
+    ) -> None:
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  default:\n    subst:\n"
+            f"      - {{a.md: b.md}}\n      - {entry}\n---\n# Guide\n",
+        )
+        run = invoke("-d", "json", "guide.md", cwd=root)
+        assert run.status == INPUT_FAILURE, run.stderr
+        [diagnostic] = run.diagnostics()
+        assert diagnostic["code"] == INVALID_CONVERSION_METADATA
+        message = diagnostic["message"]
+>       assert message.startswith(f"prosiform.default.subst.pairs[1] side {side!r} ")
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x72ad0cc9fbd0>("prosiform.default.subst.pairs[1] side 'https://example.com/stub.md' ")
+E        +    where <built-in method startswith of str object at 0x72ad0cc9fbd0> = 'prosiform.default.subst must be a mapping'.startswith
+
+src/tests/test_cli.py:2725: AssertionError
+__________ test_a_subst_pair_the_reference_grammar_reads_is_admitted ___________
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-85/test_a_subst_pair_the_referenc0')
+
+    def test_a_subst_pair_the_reference_grammar_reads_is_admitted(root: Path) -> None:
+        """A side above the working directory, and one quoted for its colon, are read.
+    
+        No link of the guide names a key, so each pair is admitted and warns unused.
+        """
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  default:\n    subst:\n"
+            "      - {rules.md#Checks: ../stub.md}\n"
+            "      - {a%20b.md: ./c.md}\n"
+            '      - {"rules.md#Step 1: Setup": stub.md}\n'
+            "---\n# Guide\n\nEvery step.\n",
+        )
+        run = invoke("-d", "json", "guide.md", cwd=root)
+>       assert run.status == SUCCESS, run.stderr
+E       AssertionError: {"severity": "error", "message": "prosiform.default.subst must be a mapping", "code": "E_INVALID_CONVERSION_METADATA", "reference": "guide.md", "chain": ["guide.md"], "location": {"file": "guide.md", "line": 5, "column": 7}}
+E         
+E       assert 1 == 0
+E        +  where 1 = Run(status=1, stdout='', stderr='{"severity": "error", "message": "prosiform.default.subst must be a mapping", "code":..."guide.md", "chain": ["guide.md"], "location": {"file": "guide.md", "line": 5, "column": 7}}\n', bundle='', bundles={}).status
+
+src/tests/test_cli.py:2745: AssertionError
+=========================== short test summary info ============================
+FAILED src/tests/test_cli.py::test_a_subst_side_is_read_by_the_reference_grammar[{rules.md: "stub%zz.md"}-stub%zz.md-carries the escape '%zz']
+FAILED src/tests/test_cli.py::test_a_subst_side_is_read_by_the_reference_grammar[{rules.md: "stub%2Fx.md"}-stub%2Fx.md-decodes to a path separator]
+FAILED src/tests/test_cli.py::test_a_subst_side_is_read_by_the_reference_grammar[{"/rules.md": stub.md}-/rules.md-names the root-relative path]
+FAILED src/tests/test_cli.py::test_a_subst_side_is_read_by_the_reference_grammar[{"C:/rules.md": stub.md}-C:/rules.md-names the drive path]
+FAILED src/tests/test_cli.py::test_a_subst_side_is_read_by_the_reference_grammar[{"rules\\\\x.md": stub.md}-rules\\x.md-with a backslash]
+FAILED src/tests/test_cli.py::test_a_subst_side_is_read_by_the_reference_grammar[{rules.md: "https://example.com/stub.md"}-https://example.com/stub.md-carries a scheme or an authority, so it names no local document]
+FAILED src/tests/test_cli.py::test_a_subst_pair_the_reference_grammar_reads_is_admitted
+sbx: exit 1; writable: /tmp /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata (name more with SBX_EXTRA_ROOTS=dir1:dir2)

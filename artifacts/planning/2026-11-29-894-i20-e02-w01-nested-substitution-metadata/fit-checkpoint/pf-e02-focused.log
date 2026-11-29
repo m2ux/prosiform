@@ -1,0 +1,633 @@
+..........F..........FF............................FFFFFFFFFFFF......... [ 32%]
+........................................................................ [ 65%]
+..................................................................F..... [ 97%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+_______________ test_every_key_names_a_preset_holding_a_mapping ________________
+
+    def test_every_key_names_a_preset_holding_a_mapping() -> None:
+        result = parse(
+            "prosiform:\n"
+            "  default: {group: {rules: 2}}\n"
+            "  Target: {subst: {pairs: [{checks.md: stub.md}]}}"
+        )
+        assert [one.name for one in result.presets] == ["default", "Target"]
+        assert joined(result) == ("rules", 2)
+>       assert result.presets[1].substs == (
+            Subst("checks.md", "stub.md", Location("rules/a.md", 4, 20)),
+        )
+E       AssertionError: assert (Subst(origin... column=28)),) == (Subst(origin... column=20)),)
+E         
+E         At index 0 diff: Subst(original='checks.md', substitute='stub.md', location=Location(file='rules/a.md', line=4, column=28)) != Subst(original='checks.md', substitute='stub.md', location=Location(file='rules/a.md', line=4, column=20))
+E         Use -v to get more diff
+
+src/tests/test_metadata.py:94: AssertionError
+___________________________ test_subst_holds_a_list ____________________________
+
+    def test_subst_holds_a_list() -> None:
+>       assert parse(preset("subst: {pairs: []}")).default == Preset("default")
+E       AssertionError: assert Preset(name='...2, column=30)) == Preset(name='...location=None)
+E         
+E         Omitting 10 identical items, use -vv to show
+E         Differing attributes:
+E         ['subst_location']
+E         
+E         Drill down into differing attribute subst_location:
+E           subst_location: Location(file='rules/a.md', line=2, column=30) != None
+
+src/tests/test_metadata.py:133: AssertionError
+__________________ test_a_choice_line_declares_an_alternative __________________
+
+    def test_a_choice_line_declares_an_alternative() -> None:
+        text = (
+            "prosiform:\n"
+            "  default: {group: {rules: 2}}\n"
+            "  Epic: {choice: Lists its tasks., subst: {pairs: [{body.md: epic.md}]}}\n"
+            "  checks: {group: {reviews: 1}}\n"
+            '  Task: {choice: "One pull request\'s worth of work."}'
+        )
+        result = parse(text)
+        assert [one.choice for one in result.presets] == [
+            None,
+            "Lists its tasks.",
+            None,
+            "One pull request's worth of work.",
+        ]
+        assert [one.name for one in result.alternatives] == ["Epic", "Task"]
+>       assert result.alternatives[0].substs == (
+            Subst("body.md", "epic.md", Location("rules/a.md", 4, 44)),
+        )
+E       AssertionError: assert (Subst(origin... column=52)),) == (Subst(origin... column=44)),)
+E         
+E         At index 0 diff: Subst(original='body.md', substitute='epic.md', location=Location(file='rules/a.md', line=4, column=52)) != Subst(original='body.md', substitute='epic.md', location=Location(file='rules/a.md', line=4, column=44))
+E         Use -v to get more diff
+
+src/tests/test_metadata.py:155: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it["rules.md=stub.md"-0-"rules.md=stub.md"-must be a mapping] _
+
+entries = '"rules.md=stub.md"', at = 0, entry = '"rules.md=stub.md"'
+said = 'must be a mapping'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must be a mapping' in 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}'
+E        +  where 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must be a mapping holding one original referenc...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: stub.md}, {a.md: b.md, c.md: d.md}-1-{a.md: b.md, c.md: d.md}-must be a mapping] _
+
+entries = '{rules.md: stub.md}, {a.md: b.md, c.md: d.md}', at = 1
+entry = '{a.md: b.md, c.md: d.md}', said = 'must be a mapping'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[1] must be a mapping' in 'prosiform.default.subst.pairs[1] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}'
+E        +  where 'prosiform.default.subst.pairs[1] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[1] must be a mapping holding one original referenc...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=60), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{}-0-{}-must be a mapping] _
+
+entries = '{}', at = 0, entry = '{}', said = 'must be a mapping'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must be a mapping' in 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}'
+E        +  where 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must be a mapping holding one original referenc...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[[rules.md, stub.md]-0-[rules.md, stub.md]-must be a mapping] _
+
+entries = '[rules.md, stub.md]', at = 0, entry = '[rules.md, stub.md]'
+said = 'must be a mapping'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must be a mapping' in 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}'
+E        +  where 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must be a mapping holding one original referenc...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[3-0-3-must be a mapping] _
+
+entries = '3', at = 0, entry = '3', said = 'must be a mapping'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must be a mapping' in 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}'
+E        +  where 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must be a mapping holding one original referenc...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[null-0-null-must be a mapping] _
+
+entries = 'null', at = 0, entry = 'null', said = 'must be a mapping'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must be a mapping' in 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}'
+E        +  where 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must be a mapping holding one original referenc...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{3: stub.md}-0-{3: stub.md}-must name its original reference with a string key] _
+
+entries = '{3: stub.md}', at = 0, entry = '{3: stub.md}'
+said = 'must name its original reference with a string key'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must name its original reference with a string key' in 'prosiform.default.subst.pairs[0] must name its original reference with a string key'
+E        +  where 'prosiform.default.subst.pairs[0] must name its original reference with a string key' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must name its original reference with a string ...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: 3}-0-{rules.md: 3}-must map a nonempty original] _
+
+entries = '{rules.md: 3}', at = 0, entry = '{rules.md: 3}'
+said = 'must map a nonempty original'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must map a nonempty original' in 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string'
+E        +  where 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must map a nonempty original reference to a non...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: null}-0-{rules.md: null}-must map a nonempty original] _
+
+entries = '{rules.md: null}', at = 0, entry = '{rules.md: null}'
+said = 'must map a nonempty original'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must map a nonempty original' in 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string'
+E        +  where 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must map a nonempty original reference to a non...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: [a.md]}-0-{rules.md: [a.md]}-must map a nonempty] _
+
+entries = '{rules.md: [a.md]}', at = 0, entry = '{rules.md: [a.md]}'
+said = 'must map a nonempty'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must map a nonempty' in 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string'
+E        +  where 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must map a nonempty original reference to a non...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: ""}-0-{rules.md: ""}-must map a nonempty original] _
+
+entries = '{rules.md: ""}', at = 0, entry = '{rules.md: ""}'
+said = 'must map a nonempty original'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must map a nonempty original' in 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string'
+E        +  where 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must map a nonempty original reference to a non...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{"": stub.md}-0-{"": stub.md}-must map a nonempty original] _
+
+entries = '{"": stub.md}', at = 0, entry = '{"": stub.md}'
+said = 'must map a nonempty original'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must map a nonempty original' in 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string'
+E        +  where 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must map a nonempty original reference to a non...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+____________________ test_a_stub_below_the_entry_is_refused ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-mike/pytest-83/test_a_stub_below_the_entry_is0')
+
+    def test_a_stub_below_the_entry_is_refused(tmp_path: Path) -> None:
+        tree(tmp_path, "Hand over [⇉ Stage](stage.md).", stubbed=False)
+        written(tmp_path, "stage.md", STUB + "# Stage\n\n1. Read [it](reference.md).\n")
+        run = invoke('[Entry](entry.md "recorded")', cwd=tmp_path)
+>       assert run.status == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = Run(status=0, stdout='', stderr='', bundle='# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [...he guidance it prints. Follow [Stage](#stage) next.\n\n# Stage\n\n1. Read [it](#reference).\n\n# Reference\n\nLIVE\n'}).status
+
+src/tests/test_stub_presets.py:108: AssertionError
+=========================== short test summary info ============================
+FAILED src/tests/test_metadata.py::test_every_key_names_a_preset_holding_a_mapping
+FAILED src/tests/test_metadata.py::test_subst_holds_a_list - AssertionError: ...
+FAILED src/tests/test_metadata.py::test_a_choice_line_declares_an_alternative
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it["rules.md=stub.md"-0-"rules.md=stub.md"-must be a mapping]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: stub.md}, {a.md: b.md, c.md: d.md}-1-{a.md: b.md, c.md: d.md}-must be a mapping]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{}-0-{}-must be a mapping]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[[rules.md, stub.md]-0-[rules.md, stub.md]-must be a mapping]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[3-0-3-must be a mapping]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[null-0-null-must be a mapping]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{3: stub.md}-0-{3: stub.md}-must name its original reference with a string key]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: 3}-0-{rules.md: 3}-must map a nonempty original]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: null}-0-{rules.md: null}-must map a nonempty original]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: [a.md]}-0-{rules.md: [a.md]}-must map a nonempty]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: ""}-0-{rules.md: ""}-must map a nonempty original]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{"": stub.md}-0-{"": stub.md}-must map a nonempty original]
+FAILED src/tests/test_stub_presets.py::test_a_stub_below_the_entry_is_refused
+sbx: exit 1; writable: /tmp /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata (name more with SBX_EXTRA_ROOTS=dir1:dir2)

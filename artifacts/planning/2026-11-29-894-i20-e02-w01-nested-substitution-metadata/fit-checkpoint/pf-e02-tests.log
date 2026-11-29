@@ -1,0 +1,2299 @@
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 13%]
+........................................................................ [ 16%]
+...........................FFF.......................................... [ 19%]
+........................................................................ [ 22%]
+.FFFFFFFFFFF............................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 49%]
+.......................................................F................ [ 52%]
+........................................................................ [ 55%]
+.....EEEEEEEEEEEEE..........F..........FF............................FFF [ 59%]
+FFFFFFFFF............................................................... [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................F............... [ 95%]
+...................F.FFFFF.F.FFFFFFFFFFFFFFF.......................F.... [ 98%]
+................................                                         [100%]
+==================================== ERRORS ====================================
+________ ERROR at setup of test_three_skill_links_are_independent_runs _________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x72a693179350>, _basetemp=PosixPath('/tmp/pytest-of-mike/pytest-84'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def installation(tmp_path_factory: pytest.TempPathFactory) -> Installation:
+        """The installed wheel and the artifact directory for this session."""
+        workspace = Path(tempfile.mkdtemp(prefix="pf-bootstrap-install-"))
+>       executable, env, wheel = install_command(workspace)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/tests/test_linked_bootstrap.py:487: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tests/test_linked_bootstrap.py:110: in install_command
+    run_uv("build", "--wheel", "--project", str(PROJECT), "--out-dir", str(dist))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('build', '--wheel', '--project', '/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src', '--out-dir', '/tmp/pf-bootstrap-install-p4hsgd0m/dist')
+
+    def run_uv(*arguments: str) -> subprocess.CompletedProcess[str]:
+        """One uv invocation using the caller's cache and link mode."""
+        env = os.environ.copy()
+        env["UV_LINK_MODE"] = "copy"
+        result = subprocess.run(
+            ["uv", *arguments],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            env=env,
+        )
+        if result.returncode != 0:
+>           pytest.fail(
+                f"uv {' '.join(arguments)} exited {result.returncode}\n{result.stderr}"
+            )
+E           Failed: uv build --wheel --project /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src --out-dir /tmp/pf-bootstrap-install-p4hsgd0m/dist exited 2
+E           error: Could not acquire lock
+E             cause: Could not create temporary file
+E             cause: Read-only file system (os error 30) at path "/home/mike1/.cache/uv/.tmpNQxbjM"
+
+src/tests/test_linked_bootstrap.py:95: Failed
+_ ERROR at setup of test_a_declaring_link_above_the_invocation_directory_is_bundled _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x72a693179350>, _basetemp=PosixPath('/tmp/pytest-of-mike/pytest-84'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def installation(tmp_path_factory: pytest.TempPathFactory) -> Installation:
+        """The installed wheel and the artifact directory for this session."""
+        workspace = Path(tempfile.mkdtemp(prefix="pf-bootstrap-install-"))
+>       executable, env, wheel = install_command(workspace)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/tests/test_linked_bootstrap.py:487: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tests/test_linked_bootstrap.py:110: in install_command
+    run_uv("build", "--wheel", "--project", str(PROJECT), "--out-dir", str(dist))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('build', '--wheel', '--project', '/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src', '--out-dir', '/tmp/pf-bootstrap-install-p4hsgd0m/dist')
+
+    def run_uv(*arguments: str) -> subprocess.CompletedProcess[str]:
+        """One uv invocation using the caller's cache and link mode."""
+        env = os.environ.copy()
+        env["UV_LINK_MODE"] = "copy"
+        result = subprocess.run(
+            ["uv", *arguments],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            env=env,
+        )
+        if result.returncode != 0:
+>           pytest.fail(
+                f"uv {' '.join(arguments)} exited {result.returncode}\n{result.stderr}"
+            )
+E           Failed: uv build --wheel --project /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src --out-dir /tmp/pf-bootstrap-install-p4hsgd0m/dist exited 2
+E           error: Could not acquire lock
+E             cause: Could not create temporary file
+E             cause: Read-only file system (os error 30) at path "/home/mike1/.cache/uv/.tmpNQxbjM"
+
+src/tests/test_linked_bootstrap.py:95: Failed
+______ ERROR at setup of test_section_selection_keeps_the_entry_settings _______
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x72a693179350>, _basetemp=PosixPath('/tmp/pytest-of-mike/pytest-84'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def installation(tmp_path_factory: pytest.TempPathFactory) -> Installation:
+        """The installed wheel and the artifact directory for this session."""
+        workspace = Path(tempfile.mkdtemp(prefix="pf-bootstrap-install-"))
+>       executable, env, wheel = install_command(workspace)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/tests/test_linked_bootstrap.py:487: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tests/test_linked_bootstrap.py:110: in install_command
+    run_uv("build", "--wheel", "--project", str(PROJECT), "--out-dir", str(dist))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('build', '--wheel', '--project', '/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src', '--out-dir', '/tmp/pf-bootstrap-install-p4hsgd0m/dist')
+
+    def run_uv(*arguments: str) -> subprocess.CompletedProcess[str]:
+        """One uv invocation using the caller's cache and link mode."""
+        env = os.environ.copy()
+        env["UV_LINK_MODE"] = "copy"
+        result = subprocess.run(
+            ["uv", *arguments],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            env=env,
+        )
+        if result.returncode != 0:
+>           pytest.fail(
+                f"uv {' '.join(arguments)} exited {result.returncode}\n{result.stderr}"
+            )
+E           Failed: uv build --wheel --project /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src --out-dir /tmp/pf-bootstrap-install-p4hsgd0m/dist exited 2
+E           error: Could not acquire lock
+E             cause: Could not create temporary file
+E             cause: Read-only file system (os error 30) at path "/home/mike1/.cache/uv/.tmpNQxbjM"
+
+src/tests/test_linked_bootstrap.py:95: Failed
+_ ERROR at setup of test_a_named_folder_and_the_working_directory_carry_one_bundle _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x72a693179350>, _basetemp=PosixPath('/tmp/pytest-of-mike/pytest-84'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def installation(tmp_path_factory: pytest.TempPathFactory) -> Installation:
+        """The installed wheel and the artifact directory for this session."""
+        workspace = Path(tempfile.mkdtemp(prefix="pf-bootstrap-install-"))
+>       executable, env, wheel = install_command(workspace)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/tests/test_linked_bootstrap.py:487: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tests/test_linked_bootstrap.py:110: in install_command
+    run_uv("build", "--wheel", "--project", str(PROJECT), "--out-dir", str(dist))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('build', '--wheel', '--project', '/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src', '--out-dir', '/tmp/pf-bootstrap-install-p4hsgd0m/dist')
+
+    def run_uv(*arguments: str) -> subprocess.CompletedProcess[str]:
+        """One uv invocation using the caller's cache and link mode."""
+        env = os.environ.copy()
+        env["UV_LINK_MODE"] = "copy"
+        result = subprocess.run(
+            ["uv", *arguments],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            env=env,
+        )
+        if result.returncode != 0:
+>           pytest.fail(
+                f"uv {' '.join(arguments)} exited {result.returncode}\n{result.stderr}"
+            )
+E           Failed: uv build --wheel --project /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src --out-dir /tmp/pf-bootstrap-install-p4hsgd0m/dist exited 2
+E           error: Could not acquire lock
+E             cause: Could not create temporary file
+E             cause: Read-only file system (os error 30) at path "/home/mike1/.cache/uv/.tmpNQxbjM"
+
+src/tests/test_linked_bootstrap.py:95: Failed
+___________ ERROR at setup of test_repeated_target_is_included_once ____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x72a693179350>, _basetemp=PosixPath('/tmp/pytest-of-mike/pytest-84'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def installation(tmp_path_factory: pytest.TempPathFactory) -> Installation:
+        """The installed wheel and the artifact directory for this session."""
+        workspace = Path(tempfile.mkdtemp(prefix="pf-bootstrap-install-"))
+>       executable, env, wheel = install_command(workspace)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/tests/test_linked_bootstrap.py:487: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tests/test_linked_bootstrap.py:110: in install_command
+    run_uv("build", "--wheel", "--project", str(PROJECT), "--out-dir", str(dist))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('build', '--wheel', '--project', '/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src', '--out-dir', '/tmp/pf-bootstrap-install-p4hsgd0m/dist')
+
+    def run_uv(*arguments: str) -> subprocess.CompletedProcess[str]:
+        """One uv invocation using the caller's cache and link mode."""
+        env = os.environ.copy()
+        env["UV_LINK_MODE"] = "copy"
+        result = subprocess.run(
+            ["uv", *arguments],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            env=env,
+        )
+        if result.returncode != 0:
+>           pytest.fail(
+                f"uv {' '.join(arguments)} exited {result.returncode}\n{result.stderr}"
+            )
+E           Failed: uv build --wheel --project /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src --out-dir /tmp/pf-bootstrap-install-p4hsgd0m/dist exited 2
+E           error: Could not acquire lock
+E             cause: Could not create temporary file
+E             cause: Read-only file system (os error 30) at path "/home/mike1/.cache/uv/.tmpNQxbjM"
+
+src/tests/test_linked_bootstrap.py:95: Failed
+___________ ERROR at setup of test_a_shared_source_is_captured_once ____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x72a693179350>, _basetemp=PosixPath('/tmp/pytest-of-mike/pytest-84'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def installation(tmp_path_factory: pytest.TempPathFactory) -> Installation:
+        """The installed wheel and the artifact directory for this session."""
+        workspace = Path(tempfile.mkdtemp(prefix="pf-bootstrap-install-"))
+>       executable, env, wheel = install_command(workspace)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/tests/test_linked_bootstrap.py:487: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tests/test_linked_bootstrap.py:110: in install_command
+    run_uv("build", "--wheel", "--project", str(PROJECT), "--out-dir", str(dist))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('build', '--wheel', '--project', '/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src', '--out-dir', '/tmp/pf-bootstrap-install-p4hsgd0m/dist')
+
+    def run_uv(*arguments: str) -> subprocess.CompletedProcess[str]:
+        """One uv invocation using the caller's cache and link mode."""
+        env = os.environ.copy()
+        env["UV_LINK_MODE"] = "copy"
+        result = subprocess.run(
+            ["uv", *arguments],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            env=env,
+        )
+        if result.returncode != 0:
+>           pytest.fail(
+                f"uv {' '.join(arguments)} exited {result.returncode}\n{result.stderr}"
+            )
+E           Failed: uv build --wheel --project /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src --out-dir /tmp/pf-bootstrap-install-p4hsgd0m/dist exited 2
+E           error: Could not acquire lock
+E             cause: Could not create temporary file
+E             cause: Read-only file system (os error 30) at path "/home/mike1/.cache/uv/.tmpNQxbjM"
+
+src/tests/test_linked_bootstrap.py:95: Failed
+___________ ERROR at setup of test_rewritten_destinations_are_stable ___________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x72a693179350>, _basetemp=PosixPath('/tmp/pytest-of-mike/pytest-84'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def installation(tmp_path_factory: pytest.TempPathFactory) -> Installation:
+        """The installed wheel and the artifact directory for this session."""
+        workspace = Path(tempfile.mkdtemp(prefix="pf-bootstrap-install-"))
+>       executable, env, wheel = install_command(workspace)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/tests/test_linked_bootstrap.py:487: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tests/test_linked_bootstrap.py:110: in install_command
+    run_uv("build", "--wheel", "--project", str(PROJECT), "--out-dir", str(dist))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('build', '--wheel', '--project', '/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src', '--out-dir', '/tmp/pf-bootstrap-install-p4hsgd0m/dist')
+
+    def run_uv(*arguments: str) -> subprocess.CompletedProcess[str]:
+        """One uv invocation using the caller's cache and link mode."""
+        env = os.environ.copy()
+        env["UV_LINK_MODE"] = "copy"
+        result = subprocess.run(
+            ["uv", *arguments],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            env=env,
+        )
+        if result.returncode != 0:
+>           pytest.fail(
+                f"uv {' '.join(arguments)} exited {result.returncode}\n{result.stderr}"
+            )
+E           Failed: uv build --wheel --project /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src --out-dir /tmp/pf-bootstrap-install-p4hsgd0m/dist exited 2
+E           error: Could not acquire lock
+E             cause: Could not create temporary file
+E             cause: Read-only file system (os error 30) at path "/home/mike1/.cache/uv/.tmpNQxbjM"
+
+src/tests/test_linked_bootstrap.py:95: Failed
+_______ ERROR at setup of test_depth_conflict_preserves_existing_output ________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x72a693179350>, _basetemp=PosixPath('/tmp/pytest-of-mike/pytest-84'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def installation(tmp_path_factory: pytest.TempPathFactory) -> Installation:
+        """The installed wheel and the artifact directory for this session."""
+        workspace = Path(tempfile.mkdtemp(prefix="pf-bootstrap-install-"))
+>       executable, env, wheel = install_command(workspace)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/tests/test_linked_bootstrap.py:487: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tests/test_linked_bootstrap.py:110: in install_command
+    run_uv("build", "--wheel", "--project", str(PROJECT), "--out-dir", str(dist))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('build', '--wheel', '--project', '/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src', '--out-dir', '/tmp/pf-bootstrap-install-p4hsgd0m/dist')
+
+    def run_uv(*arguments: str) -> subprocess.CompletedProcess[str]:
+        """One uv invocation using the caller's cache and link mode."""
+        env = os.environ.copy()
+        env["UV_LINK_MODE"] = "copy"
+        result = subprocess.run(
+            ["uv", *arguments],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            env=env,
+        )
+        if result.returncode != 0:
+>           pytest.fail(
+                f"uv {' '.join(arguments)} exited {result.returncode}\n{result.stderr}"
+            )
+E           Failed: uv build --wheel --project /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src --out-dir /tmp/pf-bootstrap-install-p4hsgd0m/dist exited 2
+E           error: Could not acquire lock
+E             cause: Could not create temporary file
+E             cause: Read-only file system (os error 30) at path "/home/mike1/.cache/uv/.tmpNQxbjM"
+
+src/tests/test_linked_bootstrap.py:95: Failed
+_________ ERROR at setup of test_invalid_metadata_publishes_nothing[2] _________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x72a693179350>, _basetemp=PosixPath('/tmp/pytest-of-mike/pytest-84'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def installation(tmp_path_factory: pytest.TempPathFactory) -> Installation:
+        """The installed wheel and the artifact directory for this session."""
+        workspace = Path(tempfile.mkdtemp(prefix="pf-bootstrap-install-"))
+>       executable, env, wheel = install_command(workspace)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/tests/test_linked_bootstrap.py:487: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tests/test_linked_bootstrap.py:110: in install_command
+    run_uv("build", "--wheel", "--project", str(PROJECT), "--out-dir", str(dist))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('build', '--wheel', '--project', '/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src', '--out-dir', '/tmp/pf-bootstrap-install-p4hsgd0m/dist')
+
+    def run_uv(*arguments: str) -> subprocess.CompletedProcess[str]:
+        """One uv invocation using the caller's cache and link mode."""
+        env = os.environ.copy()
+        env["UV_LINK_MODE"] = "copy"
+        result = subprocess.run(
+            ["uv", *arguments],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            env=env,
+        )
+        if result.returncode != 0:
+>           pytest.fail(
+                f"uv {' '.join(arguments)} exited {result.returncode}\n{result.stderr}"
+            )
+E           Failed: uv build --wheel --project /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src --out-dir /tmp/pf-bootstrap-install-p4hsgd0m/dist exited 2
+E           error: Could not acquire lock
+E             cause: Could not create temporary file
+E             cause: Read-only file system (os error 30) at path "/home/mike1/.cache/uv/.tmpNQxbjM"
+
+src/tests/test_linked_bootstrap.py:95: Failed
+_______ ERROR at setup of test_invalid_metadata_publishes_nothing[True] ________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x72a693179350>, _basetemp=PosixPath('/tmp/pytest-of-mike/pytest-84'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def installation(tmp_path_factory: pytest.TempPathFactory) -> Installation:
+        """The installed wheel and the artifact directory for this session."""
+        workspace = Path(tempfile.mkdtemp(prefix="pf-bootstrap-install-"))
+>       executable, env, wheel = install_command(workspace)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/tests/test_linked_bootstrap.py:487: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tests/test_linked_bootstrap.py:110: in install_command
+    run_uv("build", "--wheel", "--project", str(PROJECT), "--out-dir", str(dist))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('build', '--wheel', '--project', '/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src', '--out-dir', '/tmp/pf-bootstrap-install-p4hsgd0m/dist')
+
+    def run_uv(*arguments: str) -> subprocess.CompletedProcess[str]:
+        """One uv invocation using the caller's cache and link mode."""
+        env = os.environ.copy()
+        env["UV_LINK_MODE"] = "copy"
+        result = subprocess.run(
+            ["uv", *arguments],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            env=env,
+        )
+        if result.returncode != 0:
+>           pytest.fail(
+                f"uv {' '.join(arguments)} exited {result.returncode}\n{result.stderr}"
+            )
+E           Failed: uv build --wheel --project /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src --out-dir /tmp/pf-bootstrap-install-p4hsgd0m/dist exited 2
+E           error: Could not acquire lock
+E             cause: Could not create temporary file
+E             cause: Read-only file system (os error 30) at path "/home/mike1/.cache/uv/.tmpNQxbjM"
+
+src/tests/test_linked_bootstrap.py:95: Failed
+_________ ERROR at setup of test_invalid_metadata_publishes_nothing[0] _________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x72a693179350>, _basetemp=PosixPath('/tmp/pytest-of-mike/pytest-84'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def installation(tmp_path_factory: pytest.TempPathFactory) -> Installation:
+        """The installed wheel and the artifact directory for this session."""
+        workspace = Path(tempfile.mkdtemp(prefix="pf-bootstrap-install-"))
+>       executable, env, wheel = install_command(workspace)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/tests/test_linked_bootstrap.py:487: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tests/test_linked_bootstrap.py:110: in install_command
+    run_uv("build", "--wheel", "--project", str(PROJECT), "--out-dir", str(dist))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('build', '--wheel', '--project', '/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src', '--out-dir', '/tmp/pf-bootstrap-install-p4hsgd0m/dist')
+
+    def run_uv(*arguments: str) -> subprocess.CompletedProcess[str]:
+        """One uv invocation using the caller's cache and link mode."""
+        env = os.environ.copy()
+        env["UV_LINK_MODE"] = "copy"
+        result = subprocess.run(
+            ["uv", *arguments],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            env=env,
+        )
+        if result.returncode != 0:
+>           pytest.fail(
+                f"uv {' '.join(arguments)} exited {result.returncode}\n{result.stderr}"
+            )
+E           Failed: uv build --wheel --project /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src --out-dir /tmp/pf-bootstrap-install-p4hsgd0m/dist exited 2
+E           error: Could not acquire lock
+E             cause: Could not create temporary file
+E             cause: Read-only file system (os error 30) at path "/home/mike1/.cache/uv/.tmpNQxbjM"
+
+src/tests/test_linked_bootstrap.py:95: Failed
+_________ ERROR at setup of test_invalid_metadata_publishes_nothing[7] _________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x72a693179350>, _basetemp=PosixPath('/tmp/pytest-of-mike/pytest-84'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def installation(tmp_path_factory: pytest.TempPathFactory) -> Installation:
+        """The installed wheel and the artifact directory for this session."""
+        workspace = Path(tempfile.mkdtemp(prefix="pf-bootstrap-install-"))
+>       executable, env, wheel = install_command(workspace)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/tests/test_linked_bootstrap.py:487: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tests/test_linked_bootstrap.py:110: in install_command
+    run_uv("build", "--wheel", "--project", str(PROJECT), "--out-dir", str(dist))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('build', '--wheel', '--project', '/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src', '--out-dir', '/tmp/pf-bootstrap-install-p4hsgd0m/dist')
+
+    def run_uv(*arguments: str) -> subprocess.CompletedProcess[str]:
+        """One uv invocation using the caller's cache and link mode."""
+        env = os.environ.copy()
+        env["UV_LINK_MODE"] = "copy"
+        result = subprocess.run(
+            ["uv", *arguments],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            env=env,
+        )
+        if result.returncode != 0:
+>           pytest.fail(
+                f"uv {' '.join(arguments)} exited {result.returncode}\n{result.stderr}"
+            )
+E           Failed: uv build --wheel --project /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src --out-dir /tmp/pf-bootstrap-install-p4hsgd0m/dist exited 2
+E           error: Could not acquire lock
+E             cause: Could not create temporary file
+E             cause: Read-only file system (os error 30) at path "/home/mike1/.cache/uv/.tmpNQxbjM"
+
+src/tests/test_linked_bootstrap.py:95: Failed
+___________ ERROR at setup of test_inventory_links_each_retained_run ___________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x72a693179350>, _basetemp=PosixPath('/tmp/pytest-of-mike/pytest-84'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def installation(tmp_path_factory: pytest.TempPathFactory) -> Installation:
+        """The installed wheel and the artifact directory for this session."""
+        workspace = Path(tempfile.mkdtemp(prefix="pf-bootstrap-install-"))
+>       executable, env, wheel = install_command(workspace)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/tests/test_linked_bootstrap.py:487: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/tests/test_linked_bootstrap.py:110: in install_command
+    run_uv("build", "--wheel", "--project", str(PROJECT), "--out-dir", str(dist))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('build', '--wheel', '--project', '/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src', '--out-dir', '/tmp/pf-bootstrap-install-p4hsgd0m/dist')
+
+    def run_uv(*arguments: str) -> subprocess.CompletedProcess[str]:
+        """One uv invocation using the caller's cache and link mode."""
+        env = os.environ.copy()
+        env["UV_LINK_MODE"] = "copy"
+        result = subprocess.run(
+            ["uv", *arguments],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            env=env,
+        )
+        if result.returncode != 0:
+>           pytest.fail(
+                f"uv {' '.join(arguments)} exited {result.returncode}\n{result.stderr}"
+            )
+E           Failed: uv build --wheel --project /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src --out-dir /tmp/pf-bootstrap-install-p4hsgd0m/dist exited 2
+E           error: Could not acquire lock
+E             cause: Could not create temporary file
+E             cause: Read-only file system (os error 30) at path "/home/mike1/.cache/uv/.tmpNQxbjM"
+
+src/tests/test_linked_bootstrap.py:95: Failed
+=================================== FAILURES ===================================
+_ test_a_subst_rule_stated_twice_or_against_itself_is_refused[entries0-prosiform.default.subst[1] key 'rules.md#Checks' names the identity] _
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_subst_rule_stated_twice0')
+entries = ('{"rules.md#Checks": a.md}', '{"rules.md#Checks": b.md}')
+message = "prosiform.default.subst[1] key 'rules.md#Checks' names the identity"
+
+    @pytest.mark.parametrize(
+        ("entries", "message"),
+        [
+            (
+                ('{"rules.md#Checks": a.md}', '{"rules.md#Checks": b.md}'),
+                "prosiform.default.subst[1] key 'rules.md#Checks' names the identity",
+            ),
+            (
+                ("{rules.md: a.md}", "{notes/../rules.md: b.md}"),
+                "prosiform.default.subst[1] key 'notes/../rules.md' names the identity",
+            ),
+            (
+                ('{"guide.md#Checks": "#Checks"}',),
+                "prosiform.default.subst[0] maps 'guide.md#Checks' to '#Checks', which "
+                "name one identity",
+            ),
+        ],
+    )
+    def test_a_subst_rule_stated_twice_or_against_itself_is_refused(
+        root: Path, entries: tuple[str, ...], message: str
+    ) -> None:
+        written(
+            root,
+            "guide.md",
+            substituting(*entries) + "# Guide\n\n## Checks\n\nEvery check.\n",
+        )
+        run = invoke("-d", "json", "guide.md", cwd=root)
+        assert run.status == USAGE_FAILURE
+        assert run.bundles == {}
+        [diagnostic] = run.diagnostics()
+        assert diagnostic["code"] == INVALID_USAGE
+>       assert message in diagnostic["message"]
+E       assert "prosiform.default.subst[1] key 'rules.md#Checks' names the identity" in "prosiform.default.subst.pairs[1] key 'rules.md#Checks' names the identity the key of prosiform.default.subst.pairs[0] names, so the preset maps one reference twice"
+
+src/tests/test_cli.py:1054: AssertionError
+_ test_a_subst_rule_stated_twice_or_against_itself_is_refused[entries1-prosiform.default.subst[1] key 'notes/../rules.md' names the identity] _
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_subst_rule_stated_twice1')
+entries = ('{rules.md: a.md}', '{notes/../rules.md: b.md}')
+message = "prosiform.default.subst[1] key 'notes/../rules.md' names the identity"
+
+    @pytest.mark.parametrize(
+        ("entries", "message"),
+        [
+            (
+                ('{"rules.md#Checks": a.md}', '{"rules.md#Checks": b.md}'),
+                "prosiform.default.subst[1] key 'rules.md#Checks' names the identity",
+            ),
+            (
+                ("{rules.md: a.md}", "{notes/../rules.md: b.md}"),
+                "prosiform.default.subst[1] key 'notes/../rules.md' names the identity",
+            ),
+            (
+                ('{"guide.md#Checks": "#Checks"}',),
+                "prosiform.default.subst[0] maps 'guide.md#Checks' to '#Checks', which "
+                "name one identity",
+            ),
+        ],
+    )
+    def test_a_subst_rule_stated_twice_or_against_itself_is_refused(
+        root: Path, entries: tuple[str, ...], message: str
+    ) -> None:
+        written(
+            root,
+            "guide.md",
+            substituting(*entries) + "# Guide\n\n## Checks\n\nEvery check.\n",
+        )
+        run = invoke("-d", "json", "guide.md", cwd=root)
+        assert run.status == USAGE_FAILURE
+        assert run.bundles == {}
+        [diagnostic] = run.diagnostics()
+        assert diagnostic["code"] == INVALID_USAGE
+>       assert message in diagnostic["message"]
+E       assert "prosiform.default.subst[1] key 'notes/../rules.md' names the identity" in "prosiform.default.subst.pairs[1] key 'notes/../rules.md' names the identity the key of prosiform.default.subst.pairs[0] names, so the preset maps one reference twice"
+
+src/tests/test_cli.py:1054: AssertionError
+_ test_a_subst_rule_stated_twice_or_against_itself_is_refused[entries2-prosiform.default.subst[0] maps 'guide.md#Checks' to '#Checks', which name one identity] _
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_subst_rule_stated_twice2')
+entries = ('{"guide.md#Checks": "#Checks"}',)
+message = "prosiform.default.subst[0] maps 'guide.md#Checks' to '#Checks', which name one identity"
+
+    @pytest.mark.parametrize(
+        ("entries", "message"),
+        [
+            (
+                ('{"rules.md#Checks": a.md}', '{"rules.md#Checks": b.md}'),
+                "prosiform.default.subst[1] key 'rules.md#Checks' names the identity",
+            ),
+            (
+                ("{rules.md: a.md}", "{notes/../rules.md: b.md}"),
+                "prosiform.default.subst[1] key 'notes/../rules.md' names the identity",
+            ),
+            (
+                ('{"guide.md#Checks": "#Checks"}',),
+                "prosiform.default.subst[0] maps 'guide.md#Checks' to '#Checks', which "
+                "name one identity",
+            ),
+        ],
+    )
+    def test_a_subst_rule_stated_twice_or_against_itself_is_refused(
+        root: Path, entries: tuple[str, ...], message: str
+    ) -> None:
+        written(
+            root,
+            "guide.md",
+            substituting(*entries) + "# Guide\n\n## Checks\n\nEvery check.\n",
+        )
+        run = invoke("-d", "json", "guide.md", cwd=root)
+        assert run.status == USAGE_FAILURE
+        assert run.bundles == {}
+        [diagnostic] = run.diagnostics()
+        assert diagnostic["code"] == INVALID_USAGE
+>       assert message in diagnostic["message"]
+E       assert "prosiform.default.subst[0] maps 'guide.md#Checks' to '#Checks', which name one identity" in "prosiform.default.subst.pairs[0] maps 'guide.md#Checks' to '#Checks', which name one identity, so the substitute stands in for itself"
+
+src/tests/test_cli.py:1054: AssertionError
+_ test_a_subst_side_is_read_by_the_reference_grammar[{rules.md: "stub%zz.md"}-stub%zz.md-carries the escape '%zz'] _
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_subst_side_is_read_by_t0')
+entry = '{rules.md: "stub%zz.md"}', side = 'stub%zz.md'
+clause = "carries the escape '%zz'"
+
+    @pytest.mark.parametrize(
+        "entry,side,clause",
+        [
+            ('{rules.md: "stub%zz.md"}', "stub%zz.md", "carries the escape '%zz'"),
+            ('{rules.md: "stub%2Fx.md"}', "stub%2Fx.md", "decodes to a path separator"),
+            ('{"/rules.md": stub.md}', "/rules.md", "names the root-relative path"),
+            ('{"C:/rules.md": stub.md}', "C:/rules.md", "names the drive path"),
+            ('{"rules\\\\x.md": stub.md}', "rules\\x.md", "with a backslash"),
+            (
+                '{rules.md: "https://example.com/stub.md"}',
+                "https://example.com/stub.md",
+                "carries a scheme or an authority, so it names no local document",
+            ),
+        ],
+    )
+    def test_a_subst_side_is_read_by_the_reference_grammar(
+        root: Path, entry: str, side: str, clause: str
+    ) -> None:
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  default:\n    subst:\n"
+            f"      - {{a.md: b.md}}\n      - {entry}\n---\n# Guide\n",
+        )
+        run = invoke("-d", "json", "guide.md", cwd=root)
+        assert run.status == INPUT_FAILURE, run.stderr
+        [diagnostic] = run.diagnostics()
+        assert diagnostic["code"] == INVALID_CONVERSION_METADATA
+        message = diagnostic["message"]
+>       assert message.startswith(f"prosiform.default.subst[1] side {side!r} ")
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x72a6923dff90>("prosiform.default.subst[1] side 'stub%zz.md' ")
+E        +    where <built-in method startswith of str object at 0x72a6923dff90> = 'prosiform.default.subst must be a mapping'.startswith
+
+src/tests/test_cli.py:2725: AssertionError
+_ test_a_subst_side_is_read_by_the_reference_grammar[{rules.md: "stub%2Fx.md"}-stub%2Fx.md-decodes to a path separator] _
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_subst_side_is_read_by_t1')
+entry = '{rules.md: "stub%2Fx.md"}', side = 'stub%2Fx.md'
+clause = 'decodes to a path separator'
+
+    @pytest.mark.parametrize(
+        "entry,side,clause",
+        [
+            ('{rules.md: "stub%zz.md"}', "stub%zz.md", "carries the escape '%zz'"),
+            ('{rules.md: "stub%2Fx.md"}', "stub%2Fx.md", "decodes to a path separator"),
+            ('{"/rules.md": stub.md}', "/rules.md", "names the root-relative path"),
+            ('{"C:/rules.md": stub.md}', "C:/rules.md", "names the drive path"),
+            ('{"rules\\\\x.md": stub.md}', "rules\\x.md", "with a backslash"),
+            (
+                '{rules.md: "https://example.com/stub.md"}',
+                "https://example.com/stub.md",
+                "carries a scheme or an authority, so it names no local document",
+            ),
+        ],
+    )
+    def test_a_subst_side_is_read_by_the_reference_grammar(
+        root: Path, entry: str, side: str, clause: str
+    ) -> None:
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  default:\n    subst:\n"
+            f"      - {{a.md: b.md}}\n      - {entry}\n---\n# Guide\n",
+        )
+        run = invoke("-d", "json", "guide.md", cwd=root)
+        assert run.status == INPUT_FAILURE, run.stderr
+        [diagnostic] = run.diagnostics()
+        assert diagnostic["code"] == INVALID_CONVERSION_METADATA
+        message = diagnostic["message"]
+>       assert message.startswith(f"prosiform.default.subst[1] side {side!r} ")
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x72a692489230>("prosiform.default.subst[1] side 'stub%2Fx.md' ")
+E        +    where <built-in method startswith of str object at 0x72a692489230> = 'prosiform.default.subst must be a mapping'.startswith
+
+src/tests/test_cli.py:2725: AssertionError
+_ test_a_subst_side_is_read_by_the_reference_grammar[{"/rules.md": stub.md}-/rules.md-names the root-relative path] _
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_subst_side_is_read_by_t2')
+entry = '{"/rules.md": stub.md}', side = '/rules.md'
+clause = 'names the root-relative path'
+
+    @pytest.mark.parametrize(
+        "entry,side,clause",
+        [
+            ('{rules.md: "stub%zz.md"}', "stub%zz.md", "carries the escape '%zz'"),
+            ('{rules.md: "stub%2Fx.md"}', "stub%2Fx.md", "decodes to a path separator"),
+            ('{"/rules.md": stub.md}', "/rules.md", "names the root-relative path"),
+            ('{"C:/rules.md": stub.md}', "C:/rules.md", "names the drive path"),
+            ('{"rules\\\\x.md": stub.md}', "rules\\x.md", "with a backslash"),
+            (
+                '{rules.md: "https://example.com/stub.md"}',
+                "https://example.com/stub.md",
+                "carries a scheme or an authority, so it names no local document",
+            ),
+        ],
+    )
+    def test_a_subst_side_is_read_by_the_reference_grammar(
+        root: Path, entry: str, side: str, clause: str
+    ) -> None:
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  default:\n    subst:\n"
+            f"      - {{a.md: b.md}}\n      - {entry}\n---\n# Guide\n",
+        )
+        run = invoke("-d", "json", "guide.md", cwd=root)
+        assert run.status == INPUT_FAILURE, run.stderr
+        [diagnostic] = run.diagnostics()
+        assert diagnostic["code"] == INVALID_CONVERSION_METADATA
+        message = diagnostic["message"]
+>       assert message.startswith(f"prosiform.default.subst[1] side {side!r} ")
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x72a69242ebb0>("prosiform.default.subst[1] side '/rules.md' ")
+E        +    where <built-in method startswith of str object at 0x72a69242ebb0> = 'prosiform.default.subst must be a mapping'.startswith
+
+src/tests/test_cli.py:2725: AssertionError
+_ test_a_subst_side_is_read_by_the_reference_grammar[{"C:/rules.md": stub.md}-C:/rules.md-names the drive path] _
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_subst_side_is_read_by_t3')
+entry = '{"C:/rules.md": stub.md}', side = 'C:/rules.md'
+clause = 'names the drive path'
+
+    @pytest.mark.parametrize(
+        "entry,side,clause",
+        [
+            ('{rules.md: "stub%zz.md"}', "stub%zz.md", "carries the escape '%zz'"),
+            ('{rules.md: "stub%2Fx.md"}', "stub%2Fx.md", "decodes to a path separator"),
+            ('{"/rules.md": stub.md}', "/rules.md", "names the root-relative path"),
+            ('{"C:/rules.md": stub.md}', "C:/rules.md", "names the drive path"),
+            ('{"rules\\\\x.md": stub.md}', "rules\\x.md", "with a backslash"),
+            (
+                '{rules.md: "https://example.com/stub.md"}',
+                "https://example.com/stub.md",
+                "carries a scheme or an authority, so it names no local document",
+            ),
+        ],
+    )
+    def test_a_subst_side_is_read_by_the_reference_grammar(
+        root: Path, entry: str, side: str, clause: str
+    ) -> None:
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  default:\n    subst:\n"
+            f"      - {{a.md: b.md}}\n      - {entry}\n---\n# Guide\n",
+        )
+        run = invoke("-d", "json", "guide.md", cwd=root)
+        assert run.status == INPUT_FAILURE, run.stderr
+        [diagnostic] = run.diagnostics()
+        assert diagnostic["code"] == INVALID_CONVERSION_METADATA
+        message = diagnostic["message"]
+>       assert message.startswith(f"prosiform.default.subst[1] side {side!r} ")
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x72a691f122b0>("prosiform.default.subst[1] side 'C:/rules.md' ")
+E        +    where <built-in method startswith of str object at 0x72a691f122b0> = 'prosiform.default.subst must be a mapping'.startswith
+
+src/tests/test_cli.py:2725: AssertionError
+_ test_a_subst_side_is_read_by_the_reference_grammar[{"rules\\\\x.md": stub.md}-rules\\x.md-with a backslash] _
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_subst_side_is_read_by_t4')
+entry = '{"rules\\\\x.md": stub.md}', side = 'rules\\x.md'
+clause = 'with a backslash'
+
+    @pytest.mark.parametrize(
+        "entry,side,clause",
+        [
+            ('{rules.md: "stub%zz.md"}', "stub%zz.md", "carries the escape '%zz'"),
+            ('{rules.md: "stub%2Fx.md"}', "stub%2Fx.md", "decodes to a path separator"),
+            ('{"/rules.md": stub.md}', "/rules.md", "names the root-relative path"),
+            ('{"C:/rules.md": stub.md}', "C:/rules.md", "names the drive path"),
+            ('{"rules\\\\x.md": stub.md}', "rules\\x.md", "with a backslash"),
+            (
+                '{rules.md: "https://example.com/stub.md"}',
+                "https://example.com/stub.md",
+                "carries a scheme or an authority, so it names no local document",
+            ),
+        ],
+    )
+    def test_a_subst_side_is_read_by_the_reference_grammar(
+        root: Path, entry: str, side: str, clause: str
+    ) -> None:
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  default:\n    subst:\n"
+            f"      - {{a.md: b.md}}\n      - {entry}\n---\n# Guide\n",
+        )
+        run = invoke("-d", "json", "guide.md", cwd=root)
+        assert run.status == INPUT_FAILURE, run.stderr
+        [diagnostic] = run.diagnostics()
+        assert diagnostic["code"] == INVALID_CONVERSION_METADATA
+        message = diagnostic["message"]
+>       assert message.startswith(f"prosiform.default.subst[1] side {side!r} ")
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x72a69242ca50>("prosiform.default.subst[1] side 'rules\\\\x.md' ")
+E        +    where <built-in method startswith of str object at 0x72a69242ca50> = 'prosiform.default.subst must be a mapping'.startswith
+
+src/tests/test_cli.py:2725: AssertionError
+_ test_a_subst_side_is_read_by_the_reference_grammar[{rules.md: "https://example.com/stub.md"}-https://example.com/stub.md-carries a scheme or an authority, so it names no local document] _
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_subst_side_is_read_by_t5')
+entry = '{rules.md: "https://example.com/stub.md"}'
+side = 'https://example.com/stub.md'
+clause = 'carries a scheme or an authority, so it names no local document'
+
+    @pytest.mark.parametrize(
+        "entry,side,clause",
+        [
+            ('{rules.md: "stub%zz.md"}', "stub%zz.md", "carries the escape '%zz'"),
+            ('{rules.md: "stub%2Fx.md"}', "stub%2Fx.md", "decodes to a path separator"),
+            ('{"/rules.md": stub.md}', "/rules.md", "names the root-relative path"),
+            ('{"C:/rules.md": stub.md}', "C:/rules.md", "names the drive path"),
+            ('{"rules\\\\x.md": stub.md}', "rules\\x.md", "with a backslash"),
+            (
+                '{rules.md: "https://example.com/stub.md"}',
+                "https://example.com/stub.md",
+                "carries a scheme or an authority, so it names no local document",
+            ),
+        ],
+    )
+    def test_a_subst_side_is_read_by_the_reference_grammar(
+        root: Path, entry: str, side: str, clause: str
+    ) -> None:
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  default:\n    subst:\n"
+            f"      - {{a.md: b.md}}\n      - {entry}\n---\n# Guide\n",
+        )
+        run = invoke("-d", "json", "guide.md", cwd=root)
+        assert run.status == INPUT_FAILURE, run.stderr
+        [diagnostic] = run.diagnostics()
+        assert diagnostic["code"] == INVALID_CONVERSION_METADATA
+        message = diagnostic["message"]
+>       assert message.startswith(f"prosiform.default.subst[1] side {side!r} ")
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x72a692489050>("prosiform.default.subst[1] side 'https://example.com/stub.md' ")
+E        +    where <built-in method startswith of str object at 0x72a692489050> = 'prosiform.default.subst must be a mapping'.startswith
+
+src/tests/test_cli.py:2725: AssertionError
+__________ test_a_subst_pair_the_reference_grammar_reads_is_admitted ___________
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_subst_pair_the_referenc0')
+
+    def test_a_subst_pair_the_reference_grammar_reads_is_admitted(root: Path) -> None:
+        """A side above the working directory, and one quoted for its colon, are read.
+    
+        No link of the guide names a key, so each pair is admitted and warns unused.
+        """
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  default:\n    subst:\n"
+            "      - {rules.md#Checks: ../stub.md}\n"
+            "      - {a%20b.md: ./c.md}\n"
+            '      - {"rules.md#Step 1: Setup": stub.md}\n'
+            "---\n# Guide\n\nEvery step.\n",
+        )
+        run = invoke("-d", "json", "guide.md", cwd=root)
+>       assert run.status == SUCCESS, run.stderr
+E       AssertionError: {"severity": "error", "message": "prosiform.default.subst must be a mapping", "code": "E_INVALID_CONVERSION_METADATA", "reference": "guide.md", "chain": ["guide.md"], "location": {"file": "guide.md", "line": 5, "column": 7}}
+E         
+E       assert 1 == 0
+E        +  where 1 = Run(status=1, stdout='', stderr='{"severity": "error", "message": "prosiform.default.subst must be a mapping", "code":..."guide.md", "chain": ["guide.md"], "location": {"file": "guide.md", "line": 5, "column": 7}}\n', bundle='', bundles={}).status
+
+src/tests/test_cli.py:2745: AssertionError
+________ test_a_routing_pair_naming_a_section_is_named_by_a_link_to_it _________
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_routing_pair_naming_a_s0')
+
+    def test_a_routing_pair_naming_a_section_is_named_by_a_link_to_it(root: Path) -> None:
+>       routed(
+            root,
+            '{body.md: epic-body.md}, {"checklist.md#steps": epic-checklist.md}',
+            "#populate",
+        )
+
+src/tests/test_cli.py:2782: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_routing_pair_naming_a_s0')
+pairs = '{body.md: epic-body.md}, {"checklist.md#steps": epic-checklist.md}'
+fragment = '#populate'
+
+    def routed(root: Path, pairs: str, fragment: str = "") -> None:
+        """A work-kind document whose one alternative states the given pairs.
+    
+        The guide's link names the document, or its `fragment`, and picks
+        the alternative. The guide declares the stub `mock`, which stands
+        `stub.md` in for `checklist.md` in a run whose entry's title selects
+        it. Every target a pair or a link names declares.
+        """
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  mock:\n    stub: The checklist is a stand-in.\n"
+            "    subst: {scope: run, pairs: [{checklist.md: stub.md}]}\n---\n"
+            f'# Guide\n\nSee [kind](work-kind.md{fragment} "epic").\n',
+        )
+        written(
+            root,
+            "work-kind.md",
+            "---\nprosiform:\n  epic:\n    choice: Lists its tasks.\n"
+>           f"    subst: {pairs: [{pairs}]}\n"
+                         ^^^^^^^^^^^^^^^^^^
+            + "---\n# Work Kind\n\n## Populate\n\nPopulate [the body](body.md).\n\n"
+            "## Review\n\nReview against [the checklist](checklist.md#steps).\n",
+        )
+E       ValueError: Invalid format specifier ' [{body.md: epic-body.md}, {"checklist.md#steps": epic-checklist.md}]' for object of type 'str'
+
+src/tests/test_cli.py:2772: ValueError
+________ test_a_routing_pair_no_link_of_its_document_names_warns_unused ________
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_routing_pair_no_link_of0')
+
+    def test_a_routing_pair_no_link_of_its_document_names_warns_unused(
+        root: Path,
+    ) -> None:
+>       routed(
+            root,
+            "{body.md: epic-body.md}, {retired.md: epic-body.md}, "
+            '{"checklist.md#other": epic-checklist.md}',
+        )
+
+src/tests/test_cli.py:2795: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_routing_pair_no_link_of0')
+pairs = '{body.md: epic-body.md}, {retired.md: epic-body.md}, {"checklist.md#other": epic-checklist.md}'
+fragment = ''
+
+    def routed(root: Path, pairs: str, fragment: str = "") -> None:
+        """A work-kind document whose one alternative states the given pairs.
+    
+        The guide's link names the document, or its `fragment`, and picks
+        the alternative. The guide declares the stub `mock`, which stands
+        `stub.md` in for `checklist.md` in a run whose entry's title selects
+        it. Every target a pair or a link names declares.
+        """
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  mock:\n    stub: The checklist is a stand-in.\n"
+            "    subst: {scope: run, pairs: [{checklist.md: stub.md}]}\n---\n"
+            f'# Guide\n\nSee [kind](work-kind.md{fragment} "epic").\n',
+        )
+        written(
+            root,
+            "work-kind.md",
+            "---\nprosiform:\n  epic:\n    choice: Lists its tasks.\n"
+>           f"    subst: {pairs: [{pairs}]}\n"
+                         ^^^^^^^^^^^^^^^^^^
+            + "---\n# Work Kind\n\n## Populate\n\nPopulate [the body](body.md).\n\n"
+            "## Review\n\nReview against [the checklist](checklist.md#steps).\n",
+        )
+E       ValueError: Invalid format specifier ' [{body.md: epic-body.md}, {retired.md: epic-body.md}, {"checklist.md#other": epic-checklist.md}]' for object of type 'str'
+
+src/tests/test_cli.py:2772: ValueError
+______________ test_a_stand_in_beside_a_routing_pair_still_warns _______________
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_stand_in_beside_a_routi0')
+
+    def test_a_stand_in_beside_a_routing_pair_still_warns(root: Path) -> None:
+>       routed(root, "{body.md: epic-body.md}")
+
+src/tests/test_cli.py:2811: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_stand_in_beside_a_routi0')
+pairs = '{body.md: epic-body.md}', fragment = ''
+
+    def routed(root: Path, pairs: str, fragment: str = "") -> None:
+        """A work-kind document whose one alternative states the given pairs.
+    
+        The guide's link names the document, or its `fragment`, and picks
+        the alternative. The guide declares the stub `mock`, which stands
+        `stub.md` in for `checklist.md` in a run whose entry's title selects
+        it. Every target a pair or a link names declares.
+        """
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  mock:\n    stub: The checklist is a stand-in.\n"
+            "    subst: {scope: run, pairs: [{checklist.md: stub.md}]}\n---\n"
+            f'# Guide\n\nSee [kind](work-kind.md{fragment} "epic").\n',
+        )
+        written(
+            root,
+            "work-kind.md",
+            "---\nprosiform:\n  epic:\n    choice: Lists its tasks.\n"
+>           f"    subst: {pairs: [{pairs}]}\n"
+                         ^^^^^^^^^^^^^^^^^^
+            + "---\n# Work Kind\n\n## Populate\n\nPopulate [the body](body.md).\n\n"
+            "## Review\n\nReview against [the checklist](checklist.md#steps).\n",
+        )
+E       ValueError: Invalid format specifier ' [{body.md: epic-body.md}]' for object of type 'str'
+
+src/tests/test_cli.py:2772: ValueError
+___________ test_a_stand_in_no_selected_link_uses_still_warns_unused ___________
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_stand_in_no_selected_li0')
+
+    def test_a_stand_in_no_selected_link_uses_still_warns_unused(root: Path) -> None:
+        """A stand-in is weighed against the run's references, not the document's links."""
+>       routed(root, "{body.md: epic-body.md}", "#populate")
+
+src/tests/test_cli.py:2821: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_stand_in_no_selected_li0')
+pairs = '{body.md: epic-body.md}', fragment = '#populate'
+
+    def routed(root: Path, pairs: str, fragment: str = "") -> None:
+        """A work-kind document whose one alternative states the given pairs.
+    
+        The guide's link names the document, or its `fragment`, and picks
+        the alternative. The guide declares the stub `mock`, which stands
+        `stub.md` in for `checklist.md` in a run whose entry's title selects
+        it. Every target a pair or a link names declares.
+        """
+        written(
+            root,
+            "guide.md",
+            "---\nprosiform:\n  mock:\n    stub: The checklist is a stand-in.\n"
+            "    subst: {scope: run, pairs: [{checklist.md: stub.md}]}\n---\n"
+            f'# Guide\n\nSee [kind](work-kind.md{fragment} "epic").\n',
+        )
+        written(
+            root,
+            "work-kind.md",
+            "---\nprosiform:\n  epic:\n    choice: Lists its tasks.\n"
+>           f"    subst: {pairs: [{pairs}]}\n"
+                         ^^^^^^^^^^^^^^^^^^
+            + "---\n# Work Kind\n\n## Populate\n\nPopulate [the body](body.md).\n\n"
+            "## Review\n\nReview against [the checklist](checklist.md#steps).\n",
+        )
+E       ValueError: Invalid format specifier ' [{body.md: epic-body.md}]' for object of type 'str'
+
+src/tests/test_cli.py:2772: ValueError
+____________ test_an_adapter_binds_through_one_preset_and_one_link _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-mike/pytest-84/test_an_adapter_binds_through_0')
+
+    def test_an_adapter_binds_through_one_preset_and_one_link(tmp_path: Path) -> None:
+        copy = example_copy(tmp_path)
+        (copy / "sdlc" / "iterative.md").write_text(
+            "---\nprosiform: {}\n---\n\n# Iterative\n\n"
+            "## Plan\n\nPlan the next increment.\n\n"
+            "## Deliver\n\nBuild the increment.\n\n"
+            "## Verify\n\nDemonstrate the increment.\n"
+        )
+        lifecycle = copy / LIFECYCLE
+        lifecycle.write_text(
+            lifecycle.read_text().replace(
+                "---\n\n# Project Lifecycle",
+                "  iterative:\n    subst:\n      - {sdlc/ad-hoc.md: iterative.md}\n"
+                "---\n\n# Project Lifecycle",
+            )
+        )
+        entry = copy / "SKILL.md"
+        entry.write_text(entry.read_text() + f'- [↳ Iterative]({LIFECYCLE} "iterative")\n')
+        assert sorted(offered(entry.read_text())) == sorted(["", "iterative", *SDLCS])
+        folder = tmp_path / "out"
+        status, diagnostics = bundle_in(
+            copy, folder, f'[↳ Iterative]({LIFECYCLE} "iterative")'
+        )
+>       assert status == 0, diagnostics
+E       AssertionError: [{'severity': 'error', 'message': 'prosiform.iterative.subst must be a mapping', 'code': 'E_INVALID_CONVERSION_METADATA', 'reference': 'lifecycle.md', ...}]
+E       assert 1 == 0
+
+src/tests/test_example_project_lifecycle.py:174: AssertionError
+_______________ test_every_key_names_a_preset_holding_a_mapping ________________
+
+    def test_every_key_names_a_preset_holding_a_mapping() -> None:
+        result = parse(
+            "prosiform:\n"
+            "  default: {group: {rules: 2}}\n"
+            "  Target: {subst: {pairs: [{checks.md: stub.md}]}}"
+        )
+        assert [one.name for one in result.presets] == ["default", "Target"]
+        assert joined(result) == ("rules", 2)
+>       assert result.presets[1].substs == (
+            Subst("checks.md", "stub.md", Location("rules/a.md", 4, 20)),
+        )
+E       AssertionError: assert (Subst(origin... column=28)),) == (Subst(origin... column=20)),)
+E         
+E         At index 0 diff: Subst(original='checks.md', substitute='stub.md', location=Location(file='rules/a.md', line=4, column=28)) != Subst(original='checks.md', substitute='stub.md', location=Location(file='rules/a.md', line=4, column=20))
+E         Use -v to get more diff
+
+src/tests/test_metadata.py:94: AssertionError
+___________________________ test_subst_holds_a_list ____________________________
+
+    def test_subst_holds_a_list() -> None:
+>       assert parse(preset("subst: {pairs: []}")).default == Preset("default")
+E       AssertionError: assert Preset(name='...2, column=30)) == Preset(name='...location=None)
+E         
+E         Omitting 10 identical items, use -vv to show
+E         Differing attributes:
+E         ['subst_location']
+E         
+E         Drill down into differing attribute subst_location:
+E           subst_location: Location(file='rules/a.md', line=2, column=30) != None
+
+src/tests/test_metadata.py:133: AssertionError
+__________________ test_a_choice_line_declares_an_alternative __________________
+
+    def test_a_choice_line_declares_an_alternative() -> None:
+        text = (
+            "prosiform:\n"
+            "  default: {group: {rules: 2}}\n"
+            "  Epic: {choice: Lists its tasks., subst: {pairs: [{body.md: epic.md}]}}\n"
+            "  checks: {group: {reviews: 1}}\n"
+            '  Task: {choice: "One pull request\'s worth of work."}'
+        )
+        result = parse(text)
+        assert [one.choice for one in result.presets] == [
+            None,
+            "Lists its tasks.",
+            None,
+            "One pull request's worth of work.",
+        ]
+        assert [one.name for one in result.alternatives] == ["Epic", "Task"]
+>       assert result.alternatives[0].substs == (
+            Subst("body.md", "epic.md", Location("rules/a.md", 4, 44)),
+        )
+E       AssertionError: assert (Subst(origin... column=52)),) == (Subst(origin... column=44)),)
+E         
+E         At index 0 diff: Subst(original='body.md', substitute='epic.md', location=Location(file='rules/a.md', line=4, column=52)) != Subst(original='body.md', substitute='epic.md', location=Location(file='rules/a.md', line=4, column=44))
+E         Use -v to get more diff
+
+src/tests/test_metadata.py:155: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it["rules.md=stub.md"-0-"rules.md=stub.md"-must be a mapping] _
+
+entries = '"rules.md=stub.md"', at = 0, entry = '"rules.md=stub.md"'
+said = 'must be a mapping'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must be a mapping' in 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}'
+E        +  where 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must be a mapping holding one original referenc...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: stub.md}, {a.md: b.md, c.md: d.md}-1-{a.md: b.md, c.md: d.md}-must be a mapping] _
+
+entries = '{rules.md: stub.md}, {a.md: b.md, c.md: d.md}', at = 1
+entry = '{a.md: b.md, c.md: d.md}', said = 'must be a mapping'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[1] must be a mapping' in 'prosiform.default.subst.pairs[1] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}'
+E        +  where 'prosiform.default.subst.pairs[1] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[1] must be a mapping holding one original referenc...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=60), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{}-0-{}-must be a mapping] _
+
+entries = '{}', at = 0, entry = '{}', said = 'must be a mapping'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must be a mapping' in 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}'
+E        +  where 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must be a mapping holding one original referenc...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[[rules.md, stub.md]-0-[rules.md, stub.md]-must be a mapping] _
+
+entries = '[rules.md, stub.md]', at = 0, entry = '[rules.md, stub.md]'
+said = 'must be a mapping'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must be a mapping' in 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}'
+E        +  where 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must be a mapping holding one original referenc...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[3-0-3-must be a mapping] _
+
+entries = '3', at = 0, entry = '3', said = 'must be a mapping'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must be a mapping' in 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}'
+E        +  where 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must be a mapping holding one original referenc...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[null-0-null-must be a mapping] _
+
+entries = 'null', at = 0, entry = 'null', said = 'must be a mapping'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must be a mapping' in 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}'
+E        +  where 'prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must be a mapping holding one original referenc...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{3: stub.md}-0-{3: stub.md}-must name its original reference with a string key] _
+
+entries = '{3: stub.md}', at = 0, entry = '{3: stub.md}'
+said = 'must name its original reference with a string key'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must name its original reference with a string key' in 'prosiform.default.subst.pairs[0] must name its original reference with a string key'
+E        +  where 'prosiform.default.subst.pairs[0] must name its original reference with a string key' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must name its original reference with a string ...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: 3}-0-{rules.md: 3}-must map a nonempty original] _
+
+entries = '{rules.md: 3}', at = 0, entry = '{rules.md: 3}'
+said = 'must map a nonempty original'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must map a nonempty original' in 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string'
+E        +  where 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must map a nonempty original reference to a non...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: null}-0-{rules.md: null}-must map a nonempty original] _
+
+entries = '{rules.md: null}', at = 0, entry = '{rules.md: null}'
+said = 'must map a nonempty original'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must map a nonempty original' in 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string'
+E        +  where 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must map a nonempty original reference to a non...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: [a.md]}-0-{rules.md: [a.md]}-must map a nonempty] _
+
+entries = '{rules.md: [a.md]}', at = 0, entry = '{rules.md: [a.md]}'
+said = 'must map a nonempty'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must map a nonempty' in 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string'
+E        +  where 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must map a nonempty original reference to a non...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: ""}-0-{rules.md: ""}-must map a nonempty original] _
+
+entries = '{rules.md: ""}', at = 0, entry = '{rules.md: ""}'
+said = 'must map a nonempty original'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must map a nonempty original' in 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string'
+E        +  where 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must map a nonempty original reference to a non...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+_ test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{"": stub.md}-0-{"": stub.md}-must map a nonempty original] _
+
+entries = '{"": stub.md}', at = 0, entry = '{"": stub.md}'
+said = 'must map a nonempty original'
+
+    @pytest.mark.parametrize(
+        "entries,at,entry,said",
+        [
+            ('"rules.md=stub.md"', 0, '"rules.md=stub.md"', "must be a mapping"),
+            (
+                "{rules.md: stub.md}, {a.md: b.md, c.md: d.md}",
+                1,
+                "{a.md: b.md, c.md: d.md}",
+                "must be a mapping",
+            ),
+            ("{}", 0, "{}", "must be a mapping"),
+            ("[rules.md, stub.md]", 0, "[rules.md, stub.md]", "must be a mapping"),
+            ("3", 0, "3", "must be a mapping"),
+            ("null", 0, "null", "must be a mapping"),
+            (
+                "{3: stub.md}",
+                0,
+                "{3: stub.md}",
+                "must name its original reference with a string key",
+            ),
+            ("{rules.md: 3}", 0, "{rules.md: 3}", "must map a nonempty original"),
+            ("{rules.md: null}", 0, "{rules.md: null}", "must map a nonempty original"),
+            ("{rules.md: [a.md]}", 0, "{rules.md: [a.md]}", "must map a nonempty"),
+            ('{rules.md: ""}', 0, '{rules.md: ""}', "must map a nonempty original"),
+            ('{"": stub.md}', 0, '{"": stub.md}', "must map a nonempty original"),
+        ],
+    )
+    def test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it(
+        entries: str, at: int, entry: str, said: str
+    ) -> None:
+        text = preset("subst: {pairs: [" + entries + "]}")
+        with pytest.raises(InvalidMetadata) as caught:
+            parse(text)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+>       assert f"prosiform.default.subst[{at}] {said}" in diagnostic.message
+E       AssertionError: assert 'prosiform.default.subst[0] must map a nonempty original' in 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string'
+E        +  where 'prosiform.default.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string' = Diagnostic(severity='error', message='prosiform.default.subst.pairs[0] must map a nonempty original reference to a non...lved=None, source=None, chain=None, remedy=None, location=Location(file='rules/a.md', line=2, column=39), related=None).message
+
+src/tests/test_metadata.py:332: AssertionError
+____________________ test_a_stub_below_the_entry_is_refused ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_stub_below_the_entry_is0')
+
+    def test_a_stub_below_the_entry_is_refused(tmp_path: Path) -> None:
+        tree(tmp_path, "Hand over [⇉ Stage](stage.md).", stubbed=False)
+        written(tmp_path, "stage.md", STUB + "# Stage\n\n1. Read [it](reference.md).\n")
+        run = invoke('[Entry](entry.md "recorded")', cwd=tmp_path)
+>       assert run.status == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = Run(status=0, stdout='', stderr='', bundle='# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [...he guidance it prints. Follow [Stage](#stage) next.\n\n# Stage\n\n1. Read [it](#reference).\n\n# Reference\n\nLIVE\n'}).status
+
+src/tests/test_stub_presets.py:108: AssertionError
+_____________________ test_a_pair_publishes_the_substitute _____________________
+
+tree = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_pair_publishes_the_subs0')
+
+    def test_a_pair_publishes_the_substitute(tree: Path) -> None:
+        stating(tree / "guide.md", "[{rules.md: stand-in.md}]")
+        status, published = invoke(tree, "guide.md")
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:291: AssertionError
+___________ test_a_document_key_and_a_section_key_of_it_are_two_keys ___________
+
+tree = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_document_key_and_a_sect0')
+
+    def test_a_document_key_and_a_section_key_of_it_are_two_keys(tree: Path) -> None:
+        """The identity a key names is its document and its section together."""
+        stating(
+            tree / "guide.md", "[{rules.md: stand-in.md}, {rules.md#escalation: guide.md}]"
+        )
+        status, published = invoke(tree, "guide.md")
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:326: AssertionError
+_____ test_a_title_carrying_a_withheld_link_is_headed_by_the_text_it_emits _____
+
+tree = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_title_carrying_a_withhe0')
+
+    def test_a_title_carrying_a_withheld_link_is_headed_by_the_text_it_emits(
+        tree: Path,
+    ) -> None:
+        """A heading compared for coincidence is the text the emission publishes.
+    
+        The title's link names a document the tree lacks, so it is the pair
+        that makes its target exist and the mark that is dropped. A second
+        document titled plainly reads the same once the mark is gone, which is
+        what the run warns about.
+        """
+        (tree / "guide.md").write_text(
+            DECLARED + "# [\u00ac the rules](missing.md)\n\nSee.\n"
+        )
+        (tree / "sibling.md").write_text(DECLARED + "# the rules\n\nAlso.\n")
+        stating(tree / "guide.md", "[{missing.md: stand-in.md}]")
+        out, err = io.StringIO(), io.StringIO()
+        previous = Path.cwd()
+        try:
+            os.chdir(tree)
+            status = main(
+                ["-d", "json", linked(tree, "guide.md", "sibling.md")],
+                out,
+                err,
+            )
+        finally:
+            os.chdir(previous)
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:356: AssertionError
+_ test_a_substitution_warning_names_the_link_its_destination_and_the_substitute _
+
+tree = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_substitution_warning_na0')
+
+    def test_a_substitution_warning_names_the_link_its_destination_and_the_substitute(
+        tree: Path,
+    ) -> None:
+        """The three fields that tell one substitution from another."""
+        stubbing(tree / "guide.md", "[{rules.md: stand-in.md}]")
+        status, said = voices(tree, "-o", str(tree / "out"), MOCKED)
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:380: AssertionError
+_ test_a_substitution_warning_states_the_identity_the_reference_would_have_named _
+
+tree = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_substitution_warning_st0')
+
+    def test_a_substitution_warning_states_the_identity_the_reference_would_have_named(
+        tree: Path,
+    ) -> None:
+        """Two keys naming one stand-in are told apart only by what each replaces."""
+        (tree / "sibling.md").write_text(
+            DECLARED + "# Sibling\n\nSee [other rules](other.md).\n"
+        )
+        (tree / "other.md").write_text("# Other\n\nOther.\n")
+        linked(tree, "guide.md", "sibling.md")
+        stubbing(tree / "guide.md", "[{rules.md: stand-in.md}, {other.md: stand-in.md}]")
+        status, said = voices(tree, "-o", str(tree / "out"), MOCKED)
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:399: AssertionError
+___________ test_an_unused_key_warns_with_no_location_and_publishes ____________
+
+tree = PosixPath('/tmp/pytest-of-mike/pytest-84/test_an_unused_key_warns_with_0')
+
+    def test_an_unused_key_warns_with_no_location_and_publishes(tree: Path) -> None:
+        """A pair no link named has no link to point at."""
+        stating(tree / "guide.md", "[{unrelated.md: stand-in.md}]")
+        status, published = invoke(tree, "guide.md")
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:414: AssertionError
+_______ test_a_check_run_reports_the_substitution_and_publishes_nothing ________
+
+tree = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_check_run_reports_the_s0')
+
+    def test_a_check_run_reports_the_substitution_and_publishes_nothing(
+        tree: Path,
+    ) -> None:
+        """A pair applies under `-c`, which is how a substituted check runs in CI."""
+        stubbing(tree / "guide.md", "[{rules.md: stand-in.md}]")
+        status, said = voices(tree, "-c", "-o", str(tree / "out"), MOCKED)
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:436: AssertionError
+___________ test_a_section_key_leaves_the_rest_of_its_document_real ____________
+
+tree = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_section_key_leaves_the_0')
+
+    def test_a_section_key_leaves_the_rest_of_its_document_real(tree: Path) -> None:
+        """One branch is redirected and the rest of its document bundles as it ships."""
+        (tree / "guide.md").write_text(
+            DECLARED + "# Guide\n\nRequire [the rules](rules.md) whole.\n\n"
+            "Read [the escalation](rules.md#escalation) with it.\n"
+        )
+        (tree / "stand-in.md").write_text(
+            DECLARED + "# Stand-in\n\n## Escalation\n\nAsk the stand-in.\n"
+        )
+        stating(tree / "guide.md", "[{rules.md#escalation: stand-in.md}]")
+        status, published = invoke(tree, "guide.md")
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:460: AssertionError
+___ test_a_document_key_and_a_section_key_of_it_both_serve_their_references ____
+
+tree = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_document_key_and_a_sect1')
+
+    def test_a_document_key_and_a_section_key_of_it_both_serve_their_references(
+        tree: Path,
+    ) -> None:
+        """The narrower key takes the section, and the wider one takes the document."""
+        (tree / "guide.md").write_text(
+            DECLARED + "# Guide\n\nRequire [the rules](rules.md) whole.\n\n"
+            "Read [the escalation](rules.md#escalation) with it.\n"
+        )
+        (tree / "rules-copy.md").write_text(
+            DECLARED + "# Rules Copy\n\n## Escalation\n\nCopy.\n"
+        )
+        (tree / "escalation-copy.md").write_text(
+            DECLARED + "# Escalation Copy\n\n## Escalation\n\nEscalated.\n"
+        )
+        stating(
+            tree / "guide.md",
+            "[{rules.md: rules-copy.md}, {rules.md#escalation: escalation-copy.md}]",
+        )
+        status, published = invoke(tree, "guide.md")
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:485: AssertionError
+____________ test_a_substitute_that_is_also_a_key_is_read_from_disk ____________
+
+tree = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_substitute_that_is_also0')
+
+    def test_a_substitute_that_is_also_a_key_is_read_from_disk(tree: Path) -> None:
+        """A pair is applied once, so the second key is never followed."""
+        (tree / "first.md").write_text(DECLARED + "# First\n\nFirst.\n")
+        (tree / "second.md").write_text(DECLARED + "# Second\n\nSecond.\n")
+        (tree / "third.md").write_text(DECLARED + "# Third\n\nThird.\n")
+        (tree / "guide.md").write_text(
+            DECLARED + "# Guide\n\nRequire [the first](first.md) whole.\n"
+        )
+        stating(tree / "guide.md", "[{first.md: second.md}, {second.md: third.md}]")
+        status, said = voices(tree, "-o", str(tree / "out"), "guide.md")
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:502: AssertionError
+__ test_a_substitute_declaring_a_group_joins_it_under_its_own_member_heading ___
+
+tmp_path = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_substitute_declaring_a_0')
+
+    def test_a_substitute_declaring_a_group_joins_it_under_its_own_member_heading(
+        tmp_path: Path,
+    ) -> None:
+        """The substitute's group and depth decide its membership, not its key's."""
+        tree = group_tree(tmp_path)
+        stating(tree / "guide.md", "[{rules.md: stand-in.md}]")
+        status, published, _said = grouped(tree, "guide.md")
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:550: AssertionError
+_____________ test_a_substitute_declaring_no_group_joins_no_group ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_substitute_declaring_no0')
+
+    def test_a_substitute_declaring_no_group_joins_no_group(tmp_path: Path) -> None:
+        """No setting travels from the document the key named."""
+        tree = group_tree(tmp_path)
+        (tree / "plain.md").write_text(DECLARED + "# Plain\n\nA plain stand-in.\n")
+        stating(tree / "guide.md", "[{rules.md: plain.md}]")
+        status, published, _said = grouped(tree, "guide.md")
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:563: AssertionError
+______ test_the_group_a_substitute_declares_is_the_one_the_bundle_merges _______
+
+tmp_path = PosixPath('/tmp/pytest-of-mike/pytest-84/test_the_group_a_substitute_de0')
+
+    def test_the_group_a_substitute_declares_is_the_one_the_bundle_merges(
+        tmp_path: Path,
+    ) -> None:
+        """The authored target's own group declaration contributes nothing."""
+        tree = group_tree(tmp_path)
+        (tree / "rules.md").write_text(
+            "---\nprosiform:\n  default:\n    group: {authored: 2}\n---\n"
+            "# Rules\n\nEvery rule the tree under test holds.\n"
+        )
+        stating(tree / "guide.md", "[{rules.md: stand-in.md}]")
+        status, published, _said = grouped(tree, "guide.md")
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:579: AssertionError
+_________ test_a_group_conflict_names_the_substitutes_own_declaration __________
+
+tmp_path = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_group_conflict_names_th0')
+
+    def test_a_group_conflict_names_the_substitutes_own_declaration(
+        tmp_path: Path,
+    ) -> None:
+        """The declaration that disagrees is the substitute's, at its own position."""
+        tree = group_tree(tmp_path)
+        (tree / "stand-in.md").write_text(
+            "---\nprosiform:\n  default:\n    group: {rules: 3}\n---\n"
+            "# Stand-in\n\nThe stand-in preamble.\n"
+        )
+        stating(tree / "guide.md", "[{rules.md: stand-in.md}]")
+        status, _published, said = grouped(tree, "guide.md")
+        assert status == 1
+>       assert [one["code"] for one in said] == ["E_GROUP_CONFLICT"]
+E       AssertionError: assert ['E_INVALID_C...ION_METADATA'] == ['E_GROUP_CONFLICT']
+E         
+E         At index 0 diff: 'E_INVALID_CONVERSION_METADATA' != 'E_GROUP_CONFLICT'
+E         Use -v to get more diff
+
+src/tests/test_subst.py:596: AssertionError
+___________ test_a_substitutes_metadata_failure_names_the_substitute ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_substitutes_metadata_fa0')
+
+    def test_a_substitutes_metadata_failure_names_the_substitute(tmp_path: Path) -> None:
+        """The substitute's own declaration is the one whose field is refused."""
+        tree = group_tree(tmp_path)
+        (tree / "stand-in.md").write_text(
+            "---\nprosiform:\n  default:\n    group: rules\n---\n# Stand-in\n\nStand-in.\n"
+        )
+        stating(tree / "guide.md", "[{rules.md: stand-in.md}]")
+        status, _published, said = grouped(tree, "guide.md")
+        assert status == 1
+        assert [one["code"] for one in said] == ["E_INVALID_CONVERSION_METADATA"]
+>       assert said[0]["location"]["file"] == "stand-in.md"
+E       AssertionError: assert 'guide.md' == 'stand-in.md'
+E         
+E         - stand-in.md
+E         + guide.md
+
+src/tests/test_subst.py:610: AssertionError
+_________ test_a_substitute_reached_by_two_routes_joins_the_group_once _________
+
+tmp_path = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_substitute_reached_by_t0')
+
+    def test_a_substitute_reached_by_two_routes_joins_the_group_once(
+        tmp_path: Path,
+    ) -> None:
+        """One source is one capture, so one membership, however many links name it."""
+        tree = group_tree(tmp_path)
+        (tree / "notes.md").write_text(
+            "---\nprosiform:\n  default:\n    group: {rules: 2}\n---\n"
+            "The notes preamble, linking [the rules](rules.md).\n\n"
+            "## Scope\n\nThe notes' scope.\n"
+        )
+        stating(tree / "notes.md", "[{rules.md: stand-in.md}]")
+        stating(tree / "guide.md", "[{rules.md: stand-in.md}]")
+        status, published, _said = grouped(tree, "guide.md")
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:627: AssertionError
+_____ test_a_substitute_above_the_working_directory_reads_its_own_settings _____
+
+tmp_path = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_substitute_above_the_wo0')
+
+    def test_a_substitute_above_the_working_directory_reads_its_own_settings(
+        tmp_path: Path,
+    ) -> None:
+        """AC20's parent segment, read through the substitute's own bytes.
+    
+        A substitute side carrying `..` names a substitute above the invocation working
+        directory, and the group it joins is its own. Its links resolve from
+        the directory it sits in, and a link beside it naming a document that
+        declares nothing is carried as its author wrote it.
+        """
+        tree = tmp_path / "tree"
+        above = tmp_path / "above"
+        tree.mkdir()
+        above.mkdir()
+        (tree / "guide.md").write_text(
+            "---\nprosiform:\n  default:\n    group: {rules: 2}\n---\n"
+            "The guide preamble, linking [the rules](rules.md).\n\n"
+            "## Scope\n\nThe guide's scope.\n"
+        )
+        (tree / "rules.md").write_text("# Rules\n\nEvery rule.\n")
+        (above / "entry.md").write_text(
+            "---\nprosiform:\n  default:\n    group: {rules: 2}\n---\n"
+            "The stand-in preamble, linking [its detail](detail.md).\n\n"
+            "## Scope\n\nThe stand-in's scope.\n"
+        )
+        (above / "detail.md").write_text("# Detail\n\nBeside the stand-in.\n")
+        (tree / "out").mkdir()
+        stating(tree / "guide.md", "[{rules.md: ../above/entry.md}]")
+        status, said = voices(tree, "-o", str(tree / "out"), "guide.md")
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:663: AssertionError
+____________ test_a_deferred_target_is_redirected_to_the_substitute ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_deferred_target_is_redi0')
+
+    def test_a_deferred_target_is_redirected_to_the_substitute(tmp_path: Path) -> None:
+        """AC4: the destination a deferral publishes is the substitute's own path.
+    
+        A deferral bundles nothing here, so the substitute contributes no
+        content and no heading: what moves is the destination the later run
+        follows.
+        """
+        tree = withheld_tree(tmp_path)
+        stating(tree / "guide.md", "[{rules.md#escalation: stand-in.md#answers}]")
+        status, published, said = grouped(tree, "guide.md")
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:701: AssertionError
+___ test_a_deferred_destination_publishes_the_section_the_substitution_names ___
+
+tmp_path = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_deferred_destination_pu0')
+
+    def test_a_deferred_destination_publishes_the_section_the_substitution_names(
+        tmp_path: Path,
+    ) -> None:
+        """The resolved fragment is published, so a later run finds the section it names.
+    
+        A key carrying a section redirects the section with the document. The
+        run has confirmed the substitute carries it, so publishing the
+        authored fragment instead would name a section that need not exist
+        and a later run following the bundle would refuse.
+        """
+        tree = withheld_tree(tmp_path)
+        the_run = tree / "out" / "guide.bundles" / "guide.bundle.md"
+        stating(tree / "guide.md", "[{rules.md#escalation: stand-in.md#answers}]")
+>       assert grouped(tree, "guide.md")[0] == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:722: AssertionError
+________ test_a_deferred_targets_heading_is_confirmed_of_the_substitute ________
+
+tmp_path = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_deferred_targets_headin0')
+
+    def test_a_deferred_targets_heading_is_confirmed_of_the_substitute(
+        tmp_path: Path,
+    ) -> None:
+        """The document the run confirms is the one the later run reads."""
+        tree = withheld_tree(tmp_path)
+        stating(tree / "guide.md", "[{rules.md#escalation: stand-in.md#elsewhere}]")
+        status, said = voices(tree, "-o", str(tree / "out"), "guide.md")
+        assert status == 1
+>       assert [one["code"] for one in said] == ["E_TARGET_NOT_FOUND"]
+E       AssertionError: assert ['E_INVALID_C...ION_METADATA'] == ['E_TARGET_NOT_FOUND']
+E         
+E         At index 0 diff: 'E_INVALID_CONVERSION_METADATA' != 'E_TARGET_NOT_FOUND'
+E         Use -v to get more diff
+
+src/tests/test_subst.py:742: AssertionError
+______ test_a_dispatched_target_is_redirected_and_its_substitute_bundled _______
+
+tmp_path = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_dispatched_target_is_re0')
+
+    def test_a_dispatched_target_is_redirected_and_its_substitute_bundled(
+        tmp_path: Path,
+    ) -> None:
+        """A dispatch bundles the substitute, not the target."""
+        (tmp_path / "out").mkdir()
+        (tmp_path / "guide.md").write_text(
+            DECLARED + "# Guide\n\n## Steps\n\nApply [\u21c9 the rules](rules.md).\n"
+        )
+        (tmp_path / "rules.md").write_text(
+            DECLARED + "# Rules\n\nEvery rule the tree holds.\n"
+        )
+        (tmp_path / "stand-in.md").write_text(
+            DECLARED + "# Stand-in\n\nEvery rule the stand-in holds.\n"
+        )
+        stating(tmp_path / "guide.md", "[{rules.md: stand-in.md}]")
+        status, said = voices(tmp_path, "-o", str(tmp_path / "out"), "guide.md")
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:762: AssertionError
+_______ test_a_parallel_dispatched_target_is_redirected_and_listed_once ________
+
+tmp_path = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_parallel_dispatched_tar0')
+
+    def test_a_parallel_dispatched_target_is_redirected_and_listed_once(
+        tmp_path: Path,
+    ) -> None:
+        """The set a parallel mark publishes lists the substitute's bundle."""
+        (tmp_path / "out").mkdir()
+        (tmp_path / "guide.md").write_text(
+            DECLARED
+            + "# Guide\n\n## Steps\n\nRun [\u2afd the rules](rules.md) beside the rest.\n"
+        )
+        (tmp_path / "rules.md").write_text(
+            DECLARED + "# Rules\n\nEvery rule the tree holds.\n"
+        )
+        (tmp_path / "stand-in.md").write_text(
+            DECLARED + "# Stand-in\n\nEvery rule the stand-in holds.\n"
+        )
+        stating(tmp_path / "guide.md", "[{rules.md: stand-in.md}]")
+        status, said = voices(tmp_path, "-o", str(tmp_path / "out"), "guide.md")
+>       assert status == 0
+E       assert 1 == 0
+
+src/tests/test_subst.py:793: AssertionError
+________________ test_a_folder_side_is_refused_naming_the_entry ________________
+
+tree = PosixPath('/tmp/pytest-of-mike/pytest-84/test_a_folder_side_is_refused_0')
+
+    def test_a_folder_side_is_refused_naming_the_entry(tree: Path) -> None:
+        """A pair names one document or one section, so a separator ending a side fails."""
+        presetted(tree, "  default:\n    subst: {pairs: [{rules/: stubs/}]}\n")
+        status, said = voices(tree, "-c", "-o", str(tree / "out"), "guide.md")
+        assert status == 1
+        assert [one["code"] for one in said] == ["E_INVALID_CONVERSION_METADATA"]
+>       assert "prosiform.default.subst[0] side 'rules/'" in said[0]["message"]
+E       assert "prosiform.default.subst[0] side 'rules/'" in "prosiform.default.subst.pairs[0] side 'rules/' ends in a path separator, so it names a folder, and a pair names one document or one section"
+
+src/tests/test_subst.py:1086: AssertionError
+=========================== short test summary info ============================
+FAILED src/tests/test_cli.py::test_a_subst_rule_stated_twice_or_against_itself_is_refused[entries0-prosiform.default.subst[1] key 'rules.md#Checks' names the identity]
+FAILED src/tests/test_cli.py::test_a_subst_rule_stated_twice_or_against_itself_is_refused[entries1-prosiform.default.subst[1] key 'notes/../rules.md' names the identity]
+FAILED src/tests/test_cli.py::test_a_subst_rule_stated_twice_or_against_itself_is_refused[entries2-prosiform.default.subst[0] maps 'guide.md#Checks' to '#Checks', which name one identity]
+FAILED src/tests/test_cli.py::test_a_subst_side_is_read_by_the_reference_grammar[{rules.md: "stub%zz.md"}-stub%zz.md-carries the escape '%zz']
+FAILED src/tests/test_cli.py::test_a_subst_side_is_read_by_the_reference_grammar[{rules.md: "stub%2Fx.md"}-stub%2Fx.md-decodes to a path separator]
+FAILED src/tests/test_cli.py::test_a_subst_side_is_read_by_the_reference_grammar[{"/rules.md": stub.md}-/rules.md-names the root-relative path]
+FAILED src/tests/test_cli.py::test_a_subst_side_is_read_by_the_reference_grammar[{"C:/rules.md": stub.md}-C:/rules.md-names the drive path]
+FAILED src/tests/test_cli.py::test_a_subst_side_is_read_by_the_reference_grammar[{"rules\\\\x.md": stub.md}-rules\\x.md-with a backslash]
+FAILED src/tests/test_cli.py::test_a_subst_side_is_read_by_the_reference_grammar[{rules.md: "https://example.com/stub.md"}-https://example.com/stub.md-carries a scheme or an authority, so it names no local document]
+FAILED src/tests/test_cli.py::test_a_subst_pair_the_reference_grammar_reads_is_admitted
+FAILED src/tests/test_cli.py::test_a_routing_pair_naming_a_section_is_named_by_a_link_to_it
+FAILED src/tests/test_cli.py::test_a_routing_pair_no_link_of_its_document_names_warns_unused
+FAILED src/tests/test_cli.py::test_a_stand_in_beside_a_routing_pair_still_warns
+FAILED src/tests/test_cli.py::test_a_stand_in_no_selected_link_uses_still_warns_unused
+FAILED src/tests/test_example_project_lifecycle.py::test_an_adapter_binds_through_one_preset_and_one_link
+FAILED src/tests/test_metadata.py::test_every_key_names_a_preset_holding_a_mapping
+FAILED src/tests/test_metadata.py::test_subst_holds_a_list - AssertionError: ...
+FAILED src/tests/test_metadata.py::test_a_choice_line_declares_an_alternative
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it["rules.md=stub.md"-0-"rules.md=stub.md"-must be a mapping]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: stub.md}, {a.md: b.md, c.md: d.md}-1-{a.md: b.md, c.md: d.md}-must be a mapping]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{}-0-{}-must be a mapping]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[[rules.md, stub.md]-0-[rules.md, stub.md]-must be a mapping]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[3-0-3-must be a mapping]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[null-0-null-must be a mapping]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{3: stub.md}-0-{3: stub.md}-must name its original reference with a string key]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: 3}-0-{rules.md: 3}-must map a nonempty original]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: null}-0-{rules.md: null}-must map a nonempty original]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: [a.md]}-0-{rules.md: [a.md]}-must map a nonempty]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{rules.md: ""}-0-{rules.md: ""}-must map a nonempty original]
+FAILED src/tests/test_metadata.py::test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it[{"": stub.md}-0-{"": stub.md}-must map a nonempty original]
+FAILED src/tests/test_stub_presets.py::test_a_stub_below_the_entry_is_refused
+FAILED src/tests/test_subst.py::test_a_pair_publishes_the_substitute - assert...
+FAILED src/tests/test_subst.py::test_a_document_key_and_a_section_key_of_it_are_two_keys
+FAILED src/tests/test_subst.py::test_a_title_carrying_a_withheld_link_is_headed_by_the_text_it_emits
+FAILED src/tests/test_subst.py::test_a_substitution_warning_names_the_link_its_destination_and_the_substitute
+FAILED src/tests/test_subst.py::test_a_substitution_warning_states_the_identity_the_reference_would_have_named
+FAILED src/tests/test_subst.py::test_an_unused_key_warns_with_no_location_and_publishes
+FAILED src/tests/test_subst.py::test_a_check_run_reports_the_substitution_and_publishes_nothing
+FAILED src/tests/test_subst.py::test_a_section_key_leaves_the_rest_of_its_document_real
+FAILED src/tests/test_subst.py::test_a_document_key_and_a_section_key_of_it_both_serve_their_references
+FAILED src/tests/test_subst.py::test_a_substitute_that_is_also_a_key_is_read_from_disk
+FAILED src/tests/test_subst.py::test_a_substitute_declaring_a_group_joins_it_under_its_own_member_heading
+FAILED src/tests/test_subst.py::test_a_substitute_declaring_no_group_joins_no_group
+FAILED src/tests/test_subst.py::test_the_group_a_substitute_declares_is_the_one_the_bundle_merges
+FAILED src/tests/test_subst.py::test_a_group_conflict_names_the_substitutes_own_declaration
+FAILED src/tests/test_subst.py::test_a_substitutes_metadata_failure_names_the_substitute
+FAILED src/tests/test_subst.py::test_a_substitute_reached_by_two_routes_joins_the_group_once
+FAILED src/tests/test_subst.py::test_a_substitute_above_the_working_directory_reads_its_own_settings
+FAILED src/tests/test_subst.py::test_a_deferred_target_is_redirected_to_the_substitute
+FAILED src/tests/test_subst.py::test_a_deferred_destination_publishes_the_section_the_substitution_names
+FAILED src/tests/test_subst.py::test_a_deferred_targets_heading_is_confirmed_of_the_substitute
+FAILED src/tests/test_subst.py::test_a_dispatched_target_is_redirected_and_its_substitute_bundled
+FAILED src/tests/test_subst.py::test_a_parallel_dispatched_target_is_redirected_and_listed_once
+FAILED src/tests/test_subst.py::test_a_folder_side_is_refused_naming_the_entry
+ERROR src/tests/test_linked_bootstrap.py::test_three_skill_links_are_independent_runs
+ERROR src/tests/test_linked_bootstrap.py::test_a_declaring_link_above_the_invocation_directory_is_bundled
+ERROR src/tests/test_linked_bootstrap.py::test_section_selection_keeps_the_entry_settings
+ERROR src/tests/test_linked_bootstrap.py::test_a_named_folder_and_the_working_directory_carry_one_bundle
+ERROR src/tests/test_linked_bootstrap.py::test_repeated_target_is_included_once
+ERROR src/tests/test_linked_bootstrap.py::test_a_shared_source_is_captured_once
+ERROR src/tests/test_linked_bootstrap.py::test_rewritten_destinations_are_stable
+ERROR src/tests/test_linked_bootstrap.py::test_depth_conflict_preserves_existing_output
+ERROR src/tests/test_linked_bootstrap.py::test_invalid_metadata_publishes_nothing[2]
+ERROR src/tests/test_linked_bootstrap.py::test_invalid_metadata_publishes_nothing[True]
+ERROR src/tests/test_linked_bootstrap.py::test_invalid_metadata_publishes_nothing[0]
+ERROR src/tests/test_linked_bootstrap.py::test_invalid_metadata_publishes_nothing[7]
+ERROR src/tests/test_linked_bootstrap.py::test_inventory_links_each_retained_run
+sbx: exit 1; writable: /tmp /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata (name more with SBX_EXTRA_ROOTS=dir1:dir2)

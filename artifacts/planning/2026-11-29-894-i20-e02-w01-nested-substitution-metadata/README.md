@@ -19,6 +19,8 @@ Implement canonical nested substitution metadata, convert maintained sources and
 
 | [additional-source-inventory.json](additional-source-inventory.json) | Exact further active input paths and pre-change hashes |
 
+| [fit-checkpoint/README.md](fit-checkpoint/README.md) | Held candidate, focused checks, exact source/bundle hashes and failed observations |
+
 ## Links
 
 - [Epic](https://github.com/m2ux/prosiform/issues/894)

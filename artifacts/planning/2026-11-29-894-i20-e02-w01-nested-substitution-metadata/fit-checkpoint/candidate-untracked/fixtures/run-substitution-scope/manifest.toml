@@ -1,0 +1,12 @@
+description = "An entry profile supplies key-relative configuration to a dispatched child while the harness stays local. The child carries the selected field and publishes a concrete deferred field reference."
+
+clauses = ["Conversion metadata — subst holds colon pairs", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ['[Entry](entry.md "codex, fixture")']
+
+[expected]
+exit_status = 0
+bundles = ["expected/child.bundle.md", "expected/entry-codex+fixture.bundle.md"]
+diagnostics = []

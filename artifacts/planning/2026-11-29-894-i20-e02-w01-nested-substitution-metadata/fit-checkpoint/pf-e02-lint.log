@@ -1,0 +1,1397 @@
+EXE001 Shebang is present but file is not executable
+ --> checks/conformance.py:1:1
+  |
+1 | #!/usr/bin/env python3
+  | ^^^^^^^^^^^^^^^^^^^^^^
+2 | """Report which behavioural clause of the design each fixture exercises.
+  |
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> checks/conformance.py:687:9
+    |
+685 |       lines += [
+686 |           "",
+687 | /         f"conformance report: {len(found.mapping)} clause(s) the design states, "
+688 | |         f"{len(found.uncovered)} covered by no fixture, "
+689 | |         f"{len(found.unnamed)} declaration(s) naming no clause; "
+690 | |         f"{counted['reached']} declared name(s) reached, "
+691 | |         f"{counted['unfixturable']} unfixturable, "
+692 | |         f"{len(found.unreported)} declared code(s) the build reports nowhere, "
+693 | |         f"{len(found.surplus)} reported code(s) the contract declares nowhere, "
+694 | |         f"{len(RECORDED)} clause(s) no run states, "
+695 | |         f"{len(SECTIONS)} section(s) stating no behaviour, "
+696 | |         f"{len(listed())} installation claim(s) no run observes",
+    | |________________________________________________________________^
+697 |       ]
+698 |       return "\n".join(lines) + "\n"
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+686 |         "",
+    -         f"conformance report: {len(found.mapping)} clause(s) the design states, "
+687 +         (f"conformance report: {len(found.mapping)} clause(s) the design states, "
+688 |         f"{len(found.uncovered)} covered by no fixture, "
+--------------------------------------------------------------------------------
+695 |         f"{len(SECTIONS)} section(s) stating no behaviour, "
+    -         f"{len(listed())} installation claim(s) no run observes",
+696 +         f"{len(listed())} installation claim(s) no run observes"),
+697 |     ]
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+EXE001 Shebang is present but file is not executable
+ --> checks/corpus.py:1:1
+  |
+1 | #!/usr/bin/env python3
+  | ^^^^^^^^^^^^^^^^^^^^^^
+2 | """Run every fixture the corpus holds against the build under test.
+  |
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> checks/corpus.py:155:17
+    |
+153 |           if self.verdict is Verdict.UNEXPECTED_PASS:
+154 |               return [
+155 | /                 f"{self.result.fixture}: meets its manifest while awaiting "
+156 | |                 f"{self.awaiting}",
+    | |__________________________________^
+157 |                   f"  remove awaiting = {self.awaiting!r} from "
+158 |                   f"{self.result.fixture}/{MANIFEST_NAME}",
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+154 |             return [
+    -                 f"{self.result.fixture}: meets its manifest while awaiting "
+    -                 f"{self.awaiting}",
+155 +                 (f"{self.result.fixture}: meets its manifest while awaiting "
+156 +                 f"{self.awaiting}"),
+157 |                 f"  remove awaiting = {self.awaiting!r} from "
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> checks/corpus.py:157:17
+    |
+155 |                   f"{self.result.fixture}: meets its manifest while awaiting "
+156 |                   f"{self.awaiting}",
+157 | /                 f"  remove awaiting = {self.awaiting!r} from "
+158 | |                 f"{self.result.fixture}/{MANIFEST_NAME}",
+    | |________________________________________________________^
+159 |               ]
+160 |           if self.undeclared:
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+156 |                 f"{self.awaiting}",
+    -                 f"  remove awaiting = {self.awaiting!r} from "
+    -                 f"{self.result.fixture}/{MANIFEST_NAME}",
+157 +                 (f"  remove awaiting = {self.awaiting!r} from "
+158 +                 f"{self.result.fixture}/{MANIFEST_NAME}"),
+159 |             ]
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+EXE001 Shebang is present but file is not executable
+ --> checks/independence.py:1:1
+  |
+1 | #!/usr/bin/env python3
+  | ^^^^^^^^^^^^^^^^^^^^^^
+2 | """Assert the corpus and its report name no implementation.
+  |
+
+EXE001 Shebang is present but file is not executable
+ --> checks/invocation.py:1:1
+  |
+1 | #!/usr/bin/env python3
+  | ^^^^^^^^^^^^^^^^^^^^^^
+2 | """Assert the documented invocation is the invocation the command offers.
+  |
+
+EXE001 Shebang is present but file is not executable
+ --> checks/layout.py:1:1
+  |
+1 | #!/usr/bin/env python3
+  | ^^^^^^^^^^^^^^^^^^^^^^
+2 | """Assert the repository carries the trees the build needs.
+  |
+
+EXE001 Shebang is present but file is not executable
+ --> checks/links.py:1:1
+  |
+1 | #!/usr/bin/env python3
+  | ^^^^^^^^^^^^^^^^^^^^^^
+2 | """Assert every reference every document the repository owns resolves.
+  |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> checks/links.py:169:18
+    |
+167 |     """The commit one ref name resolves to, read from git."""
+168 |     for candidate in (f"origin/{name}", name):
+169 |         result = subprocess.run(
+    |                  ^^^^^^^^^^^^^^
+170 |             ["git", "rev-parse", "--verify", "--quiet", f"{candidate}^{{commit}}"],
+171 |             cwd=ROOT,
+    |
+help: Add explicit `check=False`
+    |
+170 |             ["git", "rev-parse", "--verify", "--quiet", f"{candidate}^{{commit}}"],
+    -             cwd=ROOT,
+171 +             check=False, cwd=ROOT,
+172 |             capture_output=True,
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> checks/links.py:204:14
+    |
+203 | def git_show(ref: str, path: str) -> str | None:
+204 |     result = subprocess.run(
+    |              ^^^^^^^^^^^^^^
+205 |         ["git", "show", f"{ref}:{path}"],
+206 |         cwd=ROOT,
+    |
+help: Add explicit `check=False`
+    |
+205 |         ["git", "show", f"{ref}:{path}"],
+    -         cwd=ROOT,
+206 +         check=False, cwd=ROOT,
+207 |         capture_output=True,
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> checks/links.py:214:14
+    |
+213 | def git_path_exists(ref: str, path: str) -> bool:
+214 |     result = subprocess.run(
+    |              ^^^^^^^^^^^^^^
+215 |         ["git", "cat-file", "-e", f"{ref}:{path}"],
+216 |         cwd=ROOT,
+    |
+help: Add explicit `check=False`
+    |
+215 |         ["git", "cat-file", "-e", f"{ref}:{path}"],
+    -         cwd=ROOT,
+216 +         check=False, cwd=ROOT,
+217 |         capture_output=True,
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+   --> checks/links.py:238:5
+    |
+236 |       if not resolved.exists():
+237 |           return f"{path_part} does not exist"
+238 | /     if fragment and resolved.suffix in (".md", ".markdown"):
+239 | |         if fragment not in fragments_of(resolved.read_text()):
+    | |______________________________________________________________^
+240 |               return f"no heading in {path_part} generates #{fragment}"
+241 |       return None
+    |
+help: Combine `if` statements using `and`
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> checks/links.py:306:18
+    |
+304 |     """
+305 |     try:
+306 |         result = subprocess.run(
+    |                  ^^^^^^^^^^^^^^
+307 |             ["gh", "api", "--include", "--silent", *arguments],
+308 |             capture_output=True,
+    |
+help: Add explicit `check=False`
+    |
+307 |             ["gh", "api", "--include", "--silent", *arguments],
+    -             capture_output=True,
+308 +             check=False, capture_output=True,
+309 |             text=True,
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+EXE001 Shebang is present but file is not executable
+ --> checks/manifests.py:1:1
+  |
+1 | #!/usr/bin/env python3
+  | ^^^^^^^^^^^^^^^^^^^^^^
+2 | """Read and validate a fixture manifest against the corpus schema.
+  |
+
+EXE001 Shebang is present but file is not executable
+ --> checks/reachability.py:1:1
+  |
+1 | #!/usr/bin/env python3
+  | ^^^^^^^^^^^^^^^^^^^^^^
+2 | """Assert every function and method the package defines is reached.
+  |
+
+EXE001 Shebang is present but file is not executable
+ --> checks/releases.py:1:1
+  |
+1 | #!/usr/bin/env python3
+  | ^^^^^^^^^^^^^^^^^^^^^^
+2 | """Assert the release tags naming the commit under test state what its build reports.
+  |
+
+EXE001 Shebang is present but file is not executable
+ --> checks/render.py:1:1
+  |
+1 | #!/usr/bin/env python3
+  | ^^^^^^^^^^^^^^^^^^^^^^
+2 | """Assert each diagram link form the corpus bundles renders as a followable link.
+  |
+
+PLR0402 [*] Use `from xml.etree import ElementTree` in lieu of alias
+  --> checks/render.py:46:8
+   |
+44 | import tempfile
+45 | import tomllib
+46 | import xml.etree.ElementTree as ElementTree
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+47 | from pathlib import Path
+   |
+help: Replace with `from xml.etree import ElementTree`
+   |
+45 | import tomllib
+   - import xml.etree.ElementTree as ElementTree
+46 + from xml.etree import ElementTree
+47 | from pathlib import Path
+   |
+
+EXE001 Shebang is present but file is not executable
+ --> checks/restate.py:1:1
+  |
+1 | #!/usr/bin/env python3
+  | ^^^^^^^^^^^^^^^^^^^^^^
+2 | """Restate each stale fixture's expected bundles from the build under test.
+  |
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> checks/runner.py:388:25
+    |
+386 |                       f"for",
+387 |                       (
+388 | /                         f"{count(len(one.data), 'byte')} written, "
+389 | |                         f"beginning {render(one.data[:WINDOW])}",
+    | |________________________________________________________________^
+390 |                       ),
+391 |                   )
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+387 |                     (
+    -                         f"{count(len(one.data), 'byte')} written, "
+    -                         f"beginning {render(one.data[:WINDOW])}",
+388 +                         (f"{count(len(one.data), 'byte')} written, "
+389 +                         f"beginning {render(one.data[:WINDOW])}"),
+390 |                     ),
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+EXE001 Shebang is present but file is not executable
+ --> checks/smoke.py:1:1
+  |
+1 | #!/usr/bin/env python3
+  | ^^^^^^^^^^^^^^^^^^^^^^
+2 | """Assert the build installs and its entry point resolves without a checkout.
+  |
+
+EXE001 Shebang is present but file is not executable
+ --> checks/tables.py:1:1
+  |
+1 | #!/usr/bin/env python3
+  | ^^^^^^^^^^^^^^^^^^^^^^
+2 | """Assert the documentation tables name what the project declares and nothing else.
+  |
+
+RUF059 Unpacked variable `value` is never used
+   --> checks/tests/test_authoring.py:99:24
+    |
+ 97 |     tokens = iter(argv)
+ 98 |     for token in tokens:
+ 99 |         option, equal, value = token.partition("=")
+    |                        ^^^^^
+100 |         if option in TAKES_VALUE:
+101 |             if not equal:
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+98  |     for token in tokens:
+    -         option, equal, value = token.partition("=")
+99  +         option, equal, _value = token.partition("=")
+100 |         if option in TAKES_VALUE:
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+C402 Unnecessary generator (rewrite as a dict comprehension)
+   --> checks/tests/test_conformance.py:237:14
+    |
+236 |   def test_a_clause_a_fixture_names_carries_that_fixture(corpus: Path) -> None:
+237 |       mapped = dict(
+    |  ______________^
+238 | |         (clause.name, where)
+239 | |         for clause, where in report(DESIGN, corpus, REPORTED).mapping
+240 | |     )
+    | |_____^
+241 |       entry = "family/a-file-heading-naming-one-group"
+242 |       assert mapped["File heading — Link text"] == (entry,)
+    |
+help: Rewrite as a dict comprehension
+    |
+236 | def test_a_clause_a_fixture_names_carries_that_fixture(corpus: Path) -> None:
+    -     mapped = dict(
+    -         (clause.name, where)
+237 +     mapped = {
+238 +         clause.name: where
+239 |         for clause, where in report(DESIGN, corpus, REPORTED).mapping
+    -     )
+240 +     }
+241 |     entry = "family/a-file-heading-naming-one-group"
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+C402 Unnecessary generator (rewrite as a dict comprehension)
+   --> checks/tests/test_conformance.py:249:14
+    |
+247 |       corpus: Path,
+248 |   ) -> None:
+249 |       mapped = dict(
+    |  ______________^
+250 | |         (clause.name, where)
+251 | |         for clause, where in report(DESIGN, corpus, REPORTED).mapping
+252 | |     )
+    | |_____^
+253 |       assert mapped["Block boundaries"] == ("family/a-file-heading-naming-one-group",)
+    |
+help: Rewrite as a dict comprehension
+    |
+248 | ) -> None:
+    -     mapped = dict(
+    -         (clause.name, where)
+249 +     mapped = {
+250 +         clause.name: where
+251 |         for clause, where in report(DESIGN, corpus, REPORTED).mapping
+    -     )
+252 +     }
+253 |     assert mapped["Block boundaries"] == ("family/a-file-heading-naming-one-group",)
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF100 [*] Unused `noqa` directive (non-enabled: `N815`)
+  --> checks/tests/test_links.py:89:27
+   |
+87 |             self.end_headers()
+88 |
+89 |         do_HEAD = answer  # noqa: N815 - the server's own spelling
+   |                           ^^^^^^^^^^^^
+90 |         do_GET = answer  # noqa: N815 - the server's own spelling
+   |
+help: Remove unused `noqa` directive
+   |
+88 |
+   -         do_HEAD = answer  # noqa: N815 - the server's own spelling
+89 +         do_HEAD = answer
+90 |         do_GET = answer  # noqa: N815 - the server's own spelling
+   |
+
+RUF100 [*] Unused `noqa` directive (non-enabled: `N815`)
+  --> checks/tests/test_links.py:90:26
+   |
+89 |         do_HEAD = answer  # noqa: N815 - the server's own spelling
+90 |         do_GET = answer  # noqa: N815 - the server's own spelling
+   |                          ^^^^^^^^^^^^
+91 |
+92 |         def log_message(self, format: str, *args: object) -> None:
+   |
+help: Remove unused `noqa` directive
+   |
+89 |         do_HEAD = answer  # noqa: N815 - the server's own spelling
+   -         do_GET = answer  # noqa: N815 - the server's own spelling
+90 +         do_GET = answer
+91 |
+   |
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> checks/tests/test_links.py:583:9
+    |
+581 |       failures, _ = links.check(document, online=False)
+582 |       assert failures == [
+583 | /         f"{PREFIX}topic/missing.md — missing.md does not exist on "
+584 | |         f"topic at {commit[:12]}"
+    | |_________________________________^
+585 |       ]
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+582 |     assert failures == [
+    -         f"{PREFIX}topic/missing.md — missing.md does not exist on "
+    -         f"topic at {commit[:12]}"
+583 +         (f"{PREFIX}topic/missing.md — missing.md does not exist on "
+584 +         f"topic at {commit[:12]}")
+585 |     ]
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+  --> checks/tests/test_reachability.py:43:9
+   |
+41 |       directory = package(tmp_path, a="def loop(n):\n    return loop(n - 1)\n")
+42 |       assert failures(directory) == [
+43 | /         "pkg.a.loop is named nowhere in the package and no reason states what "
+44 | |         "reaches it"
+   | |____________________^
+45 |       ]
+   |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+   |
+42 |     assert failures(directory) == [
+   -         "pkg.a.loop is named nowhere in the package and no reason states what "
+   -         "reaches it"
+43 +         ("pkg.a.loop is named nowhere in the package and no reason states what "
+44 +         "reaches it")
+45 |     ]
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> checks/tests/test_reachability.py:107:9
+    |
+105 |       directory = package(tmp_path, a="def used():\n    pass\n\nused()\n")
+106 |       assert failures(directory, listed={"pkg.a.used": "a caller"}) == [
+107 | /         "pkg.a.used is listed as reached from outside the package, and the "
+108 | |         "package names it"
+    | |__________________________^
+109 |       ]
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+106 |     assert failures(directory, listed={"pkg.a.used": "a caller"}) == [
+    -         "pkg.a.used is listed as reached from outside the package, and the "
+    -         "package names it"
+107 +         ("pkg.a.used is listed as reached from outside the package, and the "
+108 +         "package names it")
+109 |     ]
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> checks/tests/test_reachability.py:130:9
+    |
+128 |           "def run():\n    error = 1\n    return error\n\nrun()\n",
+129 |           "def run(error):\n    return error\n\nrun(1)\n",
+130 | /         "def run():\n    try:\n        pass\n    except OSError as error:\n"
+131 | |         "        raise ValueError(error) from error\n\nrun()\n",
+    | |_______________________________________________________________^
+132 |           "def run(items):\n    for error in items:\n        print(error)\n\nrun([])\n",
+133 |           "def run(items):\n    return [error for error in items]\n\nrun([])\n",
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+129 |         "def run(error):\n    return error\n\nrun(1)\n",
+    -         "def run():\n    try:\n        pass\n    except OSError as error:\n"
+    -         "        raise ValueError(error) from error\n\nrun()\n",
+130 +         ("def run():\n    try:\n        pass\n    except OSError as error:\n"
+131 +         "        raise ValueError(error) from error\n\nrun()\n"),
+132 |         "def run(items):\n    for error in items:\n        print(error)\n\nrun([])\n",
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> checks/tests/test_releases.py:107:9
+    |
+105 |       tag(repository, "contract/v0.15.0", "python/v0.16.2")
+106 |       assert check(repository)[1] == [
+107 | /         "python/v0.16.2: implements contract revision 0.16, "
+108 | |         "and contract/v0.15.0 beside it names 0.15"
+    | |___________________________________________________^
+109 |       ]
+110 |       monkeypatch.setattr("releases.ROOT", repository)
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+106 |     assert check(repository)[1] == [
+    -         "python/v0.16.2: implements contract revision 0.16, "
+    -         "and contract/v0.15.0 beside it names 0.15"
+107 +         ("python/v0.16.2: implements contract revision 0.16, "
+108 +         "and contract/v0.15.0 beside it names 0.15")
+109 |     ]
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> checks/tests/test_releases.py:120:9
+    |
+118 |       tag(repository, "contract/v0.16.2", "python/v1.16.2")
+119 |       assert check(repository)[1] == [
+120 | /         "python/v1.16.2: implements contract revision 1.16, "
+121 | |         "and contract/v0.16.2 beside it names 0.16"
+    | |___________________________________________________^
+122 |       ]
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+119 |     assert check(repository)[1] == [
+    -         "python/v1.16.2: implements contract revision 1.16, "
+    -         "and contract/v0.16.2 beside it names 0.16"
+120 +         ("python/v1.16.2: implements contract revision 1.16, "
+121 +         "and contract/v0.16.2 beside it names 0.16")
+122 |     ]
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+EXE001 Shebang is present but file is not executable
+ --> checks/triage.py:1:1
+  |
+1 | #!/usr/bin/env python3
+  | ^^^^^^^^^^^^^^^^^^^^^^
+2 | """Name each stale fixture under the drift category its difference falls in.
+  |
+
+EXE001 Shebang is present but file is not executable
+ --> checks/vocabulary.py:1:1
+  |
+1 | #!/usr/bin/env python3
+  | ^^^^^^^^^^^^^^^^^^^^^^
+2 | """Assert the glossary, the contract and the documentation carry one vocabulary.
+  |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+  --> checks/vocabulary.py:69:18
+   |
+67 | def git_ref(name: str) -> str:
+68 |     for candidate in (f"origin/{name}", name):
+69 |         result = subprocess.run(
+   |                  ^^^^^^^^^^^^^^
+70 |             ["git", "rev-parse", "--verify", "--quiet", f"{candidate}^{{commit}}"],
+71 |             cwd=ROOT,
+   |
+help: Add explicit `check=False`
+   |
+70 |             ["git", "rev-parse", "--verify", "--quiet", f"{candidate}^{{commit}}"],
+   -             cwd=ROOT,
+71 +             check=False, cwd=ROOT,
+72 |             capture_output=True,
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PLW1510 `subprocess.run` without explicit `check` argument
+  --> checks/vocabulary.py:84:14
+   |
+83 | def git_show(ref: str, path: str) -> str:
+84 |     result = subprocess.run(
+   |              ^^^^^^^^^^^^^^
+85 |         ["git", "show", f"{ref}:{path}"], cwd=ROOT, capture_output=True, text=True
+86 |     )
+   |
+help: Add explicit `check=False`
+   |
+84 |     result = subprocess.run(
+   -         ["git", "show", f"{ref}:{path}"], cwd=ROOT, capture_output=True, text=True
+85 +         ["git", "show", f"{ref}:{path}"], check=False, cwd=ROOT, capture_output=True, text=True
+86 |     )
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> evals/diagram-following/report.py:383:9
+    |
+381 |           + ", ".join(f"`{model}`" for model in built["models"])
+382 |           + f"; {built['repetitions']} repetitions.",
+383 | /         f"- **Sessions:** {built['started']} of {built['sessions']} started; "
+384 | |         f"{len(built['not_started'])} not started.",
+    | |___________________________________________________^
+385 |           f"- **Tokens:** {built['tokens']}.",
+386 |           managed_line(built["managed"]),
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+382 |         + f"; {built['repetitions']} repetitions.",
+    -         f"- **Sessions:** {built['started']} of {built['sessions']} started; "
+    -         f"{len(built['not_started'])} not started.",
+383 +         (f"- **Sessions:** {built['started']} of {built['sessions']} started; "
+384 +         f"{len(built['not_started'])} not started."),
+385 |         f"- **Tokens:** {built['tokens']}.",
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> evals/diagram-following/report.py:393:13
+    |
+391 |       if built["state"] == REFUSED:
+392 |           lines += [
+393 | /             f"- **State:** `{REFUSED}` — every session reported an error, so the "
+394 | |             "run entered no state and its pass rates are no result.",
+    | |____________________________________________________________________^
+395 |               f"- **Reason:** {built['reason']}",
+396 |               "- **Baseline:** not compared, since a refused run has no pass rate.",
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+392 |         lines += [
+    -             f"- **State:** `{REFUSED}` — every session reported an error, so the "
+    -             "run entered no state and its pass rates are no result.",
+393 +             (f"- **State:** `{REFUSED}` — every session reported an error, so the "
+394 +             "run entered no state and its pass rates are no result."),
+395 |             f"- **Reason:** {built['reason']}",
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> evals/diagram-following/report.py:398:13
+    |
+396 |               "- **Baseline:** not compared, since a refused run has no pass rate.",
+397 |               "",
+398 | /             "No row is given and nothing is compared with a baseline. Run the "
+399 | |             "matrix again once the agent accepts sessions.",
+    | |___________________________________________________________^
+400 |           ]
+401 |           return "\n".join(lines) + "\n"
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+397 |             "",
+    -             "No row is given and nothing is compared with a baseline. Run the "
+    -             "matrix again once the agent accepts sessions.",
+398 +             ("No row is given and nothing is compared with a baseline. Run the "
+399 +             "matrix again once the agent accepts sessions."),
+400 |         ]
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> evals/diagram-following/test_codex_agent.py:659:11
+    |
+657 |         reasoning_effort="medium",
+658 |     )
+659 |     ran = subprocess.run(
+    |           ^^^^^^^^^^^^^^
+660 |         argv,
+661 |         input="Follow workflow.md.",
+    |
+help: Add explicit `check=False`
+    |
+660 |         argv,
+    -         input="Follow workflow.md.",
+661 +         check=False, input="Follow workflow.md.",
+662 |         cwd=tmp_path,
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> evals/diagram-following/test_codex_agent.py:724:11
+    |
+722 |         reasoning_effort="medium",
+723 |     )
+724 |     ran = subprocess.run(
+    |           ^^^^^^^^^^^^^^
+725 |         argv,
+726 |         input="Follow the skill.",
+    |
+help: Add explicit `check=False`
+    |
+725 |         argv,
+    -         input="Follow the skill.",
+726 +         check=False, input="Follow the skill.",
+727 |         cwd=tmp_path,
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> evals/diagram-following/test_codex_agent.py:969:11
+    |
+967 |     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "config"))
+968 |     monkeypatch.setenv("STUB_CODEX_CHILD", "1")
+969 |     ran = subprocess.run(
+    |           ^^^^^^^^^^^^^^
+970 |         Codex().argv(
+971 |             [sys.executable, str(STUB_SERVER)],
+    |
+help: Add explicit `check=False`
+    |
+975 |         ),
+    -         input="Follow workflow.md.",
+976 +         check=False, input="Follow workflow.md.",
+977 |         cwd=tmp_path,
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PLW1510 `subprocess.run` without explicit `check` argument
+    --> evals/diagram-following/test_codex_agent.py:1013:11
+     |
+1011 |     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "config"))
+1012 |     monkeypatch.setenv("STUB_CODEX_FAIL_AFTER_READ", "1")
+1013 |     ran = subprocess.run(
+     |           ^^^^^^^^^^^^^^
+1014 |         Codex().argv(
+1015 |             [sys.executable, str(STUB_SERVER)],
+     |
+help: Add explicit `check=False`
+     |
+1019 |         ),
+     -         input="Follow workflow.md.",
+1020 +         check=False, input="Follow workflow.md.",
+1021 |         cwd=tmp_path,
+     |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_score.py:1067:9
+     |
+1065 |       runs = (StatedRun(None, "sources/workflow.md"),)
+1066 |       named = [
+1067 | /         ".claude/skills/audit/bin/pf -o build"
+1068 | |         " ./.claude/skills/audit/sources/workflow.md"
+     | |_____________________________________________________^
+1069 |       ]
+1070 |       assert bundling(tmp_path, named, [], runs=runs).passed is True
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+1066 |     named = [
+     -         ".claude/skills/audit/bin/pf -o build"
+     -         " ./.claude/skills/audit/sources/workflow.md"
+1067 +         (".claude/skills/audit/bin/pf -o build"
+1068 +         " ./.claude/skills/audit/sources/workflow.md")
+1069 |     ]
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+   --> evals/diagram-following/test_workflow.py:379:17
+    |
+377 |                   # A plain state states no transition: its one edge is the
+378 |                   # diagram's. A state that ends the workflow states completion.
+379 | /                 if state not in diagram.terminals:
+380 | |                     if len(leaving) != 1:
+    | |_________________________________________^
+381 |                           faults.append(
+382 |                               f"{state}: the {form} section states no transition "
+    |
+help: Combine `if` statements using `and`
+    |
+378 |                 # diagram's. A state that ends the workflow states completion.
+    -                 if state not in diagram.terminals:
+    -                     if len(leaving) != 1:
+    -                         faults.append(
+    -                             f"{state}: the {form} section states no transition "
+    -                             f"and the diagram draws {len(leaving)} edges"
+    -                         )
+379 +                 if state not in diagram.terminals and len(leaving) != 1:
+380 +                     faults.append(
+381 +                         f"{state}: the {form} section states no transition "
+382 +                         f"and the diagram draws {len(leaving)} edges"
+383 +                     )
+384 |                 continue
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF007 Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+   --> evals/diagram-following/test_workflow.py:476:17
+    |
+474 |     # A state reaches the next state through a decision and a condition, so a
+475 |     # step is held to the states a path reaches, not to one drawn edge.
+476 |     for step in zip(path, path[1:], strict=False):
+    |                 ^^^
+477 |         if step[1] not in reached(workflow, step[0]):
+478 |             faults.append(
+    |
+help: Replace `zip()` with `itertools.pairwise()`
+    |
+475 |     # step is held to the states a path reaches, not to one drawn edge.
+    -     for step in zip(path, path[1:], strict=False):
+476 +     for step in itertools.pairwise(path):
+477 |         if step[1] not in reached(workflow, step[0]):
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_workflow.py:1023:13
+     |
+1021 |               "[↳ Release]",
+1022 |               "[↳ Cut]",
+1023 | /             "feature-tagged: the line is titled 'Cut', not as"
+1024 | |             " sources/workflow.md is headed",
+     | |____________________________________________^
+1025 |           ),
+1026 |       ],
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+1022 |             "[↳ Cut]",
+     -             "feature-tagged: the line is titled 'Cut', not as"
+     -             " sources/workflow.md is headed",
+1023 +             ("feature-tagged: the line is titled 'Cut', not as"
+1024 +             " sources/workflow.md is headed"),
+1025 |         ),
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_workflow.py:1053:9
+     |
+1051 |       output.mkdir()
+1052 |       assert bootstrap_faults(workflow, workflow.scenarios[0], output) == [
+1053 | /         "feature-tagged: it states (StatedRun(by=None, entry='sources/workflow.md', "
+1054 | |         "presets=frozenset(), picks=()),),"
+1055 | |         " not pf, then pf sources/workflow.md"
+     | |______________________________________________^
+1056 |       ]
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+1052 |     assert bootstrap_faults(workflow, workflow.scenarios[0], output) == [
+     -         "feature-tagged: it states (StatedRun(by=None, entry='sources/workflow.md', "
+1053 +         ("feature-tagged: it states (StatedRun(by=None, entry='sources/workflow.md', "
+1054 |         "presets=frozenset(), picks=()),),"
+     -         " not pf, then pf sources/workflow.md"
+1055 +         " not pf, then pf sources/workflow.md")
+1056 |     ]
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_workflow.py:1115:9
+     |
+1113 |       [scenario] = workflow.scenarios
+1114 |       assert bundle_set_faults(workflow, scenario, tmp_path / "output") == [
+1115 | /         "stand-in-followed: the bundle-set bundles lead "
+1116 | |         "('Entry', 'Solicit', 'Mirror', 'Serve', 'Exit')"
+     | |_________________________________________________________^
+1117 |       ]
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+1114 |     assert bundle_set_faults(workflow, scenario, tmp_path / "output") == [
+     -         "stand-in-followed: the bundle-set bundles lead "
+     -         "('Entry', 'Solicit', 'Mirror', 'Serve', 'Exit')"
+1115 +         ("stand-in-followed: the bundle-set bundles lead "
+1116 +         "('Entry', 'Solicit', 'Mirror', 'Serve', 'Exit')")
+1117 |     ]
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_workflow.py:1263:9
+     |
+1261 |       faults = bundle_set_faults(workflow, scenario, tmp_path / "out")
+1262 |       assert faults == [
+1263 | /         "task-picked: the walk runs pf on "
+1264 | |         """[('[Entry](reference/work-kind.md#route "?")',), """
+1265 | |         """('[Entry](reference/work-kind.md#route "?")', '--pick', 'task')]"""
+     | |______________________________________________________________________________^
+1266 |       ]
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+1262 |     assert faults == [
+     -         "task-picked: the walk runs pf on "
+1263 +         ("task-picked: the walk runs pf on "
+1264 |         """[('[Entry](reference/work-kind.md#route "?")',), """
+     -         """('[Entry](reference/work-kind.md#route "?")', '--pick', 'task')]"""
+1265 +         """('[Entry](reference/work-kind.md#route "?")', '--pick', 'task')]""")
+1266 |     ]
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_workflow.py:1284:9
+     |
+1282 |       assert faults == [
+1283 |           "task-picked: the inputs hold the choice lines of ['epic', 'task'], not one",
+1284 | /         "task-picked: the walk runs pf on "
+1285 | |         """[('[Entry](reference/work-kind.md#route "?")',)]""",
+     | |______________________________________________________________^
+1286 |       ]
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+1283 |         "task-picked: the inputs hold the choice lines of ['epic', 'task'], not one",
+     -         "task-picked: the walk runs pf on "
+     -         """[('[Entry](reference/work-kind.md#route "?")',)]""",
+1284 +         ("task-picked: the walk runs pf on "
+1285 +         """[('[Entry](reference/work-kind.md#route "?")',)]"""),
+1286 |     ]
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_workflow.py:1366:17
+     |
+1364 |               '"order.txt" = "bulk"',
+1365 |               [
+1366 | /                 "deferred-dispatch-passed: the walk runs pf on"
+1367 | |                 " [('reference/loading.md#crew',)]",
+     | |___________________________________________________^
+1368 |                   "deferred-dispatch-passed: the bundle-set form dispatches"
+1369 |                   " ['reference/crew#work', 'reference/crew#work'], not the"
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+1365 |             [
+     -                 "deferred-dispatch-passed: the walk runs pf on"
+     -                 " [('reference/loading.md#crew',)]",
+1366 +                 ("deferred-dispatch-passed: the walk runs pf on"
+1367 +                 " [('reference/loading.md#crew',)]"),
+1368 |                 "deferred-dispatch-passed: the bundle-set form dispatches"
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_workflow.py:1368:17
+     |
+1366 |                   "deferred-dispatch-passed: the walk runs pf on"
+1367 |                   " [('reference/loading.md#crew',)]",
+1368 | /                 "deferred-dispatch-passed: the bundle-set form dispatches"
+1369 | |                 " ['reference/crew#work', 'reference/crew#work'], not the"
+1370 | |                 " [section, set] pairs the trace names: []",
+     | |___________________________________________________________^
+1371 |               ],
+1372 |           ),
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+1367 |                 " [('reference/loading.md#crew',)]",
+     -                 "deferred-dispatch-passed: the bundle-set form dispatches"
+1368 +                 ("deferred-dispatch-passed: the bundle-set form dispatches"
+1369 |                 " ['reference/crew#work', 'reference/crew#work'], not the"
+     -                 " [section, set] pairs the trace names: []",
+1370 +                 " [section, set] pairs the trace names: []"),
+1371 |             ],
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_workflow.py:1377:17
+     |
+1375 |               "",
+1376 |               [
+1377 | /                 "deferred-dispatch-bundled: the walk runs pf on"
+1378 | |                 " [('reference/loading.md#crew',)]"
+     | |___________________________________________________^
+1379 |               ],
+1380 |           ),
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+1376 |             [
+     -                 "deferred-dispatch-bundled: the walk runs pf on"
+     -                 " [('reference/loading.md#crew',)]"
+1377 +                 ("deferred-dispatch-bundled: the walk runs pf on"
+1378 +                 " [('reference/loading.md#crew',)]")
+1379 |             ],
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_workflow.py:1515:13
+     |
+1513 |               'file = "closing.txt", value = "closed"',
+1514 |               'file = "closing.txt", value = "shut"',
+1515 | /             "first-hop-run: hop/ledger#balance's runs bundle the actions"
+1516 | |             " [('closing.txt', 'closed')]",
+     | |__________________________________________^
+1517 |           ),
+1518 |       ],
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+1514 |             'file = "closing.txt", value = "shut"',
+     -             "first-hop-run: hop/ledger#balance's runs bundle the actions"
+     -             " [('closing.txt', 'closed')]",
+1515 +             ("first-hop-run: hop/ledger#balance's runs bundle the actions"
+1516 +             " [('closing.txt', 'closed')]"),
+1517 |         ),
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_workflow.py:1585:13
+     |
+1583 |               'path = ["Entry", "Sample", "Gauge", "Finish", "Exit"]',
+1584 |               'path = ["Entry", "Sample", "Gauge", "Convert", "Finish", "Exit"]',
+1585 | /             "composed-omitted: the bundle-set bundles lead "
+1586 | |             "('Entry', 'Sample', 'Gauge', 'Finish', 'Exit')",
+     | |____________________________________________________________^
+1587 |           ),
+1588 |           (
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+1584 |             'path = ["Entry", "Sample", "Gauge", "Convert", "Finish", "Exit"]',
+     -             "composed-omitted: the bundle-set bundles lead "
+     -             "('Entry', 'Sample', 'Gauge', 'Finish', 'Exit')",
+1585 +             ("composed-omitted: the bundle-set bundles lead "
+1586 +             "('Entry', 'Sample', 'Gauge', 'Finish', 'Exit')"),
+1587 |         ),
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_workflow.py:1687:9
+     |
+1685 |       scenario = next(item for item in workflow.scenarios if item.name == "self-composed")
+1686 |       assert bundle_set_faults(workflow, scenario, tmp_path / "walk") == [
+1687 | /         "self-composed: the bundle-set bundles lead "
+1688 | |         "('Entry', 'Compose', 'Issue', 'Exit')"
+     | |_______________________________________________^
+1689 |       ]
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+1686 |     assert bundle_set_faults(workflow, scenario, tmp_path / "walk") == [
+     -         "self-composed: the bundle-set bundles lead "
+     -         "('Entry', 'Compose', 'Issue', 'Exit')"
+1687 +         ("self-composed: the bundle-set bundles lead "
+1688 +         "('Entry', 'Compose', 'Issue', 'Exit')")
+1689 |     ]
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_workflow.py:1785:9
+     |
+1783 |       assert scenario_faults(workflow, shipped) == []
+1784 |       assert bundle_path_faults(workflow, shipped, output) == [
+1785 | /         "preset-over-default: the bundle leads ('Entry', 'Outline', 'Amend',"
+1786 | |         " 'Inspect', 'Approve', 'Exit')"
+     | |________________________________________^
+1787 |       ]
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+1784 |     assert bundle_path_faults(workflow, shipped, output) == [
+     -         "preset-over-default: the bundle leads ('Entry', 'Outline', 'Amend',"
+     -         " 'Inspect', 'Approve', 'Exit')"
+1785 +         ("preset-over-default: the bundle leads ('Entry', 'Outline', 'Amend',"
+1786 +         " 'Inspect', 'Approve', 'Exit')")
+1787 |     ]
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_workflow.py:1802:9
+     |
+1800 |       output.mkdir()
+1801 |       assert bundle_path_faults(workflow, workflow.scenarios[2], output) == [
+1802 | /         "preset-over-default: the bundle's Gate writes ('gate.txt', 'held'), not"
+1803 | |         " ('gate.txt', 'gated')"
+     | |________________________________^
+1804 |       ]
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+1801 |     assert bundle_path_faults(workflow, workflow.scenarios[2], output) == [
+     -         "preset-over-default: the bundle's Gate writes ('gate.txt', 'held'), not"
+     -         " ('gate.txt', 'gated')"
+1802 +         ("preset-over-default: the bundle's Gate writes ('gate.txt', 'held'), not"
+1803 +         " ('gate.txt', 'gated')")
+1804 |     ]
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_workflow.py:2464:9
+     |
+2462 |       )
+2463 |       assert step_faults(workflow, BUNDLE_SET_FORM) == [
+2464 | /         "Request: a bundle-set step states 'sub-agent', which its protocol states,"
+2465 | |         " rather than its operators alone: '1. Hand the plan to a sub-agent:"
+2466 | |         " [⇉ plan](../plan.md#work).'"
+     | |______________________________________^
+2467 |       ]
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+2463 |     assert step_faults(workflow, BUNDLE_SET_FORM) == [
+     -         "Request: a bundle-set step states 'sub-agent', which its protocol states,"
+2464 +         ("Request: a bundle-set step states 'sub-agent', which its protocol states,"
+2465 |         " rather than its operators alone: '1. Hand the plan to a sub-agent:"
+     -         " [⇉ plan](../plan.md#work).'"
+2466 +         " [⇉ plan](../plan.md#work).'")
+2467 |     ]
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_workflow.py:2482:9
+     |
+2480 |       )
+2481 |       assert step_faults(workflow, BUNDLE_SET_FORM) == [
+2482 | /         "Survey: a bundle-set step carries an unmarked link: '1. [⫽ source]"
+2483 | |         "(../review.md#source) and [tests](../review.md#tests).'"
+     | |_________________________________________________________________^
+2484 |       ]
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+2481 |     assert step_faults(workflow, BUNDLE_SET_FORM) == [
+     -         "Survey: a bundle-set step carries an unmarked link: '1. [⫽ source]"
+     -         "(../review.md#source) and [tests](../review.md#tests).'"
+2482 +         ("Survey: a bundle-set step carries an unmarked link: '1. [⫽ source]"
+2483 +         "(../review.md#source) and [tests](../review.md#tests).'")
+2484 |     ]
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_workflow.py:2498:9
+     |
+2496 |       )
+2497 |       assert step_faults(workflow, BUNDLE_SET_FORM) == [
+2498 | /         "Survey: a bundle-set step states 'together', which its protocol states,"
+2499 | |         " rather than its operators alone: '1. [⫽ source](../review.md#source)"
+2500 | |         " and [⫽ tests](../review.md#tests) together.'"
+     | |_______________________________________________________^
+2501 |       ]
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+2497 |     assert step_faults(workflow, BUNDLE_SET_FORM) == [
+     -         "Survey: a bundle-set step states 'together', which its protocol states,"
+2498 +         ("Survey: a bundle-set step states 'together', which its protocol states,"
+2499 |         " rather than its operators alone: '1. [⫽ source](../review.md#source)"
+     -         " and [⫽ tests](../review.md#tests) together.'"
+2500 +         " and [⫽ tests](../review.md#tests) together.'")
+2501 |     ]
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/test_workflow.py:2802:9
+     |
+2800 |       )
+2801 |       assert declaration_faults(tmp_path) == [
+2802 | /         f"declared-inclusion/{DIAGRAM}/{UNDECLARED}/handover.md declares prosiform"
+2803 | |         f" under {UNDECLARED}/"
+     | |_______________________________^
+2804 |       ]
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+2801 |     assert declaration_faults(tmp_path) == [
+     -         f"declared-inclusion/{DIAGRAM}/{UNDECLARED}/handover.md declares prosiform"
+     -         f" under {UNDECLARED}/"
+2802 +         (f"declared-inclusion/{DIAGRAM}/{UNDECLARED}/handover.md declares prosiform"
+2803 +         f" under {UNDECLARED}/")
+2804 |     ]
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+    --> evals/diagram-following/workflow.py:1565:21
+     |
+1563 |                   return tuple(path), [
+1564 |                       *faults,
+1565 | /                     f"the bundle's {state} states no transition and has "
+1566 | |                     f"{len(edges)} edges",
+     | |_________________________________________^
+1567 |                   ]
+1568 |               if faults:
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+     |
+1564 |                     *faults,
+     -                     f"the bundle's {state} states no transition and has "
+     -                     f"{len(edges)} edges",
+1565 +                     (f"the bundle's {state} states no transition and has "
+1566 +                     f"{len(edges)} edges"),
+1567 |                 ]
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+E501 Line too long (97 > 88)
+    --> src/tests/test_cli.py:1020:89
+     |
+1018 | def substituting(*entries: str) -> str:
+1019 |     """One source's conversion metadata whose `default` holds each `subst` entry."""
+1020 |     return "---\nprosiform:\n  default:\n    subst: {pairs: [" + ", ".join(entries) + "]}\n---\n"
+     |                                                                                         ^^^^^^^^^
+
+E501 Line too long (90 > 88)
+    --> src/tests/test_cli.py:1032:89
+     |
+1030 |         (
+1031 |             ("{rules.md: a.md}", "{notes/../rules.md: b.md}"),
+1032 |             "prosiform.default.subst.pairs[1] key 'notes/../rules.md' names the identity",
+     |                                                                                         ^^
+1033 |         ),
+1034 |         (
+     |
+
+E501 Line too long (90 > 88)
+    --> src/tests/test_cli.py:1036:89
+     |
+1034 |         (
+1035 |             ('{"guide.md#Checks": "#Checks"}',),
+1036 |             "prosiform.default.subst.pairs[0] maps 'guide.md#Checks' to '#Checks', which "
+     |                                                                                         ^^
+1037 |             "name one identity",
+1038 |         ),
+     |
+
+E501 Line too long (92 > 88)
+    --> src/tests/test_cli.py:1324:89
+     |
+1322 | WORK_KIND = (
+1323 |     "---\nprosiform:\n"
+1324 |     "  Epic:\n    choice: Lists its tasks.\n    subst: {pairs: [{body.md: epic-body.md}]}\n"
+     |                                                                                         ^^^^
+1325 |     "  Task:\n    choice: One pull request.\n    subst: {pairs: [{body.md: task-body.md}]}\n"
+1326 |     "  Checks:\n    group: {reviews: 1}\n"
+     |
+
+E501 Line too long (93 > 88)
+    --> src/tests/test_cli.py:1325:89
+     |
+1323 |     "---\nprosiform:\n"
+1324 |     "  Epic:\n    choice: Lists its tasks.\n    subst: {pairs: [{body.md: epic-body.md}]}\n"
+1325 |     "  Task:\n    choice: One pull request.\n    subst: {pairs: [{body.md: task-body.md}]}\n"
+     |                                                                                         ^^^^^
+1326 |     "  Checks:\n    group: {reviews: 1}\n"
+1327 |     "---\n# Work Kind\n\nPopulate [the body](body.md).\n"
+     |
+
+E501 Line too long (92 > 88)
+    --> src/tests/test_cli.py:1407:89
+     |
+1405 |     '---\nprosiform:\n  default:\n    brief: "#given"\n'
+1406 |     "  Task:\n    choice: One task.\n    subst: {pairs: [{body.md: task-body.md}]}\n"
+1407 |     "  Epic:\n    choice: Many tasks.\n    subst: {pairs: [{body.md: epic-body.md}]}\n---\n"
+     |                                                                                         ^^^^
+1408 |     "# Stage\n\n## Given\n\nRead [the body](body.md#body).\n\n"
+1409 |     "## Steps\n\n1. Do the work.\n\n"
+     |
+
+E501 Line too long (90 > 88)
+    --> src/tests/test_cli.py:1490:89
+     |
+1488 |         "---\nprosiform:\n  default:\n    subst: {pairs: [{body.md: alpha-body.md}]}\n"
+1489 |         "  alpha:\n    choice: Alpha.\n    subst: {pairs: [{body.md: alpha-body.md}]}\n"
+1490 |         "  beta:\n    choice: Beta.\n    subst: {pairs: [{body.md: beta-body.md}]}\n---\n"
+     |                                                                                         ^^
+1491 |         "# Stage\n\n## Given\n\nRead [the body](body.md#body).\n",
+1492 |     )
+     |
+
+E501 Line too long (96 > 88)
+   --> src/tests/test_example_project_lifecycle.py:163:89
+    |
+161 |         lifecycle.read_text().replace(
+162 |             "---\n\n# Project Lifecycle",
+163 |             "  iterative:\n    subst:\n      pairs:\n        - {sdlc/ad-hoc.md: iterative.md}\n"
+    |                                                                                         ^^^^^^^^
+164 |             "---\n\n# Project Lifecycle",
+165 |         )
+    |
+
+E501 Line too long (91 > 88)
+   --> src/tests/test_selection.py:203:89
+    |
+201 | ) -> None:
+202 |     (tmp_path / "guide.md").write_text(
+203 |         "---\nprosiform:\n  default:\n    subst: {pairs: [{rules.md: stand-in.md}]}\n---\n"
+    |                                                                                         ^^^
+204 |         '# Guide\n\n[One](rules.md "checks") [Two](rules.md "draft")\n'
+205 |     )
+    |
+
+E501 Line too long (90 > 88)
+   --> src/tests/test_subst.py:227:89
+    |
+226 | def stating(document: Path, subst: str) -> None:
+227 |     """One document whose `default` preset states the ordered substitution pairs given."""
+    |                                                                                         ^^
+228 |     text = document.read_text()
+229 |     if text.startswith(DECLARED):
+    |
+
+E501 Line too long (94 > 88)
+   --> src/tests/test_subst.py:235:89
+    |
+233 |         )
+234 |     else:
+235 |         text = text.replace("  default:\n", f"  default:\n    subst: {{pairs: {subst}}}\n", 1)
+    |                                                                                         ^^^^^^
+236 |     document.write_text(text)
+    |
+
+E501 Line too long (108 > 88)
+   --> src/tests/test_subst.py:244:89
+    |
+242 |     assert text.startswith(DECLARED)
+243 |     document.write_text(
+244 |         f"---\nprosiform:\n  mock:\n    stub: A stand-in.\n    subst: {{scope: run, pairs: {subst}}}\n---\n"
+    |                                                                                         ^^^^^^^^^^^^^^^^^^^^
+245 |         + text[len(DECLARED) :]
+246 |     )
+    |
+
+E501 Line too long (91 > 88)
+   --> src/tests/test_subst.py:977:89
+    |
+975 |     """A route is weighed against the links its document writes, selected or not."""
+976 |     (tree / "guide.md").write_text(
+977 |         "---\nprosiform:\n  default:\n    subst: {pairs: [{rules.md: stand-in.md}]}\n---\n"
+    |                                                                                         ^^^
+978 |         "# Guide\n\n## Keep\n\nFollow the guide.\n\n## [\u00ac Rules](rules.md)\n\n"
+979 |         "Read the rules.\n"
+    |
+
+E501 Line too long (89 > 88)
+    --> src/tests/test_subst.py:1020:89
+     |
+1018 |     (tmp_path / "modes").mkdir()
+1019 |     (tmp_path / "modes" / "plan.md").write_text(
+1020 |         "---\nprosiform:\n  default:\n    subst: {pairs: [{../rules.md: stand-in.md}]}\n"
+     |                                                                                         ^
+1021 |         "---\n# Plan\n\n## Keep\n\nSee [the rules](../rules.md).\n"
+1022 |     )
+     |
+
+E501 Line too long (94 > 88)
+    --> src/tests/test_subst.py:1066:89
+     |
+1064 | def test_two_documents_declaring_one_key_are_two_pairs(tree: Path) -> None:
+1065 |     """A pair is its document's, so the one no link of its document used warns."""
+1066 |     pair = "---\nprosiform:\n  default:\n    subst: {pairs: [{rules.md: stand-in.md}]}\n---\n"
+     |                                                                                         ^^^^^^
+1067 |     (tree / "guide.md").write_text(
+1068 |         DECLARED + "# Guide\n\nSee [one](one.md) and [two](two.md).\n"
+     |
+
+Found 81 errors.
+[*] 3 fixable with `--fix` (37 unsafe fixes available with `--fix --unsafe-fixes`).
+sbx: exit 1; writable: /tmp /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata (name more with SBX_EXTRA_ROOTS=dir1:dir2)

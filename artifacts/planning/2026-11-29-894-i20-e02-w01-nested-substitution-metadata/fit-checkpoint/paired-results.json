@@ -1,0 +1,182 @@
+[
+  {
+    "fixture": "inclusion/a-preset-states-the-pair",
+    "equal_bundle_bytes": true,
+    "baseline": {
+      "exit": 0,
+      "diagnostics": "",
+      "sources": {
+        "guide.md": "614778a8102b86e68be4ec40b0741f6379b0ec732dfe02a5a2b37c34cf38bb70",
+        "rules.md": "de7dded782d84d5d173b68dd41e8f02cbe4af190d2d0795478a1f65c6673cf26",
+        "stub.md": "ee866759d439b8203bca056ca1805260015320d4db41654db66b31034548e3b3"
+      },
+      "bundles": {
+        "guide.bundle.md": "699258bf367b446a807a34c031094d9e1f127d6b8b1162d0817d821c654088a4"
+      },
+      "compiler": "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/main",
+      "modules": {
+        "metadata.py": "27b73bba2d68541b777203b7c300b37dd394061ba1a0fab0f38d05ab420f5a88",
+        "closure.py": "c2b2452425c54d644ffd35f3c12840527e49aae945716480c78c717e463d7ae2",
+        "cli.py": "6b7ca7e8ce41fab5eec78337500a2cc544a01bd45a8261fd81b4932c67770bdb"
+      }
+    },
+    "candidate": {
+      "exit": 0,
+      "diagnostics": "",
+      "sources": {
+        "guide.md": "e001094980b0cffcc2e161e85603b1592d8c069ad69244165d331b8cb5cfd712",
+        "rules.md": "de7dded782d84d5d173b68dd41e8f02cbe4af190d2d0795478a1f65c6673cf26",
+        "stub.md": "ee866759d439b8203bca056ca1805260015320d4db41654db66b31034548e3b3"
+      },
+      "bundles": {
+        "guide.bundle.md": "699258bf367b446a807a34c031094d9e1f127d6b8b1162d0817d821c654088a4"
+      },
+      "compiler": "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata",
+      "modules": {
+        "metadata.py": "8ce5153161441f6bfef5e883c9ac03bbc61e8697717496959abeef8593cfe37c",
+        "closure.py": "786b4fe37291e02d616a880d88200811f8aa9f3d14fbd3eb1c68a0daef9f2ce8",
+        "cli.py": "2d05804178a6de6bc9cc5b384159d2fa83c31b74c11514a486cb1326b3e9e1b9"
+      }
+    }
+  },
+  {
+    "fixture": "inclusion/a-subst-pair-stays-in-its-document",
+    "equal_bundle_bytes": true,
+    "baseline": {
+      "exit": 0,
+      "diagnostics": "{\"severity\": \"warning\", \"message\": \"the subst key 'stub.md' of prosiform.default in 'guide.md' names no link its document writes, so it substitutes nothing\", \"code\": \"W_SUBST_UNUSED\", \"source\": \"stub.md\", \"remedy\": \"name an identity the declaring document links, or drop the pair\"}\n",
+      "sources": {
+        "index.md": "4d37b8967a995e1c8df33b83cd73a9c86e3da668d21c4e2d3f5328277c9e5557",
+        "notes.md": "3af0bccc391f8c78f0ecee9367b75c75349acc943179cee3bf01dd47fec53f6f",
+        "guide.md": "a05f0b6cbae2ae1a572a740d5c8a8eff2aca19218167af34385d90735a6e189b",
+        "other.md": "d1bd534df0a92c574cacc5ea382bcfd12adac4b8a7bd61437591acdd931bd464",
+        "rules.md": "de7dded782d84d5d173b68dd41e8f02cbe4af190d2d0795478a1f65c6673cf26",
+        "stub.md": "dfcd7657193f170a065b43c45f18eacf3dfa8cf3e77d6052f29179b7d833ce8a"
+      },
+      "bundles": {
+        "index.bundle.md": "102215d1f4adf18bb1ef1ffe59976c90293399d038828bd44731a2e2628b5e30"
+      },
+      "compiler": "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/main",
+      "modules": {
+        "metadata.py": "27b73bba2d68541b777203b7c300b37dd394061ba1a0fab0f38d05ab420f5a88",
+        "closure.py": "c2b2452425c54d644ffd35f3c12840527e49aae945716480c78c717e463d7ae2",
+        "cli.py": "6b7ca7e8ce41fab5eec78337500a2cc544a01bd45a8261fd81b4932c67770bdb"
+      }
+    },
+    "candidate": {
+      "exit": 0,
+      "diagnostics": "{\"severity\": \"warning\", \"message\": \"the subst key 'stub.md' of prosiform.default in 'guide.md' names no link its document writes, so it substitutes nothing\", \"code\": \"W_SUBST_UNUSED\", \"source\": \"stub.md\", \"remedy\": \"name an identity the declaring document links, or drop the pair\"}\n",
+      "sources": {
+        "index.md": "4d37b8967a995e1c8df33b83cd73a9c86e3da668d21c4e2d3f5328277c9e5557",
+        "notes.md": "3af0bccc391f8c78f0ecee9367b75c75349acc943179cee3bf01dd47fec53f6f",
+        "guide.md": "13d567bb8018b699765013d96b3306807efbfa799d28971f2a89a9fac590977c",
+        "other.md": "d1bd534df0a92c574cacc5ea382bcfd12adac4b8a7bd61437591acdd931bd464",
+        "rules.md": "de7dded782d84d5d173b68dd41e8f02cbe4af190d2d0795478a1f65c6673cf26",
+        "stub.md": "dfcd7657193f170a065b43c45f18eacf3dfa8cf3e77d6052f29179b7d833ce8a"
+      },
+      "bundles": {
+        "index.bundle.md": "102215d1f4adf18bb1ef1ffe59976c90293399d038828bd44731a2e2628b5e30"
+      },
+      "compiler": "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata",
+      "modules": {
+        "metadata.py": "8ce5153161441f6bfef5e883c9ac03bbc61e8697717496959abeef8593cfe37c",
+        "closure.py": "786b4fe37291e02d616a880d88200811f8aa9f3d14fbd3eb1c68a0daef9f2ce8",
+        "cli.py": "2d05804178a6de6bc9cc5b384159d2fa83c31b74c11514a486cb1326b3e9e1b9"
+      }
+    }
+  },
+  {
+    "fixture": "inclusion/an-entry-stub-holds-over-a-stage-s-own-pair",
+    "equal_bundle_bytes": true,
+    "baseline": {
+      "exit": 0,
+      "diagnostics": "{\"severity\": \"warning\", \"message\": \"the reference 'review.md' is redirected to the substitute 'recorded-review.md', where it would have resolved to 'review.md'\", \"code\": \"W_SUBST_USED\", \"resolved\": \"recorded-review.md\", \"source\": \"review.md\", \"location\": {\"file\": \"stage.md\", \"line\": 10, \"column\": 1}}\n",
+      "sources": {
+        "draft-review.md": "4758cea42f9c5eca026867a640563cdc4f2869939e96d2fcab7b34f0d4d1f240",
+        "stage.md": "1514b72d912a150f66d8c6027e17c684893ddb8bc4918ae4fc0ec6dc57d696de",
+        "entry.md": "52214077338ba80ee9161f9fef9bc18653ff5090df889af0117e5f440ee8e934",
+        "recorded-review.md": "47344467d0a43a8537ea4ba88c2c638397cf3827a5cd3ee6e73d2d1f27ca7b60",
+        "review.md": "762584a62041697d9ca703727758b34c7d51ac6b2fa1d74d52b0b55a8bc44bad"
+      },
+      "bundles": {
+        "stage.bundle.md": "682e86765343ee41d52d6492e04917b6cfc808ac9eece163e6334bcbc85c7ae8",
+        "entry-recorded.bundle.md": "c282eb9f56c2011bc9a5e47c66670f780225ecb5d8a1cc28a56d5f4614622c56"
+      },
+      "compiler": "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/main",
+      "modules": {
+        "metadata.py": "27b73bba2d68541b777203b7c300b37dd394061ba1a0fab0f38d05ab420f5a88",
+        "closure.py": "c2b2452425c54d644ffd35f3c12840527e49aae945716480c78c717e463d7ae2",
+        "cli.py": "6b7ca7e8ce41fab5eec78337500a2cc544a01bd45a8261fd81b4932c67770bdb"
+      }
+    },
+    "candidate": {
+      "exit": 0,
+      "diagnostics": "{\"severity\": \"warning\", \"message\": \"the reference 'review.md' is redirected to the substitute 'recorded-review.md', where it would have resolved to 'review.md'\", \"code\": \"W_SUBST_USED\", \"resolved\": \"recorded-review.md\", \"source\": \"review.md\", \"location\": {\"file\": \"stage.md\", \"line\": 10, \"column\": 1}}\n",
+      "sources": {
+        "draft-review.md": "4758cea42f9c5eca026867a640563cdc4f2869939e96d2fcab7b34f0d4d1f240",
+        "stage.md": "cf179915ef23502843e238b615aa4934c0dc815f04ffce3278aaca89318c80bd",
+        "entry.md": "a3cf40f94bcc7b55bf1eeec49161147533c119efdacfaad75a70ff052ec88df1",
+        "recorded-review.md": "47344467d0a43a8537ea4ba88c2c638397cf3827a5cd3ee6e73d2d1f27ca7b60",
+        "review.md": "762584a62041697d9ca703727758b34c7d51ac6b2fa1d74d52b0b55a8bc44bad"
+      },
+      "bundles": {
+        "stage.bundle.md": "682e86765343ee41d52d6492e04917b6cfc808ac9eece163e6334bcbc85c7ae8",
+        "entry-recorded.bundle.md": "c282eb9f56c2011bc9a5e47c66670f780225ecb5d8a1cc28a56d5f4614622c56"
+      },
+      "compiler": "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata",
+      "modules": {
+        "metadata.py": "8ce5153161441f6bfef5e883c9ac03bbc61e8697717496959abeef8593cfe37c",
+        "closure.py": "786b4fe37291e02d616a880d88200811f8aa9f3d14fbd3eb1c68a0daef9f2ce8",
+        "cli.py": "2d05804178a6de6bc9cc5b384159d2fa83c31b74c11514a486cb1326b3e9e1b9"
+      }
+    }
+  },
+  {
+    "fixture": "inclusion/an-entry-stub-redirects-a-link-two-dispatches-below",
+    "equal_bundle_bytes": true,
+    "baseline": {
+      "exit": 0,
+      "diagnostics": "{\"severity\": \"warning\", \"message\": \"the reference 'review.md' is redirected to the substitute 'recorded-review.md', where it would have resolved to 'review.md'\", \"code\": \"W_SUBST_USED\", \"resolved\": \"recorded-review.md\", \"source\": \"review.md\", \"location\": {\"file\": \"stage.md\", \"line\": 8, \"column\": 1}}\n",
+      "sources": {
+        "stage.md": "1e745342a9e60a62264f022836b3a0324945154ebc9e24e200881704df941267",
+        "entry.md": "63400f8750d5aad234eee0544c60adbb94620bcb58117e7df04fe1cd3d4f1ff6",
+        "recorded-review.md": "47344467d0a43a8537ea4ba88c2c638397cf3827a5cd3ee6e73d2d1f27ca7b60",
+        "outer.md": "87aa277d28f142e439bd68e9cbb2f0632f0663087ec3ffcd3dabc92221fa904a",
+        "review.md": "762584a62041697d9ca703727758b34c7d51ac6b2fa1d74d52b0b55a8bc44bad"
+      },
+      "bundles": {
+        "stage.bundle.md": "682e86765343ee41d52d6492e04917b6cfc808ac9eece163e6334bcbc85c7ae8",
+        "outer.bundle.md": "e6a289df54d253d059a67ff4f5b65b6f193aa567897887fbd0ac2774adb4e26d",
+        "entry-recorded.bundle.md": "63136f189aade4b106d225e0119a8fca2b6000c670f833571d1d8b5ee6c49b95"
+      },
+      "compiler": "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/main",
+      "modules": {
+        "metadata.py": "27b73bba2d68541b777203b7c300b37dd394061ba1a0fab0f38d05ab420f5a88",
+        "closure.py": "c2b2452425c54d644ffd35f3c12840527e49aae945716480c78c717e463d7ae2",
+        "cli.py": "6b7ca7e8ce41fab5eec78337500a2cc544a01bd45a8261fd81b4932c67770bdb"
+      }
+    },
+    "candidate": {
+      "exit": 0,
+      "diagnostics": "{\"severity\": \"warning\", \"message\": \"the reference 'review.md' is redirected to the substitute 'recorded-review.md', where it would have resolved to 'review.md'\", \"code\": \"W_SUBST_USED\", \"resolved\": \"recorded-review.md\", \"source\": \"review.md\", \"location\": {\"file\": \"stage.md\", \"line\": 8, \"column\": 1}}\n",
+      "sources": {
+        "stage.md": "1e745342a9e60a62264f022836b3a0324945154ebc9e24e200881704df941267",
+        "entry.md": "e0b248ff6eee7570415a02e190bce849c9859300c0d9f1ff325645bf077f2f3b",
+        "recorded-review.md": "47344467d0a43a8537ea4ba88c2c638397cf3827a5cd3ee6e73d2d1f27ca7b60",
+        "outer.md": "87aa277d28f142e439bd68e9cbb2f0632f0663087ec3ffcd3dabc92221fa904a",
+        "review.md": "762584a62041697d9ca703727758b34c7d51ac6b2fa1d74d52b0b55a8bc44bad"
+      },
+      "bundles": {
+        "stage.bundle.md": "682e86765343ee41d52d6492e04917b6cfc808ac9eece163e6334bcbc85c7ae8",
+        "outer.bundle.md": "e6a289df54d253d059a67ff4f5b65b6f193aa567897887fbd0ac2774adb4e26d",
+        "entry-recorded.bundle.md": "63136f189aade4b106d225e0119a8fca2b6000c670f833571d1d8b5ee6c49b95"
+      },
+      "compiler": "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata",
+      "modules": {
+        "metadata.py": "8ce5153161441f6bfef5e883c9ac03bbc61e8697717496959abeef8593cfe37c",
+        "closure.py": "786b4fe37291e02d616a880d88200811f8aa9f3d14fbd3eb1c68a0daef9f2ce8",
+        "cli.py": "2d05804178a6de6bc9cc5b384159d2fa83c31b74c11514a486cb1326b3e9e1b9"
+      }
+    }
+  }
+]

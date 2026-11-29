@@ -1,0 +1,7 @@
+inclusion/a-preset-states-the-pair: pass
+inclusion/a-subst-pair-stays-in-its-document: pass
+inclusion/an-entry-stub-holds-over-a-stage-s-own-pair: pass
+inclusion/an-entry-stub-redirects-a-link-two-dispatches-below: pass
+public-choice-examples/recorded-entry: pass
+run-substitution-scope: pass
+corpus check: 6 fixture(s), 6 pass, 0 fail, 0 awaited, 0 unexpected pass
