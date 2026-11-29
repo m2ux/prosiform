@@ -18,6 +18,7 @@ The user adds named ?group requests to E01. [Plan and task ownership](named-sele
 
 | Artifact | What it holds |
 | --- | --- |
+| [scoped-substitution/README.md](scoped-substitution/README.md) | Draft nested substitution scope, proposed epic map and task plans awaiting priority confirmation |
 | [named-selectors-plan.md](named-selectors-plan.md) | Named pick scope, existing task ownership and specimen gate |
 | [named-selector-todos.md](named-selector-todos.md) | Plan integration and publication checks |
 | [named-selector-renumber-map.md](named-selector-renumber-map.md) | Confirmed current identities, stable issue URLs and completed evidence |

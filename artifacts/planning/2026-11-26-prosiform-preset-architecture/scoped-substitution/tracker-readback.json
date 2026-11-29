@@ -1,0 +1,27 @@
+{
+  "status": "Pre-publication snapshot; the draft changes no live issue",
+  "board": 18,
+  "items": [
+    {
+      "issue": 867,
+      "status": "In Progress"
+    },
+    {
+      "issue": 870,
+      "status": "Backlog"
+    },
+    {
+      "issue": 868,
+      "status": "In Progress"
+    },
+    {
+      "issue": 869,
+      "status": "Backlog"
+    },
+    {
+      "issue": 890,
+      "status": "Done"
+    }
+  ],
+  "i20_pull_requests": []
+}

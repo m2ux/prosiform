@@ -1,0 +1,43 @@
+{
+  "status": "draft; changed priority map requires confirmation",
+  "initiative": 867,
+  "lane_decision": "No lanes; user-confirmed order without lanes governs the active draft",
+  "epics": {
+    "E00": {
+      "issue": 890,
+      "priority": 5,
+      "state": "complete"
+    },
+    "E01": {
+      "issue": 870,
+      "priority": 4,
+      "name": "Local Choice Groups"
+    },
+    "E02": {
+      "issue": null,
+      "priority": 3,
+      "name": "Scoped Substitutions"
+    },
+    "E03": {
+      "issue": 868,
+      "priority": 2,
+      "name": "Build Ledger"
+    },
+    "E04": {
+      "issue": 869,
+      "priority": 1,
+      "name": "Preset Imports"
+    }
+  },
+  "renumber": {
+    "E02#868": "E03#868",
+    "E03#869": "E04#869"
+  },
+  "preserve": [
+    "all existing issue URLs and states",
+    "ledger contract W00 commit and tick",
+    "E00 completion and historical controls"
+  ],
+  "native_trials_started": false,
+  "public_data": "Generic synthetic sources and public pf code references only"
+}

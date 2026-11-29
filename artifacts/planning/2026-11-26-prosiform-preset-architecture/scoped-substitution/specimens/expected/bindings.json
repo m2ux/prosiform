@@ -1,0 +1,33 @@
+{
+  "status": "hand-written expectations; proposed syntax not implemented",
+  "cases": [
+    {
+      "harness": "codex",
+      "profile": "fixture",
+      "board_number": "810001",
+      "child_unrelated_owner_body_absent": true,
+      "deferred_owner_target": "profiles/fixture.md#report-owner"
+    },
+    {
+      "harness": "codex",
+      "profile": "production",
+      "board_number": "820002",
+      "child_unrelated_owner_body_absent": true,
+      "deferred_owner_target": "profiles/production.md#report-owner"
+    },
+    {
+      "harness": "claude",
+      "profile": "fixture",
+      "board_number": "810001",
+      "child_unrelated_owner_body_absent": true,
+      "deferred_owner_target": "profiles/fixture.md#report-owner"
+    },
+    {
+      "harness": "claude",
+      "profile": "production",
+      "board_number": "820002",
+      "child_unrelated_owner_body_absent": true,
+      "deferred_owner_target": "profiles/production.md#report-owner"
+    }
+  ]
+}

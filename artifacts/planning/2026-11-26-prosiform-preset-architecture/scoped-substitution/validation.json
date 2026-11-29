@@ -1,0 +1,106 @@
+{
+  "status": "draft validation",
+  "new_epic_identity": "Unpublished; local body link projected to issue 0 only in temporary validation input",
+  "checks": [
+    {
+      "kind": "format",
+      "body": "initiative",
+      "exit": 0
+    },
+    {
+      "kind": "format",
+      "body": "e00",
+      "exit": 0
+    },
+    {
+      "kind": "format",
+      "body": "e01",
+      "exit": 0
+    },
+    {
+      "kind": "format",
+      "body": "e02",
+      "exit": 0
+    },
+    {
+      "kind": "format",
+      "body": "e03",
+      "exit": 0
+    },
+    {
+      "kind": "format",
+      "body": "e04",
+      "exit": 0
+    },
+    {
+      "kind": "dependencies",
+      "exit": 0
+    }
+  ],
+  "required_criteria_revision": "bb615ddcc050b7fa12ac7ee83fcc093fa567fb78",
+  "required_criteria": [],
+  "native_trials_started": false,
+  "local_and_record_link_targets_exist": true,
+  "synthetic_path_bindings": [
+    {
+      "preset": "fixture",
+      "key": "profiles/current.md",
+      "replacement": "fixture.md",
+      "target": "specimens/proposed/profiles/fixture.md"
+    },
+    {
+      "preset": "production",
+      "key": "profiles/current.md",
+      "replacement": "production.md",
+      "target": "specimens/proposed/profiles/production.md"
+    }
+  ],
+  "live_issues_changed": false,
+  "required_priority_confirmation_pending": true,
+  "private_source_or_feasibility_artifacts_published": false,
+  "existing_transport_controls": {
+    "pf": "0.37.0",
+    "cases": [
+      {
+        "profile": "fixture",
+        "command": [
+          "pf",
+          "-d",
+          "json",
+          "-o",
+          "bundles/fixture",
+          "[Entry](entry.md \"fixture\")"
+        ],
+        "exit": 0,
+        "bundles": [
+          "specimens/controls/bundles/fixture/entry-fixture.bundles/child.bundle.md",
+          "specimens/controls/bundles/fixture/entry-fixture.bundles/entry-fixture.bundle.md"
+        ],
+        "child_has_only_selected_value": true,
+        "deferred_setting_link_is_concrete": true
+      },
+      {
+        "profile": "production",
+        "command": [
+          "pf",
+          "-d",
+          "json",
+          "-o",
+          "bundles/production",
+          "[Entry](entry.md \"production\")"
+        ],
+        "exit": 0,
+        "bundles": [
+          "specimens/controls/bundles/production/entry-production.bundles/child.bundle.md",
+          "specimens/controls/bundles/production/entry-production.bundles/entry-production.bundle.md"
+        ],
+        "child_has_only_selected_value": true,
+        "deferred_setting_link_is_concrete": true
+      }
+    ],
+    "proposed_nested_shape_refused": true,
+    "native_trials": false,
+    "claim": "Existing trial-stub map transports a selected field through dispatch and rewrites deferred setting paths; the proposed ordinary run scope remains unimplemented."
+  },
+  "scope_implementation_delivered": false
+}

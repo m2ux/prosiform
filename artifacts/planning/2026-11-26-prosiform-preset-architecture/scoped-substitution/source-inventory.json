@@ -1,0 +1,566 @@
+{
+  "source": "cbcfd090ae48b4df6e62edd5913aada151c1cd2a",
+  "purpose": "Starting inventory; distinguish maintained input literals from expected output, malformed controls and Python data before editing.",
+  "files": [
+    {
+      "path": "src/prosiform/cli.py",
+      "sha256": "bff7ea0fb25daf2d84c35a4761cdfbfa37b6aeb5f8bba30a0183d99ecead6523"
+    },
+    {
+      "path": "src/prosiform/closure.py",
+      "sha256": "21ad57372f0014ba19e2c5f2e20f6195ce7596932770ff64689d9a7566c45a00"
+    },
+    {
+      "path": "src/prosiform/metadata.py",
+      "sha256": "9fe8f247d194a331fe92ebcbbc767d46f46ad5311702c437848d452eede3d0dd"
+    },
+    {
+      "path": "src/tests/test_cli.py",
+      "sha256": "a18f63cb6ba852611d187edf462bcada108d54e9087f3eacb7a56d9475a051b2"
+    },
+    {
+      "path": "src/tests/test_deferred_presets.py",
+      "sha256": "ed265e48d77a9179375cc0a07aeb634adf192deb790c1afced829d604bcfb397"
+    },
+    {
+      "path": "src/tests/test_dispatch_publication.py",
+      "sha256": "d4b1c28b5cbd07dad2f4c9e2b8fad5733fdb774a5f0a72aea26b0f2d62a51d3b"
+    },
+    {
+      "path": "src/tests/test_dispatch_variants.py",
+      "sha256": "da2cbc98406e3f909ea0ae0396796d5e2aaebc8cfb0d8b8ec2c55ebe2c9c20ed"
+    },
+    {
+      "path": "src/tests/test_entry_presets.py",
+      "sha256": "af2298ad13fe41c80f5ae8f9aab962153148cd0800243bb2b5ede6659f0e964e"
+    },
+    {
+      "path": "src/tests/test_example_project_lifecycle.py",
+      "sha256": "e4c5d156f785c306ad4ee2ad2803d200b9edc1029ee0e5413ffc70b3f70f6343"
+    },
+    {
+      "path": "src/tests/test_metadata.py",
+      "sha256": "6246189067ca975320da14ce2643fc2bbf092b1f5cb2769c4aee8edc7bf11786"
+    },
+    {
+      "path": "src/tests/test_selection.py",
+      "sha256": "d81552ef593ca2b282b67a8461b78ff16633585aa1a73d95cd8bf01816bc71a2"
+    },
+    {
+      "path": "src/tests/test_stub_presets.py",
+      "sha256": "6fccffbec3b42cf9853dcc3fbbcdd2d952070153981ad7b7138094646edaff2b"
+    },
+    {
+      "path": "src/tests/test_subst.py",
+      "sha256": "662de0a0dbf0484a179b8d4bf930f6af8df3484aa2e615bbbaef3c997b546de5"
+    },
+    {
+      "path": "src/tests/test_variant_integrity.py",
+      "sha256": "4d595206463ae47fb4c4c47980ae2c76f345e39e508aba52f3534d5583fee2c4"
+    },
+    {
+      "path": "checks/tests/test_corpus_run.py",
+      "sha256": "b03d23b539db380969fb10e29e11047826da19681c8c8c5c0c62b113abfef27e"
+    },
+    {
+      "path": "fixtures/composition/a-composed-section-no-alternative-routes-needs-no-pick/source/stage.md",
+      "sha256": "702a2923f03440895d96eac0fe8a06df5dd66e54bcbe7154da51042cea7cee68"
+    },
+    {
+      "path": "fixtures/composition/a-copy-picking-no-alternative-beside-one-picking-one-is-refused/source/stage.md",
+      "sha256": "3d236fcff98960fd4fe28e95f27fa1e9305308d06fdebe08beba86c024624ee3"
+    },
+    {
+      "path": "fixtures/composition/a-deferral-whose-step-and-target-select-no-preset-is-kept/source/fetch.md",
+      "sha256": "97355e862937522016901763ff0128810472b602dc4b34423c132b7b728f053c"
+    },
+    {
+      "path": "fixtures/composition/a-deferral-whose-step-and-target-select-one-preset-is-kept/source/fetch.md",
+      "sha256": "97355e862937522016901763ff0128810472b602dc4b34423c132b7b728f053c"
+    },
+    {
+      "path": "fixtures/composition/a-deferred-title-prescribes-the-selected-command/source/library/material.md",
+      "sha256": "8167524c6f39863df3b60cc89cf17c11589ba823f83f4f5467d394c9457b4dc8"
+    },
+    {
+      "path": "fixtures/composition/a-directive-naming-a-shared-fragment-and-two-alternatives-reports-the-fragment/source/stage.md",
+      "sha256": "378baa749da2fdc76745bf946b74d12644834f24f9e324d22ae9c39fe2c91470"
+    },
+    {
+      "path": "fixtures/composition/a-section-composed-and-deferred-in-one-step-is-refused/source/fetch.md",
+      "sha256": "97355e862937522016901763ff0128810472b602dc4b34423c132b7b728f053c"
+    },
+    {
+      "path": "fixtures/composition/a-selected-preset-governs-the-contribution/source/read.md",
+      "sha256": "f212966078fc75f631d61bb2d78a670496094a744993205a8b178bf3d8d3e94a"
+    },
+    {
+      "path": "fixtures/composition/a-tagged-deferral-with-different-target-heading/source/fetch.md",
+      "sha256": "97355e862937522016901763ff0128810472b602dc4b34423c132b7b728f053c"
+    },
+    {
+      "path": "fixtures/composition/activated-title-selection-under-unrelated-headings/source/library/material.md",
+      "sha256": "8167524c6f39863df3b60cc89cf17c11589ba823f83f4f5467d394c9457b4dc8"
+    },
+    {
+      "path": "fixtures/composition/an-immediate-directive-is-held-to-no-target-heading/source/fetch.md",
+      "sha256": "97355e862937522016901763ff0128810472b602dc4b34423c132b7b728f053c"
+    },
+    {
+      "path": "fixtures/composition/an-ordinary-preset-agreeing-with-a-copys-alternative-routes/source/stage.md",
+      "sha256": "bc9cdc26f1d53eb7478a6c7c27a6e7c76b871b4fd61971776bac55e800bb43ae"
+    },
+    {
+      "path": "fixtures/composition/an-untagged-deferral-with-a-preset-word-in-its-target-heading/source/fetch.md",
+      "sha256": "97355e862937522016901763ff0128810472b602dc4b34423c132b7b728f053c"
+    },
+    {
+      "path": "fixtures/composition/each-contribution-follows-its-own-presets/source/stage.md",
+      "sha256": "ffeb0f61bf2c21865875530c1e317832b88ac582a5d461950ddd51dbce94d76b"
+    },
+    {
+      "path": "fixtures/composition/immediate-title-selection-under-unrelated-headings/source/library/material.md",
+      "sha256": "8167524c6f39863df3b60cc89cf17c11589ba823f83f4f5467d394c9457b4dc8"
+    },
+    {
+      "path": "fixtures/composition/the-writers-subst-redirects-a-directive/source/guide.md",
+      "sha256": "f26e17384e9852acb333eb9b3eb7a0fc4e02cb40ae4d92bcb0ffa56f1acfc721"
+    },
+    {
+      "path": "fixtures/composition/two-copies-mapping-one-key-to-two-substitutes-publish/source/stage.md",
+      "sha256": "397487d53a21e9f071d02184ddc15853975a3b1cd5f47c85dff7e3c375f05cd8"
+    },
+    {
+      "path": "fixtures/composition/two-copies-picking-different-alternatives-publish/source/stage.md",
+      "sha256": "3d236fcff98960fd4fe28e95f27fa1e9305308d06fdebe08beba86c024624ee3"
+    },
+    {
+      "path": "fixtures/deferral/a-deferral-carries-no-pair-of-the-entry/source/entry.md",
+      "sha256": "8aad752df61ee27fc60dca302adc715a24b0f6679edb9c78e84f370a5ccb5cfd"
+    },
+    {
+      "path": "fixtures/deferral/a-deferral-carries-no-pair-of-the-entry/source/stage.md",
+      "sha256": "8d99b3a9ef2da78410a50ea18448900edfe596e8cacb0ae951dd72970811c35f"
+    },
+    {
+      "path": "fixtures/deferral/a-deferral-carries-the-runs-names/source/stage.md",
+      "sha256": "2ff7addbc6f65fdc2884064c7566a77b1198fa62fb9bd09200c3e1d4979352ea"
+    },
+    {
+      "path": "fixtures/deferral/a-deferral-naming-no-alternative-to-a-section-linking-a-routed-section-is-refused/source/stage.md",
+      "sha256": "d73c597b486029b744ab9b6bdba99c4b13b4d05b3c697f51811c904d7280b14d"
+    },
+    {
+      "path": "fixtures/deferral/a-deferral-naming-no-alternative-to-a-section-no-alternative-routes-publishes/source/stage.md",
+      "sha256": "702a2923f03440895d96eac0fe8a06df5dd66e54bcbe7154da51042cea7cee68"
+    },
+    {
+      "path": "fixtures/deferral/a-deferral-naming-no-alternative-to-a-section-picking-an-alternative-of-its-own-publishes/source/stage.md",
+      "sha256": "1490efcacb946ebecd8eedeee22a736287e6713e1666bb52b70d705466534389"
+    },
+    {
+      "path": "fixtures/deferral/a-deferral-naming-no-alternative-to-a-section-writing-a-routed-link-is-refused/source/stage.md",
+      "sha256": "8b866796a5df2b8a3598ca99a8d1abf6a0d2ca88c174d5bdabce18fd275e9728"
+    },
+    {
+      "path": "fixtures/deferral/a-deferred-directive-naming-no-alternative-to-a-section-no-alternative-routes-publishes/source/stage.md",
+      "sha256": "702a2923f03440895d96eac0fe8a06df5dd66e54bcbe7154da51042cea7cee68"
+    },
+    {
+      "path": "fixtures/deferral/a-first-run-pick-bundles-the-kind-router/source/work-kind.md",
+      "sha256": "59f42a72ba50f7766859a2aac45cdc1672be0479a3e0d6aa23ce59a4ea429f12"
+    },
+    {
+      "path": "fixtures/deferral/a-mode-publishes-its-kind-router-link-with-the-pick-token/source/work-kind.md",
+      "sha256": "59f42a72ba50f7766859a2aac45cdc1672be0479a3e0d6aa23ce59a4ea429f12"
+    },
+    {
+      "path": "fixtures/deferral/a-reference-title-survives-rebased-publication/source/library/material.md",
+      "sha256": "8167524c6f39863df3b60cc89cf17c11589ba823f83f4f5467d394c9457b4dc8"
+    },
+    {
+      "path": "fixtures/deferral/the-epic-pick-bundles-the-kind-router/source/work-kind.md",
+      "sha256": "59f42a72ba50f7766859a2aac45cdc1672be0479a3e0d6aa23ce59a4ea429f12"
+    },
+    {
+      "path": "fixtures/deferral/the-initiative-pick-bundles-the-kind-router/source/work-kind.md",
+      "sha256": "59f42a72ba50f7766859a2aac45cdc1672be0479a3e0d6aa23ce59a4ea429f12"
+    },
+    {
+      "path": "fixtures/deferral/the-pick-token-command-lists-the-kind-routers-alternatives/source/work-kind.md",
+      "sha256": "59f42a72ba50f7766859a2aac45cdc1672be0479a3e0d6aa23ce59a4ea429f12"
+    },
+    {
+      "path": "fixtures/deferral/the-task-pick-bundles-the-kind-router/source/work-kind.md",
+      "sha256": "59f42a72ba50f7766859a2aac45cdc1672be0479a3e0d6aa23ce59a4ea429f12"
+    },
+    {
+      "path": "fixtures/dispatch/a-body-absent-from-final-placement-dispatches-nothing/source/entry.md",
+      "sha256": "23caaaf4e67b95145c9663efe97ab5b216ce6ad518f658724bf0adf88868675d"
+    },
+    {
+      "path": "fixtures/dispatch/a-click-tooltip-tag-of-operator-marks-beside-other-tags-is-refused/source/intake.md",
+      "sha256": "6ee644372736ca2bf045e64461678ef27410423c8190186818aeb81693099abe"
+    },
+    {
+      "path": "fixtures/dispatch/a-dispatch-carrying-the-pick-token-beside-a-preset-selects-it-in-each-bundle/source/work-kind.md",
+      "sha256": "bb1e19d81076f7b30e4f94bded316a8c3e5e92f750655f51e201faa9110e3d78"
+    },
+    {
+      "path": "fixtures/dispatch/a-dispatch-carrying-the-pick-token-lists-a-bundle-for-each-alternative/source/work-kind.md",
+      "sha256": "059048bab4f3b135778ee6e72fe18d201aad9268e916b779f23509c9a0c09a69"
+    },
+    {
+      "path": "fixtures/dispatch/a-dispatching-click-s-tooltip-tags-select-its-bundle-s-presets/source/intake.md",
+      "sha256": "6ee644372736ca2bf045e64461678ef27410423c8190186818aeb81693099abe"
+    },
+    {
+      "path": "fixtures/dispatch/a-later-selection-publishes-only-the-substituted-dispatch/source/entry.md",
+      "sha256": "03749959111b56556359b8167e341ac0b335fed0ee6f3f34d857a362312220b2"
+    },
+    {
+      "path": "fixtures/dispatch/a-parallel-set-retains-distinct-preset-selections/source/task.md",
+      "sha256": "2585794cec76de50ac311f9f70620e9df150ab68d6d59842400d80c03f0f5d05"
+    },
+    {
+      "path": "fixtures/dispatch/an-authored-heading-equal-to-a-dispatch-pick-heading/source/work-kind.md",
+      "sha256": "059048bab4f3b135778ee6e72fe18d201aad9268e916b779f23509c9a0c09a69"
+    },
+    {
+      "path": "fixtures/dispatch/equivalent-preset-requests-share-one-parallel-member/source/task.md",
+      "sha256": "3ffbbb9d3b1c23a558684c6087e1c4bf75ff1aac33ee385a218fd8607f6b5711"
+    },
+    {
+      "path": "fixtures/dispatch/two-preset-selections-of-one-target/source/task.md",
+      "sha256": "2585794cec76de50ac311f9f70620e9df150ab68d6d59842400d80c03f0f5d05"
+    },
+    {
+      "path": "fixtures/dispatch-brief/a-brief-walked-for-loops-follows-its-own-dispatch-s-presets/source/inv.md",
+      "sha256": "22fa0afa8668450c19186ca3a8547a78f7189918a6ea33a12a048c4e733b4d10"
+    },
+    {
+      "path": "fixtures/dispatch-brief/a-briefed-dispatch-two-copies-route-apart-is-refused/source/stage.md",
+      "sha256": "170c9c08c630ee9634cf51e340891538577aed4bcc73c8cc4b1364eda57b89ed"
+    },
+    {
+      "path": "fixtures/dispatch-brief/a-picking-dispatch-whose-brief-an-alternative-routes-is-refused/source/stage.md",
+      "sha256": "fe29e367ebcccb97ddaccb6230853c2a0ca2dfd1d089a5fc7ef6aa79ac1d77e5"
+    },
+    {
+      "path": "fixtures/dispatch-brief/each-brief-follows-its-own-dispatch-s-presets/source/investigate.md",
+      "sha256": "6dc17b672b335a06a32b0745bb93d938804a9a23729395a8cdaf723c19b24c11"
+    },
+    {
+      "path": "fixtures/dispatch-brief/two-briefs-mapping-one-key-to-two-substitutes-publish/source/investigate.md",
+      "sha256": "5468667cd028ea80e649faae3290e7e2c4f117a87695f7dbcdf6bba5f1531585"
+    },
+    {
+      "path": "fixtures/dispatch-brief/two-briefs-picking-different-alternatives-publish/source/investigate.md",
+      "sha256": "188972a2d21f17048bcc7f0b888481b353158801cdaa8cb9fab64ecbcd323412"
+    },
+    {
+      "path": "fixtures/inclusion/a-click-tooltip-picks-an-alternative/source/work-kind.md",
+      "sha256": "46ef518b1b5ea9527b272a6047594625cf5dee1c08cb065184658e7f232e1117"
+    },
+    {
+      "path": "fixtures/inclusion/a-default-pair-an-alternative-agrees-with-routes/source/stage.md",
+      "sha256": "b8364f1b71f6d445c107d688b7057bf712aadaaaa52d69821d67f1fbdf5b19fc"
+    },
+    {
+      "path": "fixtures/inclusion/a-diagram-link-alone-reaching-alternatives-fails/source/work-kind.md",
+      "sha256": "46ef518b1b5ea9527b272a6047594625cf5dee1c08cb065184658e7f232e1117"
+    },
+    {
+      "path": "fixtures/inclusion/a-dispatched-bundle-reads-its-own-subst/source/guide.md",
+      "sha256": "c2fbc6c85c4226b024daa4c93ac5d2b1f0d042e63335a59c90b1089d0cb4513b"
+    },
+    {
+      "path": "fixtures/inclusion/a-duplicate-subst-entry-is-refused/source/guide.md",
+      "sha256": "3d6d7dad90aa4d64a4a9a9c9d93457144f614b67c46e0339dc189b1360e1e439"
+    },
+    {
+      "path": "fixtures/inclusion/a-folder-preamble-writing-a-routed-link-needs-a-pick/source/sub/stage.md",
+      "sha256": "69f71767a4e0e992d225d86a3dcc793ee62feca6d9ca0ba473663ea3151eb6ea"
+    },
+    {
+      "path": "fixtures/inclusion/a-folder-subst-is-refused/source/guide.md",
+      "sha256": "f9530c02d624e79cbb3843f9449732adeab67b87fdaca44247707959ac70af56"
+    },
+    {
+      "path": "fixtures/inclusion/a-later-title-selection-activates-a-direct-substitution/source/entry.md",
+      "sha256": "23caaaf4e67b95145c9663efe97ab5b216ce6ad518f658724bf0adf88868675d"
+    },
+    {
+      "path": "fixtures/inclusion/a-link-picks-an-alternative-beside-an-ordinary-preset/source/work-kind.md",
+      "sha256": "6abe1af9fd1fb11f1dd65f3a48029387d81c8e1a695347ac2e8f751e48ddda2f"
+    },
+    {
+      "path": "fixtures/inclusion/a-link-to-a-section-no-alternative-routes-needs-no-pick/source/stage.md",
+      "sha256": "702a2923f03440895d96eac0fe8a06df5dd66e54bcbe7154da51042cea7cee68"
+    },
+    {
+      "path": "fixtures/inclusion/a-pair-a-selected-preset-overrides-records-no-substitution/source/rules.md",
+      "sha256": "afeb6680894fee9e7926a390d94c221d6321f58464048498db48482146d580ce"
+    },
+    {
+      "path": "fixtures/inclusion/a-pair-one-reference-selects-reaches-every-section/source/rules.md",
+      "sha256": "a51db8da4833757f757552890c5a46165cb37ebfc67a9ec9992a12d5d6dd5319"
+    },
+    {
+      "path": "fixtures/inclusion/a-preset-key-holds-a-mapping/source/rules.md",
+      "sha256": "f74a2c462c9da296bf063ebefd0af66e7bc4bd91e8682c9d4ab46023b868f085"
+    },
+    {
+      "path": "fixtures/inclusion/a-preset-pair-resolves-from-its-file/source/modes/plan.md",
+      "sha256": "c773122004f619d0e015190c4859904749e69b610b0f045e7fc426d27ac73c92"
+    },
+    {
+      "path": "fixtures/inclusion/a-preset-states-the-pair/manifest.toml",
+      "sha256": "47c88edf81a1f50a8ddbf956943ee93b6d65ad8dbd7db2e8048bb0a28ac19078"
+    },
+    {
+      "path": "fixtures/inclusion/a-preset-states-the-pair/source/guide.md",
+      "sha256": "614778a8102b86e68be4ec40b0741f6379b0ec732dfe02a5a2b37c34cf38bb70"
+    },
+    {
+      "path": "fixtures/inclusion/a-route-reached-only-outside-the-selection-stays-quiet/source/guide.md",
+      "sha256": "9e6a27f4bdb81b1e78d5a820dd9d8a0c56eee92272ff4fae930b75d96c274689"
+    },
+    {
+      "path": "fixtures/inclusion/a-routing-pair-outside-the-selection-stays-quiet/source/work-kind.md",
+      "sha256": "9a52d9d758677e3b92797371ab26619c6d75f22dea1e5b0c2602c06abfad98b0"
+    },
+    {
+      "path": "fixtures/inclusion/a-run-naming-no-stub-raises-no-warning-for-it/source/entry.md",
+      "sha256": "52214077338ba80ee9161f9fef9bc18653ff5090df889af0117e5f440ee8e934"
+    },
+    {
+      "path": "fixtures/inclusion/a-section-only-subst-key-is-refused/source/guide.md",
+      "sha256": "4abcb1d4a1ddafd417b66a5a6dbac8e7b07bd63952ff07a32fd0b73aff80a383"
+    },
+    {
+      "path": "fixtures/inclusion/a-section-writing-a-routed-link-needs-a-pick/source/stage.md",
+      "sha256": "702a2923f03440895d96eac0fe8a06df5dd66e54bcbe7154da51042cea7cee68"
+    },
+    {
+      "path": "fixtures/inclusion/a-shared-pair-routes-with-the-alternative-first/source/work-kind.md",
+      "sha256": "d67a79079311aa2fa67588768d1da2836f92aaa4e9ecfc88491842ea3ed85b65"
+    },
+    {
+      "path": "fixtures/inclusion/a-shared-pair-routes-with-the-ordinary-preset-first/source/work-kind.md",
+      "sha256": "06918afa3e7be5d587f3c290780b43c3bcf4b411fe1059023a577086baeaae01"
+    },
+    {
+      "path": "fixtures/inclusion/a-shim-s-stub-warns-beside-a-stage-s-routes/source/shims/tally.md",
+      "sha256": "4a43c3ec86345f6e06040f8a663ae2a8344d1c3ea1814cda287fa62c09228596"
+    },
+    {
+      "path": "fixtures/inclusion/a-shim-s-stub-warns-beside-a-stage-s-routes/source/stages/tally.md",
+      "sha256": "a118c4de6bf934c778990ea5f117e8553f45e7615a63c20851099b84dd711738"
+    },
+    {
+      "path": "fixtures/inclusion/a-stage-routing-on-two-axes-raises-no-warning/source/stages/tally.md",
+      "sha256": "a118c4de6bf934c778990ea5f117e8553f45e7615a63c20851099b84dd711738"
+    },
+    {
+      "path": "fixtures/inclusion/a-stale-routing-pair-warns-unused/source/work-kind.md",
+      "sha256": "287b1faccd71de4a7480ab74a75c4a43315991f37f9a78c1f5442d431db9e0fe"
+    },
+    {
+      "path": "fixtures/inclusion/a-stand-in-beside-an-alternative-still-warns/source/guide.md",
+      "sha256": "8a3bcda2552162f3e703fb3d0a182e6f25181fb56ff94cbf83cd388e7f9d1309"
+    },
+    {
+      "path": "fixtures/inclusion/a-stand-in-beside-an-alternative-still-warns/source/work-kind.md",
+      "sha256": "e6b83032a713790ac7074de865f0e55626c5f889551f68ce925a04a6f2e33e0b"
+    },
+    {
+      "path": "fixtures/inclusion/a-stand-in-links-the-material-it-stands-in-for/source/entry.md",
+      "sha256": "52214077338ba80ee9161f9fef9bc18653ff5090df889af0117e5f440ee8e934"
+    },
+    {
+      "path": "fixtures/inclusion/a-stub-a-dispatched-stage-declares-fails/source/stage.md",
+      "sha256": "2ff7addbc6f65fdc2884064c7566a77b1198fa62fb9bd09200c3e1d4979352ea"
+    },
+    {
+      "path": "fixtures/inclusion/a-subst-entry-is-a-colon-pair/source/guide.md",
+      "sha256": "46a9875b2237ef16c59baf48db1ab400fd69a46aa0aa1f1b3393cc2f42523cea"
+    },
+    {
+      "path": "fixtures/inclusion/a-subst-key-naming-its-value-is-refused/source/guide.md",
+      "sha256": "d9176e34bfa4a346a09e0e69ac4c53835789ca957bd35aa52fec4291cd5de998"
+    },
+    {
+      "path": "fixtures/inclusion/a-subst-pair-stays-in-its-document/source/guide.md",
+      "sha256": "a05f0b6cbae2ae1a572a740d5c8a8eff2aca19218167af34385d90735a6e189b"
+    },
+    {
+      "path": "fixtures/inclusion/a-subst-side-is-read-by-the-reference-grammar/source/guide.md",
+      "sha256": "4588b08fef64fd22945a785c1cf59d5b65a1279a36031a3bc6f86d4e0a173618"
+    },
+    {
+      "path": "fixtures/inclusion/a-substitute-resolves-from-its-keys-folder/source/stages/check.md",
+      "sha256": "2a0903ead02e25843e635ef13c0904ad6bbaef17b2e7c6c424989ce8bcd6d2b9"
+    },
+    {
+      "path": "fixtures/inclusion/a-used-routing-pair-raises-no-warning/source/work-kind.md",
+      "sha256": "ef8daac3289ae3018b3d9d0ae520374a1c1de4dc94549dfd2f14e8a242c0320c"
+    },
+    {
+      "path": "fixtures/inclusion/an-alternative-routes-beside-an-entry-stub/source/entry.md",
+      "sha256": "8f3de123aa0134031da2339516f7636a351f258b3da4e5d204dbbad94ef1e271"
+    },
+    {
+      "path": "fixtures/inclusion/an-alternative-routes-beside-an-entry-stub/source/stage.md",
+      "sha256": "ef2ad24bb302d5d2fbbc4e6f1e8eb93e11b93f904bdea657c9f3135f35abfa7d"
+    },
+    {
+      "path": "fixtures/inclusion/an-entry-is-not-substituted/manifest.toml",
+      "sha256": "96e77106baed81c7a2f2a0072ce28fe10f1f73c5337d2542b815e0c45b453ce1"
+    },
+    {
+      "path": "fixtures/inclusion/an-entry-is-not-substituted/source/entry.md",
+      "sha256": "820ca9ae69f4e138af3be6b731894cbf7d8a2e8629bf766d5295debdc6befa50"
+    },
+    {
+      "path": "fixtures/inclusion/an-entry-stub-holds-over-a-stage-s-ordinary-preset/source/entry.md",
+      "sha256": "71ff13d0a05e702c2997b692945a6e55c91485802020b63ba62e37cbfa9ff976"
+    },
+    {
+      "path": "fixtures/inclusion/an-entry-stub-holds-over-a-stage-s-ordinary-preset/source/stage.md",
+      "sha256": "245c8badcc62e128ce94bf153733a006c44b7e4c1cc6fb577ca3cee4e5f6fe18"
+    },
+    {
+      "path": "fixtures/inclusion/an-entry-stub-holds-over-a-stage-s-own-pair/source/entry.md",
+      "sha256": "52214077338ba80ee9161f9fef9bc18653ff5090df889af0117e5f440ee8e934"
+    },
+    {
+      "path": "fixtures/inclusion/an-entry-stub-holds-over-a-stage-s-own-pair/source/stage.md",
+      "sha256": "1514b72d912a150f66d8c6027e17c684893ddb8bc4918ae4fc0ec6dc57d696de"
+    },
+    {
+      "path": "fixtures/inclusion/an-entry-stub-no-link-uses-warns/source/entry.md",
+      "sha256": "ef8c752c07eb46052f55db3e47116440e10c11b77554b24a072bb4bd6ef5c4e7"
+    },
+    {
+      "path": "fixtures/inclusion/an-entry-stub-redirects-a-link-two-dispatches-below/source/entry.md",
+      "sha256": "63400f8750d5aad234eee0544c60adbb94620bcb58117e7df04fe1cd3d4f1ff6"
+    },
+    {
+      "path": "fixtures/inclusion/an-ordinary-preset-s-pair-no-link-names-warns-unused/source/stage.md",
+      "sha256": "255b94f2c89e6d3de92b9358cdf00ec35fe07e7fb125fe405adfce2fbfffc37e"
+    },
+    {
+      "path": "fixtures/inclusion/an-unknown-alternative-name-fails/source/work-kind.md",
+      "sha256": "46ef518b1b5ea9527b272a6047594625cf5dee1c08cb065184658e7f232e1117"
+    },
+    {
+      "path": "fixtures/inclusion/an-unpicked-alternative-raises-no-warning/source/work-kind.md",
+      "sha256": "879f6cf788c5d13654d77898f611e4007c985ab5c1767ef8b7490b9a0014aac8"
+    },
+    {
+      "path": "fixtures/inclusion/default-applies-in-every-section/source/rules.md",
+      "sha256": "773cb240048bea1b5aee3ef408301aa0d055c4319bb802708bfb06c6f9b34711"
+    },
+    {
+      "path": "fixtures/inclusion/no-pick-of-an-alternative-fails/source/work-kind.md",
+      "sha256": "46ef518b1b5ea9527b272a6047594625cf5dee1c08cb065184658e7f232e1117"
+    },
+    {
+      "path": "fixtures/inclusion/two-alternatives-in-one-title-fail/source/work-kind.md",
+      "sha256": "46ef518b1b5ea9527b272a6047594625cf5dee1c08cb065184658e7f232e1117"
+    },
+    {
+      "path": "fixtures/inclusion/two-links-picking-different-alternatives-fail/source/work-kind.md",
+      "sha256": "46ef518b1b5ea9527b272a6047594625cf5dee1c08cb065184658e7f232e1117"
+    },
+    {
+      "path": "fixtures/inclusion/two-presets-disagreeing-about-a-subst-key-are-refused/source/rules.md",
+      "sha256": "4d143da37e5b9a79dadeaabef0c76b2e339c0e13ff3df0fef497cadd82ebbd33"
+    },
+    {
+      "path": "fixtures/inclusion/two-references-disagreeing-about-a-subst-key-are-refused/source/rules.md",
+      "sha256": "4d143da37e5b9a79dadeaabef0c76b2e339c0e13ff3df0fef497cadd82ebbd33"
+    },
+    {
+      "path": "fixtures/mock/a-citation-above-the-working-directory-is-redirected/source/guide.md",
+      "sha256": "10db1bc1eb601e8cb5de596421d9c6f3377e45a23156acc3bf843fce09b6623b"
+    },
+    {
+      "path": "fixtures/mock/a-deferred-target-is-redirected/source/guide.md",
+      "sha256": "4269ed7662725a0e9412610ce4970983db52e7740ce8321d9c05162f80738184"
+    },
+    {
+      "path": "fixtures/mock/a-document-key-and-a-section-key-together/source/guide.md",
+      "sha256": "27cbf4f2d1d31f090f32fb1df3e621065500504bcfcc242ac1003bfb931a73f7"
+    },
+    {
+      "path": "fixtures/mock/a-fragment-key-redirects-one-section/source/guide.md",
+      "sha256": "24fcf19a0cc957c50c1c80e1cf4c7653e5cfc05733d21241419fa57cb4ded8a1"
+    },
+    {
+      "path": "fixtures/mock/a-key-naming-an-absent-document-is-substituted/source/guide.md",
+      "sha256": "e63804a51cfb863b3748d4f6c686301bcd953bae5eb7380d6c76224a847df438"
+    },
+    {
+      "path": "fixtures/mock/a-mocked-check-publishes-nothing/source/guide.md",
+      "sha256": "503d3f5873083fa2c46a43c916140a9ae78d895778203910c45ab645417db329"
+    },
+    {
+      "path": "fixtures/mock/a-mocked-dependency-is-bundled/source/guide.md",
+      "sha256": "0b80e3230f2f2a548a8062c2d6376b1f3a4677dc4332ea8a1be31b60659d82d8"
+    },
+    {
+      "path": "fixtures/mock/a-stubs-pair-warns-once-across-bundles/source/entry.md",
+      "sha256": "011075eb75291d8224937a2656c065531b02221e2f5d93793b49bff675e48be6"
+    },
+    {
+      "path": "fixtures/mock/a-substitute-above-the-working-directory-is-reachable/source/guide.md",
+      "sha256": "84f82aa8dc3a9fc7e4782ce8cdb7d002c472261f2caf2fcad4137db3cfa70716"
+    },
+    {
+      "path": "fixtures/mock/a-substitute-declaring-a-group-joins-it/source/guide.md",
+      "sha256": "d8f80becef0b20201ac370ba7a4ebb32d0f4ba4170087a4b95511352b7b43689"
+    },
+    {
+      "path": "fixtures/mock/a-substitute-that-is-a-key-is-not-redirected-again/source/guide.md",
+      "sha256": "78df9a7c9fd8e4f991a5efdab4c9a90639db72864922a02ba23fc2788e2460ff"
+    },
+    {
+      "path": "fixtures/mock/a-substitution-warns-with-its-target/source/guide.md",
+      "sha256": "779743c4d6f4aad3d1248707646a0baf7479236b5244fab4a26e852f8acbf76d"
+    },
+    {
+      "path": "fixtures/mock/a-value-naming-no-markdown-document-is-refused/source/guide.md",
+      "sha256": "61244fad4bc2014b26641af95b1a95a6086dcfad91bbb55e2428324083c38dec"
+    },
+    {
+      "path": "fixtures/mock/an-unused-key-warns-and-publishes/source/guide.md",
+      "sha256": "bdd2e8417853bc821251854856d63115dc5ccb88a1f175deb45c5acb454d5693"
+    },
+    {
+      "path": "example/project-lifecycle/README.md",
+      "sha256": "2497b99513cf803623e2e9196fd87560d614360e93013717414280620da0b03e"
+    },
+    {
+      "path": "example/project-lifecycle/lifecycle.md",
+      "sha256": "49536e5ed0033d500a6cb8b54243725f1dfa32e53393877f9b462a1faffae1d9"
+    },
+    {
+      "path": "docs/images/lifecycle-ad-hoc.svg",
+      "sha256": "c1143fd335ac859524d2061633f9e3cfc76e03dbf456a68dfe20ee80851cdb9e"
+    },
+    {
+      "path": "docs/images/lifecycle-waterfall.svg",
+      "sha256": "e9e66bf48e6e0c33450a4dba9b6a35d01611c72fea697a380464482d14a0112b"
+    },
+    {
+      "path": "docs/sources.md",
+      "sha256": "2f139bbce1d7b23c04c23ad0d43c9680747721c01f61976737381b7eb5f6238e"
+    },
+    {
+      "path": "invocation.md",
+      "sha256": "e97e1e81587d24f4154ce17df48866ac84dab4f75a8e628fbb8bffd961876bf2"
+    }
+  ]
+}

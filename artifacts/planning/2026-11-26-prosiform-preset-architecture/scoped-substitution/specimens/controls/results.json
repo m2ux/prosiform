@@ -1,0 +1,44 @@
+{
+  "pf": "0.37.0",
+  "cases": [
+    {
+      "profile": "fixture",
+      "command": [
+        "pf",
+        "-d",
+        "json",
+        "-o",
+        "bundles/fixture",
+        "[Entry](entry.md \"fixture\")"
+      ],
+      "exit": 0,
+      "bundles": [
+        "specimens/controls/bundles/fixture/entry-fixture.bundles/child.bundle.md",
+        "specimens/controls/bundles/fixture/entry-fixture.bundles/entry-fixture.bundle.md"
+      ],
+      "child_has_only_selected_value": true,
+      "deferred_setting_link_is_concrete": true
+    },
+    {
+      "profile": "production",
+      "command": [
+        "pf",
+        "-d",
+        "json",
+        "-o",
+        "bundles/production",
+        "[Entry](entry.md \"production\")"
+      ],
+      "exit": 0,
+      "bundles": [
+        "specimens/controls/bundles/production/entry-production.bundles/child.bundle.md",
+        "specimens/controls/bundles/production/entry-production.bundles/entry-production.bundle.md"
+      ],
+      "child_has_only_selected_value": true,
+      "deferred_setting_link_is_concrete": true
+    }
+  ],
+  "proposed_nested_shape_refused": true,
+  "native_trials": false,
+  "claim": "Existing trial-stub map transports a selected field through dispatch and rewrites deferred setting paths; the proposed ordinary run scope remains unimplemented."
+}

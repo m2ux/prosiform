@@ -1,0 +1,34 @@
+# Scoped Substitution Plan Review
+
+## Goal Trace
+
+| User outcome | Initiative criterion | Delivering criterion | Owner |
+| --- | --- | --- | --- |
+| Scope is a sub-setting of subst | AC9 | Scope AC1, AC2, AC3 | Specimens, metadata and maintained source normalization |
+| Select one profile for all dispatched flows | AC8 | Scope AC4 | Entry map and dispatched-set transport |
+| Child receives only referenced profile fields | AC8 | Scope AC4, AC6 | Existing fragment/closure semantics and executable example |
+| Invalid scope or competing maps fail explicitly | AC3 | Scope AC2, AC5 | Metadata and effective-map validation |
+| Reuse pf features with an observable result | AC1, AC2 | Ledger AC2; imports AC3/AC4 | Captured scope facts and receiver-owned import scope |
+| Establish effective use separately from composition | AC4 | Scope AC8 | Bounded source-bound observation |
+
+## Resolutions
+
+- Scope is a distinct feature: a separate epic keeps the named-choice deliverable bounded.
+- The accepted syntax is the candidate to scrutinise, not released functionality. No private feasibility artifact is linked into this public record.
+- Named choice groups precede scope. The ledger consumes captured scope facts, and imports preserve receiver-owned scope. Only consuming rows gain prerequisite edges; initiative whole-epic edges are derived from task reach.
+- The new syntax uses the existing lexical substitution semantics. Trial stubs retain their distinct role and precedence. Ordinary document defaults do not become ambient configuration.
+- Canonical parsing, maintained source conversion and run transport form one joined publication unit, so an incompatible grammar does not ship with stale positive fixtures.
+- Historical controls and the delivered ledger W00 commit stay frozen. The later projection/publication rows own admission of scope facts.
+- Earlier files retain two lanes despite the user's later no-lanes instruction. The revised active draft clears Lane cells; historical lane evidence remains a historical record.
+- Existing priority values cannot express the new ordered epic without a revised map. The proposed active values are choices 4, scope 3, ledger 2, imports 1; completed specimens derive 5. The user must confirm that map before tracker publication.
+- No I20 pull request currently fixes an epic number. Stable issue URLs and completed evidence survive the proposed ledger/import renumbering.
+- Required criteria at origin/workspace bb615ddcc050b7fa12ac7ee83fcc093fa567fb78 are an empty array; no other project's criteria are imposed.
+
+## Units Kept Separate
+
+- E02:W02, E02:W04 remain split: canonical source conversion belongs to the joined compatibility unit; public guidance and scope inspection extend its admitted behavior.
+- E04:W01, E04:W02 remain split: exact metadata capture has its own source-boundary tests; nested resolution and origin projection consume that separately reviewable service.
+
+## Publication Boundary
+
+The draft record can be reviewed on engineering. Tracker titles, priorities, bodies and statuses retain their live state until the changed priority map is confirmed. No code implementation, native trial or board advancement starts from this request.
