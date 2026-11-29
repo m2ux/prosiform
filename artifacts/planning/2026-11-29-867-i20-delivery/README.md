@@ -35,6 +35,8 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 | [next-blockers.json](next-blockers.json) | E02 prerequisite outputs absent from main; no eligible unit |
 | [w06-dependency-review.txt](w06-dependency-review.txt) | Validated execution split and unchanged epic priority map |
 | [baseline.md](baseline.md) | Current-main repository check evidence |
+| [e02-review-body.md](e02-review-body.md) | Current E02 epic draft body |
+| [e02-review.json](e02-review.json) | E02 epic draft identity |
 | [todos.md](todos.md) | Current delivery steps |
 | [plan-publication.json](plan-publication.json) | Saved issue identities and current plan validation |
 | [change-list.md](change-list.md) | Applied and held scoped plan changes |
@@ -53,4 +55,4 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 
 E01 is Done: PR #896 merges into main at dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f, and issue #870 is closed as completed. All ten E01 rows and thirteen criteria are verified. Its native evidence retains one approved four-context pair, independent actual-outcome review, cache accounting and the separate generic encrypted-target verdict.
 
-E02 remains In Progress. W00–W03 and AC1–AC5/AC9 are verified. PR #900 merges at 46f0ae0b2abe5a52fd2e52b38ba190c98114f60d after full deterministic checks, GitHub CI and independent review. W04 guide/listing is next; W05 bounded observation follows. E03 and E04 remain Backlog under the confirmed priority order.
+E02 remains In Progress. W00–W03 and AC1–AC5/AC9 are verified. PR #900 merges at 46f0ae0b2abe5a52fd2e52b38ba190c98114f60d after full deterministic checks, GitHub CI and independent review. W04 guide/listing is reserved and starts from the verified merged source; W05 bounded observation follows. Epic draft #901 remains draft. E03 and E04 remain Backlog under the confirmed priority order.
