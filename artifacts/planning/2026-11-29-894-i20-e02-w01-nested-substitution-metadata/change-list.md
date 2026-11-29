@@ -164,3 +164,7 @@ The one-off top-level run-substitution-scope witness is retired from the product
 ## Fixture Vocabulary
 
 Three new fixture identities use nested in place of the glossary-avoided word included. Their exact old/new paths are registered before renaming in production-validation/fixture-vocabulary-renames.json. The existing Mermaid diagnostic keeps its authored Kind node; the governing Alternatives clause retains kind of work as a contract term. No expected compiler result is altered.
+
+## Original Entry Ownership
+
+Independent review observed same-source dispatch and ordinary-reference activation bypasses. The original compilation context and its initial reference own run-preset activation; later same-source references and inherited child entries retain the fixed map without activating run presets. Parent loading preserves selecting/declaration origins before dispatch normalization. Real-source refusal and permitted document-local child controls hold this boundary. Genuine deferred compilations retain their fresh entry ownership and map. The original and independently fixed observations are preserved under production-validation/same-entry-review.

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "run-substitution-refusals/same-source-dispatch-configuration",
+    "arguments": [
+      "[Root](entry.md#root \"fixture\")"
+    ],
+    "expected_exit": 2,
+    "expected_code": "E_INVALID_USAGE",
+    "exit": 0,
+    "diagnostics": [
+      {
+        "severity": "warning",
+        "message": "the dispatch 'entry.md#child' names 'entry.md#child' in the document that writes it, so it hands a sub-agent material the dispatching session bundles itself",
+        "code": "W_DISPATCH_SELF",
+        "reference": "entry.md#child",
+        "resolved": "entry.md#child",
+        "chain": [
+          "entry.md#root",
+          "entry.md#child"
+        ],
+        "remedy": "move the procedure to a document of its own, or link it without the dispatch operator",
+        "location": {
+          "file": "entry.md",
+          "line": 14,
+          "column": 1
+        }
+      }
+    ],
+    "bundles": {
+      "entry__child-production.bundle.md": "d117a8e907c1c8ff6992a3b1af952c1b4cc66562166db17011cc4ade3d43ce74",
+      "entry__root-fixture.bundle.md": "c3d3aff864209fabe2bb5e02eda7f26eb795231eff4a1ffab6d55aed579f5a17"
+    },
+    "compiler_cli_sha256": "c3a0013cd39e9cbdffa22f032ec63ceb7145b438387642e30728e1a82804e540"
+  },
+  {
+    "id": "run-substitution-refusals/same-source-cached-configuration",
+    "arguments": [
+      "[Root](entry.md#root \"fixture\")"
+    ],
+    "expected_exit": 2,
+    "expected_code": "E_INVALID_USAGE",
+    "exit": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "several alternatives selected in group 'profile' (fixture: Fixture configuration; production: Production configuration)",
+        "code": "E_ALTERNATIVE_UNRESOLVED",
+        "reference": "entry.md#root",
+        "resolved": "entry.md",
+        "source": "entry.md",
+        "chain": [
+          "entry.md#root"
+        ],
+        "remedy": "Select exactly one alternative in group 'profile' (fixture: Fixture configuration; production: Production configuration) in the title."
+      }
+    ],
+    "bundles": {},
+    "compiler_cli_sha256": "c3a0013cd39e9cbdffa22f032ec63ceb7145b438387642e30728e1a82804e540"
+  },
+  {
+    "id": "run-substitution-refusals/same-source-dispatch-stub",
+    "arguments": [
+      "[Root](entry.md#root \"fixture\")"
+    ],
+    "expected_exit": 1,
+    "expected_code": "E_STUB_OFF_ENTRY",
+    "exit": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "missing alternative for group 'profile' (fixture: Fixture configuration)",
+        "code": "E_ALTERNATIVE_UNRESOLVED",
+        "reference": "entry.md#child",
+        "resolved": "entry.md",
+        "source": "entry.md",
+        "chain": [
+          "entry.md#root",
+          "entry.md#child"
+        ],
+        "remedy": "Select one alternative for group 'profile' (fixture: Fixture configuration) in the title.",
+        "location": {
+          "file": "entry.md",
+          "line": 14,
+          "column": 1
+        }
+      }
+    ],
+    "bundles": {},
+    "compiler_cli_sha256": "c3a0013cd39e9cbdffa22f032ec63ceb7145b438387642e30728e1a82804e540"
+  },
+  {
+    "id": "run-substitution-scope/same-source-document-child",
+    "arguments": [
+      "[Root](entry.md#root \"fixture\")"
+    ],
+    "expected_exit": 0,
+    "expected_code": "W_DISPATCH_SELF",
+    "exit": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "missing alternative for group 'profile' (fixture: Fixture configuration; production: Production configuration)",
+        "code": "E_ALTERNATIVE_UNRESOLVED",
+        "reference": "entry.md#child",
+        "resolved": "entry.md",
+        "source": "entry.md",
+        "chain": [
+          "entry.md#root",
+          "entry.md#child"
+        ],
+        "remedy": "Select one alternative for group 'profile' (fixture: Fixture configuration; production: Production configuration) in the title.",
+        "location": {
+          "file": "entry.md",
+          "line": 16,
+          "column": 1
+        }
+      }
+    ],
+    "bundles": {},
+    "compiler_cli_sha256": "c3a0013cd39e9cbdffa22f032ec63ceb7145b438387642e30728e1a82804e540"
+  }
+]
