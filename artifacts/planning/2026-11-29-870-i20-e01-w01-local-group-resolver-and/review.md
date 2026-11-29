@@ -1,11 +1,20 @@
 # Joined Unit Source Review
 
-## Approval Review
+## Source Review Status
 
-The required cross-family review has not run. Automatic approval review rejected its first launch before execution, because authorization to transmit repository content to the external Claude service had not been established. [The rejection receipt](review-approval-01.json) retains the exact requested product/input identities; no provider/model result is claimed for that attempt.
+The required cross-family source review is incomplete. Two complementary low-effort passes are running against public product commit 6517ce6941f072eadda5ea7d2376a0f356bfba52, with 600-second and USD 3 bounds each. They cover every changed path: A covers the compiler and returned-fact tests with full callers; B covers the complete remaining corpus, documentation and tests with relevant full definitions. Neither pass assumes the other's result or native execution.
 
-The checked product commit is now published to the public Prosiform repository. [Public-source proof](public-source-proof.json) records anonymous HTTPS availability and source-byte equality. The coordinator is verifying the published coverage map and complete input before one further compliance-reviewed request to the same destination. A second rejection requires the user's authorization; it is not a source-review pass.
+## Inputs And Isolation
 
-## Planned Review Scope
+[Immutable input identities](review-inputs.json) bind the public product, W00 contract/matrix and observation map. [Public-source proof](public-source-proof.json) records anonymous HTTPS availability and byte equality. The model is explicitly requested as claude-sonnet-5-5. Each process uses an empty scratch working directory, safe/restricted mode, no tools, strict empty MCP configuration and no session persistence. All supplied source paths are public repository paths.
 
-The reviewer receives the exact public product diff, public AGENTS rules, connected callers, pinned W00 contract/matrix and published observation map. Tools, MCP servers, session persistence and private context are disabled. Review focuses on local identities, ordered request phases, captured selection transport, current versus deferred responsibility, resource ceilings and source capture integrity. This is source scrutiny; no native caller/child trial is part of this unit.
+## Retained Attempts
+
+- Automatic approval review rejected the initial launch before execution because external source-disclosure authorization had not been established. [Its receipt](review-approval-01.json) preserves the earlier exact input identity; no provider result is claimed.
+- After public publication and anonymous byte verification, the same-destination request was execution-approved. Its full high-effort review exceeded 180 seconds with zero response bytes. The two complete medium-effort partitions likewise exceeded their 180-second bounds with zero output. No model result, token usage or cost receipt is available for those attempts.
+- A source-free health check returned READY in 627 ms, using actual claude-sonnet-5-5, firstParty, with zero thinking tokens and USD 0.002336 reported. [The health receipt](review-client-health.json) establishes client/service availability, not source-review acceptance. The CLI version is 2.1.312 (Claude Code).
+- [Attempt history](review-attempts.json) retains effort, bounds, exact input hashes, outcomes and missing-receipt limits. No timeout is counted as a pass.
+
+## Review Focus
+
+The independent review examines local identity, first-selector and ordered-pick phases, per-group aggregation before preset conflicts, exact dispatch-context transport, direct proof versus self-selected content, deferred future responsibility, current budget ceilings and captured-input integrity. This is static source review; no native caller/child trial or W05 arm is consumed.

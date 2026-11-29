@@ -1,0 +1,69 @@
+{
+  "product_sha": "6517ce6941f072eadda5ea7d2376a0f356bfba52",
+  "requested_model": "claude-sonnet-5-5",
+  "source_review_complete": false,
+  "attempts": [
+    {
+      "id": "approval-01",
+      "status": "rejected_before_execution",
+      "receipt": "review-approval-01.json"
+    },
+    {
+      "id": "full-high-02",
+      "effort": "high",
+      "limit_seconds": 180,
+      "exit_status": 124,
+      "response_bytes": 0,
+      "input_sha256": "b83d1845f9ab2936380b7938eb4749477c25457c249a23942a3f350af1e49268",
+      "provider_receipt": null,
+      "cost_usd": null
+    },
+    {
+      "id": "A-medium",
+      "effort": "medium",
+      "limit_seconds": 180,
+      "exit_status": 124,
+      "response_bytes": 0,
+      "input_sha256": "766a1d6e3a95029c40533f15dae6b370b238ddedeb20a57b4fa75946fb51df62",
+      "provider_receipt": null,
+      "cost_usd": null
+    },
+    {
+      "id": "B-medium",
+      "effort": "medium",
+      "limit_seconds": 180,
+      "exit_status": 124,
+      "response_bytes": 0,
+      "input_sha256": "0c0cc3345b3f4203f6bebbf9390b66691ddcd929ac5d43df4bf761f4dca41dd4",
+      "provider_receipt": null,
+      "cost_usd": null
+    },
+    {
+      "id": "health",
+      "effort": "low",
+      "limit_seconds": 60,
+      "exit_status": 0,
+      "result": "READY",
+      "source_free": true,
+      "receipt": "review-client-health.json"
+    },
+    {
+      "id": "A-low",
+      "effort": "low",
+      "limit_seconds": 600,
+      "budget_usd": 3,
+      "status": "running",
+      "input_sha256": "766a1d6e3a95029c40533f15dae6b370b238ddedeb20a57b4fa75946fb51df62",
+      "provider_receipt": null
+    },
+    {
+      "id": "B-low",
+      "effort": "low",
+      "limit_seconds": 600,
+      "budget_usd": 3,
+      "status": "running",
+      "input_sha256": "0c0cc3345b3f4203f6bebbf9390b66691ddcd929ac5d43df4bf761f4dca41dd4",
+      "provider_receipt": null
+    }
+  ]
+}

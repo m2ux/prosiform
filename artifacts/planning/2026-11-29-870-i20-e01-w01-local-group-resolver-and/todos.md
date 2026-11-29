@@ -3,6 +3,7 @@
 - [x] Implement and check the bounded local resolver service
 - [x] Wire metadata, entry picks, deferrals, dispatches and selected group facts
 - [x] Observe the admitted matrix through public corpus cases and diagnostic checks
-- [x] Run the exact-head complete required repository checks
-- [ ] Complete cross-family source review — public-input authorization review pending
-- [ ] Publish the task pull request and record coordinator delivery
+- [x] Run exact-head required repository checks and confirm GitHub Checks
+- [x] Publish task PR #895 with linked evidence
+- [ ] Complete cross-family source review — two bounded public passes running
+- [ ] Coordinator current-head merge and live delivery synchronization

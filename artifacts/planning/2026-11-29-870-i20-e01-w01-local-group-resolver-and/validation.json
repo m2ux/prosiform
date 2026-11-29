@@ -32,5 +32,6 @@
     "pf-i20-full-corpus-migrated-first.log": "e1662c5d339577a7ab0198f4788eaf411ea332bde6ba0cba1fd5c928cf7c4124"
   },
   "native_trials": 0,
-  "cross_family_review": "pending authorization review of public inputs"
+  "cross_family_review": "two complete low-effort public source reviews running; no pass claimed",
+  "task_pr": "https://github.com/m2ux/prosiform/pull/895"
 }
