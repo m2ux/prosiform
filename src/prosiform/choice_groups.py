@@ -5,12 +5,16 @@ composed copy. `resolve` returns selection facts without loading sources,
 combining preset settings, or publishing dispatches.
 """
 
+from __future__ import annotations
+
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from prosiform.diagnostics import ERROR, Diagnostic, Location
-from prosiform.metadata import DEFAULT, Preset
+
+if TYPE_CHECKING:
+    from prosiform.metadata import Preset
 
 type Mode = Literal["entry", "defer", "dispatch"]
 
@@ -250,6 +254,9 @@ def resolve(
     alternative order with individual remedies. Returned presets retain their
     declaration spelling and order; ordinary presets and stubs stay additive.
     """
+    # Metadata uses the shared identifier readers while constructing its presets.
+    from prosiform.metadata import DEFAULT
+
     groups = collect(declarations)
     fixed = {
         group.name: tuple(
