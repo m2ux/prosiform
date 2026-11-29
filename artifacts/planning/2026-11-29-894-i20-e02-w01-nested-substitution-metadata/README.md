@@ -14,6 +14,9 @@ Implement canonical nested substitution metadata, convert maintained sources and
 | [todos.md](todos.md) | Delivery steps |
 | [analysis.md](analysis.md) | Scope, implementation ownership and fit |
 
+| [change-list.md](change-list.md) | Applied and held scope decisions |
+| [source-inventory.json](source-inventory.json) | Pre-change source and expected-bundle hashes |
+
 ## Links
 
 - [Epic](https://github.com/m2ux/prosiform/issues/894)
