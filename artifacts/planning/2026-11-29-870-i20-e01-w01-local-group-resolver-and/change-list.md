@@ -16,4 +16,6 @@
 
 - Folded work — A demonstrated entry request sees its self-included routed region through the shared bounded selection-discovery owner; its corpus regression preserves that complete selected-content boundary.
 
+- Folded work — A demonstrated named-entry regression carries invocation resource ceilings through bounded selection discovery, preserving raised depth budgets without changing their accounting.
+
 The acceptance criteria, lanes and priority retain their admitted values. Native classifier trials remain paused.
