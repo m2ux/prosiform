@@ -13,7 +13,6 @@
   "effort": "high",
   "new_contexts_max": 4,
   "new_native_contexts_started": 4,
-  "auth_copy_created": false,
   "attempt_marker_present": true,
   "native_receipts_present": true,
   "workspace_created": true,
@@ -21,7 +20,7 @@
   "known_historical_token_subset": 437899,
   "all_attempt_token_total": null,
   "criteria_still_open": [],
-  "epic_board_status": "In Progress",
+  "epic_board_status": "In Review",
   "user_authorization": {
     "approved": true,
     "recorded_at": "2026-11-29T17:57:28.342254+00:00",
@@ -44,5 +43,7 @@
   "native_cost_usd": null,
   "independent_actual_outcome_review": "PASS",
   "outcome": "w09-outcome/report.md",
-  "task_merge_commit": "2e49afdf359f0aad9419bb1d47352f9eaf60f3f9"
+  "task_merge_commit": "2e49afdf359f0aad9419bb1d47352f9eaf60f3f9",
+  "temporary_auth_copy_created": true,
+  "temporary_auth_copy_present": false
 }

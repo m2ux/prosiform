@@ -1,0 +1,31 @@
+{
+  "pull_request": "https://github.com/m2ux/prosiform/pull/896",
+  "head": "2e49afdf359f0aad9419bb1d47352f9eaf60f3f9",
+  "base": "cbcfd090ae48b4df6e62edd5913aada151c1cd2a",
+  "target": "main",
+  "ready_for_user_review": true,
+  "board_status": "In Review",
+  "head_checks": "SUCCESS",
+  "criteria_verified": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "delivered_task_rows": 10,
+  "agent_review": "e01-agent-review.json",
+  "architecture": "../2026-11-29-896-local-choice-groups/architecture-overview.md",
+  "native_outcome": "../2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-outcome/report.md",
+  "epic_merge_owner": "user",
+  "handoff_rule": "Work Planner: The user reviews and merges every epic review pull request.",
+  "recorded_at": "2026-11-29T18:27:40.967858+00:00"
+}

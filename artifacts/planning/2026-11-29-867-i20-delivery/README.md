@@ -29,6 +29,8 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 | [e01-index-log.txt](e01-index-log.txt) | Bounded graph exploration and parsing limits |
 | [e01-agent-review.json](e01-agent-review.json) | Exact-head integration review and fixed findings |
 | [e01-verification.json](e01-verification.json) | Verified criteria, delivered rows and pending epic merge |
+| [e01-handoff.json](e01-handoff.json) | Ready review PR, exact tips and confirmed In Review status |
+| [next-blockers.json](next-blockers.json) | E02 prerequisite outputs absent from main; no eligible unit |
 | [w06-dependency-review.txt](w06-dependency-review.txt) | Validated execution split and unchanged epic priority map |
 | [baseline.md](baseline.md) | Current-main repository check evidence |
 | [todos.md](todos.md) | Current delivery steps |
@@ -47,6 +49,6 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 
 ## Current Delivery Gate
 
-E01 and I20 remain In Progress. Joined W07–W09 link draft PR #899; their Done cells and AC10–AC13 remain open. Source review passes and 904 evaluation tests pass. The final public synthetic pair is frozen at 3590ca53c9b81a226cf28797d122b12fd41c0ee5be34687b484bf9bf830052a1.
+E01 is In Review; I20 remains In Progress. Joined W07–W09 are delivered by merged PR #899; all ten E01 rows and thirteen criteria are complete. Source review passes and 904 evaluation tests pass. The final public synthetic pair is frozen at 3590ca53c9b81a226cf28797d122b12fd41c0ee5be34687b484bf9bf830052a1.
 
-Automatic approval rejected native execution before any authentication copy, workspace, attempt marker or new context. The user explicitly authorizes the frozen public inputs, OpenAI Codex gpt-6.1-sol/high inference, at most four fresh contexts and the temporary auth-only login snapshot. The same reserved session/worktree completes one W09 control/candidate pair: four distinct contexts, 315,904 tokens and 72.960 summed arm seconds. Both feature gates and independent actual-outcome review pass. The encrypted-target generic scorer retains undispatched separately. PR #899 awaits task integration; E01 remains In Progress until its review handoff is verified. E02, E03 and E04 remain Backlog under the confirmed delivery order.
+Automatic approval rejected native execution before any authentication copy, workspace, attempt marker or new context. The user explicitly authorizes the frozen public inputs, OpenAI Codex gpt-6.1-sol/high inference, at most four fresh contexts and the temporary auth-only login snapshot. The same reserved session/worktree completes one W09 control/candidate pair: four distinct contexts, 315,904 tokens and 72.960 summed arm seconds. Both feature gates and independent actual-outcome review pass. The encrypted-target generic scorer retains undispatched separately. PR #899 is merged into the epic base. PR #896 is ready with current graph-backed architecture, exact-head checks and published agent review. E02 is Ready; its W00 waits for E01 W02 to reach main, so no unit is eligible. E03 and E04 remain Backlog.

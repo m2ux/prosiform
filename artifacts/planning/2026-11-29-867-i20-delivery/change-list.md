@@ -26,3 +26,5 @@
 - Applied — user-approved publication-history correction: engineering retains every later file with identical trees; W06 delivery links its reachable observation-only commit. No product source, frozen instrument or native allocation changes.
 
 - Applied — Task creation and Folded work: joined E01 W09 adopts native AC10 and covers automatic-child delivery AC13; privacy AC11 remains with W07 and entry-pick interpretation AC12 with W08. The exact failed W07 control is preserved with a minimal public report. The further allocation is four fresh contexts after source-backed transport repair, complete checks and delta review; it retries no prior allocation.
+
+- Applied — Delivery and queue reconciliation: task #899 delivers joined E01 W07–W09 and AC10–AC13; all E01 rows/criteria are complete. Review #896 is ready with current published agent review and E01 stands In Review. E02 becomes Ready under the confirmed priorities, but its first unit remains blocked until E01 outputs reach main. No new worker, numeric priority, lane or scope change is introduced.
