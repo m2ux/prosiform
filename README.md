@@ -41,6 +41,10 @@ pip install ./src
 pf -v
 ```
 
+### Current Source Metadata
+
+The unreleased source uses the breaking nested `subst: {scope: run, pairs: [...]}` form; document scope may omit `scope`. Maintained declarations use this shape, and list-shaped `subst` is refused. [Sources](docs/sources.md#frontmatter) owns the grammar. A `0.37.0` version string alone does not identify this source or establish a released feature; use the source revision and locked build when reproducing the [shared-profile example](docs/selection.md#shared-profile-binding).
+
 ## Usage
 
 Sources declare `prosiform` in [YAML frontmatter](docs/sources.md#frontmatter). Run `pf` with no arguments for the agent guide. Each run writes a `.bundles` folder containing the entry's bundle and any dispatched bundles; [Invocation](invocation.md) covers options and output names.

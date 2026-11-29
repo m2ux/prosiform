@@ -51,6 +51,8 @@ Each budget fails the run rather than truncating a bundle, and holds per bundle.
 
 `pf --presets example/local-choice-groups/worker.md` prints its implicit or declared default, alternatives grouped by their local identifiers and choice lines, ordinary presets and stubs. Each name carries its declared settings. Names and groups retain declaration order; a normalized group name matches the suffix of its `?group` selector. The unnamed group is headed alternatives.
 
+A declared substitution setting prints `subst  document` or `subst  run` before its ordered pairs. Omitted scope prints its metadata default, `document`; an explicitly declared empty `pairs: []` still prints scope. A preset without substitution settings prints no substitution line. Scope describes the declaration, not an applied selection. The [scope listing fixture](fixtures/presets-scope-listing/manifest.toml) inspects unresolved choices and missing targets without producing a bundle set.
+
 The listing reads frontmatter alone through the same rooted access and metadata checks as a declaration probe. It selects nothing, follows no body links and writes no files or folders, including with `-c` or `-o DIR`. An empty `prosiform` mapping lists default; a document without that mapping fails with `E_TARGET_NOT_FOUND`. A fragment, published link, repeated listing option, positional entry or `--pick` alongside the listing is invalid usage. The output-bytes budget bounds the complete UTF-8 listing, including alignment and newlines; overflow reports `E_RESOURCE_LIMIT` before any listing text is written. Diagnostic and budget options retain their meanings.
 
 ## Examples

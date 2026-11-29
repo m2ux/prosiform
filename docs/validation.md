@@ -106,6 +106,8 @@ Each check below ends the run before anything is written, under the code it name
 
 A run that publishes may warn: `W_COINCIDENT_HEADING`, `W_COMPOSE_SELF`, `W_DISPATCH_DEPTH`, `W_DISPATCH_SELF`, `W_EARLIER_SET_RETAINED`, `W_EMPTY_SECTION`, `W_PRESET_UNUSED`, `W_RESOURCE_PORTABILITY`, `W_SUBST_UNUSED` and `W_SUBST_USED`, each stating the condition the catalogue names. `W_SUBST_USED` names a stub's pair alone, since every other pair routes, as [the substitution mapping](selection.md#the-substitution-mapping) states.
 
+For `E_STUB_OFF_ENTRY`, select the trial stub on the initial entry reference and let bundled or dispatched sources consume that map. A bundled source's declaration can remain inactive; remove the explicit nested selection, rather than deleting the declaration. [Presets in force](selection.md#presets-in-force) owns this boundary. The [off-entry refusal fixture](../fixtures/run-substitution-refusals/same-source-dispatch-stub/manifest.toml) observes exit `1` and no publication; the [inactive-wrapper fixture](../fixtures/run-substitution-scope/inactive-wrapper-workflow/manifest.toml) observes the valid wrapper arrangement.
+
 ## Budgets
 
 Each budget is a deterministic limit that fails the run rather than truncating a bundle. For bundling, every budget holds per bundle, because each bundle is read by one agent from its own entry. A preset listing applies output-bytes to its complete text before writing it.

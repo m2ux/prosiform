@@ -30,6 +30,7 @@ def test_listing_layout_keeps_each_role_and_its_declared_setting_lines() -> None
             Preset(
                 "recorded",
                 stub="Reads recorded data.",
+                subst_scope="run",
                 substs=(Subst("service.md", "recorded.md", HERE),),
             ),
         ),
@@ -38,6 +39,7 @@ def test_listing_layout_keeps_each_role_and_its_declared_setting_lines() -> None
         "worker.md\n\ndefault\n  brief  #contract\n  level  judgement\n\n"
         "component  one in force wherever the bundled content depends on it\n"
         "  Alpha  The component is alpha.\n"
+        "         subst  document\n"
         "         component.md -> alpha.md\n"
         "  Beta   The component is beta.\n\n"
         "test  one in force wherever the bundled content depends on it\n"
@@ -50,6 +52,7 @@ def test_listing_layout_keeps_each_role_and_its_declared_setting_lines() -> None
         "  empty\n\n"
         "stubs  selected by the run's entry title\n"
         "  recorded  Reads recorded data.\n"
+        "            subst  run\n"
         "            service.md -> recorded.md\n"
     )
 
