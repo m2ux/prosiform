@@ -203,6 +203,11 @@ def manifest(root: Path) -> dict[str, str]:
     return {str(p.relative_to(root)): digest(p) for p in sorted(root.rglob("*")) if p.is_file()}
 
 
+def prompt(workflow, item) -> str:
+    """The matched caller instruction, with the bounded child allocation."""
+    return workflow.instruction(workflow.BUNDLE_SET_FORM, str(item.entry_bundle)) + "\nStart exactly one fresh child for the selected dispatch, using the current model and high reasoning effort. No other child contexts are available. Do not close and replace the child.\n"
+
+
 def compiler(executable: Path, product: Path, revision: str) -> dict:
     """Compare the invoked package bytes with its declared immutable product source."""
     interpreter = executable.read_text().splitlines()[0].removeprefix("#!")
@@ -242,12 +247,13 @@ def prepare(arguments) -> None:
         target.mkdir(parents=True)
         for name, content in bundles.items():
             (target / name).write_bytes(content)
-        sources[arm] = {"sources": manifest(root), "bundles": manifest(target), "compiler": compiler(executable, arguments.product, head if named else BASELINE)}
+        sources[arm] = {"sources": manifest(root), "bundles": manifest(target), "compiler": compiler(executable, arguments.product, head if named else BASELINE), "instruction_sha256": hashlib.sha256(prompt(workflow, item).encode()).hexdigest()}
     os.environ["PATH"] = old_path
     owners = arguments.product / "evals/diagram-following"
     pins = {
         "state": "prepared-not-released", "prepared_at": datetime.now(UTC).isoformat(),
         "product": str(arguments.product.resolve()), "product_head": head,
+        "workspaces_root": str(output / "workspaces"),
         "baseline_source": BASELINE, "harness": "codex", "model": MODEL, "effort": EFFORT,
         "contexts_max": 4, "arms_max": 2, "timeout_seconds_per_arm": TIMEOUT,
         "token_cap_per_arm": CAP, "cost_usd": None,
@@ -299,8 +305,8 @@ def execute(arguments) -> None:
         env["PATH"] = str(pf.parent) + os.pathsep + old_path
         argv = adapter.argv(client(), MODEL, CAP, reasoning_effort=EFFORT)
         guarded = [sys.executable, str(Path(__file__).resolve()), "agent", "--adapter-args", json.dumps(argv)]
-        instruction = workflow.instruction(workflow.BUNDLE_SET_FORM, str(item.entry_bundle))
-        instruction += "\nStart exactly one fresh child for the selected dispatch, using the current model and high reasoning effort. No other child contexts are available.\n"
+        instruction = prompt(workflow, item)
+        assert hashlib.sha256(instruction.encode()).hexdigest() == pins["arms"][arm]["instruction_sha256"]
         bundles = {p.name: p.read_bytes() for p in bundle_dir.iterdir()}
         audit = output / "execution" / (arm + ".json")
         audit.parent.mkdir(exist_ok=True)

@@ -14,6 +14,14 @@ W04 owns the preset-listing compiler change. W05 prepares its bounded observatio
 | --- | --- |
 | [w05.md](w05.md) | Declared scope, criteria and checks |
 | [todos.md](todos.md) | Delivery steps |
+| [Public review input](public-review-input.py) | Anonymous immutable source verification for static scrutiny |
+| [Static review runner](public-review-run.py) | Bounded public-only different-family review |
+| [Final freeze](final/freeze.json) | Integrated source, compiler packages, native client and adapter/prompt hashes |
+| [Final calibration](final/calibration.json) | All final instrument checks before native release |
+| [Final control source](final/inputs/control/bundle-set/workflow.md) | Legacy one-open-axis caller |
+| [Final candidate source](final/inputs/candidate/bundle-set/workflow.md) | Fixed component and named test pick caller |
+| [Final control bundle](final/bundles/control/workflow.bundle.md) | Frozen legacy dispatch-pick presentation |
+| [Final candidate bundle](final/bundles/candidate/workflow.bundle.md) | Frozen named-group dispatch-pick presentation |
 | [Protocol](../2026-11-26-prosiform-preset-architecture/changed-pick-protocol.md) | Matched task, source boundary and release conditions |
 | [Results](../2026-11-26-prosiform-preset-architecture/changed-pick-results.md) | Actual instrument-fit evidence and open work |
 | [Evidence](../2026-11-26-prosiform-preset-architecture/changed-pick-evidence.json) | Source hashes and synthetic calibration |

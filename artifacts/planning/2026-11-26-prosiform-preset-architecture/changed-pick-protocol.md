@@ -8,7 +8,7 @@ Does a caller preserve the fixed alpha component while choosing the small test f
 
 | Property | Control | Candidate |
 | --- | --- | --- |
-| Compiler source | Released 0.37.0, cbcfd090ae48b4df6e62edd5913aada151c1cd2a | Final integrated E01 source, pending W04 |
+| Compiler source | Released 0.37.0, cbcfd090ae48b4df6e62edd5913aada151c1cd2a | Integrated E01 source 741b4b3bfa07093342494a9effc0949c0d99bc16 |
 | Fixed component | Ordinary alpha substitution preset | Selected alpha in local component group |
 | Open test request | Bare ? for one unnamed test group | Named ?test for the test group |
 | Task input | test.txt: small | test.txt: small |
@@ -35,7 +35,7 @@ The unchanged adapter records native child starts. The protocol allocates one fr
 
 ## Freeze
 
-The preparation records the product commit, both invoked compiler package/module identities, every input/source/bundle hash, imported harness/scorer/runbook hashes, model, effort, token/time/context bounds and exact workspace shape. The final freeze and release are separate from the preliminary instrument-fit source. Each arm verifies its source, compiler and bundle identities before starting. A create-only attempt marker prevents silently replacing an earlier native run.
+The final preparation at integrated source 741b4b3bfa07093342494a9effc0949c0d99bc16 records the product commit, both invoked compiler package/module identities, every input/source/bundle hash, imported harness/scorer/runbook hashes, model, effort, token/time/context bounds and exact workspace shape. The final freeze and release are separate from the preliminary instrument-fit source. The instruction hash, workspace root and all three scenario-adapter hashes are fixed before release; publishing the receipt elsewhere preserves its original expected working directory. Each arm verifies its source, compiler and bundle identities before starting. A create-only attempt marker prevents silently replacing an earlier native run.
 
 ## Acceptance And Calibration
 

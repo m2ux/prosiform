@@ -1,8 +1,9 @@
 # Delivery Steps
 
 - [x] Read the delivered source and admitted scope
-- [ ] Establish the bounded observation runtime and final protocol — in progress
-- [ ] Freeze the final integrated source and calibrate the native receipt boundary
+- [x] Establish the bounded observation runtime and final protocol
+- [x] Freeze the final integrated source and calibrate the native receipt boundary
+- [ ] Complete the static cross-family protocol review — in progress
 - [ ] Obtain coordinator release and run the one bounded pair
-- [ ] Complete cross-family adjudication and publish all evidence
+- [ ] Complete native-result adjudication and publish all evidence
 - [ ] Record confirmed delivery

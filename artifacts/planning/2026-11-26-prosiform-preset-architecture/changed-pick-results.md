@@ -2,7 +2,7 @@
 
 ## Current Result
 
-Prepared; no native contexts started. Final compiler freeze awaits W04 integration and coordinator release.
+Final source frozen; no native contexts started. Compiler source is integrated E01 741b4b3bfa07093342494a9effc0949c0d99bc16. The invoked compiler packages, bundle bytes, client binary, adapter scripts, instruction and workspace root are pinned. Static cross-family review and coordinator native release remain pending.
 
 ## Instrument-Fit Checkpoint
 

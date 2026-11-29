@@ -48,7 +48,7 @@ def main() -> None:
         (records / "actions").mkdir()
         (root / "execution").mkdir()
         audit = {"source_head": "source-a", "configuration": {"agents": {"default_subagent_reasoning_effort": "high"}}}
-        freeze = {"product_head": "source-a", "model": "gpt-6.1-sol", "effort": "high", "arms": {"candidate": {"bundles": {"worker__check-alpha+small.bundle.md": owner.sha(b"the actual child bundle")}}}}
+        freeze = {"product_head": "source-a", "workspaces_root": str(root / "workspaces"), "model": "gpt-6.1-sol", "effort": "high", "arms": {"candidate": {"bundles": {"worker__check-alpha+small.bundle.md": owner.sha(b"the actual child bundle")}}}}
         events = [
             {"type": "codex_request", "message": {"id": 1, "method": "thread/start", "params": {"cwd": str(root / "workspaces/candidate")}}},
             {"id": 1, "result": {"thread": {"id": "parent"}, "model": "gpt-6.1-sol"}},

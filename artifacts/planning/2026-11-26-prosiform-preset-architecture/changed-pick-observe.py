@@ -105,13 +105,13 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
         "child_wrote": wrote,
         "child_status": completed.get(child),
         "result": result_path.read_text().strip() if result_path.is_file() else None,
-        "threads": session_data.get("usage", {}).get("threads"),
+        "threads": (session_data.get("usage") or {}).get("threads"),
         "starts": len(children),
-        "scorer_passed": session_data.get("verdict", {}).get("passed"),
+        "scorer_passed": (session_data.get("verdict") or {}).get("passed"),
     }
     expected = {
         "source_head": freeze["product_head"],
-        "cwd": str(session.parent.parent.parent / "workspaces" / arm),
+        "cwd": str(Path(freeze["workspaces_root"]) / arm),
         "bundle_sha256": freeze["arms"][arm]["bundles"][filename],
         "model": freeze["model"], "effort": freeze["effort"],
         "child_effort_default": freeze["effort"],
