@@ -1,0 +1,35 @@
+{
+  "epic": "https://github.com/m2ux/prosiform/issues/870",
+  "head": "2e49afdf359f0aad9419bb1d47352f9eaf60f3f9",
+  "base": "cbcfd090ae48b4df6e62edd5913aada151c1cd2a",
+  "criteria": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "all_task_rows_delivered": true,
+  "task_pull_requests": [
+    895,
+    897,
+    898,
+    899
+  ],
+  "source_and_native_tree": "27de8801c0fe8e8f7e847a6a47eef4481aec9ae4",
+  "native_contexts": 4,
+  "native_tokens": 315904,
+  "feature_gate": "PASS",
+  "independent_actual_outcome_review": "PASS",
+  "unresolved_findings": [],
+  "agent_review": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-867-i20-delivery/e01-agent-review.json",
+  "epic_merge_pending": true
+}

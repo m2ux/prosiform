@@ -26,6 +26,9 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 | [E01 architecture](../2026-11-29-896-local-choice-groups/architecture-overview.md) | Measured review structure and ordered paths |
 | [e01-graph.json](e01-graph.json) | Exact-head changed-symbol contexts and flow traces |
 | [e01-index-status.txt](e01-index-status.txt) | Exact-head index freshness |
+| [e01-index-log.txt](e01-index-log.txt) | Bounded graph exploration and parsing limits |
+| [e01-agent-review.json](e01-agent-review.json) | Exact-head integration review and fixed findings |
+| [e01-verification.json](e01-verification.json) | Verified criteria, delivered rows and pending epic merge |
 | [w06-dependency-review.txt](w06-dependency-review.txt) | Validated execution split and unchanged epic priority map |
 | [baseline.md](baseline.md) | Current-main repository check evidence |
 | [todos.md](todos.md) | Current delivery steps |

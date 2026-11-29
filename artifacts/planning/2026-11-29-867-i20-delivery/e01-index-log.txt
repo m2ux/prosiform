@@ -1,0 +1,11 @@
+
+  GitNexus Analyzer (1.6.12)
+
+  GitNexus Analyzer (1.6.12)
+{"level":40,"time":1795975901265,"name":"gitnexus","msg":"[scope-resolution] 5 property read/write site(s) name a field that IS defined in this workspace, but only in another language, so per-language inference declined to link them. Queries for these fields return an empty result that does NOT mean \"unused\" — it means the definition anchor is in a different language. Affected: opened (python), stdout (python)"}
+{"level":40,"time":1795975901372,"name":"gitnexus","truncation":{"truncated":true,"entryPointCandidatesDropped":434,"entryPointsUnexplored":0,"walksCutByBudget":45,"tracesDepthCapped":3,"calleesDropped":987,"processesDropped":0},"msg":"[processes] 572 flows reported, but whole flows are MISSING: 434 of 634 candidate entry point(s) never ranked in, 0 ranked entry point(s) never traced, 0 deduplicated flow(s) dropped at maxProcesses, 3 trace(s) cut at maxTraceDepth, 987 callee(s) skipped at maxBranching, 45 walk(s) cut by the per-entry trace budget. An absent flow does NOT mean the code path does not exist."}
+
+  Repository indexed successfully (10.1s)
+
+  7,958 nodes | 20,263 edges | 296 clusters | 572 flows
+  /home/mike1/projects/dev/md-composer/.project/main/.worktrees/pr/896-2e49afdf359f

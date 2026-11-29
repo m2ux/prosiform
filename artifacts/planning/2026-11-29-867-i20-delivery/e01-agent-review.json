@@ -1,0 +1,39 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/896",
+    "head": "2e49afdf359f0aad9419bb1d47352f9eaf60f3f9",
+    "base": "cbcfd090ae48b4df6e62edd5913aada151c1cd2a",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-867-i20-delivery/e01-agent-review.json",
+    "reviewer": "Codex coordinator; independent first-party Claude Sonnet 5.5 source and actual-outcome receipts",
+    "reviewed_at": "2026-11-29T18:21:33.655337+00:00",
+    "scope": "Complete target-to-head integration scope accounted for across merged tasks895,897,898,899 and the retained prior compiler review at741b4b3b. This round inspects the741b4b3b-to-2e49afdf native/evaluation delta, connected definitions/callers, public examples, failure paths and criterion evidence. The whole connected native source review at7364bf4d, delta at a053683d, repaired source PASS at217ed9434 and final1c5f7d3a test-only bridge apply to the byte-identical epic tree27de8801c0fe8e8f7e847a6a47eef4481aec9ae4. Current graph measurements inspect336 changed-symbol contexts,97 exact process traces and3 ordered call paths at2e49afdf, with bounded exploration explicitly retained. Rejected non-defects: cross-thread call-ID speculation cannot pass the independent ancestry/context gates; percent-escaped reads fail closed; the alleged Codex wrapper is a direct symbolic link with the frozen binary digest. Encrypted handoff plaintext remains unavailable, effective model configuration is distinguished from provider usage-model proof, and launcher timing/exit measurements are labelled. No unrelated arising issue is excluded.",
+    "criteria": "AC1: frozen public two-axis specimens and pre-contract scrutiny. AC2-AC6: group resolution, independent cardinality, refusal, published binding and repeatable/named entry-pick corpus in895. AC7: executable two-axis examples/guide in897. AC8: metadata-only bounded listing in898. AC9: frozen sources/bundles/owners and calibrated instrument with all refusals retained. AC10: exactly one approved four-context control/candidate pair preserving both bindings through actual child bundle reads/writes and literal replies. AC11: before-persistence provider/opaque-data projection tests and actual capture. AC12: real CLI repeated/named-pick checks and904 evaluation tests. AC13: supported automatic child configuration/tool/completion/usage observations, zero-resume regressions and actual native pair. All13 criteria ticked; all10 work rows delivered. Native outcome and public/source boundaries: https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/outcome-review-adjudication.md",
+    "validation": "Checks pass on exact epic head2e49afdf359f0aad9419bb1d47352f9eaf60f3f9. Frozen native source1c5f7d3a and epic head have identical trees. Current evidence retains2192 source tests,1395 harness tests,822 corpus fixtures,904 evaluation tests,60 focused adapter tests,3 final test-only checks,mypy117 files and clean lint. Instrument calibration55 named plus34 missing-fact controls starts no contexts. Actual native control158315 tokens/32.654s and candidate157589/40.306s both pass all predeclared feature gates; four distinct fresh contexts and315904 tokens total. Generic undispatched verdicts remain separate, nativeUSD and complete historical tokens remain unknown, and no general efficiency/reliability claim is made. All source/runtime identities, exact602-byte selected child reads and deidentified row equivalence are verified; native auth/helper removed after process exit. Source and independent outcome receipts are retained at https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/README.md",
+    "findings": [
+      {
+        "description": "A follow-up could consume an unsolicited child turn preceding its actual raw call.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/30ee0cb8fdd40d185c8308225aef6c2e7b7a31eb"
+      },
+      {
+        "description": "Late parent activity could reverse queued follow-up replies and their response groups.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/217ed9434b66c9638b32db43997a8029385f8025"
+      },
+      {
+        "description": "Native completed-answer acceptance requires the actual child turn to complete successfully.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/7364bf4d9e1524d262992e8fff96b2edbd4cd738"
+      },
+      {
+        "description": "Actual-outcome wording must distinguish prebuilt native selection, real CLI coverage, opaque handoff, measured timing and byte-identical compiler/launcher provenance.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/outcome-review-adjudication.md"
+      }
+    ]
+  }
+]
