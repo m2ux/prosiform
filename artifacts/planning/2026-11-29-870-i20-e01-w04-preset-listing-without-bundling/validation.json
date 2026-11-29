@@ -1,0 +1,60 @@
+{
+  "product_head": "72e8577d168334d07d4a0bce590192218672152f",
+  "full_check_head": "a2b58f3f0744cbc3b09484a6726125d7f3e57d92",
+  "base": "599b3f81a65441f7ec39eda709b536e377c5aabf",
+  "contract": "3fac11a24c2fdc9c0231f6d0878a0e0452e07522",
+  "full_check": {
+    "status": "pass",
+    "source_tests": 2192,
+    "harness_tests": 1395,
+    "corpus": 822,
+    "online_documents": 463
+  },
+  "final_delta": {
+    "compiler_and_check_bytes": "identical",
+    "fixture_invocations_and_expectations": "identical",
+    "changed_manifest_fields": [
+      "clauses"
+    ],
+    "affected_checks": "pass"
+  },
+  "conformance": {
+    "clauses": 407,
+    "uncovered": 74,
+    "stale_declarations": 0
+  },
+  "guide_byte_equivalence": true,
+  "native_contexts": 0,
+  "ci": {
+    "head": "72e8577d168334d07d4a0bce590192218672152f",
+    "status": "pending"
+  },
+  "files_sha256": {
+    "README.md": "37f4144990887316561fcbcd36e977c814782bb5eaff7b15a190f8e7ce3b0f2c",
+    "docs/architecture.md": "7ae7c60bc0358c923212b48c276f26fc93559df8c12ba60c19b63d1a1fa728cb",
+    "docs/validation.md": "e7ef3900dd2e33abbd9d5a2caef83fec5988d76cadb06816d57f4ad637837e2b",
+    "fixtures/README.md": "0713a5a1f50065c8816fbf3cf72508558339e6ffa289a727275a426bf06c0ef3",
+    "fixtures/listing/a-listing-at-its-output-budget/manifest.toml": "bf7caaa77b9d53847cb68e771714d4ba009fd60fbf43d2e8dec4450b654c5e06",
+    "fixtures/listing/a-listing-at-its-output-budget/source/empty.md": "1d413eac9bd0e4738d64e8418c3f6607223533ab6c6c6b9e544c972f772d39c6",
+    "fixtures/listing/a-listing-bounds-alignment-expansion/manifest.toml": "d2bfd6a921fe45a8511c5939268ae68f1a8fed33f0425a4a4c851739124c1cb8",
+    "fixtures/listing/a-listing-bounds-alignment-expansion/source/worker.md": "962dc6706c49d53cb445df1d5229fd1cac0421d94614ba48717a2b9bf43ae627",
+    "fixtures/listing/a-listing-names-a-document-s-presets/manifest.toml": "b945e398556063bc32c7e149fe1092dd0df898b3acf51f8e97e2636376ef18c0",
+    "fixtures/listing/a-listing-names-a-document-s-presets/source/worker.md": "872a639a710f897dd394c59ae500265a5418a1345af76daa4d18ad8509891603",
+    "fixtures/listing/a-listing-names-only-one-document/manifest.toml": "bc084e029c3de2b65cef86bca80344af5f044bddc0ae22b15f20f25f46c81a3d",
+    "fixtures/listing/a-listing-names-only-one-document/source/worker.md": "1d413eac9bd0e4738d64e8418c3f6607223533ab6c6c6b9e544c972f772d39c6",
+    "fixtures/listing/a-listing-of-a-document-declaring-nothing-is-refused/manifest.toml": "a10dfa2553bd0859b7392abe826056cb6a18ab5261171120942488198fcd377d",
+    "fixtures/listing/a-listing-of-a-document-declaring-nothing-is-refused/source/notes.md": "365d0b84ae63c2afc293dedd2b00bdf0dc8d6ef70c9297d90f9e5682ab0d72ee",
+    "fixtures/listing/a-listing-over-its-output-budget/manifest.toml": "0b19cbc4cf583c42faafa0462203727d0d199987b291c8f573f8879391da36b2",
+    "fixtures/listing/a-listing-over-its-output-budget/source/empty.md": "1d413eac9bd0e4738d64e8418c3f6607223533ab6c6c6b9e544c972f772d39c6",
+    "fixtures/listing/a-listing-publishes-nothing/manifest.toml": "a6babf96ebf487346d083ed99024973ddbf253eb48965a43de98f9d8c9d1fa35",
+    "fixtures/listing/a-listing-publishes-nothing/source/empty.md": "1d413eac9bd0e4738d64e8418c3f6607223533ab6c6c6b9e544c972f772d39c6",
+    "fixtures/listing/a-listing-requires-a-document-path/manifest.toml": "9ace011fee9b9ad38e2bc9d43b0d0f4057fa2c3380f585857ed72549fb7f8ad7",
+    "fixtures/listing/a-listing-requires-a-document-path/source/worker.md": "872a639a710f897dd394c59ae500265a5418a1345af76daa4d18ad8509891603",
+    "fixtures/listing/a-listing-selects-no-pick/manifest.toml": "c879a667239351bd290da5a6161ba71ff9e1c762397652652beac7b33f94badb",
+    "fixtures/listing/a-listing-selects-no-pick/source/worker.md": "872a639a710f897dd394c59ae500265a5418a1345af76daa4d18ad8509891603",
+    "invocation.md": "fd76a44703c5e146295362d2f183ab215151f7d1a2b6acfd51a8606c0c492995",
+    "src/prosiform/cli.py": "6b7ca7e8ce41fab5eec78337500a2cc544a01bd45a8261fd81b4932c67770bdb",
+    "src/prosiform/listing.py": "e5f2db1764bcd8dbe255f66b1b58ec9c036dea9d95fd00c20ad83fe81343e9ab",
+    "src/tests/test_preset_listing.py": "66d08953f3686e9666b52c7ef3e9acfdd3ad25ee6b41cc9408335a2b4e3f9650"
+  }
+}

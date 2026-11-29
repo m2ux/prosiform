@@ -1,0 +1,19 @@
+example/local-choice-groups/worker.md
+
+default
+  brief  #contract
+
+component  one in force wherever the bundled content depends on it
+  alpha  The requested component is alpha.
+         component.md -> component-alpha.md
+  beta   The requested component is beta.
+         component.md -> component-beta.md
+
+test  one in force wherever the bundled content depends on it
+  small  The requested test is small.
+         test.md -> test-small.md
+  large  The requested test is large.
+         test.md -> test-large.md
+
+presets  each selected by name, any number together
+  grouped  group  checks -> 1

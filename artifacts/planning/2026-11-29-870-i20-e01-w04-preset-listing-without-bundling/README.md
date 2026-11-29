@@ -14,6 +14,13 @@ W04 owns the preset-listing compiler change. W05 prepares its bounded observatio
 | --- | --- |
 | [w04.md](w04.md) | Declared scope, criteria and checks |
 | [changes.md](changes.md) | Scope and listing decisions |
+| [validation.md](validation.md) | Source-bound validation, corrections and source/output links |
+| [validation.json](validation.json) | Revisions, check results and changed-file hashes |
+| [check-all.log](check-all.log) | Complete required-check transcript |
+| [final-docs.log](final-docs.log) | Final affected documentation checks |
+| [final-contract.log](final-contract.log) | Final conformance and independence checks |
+| [final-fixture.log](final-fixture.log) | Final changed clause-declaration check |
+| [public-worker-listing.txt](public-worker-listing.txt) | Actual listing of the public two-axis worker |
 | [todos.md](todos.md) | Delivery steps |
 
 ## Links
