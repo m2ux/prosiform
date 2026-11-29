@@ -16,6 +16,6 @@ W03 holds three criteria. Its joined implementation unit holds five, within the 
 
 ## Disposition
 
-The taking epic body cites the source issue. Source requirements and discussion remain on #893. After the outstanding priority-map confirmation, publish and read back the taking epic and its task/criterion coverage, then close #893 as not planned with a comment naming the taking epic and W03. That is a transfer of planned work, not completed implementation. No source criterion is ticked by this plan change.
+[I20:E02 #894](https://github.com/m2ux/prosiform/issues/894) owns the work and cites its source. #893 is closed as not planned with a comment naming W03 and W04. Its body, criteria and discussion remain intact. This records transfer, not completed implementation; the taking criteria remain unticked.
 
-The taking epic is not yet saved, so #893 remains open and its live body and board status are untouched. Its original engineering record points to this transfer; the scoped-substitution task replaces a separate hotfix implementation once the destination is published.
+The closed standalone hotfix has no board item. The scoped-substitution epic is its delivery owner.

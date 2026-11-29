@@ -1,7 +1,6 @@
-# Stub Declaration Delivery
+# Stub Declaration Ownership
 
-- [x] Raise the scoped hotfix and place it Ready on the Python board
-- [x] Prepare an isolated worktree and publish the plan
-- [ ] Implement the declaration/selection boundary and corpus fixtures
-- [ ] Complete regression checks and agent review
-- [ ] Publish the delivering pull request and synchronize readiness
+- [x] Preserve the original issue and scope
+- [x] Transfer all outcomes to the saved scoped-substitution epic
+- [x] Close the standalone hotfix as transferred work
+- [ ] Implementation and validation tracked by I20:E02 W03/W04

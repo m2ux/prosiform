@@ -1,6 +1,6 @@
 # Scoped Substitution Design
 
-Status: user-requested planning; source syntax is proposed until specimen scrutiny and implementation. Publication of the changed epic map awaits the required priority confirmation.
+Status: user-requested planning; source syntax is proposed until specimen scrutiny and implementation. The reviewed epic map is published under the user's I20 delivery authorization.
 
 ## Source Shape
 

@@ -1,6 +1,6 @@
 # Scoped Preset Configuration Goal
 
-Status: user-requested I20 amendment. The changed priority and numbering map awaits confirmation before tracker publication.
+Status: user-requested I20 amendment. The changed priority and numbering map is published under the user's I20 delivery authorization.
 
 ## Goal Clauses
 
@@ -24,7 +24,7 @@ Public examples and observations contain synthetic settings only. Harness/profil
 
 ## Delivery Map
 
-The proposed order is design specimens, named choices, scoped substitutions, ledger, imports, with derived priorities 5, 4, 3, 2 and 1. Existing issue identities and delivered evidence stay fixed. The active draft has no lanes under the user's confirmed instruction. No implementation or native trial starts from this planning request.
+The proposed order is design specimens, named choices, scoped substitutions, ledger, imports, with derived priorities 5, 4, 3, 2 and 1. Existing issue identities and delivered evidence stay fixed. The active draft has no lanes under the user's confirmed instruction. Execution is tracked by the separate I20 delivery record.
 
 ## Reference Controls
 

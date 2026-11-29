@@ -4,9 +4,9 @@
 
 ## Executive Summary
 
-The confirmed goal is inspectable effective configuration, explicit pure settings reuse and local independent component and test choices, each form accepted from specimen files before its contract is written. The plan has four epics and twenty tasks, ordered specimens, choices, ledger, imports, with priorities E00=4, E01=3, E02=2 and E03=1 and two capability lanes.
+The current plan is [scoped preset configuration](scoped-substitution/README.md): five epics and twenty-six task rows, ordered specimens, choices, scoped substitutions, ledger and imports, with priorities 5, 4, 3, 2 and 1. Active rows use no lanes. F44 is transferred into the scoped-substitution epic; its original issue and evidence remain available.
 
-The fixed 0.36.0 source and bundle baseline, generic valid and refused controls, complete-name, origin and scope constraints and a bounded changed-pick checkpoint keep new syntax separate from existing behavior. Runtime profiles, structured effort descriptors and reviewer presets remain deferred. The bundler features are planned; implementation has not started.
+Historical source and bundle controls retain their recorded bytes. The current issue bodies and work-item links live in the scope amendment; the original artifacts below retain their earlier scope and numbering. [Delivery](../2026-11-29-867-i20-delivery/README.md) tracks execution, validation and review separately from planning.
 
 ## Named Selector Addition
 

@@ -1,6 +1,6 @@
 {
-  "status": "draft validation",
-  "new_epic_identity": "Unpublished; local body link projected to issue 0 only in temporary validation input",
+  "status": "Published; saved issue contexts validated before delivery",
+  "new_epic_identity": 894,
   "checks": [
     {
       "kind": "format",
@@ -55,8 +55,8 @@
       "target": "specimens/proposed/profiles/production.md"
     }
   ],
-  "live_issues_changed": false,
-  "required_priority_confirmation_pending": true,
+  "live_issues_changed": true,
+  "required_priority_confirmation_pending": false,
   "private_source_or_feasibility_artifacts_published": false,
   "existing_transport_controls": {
     "pf": "0.37.0",
@@ -111,6 +111,32 @@
     "taking_task_criteria": 3,
     "joined_unit_criteria": 5,
     "additional_task_rows": 0,
-    "source_issue_closed": false
-  }
+    "source_issue_closed": true
+  },
+  "saved_context_checks": [
+    {
+      "issue": 867,
+      "format_passed": true
+    },
+    {
+      "issue": 890,
+      "format_passed": true
+    },
+    {
+      "issue": 870,
+      "format_passed": true
+    },
+    {
+      "issue": 894,
+      "format_passed": true
+    },
+    {
+      "issue": 868,
+      "format_passed": true
+    },
+    {
+      "issue": 869,
+      "format_passed": true
+    }
+  ]
 }

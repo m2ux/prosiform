@@ -1,0 +1,8 @@
+# Scoped Plan Changes
+
+- Applied — Epic creation: I20:E02 #894 owns scoped substitutions.
+- Applied — Migration: ledger #868 is E03 and imports #869 is E04, retaining issue URLs and delivered evidence.
+- Applied — Re-prioritisation: the derived epic order is 5, 4, 3, 2, 1; active task lanes are empty under the user's recorded decision.
+- Applied — Folded work: F44 #893 is transferred to #894 W03/W04 and closed as not planned, with its original body and discussion intact.
+- Applied — Queue reconciliation: choices is Ready, the inactive ledger waits in Backlog, and the transferred hotfix has no board item.
+- Held outside scope — Unranked sibling initiatives and unrelated closed-board items are not changed by this I20 delivery.

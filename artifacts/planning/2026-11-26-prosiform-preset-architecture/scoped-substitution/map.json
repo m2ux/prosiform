@@ -1,5 +1,5 @@
 {
-  "status": "draft; changed priority map requires confirmation",
+  "status": "Published for the authorized I20 delivery run",
   "initiative": 867,
   "lane_decision": "No lanes; user-confirmed order without lanes governs the active draft",
   "epics": {
@@ -14,7 +14,7 @@
       "name": "Local Choice Groups"
     },
     "E02": {
-      "issue": null,
+      "issue": 894,
       "priority": 3,
       "name": "Scoped Substitutions"
     },
@@ -44,7 +44,8 @@
     "issue": 893,
     "destination": "E02:W03",
     "documentation": "E02:W04",
-    "status": "Draft destination; source remains open until saved transfer",
+    "status": "Transferred; source closed as not planned, implementation open in #894",
     "additional_tasks": 0
-  }
+  },
+  "authorization": "User instruction: deliver i20; Deliver mode plan-change allowance applies to the reviewed scope and map."
 }

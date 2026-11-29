@@ -46,7 +46,7 @@ Effective configuration is spread across sources, and nothing published relates,
 | --- | --- | --- | --- | --- |
 | [E00](https://github.com/m2ux/prosiform/issues/890) | Design Specimens | AC5 | | ✓ |
 | [E01](https://github.com/m2ux/prosiform/issues/870) | Local Choice Groups | AC1, AC2, AC3, AC4, AC5, AC7 | [E00](https://github.com/m2ux/prosiform/issues/890) | |
-| [E02](e02-body.md) | Scoped Substitutions | AC2, AC3, AC4, AC5, AC8, AC9 | [E00](https://github.com/m2ux/prosiform/issues/890) | |
+| [E02](https://github.com/m2ux/prosiform/issues/894) | Scoped Substitutions | AC2, AC3, AC4, AC5, AC8, AC9 | [E00](https://github.com/m2ux/prosiform/issues/890) | |
 | [E03](https://github.com/m2ux/prosiform/issues/868) | Build Ledger | AC1, AC3, AC4, AC5, AC6 | [E00](https://github.com/m2ux/prosiform/issues/890) | |
 | [E04](https://github.com/m2ux/prosiform/issues/869) | Preset Imports | AC1, AC2, AC3, AC4, AC5, AC7 | [E00](https://github.com/m2ux/prosiform/issues/890) | |
 

@@ -1,0 +1,28 @@
+# I20 Delivery — November 2026
+
+> Initiative delivery · Created 2026-11-29
+
+## Executive Summary
+
+Deliver [I20 #867](https://github.com/m2ux/prosiform/issues/867) on the Python theme board, using the reviewed choices, scoped substitutions, ledger and imports plan. The authorization covers successive eligible unlaned units and the scoped plan changes needed to deliver them. It includes F44 in the saved scoped-substitution epic.
+
+Task pull requests target their epic bases and merge after their observing checks and review. Epic review pull requests are handed to the user. Native classifier trials stay paused; Prosiform observations use their predeclared public synthetic inputs.
+
+## Artifacts
+
+| Artifact | What it holds |
+| --- | --- |
+| [E01 W00](../2026-11-29-870-i20-e01-w00-named-pick-specimens-contract/README.md) | Named-pick source/result scrutiny and contract |
+| [todos.md](todos.md) | Current delivery steps |
+| [plan-publication.json](plan-publication.json) | Saved issue identities and current plan validation |
+| [change-list.md](change-list.md) | Applied and held scoped plan changes |
+
+## Links
+
+| Resource | Link |
+| --- | --- |
+| Initiative | https://github.com/m2ux/prosiform/issues/867 |
+| Choices | https://github.com/m2ux/prosiform/issues/870 |
+| Scoped substitutions | https://github.com/m2ux/prosiform/issues/894 |
+| Ledger | https://github.com/m2ux/prosiform/issues/868 |
+| Imports | https://github.com/m2ux/prosiform/issues/869 |

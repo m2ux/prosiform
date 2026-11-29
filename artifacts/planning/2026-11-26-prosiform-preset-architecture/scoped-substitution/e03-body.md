@@ -37,7 +37,7 @@ An operator can request a machine-readable ledger alongside the validated bundle
 | Task | Description | Coverage | Depends on | Joins | Lane | Done |
 | --- | --- | --- | --- | --- | --- | --- |
 | [W00](https://github.com/m2ux/prosiform/commit/fbe054d280ca3eed4b535442a20937707439c5ce) | Ledger contract and frozen controls | AC1 | [E00:W04](https://github.com/m2ux/prosiform/issues/890) |  |  | ✓ |
-| [W01](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e03/w01.md) | Ledger projection and serialization | AC2 | W00, [E02:W03](e02-body.md) |  |  |  |
+| [W01](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e03/w01.md) | Ledger projection and serialization | AC2 | W00, [E02:W03](https://github.com/m2ux/prosiform/issues/894) |  |  |  |
 | [W02](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e03/w02.md) | CLI publication and check mode | AC3, AC4, AC5 | W01 |  |  |  |
 | [W03](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e03/w03.md) | Public ledger contract and example | AC6 | W02 |  |  |  |
 | [W04](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e03/w04.md) | Ledger verification of a published set | AC7 | W03 |  |  |  |

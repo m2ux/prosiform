@@ -1,0 +1,46 @@
+{
+  "authorization": "deliver i20",
+  "scope": [
+    "m2ux/prosiform#I20"
+  ],
+  "board": "users/m2ux/projectsV2/18",
+  "lane": null,
+  "allowance": [
+    "Task creation",
+    "Epic creation",
+    "Migration",
+    "Re-prioritisation",
+    "Folded work"
+  ],
+  "saved_format_checks": [
+    {
+      "issue": 867,
+      "format_passed": true
+    },
+    {
+      "issue": 890,
+      "format_passed": true
+    },
+    {
+      "issue": 870,
+      "format_passed": true
+    },
+    {
+      "issue": 894,
+      "format_passed": true
+    },
+    {
+      "issue": 868,
+      "format_passed": true
+    },
+    {
+      "issue": 869,
+      "format_passed": true
+    }
+  ],
+  "scoped_queue_mutations": 6,
+  "scope_epic": 894,
+  "f44_state": "closed:not_planned",
+  "auto_close_user_confirmation": "Disabled, retained from this conversation",
+  "private_classifier_trials": "paused"
+}

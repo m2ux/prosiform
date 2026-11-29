@@ -1,0 +1,8 @@
+# Delivery Steps
+
+- [x] Publish the reviewed scoped plan and F44 transfer
+- [ ] Deliver E01 local choice groups and named picks — in progress
+- [ ] Deliver E02 scoped substitutions and declaration ownership
+- [ ] Deliver E03 build ledger
+- [ ] Deliver E04 pure preset imports
+- [ ] Reconcile final integration evidence and review handoffs

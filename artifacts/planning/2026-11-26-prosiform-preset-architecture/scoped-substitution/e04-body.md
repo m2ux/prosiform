@@ -32,7 +32,7 @@ An entry or local preset can explicitly reuse pure settings from a named preset 
 | --- | --- | --- | --- | --- | --- | --- |
 | [W00](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e04/w00.md) | Pure import contract and controls | AC1 | [E03:W00](https://github.com/m2ux/prosiform/issues/868) |  |  |  |
 | [W01](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e04/w01.md) | Pure capture and direct levels | AC2 | W00 |  |  |  |
-| [W02](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e04/w02.md) | Nested origins refusals and ledger | AC3, AC4, AC6 | W01, [E03:W02](https://github.com/m2ux/prosiform/issues/868), [E02:W04](e02-body.md) |  |  |  |
+| [W02](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e04/w02.md) | Nested origins refusals and ledger | AC3, AC4, AC6 | W01, [E03:W02](https://github.com/m2ux/prosiform/issues/868), [E02:W04](https://github.com/m2ux/prosiform/issues/894) |  |  |  |
 | [W03](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e04/w03.md) | Public reuse example and equivalence | AC5 | W02 |  |  |  |
 
 ## Acceptance Criteria

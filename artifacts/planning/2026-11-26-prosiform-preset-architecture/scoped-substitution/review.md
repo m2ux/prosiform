@@ -20,7 +20,7 @@
 - Canonical parsing, maintained source conversion and run transport form one joined publication unit, so an incompatible grammar does not ship with stale positive fixtures.
 - Historical controls and the delivered ledger W00 commit stay frozen. The later projection/publication rows own admission of scope facts.
 - Earlier files retain two lanes despite the user's later no-lanes instruction. The revised active draft clears Lane cells; historical lane evidence remains a historical record.
-- Existing priority values cannot express the new ordered epic without a revised map. The proposed active values are choices 4, scope 3, ledger 2, imports 1; completed specimens derive 5. The user must confirm that map before tracker publication.
+- Existing priority values cannot express the new ordered epic without a revised map. The proposed active values are choices 4, scope 3, ledger 2, imports 1; completed specimens derive 5. The subsequent delivery request authorizes the reviewed map through Deliver mode's plan-change allowance.
 - No I20 pull request currently fixes an epic number. Stable issue URLs and completed evidence survive the proposed ledger/import renumbering.
 - Required criteria at origin/workspace bb615ddcc050b7fa12ac7ee83fcc093fa567fb78 are an empty array; no other project's criteria are imposed.
 
@@ -33,8 +33,8 @@
 
 ## F44 Integration
 
-F44 is included in the entry-mapping task and its public guide. The outcome-by-outcome [transfer map](f44-transfer.md) preserves all source criteria. The implementation row holds three criteria and its joined unit five; no new task or priority is introduced. The source issue stays open until the taking epic is saved and read back.
+F44 is included in the entry-mapping task and its public guide. The outcome-by-outcome [transfer map](f44-transfer.md) preserves all source criteria. The implementation row holds three criteria and its joined unit five; no new task or priority is introduced. The source issue is closed as transferred work after the taking epic is saved and read back.
 
 ## Publication Boundary
 
-The draft record can be reviewed on engineering. Tracker titles, priorities, bodies and statuses retain their live state until the changed priority map is confirmed. No code implementation, native trial or board advancement starts from this request.
+The reviewed scope, numbering and priorities are published. Live issue bodies have passed saved-context format checks, and the full-board queue admits the scoped choices task. Out-of-scope ranks and unrelated board reconciliation stay outside this delivery authorization. Implementation and observations use their own reserved delivery records.
