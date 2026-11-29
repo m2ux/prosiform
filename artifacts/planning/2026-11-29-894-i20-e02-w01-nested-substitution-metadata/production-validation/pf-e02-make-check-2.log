@@ -1,0 +1,16 @@
+cd src && uv lock --check
+Resolved 24 packages in 0.84ms
+uv run --project src --frozen ruff check --config src/pyproject.toml src/prosiform src/tests checks evals
+F821 Undefined name `STUB`
+    --> src/prosiform/cli.py:2858:72
+     |
+2856 |                     location.column,
+2857 |                     f"prosiform.{preset.name}."
+2858 |                     f"{SUBST if preset.subst_location is not None else STUB} "
+     |                                                                        ^^^^
+2859 |                     "is declared here",
+2860 |                 ),
+     |
+
+Found 1 error.
+make: *** [Makefile:136: lint] Error 1

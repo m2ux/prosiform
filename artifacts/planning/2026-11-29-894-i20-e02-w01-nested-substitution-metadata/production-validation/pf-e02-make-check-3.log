@@ -1,0 +1,260 @@
+cd src && uv lock --check
+Resolved 24 packages in 0.76ms
+uv run --project src --frozen ruff check --config src/pyproject.toml src/prosiform src/tests checks evals
+I001 [*] Import block is un-sorted or un-formatted
+   --> src/prosiform/cli.py:8:1
+    |
+  6 |   """
+  7 |
+  8 | / import argparse
+  9 | | import errno
+ 10 | | import json
+ 11 | | import os
+ 12 | | import posixpath
+ 13 | | import re
+ 14 | | import shutil
+ 15 | | import sys
+ 16 | | import uuid
+ 17 | | from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
+ 18 | | from contextlib import contextmanager
+ 19 | | from dataclasses import dataclass, replace
+ 20 | | from importlib.metadata import version
+ 21 | | from pathlib import Path
+ 22 | | from typing import IO, Any, NoReturn
+ 23 | | from urllib.parse import quote
+ 24 | |
+ 25 | | from markdown_it.token import Token
+ 26 | |
+ 27 | | from prosiform import PROFILE
+ 28 | | from prosiform.access import (
+ 29 | |     Absent,
+ 30 | |     Symlinked,
+ 31 | |     Unreadable,
+ 32 | |     directory,
+ 33 | |     read_head,
+ 34 | |     read_source,
+ 35 | | )
+ 36 | | from prosiform.access import (
+ 37 | |     opened as open_source,
+ 38 | | )
+ 39 | | from prosiform.bundle import (
+ 40 | |     CODES as BUNDLE_CODES,
+ 41 | | )
+ 42 | | from prosiform.bundle import (
+ 43 | |     HEADING_DEPTH_OVERFLOW,
+ 44 | |     MAX_LEVEL,
+ 45 | |     Group,
+ 46 | |     Overflow,
+ 47 | |     Unplaced,
+ 48 | |     assemble,
+ 49 | |     carries_title,
+ 50 | |     document_title,
+ 51 | |     file_heading,
+ 52 | |     group,
+ 53 | |     opened,
+ 54 | | )
+ 55 | | from prosiform.candidate import (
+ 56 | |     CODES as CANDIDATE_CODES,
+ 57 | | )
+ 58 | | from prosiform.candidate import (
+ 59 | |     UNSAFE_BUNDLE_BOUNDARY,
+ 60 | |     Unsafe,
+ 61 | |     validate,
+ 62 | | )
+ 63 | | from prosiform.choice_groups import Mode as ChoiceMode
+ 64 | | from prosiform.choice_groups import Resolution as ChoiceResolution
+ 65 | | from prosiform.choice_groups import SelectorRefusal
+ 66 | | from prosiform.choice_groups import Unresolved as UnresolvedChoice
+ 67 | | from prosiform.choice_groups import collect as choice_groups
+ 68 | | from prosiform.choice_groups import resolve as resolve_choices
+ 69 | | from prosiform.closure import (
+ 70 | |     DECLARING,
+ 71 | |     DRIVE,
+ 72 | |     SEPARATOR,
+ 73 | |     UNSUBSTITUTED,
+ 74 | |     WORKING_FOLDER,
+ 75 | |     Briefs,
+ 76 | |     BundleFolder,
+ 77 | |     BundleSelection,
+ 78 | |     Declarations,
+ 79 | |     Levels,
+ 80 | |     Malformed,
+ 81 | |     OutsideRoot,
+ 82 | |     Probed,
+ 83 | |     Reference,
+ 84 | |     Substitution,
+ 85 | |     Unmapped,
+ 86 | |     Unresolvable,
+ 87 | |     alternatives_of,
+ 88 | |     arrowed,
+ 89 | |     briefing,
+ 90 | |     bundle_selection,
+ 91 | |     bundled_pick,
+ 92 | |     components,
+ 93 | |     conflicting,
+ 94 | |     contradicting,
+ 95 | |     deferred,
+ 96 | |     deferring_dispatch,
+ 97 | |     directive,
+ 98 | |     gapped,
+ 99 | |     identity,
+100 | |     inside,
+101 | |     level_map,
+102 | |     level_of,
+103 | |     matching_presets,
+104 | |     model_of,
+105 | |     named,
+106 | |     operators,
+107 | |     resolve,
+108 | |     withholding,
+109 | |     withholding_target,
+110 | | )
+111 | | from prosiform.composition import (
+112 | |     Colliding,
+113 | |     Composed,
+114 | |     Composing,
+115 | |     Cycling,
+116 | |     Held,
+117 | |     Overflowing,
+118 | |     Parentless,
+119 | |     Within,
+120 | |     compositions,
+121 | |     contributions,
+122 | |     owned,
+123 | | )
+124 | | from prosiform.diagnostics import (
+125 | |     ERROR,
+126 | |     FORMATS,
+127 | |     TEXT,
+128 | |     WARNING,
+129 | |     Diagnostic,
+130 | |     Location,
+131 | |     RelatedLocation,
+132 | |     Reporter,
+133 | | )
+134 | | from prosiform.dispatch import CODES as DISPATCH_CODES
+135 | | from prosiform.dispatch import (
+136 | |     DISPATCH_CYCLE,
+137 | |     HEADING_COLLISION,
+138 | |     Anchors,
+139 | |     Hop,
+140 | |     Refused,
+141 | |     analysed,
+142 | |     anchors,
+143 | |     cycle,
+144 | |     region_of,
+145 | |     selfward,
+146 | |     subsections,
+147 | |     written_in,
+148 | | )
+149 | | from prosiform.entry import NotOneLink, published
+150 | | from prosiform.grouping import member_headings, merged, prepared
+151 | | from prosiform.limits import (
+152 | |     BUDGETS,
+153 | |     EXPANSION_DEPTH,
+154 | |     FILE_BYTES,
+155 | |     FILES,
+156 | |     INPUT_BYTES,
+157 | |     LINKS,
+158 | |     NAMED,
+159 | |     NESTING,
+160 | |     OUTPUT_BYTES,
+161 | |     RESOURCE_LIMIT,
+162 | |     TARGETS,
+163 | |     Budget,
+164 | |     Crossed,
+165 | |     Limits,
+166 | |     in_force,
+167 | | )
+168 | | from prosiform.limits import (
+169 | |     CODES as LIMITS_CODES,
+170 | | )
+171 | | from prosiform.listing import render as preset_listing
+172 | | from prosiform.marks import (
+173 | |     DEFERRAL_MARK,
+174 | |     DISPATCH_MARK,
+175 | |     INLINE_MARK,
+176 | |     PARALLEL_MARK,
+177 | | )
+178 | | from prosiform.metadata import (
+179 | |     DEFAULT,
+180 | |     GROUP,
+181 | |     STUB,
+182 | |     INVALID_CONVERSION_METADATA,
+183 | |     SUBST,
+184 | |     Conversion,
+185 | |     InvalidMetadata,
+186 | |     Membership,
+187 | |     Preset,
+188 | |     Subst,
+189 | | )
+190 | | from prosiform.preamble import grouped as preamble_group
+191 | | from prosiform.preamble import selected as preamble_selection
+192 | | from prosiform.profile import (
+193 | |     CODES as PROFILE_CODES,
+194 | | )
+195 | | from prosiform.profile import (
+196 | |     PARSER_REFERENCE_LIMIT,
+197 | |     REFERENCES,
+198 | |     SUFFIXES,
+199 | |     UNSUPPORTED_CONSTRUCT,
+200 | |     Refusal,
+201 | |     Suppressed,
+202 | |     is_markdown,
+203 | |     marked_tag,
+204 | |     parse,
+205 | |     refusals,
+206 | | )
+207 | | from prosiform.provenance import Contributing, Range
+208 | | from prosiform.pruning import Removed, prune
+209 | | from prosiform.rewrite import Definition, definitions
+210 | | from prosiform.source import (
+211 | |     AMBIGUOUS_SOURCE_HEADING,
+212 | |     CLOSERS,
+213 | |     ENCODING,
+214 | |     NESTED_SECTION_TARGET,
+215 | |     UNTERMINATED_FRONTMATTER,
+216 | |     Ambiguous,
+217 | |     Capture,
+218 | |     Nested,
+219 | |     Selection,
+220 | |     Source,
+221 | |     Unterminated,
+222 | |     Use,
+223 | |     closes_head,
+224 | |     content,
+225 | |     declaration,
+226 | |     decode,
+227 | |     external,
+228 | |     fragments,
+229 | |     hashed,
+230 | |     index,
+231 | |     lines,
+232 | |     nesting,
+233 | |     occurrences,
+234 | |     regions,
+235 | |     section,
+236 | |     uses,
+237 | |     within,
+238 | | )
+239 | | from prosiform.source import (
+240 | |     CODES as SOURCE_CODES,
+241 | | )
+242 | | from prosiform.tags import PICK, picks
+243 | | from prosiform.tags import names as tag_names
+    | |_____________________________________________^
+244 |
+245 |   NAME = "pf"
+    |
+help: Organize imports
+    |
+180 |     GROUP,
+181 +     INVALID_CONVERSION_METADATA,
+182 |     STUB,
+    -     INVALID_CONVERSION_METADATA,
+183 |     SUBST,
+    |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+make: *** [Makefile:136: lint] Error 1

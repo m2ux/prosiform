@@ -1,0 +1,4 @@
+mock/an-inactive-nested-stub-is-inert: pass
+run-substitution-scope/inactive-nested-run-choice: pass
+run-substitution-scope/inactive-nested-run-choice-without-entry-tag: pass
+corpus check: 3 fixture(s), 3 pass, 0 fail, 0 awaited, 0 unexpected pass

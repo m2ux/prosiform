@@ -1,0 +1,48 @@
+{
+  "equal_contribution_origins": [
+    {
+      "preset": "first",
+      "pair": {
+        "original": "profiles/current.md",
+        "substitute": "fixture.md",
+        "location": {
+          "file": "entry.md",
+          "line": 2,
+          "column": 59
+        }
+      }
+    },
+    {
+      "preset": "second",
+      "pair": {
+        "original": "profiles/current.md",
+        "substitute": "fixture.md",
+        "location": {
+          "file": "entry.md",
+          "line": 2,
+          "column": 148
+        }
+      }
+    }
+  ],
+  "scope": "run",
+  "routing": true,
+  "redirects": [
+    {
+      "resolved": "profiles/fixture.md#board",
+      "would": "profiles/current.md#board",
+      "source": "profiles/current.md#board",
+      "origin": null,
+      "pair": [
+        "entry.md",
+        [
+          "profiles/current.md",
+          null
+        ]
+      ],
+      "declared": "profiles/fixture.md",
+      "layer": "trial"
+    }
+  ],
+  "configuration_usage_not_conflated_with_trial": true
+}

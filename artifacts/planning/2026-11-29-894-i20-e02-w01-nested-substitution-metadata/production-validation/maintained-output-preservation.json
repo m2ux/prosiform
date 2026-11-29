@@ -1,0 +1,7 @@
+{
+  "original_expected_files": 685,
+  "all_original_expected_bundle_bytes_equal": true,
+  "paired_actual_baseline_candidate_bundle_check": "../fit-checkpoint/paired-results.json",
+  "lifecycle_image_generation": "pf-e02-example-render.log",
+  "legacy_list_control": "fixtures/run-substitution-refusals/shape-legacy-list/manifest.toml"
+}

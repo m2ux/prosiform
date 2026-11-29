@@ -1,0 +1,174 @@
+[
+  {
+    "id": "run-substitution-scope/unused-run-profile",
+    "exit": 0,
+    "passed": true,
+    "diagnostics": [
+      {
+        "severity": "warning",
+        "message": "the subst key 'profiles/current.md' of prosiform.fixture in 'entry.md' names no reference the run resolved where it is in force, so it substitutes nothing",
+        "code": "W_SUBST_UNUSED",
+        "source": "profiles/current.md",
+        "remedy": "reference the setting in selected content, or drop the pair"
+      }
+    ],
+    "emitted": [
+      {
+        "path": "production-validation/emitted/run-substitution-scope/unused-run-profile/child.bundle.md",
+        "sha256": "855880b586b6822feeae2dbeb4dcdf441e592d23461b14f265fd629bee3550c1"
+      },
+      {
+        "path": "production-validation/emitted/run-substitution-scope/unused-run-profile/entry-fixture.bundle.md",
+        "sha256": "1e40b654c0f787f54b66eec26ceb66953808142a30680d805441d9ad5f20dbed"
+      }
+    ]
+  },
+  {
+    "id": "run-substitution-scope/codex-fixture",
+    "exit": 0,
+    "passed": true,
+    "diagnostics": [],
+    "emitted": [
+      {
+        "path": "production-validation/emitted/run-substitution-scope/codex-fixture/child.bundle.md",
+        "sha256": "7e69f78b8c2a8dd1f911dc7bdc0d81b2d160a5eb7fe383ee925aff696c7ed37f"
+      },
+      {
+        "path": "production-validation/emitted/run-substitution-scope/codex-fixture/entry-codex+fixture.bundle.md",
+        "sha256": "607ba28bb76e90cd443bdc0961646eac029914fd2fa9a5cba48c66dd2cdef43c"
+      }
+    ]
+  },
+  {
+    "id": "mock/an-explicit-nested-stub-is-refused",
+    "exit": 1,
+    "passed": true,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "'child.md' selects 'fixture' off the run's entry",
+        "code": "E_STUB_OFF_ENTRY",
+        "reference": "child.md",
+        "resolved": "child.md",
+        "chain": [
+          "entry.md",
+          "child.md"
+        ],
+        "remedy": "select the preset on the compilation entry",
+        "location": {
+          "file": "entry.md",
+          "line": 6,
+          "column": 1
+        },
+        "related": [
+          {
+            "file": "child.md",
+            "line": 2,
+            "column": 34,
+            "message": "prosiform.fixture.subst is declared here"
+          }
+        ]
+      }
+    ],
+    "emitted": []
+  },
+  {
+    "id": "mock/a-cached-nested-stub-selection-is-refused",
+    "exit": 1,
+    "passed": true,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "'child.md' selects 'fixture' off the run's entry",
+        "code": "E_STUB_OFF_ENTRY",
+        "reference": "child.md",
+        "resolved": "child.md",
+        "chain": [
+          "entry.md",
+          "child.md"
+        ],
+        "remedy": "select the preset on the compilation entry",
+        "location": {
+          "file": "entry.md",
+          "line": 6,
+          "column": 1
+        },
+        "related": [
+          {
+            "file": "child.md",
+            "line": 2,
+            "column": 34,
+            "message": "prosiform.fixture.subst is declared here"
+          }
+        ]
+      }
+    ],
+    "emitted": []
+  },
+  {
+    "id": "run-substitution-refusals/explicit-off-entry-configuration",
+    "exit": 2,
+    "passed": true,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "'child.md' selects 'fixture' off the run's entry",
+        "code": "E_INVALID_USAGE",
+        "reference": "child.md",
+        "resolved": "child.md",
+        "chain": [
+          "entry.md",
+          "child.md"
+        ],
+        "remedy": "select the preset on the compilation entry",
+        "location": {
+          "file": "entry.md",
+          "line": 6,
+          "column": 1
+        },
+        "related": [
+          {
+            "file": "child.md",
+            "line": 2,
+            "column": 34,
+            "message": "prosiform.fixture.subst is declared here"
+          }
+        ]
+      }
+    ],
+    "emitted": []
+  },
+  {
+    "id": "run-substitution-refusals/cached-off-entry-configuration",
+    "exit": 2,
+    "passed": true,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "'child.md' selects 'fixture' off the run's entry",
+        "code": "E_INVALID_USAGE",
+        "reference": "child.md",
+        "resolved": "child.md",
+        "chain": [
+          "entry.md",
+          "child.md"
+        ],
+        "remedy": "select the preset on the compilation entry",
+        "location": {
+          "file": "entry.md",
+          "line": 6,
+          "column": 1
+        },
+        "related": [
+          {
+            "file": "child.md",
+            "line": 2,
+            "column": 34,
+            "message": "prosiform.fixture.subst is declared here"
+          }
+        ]
+      }
+    ],
+    "emitted": []
+  }
+]

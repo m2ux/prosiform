@@ -1,0 +1,6 @@
+{
+  "source_files_unchanged": true,
+  "files": 5084,
+  "run": "pf-e02-make-check-final.log",
+  "failure": "Overlapping fixture roots capture sibling output folders."
+}

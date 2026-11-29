@@ -1,0 +1,42 @@
+{
+  "paths": [
+    "fixtures/run-substitution-refusals/same-source-dispatch-configuration/manifest.toml",
+    "fixtures/run-substitution-refusals/same-source-dispatch-configuration/source/entry.md",
+    "fixtures/run-substitution-refusals/same-source-dispatch-configuration/source/fixture.md",
+    "fixtures/run-substitution-refusals/same-source-dispatch-configuration/source/production.md",
+    "fixtures/run-substitution-refusals/same-source-cached-configuration/manifest.toml",
+    "fixtures/run-substitution-refusals/same-source-cached-configuration/source/entry.md",
+    "fixtures/run-substitution-refusals/same-source-cached-configuration/source/fixture.md",
+    "fixtures/run-substitution-refusals/same-source-cached-configuration/source/production.md",
+    "fixtures/run-substitution-refusals/same-source-dispatch-stub/manifest.toml",
+    "fixtures/run-substitution-refusals/same-source-dispatch-stub/source/entry.md",
+    "fixtures/run-substitution-refusals/same-source-dispatch-stub/source/fixture.md",
+    "fixtures/run-substitution-refusals/same-source-dispatch-stub/source/production.md",
+    "fixtures/run-substitution-scope/same-source-document-child/manifest.toml",
+    "fixtures/run-substitution-scope/same-source-document-child/source/entry.md",
+    "fixtures/run-substitution-scope/same-source-document-child/source/fixture.md",
+    "fixtures/run-substitution-scope/same-source-document-child/source/production.md",
+    "fixtures/run-substitution-scope/same-source-document-child/expected/entry__root-fixture.bundle.md",
+    "fixtures/run-substitution-scope/same-source-document-child/expected/entry__child-draft.bundle.md"
+  ],
+  "observed_bug": "A same-source child could claim another run profile while consuming the original map.",
+  "cases": {
+    "same-source-dispatch-configuration": [
+      2,
+      "E_INVALID_USAGE"
+    ],
+    "same-source-cached-configuration": [
+      2,
+      "E_INVALID_USAGE"
+    ],
+    "same-source-dispatch-stub": [
+      1,
+      "E_STUB_OFF_ENTRY"
+    ],
+    "same-source-document-child": [
+      0,
+      "W_DISPATCH_SELF"
+    ]
+  },
+  "original_compiler_cli_sha256": "c3a0013cd39e9cbdffa22f032ec63ceb7145b438387642e30728e1a82804e540"
+}

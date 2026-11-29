@@ -1,0 +1,10 @@
+cd src && uv lock --check
+Resolved 24 packages in 0.80ms
+uv run --project src --frozen ruff check --config src/pyproject.toml src/prosiform src/tests checks evals
+All checks passed!
+uv run --project src --frozen ruff format --check --config src/pyproject.toml src/prosiform src/tests checks evals
+527 files already formatted
+uv run --project src --frozen mypy --config-file src/pyproject.toml src/prosiform src/tests checks evals
+evals/diagram-following/workflow.py:730: error: Missing positional argument "tokens" in call to "staked"  [call-arg]
+Found 1 error in 1 file (checked 117 source files)
+make: *** [Makefile:142: typecheck] Error 1

@@ -1,0 +1,214 @@
+cd src && uv lock --check
+Resolved 24 packages in 0.82ms
+uv run --project src --frozen ruff check --config src/pyproject.toml src/prosiform src/tests checks evals
+All checks passed!
+uv run --project src --frozen ruff format --check --config src/pyproject.toml src/prosiform src/tests checks evals
+527 files already formatted
+uv run --project src --frozen mypy --config-file src/pyproject.toml src/prosiform src/tests checks evals
+Success: no issues found in 117 source files
+python3 checks/reachability.py
+ok   prosiform.candidate.Use.__eq__: Python calls a method by that name
+ok   prosiform.candidate.Use.__hash__: Python calls a method by that name
+ok   prosiform.candidate.Use.__repr__: Python calls a method by that name
+ok   prosiform.cli.Parser.error: argparse's ArgumentParser calls it on an argument it cannot parse
+ok   prosiform.cli.BudgetEntries.__call__: Python calls a method by that name
+ok   prosiform.cli.main: the console script pf declared in pyproject.toml
+ok   prosiform.closure.Substitution.__post_init__: Python calls a method by that name
+ok   prosiform.metadata._MarkedScanner.scan_flow_scalar_non_spaces: ruamel.yaml's Scanner calls it while scanning a quoted scalar
+ok   prosiform.profile.Watched.skipToken: markdown-it's inline parser calls it while skipping a token
+
+reachability check: 583 definition(s), each reached
+cd src && uv run --frozen pytest
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 13%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+................................                                         [100%]
+2192 passed in 8.17s
+uv run --project src --frozen pytest --config-file src/pyproject.toml --rootdir . checks/tests
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 19%]
+........................................................................ [ 24%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+........................................................................ [ 44%]
+................................................F..............F........ [ 49%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+..............FFF.F.FF..........................F....................... [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 73%]
+........................................................................ [ 78%]
+........................................................................ [ 83%]
+........................................................................ [ 88%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+....................                                                     [100%]
+=================================== FAILURES ===================================
+_ test_a_fixture_manifest_matches_the_schema[mock/a-cached-nested-stub-selection-is-refused] _
+
+fixture = PosixPath('/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/fixtures/mock/a-cached-nested-stub-selection-is-refused')
+
+    @pytest.mark.parametrize("fixture", FIXTURES, ids=identity)
+    def test_a_fixture_manifest_matches_the_schema(fixture: Path) -> None:
+        manifest = read(fixture / MANIFEST_NAME)
+>       assert errors(manifest) == []
+E       AssertionError: assert ['expected.bu...be non-empty'] == []
+E         
+E         Left contains one more item: 'expected.bundles: [] should be non-empty'
+E         Use -v to get more diff
+
+checks/tests/test_corpus.py:32: AssertionError
+_ test_a_fixture_manifest_matches_the_schema[mock/an-explicit-nested-stub-is-refused] _
+
+fixture = PosixPath('/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/fixtures/mock/an-explicit-nested-stub-is-refused')
+
+    @pytest.mark.parametrize("fixture", FIXTURES, ids=identity)
+    def test_a_fixture_manifest_matches_the_schema(fixture: Path) -> None:
+        manifest = read(fixture / MANIFEST_NAME)
+>       assert errors(manifest) == []
+E       AssertionError: assert ['expected.bu...be non-empty'] == []
+E         
+E         Left contains one more item: 'expected.bundles: [] should be non-empty'
+E         Use -v to get more diff
+
+checks/tests/test_corpus.py:32: AssertionError
+_ test_a_fixture_manifest_matches_the_schema[run-substitution-refusals/cached-off-entry-configuration] _
+
+fixture = PosixPath('/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/fixtures/run-substitution-refusals/cached-off-entry-configuration')
+
+    @pytest.mark.parametrize("fixture", FIXTURES, ids=identity)
+    def test_a_fixture_manifest_matches_the_schema(fixture: Path) -> None:
+        manifest = read(fixture / MANIFEST_NAME)
+>       assert errors(manifest) == []
+E       AssertionError: assert ['expected.bu...be non-empty'] == []
+E         
+E         Left contains one more item: 'expected.bundles: [] should be non-empty'
+E         Use -v to get more diff
+
+checks/tests/test_corpus.py:32: AssertionError
+_ test_a_fixture_manifest_matches_the_schema[run-substitution-refusals/conflicting-configuration-contributions] _
+
+fixture = PosixPath('/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/fixtures/run-substitution-refusals/conflicting-configuration-contributions')
+
+    @pytest.mark.parametrize("fixture", FIXTURES, ids=identity)
+    def test_a_fixture_manifest_matches_the_schema(fixture: Path) -> None:
+        manifest = read(fixture / MANIFEST_NAME)
+>       assert errors(manifest) == []
+E       AssertionError: assert ['expected.bu...be non-empty'] == []
+E         
+E         Left contains one more item: 'expected.bundles: [] should be non-empty'
+E         Use -v to get more diff
+
+checks/tests/test_corpus.py:32: AssertionError
+_ test_a_fixture_manifest_matches_the_schema[run-substitution-refusals/conflicting-profiles] _
+
+fixture = PosixPath('/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/fixtures/run-substitution-refusals/conflicting-profiles')
+
+    @pytest.mark.parametrize("fixture", FIXTURES, ids=identity)
+    def test_a_fixture_manifest_matches_the_schema(fixture: Path) -> None:
+        manifest = read(fixture / MANIFEST_NAME)
+>       assert errors(manifest) == []
+E       AssertionError: assert ['expected.bu...be non-empty'] == []
+E         
+E         Left contains one more item: 'expected.bundles: [] should be non-empty'
+E         Use -v to get more diff
+
+checks/tests/test_corpus.py:32: AssertionError
+_ test_a_fixture_manifest_matches_the_schema[run-substitution-refusals/document-local-irrelevant-choice] _
+
+fixture = PosixPath('/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/fixtures/run-substitution-refusals/document-local-irrelevant-choice')
+
+    @pytest.mark.parametrize("fixture", FIXTURES, ids=identity)
+    def test_a_fixture_manifest_matches_the_schema(fixture: Path) -> None:
+        manifest = read(fixture / MANIFEST_NAME)
+>       assert errors(manifest) == []
+E       AssertionError: assert ['expected.bu...be non-empty'] == []
+E         
+E         Left contains one more item: 'expected.bundles: [] should be non-empty'
+E         Use -v to get more diff
+
+checks/tests/test_corpus.py:32: AssertionError
+_ test_a_fixture_manifest_matches_the_schema[run-substitution-refusals/explicit-off-entry-configuration] _
+
+fixture = PosixPath('/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/fixtures/run-substitution-refusals/explicit-off-entry-configuration')
+
+    @pytest.mark.parametrize("fixture", FIXTURES, ids=identity)
+    def test_a_fixture_manifest_matches_the_schema(fixture: Path) -> None:
+        manifest = read(fixture / MANIFEST_NAME)
+>       assert errors(manifest) == []
+E       AssertionError: assert ['expected.bu...be non-empty'] == []
+E         
+E         Left contains one more item: 'expected.bundles: [] should be non-empty'
+E         Use -v to get more diff
+
+checks/tests/test_corpus.py:32: AssertionError
+_ test_a_fixture_manifest_matches_the_schema[run-substitution-refusals/missing-profile] _
+
+fixture = PosixPath('/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/fixtures/run-substitution-refusals/missing-profile')
+
+    @pytest.mark.parametrize("fixture", FIXTURES, ids=identity)
+    def test_a_fixture_manifest_matches_the_schema(fixture: Path) -> None:
+        manifest = read(fixture / MANIFEST_NAME)
+>       assert errors(manifest) == []
+E       AssertionError: assert ['expected.bu...be non-empty'] == []
+E         
+E         Left contains one more item: 'expected.bundles: [] should be non-empty'
+E         Use -v to get more diff
+
+checks/tests/test_corpus.py:32: AssertionError
+_ test_a_fixture_manifest_matches_the_schema[run-substitution-scope/check-mode] _
+
+fixture = PosixPath('/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/fixtures/run-substitution-scope/check-mode')
+
+    @pytest.mark.parametrize("fixture", FIXTURES, ids=identity)
+    def test_a_fixture_manifest_matches_the_schema(fixture: Path) -> None:
+        manifest = read(fixture / MANIFEST_NAME)
+>       assert errors(manifest) == []
+E       AssertionError: assert ['expected.bu...be non-empty'] == []
+E         
+E         Left contains one more item: 'expected.bundles: [] should be non-empty'
+E         Use -v to get more diff
+
+checks/tests/test_corpus.py:32: AssertionError
+=========================== short test summary info ============================
+FAILED checks/tests/test_corpus.py::test_a_fixture_manifest_matches_the_schema[mock/a-cached-nested-stub-selection-is-refused]
+FAILED checks/tests/test_corpus.py::test_a_fixture_manifest_matches_the_schema[mock/an-explicit-nested-stub-is-refused]
+FAILED checks/tests/test_corpus.py::test_a_fixture_manifest_matches_the_schema[run-substitution-refusals/cached-off-entry-configuration]
+FAILED checks/tests/test_corpus.py::test_a_fixture_manifest_matches_the_schema[run-substitution-refusals/conflicting-configuration-contributions]
+FAILED checks/tests/test_corpus.py::test_a_fixture_manifest_matches_the_schema[run-substitution-refusals/conflicting-profiles]
+FAILED checks/tests/test_corpus.py::test_a_fixture_manifest_matches_the_schema[run-substitution-refusals/document-local-irrelevant-choice]
+FAILED checks/tests/test_corpus.py::test_a_fixture_manifest_matches_the_schema[run-substitution-refusals/explicit-off-entry-configuration]
+FAILED checks/tests/test_corpus.py::test_a_fixture_manifest_matches_the_schema[run-substitution-refusals/missing-profile]
+FAILED checks/tests/test_corpus.py::test_a_fixture_manifest_matches_the_schema[run-substitution-scope/check-mode]
+9 failed, 1451 passed in 11.34s
+make: *** [Makefile:118: harness] Error 1

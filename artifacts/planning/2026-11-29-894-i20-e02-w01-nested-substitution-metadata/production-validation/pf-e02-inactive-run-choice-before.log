@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/tmp/pf-e02-complete-matrix.py", line 103, in <module>
+    run('inactive-included-run-choice',{**common,'entry.md':document('# Entry\n\nRead [child](child.md).'),'child.md':document('# Child\n\nRead [board](profiles/current.md#board).',{'fixture':{**pairs('profiles/current.md','production.md','run'),'choice':{'group':'profile','states':'Nested run profile'}}})},['[Entry](entry.md "fixture")'],contains=['LOGICAL'],absent=['PRODUCTION','FIXTURE'])
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/pf-e02-complete-matrix.py", line 38, in run
+    assert result.returncode==status,(actual,status)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ({'id': 'run-substitution-scope/inactive-included-run-choice', 'arguments': ['[Entry](entry.md "fixture")'], 'exit': 2, 'diagnostics': [{'severity': 'error', 'message': "missing alternative for group 'profile' (fixture: Nested run profile)", 'code': 'E_ALTERNATIVE_UNRESOLVED', 'reference': 'child.md', 'resolved': 'child.md', 'source': 'child.md', 'chain': ['entry.md', 'child.md'], 'remedy': "Select one alternative for group 'profile' (fixture: Nested run profile) in the title.", 'location': {'file': 'entry.md', 'line': 6, 'column': 1}}], 'bundles': []}, 0)
+sbx: exit 1; writable: /tmp /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata (name more with SBX_EXTRA_ROOTS=dir1:dir2)
