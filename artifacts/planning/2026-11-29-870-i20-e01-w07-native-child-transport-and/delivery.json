@@ -1,0 +1,23 @@
+{
+  "pull_request": "https://github.com/m2ux/prosiform/pull/899",
+  "source_head": "1c5f7d3a93a13796772c79a2c98e9aea9d89edcb",
+  "epic_head": "2e49afdf359f0aad9419bb1d47352f9eaf60f3f9",
+  "source_and_epic_tree": "27de8801c0fe8e8f7e847a6a47eef4481aec9ae4",
+  "delivered_rows": [
+    "W07",
+    "W08",
+    "W09"
+  ],
+  "verified_criteria": [
+    10,
+    11,
+    12,
+    13
+  ],
+  "source_review": "PASS",
+  "native_actual_outcome_review": "PASS",
+  "native_contexts": 4,
+  "native_tokens": 315904,
+  "native_cost_usd": null,
+  "unresolved_task_findings": []
+}

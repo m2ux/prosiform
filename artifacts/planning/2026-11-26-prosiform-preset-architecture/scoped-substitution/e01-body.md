@@ -44,9 +44,9 @@ One document can state independent local component and test choice groups, while
 | [W04](https://github.com/m2ux/prosiform/pull/898) | Preset listing without bundling | AC8 | W03 | | | ✓ |
 | [W05](https://github.com/m2ux/prosiform/commit/3e01271d76e5e9a255fdee5e507128d555e7a1f2) | Bounded changed-pick mechanism evidence | AC9 | W03 | | | ✓ |
 | [W06](https://github.com/m2ux/prosiform/commit/3082ce26d3cf590338af1980f3afd8dae4612af5) | Matched pick execution | | W04, W05 | | | ✓ |
-| [W07](https://github.com/m2ux/prosiform/pull/899) | Native child transport and pick acceptance | AC11 | W06 | W08, W09 | | |
-| [W08](https://github.com/m2ux/prosiform/pull/899) | Evaluation of repeated and named picks | AC12 | W04 | W07, W09 | | |
-| [W09](https://github.com/m2ux/prosiform/pull/899) | Ephemeral child events and matched execution | AC10, AC13 | W06 | W07, W08 | | |
+| [W07](https://github.com/m2ux/prosiform/pull/899) | Native child transport and pick acceptance | AC11 | W06 | W08, W09 | | ✓ |
+| [W08](https://github.com/m2ux/prosiform/pull/899) | Evaluation of repeated and named picks | AC12 | W04 | W07, W09 | | ✓ |
+| [W09](https://github.com/m2ux/prosiform/pull/899) | Ephemeral child events and matched execution | AC10, AC13 | W06 | W07, W08 | | ✓ |
 
 ## Acceptance Criteria
 
@@ -59,13 +59,13 @@ One document can state independent local component and test choice groups, while
 - [x] **AC7.** The public contract and executable two-axis examples describe bare, named and mixed fixed/open picks, as documentation and example checks show.
 - [x] **AC8.** A listing of one document names its presets, its alternatives by choice group and its stubs, publishing nothing, as the listing fixtures show.
 - [x] **AC9.** The changed-pick instrument has frozen source and bundle identities, calibrated receipt checks, exact unchanged-path equivalence and an adjudicated initial attempt, as the instrument and refusal record shows.
-- [ ] **AC10.** One separately released matched control/candidate pair uses at most four fresh native contexts and retains both local bindings and the literal answer through actual fresh-child reads, as the source-bound observation record shows.
+- [x] **AC10.** One separately released matched control/candidate pair uses at most four fresh native contexts and retains both local bindings and the literal answer through actual fresh-child reads, as the source-bound observation record shows.
 
-- [ ] **AC11.** Native observations omit provider instructions, reasoning and opaque messages before persistence, as projection regression tests and capture receipts show.
+- [x] **AC11.** Native observations omit provider instructions, reasoning and opaque messages before persistence, as projection regression tests and capture receipts show.
 
-- [ ] **AC12.** The evaluation reads effective repeated and named entry picks through the compiler contract, as valid and refused real-CLI cases and the complete evaluation harness suite show.
+- [x] **AC12.** The evaluation reads effective repeated and named entry picks through the compiler contract, as valid and refused real-CLI cases and the complete evaluation harness suite show.
 
-- [ ] **AC13.** Ephemeral native children deliver effective configuration, tool, completion and cumulative usage observations through automatic parent-client attachment, as transport regressions and the source-bound native comparison show.
+- [x] **AC13.** Ephemeral native children deliver effective configuration, tool, completion and cumulative usage observations through automatic parent-client attachment, as transport regressions and the source-bound native comparison show.
 
 ## References
 

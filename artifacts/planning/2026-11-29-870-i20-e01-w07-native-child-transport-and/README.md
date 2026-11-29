@@ -17,6 +17,7 @@ The existing Codex adapter observes fresh V2 children and inherited tools before
 | [w09-preparation-r2/](w09-preparation-r2/) | Retained unreleased preparation before followup association closure |
 | [w09-preparation-r5/](w09-preparation-r5/) | Active reviewed freeze and manifest of existing public source/bundle/prompt snapshots |
 | [todos.md](todos.md) | Delivery steps |
+| [delivery.json](delivery.json) | Confirmed merged task, source/epic tree identity and delivered rows |
 | [w09-execution-status.json](w09-execution-status.json) | Native authorization and actual bounded execution state |
 | [w09-outcome/report.md](w09-outcome/report.md) | Passing feature pair, deidentified receipts and independent actual-outcome review |
 | [analysis.md](analysis.md) | Native source boundary and retained metadata correction |

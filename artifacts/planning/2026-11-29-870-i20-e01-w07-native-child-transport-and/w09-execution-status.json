@@ -1,5 +1,5 @@
 {
-  "state": "independently-adjudicated-feature-gate-pass",
+  "state": "task-merged",
   "pull_request": "https://github.com/m2ux/prosiform/pull/899",
   "product_revision": "1c5f7d3a93a13796772c79a2c98e9aea9d89edcb",
   "published_preparation": "eaef92aa99dbe26651bbd98129654fa7c9c99621",
@@ -20,12 +20,7 @@
   "prior_historical_contexts": 5,
   "known_historical_token_subset": 437899,
   "all_attempt_token_total": null,
-  "criteria_still_open": [
-    10,
-    11,
-    12,
-    13
-  ],
+  "criteria_still_open": [],
   "epic_board_status": "In Progress",
   "user_authorization": {
     "approved": true,
@@ -48,5 +43,6 @@
   "summed_arm_seconds": 72.96,
   "native_cost_usd": null,
   "independent_actual_outcome_review": "PASS",
-  "outcome": "w09-outcome/report.md"
+  "outcome": "w09-outcome/report.md",
+  "task_merge_commit": "2e49afdf359f0aad9419bb1d47352f9eaf60f3f9"
 }
