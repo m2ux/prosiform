@@ -10,4 +10,6 @@
 
 - Folded work — the existing dispatch-display tests give selector-positive specimens relevant local routes or layout while retaining their display, link and heading observations. The old specimens exhausted their bare requests under the admitted relevance rule.
 
+- Folded work — The existing declaration-order diagnostic check calls the local choice resolver that owns that result; the obsolete global rerun helper carries no compatibility modes.
+
 The acceptance criteria, lanes and priority retain their admitted values. Native classifier trials remain paused.
