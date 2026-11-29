@@ -1,0 +1,23 @@
+{
+  "head": "e6d48ca506ece69dd2e51e924d5cf4b9e84cb752",
+  "source_sha256": "7244236ca77383c43d5a1cab695ba52b0bc44188dd8d78c1527188db7a1e5f15",
+  "cwd": "/tmp/pf-w04-review-inspection-cfcpntj1/source",
+  "command": [
+    "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w04-scope-guide-and-preset/src/.venv/bin/pf",
+    "--presets",
+    "entry.md",
+    "-c",
+    "-o",
+    "absent/out"
+  ],
+  "status": 0,
+  "stdout": "entry.md\n\ndefault\n  subst  document\n\nharness  one in force wherever the bundled content depends on it\n  codex  Uses the selected harness.\n         subst  document\n         harness.md -> codex.md\n\nprofile  one in force wherever the bundled content depends on it\n  fixture  Uses fixture settings.\n           subst  run\n           profiles/current.md -> fixture.md\n\npresets  each selected by name, any number together\n  empty-run          subst  run\n  explicit-document  subst  document\n  absent\n\nstubs  selected by the run's entry title\n  recorded  Reads recorded data.\n            subst  run\n",
+  "stderr": "",
+  "before_paths": [
+    "entry.md"
+  ],
+  "after_paths": [
+    "entry.md"
+  ],
+  "no_selection_target_access_or_publication": true
+}

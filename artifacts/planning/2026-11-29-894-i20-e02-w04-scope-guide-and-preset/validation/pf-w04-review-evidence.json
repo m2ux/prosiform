@@ -1,0 +1,8 @@
+{
+  "head": "54f9ef65f8a4a007faf552a4047ca165d30d92a8",
+  "cases": 13,
+  "immutable_inputs_verified": 85,
+  "actual_expected_bundle_hashes_verified": 12,
+  "literal_guide_matches_expected": true,
+  "complete_source_inventory_git_hashes_verified": 5106
+}

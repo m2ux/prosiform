@@ -1,0 +1,296 @@
+[
+  {
+    "fixture": "run-substitution-scope/codex-production",
+    "passed": true,
+    "exit_status": 0,
+    "stdout": "",
+    "stderr": "",
+    "written": [
+      {
+        "name": "child.bundle.md",
+        "sha256": "d67e641a9ecb93697e8c3dc098aa4ece6e7cf4091f875496a7997ccfce32c570",
+        "expected_sha256": "d67e641a9ecb93697e8c3dc098aa4ece6e7cf4091f875496a7997ccfce32c570",
+        "artifact": "emitted/run-substitution-scope/codex-production/child.bundle.md"
+      },
+      {
+        "name": "entry-codex+production.bundle.md",
+        "sha256": "607ba28bb76e90cd443bdc0961646eac029914fd2fa9a5cba48c66dd2cdef43c",
+        "expected_sha256": "607ba28bb76e90cd443bdc0961646eac029914fd2fa9a5cba48c66dd2cdef43c",
+        "artifact": "emitted/run-substitution-scope/codex-production/entry-codex+production.bundle.md"
+      }
+    ],
+    "input_files": {
+      "fixtures/run-substitution-scope/codex-production/manifest.toml": "8ffc0d4383233117faa338d4dc8a35110e1f0ad73836c1be1671577aed4e2ec6",
+      "fixtures/run-substitution-scope/codex-production/source/shape-only.md": "87b2869df9338c34a09b973d79289f6206b2360b3a9b29295ef06266f55dac5d",
+      "fixtures/run-substitution-scope/codex-production/source/harness-codex.md": "2b2d9a3727ef791dc2532b33d55a9a78647d2332f88e8cbd1239751d6baf2e95",
+      "fixtures/run-substitution-scope/codex-production/source/entry.md": "927d14d24f299eb84d70dc2f5bb6d2884857a805de29d4cf7d87e2993d991ffa",
+      "fixtures/run-substitution-scope/codex-production/source/harness-claude.md": "e9557285708dfc7dd163969879ee66ed892af24570ea814b0af391187b1e7f26",
+      "fixtures/run-substitution-scope/codex-production/source/child.md": "23d5c86609d4caa6563ba9c2b1f56744e6dfa997fa3c70e48d80028a6b207da5",
+      "fixtures/run-substitution-scope/codex-production/source/harness.md": "410dd2bf9f10e2efdacede637a7f5b25342bb7ffce5719e2cff86f445da18491",
+      "fixtures/run-substitution-scope/codex-production/expected/entry-codex+production.bundle.md": "607ba28bb76e90cd443bdc0961646eac029914fd2fa9a5cba48c66dd2cdef43c",
+      "fixtures/run-substitution-scope/codex-production/expected/child.bundle.md": "d67e641a9ecb93697e8c3dc098aa4ece6e7cf4091f875496a7997ccfce32c570",
+      "fixtures/run-substitution-scope/codex-production/source/profiles/production.md": "5b4c2d19a4be9dd2725ec433a1040200e73aaf8a07df587e44c06fa7e468e93f",
+      "fixtures/run-substitution-scope/codex-production/source/profiles/fixture.md": "e3426cf337301f4cef23fb97202920bed96a4c18216143209bd49180c9bbf4c9"
+    }
+  },
+  {
+    "fixture": "run-substitution-scope/codex-fixture",
+    "passed": true,
+    "exit_status": 0,
+    "stdout": "",
+    "stderr": "",
+    "written": [
+      {
+        "name": "child.bundle.md",
+        "sha256": "7e69f78b8c2a8dd1f911dc7bdc0d81b2d160a5eb7fe383ee925aff696c7ed37f",
+        "expected_sha256": "7e69f78b8c2a8dd1f911dc7bdc0d81b2d160a5eb7fe383ee925aff696c7ed37f",
+        "artifact": "emitted/run-substitution-scope/codex-fixture/child.bundle.md"
+      },
+      {
+        "name": "entry-codex+fixture.bundle.md",
+        "sha256": "607ba28bb76e90cd443bdc0961646eac029914fd2fa9a5cba48c66dd2cdef43c",
+        "expected_sha256": "607ba28bb76e90cd443bdc0961646eac029914fd2fa9a5cba48c66dd2cdef43c",
+        "artifact": "emitted/run-substitution-scope/codex-fixture/entry-codex+fixture.bundle.md"
+      }
+    ],
+    "input_files": {
+      "fixtures/run-substitution-scope/codex-fixture/manifest.toml": "f344a967dc7f0d0e732ed91f84411f391b1c1402495241659082929f8048ecd5",
+      "fixtures/run-substitution-scope/codex-fixture/source/shape-only.md": "87b2869df9338c34a09b973d79289f6206b2360b3a9b29295ef06266f55dac5d",
+      "fixtures/run-substitution-scope/codex-fixture/source/harness-codex.md": "2b2d9a3727ef791dc2532b33d55a9a78647d2332f88e8cbd1239751d6baf2e95",
+      "fixtures/run-substitution-scope/codex-fixture/source/entry.md": "927d14d24f299eb84d70dc2f5bb6d2884857a805de29d4cf7d87e2993d991ffa",
+      "fixtures/run-substitution-scope/codex-fixture/source/harness-claude.md": "e9557285708dfc7dd163969879ee66ed892af24570ea814b0af391187b1e7f26",
+      "fixtures/run-substitution-scope/codex-fixture/source/child.md": "23d5c86609d4caa6563ba9c2b1f56744e6dfa997fa3c70e48d80028a6b207da5",
+      "fixtures/run-substitution-scope/codex-fixture/source/harness.md": "410dd2bf9f10e2efdacede637a7f5b25342bb7ffce5719e2cff86f445da18491",
+      "fixtures/run-substitution-scope/codex-fixture/expected/entry-codex+fixture.bundle.md": "607ba28bb76e90cd443bdc0961646eac029914fd2fa9a5cba48c66dd2cdef43c",
+      "fixtures/run-substitution-scope/codex-fixture/expected/child.bundle.md": "7e69f78b8c2a8dd1f911dc7bdc0d81b2d160a5eb7fe383ee925aff696c7ed37f",
+      "fixtures/run-substitution-scope/codex-fixture/source/profiles/production.md": "5b4c2d19a4be9dd2725ec433a1040200e73aaf8a07df587e44c06fa7e468e93f",
+      "fixtures/run-substitution-scope/codex-fixture/source/profiles/fixture.md": "e3426cf337301f4cef23fb97202920bed96a4c18216143209bd49180c9bbf4c9"
+    }
+  },
+  {
+    "fixture": "run-substitution-scope/claude-production",
+    "passed": true,
+    "exit_status": 0,
+    "stdout": "",
+    "stderr": "",
+    "written": [
+      {
+        "name": "child.bundle.md",
+        "sha256": "e7bb69c0b3c191ad1e886b32e8f0135ff97e7091ea61c9da7c8615f5a613cd6d",
+        "expected_sha256": "e7bb69c0b3c191ad1e886b32e8f0135ff97e7091ea61c9da7c8615f5a613cd6d",
+        "artifact": "emitted/run-substitution-scope/claude-production/child.bundle.md"
+      },
+      {
+        "name": "entry-claude+production.bundle.md",
+        "sha256": "505cd22894efee55f6a1eb4f5793242cca8f68ec40a521f6b2c4feae69a7189c",
+        "expected_sha256": "505cd22894efee55f6a1eb4f5793242cca8f68ec40a521f6b2c4feae69a7189c",
+        "artifact": "emitted/run-substitution-scope/claude-production/entry-claude+production.bundle.md"
+      }
+    ],
+    "input_files": {
+      "fixtures/run-substitution-scope/claude-production/manifest.toml": "871129d26d6ecf4cf29889e91146e3e7205ea6d00d3813f1572bc62ca632d274",
+      "fixtures/run-substitution-scope/claude-production/source/shape-only.md": "87b2869df9338c34a09b973d79289f6206b2360b3a9b29295ef06266f55dac5d",
+      "fixtures/run-substitution-scope/claude-production/source/harness-codex.md": "2b2d9a3727ef791dc2532b33d55a9a78647d2332f88e8cbd1239751d6baf2e95",
+      "fixtures/run-substitution-scope/claude-production/source/entry.md": "927d14d24f299eb84d70dc2f5bb6d2884857a805de29d4cf7d87e2993d991ffa",
+      "fixtures/run-substitution-scope/claude-production/source/harness-claude.md": "e9557285708dfc7dd163969879ee66ed892af24570ea814b0af391187b1e7f26",
+      "fixtures/run-substitution-scope/claude-production/source/child.md": "23d5c86609d4caa6563ba9c2b1f56744e6dfa997fa3c70e48d80028a6b207da5",
+      "fixtures/run-substitution-scope/claude-production/source/harness.md": "410dd2bf9f10e2efdacede637a7f5b25342bb7ffce5719e2cff86f445da18491",
+      "fixtures/run-substitution-scope/claude-production/expected/entry-claude+production.bundle.md": "505cd22894efee55f6a1eb4f5793242cca8f68ec40a521f6b2c4feae69a7189c",
+      "fixtures/run-substitution-scope/claude-production/expected/child.bundle.md": "e7bb69c0b3c191ad1e886b32e8f0135ff97e7091ea61c9da7c8615f5a613cd6d",
+      "fixtures/run-substitution-scope/claude-production/source/profiles/production.md": "5b4c2d19a4be9dd2725ec433a1040200e73aaf8a07df587e44c06fa7e468e93f",
+      "fixtures/run-substitution-scope/claude-production/source/profiles/fixture.md": "e3426cf337301f4cef23fb97202920bed96a4c18216143209bd49180c9bbf4c9"
+    }
+  },
+  {
+    "fixture": "run-substitution-scope/claude-fixture",
+    "passed": true,
+    "exit_status": 0,
+    "stdout": "",
+    "stderr": "",
+    "written": [
+      {
+        "name": "child.bundle.md",
+        "sha256": "60d6ef148696ad6020823288ecd63f59eb1ac9e9ab7c73596406b3f3bad2e067",
+        "expected_sha256": "60d6ef148696ad6020823288ecd63f59eb1ac9e9ab7c73596406b3f3bad2e067",
+        "artifact": "emitted/run-substitution-scope/claude-fixture/child.bundle.md"
+      },
+      {
+        "name": "entry-claude+fixture.bundle.md",
+        "sha256": "505cd22894efee55f6a1eb4f5793242cca8f68ec40a521f6b2c4feae69a7189c",
+        "expected_sha256": "505cd22894efee55f6a1eb4f5793242cca8f68ec40a521f6b2c4feae69a7189c",
+        "artifact": "emitted/run-substitution-scope/claude-fixture/entry-claude+fixture.bundle.md"
+      }
+    ],
+    "input_files": {
+      "fixtures/run-substitution-scope/claude-fixture/manifest.toml": "aca96d11040cac1c4cc6dd8c70c539b049950bae653b37a6d76fd19748165e60",
+      "fixtures/run-substitution-scope/claude-fixture/source/shape-only.md": "87b2869df9338c34a09b973d79289f6206b2360b3a9b29295ef06266f55dac5d",
+      "fixtures/run-substitution-scope/claude-fixture/source/harness-codex.md": "2b2d9a3727ef791dc2532b33d55a9a78647d2332f88e8cbd1239751d6baf2e95",
+      "fixtures/run-substitution-scope/claude-fixture/source/entry.md": "927d14d24f299eb84d70dc2f5bb6d2884857a805de29d4cf7d87e2993d991ffa",
+      "fixtures/run-substitution-scope/claude-fixture/source/harness-claude.md": "e9557285708dfc7dd163969879ee66ed892af24570ea814b0af391187b1e7f26",
+      "fixtures/run-substitution-scope/claude-fixture/source/child.md": "23d5c86609d4caa6563ba9c2b1f56744e6dfa997fa3c70e48d80028a6b207da5",
+      "fixtures/run-substitution-scope/claude-fixture/source/harness.md": "410dd2bf9f10e2efdacede637a7f5b25342bb7ffce5719e2cff86f445da18491",
+      "fixtures/run-substitution-scope/claude-fixture/expected/entry-claude+fixture.bundle.md": "505cd22894efee55f6a1eb4f5793242cca8f68ec40a521f6b2c4feae69a7189c",
+      "fixtures/run-substitution-scope/claude-fixture/expected/child.bundle.md": "60d6ef148696ad6020823288ecd63f59eb1ac9e9ab7c73596406b3f3bad2e067",
+      "fixtures/run-substitution-scope/claude-fixture/source/profiles/production.md": "5b4c2d19a4be9dd2725ec433a1040200e73aaf8a07df587e44c06fa7e468e93f",
+      "fixtures/run-substitution-scope/claude-fixture/source/profiles/fixture.md": "e3426cf337301f4cef23fb97202920bed96a4c18216143209bd49180c9bbf4c9"
+    }
+  },
+  {
+    "fixture": "presets-scope-listing",
+    "passed": true,
+    "exit_status": 0,
+    "stdout": "entry.md\n\ndefault\n  subst  document\n\nharness  one in force wherever the bundled content depends on it\n  codex  Uses Codex.\n         subst  document\n         harness.md -> codex.md\n\nprofile  one in force wherever the bundled content depends on it\n  fixture  Uses fixture settings.\n           subst  run\n           profiles/current.md -> fixture.md\n\npresets  each selected by name, any number together\n  empty-run          subst  run\n  explicit-document  subst  document\n  absent\n\nstubs  selected by the run's entry title\n  recorded  Reads recorded data.\n            subst  run\n",
+    "stderr": "",
+    "written": [],
+    "input_files": {
+      "fixtures/presets-scope-listing/manifest.toml": "069fc17103b94ac0eff4aa347ad783d0106ab680c1770e404ad33c6cef820b72",
+      "fixtures/presets-scope-listing/source/entry.md": "9dd4ea2289a913fb0009ac98dde3105dd8e419f840353efb246ed5ef35a74a86"
+    }
+  },
+  {
+    "fixture": "listing/a-listing-publishes-nothing",
+    "passed": true,
+    "exit_status": 0,
+    "stdout": "empty.md\n\ndefault\n",
+    "stderr": "",
+    "written": [],
+    "input_files": {
+      "fixtures/listing/a-listing-publishes-nothing/manifest.toml": "a6babf96ebf487346d083ed99024973ddbf253eb48965a43de98f9d8c9d1fa35",
+      "fixtures/listing/a-listing-publishes-nothing/source/empty.md": "1d413eac9bd0e4738d64e8418c3f6607223533ab6c6c6b9e544c972f772d39c6"
+    }
+  },
+  {
+    "fixture": "listing/a-listing-selects-no-pick",
+    "passed": true,
+    "exit_status": 2,
+    "stdout": "",
+    "stderr": "{\"severity\": \"error\", \"message\": \"--presets names one document, not an entry or --pick\", \"code\": \"E_INVALID_USAGE\", \"remedy\": \"run pf -h for usage\"}\n",
+    "written": [],
+    "input_files": {
+      "fixtures/listing/a-listing-selects-no-pick/manifest.toml": "c879a667239351bd290da5a6161ba71ff9e1c762397652652beac7b33f94badb",
+      "fixtures/listing/a-listing-selects-no-pick/source/worker.md": "e5d870ec9ed727ec7352a143e5c05a988adc2c56c84901b38b268b9098242349"
+    }
+  },
+  {
+    "fixture": "listing/a-listing-of-a-document-declaring-nothing-is-refused",
+    "passed": true,
+    "exit_status": 1,
+    "stdout": "",
+    "stderr": "{\"severity\": \"error\", \"message\": \"'notes.md' declares no prosiform mapping, so it has no presets to list\", \"code\": \"E_TARGET_NOT_FOUND\", \"reference\": \"notes.md\", \"chain\": [\"notes.md\"], \"remedy\": \"name a document that declares prosiform\"}\n",
+    "written": [],
+    "input_files": {
+      "fixtures/listing/a-listing-of-a-document-declaring-nothing-is-refused/manifest.toml": "a10dfa2553bd0859b7392abe826056cb6a18ab5261171120942488198fcd377d",
+      "fixtures/listing/a-listing-of-a-document-declaring-nothing-is-refused/source/notes.md": "365d0b84ae63c2afc293dedd2b00bdf0dc8d6ef70c9297d90f9e5682ab0d72ee"
+    }
+  },
+  {
+    "fixture": "run-substitution-refusals/same-source-dispatch-stub",
+    "passed": true,
+    "exit_status": 1,
+    "stdout": "",
+    "stderr": "{\"severity\": \"error\", \"message\": \"'entry.md' selects 'recorded' off the run's entry\", \"code\": \"E_STUB_OFF_ENTRY\", \"reference\": \"entry.md#child\", \"resolved\": \"entry.md\", \"chain\": [\"entry.md#root\", \"entry.md#child\"], \"remedy\": \"select the preset on the compilation entry\", \"location\": {\"file\": \"entry.md\", \"line\": 14, \"column\": 1}, \"related\": [{\"file\": \"entry.md\", \"line\": 8, \"column\": 12, \"message\": \"prosiform.recorded.subst is declared here\"}]}\n",
+    "written": [],
+    "input_files": {
+      "fixtures/run-substitution-refusals/same-source-dispatch-stub/manifest.toml": "7489561ce3c817161df9dfd934b3a7e0111dd5d043e1fde9044fa91ae734d0e1",
+      "fixtures/run-substitution-refusals/same-source-dispatch-stub/source/entry.md": "5e09bec225506a27878fd318ffa72a046ab152f4bb02c9d6c45207b7a9ddd379",
+      "fixtures/run-substitution-refusals/same-source-dispatch-stub/source/production.md": "cadeacf223ba124de7f989592f386f3c72385351f822e46a0688bd8edd39a43d",
+      "fixtures/run-substitution-refusals/same-source-dispatch-stub/source/fixture.md": "6227464bb79e16531d418df9729240a0d03fe309c572c516a0e17ff7bd0a9a4d"
+    }
+  },
+  {
+    "fixture": "run-substitution-refusals/explicit-off-entry-dispatch-configuration",
+    "passed": true,
+    "exit_status": 2,
+    "stdout": "",
+    "stderr": "{\"severity\": \"error\", \"message\": \"'child.md' selects 'fixture' off the run's entry\", \"code\": \"E_INVALID_USAGE\", \"reference\": \"child.md\", \"resolved\": \"child.md\", \"chain\": [\"entry.md\", \"child.md\"], \"remedy\": \"select the preset on the compilation entry\", \"location\": {\"file\": \"entry.md\", \"line\": 6, \"column\": 1}, \"related\": [{\"file\": \"child.md\", \"line\": 2, \"column\": 34, \"message\": \"prosiform.fixture.subst is declared here\"}]}\n",
+    "written": [],
+    "input_files": {
+      "fixtures/run-substitution-refusals/explicit-off-entry-dispatch-configuration/manifest.toml": "a9028c239dc4fefaf1d97cc976c71aa90408c6b6f5173247b1b0939ee07dc0ae",
+      "fixtures/run-substitution-refusals/explicit-off-entry-dispatch-configuration/source/entry.md": "d0f7cadb832449c51fc3e7e42a5caa7ed3fa91dc041824766850f336dc5453c3",
+      "fixtures/run-substitution-refusals/explicit-off-entry-dispatch-configuration/source/child.md": "09896887c818f48a0abcf54b2b229a5b0af28412f93fb9b2a055e5c959a4f648",
+      "fixtures/run-substitution-refusals/explicit-off-entry-dispatch-configuration/source/profiles/production.md": "840f1da88ea040f30c5908de03f0d0843eaed236a11973443d58058f2c7b2b7b",
+      "fixtures/run-substitution-refusals/explicit-off-entry-dispatch-configuration/source/profiles/current.md": "fb5f6e1f3257fa4c01b3182dc9bfe95198de3f5fd646f5766a5b223002b57d86",
+      "fixtures/run-substitution-refusals/explicit-off-entry-dispatch-configuration/source/profiles/fixture.md": "95808aeab7e92d6d6d399e3eaffdb213ce906553603fc95c11fcc93a49b75e1b"
+    }
+  },
+  {
+    "fixture": "run-substitution-scope/inactive-wrapper-workflow",
+    "passed": true,
+    "exit_status": 0,
+    "stdout": "",
+    "stderr": "{\"severity\": \"warning\", \"message\": \"the preset 'fixture' of 'workflow.md' is selected by no reference the run bundled, so it governs nothing\", \"code\": \"W_PRESET_UNUSED\", \"source\": \"workflow.md\", \"remedy\": \"name the preset in the reaching link's title, or drop the preset\"}\n",
+    "written": [
+      {
+        "name": "child.bundle.md",
+        "sha256": "2078bc2748135383e22ecb726a91d4154e811b78e0540d68813c3526b0bb30a6",
+        "expected_sha256": "2078bc2748135383e22ecb726a91d4154e811b78e0540d68813c3526b0bb30a6",
+        "artifact": "emitted/run-substitution-scope/inactive-wrapper-workflow/child.bundle.md"
+      },
+      {
+        "name": "entry-fixture.bundle.md",
+        "sha256": "6dd6926a869e9fac510e7a102afe6d9b22cbee0206695bd96c041f34cb3cbbf1",
+        "expected_sha256": "6dd6926a869e9fac510e7a102afe6d9b22cbee0206695bd96c041f34cb3cbbf1",
+        "artifact": "emitted/run-substitution-scope/inactive-wrapper-workflow/entry-fixture.bundle.md"
+      }
+    ],
+    "input_files": {
+      "fixtures/run-substitution-scope/inactive-wrapper-workflow/manifest.toml": "0434047fe688d2201761c8e1f7336b308d827390c13385c38c73e8e8dc3ff2d4",
+      "fixtures/run-substitution-scope/inactive-wrapper-workflow/source/workflow.md": "616a8f44bc64d69468a632f02778f549a21186baa549cc9bd5d3a5c799fbbf94",
+      "fixtures/run-substitution-scope/inactive-wrapper-workflow/source/entry.md": "9b5fa4ab9f1eee33af7e0941c8cf72ab587deaefdbfed7e57d66d517c07a0caa",
+      "fixtures/run-substitution-scope/inactive-wrapper-workflow/source/child.md": "1ab7ceb9859a0ba45b631ab3297ad803c478468b9d3e7ce8d5bab8e4a9854e32",
+      "fixtures/run-substitution-scope/inactive-wrapper-workflow/expected/child.bundle.md": "2078bc2748135383e22ecb726a91d4154e811b78e0540d68813c3526b0bb30a6",
+      "fixtures/run-substitution-scope/inactive-wrapper-workflow/expected/entry-fixture.bundle.md": "6dd6926a869e9fac510e7a102afe6d9b22cbee0206695bd96c041f34cb3cbbf1",
+      "fixtures/run-substitution-scope/inactive-wrapper-workflow/source/profiles/production.md": "840f1da88ea040f30c5908de03f0d0843eaed236a11973443d58058f2c7b2b7b",
+      "fixtures/run-substitution-scope/inactive-wrapper-workflow/source/profiles/current.md": "fb5f6e1f3257fa4c01b3182dc9bfe95198de3f5fd646f5766a5b223002b57d86",
+      "fixtures/run-substitution-scope/inactive-wrapper-workflow/source/profiles/fixture.md": "95808aeab7e92d6d6d399e3eaffdb213ce906553603fc95c11fcc93a49b75e1b"
+    }
+  },
+  {
+    "fixture": "run-substitution-scope/deferred-workflow-boundary",
+    "passed": true,
+    "exit_status": 0,
+    "stdout": "",
+    "stderr": "{\"severity\": \"warning\", \"message\": \"the subst key 'profiles/current.md' of prosiform.fixture in 'entry.md' names no reference the run resolved where it is in force, so it substitutes nothing\", \"code\": \"W_SUBST_UNUSED\", \"source\": \"profiles/current.md\", \"remedy\": \"reference the setting in selected content, or drop the pair\"}\n",
+    "written": [
+      {
+        "name": "entry-fixture.bundle.md",
+        "sha256": "80dc67d9b6364993f571429f2137e9a9d96fbc04f52d15b960bc716b7ed31b74",
+        "expected_sha256": "80dc67d9b6364993f571429f2137e9a9d96fbc04f52d15b960bc716b7ed31b74",
+        "artifact": "emitted/run-substitution-scope/deferred-workflow-boundary/entry-fixture.bundle.md"
+      }
+    ],
+    "input_files": {
+      "fixtures/run-substitution-scope/deferred-workflow-boundary/manifest.toml": "bf60455d2c16179480f82d13404ba32fb41003e772079c23b3048823febdf930",
+      "fixtures/run-substitution-scope/deferred-workflow-boundary/source/entry.md": "25eb6cb2674a7d4ff51032a272bf686b255e0d129966c8ad2e8112dfd21bedb1",
+      "fixtures/run-substitution-scope/deferred-workflow-boundary/source/later.md": "e2c548005d65ba7c259a62f1144af6ba61db4840e75ac902697998c8b1891cdd",
+      "fixtures/run-substitution-scope/deferred-workflow-boundary/expected/entry-fixture.bundle.md": "80dc67d9b6364993f571429f2137e9a9d96fbc04f52d15b960bc716b7ed31b74",
+      "fixtures/run-substitution-scope/deferred-workflow-boundary/source/profiles/production.md": "840f1da88ea040f30c5908de03f0d0843eaed236a11973443d58058f2c7b2b7b",
+      "fixtures/run-substitution-scope/deferred-workflow-boundary/source/profiles/current.md": "fb5f6e1f3257fa4c01b3182dc9bfe95198de3f5fd646f5766a5b223002b57d86",
+      "fixtures/run-substitution-scope/deferred-workflow-boundary/source/profiles/fixture.md": "95808aeab7e92d6d6d399e3eaffdb213ce906553603fc95c11fcc93a49b75e1b"
+    }
+  },
+  {
+    "fixture": "run-substitution-scope/fresh-deferred-profile",
+    "passed": true,
+    "exit_status": 0,
+    "stdout": "",
+    "stderr": "",
+    "written": [
+      {
+        "name": "later-production.bundle.md",
+        "sha256": "9a33d89756c8f834ea014b21f7b04321f6aa48bf8f04f6570f72afb2fc7f06eb",
+        "expected_sha256": "9a33d89756c8f834ea014b21f7b04321f6aa48bf8f04f6570f72afb2fc7f06eb",
+        "artifact": "emitted/run-substitution-scope/fresh-deferred-profile/later-production.bundle.md"
+      }
+    ],
+    "input_files": {
+      "fixtures/run-substitution-scope/fresh-deferred-profile/manifest.toml": "33720510c62d9a8298c0cccfcd0199a9048aca27ba362d7237d542a1d17a1f17",
+      "fixtures/run-substitution-scope/fresh-deferred-profile/source/entry.md": "25eb6cb2674a7d4ff51032a272bf686b255e0d129966c8ad2e8112dfd21bedb1",
+      "fixtures/run-substitution-scope/fresh-deferred-profile/source/later.md": "e2c548005d65ba7c259a62f1144af6ba61db4840e75ac902697998c8b1891cdd",
+      "fixtures/run-substitution-scope/fresh-deferred-profile/expected/later-production.bundle.md": "9a33d89756c8f834ea014b21f7b04321f6aa48bf8f04f6570f72afb2fc7f06eb",
+      "fixtures/run-substitution-scope/fresh-deferred-profile/source/profiles/production.md": "840f1da88ea040f30c5908de03f0d0843eaed236a11973443d58058f2c7b2b7b",
+      "fixtures/run-substitution-scope/fresh-deferred-profile/source/profiles/current.md": "fb5f6e1f3257fa4c01b3182dc9bfe95198de3f5fd646f5766a5b223002b57d86",
+      "fixtures/run-substitution-scope/fresh-deferred-profile/source/profiles/fixture.md": "95808aeab7e92d6d6d399e3eaffdb213ce906553603fc95c11fcc93a49b75e1b"
+    }
+  }
+]

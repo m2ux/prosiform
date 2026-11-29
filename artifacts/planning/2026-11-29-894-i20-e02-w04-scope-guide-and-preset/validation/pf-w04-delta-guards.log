@@ -1,0 +1,9 @@
+uv run --project src --frozen python checks/independence.py
+ok   vocabulary  3003 term(s) from artifacts/planning/2026-10-17-prosiform-v1/design.md, docs/glossary.md and 55 declared name(s)
+ok   refused     8 build word form(s) and 8 avoided term(s)
+ok   corpus      900 fixture(s) and their identities
+ok   report      the conformance report as it renders
+
+independence check: every shaped term of every fixture declaration and every report entry is one the contract names, none is a build word a section stating no behaviour marks, and no identity or description states an avoided term
+uv run --project src --frozen python checks/vocabulary.py
+vocabulary check: 48 contract term(s) marked in artifacts/planning/2026-10-17-prosiform-v1/design.md on f3d10cafb79ae9c6baf0b08232653ef7a5269c96, every one defined in docs/glossary.md, and every definition carried by the contract across 28 source(s), and no avoided term stated across 15 page(s) under docs/

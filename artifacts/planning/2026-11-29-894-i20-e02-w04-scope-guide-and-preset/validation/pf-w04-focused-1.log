@@ -1,0 +1,15 @@
+listing/a-listing-at-its-output-budget: pass
+listing/a-listing-bounds-alignment-expansion: pass
+listing/a-listing-names-a-document-s-presets: pass
+listing/a-listing-names-only-one-document: pass
+listing/a-listing-of-a-document-declaring-nothing-is-refused: pass
+listing/a-listing-over-its-output-budget: pass
+listing/a-listing-publishes-nothing: pass
+listing/a-listing-requires-a-document-path: pass
+listing/a-listing-selects-no-pick: pass
+presets-scope-listing: pass
+run-substitution-scope/claude-fixture: pass
+run-substitution-scope/claude-production: pass
+run-substitution-scope/codex-fixture: pass
+run-substitution-scope/codex-production: pass
+corpus check: 14 fixture(s), 14 pass, 0 fail, 0 awaited, 0 unexpected pass

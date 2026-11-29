@@ -1,0 +1,25 @@
+{
+  "head": "54f9ef65f8a4a007faf552a4047ca165d30d92a8",
+  "command": [
+    "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w04-scope-guide-and-preset/src/.venv/bin/pf",
+    "[Entry](entry.md \"codex, production\")"
+  ],
+  "cwd": "/tmp/pf-w04-literal-guide-mjjdtl32/source",
+  "exit_status": 0,
+  "stdout": "",
+  "stderr": "",
+  "bundles": [
+    {
+      "name": "child.bundle.md",
+      "actual_sha256": "d67e641a9ecb93697e8c3dc098aa4ece6e7cf4091f875496a7997ccfce32c570",
+      "expected_sha256": "d67e641a9ecb93697e8c3dc098aa4ece6e7cf4091f875496a7997ccfce32c570",
+      "matches": true
+    },
+    {
+      "name": "entry-codex+production.bundle.md",
+      "actual_sha256": "607ba28bb76e90cd443bdc0961646eac029914fd2fa9a5cba48c66dd2cdef43c",
+      "expected_sha256": "607ba28bb76e90cd443bdc0961646eac029914fd2fa9a5cba48c66dd2cdef43c",
+      "matches": true
+    }
+  ]
+}
