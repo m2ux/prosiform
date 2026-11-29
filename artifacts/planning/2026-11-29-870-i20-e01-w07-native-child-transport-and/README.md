@@ -18,7 +18,7 @@ The existing Codex adapter observes fresh V2 children and inherited tools before
 | [w09-preparation-r5/](w09-preparation-r5/) | Active reviewed freeze and manifest of existing public source/bundle/prompt snapshots |
 | [todos.md](todos.md) | Delivery steps |
 | [w09-execution-status.json](w09-execution-status.json) | Native authorization and actual bounded execution state |
-| [w09-outcome/report.md](w09-outcome/report.md) | Passing feature pair, deidentified receipts and pending independent actual-outcome review |
+| [w09-outcome/report.md](w09-outcome/report.md) | Passing feature pair, deidentified receipts and independent actual-outcome review |
 | [analysis.md](analysis.md) | Native source boundary and retained metadata correction |
 | [preparation/](preparation/) | Exact source/bundle/prompt snapshots, freeze, equivalence, calibration and credential-free config evidence |
 | [validation.md](validation.md) | Source-bound checks and retained preparation failures |
@@ -78,3 +78,14 @@ The held unit contains W07, W08 and W09 on one task branch. Its independent file
 | [order-source-review-adjudication.md](order-source-review-adjudication.md) | Fixed finding and test-clarity disposition |
 | [verify-order-review-source.py](verify-order-review-source.py) | Narrow recheck packet verification |
 | [order-review-execution.py](order-review-execution.py) | Bounded isolated recheck method |
+
+## Actual Outcome Review
+
+| Artifact | What It Holds |
+| --- | --- |
+| [outcome-review.json](outcome-review.json) | Actual independent PASS and original-receipt hash |
+| [outcome-review-proof.json](outcome-review-proof.json) | Anonymous immutable public input verification |
+| [outcome-review-attempt.json](outcome-review-attempt.json) | Actual provider, model, cost and isolation |
+| [outcome-review-adjudication.md](outcome-review-adjudication.md) | Resolved wording and provenance notes |
+| [verify-outcome-review-source.py](verify-outcome-review-source.py) | Exact public evidence packet method |
+| [outcome-review-execution.py](outcome-review-execution.py) | Bounded isolated adjudication method |

@@ -1,5 +1,5 @@
 {
-  "state": "feature-gate-pass-outcome-review-pending",
+  "state": "independently-adjudicated-feature-gate-pass",
   "pull_request": "https://github.com/m2ux/prosiform/pull/899",
   "product_revision": "1c5f7d3a93a13796772c79a2c98e9aea9d89edcb",
   "published_preparation": "eaef92aa99dbe26651bbd98129654fa7c9c99621",
@@ -46,5 +46,7 @@
   "temporary_auth_removed": true,
   "aggregate_tokens": 315904,
   "summed_arm_seconds": 72.96,
-  "native_cost_usd": null
+  "native_cost_usd": null,
+  "independent_actual_outcome_review": "PASS",
+  "outcome": "w09-outcome/report.md"
 }

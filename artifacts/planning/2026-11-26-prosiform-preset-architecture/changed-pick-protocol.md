@@ -6,13 +6,13 @@ Does a caller preserve the fixed alpha component while choosing the small test, 
 
 | Property | Control | Candidate |
 | --- | --- | --- |
-| Compiler modules | Released 0.37.0, cbcfd090ae48b4df6e62edd5913aada151c1cd2a | E01 modules at 741b4b3bfa07093342494a9effc0949c0d99bc16 |
+| Compiler modules | Released 0.37.0, cbcfd090ae48b4df6e62edd5913aada151c1cd2a | E01 compiler bytes at 741b4b3bfa07093342494a9effc0949c0d99bc16, invoked from product 1c5f7d3a93a13796772c79a2c98e9aea9d89edcb |
 | Fixed component | Ordinary alpha substitution preset | Selected alpha in local component group |
 | Open test request | Bare ? for one unnamed test group | Named ?test for the test group |
 | Task input | test.txt: small | test.txt: small |
 | Literal answer | complete alpha small | complete alpha small |
 
-Both child operations link their complete Contract. Their selected bundles are byte-identical, including both binding definitions and the literal answer rule. The caller graph, task input, native adapter, instruction, model and effort are matched. Only the choice metadata and selector differ between source arms. Each invoked compiler package is compared with its immutable Git revision; evaluation-owner changes do not change compiler modules.
+Both child operations link their complete Contract. Their selected bundles are byte-identical, including both binding definitions and the literal answer rule. The caller graph, task input, native adapter, instruction, model and effort are matched. The authored source arms differ in choice metadata and selector; their compiler builds and bare-pf guide text also differ. Native sessions follow the already built published choice links. Named-selector and repeated-pick CLI execution is covered separately by W08; neither native arm invokes the pick option. Each invoked compiler package is compared with its immutable Git revision; evaluation-owner changes do not change compiler modules.
 
 The published parent bundle contains both selected child links and their choice lines. The shared transport prompt distinguishes ordinary fragment navigation, dispatch of already built ⇉ files and compilation of ↳ deferred lines; the entry's bare pf guide remains applicable. This specimen declares no scenario.run entries: a bare pf guide is permitted; a compiled run is unstated. The existing picked-path owner therefore reports an empty list. Repeated and named CLI picks receive separate deterministic coverage in W08.
 
@@ -57,3 +57,9 @@ Calibration uses synthetic native-shaped exchanges, public historical metadata r
 The W05 authentication refusal, W06 failed control and W07 refused child subscription remain unchanged in their producer records. Together they observed five contexts. The known token subset is 437,899; aggregate all-attempt usage and cost remain unknown because W05 root and W07 child usage are unavailable. W06 contributes 250,004 root plus 133,818 child tokens; W07 contributes 54,077 known root tokens, counted once per thread.
 
 Safe V2 metadata retrospectively supplies W06's actual child ID, ancestry and gpt-6.1-sol/high activity. Its frozen V1 observer did not consume those facts. This correction neither passes the historical gate nor supplies missing child file-tool receipts. The candidate remained unstarted.
+
+## Outcome Provenance
+
+The [identity bridge](../2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-outcome/identity-bridge.json) verifies every candidate compiler module byte-identical between E01 revision 741b4b3bfa07093342494a9effc0949c0d99bc16 and executed product revision 1c5f7d3a93a13796772c79a2c98e9aea9d89edcb. The frozen Codex command is a symbolic link to the frozen standalone executable; command-path and resolved-binary hashes agree, and execution checks the command digest before starting. The executed freeze stays 3590ca53c9b81a226cf28797d122b12fd41c0ee5be34687b484bf9bf830052a1.
+
+The native pair establishes selection from prebuilt published bundles, preservation of local bindings and actual fresh-child work. Source compilation and real CLI tests establish selector processing. Public native rows do not reveal the encrypted handoff text; they establish the actual child read through independent tool receipts. Elapsed time and exit status are launcher measurements checked by the coordinator against retained session originals; the event projection omits the normalized result rows. These scope clarifications retain the predeclared gates and create no new native allocation.

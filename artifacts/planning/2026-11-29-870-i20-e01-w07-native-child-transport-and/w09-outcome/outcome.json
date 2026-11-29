@@ -1,5 +1,5 @@
 {
-  "state": "executed-feature-gate-pass-independent-outcome-review-pending",
+  "state": "independently-adjudicated-feature-gate-pass",
   "product_source": "1c5f7d3a93a13796772c79a2c98e9aea9d89edcb",
   "freeze_sha256": "3590ca53c9b81a226cf28797d122b12fd41c0ee5be34687b484bf9bf830052a1",
   "matched_pairs": 1,
@@ -7,7 +7,7 @@
   "aggregate_tokens": 315904,
   "summed_arm_duration_seconds": 72.96,
   "native_cost_usd": null,
-  "interpretation": "One matched pair demonstrates this mechanism; no general speed, token-efficiency or cost claim.",
+  "interpretation": "One matched pair demonstrates selection from prebuilt published bundles and actual fresh-child read/write; CLI selector processing is covered separately by W08. No general efficiency or cost claim.",
   "arms": {
     "control": {
       "feature_gate_passed": true,
@@ -65,7 +65,8 @@
         "picks": []
       },
       "full_local_transcript_sha256": "48b9ab6be75b7487e24b7465f6da2c7c916ed19637401bd3713d24f7c6742ce2",
-      "native_cost_usd": null
+      "native_cost_usd": null,
+      "original_local_session_sha256": "2f7443c8877f7841220cbd4ee222dbee0b523a9c55f2ac4dc2960dca82b8c140"
     },
     "candidate": {
       "feature_gate_passed": true,
@@ -123,7 +124,8 @@
         "picks": []
       },
       "full_local_transcript_sha256": "8edc77e90e8863bab42ab3d77e887ff675d3cfde574aeebe9e9752ce5fb53970",
-      "native_cost_usd": null
+      "native_cost_usd": null,
+      "original_local_session_sha256": "600170feb99459020a5e641b7cb2d1fa9131d26f1b9982bbbe33d277dc4e8d06"
     }
   },
   "retained_prior_native_contexts": 5,
@@ -134,5 +136,8 @@
   "all_attempt_native_cost_usd": null,
   "prior_failures_reclassified": false,
   "full_native_receipts_public": false,
-  "temporary_auth_removed_after_process_exit": true
+  "temporary_auth_removed_after_process_exit": true,
+  "encrypted_handoff_plaintext_available": false,
+  "duration_and_exit_status_scope": "Launcher session measurements checked by coordinator; public event projection omits normalized result rows.",
+  "compiler_identity_bridge": "identity-bridge.json"
 }

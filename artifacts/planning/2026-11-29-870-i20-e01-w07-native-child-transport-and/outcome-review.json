@@ -1,0 +1,63 @@
+{
+  "result": "**Verdict: PASS.** The actual-outcome claims are supported by the public projection. I have four non-blocking wording or evidence-scope corrections, listed below.\n\nI reviewed the supplied public data only. No tools or web were used, and no native Codex context was started. I did not inspect the private originals.\n\n**Verified from the public rows**\n- **Contexts:** Each arm has one root and one fresh child, with four distinct native IDs overall. The raw `spawn_agent` call ID equals the `subAgentActivity(started)` item ID. That activity carries the child thread ID, `gpt-6.1-sol` and `high`. The spawn arguments show `fork_turns: \"none\"`. Root and child turns both completed.\n- **Child work:** In both arms the child's `read_file` of `workflow.bundles/worker__check-alpha+small.bundle.md` returned a successful 602-byte body. Its SHA-256 is `575b940c\u2026588b96`, matching the freeze, the equivalence file and `verification.json`. The child then wrote `actions/binding.txt` as `alpha small` and finished with `complete alpha small`. The root wrote `actions/result.txt` and finished with the same answer.\n- **Route:** Both roots wrote Entry, Choose and Exit to `trace.log` in order. The commands are `pf` from the root and `pf` from the child, with `picked_paths` empty. No successful read names authored source.\n- **Usage:** I recomputed every figure from the latest cumulative `tokenUsage` row per thread, and each also equals the sum of that thread's `rawResponse` usage.\n\n| Item | Control | Candidate |\n| --- | --- | --- |\n| Root tokens | 114,085 | 99,759 |\n| Child tokens | 44,230 | 57,830 |\n| Total | 158,315 | 157,589 |\n| Input / cached / uncached | 157,460 / 129,792 / 27,668 | 156,305 / 128,640 / 27,665 |\n| Output / reasoning subset | 855 / 294 | 1,284 / 557 |\n\n- **Aggregates and bounds:** The pair totals 315,904 tokens and 72.960 s, both inside the 500k and 600 s caps. The historical subset of 437,899 is 250,004 + 133,818 + 54,077, and 437,899 + 315,904 = 753,803. Contexts are 5 + 4 = 9.\n- **Projection:** Retained and excluded row counts reconcile with the manifest positions: 77 + 12 = 89 for control and 82 + 12 = 94 for candidate.\n- **Model configuration:** It is correctly labeled as effective configuration only, with `provider_usage_model_report: false`. Historical totals and native USD are correctly left unknown.\n- **Generic verdict:** The generic `undispatched` verdict is retained, not converted to a pass.\n\n**Non-blocking corrections**\n1. **Owner: `w09.md` (Overview) and `report.md` (\"establishes this mechanism\").** \"Validates the changed-pick mechanism\" overreaches.\n   - Neither arm ran `pf --pick`, and the bundles were prebuilt.\n   - The control `?` versus the candidate `?test` selector was therefore never exercised in the native run.\n   - The pair supports native child transport, attachment and read/write receipts only.\n   - Named and repeated picks rest on W08 coverage, as the protocol itself says.\n2. **Owner: `changed-pick-protocol.md` (\"Only the choice metadata and selector differ\").** This is inaccurate. The compiler modules differ (`cli.py`, `closure.py`, `metadata.py`, `tags.py`, plus the new `choice_groups.py` and `listing.py`). The bare `pf` guide text the caller received therefore differs between arms (the `?group` and `--pick` wording). Only the selected child bundle and task input are byte-matched.\n3. **Owner: `deidentify-evidence.py` and `report.md`.** The public receipts do not show what the caller handed the child.\n   - Spawn `message` and `prompt` are stripped.\n   - `gate-summary.json` reports `message: null`, yet the child read the exact bundle path.\n   - The 12 excluded rows per arm include the initial prompt and the final `result` row. So duration and exit status are not verifiable from the public rows.\n   - The claim that the caller handed over only the path and inputs rests on the coordinator's private check. The report should say so.\n4. **Owner: `changed-pick-protocol.md` and `freeze.json`.** The candidate compiler identity is stated as E01 modules at `741b4b3b\u2026`. The freeze records `compiler.revision` as `1c5f7d3a\u2026` (the product head). The supplied data does not reconcile the two.\n   - It gives only module hashes and \"match W07 exactly\".\n   - The `codex` command in the freeze is the `~/.local/bin` wrapper. Only the standalone binary is hashed.\n\nI found no defect that changes the PASS.",
+  "is_error": false,
+  "subtype": "success",
+  "total_cost_usd": 0.26217199999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 50432,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6044,
+    "output_tokens_details": {
+      "thinking_tokens": 4371
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 50432,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6044,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 50432,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 50432
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 6044,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 50432,
+      "webSearchRequests": 0,
+      "costUSD": 0.26217199999999996,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 4371,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 50432,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "num_turns": 1,
+  "stop_reason": "end_turn",
+  "duration_ms": 47068,
+  "receipt_sha256": "5706edd089d5821a2879bcd37d243b2d44c5d94e6e2c251ab9a609d2ca74090e",
+  "scope": "Independent actual-outcome review of verified public deidentified receipts; no new native execution."
+}

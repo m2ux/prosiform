@@ -33,5 +33,6 @@
   "native_attempt_marker_absent": true,
   "independent_order_review": "PASS",
   "new_native_release_required": true,
-  "active_freeze_sha256": "3590ca53c9b81a226cf28797d122b12fd41c0ee5be34687b484bf9bf830052a1"
+  "active_freeze_sha256": "3590ca53c9b81a226cf28797d122b12fd41c0ee5be34687b484bf9bf830052a1",
+  "record_scope": "Pre-execution source-validation and zero-context preparation snapshot; current execution status is recorded separately."
 }

@@ -1,6 +1,6 @@
 # Frozen Native Pick Comparison
 
-The control and candidate pass the predeclared feature gate. Four distinct fresh contexts complete one frozen public synthetic pair at source 1c5f7d3a93a13796772c79a2c98e9aea9d89edcb. Independent actual-outcome review remains pending.
+The control and candidate pass the predeclared feature gate. Four distinct fresh contexts complete one frozen public synthetic pair at source 1c5f7d3a93a13796772c79a2c98e9aea9d89edcb. [Independent actual-outcome review](../outcome-review-adjudication.md) passes, with scope and provenance clarifications retained below.
 
 ## Observed Work
 
@@ -20,7 +20,7 @@ The generic scorer retains undispatched for both arms because the provider encry
 | Control | 2 | 158,315 | 129,792 | 27,668 | 855 | 32.654 |
 | Candidate | 2 | 157,589 | 128,640 | 27,665 | 1,284 | 40.306 |
 
-The pair uses 315,904 tokens and 72.960 summed arm seconds. Native dollar cost is unavailable. Latest cumulative usage is counted once per thread; reasoning tokens are a subset of output. One pair establishes this mechanism at the frozen inputs and does not establish a general speed, token-efficiency or cost trend.
+The pair uses 315,904 tokens and 72.960 summed arm seconds. Native dollar cost is unavailable. Latest cumulative usage is counted once per thread; reasoning tokens are a subset of output. One pair demonstrates selection from prebuilt published bundles and actual fresh-child work at these frozen inputs. Named-selector and repeated-pick CLI processing is covered separately by W08. The compiler builds and bare-pf guide text differ between arms. This observation establishes no general speed, token-efficiency or cost trend.
 
 ## Retained History
 
@@ -38,3 +38,9 @@ The first W09 execution request was refused by automatic approval before executi
 - [Projection method](deidentify-evidence.py) and [verification method](verify-deidentified-evidence.py)
 
 Published receipts omit initialization, run prompts, configuration bodies and internal command requests. Native IDs are replaced bijectively and workspace paths are relative. Actual public bundle bodies, binding/result writes, completed replies, ancestry and cumulative usage remain. Full projected receipts and the ID map stay local; their hashes and omitted event counts are retained. The coordinator verifies every retained row against its original and confirms four distinct native contexts.
+
+## Observation Scope
+
+The handoff message is encrypted and unavailable, so its exact plaintext cannot be verified. Actual child read/write receipts establish the selected bundle and bindings. Public rows omit the initial run prompt and normalized result rows. Duration and exit status are launcher measurements that the coordinator checks against retained complete session records; each original session hash is recorded in outcome.json.
+
+The [identity bridge](identity-bridge.json) confirms all 24 candidate compiler modules match between source 741b4b3b and executed product 1c5f7d3a. The configured Codex command is a symbolic link to its frozen standalone binary, and both paths have the frozen digest. The executed freeze and native owner bytes remain unchanged.
