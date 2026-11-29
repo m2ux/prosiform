@@ -1,0 +1,8 @@
+{
+  "renames": {
+    "fixtures/mock/an-inactive-included-stub-is-inert/": "fixtures/mock/an-inactive-nested-stub-is-inert/",
+    "fixtures/run-substitution-scope/inactive-included-run-choice/": "fixtures/run-substitution-scope/inactive-nested-run-choice/",
+    "fixtures/run-substitution-scope/inactive-included-run-choice-without-entry-tag/": "fixtures/run-substitution-scope/inactive-nested-run-choice-without-entry-tag/"
+  },
+  "reason": "The existing independence check rejects glossary-avoided terms in fixture identities and descriptions. These undelivered fixture names use nested; observed compiler outcomes and source bytes stay fixed."
+}

@@ -160,3 +160,7 @@ The active evals/diagram-following/workflow.py caller passes its existing parsed
 ## Independent Fixture Roots
 
 The one-off top-level run-substitution-scope witness is retired from the product tree because it enclosed independently running fixture roots. The maintained codex-fixture case supplies the same entry/child witness. Original source/output bytes remain in fit-checkpoint. Independent sibling fixtures keep the existing concurrent corpus runner and output ownership.
+
+## Fixture Vocabulary
+
+Three new fixture identities use nested in place of the glossary-avoided word included. Their exact old/new paths are registered before renaming in production-validation/fixture-vocabulary-renames.json. The existing Mermaid diagnostic keeps its authored Kind node; the governing Alternatives clause retains kind of work as a contract term. No expected compiler result is altered.
