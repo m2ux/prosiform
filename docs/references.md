@@ -105,6 +105,8 @@ An entry supplies one repeatable `--pick ALTERNATIVE` for each requested group, 
 
 The design's [Local choice groups](https://github.com/m2ux/prosiform/blob/25b9048ed3bb710ee428c76492fa15ce772732c0/artifacts/planning/2026-10-17-prosiform-v1/design.md#local-choice-groups) section states the full request and diagnostic contract.
 
+The [executable two-axis example](../example/local-choice-groups/README.md#harness-and-profile) supplies both entry forms: `?harness, ?profile` with two picks, and `codex, ?profile` with one. Its [entry](../example/local-choice-groups/harness-profiles/entry.md) also defers both requests and dispatches one open group while keeping the other fixed.
+
 ## Diagram links
 
 Inside a fenced block whose info string opens with `mermaid`, the destinations a diagram's link lines name are references. Each is counted against the link budget and followed like any other.

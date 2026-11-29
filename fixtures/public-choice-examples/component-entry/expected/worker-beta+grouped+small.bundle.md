@@ -1,0 +1,33 @@
+# § Instructions
+
+Run `pf`, then follow the guidance it prints. Follow [Checks](#checks) next.
+
+# Checks
+
+## Check Component
+
+### Contract
+
+#### Given
+
+- A requested check
+
+#### Leaves
+
+- No files
+
+#### Answers
+
+- Literal complete followed by the selected component and test names
+
+### Procedure
+
+Read the [component](#beta-component) and [test](#small-test). Answer as the contract defines.
+
+# Beta Component
+
+The beta component.
+
+# Small Test
+
+The small test.

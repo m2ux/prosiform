@@ -1,0 +1,16 @@
+description = "Two picks answering the harness group are refused."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Run](harness-profiles/workflow.md \"?harness, ?profile\")", "--pick", "codex", "--pick", "claude", "--pick", "fixture"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+resolved = "harness-profiles/workflow.md"
+message_contains = ["duplicate pick", "claude", "harness"]

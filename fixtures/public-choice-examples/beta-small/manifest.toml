@@ -1,0 +1,12 @@
+description = "The selected component is beta and the selected test is small."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Check](worker.md \"beta, small, grouped\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/worker-beta+grouped+small.bundle.md"]
+diagnostics = []

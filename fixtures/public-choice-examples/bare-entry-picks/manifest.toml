@@ -1,0 +1,12 @@
+description = "A bare request accepts one pick for each relevant group."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Check](worker.md \"?, grouped\")", "--pick", "beta", "--pick", "large"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/worker-beta+grouped+large.bundle.md"]
+diagnostics = []
