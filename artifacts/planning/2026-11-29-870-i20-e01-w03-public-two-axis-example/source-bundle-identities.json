@@ -1,0 +1,1848 @@
+{
+  "source": "3dd4d8c9f583f21e1f96a5aebd3d92e5a3cad4ec",
+  "compiler_source": "e4cefefb2927c02788922c67817c14c94e26c3e6",
+  "compiler_package": "0.37.0 task editable, delivered group implementation",
+  "frozen_controls_engineering": "88d63c34e81159883a768a1d837ec5bf2a44e18e",
+  "files": [
+    {
+      "path": "example/local-choice-groups/README.md",
+      "sha256": "6b42a8fe0525a2794d68b8751da88f136c8e9abd7a35539ad223ae77f1f157f2",
+      "bytes": 3990
+    },
+    {
+      "path": "example/local-choice-groups/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "example/local-choice-groups/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "example/local-choice-groups/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "example/local-choice-groups/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "example/local-choice-groups/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "example/local-choice-groups/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "example/local-choice-groups/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "example/local-choice-groups/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "example/local-choice-groups/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "example/local-choice-groups/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "example/local-choice-groups/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "example/local-choice-groups/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "example/local-choice-groups/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "example/local-choice-groups/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "example/local-choice-groups/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "example/local-choice-groups/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "example/local-choice-groups/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/expected/worker-alpha+grouped+large.bundle.md",
+      "sha256": "6fe1d8ea3246da48e9a553835ae75771cd800372638d25c0e21952c1f33d9ac3",
+      "bytes": 466
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/manifest.toml",
+      "sha256": "fc250be2bc013efd250b77c3392ce00610e64af069d5b24b11761add5256fea2",
+      "bytes": 310
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-large/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/expected/worker-alpha+grouped+small.bundle.md",
+      "sha256": "033ce0c7c857fef1c4cffb7cbe4ab717cc8ca3814a721727211979b386915610",
+      "bytes": 466
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/manifest.toml",
+      "sha256": "5924e08fd0ac0b3b7f1912f06b576619763f9ad791bcea310a8b0b07cfaa1628",
+      "bytes": 310
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/alpha-small/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/expected/worker-beta+grouped+large.bundle.md",
+      "sha256": "5d31ff99b60c3af28f6621ea0d0b1fd666dccea98ca0988c48992becdc0719b7",
+      "bytes": 463
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/manifest.toml",
+      "sha256": "d152c77338f885478497f02d86b038a973ff4a2ac9b076c81b123311fda8464d",
+      "bytes": 328
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/bare-entry-picks/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/expected/worker-beta+grouped+large.bundle.md",
+      "sha256": "5d31ff99b60c3af28f6621ea0d0b1fd666dccea98ca0988c48992becdc0719b7",
+      "bytes": 463
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/manifest.toml",
+      "sha256": "8749fd47d9564a6478c5de69e61ade88697c14e773bd34d7b952a50bb2b53559",
+      "bytes": 307
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-large/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/expected/worker-beta+grouped+small.bundle.md",
+      "sha256": "c3acbaf94aa91ffdf8b18d524532ed51628fda5c67d6f8b998aa7db1db1124e6",
+      "bytes": 463
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/manifest.toml",
+      "sha256": "24bd936850b0293a41610ffaba3949db817858c82c77ef6d3b1f53f2a0813617",
+      "bytes": 307
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/beta-small/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/expected/harness-profiles_workflow-claude+fixture.bundle.md",
+      "sha256": "8edbe4267088190020d3bdc500a7460fc3c17cad9b3d9e7765274e3133d83eab",
+      "bytes": 513
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/manifest.toml",
+      "sha256": "1a2f6aa33358b6b36a721c7ae93887e5c8c84d2e6dd1c7f0aeb73788682beb64",
+      "bytes": 339
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-fixture/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/expected/harness-profiles_workflow-claude+production.bundle.md",
+      "sha256": "7ff219ec3fbf4d4692349c266d03c1e19a0dc1a10ff1e362218624f862a5b563",
+      "bytes": 522
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/manifest.toml",
+      "sha256": "f85f1287d5cfef5dd065c786b3e089e8e6099a144d7aa72a5a000d6bfa7e252e",
+      "bytes": 348
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/claude-production/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/expected/harness-profiles_workflow-codex+fixture.bundle.md",
+      "sha256": "6e4d6187bbd6f6758bc9ae755e477a35663e94e142b62a6632b88725aa07819e",
+      "bytes": 505
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/manifest.toml",
+      "sha256": "5b9f436765dde343701b71dbcdf9f30125ab422968a5952d696629a8fce1d0a0",
+      "bytes": 336
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-fixture/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/expected/harness-profiles_workflow-codex+production.bundle.md",
+      "sha256": "5bbc25332540273dd7566f4c10b29441e50ae9e41915b07dc4f0e04c8fa06919",
+      "bytes": 514
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/manifest.toml",
+      "sha256": "db3c12113b6e5a9ee16c8e57aea5355f77131e1261e1d7f1ca15830d3fc1c078",
+      "bytes": 345
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/codex-production/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/expected/entry.bundle.md",
+      "sha256": "3dd299e24ff8dea9a601c55ec23f7aa5e3f2a7b18195e2c2f3b53d07bb059f78",
+      "bytes": 1725
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/expected/worker-alpha+grouped+large.bundle.md",
+      "sha256": "6fe1d8ea3246da48e9a553835ae75771cd800372638d25c0e21952c1f33d9ac3",
+      "bytes": 466
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/expected/worker-alpha+grouped+small.bundle.md",
+      "sha256": "033ce0c7c857fef1c4cffb7cbe4ab717cc8ca3814a721727211979b386915610",
+      "bytes": 466
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/expected/worker-beta+grouped+large.bundle.md",
+      "sha256": "5d31ff99b60c3af28f6621ea0d0b1fd666dccea98ca0988c48992becdc0719b7",
+      "bytes": 463
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/expected/worker-beta+grouped+small.bundle.md",
+      "sha256": "c3acbaf94aa91ffdf8b18d524532ed51628fda5c67d6f8b998aa7db1db1124e6",
+      "bytes": 463
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/manifest.toml",
+      "sha256": "568e23a82c5a519c869c1f7d03132565403b038ccd1d013a6d46302a1daa09be",
+      "bytes": 487
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/component-entry/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/manifest.toml",
+      "sha256": "29893cda241f8f3c8a7f72d3913405f782a87bd9ca63b9c7c97e5a3eb977626b",
+      "bytes": 465
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/duplicate-harness-pick/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/expected/harness-profiles_workflow-codex+fixture.bundle.md",
+      "sha256": "6e4d6187bbd6f6758bc9ae755e477a35663e94e142b62a6632b88725aa07819e",
+      "bytes": 505
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/manifest.toml",
+      "sha256": "badc3936b2eca471ab54a077190f3e25bf528a719ae360f966395754ca29cf99",
+      "bytes": 361
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-open-profile/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/manifest.toml",
+      "sha256": "0edd099f85d965a3853111940a69e47ee7f9fa8c99ca1dace644ad7f98e15e2c",
+      "bytes": 405
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/fixed-harness-request/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/expected/harness-profiles_entry.bundle.md",
+      "sha256": "df23d41ae44e23a1dfcb93e9a37012512fba4e3980d77f67db0a117ce7f71d0e",
+      "bytes": 2377
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/expected/harness-profiles_workflow-claude+fixture.bundle.md",
+      "sha256": "8edbe4267088190020d3bdc500a7460fc3c17cad9b3d9e7765274e3133d83eab",
+      "bytes": 513
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/expected/harness-profiles_workflow-claude+production.bundle.md",
+      "sha256": "7ff219ec3fbf4d4692349c266d03c1e19a0dc1a10ff1e362218624f862a5b563",
+      "bytes": 522
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/expected/harness-profiles_workflow-codex+fixture.bundle.md",
+      "sha256": "6e4d6187bbd6f6758bc9ae755e477a35663e94e142b62a6632b88725aa07819e",
+      "bytes": 505
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/expected/harness-profiles_workflow-codex+production.bundle.md",
+      "sha256": "5bbc25332540273dd7566f4c10b29441e50ae9e41915b07dc4f0e04c8fa06919",
+      "bytes": 514
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/manifest.toml",
+      "sha256": "02c6c90a3154c79e4195b25ebfc59a13a088512a5b5befe29fd99d7c470339a5",
+      "bytes": 571
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/harness-entry/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/manifest.toml",
+      "sha256": "c138c295a7b3df5397e7dff718884ac7bd838c6cda289e1098b6d3c9144c7ba4",
+      "bytes": 380
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/missing-test/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/expected/harness-profiles_workflow-claude+production.bundle.md",
+      "sha256": "7ff219ec3fbf4d4692349c266d03c1e19a0dc1a10ff1e362218624f862a5b563",
+      "bytes": 522
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/manifest.toml",
+      "sha256": "331c534db5f1e49be8c3f8144ef05814e224610bc21190750b52c1a39c837d56",
+      "bytes": 376
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/named-entry-picks/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/expected/entry-recorded.bundle.md",
+      "sha256": "522703bc6594427bffb92eec8f3534093b278700338a0bbcca8a93a003216c85",
+      "bytes": 1735
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/expected/worker-alpha+grouped+large.bundle.md",
+      "sha256": "c27cbcc35ef43156e79014e3091ff0096eeabfc55d86e830ce52c6ab684987f1",
+      "bytes": 480
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/expected/worker-alpha+grouped+small.bundle.md",
+      "sha256": "8eaa3551d0e4d6e8ab490191334ef7252aace8c19f22bdc490b073ad2a51fc0d",
+      "bytes": 480
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/expected/worker-beta+grouped+large.bundle.md",
+      "sha256": "c27cbcc35ef43156e79014e3091ff0096eeabfc55d86e830ce52c6ab684987f1",
+      "bytes": 480
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/expected/worker-beta+grouped+small.bundle.md",
+      "sha256": "8eaa3551d0e4d6e8ab490191334ef7252aace8c19f22bdc490b073ad2a51fc0d",
+      "bytes": 480
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/manifest.toml",
+      "sha256": "bfb459212ca503bcda928af06b9e7085e326724ac513f940cad214a7d0a04197",
+      "bytes": 604
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/recorded-entry/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/manifest.toml",
+      "sha256": "f51be54cbd44b529b1f8de5a4dfe946cad2ce6ee2785fc0d1ba1ed3ed9ebdd11",
+      "bytes": 383
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/source/component-alpha.md",
+      "sha256": "aa5c64a9beaa6e8737a234f7a85eb6c3a451ad8ff357e72dca3b21a0507739de",
+      "bytes": 62
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/source/component-beta.md",
+      "sha256": "f56cb332bd3e9c2390e7fab6be5bea964b71d68a34e093a4a4d63cfa2fcf18a3",
+      "bytes": 60
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/source/component.md",
+      "sha256": "d569d6ca6384ae88339fbf023d063a3e66a02d3ff45b6b0f43748ad81d44577a",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/source/entry.md",
+      "sha256": "a8b56e4020d74f7234e89927e53b8ddd831c99a5ea2839a020e2169b10f33ae9",
+      "bytes": 530
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/source/harness-profiles/entry.md",
+      "sha256": "b114d04c5a2d8d35533ff71883c66ed330324451c8fa9dfe0a9a2ab4d0435f9d",
+      "bytes": 506
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/source/harness-profiles/harness-claude.md",
+      "sha256": "2adc7c8527c3b6977d99f829bfd9c23f6176a9cb788b4112e8a371f64b394243",
+      "bytes": 66
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/source/harness-profiles/harness-codex.md",
+      "sha256": "d1b7056a85c8ec8fac10bd15ee8e3e8ae4cd1ee048badafe18947b52ed79bfe3",
+      "bytes": 59
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/source/harness-profiles/harness.md",
+      "sha256": "24c35057865b3b20d6c83335c8eb66a773924705935bb8f304bed01a9152ee04",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/source/harness-profiles/profile.md",
+      "sha256": "14cbcd44e35c30ed9930081aacb84b5d5883ed7a2419097f2bd7b00e9a734370",
+      "bytes": 67
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/source/harness-profiles/profiles/fixture.md",
+      "sha256": "e80d5d5b1cfa966af62570489712b29708de14d7063796498d9d7612370f19b7",
+      "bytes": 80
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/source/harness-profiles/profiles/production.md",
+      "sha256": "fd3c97a5ecec283281638337d957bd25f0c5b9f1c1210d268f93ad1eb4333a02",
+      "bytes": 86
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/source/harness-profiles/workflow.md",
+      "sha256": "ac9a027b2bee995d7f3b1eb10adf91fee003c41f34071af777357bc2c834b3fb",
+      "bytes": 861
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/source/recorded-data.md",
+      "sha256": "76170e5792352839ac21c2d819221841bfa3b055ae648d4e3db974acac63582c",
+      "bytes": 73
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/source/test-large.md",
+      "sha256": "dde232453e259747ab630f26c75c13a45f7b5e967020b70dabd6064827f54ef7",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/source/test-small.md",
+      "sha256": "8c5d28d134bd365bb9c5c325b3d2e706b34d7f68f1f1679f3be0f1845f8e25f6",
+      "bytes": 52
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/source/test.md",
+      "sha256": "e35e7614517b1e011cd11a54c3471cbb47bb568b3345178b8394db785c8e1805",
+      "bytes": 63
+    },
+    {
+      "path": "fixtures/public-choice-examples/two-components/source/worker.md",
+      "sha256": "f62f250d16d04aeb1bd93c88b02acaa3630576798a39ed82f228b24a80711296",
+      "bytes": 841
+    }
+  ]
+}

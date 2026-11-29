@@ -17,6 +17,14 @@ The source base is e4cefefb2927c02788922c67817c14c94e26c3e6 on i20/e01/main. The
 
 | [changes.md](changes.md) | Applied scope adjustment and observing instrument |
 
+| [validation.md](validation.md) | Results, immutable source/bundle links and W05 difference boundary |
+| [source-bundle-identities.json](source-bundle-identities.json) | Exact source, invocation and bundle hashes |
+| [component-source.diff](component-source.diff) | Admitted component specimen versus public source |
+| [harness-source.diff](harness-source.diff) | Admitted harness/profile specimen versus public source |
+| [control-bundle.diff](control-bundle.diff) | Frozen control versus public alpha/small bundle |
+| [initial-check-all.log](initial-check-all.log) | Retained initial check findings |
+| [check-all.log](check-all.log) | Exact-head complete check output |
+
 ## Links
 
 | Resource | Link |

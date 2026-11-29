@@ -1,0 +1,63 @@
+--- artifacts/planning/2026-11-26-prosiform-preset-architecture/specimens/choice-groups/proposed/worker.md
++++ example/local-choice-groups/worker.md
+@@ -1,32 +1,38 @@
+ ---
+ prosiform:
+   default:
+-    level: judgement
++    brief: "#contract"
+   alpha:
+-    choice:
+-      group: component
+-      states: The requested component is alpha.
+-    subst:
+-      - component.md: alpha.md
++    choice: {group: component, states: The requested component is alpha.}
++    subst: [{component.md: component-alpha.md}]
+   beta:
+-    choice:
+-      group: component
+-      states: The requested component is beta.
+-    subst:
+-      - component.md: beta.md
++    choice: {group: component, states: The requested component is beta.}
++    subst: [{component.md: component-beta.md}]
+   small:
+-    choice:
+-      group: test
+-      states: The test is small.
+-    subst:
+-      - test.md: small.md
++    choice: {group: test, states: The requested test is small.}
++    subst: [{test.md: test-small.md}]
+   large:
+-    choice:
+-      group: test
+-      states: The test is large.
+-    subst:
+-      - test.md: large.md
++    choice: {group: test, states: The requested test is large.}
++    subst: [{test.md: test-large.md}]
++  grouped:
++    group: {checks: 1}
+ ---
+ # Check Component
+ 
+-Read the [component](component.md) and apply the [test](test.md), then answer with their names.
++## Contract
++
++### Given
++
++- A requested check
++
++### Leaves
++
++- No files
++
++### Answers
++
++- Literal complete followed by the selected component and test names
++
++## Procedure
++
++Read the [component](component.md) and [test](test.md). Answer as the contract defines.

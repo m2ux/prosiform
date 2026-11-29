@@ -1,0 +1,52 @@
+--- artifacts/planning/2026-11-26-prosiform-preset-architecture/specimens/named-selectors/proposed/workflow.md
++++ example/local-choice-groups/harness-profiles/workflow.md
+@@ -1,32 +1,36 @@
+ ---
+ prosiform:
++  default:
++    brief: "#contract"
+   codex:
+-    choice: {group: harness, states: The caller uses Codex.}
++    choice: {group: harness, states: The requested harness is Codex.}
+     subst: [{harness.md: harness-codex.md}]
+   claude:
+-    choice: {group: harness, states: The caller uses Claude.}
++    choice: {group: harness, states: The requested harness is Claude Code.}
+     subst: [{harness.md: harness-claude.md}]
+   fixture:
+-    choice: {group: profile, states: The caller selects the fixture profile.}
++    choice: {group: profile, states: The requested inputs are fixtures.}
+     subst: [{profile.md: profiles/fixture.md}]
+   production:
+-    choice: {group: profile, states: The caller selects the production profile.}
++    choice: {group: profile, states: The requested inputs are production inputs.}
+     subst: [{profile.md: profiles/production.md}]
+ ---
+-# Workflow
++# Select Run Context
+ 
+-## Both
++## Contract
+ 
+-Use [harness](harness.md) with [profile](profile.md).
++### Given
+ 
+-## Harness Only
++- A requested run
+ 
+-Use [harness](harness.md).
++### Leaves
+ 
+-## Profile Only
++- No files
+ 
+-Use [profile](profile.md).
++### Answers
+ 
+-## Notes
++- Literal complete followed by the selected harness and profile names
+ 
+-This synthetic section has no routed link.
++## Procedure
++
++Read the [harness](harness.md) and [profile](profile.md). Answer as the contract defines.

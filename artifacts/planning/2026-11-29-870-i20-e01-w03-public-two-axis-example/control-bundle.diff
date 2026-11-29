@@ -1,0 +1,34 @@
+--- artifacts/planning/2026-11-26-prosiform-preset-architecture/specimens/valid-two-bindings/bundles/entry.bundles/worker-alpha+small.bundle.md
++++ fixtures/public-choice-examples/alpha-small/expected/worker-alpha+grouped+small.bundle.md
+@@ -1,10 +1,28 @@
+ # § Instructions
+ 
+-Run `pf`, then follow the guidance it prints. Follow [Check Component](#check-component) next.
++Run `pf`, then follow the guidance it prints. Follow [Checks](#checks) next.
+ 
+-# Check Component
++# Checks
+ 
+-Read the [component](#alpha-component) and apply the [test](#small-test), then answer with their names.
++## Check Component
++
++### Contract
++
++#### Given
++
++- A requested check
++
++#### Leaves
++
++- No files
++
++#### Answers
++
++- Literal complete followed by the selected component and test names
++
++### Procedure
++
++Read the [component](#alpha-component) and [test](#small-test). Answer as the contract defines.
+ 
+ # Alpha Component
+ 
