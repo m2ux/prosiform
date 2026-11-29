@@ -1,6 +1,7 @@
 # Delivery Steps
 
-- [ ] Pin the concrete protocol and public source/bundle inputs — in progress
-- [ ] Execute at most two fresh consuming contexts and retain actual receipts
-- [ ] Score observations, report usage and preserve failed attempts
-- [ ] Publish evidence and return the verified AC8 result
+- [x] Publish the concrete protocol and public source/bundle inputs
+- [x] Retain the two initial pre-inference isolation failures and frozen scorer output
+- [ ] Prepare and gate the separately bounded readOnly follow-up against corrected accepted source — in progress
+- [ ] Observe at most two follow-up contexts and score actual selected-field consumption
+- [ ] Publish final evidence and transfer engineering ownership

@@ -1,0 +1,17 @@
+{
+  "initial_frozen_methods_unchanged": true,
+  "initial_freeze_sha256": "2bb77060e692e957d9330ad8817967857893cb7bc5161de9f043c94aa198f03b",
+  "actual_created_contexts": 2,
+  "actual_inference_turn_starts": 0,
+  "initial_raw_hashes_verified": true,
+  "no_raw_auth_or_actual_opaque_ids_in_public_record": true,
+  "copied_auth_removed": true,
+  "public_projection_sha256": {
+    "fixture-projection.json": "4a84cbc7de4bb09302999b63454e5e22fcf49309a58e1534eafb37d8fb5e7432",
+    "production-projection.json": "21832a42853bc72cad28725085da398f8b50adf7f5562abef9354f058c90bcf6",
+    "result.json": "87cfefc3af0bc3f594c485f52928e5210eed9a9a621a97a5f5642258d123f59b",
+    "frozen-scorer-result.json": "49a4628dc5cb791db7295f515a52cc33af185ee9b213ff3698f3ad2bdb36a843"
+  },
+  "followup_native_contexts_started": 0,
+  "followup_source_refresh_pending": true
+}

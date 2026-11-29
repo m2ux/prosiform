@@ -1,0 +1,71 @@
+{
+  "native_contexts_started": 0,
+  "cases": [
+    {
+      "case": "none",
+      "expected_pass": true,
+      "observed_pass": true,
+      "final_cumulative_tokens_per_thread": 220
+    },
+    {
+      "case": "unrelated-read",
+      "expected_pass": false,
+      "observed_pass": false,
+      "final_cumulative_tokens_per_thread": 220
+    },
+    {
+      "case": "missing-write-completion",
+      "expected_pass": false,
+      "observed_pass": false,
+      "final_cumulative_tokens_per_thread": 220
+    },
+    {
+      "case": "wrong-value",
+      "expected_pass": false,
+      "observed_pass": false,
+      "final_cumulative_tokens_per_thread": 220
+    },
+    {
+      "case": "extra-tool",
+      "expected_pass": false,
+      "observed_pass": false,
+      "final_cumulative_tokens_per_thread": 220
+    },
+    {
+      "case": "wrong-read-hash",
+      "expected_pass": false,
+      "observed_pass": false,
+      "final_cumulative_tokens_per_thread": 220
+    },
+    {
+      "case": "late-read",
+      "expected_pass": false,
+      "observed_pass": false,
+      "final_cumulative_tokens_per_thread": 220
+    },
+    {
+      "case": "failed-read",
+      "expected_pass": false,
+      "observed_pass": false,
+      "final_cumulative_tokens_per_thread": 220
+    },
+    {
+      "case": "malformed-arguments",
+      "expected_pass": false,
+      "observed_pass": false,
+      "final_cumulative_tokens_per_thread": 220
+    },
+    {
+      "case": "own-result-read",
+      "expected_pass": true,
+      "observed_pass": true,
+      "final_cumulative_tokens_per_thread": 220
+    },
+    {
+      "case": "failed-own-result-read",
+      "expected_pass": true,
+      "observed_pass": true,
+      "final_cumulative_tokens_per_thread": 220
+    }
+  ]
+}

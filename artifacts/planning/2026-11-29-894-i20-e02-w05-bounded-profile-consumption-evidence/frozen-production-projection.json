@@ -1,0 +1,27 @@
+{
+  "arm": "production",
+  "exit_status": 1,
+  "elapsed_seconds": 0.265,
+  "raw_sha256": "30432480acccfcacf4db839d81c8ea88552852469d8bc5006e5710a13d8ba5b2",
+  "bridge_sha256": "588c2f686b20a5c0bddb6b6f785a95cb4147ee1ee1a9e9bd4a58ead43a801df1",
+  "stderr_sha256": "cbe956014f92b1de7e984d062b088b1a25a0dfde6554b968c2538859b7a489fd",
+  "passed": false,
+  "contexts_observed": 0,
+  "effective_contexts": [],
+  "reads": [],
+  "tool_calls": [],
+  "unrelated_read_attempts": [],
+  "result": {
+    "written": null,
+    "answered": null,
+    "typed_integer": false,
+    "artifact_sha256": null
+  },
+  "final_cumulative_usage_once_per_thread": null,
+  "uncached_input_tokens": null,
+  "native_cost_usd": null,
+  "limitations": [
+    "One context per profile supports this consumption witness only; no performance or population inference.",
+    "The selected value is read within the compiled child file; the file tool has no section-level telemetry."
+  ]
+}

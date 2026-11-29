@@ -1,0 +1,66 @@
+{
+  "arm": "production",
+  "exit_status": 1,
+  "elapsed_seconds": 0.265,
+  "raw_sha256": "30432480acccfcacf4db839d81c8ea88552852469d8bc5006e5710a13d8ba5b2",
+  "bridge_sha256": "588c2f686b20a5c0bddb6b6f785a95cb4147ee1ee1a9e9bd4a58ead43a801df1",
+  "stderr_sha256": "cbe956014f92b1de7e984d062b088b1a25a0dfde6554b968c2538859b7a489fd",
+  "passed": false,
+  "failure": "effective-root readback gate before inference",
+  "created_contexts": 1,
+  "thread_start_receipts": [
+    {
+      "context": "thread-1",
+      "request_sequence": 6,
+      "readback_sequence": 7,
+      "request_keys": [
+        "allowProviderModelFallback",
+        "approvalPolicy",
+        "config",
+        "cwd",
+        "dynamicTools",
+        "environments",
+        "ephemeral",
+        "experimentalRawEvents",
+        "model",
+        "runtimeWorkspaceRoots",
+        "sandbox"
+      ],
+      "requested": {
+        "model": "gpt-6.1-sol",
+        "allow_provider_model_fallback": false,
+        "sandbox": "workspace-write",
+        "runtime_workspace_roots": [
+          "consumer workspace"
+        ],
+        "approval_policy": "never",
+        "ephemeral": true,
+        "exclude_slash_tmp_config": true,
+        "exclude_tmpdir_config": true
+      },
+      "effective": {
+        "model": "gpt-6.1-sol",
+        "effort": "high",
+        "provider": "openai",
+        "sandbox": {
+          "type": "readOnly",
+          "networkAccess": false
+        },
+        "runtime_workspace_roots": [],
+        "cwd_matches_consumer_workspace": true,
+        "instruction_source_count": 0
+      }
+    }
+  ],
+  "turn_start_requests": 0,
+  "actual_field_reads": 0,
+  "dynamic_tool_calls": 0,
+  "native_usage_events": 0,
+  "final_cumulative_usage_once_per_thread": null,
+  "cached_input_tokens": null,
+  "uncached_input_tokens": null,
+  "output_tokens": null,
+  "native_cost_usd": null,
+  "copied_auth_removed": true,
+  "diagnosis": "Thread/start requested legacy workspace-write plus runtime roots; actual readback is readOnly with no runtime roots. The guard stops before the base bridge submits turn/start sandboxPolicy. This observation does not establish platform inability or field consumption."
+}

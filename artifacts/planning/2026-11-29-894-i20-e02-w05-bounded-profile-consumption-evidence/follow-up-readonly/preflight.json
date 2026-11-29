@@ -1,0 +1,34 @@
+{
+  "native_contexts_started": 0,
+  "agents": {
+    "max_concurrent_threads_per_session": null,
+    "max_depth": 0,
+    "default_subagent_model": null,
+    "default_subagent_reasoning_effort": null
+  },
+  "multi_agent_v2": true,
+  "harness_mode": "v2",
+  "multi_agent_v2_dynamic_tools": true,
+  "limit_meaning": "max_depth zero refuses native child creation",
+  "dynamic_tools": [
+    "read_file",
+    "write_file"
+  ],
+  "allowed_reads": [
+    "actions/result.json",
+    "bundles/child.bundle.md"
+  ],
+  "allowed_write": "actions/result.json",
+  "append_allowed": false,
+  "offline_denied_operations": 7,
+  "native_child_creation": "max_depth zero; any native child activity fails the gate",
+  "native_shell_enabled": false,
+  "pf_dynamic_tool_present": false,
+  "mcp_enabled": false,
+  "credentials_accessed": false,
+  "requested_native_sandbox": {
+    "type": "readOnly",
+    "networkAccess": false
+  },
+  "requested_runtime_roots": []
+}

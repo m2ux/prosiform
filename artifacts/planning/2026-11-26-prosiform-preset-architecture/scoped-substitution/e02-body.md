@@ -36,7 +36,7 @@ An author selects a profile once at the entry, and every dispatched bundle resol
 
 W00–W04 are delivered. AC1–AC7 and AC9 are verified. Task PRs #900 and #902 merge into i20/e02/main; the current product revision is 74f1b7ce1ae4989ee89c5aa0139e467052055567. The [guide/inspection handoff](https://github.com/m2ux/prosiform/blob/e24980d5d7bf3e7ce8bdbfe03398011efe3ccdb0/artifacts/planning/2026-11-29-894-i20-e02-w04-scope-guide-and-preset/handoff.md) records full checks, current independent review/CI, declared-scope inspection and faithful source/bundle examples.
 
-W05 remains: at most two fresh public synthetic consuming contexts, with predeclared source/model/harness/scorer and actual execution receipts. No private classifier trial or fixture-board effect is included. E02 stays In Progress and epic PR #901 stays draft until the evidence and final integration review are complete.
+W05 retains two source-bound native creations that failed the isolation readback gate before inference; AC8 remains unchecked. A separately gated readOnly follow-up admits exactly two additional public synthetic consuming contexts, with unchanged model/provider/consumer semantics, refreshed accepted source/compiler/bundles, confined host read/write tools and actual input-before-output receipts. Aggregate W05 cap: four created contexts and at most two inference turns; no additional retry or probe. The follow-up waits for the E02 composition integration correction, published protocol and exact source-bound release. No private classifier trial or fixture-board effect is included. E02 stays In Progress and epic PR #901 stays draft until the evidence and final integration review are complete.
 
 ## Work Breakdown
 

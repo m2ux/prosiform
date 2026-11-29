@@ -19,3 +19,9 @@ AC8 observes one public synthetic Read Board operation, consumed directly from i
 The source-bound review gate binds the freeze hash before execute. The exact invocation is the frozen task-local Python interpreter running observe.py execute --release /tmp/pf-e02-w05-release.json with host network permissions. The release file must contain approved=true, the exact freeze_sha256 and contexts_max=2. The operator runs score.py offline afterwards; calibrate.py supplies positive and negative instrument checks, not native observations.
 
 An optional read of the consumer's own actions/result.json is admitted, whether it succeeds or fails. It supplies no selected-input evidence: the exact selected compiled-child read must still succeed and complete before the result-write request.
+
+## Separately Bounded ReadOnly Follow-up
+
+The original two fresh contexts failed the effective-root readback gate before turn/start; [actual failure receipts](../../2026-11-29-894-i20-e02-w05-bounded-profile-consumption-evidence/result.json) remain frozen. They establish neither platform inability nor profile consumption. The initial table describes that retained protocol.
+
+The [readOnly follow-up](../../2026-11-29-894-i20-e02-w05-bounded-profile-consumption-evidence/follow-up-readonly/protocol.md) explicitly requests readOnly native isolation and uses only two confined host file tools for the consuming operation. It admits exactly two additional contexts: aggregate W05 maximum four creations and two inference turns, with no additional retry. Source/compiler/bundle pins refresh after the E02 composition integration correction. The live epic checkpoint, concrete source-bound protocol and new release gate precede any further context creation; AC8 remains unchecked until actual consumption receipts pass.
