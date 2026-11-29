@@ -34,7 +34,7 @@ An author selects a profile once at the entry, and every dispatched bundle resol
 
 | Task | Description | Coverage | Depends on | Joins | Lane | Done |
 | --- | --- | --- | --- | --- | --- | --- |
-| [W00](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/) | Scope specimens and contract | AC1 | [E01:W02](https://github.com/m2ux/prosiform/issues/870) | | | |
+| [W00](https://github.com/m2ux/prosiform/commit/527e67b14e684af501d3334cdf3040319d9394da) | Scope specimens and contract | AC1 | [E01:W02](https://github.com/m2ux/prosiform/issues/870) | | | ✓ |
 | [W01](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e02/w01.md) | Nested substitution metadata | AC2 | W00 | W02, W03 | | |
 | [W02](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e02/w02.md) | Maintained source and corpus shape | AC3 | W00 | W01, W03 | | |
 | [W03](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e02/w03.md) | Entry mapping and child transport | AC4, AC5, AC9 | W00 | W01, W02 | | |
@@ -43,7 +43,7 @@ An author selects a profile once at the entry, and every dispatched bundle resol
 
 ## Acceptance Criteria
 
-- [ ] **AC1.** The nested substitution form and entry-scope boundary are accepted from source and expected-result specimens before contract admission, as the scrutiny record shows.
+- [x] **AC1.** The nested substitution form and entry-scope boundary are accepted from source and expected-result specimens before contract admission, as the scrutiny record shows.
 - [ ] **AC2.** Metadata accepts the canonical nested substitution settings and refuses invalid shapes or scope values, as metadata tests and corpus fixtures show.
 - [ ] **AC3.** Maintained sources use canonical substitution settings with their established document and trial outcomes preserved, as the source inventory, paired hashes and full repository checks show.
 - [ ] **AC4.** Entry-owned configuration and trial mappings govern their bundle set under the declared path, fragment, precedence and reach rules, as the four-way binding and dispatch/deferral regression fixtures show.

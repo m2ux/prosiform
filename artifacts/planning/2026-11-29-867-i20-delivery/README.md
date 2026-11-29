@@ -53,4 +53,4 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 
 E01 is Done: PR #896 merges into main at dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f, and issue #870 is closed as completed. All ten E01 rows and thirteen criteria are verified. Its native evidence retains one approved four-context pair, independent actual-outcome review, cache accounting and the separate generic encrypted-target verdict.
 
-E02 W00 is reserved and In Progress. Its scope specimens establish canonical nested substitution and entry-owned run mappings before contract admission. Both required E01 output commits are available on main. E03 and E04 remain Backlog under the confirmed priority order.
+E02 remains In Progress. W00 and AC1 are verified at 527e67b14e684af501d3334cdf3040319d9394da; its source-bound specimens establish syntax and transport feasibility. Joined W01–W03 implement the admitted shape, maintained sources and entry-owned map next. Both required E01 output commits are available on main. E03 and E04 remain Backlog under the confirmed priority order.

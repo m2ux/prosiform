@@ -4,4 +4,4 @@
 - [x] Inspect and exercise the scope specimens
 - [x] Retain actual results separately from expected shapes
 - [x] Review the canonical shape and record the source-bound admission recommendation
-- [ ] Publish verified evidence for coordinator synchronization — in progress
+- [x] Publish verified evidence and synchronize W00 and AC1
