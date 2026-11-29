@@ -1,35 +1,47 @@
-# Existing corpus changes requiring review
+# Reviewed existing fixture migrations
 
-Observed first full run: 789 fixtures, 760 pass, 29 fail. No existing fixture was edited by the fixture author.
+The two self-inclusion cases retain their original sources and assertions pending the product correction. No expected bundle file is restated. Each source layout addition is checked against the existing expected bytes.
 
-| Fixture | Classification |
+After the product owner's stable common-discovery correction, a focused boundary run observed the own-preset self-inclusion positive passing with its original source and expected bundle intact. The self-linking missing-choice refusal again detected its routed later selection and correctly returned E_ALTERNATIVE_UNRESOLVED/exit 2; only its admitted diagnostic/code/status assertion and matching description were updated. Its source remains intact. The prior overlapping-edit full run is retained and invalid as acceptance; no cause is inferred from its 83 failures.
+
+The two alternative-declared brief refusals now identify the specific alternative-brief defect with message terms `brief` and `alternative`, retaining their source/reference/chain/location assertions. They do not demand a missing-group alternatives listing for a different defect. The fixed-single-group plus bare-request source remains refused because its bare request is exhausted, and its description states that local rule.
+
+The final stable complete-corpus readback initially found five expectation refinements: help wrapped `repeatable` onto its next line, and three cardinality refusals correctly named the target document in `source`. Help assertions now carry the semantic phrases separately; each cardinality fixture retains its reference/chain and explicitly asserts the writing coordinate as `guide.md`, line 8, column 1, while naming the target as `source`. The following complete run passed 792/792; all legacy expected bundle bytes remain untouched.
+
+After the final same-fixture open-deferral and contextual-selector-order strengthenings, the focused five-boundary run and complete 792-case corpus both passed again. Final receipts: /tmp/pf-i20-boundary-refined-final.log and /tmp/pf-i20-full-corpus-refined-final.log. No further fixture changes are pending.
+
+The final selected-section and future-resource responsibility amendments extend only the new future-boundary fixture: fixed/open whole-target deferrals plus no-title Notes and Deep sections all publish. Final explicit-mode receipts are /tmp/pf-i20-boundary-mode-final.log (5/5) and /tmp/pf-i20-full-corpus-mode-final.log (792/792). The reviewed 29 legacy owners remain reconciled with their expected bundle bytes preserved.
+
+| Fixture | Reviewed reason |
 | --- | --- |
-| cli/a-repeated-pick-is-invalid-usage | Source needs a meaningful relevant group to reach its intended selector/pick/brief behavior |
-| cli/informational-guide-response | Diagnostic or informational prose expectation changed; source/status retained |
-| cli/informational-long-usage-response | Diagnostic or informational prose expectation changed; source/status retained |
-| cli/informational-usage-response | Diagnostic or informational prose expectation changed; source/status retained |
-| composition/a-copy-picking-no-alternative-beside-one-picking-one-is-refused | Diagnostic or informational prose expectation changed; source/status retained |
-| deferral/a-deferral-carries-the-pick-token | Source needs a meaningful relevant group to reach its intended selector/pick/brief behavior |
-| deferral/a-deferral-naming-an-alternative-beside-the-pick-token-is-refused | Diagnostic or informational prose expectation changed; source/status retained |
-| deferral/a-deferral-naming-no-alternative-to-a-section-linking-a-routed-section-is-refused | Potential self-inclusion/relevance product regression; preserve assertions pending source review |
-| deferral/a-deferral-naming-no-alternative-to-a-section-picking-an-alternative-of-its-own-publishes | Potential self-inclusion/relevance product regression; preserve assertions pending source review |
-| deferral/a-deferral-naming-no-alternative-to-a-section-writing-a-routed-link-is-refused | Admitted unresolved-group cardinality code/status review |
-| deferral/a-deferral-naming-two-alternatives-is-refused | Admitted unresolved-group cardinality code/status review |
-| deferral/a-deferred-directive-carries-the-pick-token-beside-a-fixed-tag | Source needs a meaningful relevant group to reach its intended selector/pick/brief behavior |
-| deferral/a-deferring-click-tooltip-carries-the-pick-token | Source needs a meaningful relevant group to reach its intended selector/pick/brief behavior |
-| deferral/a-pick-token-deferral-to-a-document-without-alternatives-is-refused | Diagnostic or informational prose expectation changed; source/status retained |
-| deferral/the-pick-token-command-lists-the-kind-routers-alternatives | Diagnostic or informational prose expectation changed; source/status retained |
-| dispatch/a-set-member-and-a-pick-line-name-their-models | Source needs a meaningful relevant group to reach its intended selector/pick/brief behavior |
-| dispatch-brief/a-diagram-mark-identifies-a-bundle-handoff-rather-than-a-local-section | Source needs a meaningful relevant group to reach its intended selector/pick/brief behavior |
-| dispatch-brief/a-picking-dispatch-carries-its-brief-around-its-pick-lines | Source needs a meaningful relevant group to reach its intended selector/pick/brief behavior |
-| dispatch-brief/a-picking-dispatch-to-an-alternative-declaring-a-brief-is-refused | Source needs a meaningful relevant group to reach its intended selector/pick/brief behavior |
-| dispatch-brief/a-picking-dispatch-whose-alternative-overrides-the-default-brief-is-refused | Source needs a meaningful relevant group to reach its intended selector/pick/brief behavior |
-| dispatch-brief/a-picking-dispatch-whose-brief-an-alternative-routes-is-refused | Diagnostic or informational prose expectation changed; source/status retained |
-| inclusion/a-diagram-link-alone-reaching-alternatives-fails | Diagnostic or informational prose expectation changed; source/status retained |
-| inclusion/a-folder-preamble-writing-a-routed-link-needs-a-pick | Diagnostic or informational prose expectation changed; source/status retained |
-| inclusion/a-section-of-a-document-whose-alternative-states-a-group-needs-a-pick | Diagnostic or informational prose expectation changed; source/status retained |
-| inclusion/a-section-writing-a-routed-link-needs-a-pick | Diagnostic or informational prose expectation changed; source/status retained |
-| inclusion/an-unknown-alternative-name-fails | Diagnostic or informational prose expectation changed; source/status retained |
-| inclusion/no-pick-of-an-alternative-fails | Diagnostic or informational prose expectation changed; source/status retained |
-| inclusion/two-alternatives-in-one-title-fail | Diagnostic or informational prose expectation changed; source/status retained |
-| inclusion/two-links-picking-different-alternatives-fail | Diagnostic or informational prose expectation changed; source/status retained |
+| cli/a-repeated-pick-is-invalid-usage | The entry declares a relevant unnamed group so the two identical epic occurrences reach duplicate-pick validation after the selector succeeds; the expectation identifies that defect. |
+| cli/informational-guide-response | Guide assertions observe named and bare group requests with one repeatable pick per requested group; all handoff, instruction-following and failure assertions remain. |
+| cli/informational-long-usage-response | Help states the repeatable per-requested-group option while retaining every existing invocation/default/status assertion. |
+| cli/informational-usage-response | Help states the repeatable per-requested-group option while retaining every existing invocation/default/status assertion. |
+| composition/a-copy-picking-no-alternative-beside-one-picking-one-is-refused | The diagnostic still must carry every declared alternative and its choice line; layout-specific table spacing is held by in-process diagnostic checks rather than corpus wording. |
+| deferral/a-deferral-carries-the-pick-token | Each alternative declares a distinct layout pair at depth 2, making its local choice relevant. The source title remains above that depth, so its child bundle retains the admitted title and outline; existing expected bundle bytes remain the independent control. |
+| deferral/a-deferral-naming-an-alternative-beside-the-pick-token-is-refused | The fixed member exhausts the bare request; the selector defect retains its source code/status and now identifies the accepted group-specific refusal. |
+| deferral/a-deferral-naming-no-alternative-to-a-section-writing-a-routed-link-is-refused | Metadata-valid source cardinality failures use E_ALTERNATIVE_UNRESOLVED and exit 2 under the admitted ordered resolution contract; target/source/chain identities remain asserted. |
+| deferral/a-deferral-naming-two-alternatives-is-refused | Metadata-valid source cardinality failures use E_ALTERNATIVE_UNRESOLVED and exit 2 under the admitted ordered resolution contract; target/source/chain identities remain asserted. |
+| deferral/a-deferred-directive-carries-the-pick-token-beside-a-fixed-tag | Each alternative declares a distinct layout pair at depth 2, making its local choice relevant. The source title remains above that depth, so its child bundle retains the admitted title and outline; existing expected bundle bytes remain the independent control. |
+| deferral/a-deferring-click-tooltip-carries-the-pick-token | Each alternative declares a distinct layout pair at depth 2, making its local choice relevant. The source title remains above that depth, so its child bundle retains the admitted title and outline; existing expected bundle bytes remain the independent control. |
+| deferral/a-pick-token-deferral-to-a-document-without-alternatives-is-refused | A target with no alternatives leaves no unresolved relevant group; the source request keeps its unsupported-construct refusal and now states the shared bare-request rule. |
+| deferral/the-pick-token-command-lists-the-kind-routers-alternatives | The diagnostic still must carry every declared alternative and its choice line; layout-specific table spacing is held by in-process diagnostic checks rather than corpus wording. |
+| dispatch/a-set-member-and-a-pick-line-name-their-models | Each alternative declares a distinct layout pair at depth 2, making its local choice relevant. The source title remains above that depth, so its child bundle retains the admitted title and outline; existing expected bundle bytes remain the independent control. |
+| dispatch-brief/a-diagram-mark-identifies-a-bundle-handoff-rather-than-a-local-section | Each alternative declares a distinct layout pair at depth 2, making its local choice relevant. The source title remains above that depth, so its child bundle retains the admitted title and outline; existing expected bundle bytes remain the independent control. |
+| dispatch-brief/a-picking-dispatch-carries-its-brief-around-its-pick-lines | Each alternative declares a distinct layout pair at depth 2, making its local choice relevant. The source title remains above that depth, so its child bundle retains the admitted title and outline; existing expected bundle bytes remain the independent control. |
+| dispatch-brief/a-picking-dispatch-to-an-alternative-declaring-a-brief-is-refused | Each alternative declares a distinct layout pair at depth 2, making its local choice relevant. The source title remains above that depth, so its child bundle retains the admitted title and outline; existing expected bundle bytes remain the independent control. The diagnostic still must carry every declared alternative and its choice line; layout-specific table spacing is held by in-process diagnostic checks rather than corpus wording. |
+| dispatch-brief/a-picking-dispatch-whose-alternative-overrides-the-default-brief-is-refused | Each alternative declares a distinct layout pair at depth 2, making its local choice relevant. The source title remains above that depth, so its child bundle retains the admitted title and outline; existing expected bundle bytes remain the independent control. The diagnostic still must carry every declared alternative and its choice line; layout-specific table spacing is held by in-process diagnostic checks rather than corpus wording. |
+| dispatch-brief/a-picking-dispatch-whose-brief-an-alternative-routes-is-refused | The diagnostic still must carry every declared alternative and its choice line; layout-specific table spacing is held by in-process diagnostic checks rather than corpus wording. |
+| inclusion/a-diagram-link-alone-reaching-alternatives-fails | The diagnostic still must carry every declared alternative and its choice line; layout-specific table spacing is held by in-process diagnostic checks rather than corpus wording. |
+| inclusion/a-folder-preamble-writing-a-routed-link-needs-a-pick | The diagnostic still must carry every declared alternative and its choice line; layout-specific table spacing is held by in-process diagnostic checks rather than corpus wording. |
+| inclusion/a-section-of-a-document-whose-alternative-states-a-group-needs-a-pick | The diagnostic still must carry every declared alternative and its choice line; layout-specific table spacing is held by in-process diagnostic checks rather than corpus wording. |
+| inclusion/a-section-writing-a-routed-link-needs-a-pick | The diagnostic still must carry every declared alternative and its choice line; layout-specific table spacing is held by in-process diagnostic checks rather than corpus wording. |
+| inclusion/an-unknown-alternative-name-fails | The diagnostic still must carry every declared alternative and its choice line; layout-specific table spacing is held by in-process diagnostic checks rather than corpus wording. |
+| inclusion/no-pick-of-an-alternative-fails | The diagnostic still must carry every declared alternative and its choice line; layout-specific table spacing is held by in-process diagnostic checks rather than corpus wording. |
+| inclusion/two-alternatives-in-one-title-fail | The diagnostic still must carry every declared alternative and its choice line; layout-specific table spacing is held by in-process diagnostic checks rather than corpus wording. |
+| inclusion/two-links-picking-different-alternatives-fail | The diagnostic still must carry every declared alternative and its choice line; layout-specific table spacing is held by in-process diagnostic checks rather than corpus wording. |
+
+## Clause Identity And Vocabulary
+
+Three additional frontmatter manifests point to the admitted metadata clause. Active new fixture identities and synthetic labels follow the project vocabulary. All legacy expected bundle bytes remain identical. These changes are declaration alignment, not compiler expectation relaxation.

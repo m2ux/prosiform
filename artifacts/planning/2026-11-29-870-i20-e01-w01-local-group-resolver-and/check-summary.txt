@@ -1,0 +1,35 @@
+Product commit: 6517ce6941f072eadda5ea7d2376a0f356bfba52
+
+cd src && uv lock --check
+uv run --project src --frozen ruff check --config src/pyproject.toml src/prosiform src/tests checks evals
+All checks passed!
+uv run --project src --frozen ruff format --check --config src/pyproject.toml src/prosiform src/tests checks evals
+uv run --project src --frozen mypy --config-file src/pyproject.toml src/prosiform src/tests checks evals
+Success: no issues found in 115 source files
+python3 checks/reachability.py
+reachability check: 577 definition(s), each reached
+cd src && uv run --frozen pytest
+2189 passed in 7.34s
+uv run --project src --frozen pytest --config-file src/pyproject.toml --rootdir . checks/tests
+1348 passed in 10.98s
+uv run --project src --frozen python checks/corpus.py
+corpus check: 793 fixture(s), 793 pass, 0 fail, 0 awaited, 0 unexpected pass
+python3 checks/smoke.py
+smoke check: the installed command is named on the path, independent of the working directory, independent of this repository
+python3 checks/layout.py
+layout check: 4 tree(s) present
+uv run --project src --frozen python checks/tables.py
+table check: 25 command(s) and 8 declaration(s), each declared by the project and named by a table
+uv run --project src --frozen python checks/links.py --online
+link check: every reference in 445 document(s) resolved
+uv run --project src --frozen python checks/vocabulary.py
+vocabulary check: 52 contract term(s) marked in artifacts/planning/2026-10-17-prosiform-v1/design.md on 25b9048ed3bb710ee428c76492fa15ce772732c0, every one defined in docs/glossary.md, and every definition carried by the contract across 28 source(s), and no avoided term stated across 15 page(s) under docs/
+uv run --project src --frozen python checks/invocation.py
+invocation check: 29 statement(s) of the documented invocation, each held to the build PROSIFORM_BUILD names
+uv run --project src --frozen python checks/conformance.py
+conformance report: 401 clause(s) the design states, 74 covered by no fixture, 0 declaration(s) naming no clause; 43 declared name(s) reached, 0 unfixturable, 0 declared code(s) the build reports nowhere, 0 reported code(s) the contract declares nowhere, 16 clause(s) no run states, 4 section(s) stating no behaviour, 3 installation claim(s) no run observes
+uv run --project src --frozen python checks/independence.py
+independence check: every shaped term of every fixture declaration and every report entry is one the contract names, none is a build word a section stating no behaviour marks, and no identity or description states an avoided term
+uv run --project src --frozen python checks/releases.py
+releases check: no release tag names HEAD
+check-all: every check passed

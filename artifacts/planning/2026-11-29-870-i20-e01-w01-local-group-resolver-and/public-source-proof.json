@@ -1,0 +1,15 @@
+{
+  "repository": {
+    "default_branch": "main",
+    "full_name": "m2ux/prosiform",
+    "html_url": "https://github.com/m2ux/prosiform",
+    "private": false,
+    "visibility": "public"
+  },
+  "head": "6517ce6941f072eadda5ea7d2376a0f356bfba52",
+  "anonymous_https": true,
+  "source_digests": {
+    "src/prosiform/choice_groups.py": "3ee225dc9a1a5060b16d0c3c306004c7577611509c8b2b02a4516aaa330a7d36",
+    "src/prosiform/cli.py": "ccdcc211888ad91f2b8daf25b70d820b11f6da5cd8b880dfbf781d439abc8123"
+  }
+}

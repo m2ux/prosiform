@@ -1,0 +1,36 @@
+{
+  "product_sha": "6517ce6941f072eadda5ea7d2376a0f356bfba52",
+  "base_sha": "cbcfd090ae48b4df6e62edd5913aada151c1cd2a",
+  "check": "make check-all",
+  "required_target_set": "identical to make check CHECKS",
+  "exit_status": 0,
+  "source_tests": 2189,
+  "harness_tests": 1348,
+  "corpus": {
+    "fixtures": 793,
+    "pass": 793,
+    "fail": 0,
+    "awaited": 0
+  },
+  "new_choice_fixtures": 82,
+  "new_choice_fixture_files": 650,
+  "changed_files": 706,
+  "legacy_expected_bundle_diffs": [],
+  "conformance": {
+    "clauses": 401,
+    "uncovered": 74,
+    "stale_declarations": 0
+  },
+  "check_log_sha256": "ecaa558f9bbfbc34f34edd89551da907e3f72cb7491e4363c43e7086b8ab425c",
+  "retained_local_failure_log_sha256": {
+    "pf-i20-joined-check-01.log": "57cc25b6ff25dabae80610aa9982db30e95f761ad79fee1d87675f110d785fbe",
+    "pf-i20-joined-check-02.log": "387ddc4180cded49dd9b69679f28c1bdeebebf1a64f6ee8e1b6cb9634c104eae",
+    "pf-i20-joined-check-03.log": "73ec4c666709075ee55a47cdf7db14bdace0b00a10af5b72f6e3e6c2fc160af0",
+    "pf-i20-joined-check-04.log": "c31160b2cc713d360507e326546071f32aef91827932fb362fdba7b0e9f5f354",
+    "pf-i20-joined-check-interrupted.log": "5c1a4cafa02b93c052e692faa280da0db5daff9e2d08d0c990e8a5259039ffd2",
+    "pf-i20-full-corpus-first.log": "9cc4d5700d9c8ca752fbcc2d9a5da3802a624c650ce7a20edfe017472214e439",
+    "pf-i20-full-corpus-migrated-first.log": "e1662c5d339577a7ab0198f4788eaf411ea332bde6ba0cba1fd5c928cf7c4124"
+  },
+  "native_trials": 0,
+  "cross_family_review": "pending authorization review of public inputs"
+}

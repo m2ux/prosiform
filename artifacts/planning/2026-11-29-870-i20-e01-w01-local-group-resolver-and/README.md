@@ -19,6 +19,14 @@ The product base is current main cbcfd090ae48b4df6e62edd5913aada151c1cd2a. The u
 | [coverage-map.md](coverage-map.md) | Matrix cases, service evidence and explicit gaps |
 | [change-list.md](change-list.md) | Applied scope changes |
 | [existing-corpus-review.md](existing-corpus-review.md) | Existing corpus observations and review boundaries |
+| [validation.md](validation.md) | Exact-head required checks and retained failures |
+| [validation.json](validation.json) | Structured counts, identities and receipt hashes |
+| [check-summary.txt](check-summary.txt) | Observed required target output |
+| [scope-audit.json](scope-audit.json) | Declared-path, whitespace and symlink audit |
+| [changed-files.txt](changed-files.txt) | Complete product file inventory |
+| [review.md](review.md) | Independent-review scope and current approval gate |
+| [review-approval-01.json](review-approval-01.json) | Pre-execution rejection receipt |
+| [public-source-proof.json](public-source-proof.json) | Anonymous public-source availability and byte equality |
 
 ## Links
 
@@ -26,3 +34,7 @@ The product base is current main cbcfd090ae48b4df6e62edd5913aada151c1cd2a. The u
 | --- | --- |
 | Epic | https://github.com/m2ux/prosiform/issues/870 |
 | Initiative | https://github.com/m2ux/prosiform/issues/867 |
+
+## Checked Product
+
+Product commit 6517ce6941f072eadda5ea7d2376a0f356bfba52 passes the complete required target set. Source review is gated as [review.md](review.md) records. The coordinator owns task merge and live issue/board synchronization.

@@ -1,0 +1,9 @@
+{
+  "status": "rejected_before_execution",
+  "requested_model": "claude-sonnet-5-5",
+  "requested_destination": "external Claude service",
+  "product_sha": "51f5e84abe323183b0f3513c07a0e5353eab4175",
+  "input_sha256": "e26e40cb0c81923141e11f2be7e20b613d3046e56512ca42882a365e2da90c72",
+  "provider_receipt": null,
+  "reason": "This transmits the full committed source and contract to an external Claude service; the user authorized delivery and local review, not disclosure of this repository content to that destination."
+}
