@@ -37,6 +37,7 @@ A family is a directory of fixtures sharing a subject. The design clauses each f
 | `identity/` | The heading a document's path or title gives its file group. |
 | `inclusion/` | Declared targets, presets and `subst` pairs as a reference reaches them. |
 | `limits/` | Each resource budget at the boundary it fails on. |
+| `listing/` | A document's declared presets, independent choice groups and stubs without selection, traversal or publication. |
 | `literal-bracket/` | Bracketed text no definition resolves, kept as written. |
 | `mock/` | A `subst` pair redirecting a reference, and its warnings. |
 | `normalization/` | The resolution sequence for a reference's spelling. |

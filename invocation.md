@@ -4,6 +4,7 @@ Bundle one local Markdown entry and its dependencies into one validated bundle, 
 
 ```text
 pf [OPTIONS] REF [--pick ALTERNATIVE]...
+pf --presets DOC
 pf
 ```
 
@@ -26,6 +27,7 @@ Flags are case-sensitive.
 | `-C, --codes` | list this build's error and warning codes |
 | `-v, --version` | tool version and profile identifier |
 | `-h, --help` | usage, defaults and exit statuses |
+| `--presets DOC` | list one document's presets, choice groups and stubs; publish nothing |
 | `--pick ALTERNATIVE` | one alternative for each requested entry group; repeatable |
 
 Bundling requires exactly one `REF`: a published link — a Markdown link, a Mermaid `click` line or a class diagram `link` line — or a plain path. A link's destination names the document and section bundled, and its title or tooltip selects that document's presets; the operator marks opening a link's text direct the agent and are ignored. A plain path selects no named preset, and one holding `](` is written percent-encoded or as a link's destination. Each `--pick` names one complete alternative of a requested local group. A named `?group` requests that complete group; bare `?` requests every otherwise unresolved relevant group. Give one occurrence per requested group. Duplicate picks for one group, members of fixed or unrequested groups, comma-separated pick values, and picks beside a plain path or a title without requests are invalid usage and exit `2`. Two entry references, a text holding several links, and ordinary title tags stating operator marks are invalid usage too. Informational invocations require no entry.
@@ -44,6 +46,12 @@ Each budget fails the run rather than truncating a bundle, and holds per bundle.
 | `links` | default 32768; authored link and image occurrences in selected content |
 | `nesting` | default 64; levels of container nesting and, independently, YAML collection nesting in one source; at least 2 |
 | `depth` | default 8; link hops from the nearest entry reference |
+
+## Preset Listing
+
+`pf --presets example/local-choice-groups/worker.md` prints its implicit or declared default, alternatives grouped by their local identifiers and choice lines, ordinary presets and stubs. Each name carries its declared settings. Names and groups retain declaration order; a normalized group name matches the suffix of its `?group` selector. The unnamed group is headed alternatives.
+
+The listing reads frontmatter alone through the same rooted access and metadata checks as a declaration probe. It selects nothing, follows no body links and writes no files or folders, including with `-c` or `-o DIR`. An empty `prosiform` mapping lists default; a document without that mapping fails with `E_TARGET_NOT_FOUND`. A fragment, published link, repeated listing option, positional entry or `--pick` alongside the listing is invalid usage. The output-bytes budget bounds the complete UTF-8 listing, including alignment and newlines; overflow reports `E_RESOURCE_LIMIT` before any listing text is written. Diagnostic and budget options retain their meanings.
 
 ## Examples
 

@@ -90,7 +90,7 @@ Each check below ends the run before anything is written, under the code it name
 | A `level` in force for the run's entry | `E_LEVEL_ON_ENTRY` | `1` |
 | A `stub` declared by a document the run bundles other than its entry | `E_STUB_OFF_ENTRY` | `1` |
 | Two depths for one group | `E_GROUP_CONFLICT` | `1` |
-| A target, or a fragment's heading, that does not exist | `E_TARGET_NOT_FOUND` | `1` |
+| A target, a fragment's heading, or the prosiform declaration a preset listing requires, that does not exist | `E_TARGET_NOT_FOUND` | `1` |
 | A fragment naming a heading two headings share, or one inside a container | `E_AMBIGUOUS_SOURCE_HEADING`, `E_NESTED_SECTION_TARGET` | `1` |
 | Raw HTML in selected content, outside a [command block](sources.md#the-profile) | `E_RAW_HTML` | `1` |
 | A construct the profile does not support, an invalid source selector, an operator or directive refused, a composition cycle | `E_UNSUPPORTED_CONSTRUCT` | `1` |
