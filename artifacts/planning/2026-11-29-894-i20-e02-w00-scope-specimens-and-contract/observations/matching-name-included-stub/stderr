@@ -1,0 +1,1 @@
+{"severity": "error", "message": "'child.md' declares the stub 'fixture', and a stub is declared by the run's entry alone, whose pairs reach every document the run bundles", "code": "E_STUB_OFF_ENTRY", "reference": "child.md", "resolved": "child.md", "chain": ["entry.md", "child.md"], "remedy": "declare the stub in the run's entry"}

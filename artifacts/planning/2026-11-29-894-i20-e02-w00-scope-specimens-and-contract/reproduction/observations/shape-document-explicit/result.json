@@ -1,0 +1,47 @@
+{
+  "mode": "baseline",
+  "arguments": [
+    "-d",
+    "json",
+    "-o",
+    "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/reproduction/observations/shape-document-explicit/source/bundles/fixture",
+    "[Entry](entry.md \"selected\")"
+  ],
+  "exit": 1,
+  "method_sha256": "67a38fa78fbdb88965d01347301e5d33069ef39ed3ff3b6e2fac6523759598f4",
+  "interpreter": "/home/mike1/.local/share/uv/tools/prosiform/bin/python",
+  "modules": {
+    "cli": {
+      "path": "/home/mike1/projects/dev/md-composer/.project/main/.worktrees/pr/896-2e49afdf359f/src/prosiform/cli.py",
+      "sha256": "6b7ca7e8ce41fab5eec78337500a2cc544a01bd45a8261fd81b4932c67770bdb"
+    },
+    "closure": {
+      "path": "/home/mike1/projects/dev/md-composer/.project/main/.worktrees/pr/896-2e49afdf359f/src/prosiform/closure.py",
+      "sha256": "c2b2452425c54d644ffd35f3c12840527e49aae945716480c78c717e463d7ae2"
+    },
+    "metadata": {
+      "path": "/home/mike1/projects/dev/md-composer/.project/main/.worktrees/pr/896-2e49afdf359f/src/prosiform/metadata.py",
+      "sha256": "27b73bba2d68541b777203b7c300b37dd394061ba1a0fab0f38d05ab420f5a88"
+    }
+  },
+  "id": "shape-document-explicit",
+  "process_arguments": [
+    "/home/mike1/.local/share/uv/tools/prosiform/bin/python",
+    "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/reproduction/methods.py",
+    "--one",
+    "baseline",
+    "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/reproduction/observations/shape-document-explicit/source",
+    "[Entry](entry.md \"selected\")",
+    "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/reproduction/observations/shape-document-explicit/source/bundles/fixture"
+  ],
+  "source_files": {
+    "observations/shape-document-explicit/source/child.md": "23d5c86609d4caa6563ba9c2b1f56744e6dfa997fa3c70e48d80028a6b207da5",
+    "observations/shape-document-explicit/source/entry.md": "ca55dc07a3910dea7646193ac39f8836267a1ba1298e142cb8647c3f71b047bc",
+    "observations/shape-document-explicit/source/profiles/fixture.md": "e3426cf337301f4cef23fb97202920bed96a4c18216143209bd49180c9bbf4c9",
+    "observations/shape-document-explicit/source/profiles/production.md": "5b4c2d19a4be9dd2725ec433a1040200e73aaf8a07df587e44c06fa7e468e93f"
+  },
+  "bundles": {},
+  "diagnostic_codes": [
+    "E_INVALID_CONVERSION_METADATA"
+  ]
+}

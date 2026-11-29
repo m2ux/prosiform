@@ -1,0 +1,204 @@
+{
+  "mode": "accepted-source primitive observations; no three-layer production implementation",
+  "module_sha256": {
+    "src/prosiform/cli.py": "6b7ca7e8ce41fab5eec78337500a2cc544a01bd45a8261fd81b4932c67770bdb",
+    "src/prosiform/closure.py": "c2b2452425c54d644ffd35f3c12840527e49aae945716480c78c717e463d7ae2"
+  },
+  "observations": [
+    {
+      "id": "lexical-key-owner",
+      "owner": "cli.subst_identity",
+      "actual": [
+        "wrappers/profiles/current.md",
+        null
+      ],
+      "expected": [
+        "wrappers/profiles/current.md",
+        null
+      ],
+      "matched": true
+    },
+    {
+      "id": "key-relative-substitute",
+      "owner": "cli.subst_reference",
+      "actual": "profiles/fixture.md",
+      "expected": "profiles/fixture.md",
+      "matched": true
+    },
+    {
+      "id": "nested-key-relative-substitute",
+      "owner": "cli.subst_reference",
+      "actual": "wrappers/profiles/fixture.md",
+      "expected": "wrappers/profiles/fixture.md",
+      "matched": true
+    },
+    {
+      "id": "fragment-key-owner",
+      "owner": "cli.subst_identity",
+      "actual": [
+        "profiles",
+        "board-number"
+      ],
+      "expected": [
+        "profiles/current.md",
+        "board-number"
+      ],
+      "matched": false,
+      "interpretation": "Method correction: this key is outside the helper input domain; cli.stated_once refuses it before lookup. It is no product defect."
+    },
+    {
+      "id": "fragment-key-validation-boundary",
+      "owner": "cli.stated_once",
+      "actual": [
+        2,
+        "E_INVALID_USAGE"
+      ],
+      "expected": [
+        2,
+        "E_INVALID_USAGE"
+      ],
+      "matched": true
+    },
+    {
+      "id": "fragment-value-owner",
+      "owner": "cli.subst_reference",
+      "actual": [
+        "profiles/current.md",
+        "report-owner"
+      ],
+      "expected": [
+        "profiles/current.md",
+        "report-owner"
+      ],
+      "matched": true
+    },
+    {
+      "id": "whole-file-preserves-fragment",
+      "owner": "closure.Substitution.redirect",
+      "actual": "board-number",
+      "expected": "board-number",
+      "matched": true
+    },
+    {
+      "id": "substitute-fragment-wins",
+      "owner": "closure.Substitution.redirect",
+      "actual": "report-owner",
+      "expected": "report-owner",
+      "matched": true
+    },
+    {
+      "id": "writer-exact-before-entry-whole",
+      "owner": "closure.Substitution.redirect",
+      "actual": "profiles/production.md",
+      "expected": "profiles/production.md",
+      "matched": true
+    },
+    {
+      "id": "entry-exact-before-writer-whole",
+      "owner": "closure.Substitution.redirect",
+      "actual": "profiles/fixture.md",
+      "expected": "profiles/fixture.md",
+      "matched": true
+    },
+    {
+      "id": "entry-before-writer-same-key",
+      "owner": "closure.Substitution.redirect",
+      "actual": "profiles/fixture.md",
+      "expected": "profiles/fixture.md",
+      "matched": true
+    },
+    {
+      "id": "occurrence-retains-context",
+      "owner": "closure.Substitution.redirect",
+      "actual": [
+        "profiles/current.md#board-number",
+        "child.md:8",
+        [
+          "literal-tag"
+        ],
+        [
+          "entry.md",
+          "child.md"
+        ]
+      ],
+      "expected": [
+        "profiles/current.md#board-number",
+        "child.md:8",
+        [
+          "literal-tag"
+        ],
+        [
+          "entry.md",
+          "child.md"
+        ]
+      ],
+      "matched": true
+    },
+    {
+      "id": "first-layer-contribution",
+      "owner": "cli.layer",
+      "actual": null,
+      "expected": null,
+      "matched": true
+    },
+    {
+      "id": "equal-contribution-coalesces",
+      "owner": "cli.layer",
+      "actual": null,
+      "expected": null,
+      "matched": true
+    },
+    {
+      "id": "equal-contribution-retains-first",
+      "owner": "cli.layer",
+      "actual": [
+        "first",
+        11
+      ],
+      "expected": [
+        "first",
+        11
+      ],
+      "matched": true
+    },
+    {
+      "id": "conflict-primary-origin",
+      "owner": "cli.disagreeing",
+      "actual": {
+        "file": "entry.md",
+        "line": 11,
+        "column": 5
+      },
+      "expected": {
+        "file": "entry.md",
+        "line": 11,
+        "column": 5
+      },
+      "matched": true
+    },
+    {
+      "id": "conflict-related-origin",
+      "owner": "cli.disagreeing",
+      "actual": [
+        31
+      ],
+      "expected": [
+        31
+      ],
+      "matched": true
+    },
+    {
+      "id": "conflict-keeps-first-map",
+      "owner": "cli.layer",
+      "actual": "profiles/fixture.md",
+      "expected": "profiles/fixture.md",
+      "matched": true
+    }
+  ],
+  "unsupported": [
+    "Three independently attributed trial/configuration/writer layers",
+    "Retention of all equal contribution origins: cli.layer retains the first equal route",
+    "Candidate inactive/cached activation guards",
+    "Run-pair-specific diagnostics"
+  ]
+}

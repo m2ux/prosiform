@@ -1,0 +1,1 @@
+{"severity": "error", "message": "duplicate YAML key 'pairs'", "code": "E_INVALID_FRONTMATTER", "reference": "entry.md", "chain": ["entry.md"], "location": {"file": "entry.md", "line": 4, "column": 24}, "related": [{"file": "entry.md", "line": 4, "column": 13, "message": "first key occurrence"}]}

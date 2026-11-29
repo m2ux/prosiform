@@ -1,0 +1,47 @@
+{
+  "mode": "baseline",
+  "arguments": [
+    "-d",
+    "json",
+    "-o",
+    "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/observations/shape-scope-number/source/bundles/fixture",
+    "[Entry](entry.md \"selected\")"
+  ],
+  "exit": 1,
+  "method_sha256": "d0224cbc37454a20dca593a401d0a013b41131dbaf125d3ad2e4496969eedca0",
+  "interpreter": "/home/mike1/.local/share/uv/tools/prosiform/bin/python",
+  "modules": {
+    "cli": {
+      "path": "/home/mike1/projects/dev/md-composer/.project/main/.worktrees/pr/896-2e49afdf359f/src/prosiform/cli.py",
+      "sha256": "6b7ca7e8ce41fab5eec78337500a2cc544a01bd45a8261fd81b4932c67770bdb"
+    },
+    "closure": {
+      "path": "/home/mike1/projects/dev/md-composer/.project/main/.worktrees/pr/896-2e49afdf359f/src/prosiform/closure.py",
+      "sha256": "c2b2452425c54d644ffd35f3c12840527e49aae945716480c78c717e463d7ae2"
+    },
+    "metadata": {
+      "path": "/home/mike1/projects/dev/md-composer/.project/main/.worktrees/pr/896-2e49afdf359f/src/prosiform/metadata.py",
+      "sha256": "27b73bba2d68541b777203b7c300b37dd394061ba1a0fab0f38d05ab420f5a88"
+    }
+  },
+  "id": "shape-scope-number",
+  "process_arguments": [
+    "/home/mike1/.local/share/uv/tools/prosiform/bin/python",
+    "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/methods.py",
+    "--one",
+    "baseline",
+    "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/observations/shape-scope-number/source",
+    "[Entry](entry.md \"selected\")",
+    "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/observations/shape-scope-number/source/bundles/fixture"
+  ],
+  "source_files": {
+    "observations/shape-scope-number/source/child.md": "23d5c86609d4caa6563ba9c2b1f56744e6dfa997fa3c70e48d80028a6b207da5",
+    "observations/shape-scope-number/source/entry.md": "f8a3dd600fbdeed5aa4598c918a2b945b91c911c93f7e3c92e48bf3f1a1c7091",
+    "observations/shape-scope-number/source/profiles/fixture.md": "e3426cf337301f4cef23fb97202920bed96a4c18216143209bd49180c9bbf4c9",
+    "observations/shape-scope-number/source/profiles/production.md": "5b4c2d19a4be9dd2725ec433a1040200e73aaf8a07df587e44c06fa7e468e93f"
+  },
+  "bundles": {},
+  "diagnostic_codes": [
+    "E_INVALID_CONVERSION_METADATA"
+  ]
+}

@@ -1,0 +1,1 @@
+{"severity": "error", "message": "prosiform.selected.subst must be a list", "code": "E_INVALID_CONVERSION_METADATA", "reference": "entry.md", "chain": ["entry.md"], "location": {"file": "entry.md", "line": 4, "column": 12}}

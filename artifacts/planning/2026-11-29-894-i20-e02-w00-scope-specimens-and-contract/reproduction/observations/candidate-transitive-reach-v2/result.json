@@ -1,0 +1,56 @@
+{
+  "mode": "candidate",
+  "arguments": [
+    "-d",
+    "json",
+    "-o",
+    "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/reproduction/observations/candidate-transitive-reach-v2/source/bundles/fixture",
+    "[Entry](entry.md \"codex, fixture\")"
+  ],
+  "exit": 0,
+  "method_sha256": "67a38fa78fbdb88965d01347301e5d33069ef39ed3ff3b6e2fac6523759598f4",
+  "interpreter": "/home/mike1/.local/share/uv/tools/prosiform/bin/python",
+  "modules": {
+    "cli": {
+      "path": "/home/mike1/projects/dev/md-composer/.project/main/.worktrees/pr/896-2e49afdf359f/src/prosiform/cli.py",
+      "sha256": "6b7ca7e8ce41fab5eec78337500a2cc544a01bd45a8261fd81b4932c67770bdb"
+    },
+    "closure": {
+      "path": "/home/mike1/projects/dev/md-composer/.project/main/.worktrees/pr/896-2e49afdf359f/src/prosiform/closure.py",
+      "sha256": "c2b2452425c54d644ffd35f3c12840527e49aae945716480c78c717e463d7ae2"
+    },
+    "metadata": {
+      "path": "/home/mike1/projects/dev/md-composer/.project/main/.worktrees/pr/896-2e49afdf359f/src/prosiform/metadata.py",
+      "sha256": "27b73bba2d68541b777203b7c300b37dd394061ba1a0fab0f38d05ab420f5a88"
+    }
+  },
+  "id": "candidate-transitive-reach-v2",
+  "process_arguments": [
+    "/home/mike1/.local/share/uv/tools/prosiform/bin/python",
+    "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/reproduction/methods.py",
+    "--one",
+    "candidate",
+    "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/reproduction/observations/candidate-transitive-reach-v2/source",
+    "[Entry](entry.md \"codex, fixture\")",
+    "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/reproduction/observations/candidate-transitive-reach-v2/source/bundles/fixture"
+  ],
+  "source_files": {
+    "observations/candidate-transitive-reach-v2/source/child.md": "3ccc6fa2f2fc9a74ab9edf667ef632a81ee581c4acc4ed2933d5cda8476833f4",
+    "observations/candidate-transitive-reach-v2/source/entry.md": "33c6d8d318d62020a7810f2c0d137db1915b395f3474b3e11410ae676343a43d",
+    "observations/candidate-transitive-reach-v2/source/grandchild.md": "93bfa1ef9c136eeb14606e427df6bbb6d250fa604b60446e606989c46e09adb2",
+    "observations/candidate-transitive-reach-v2/source/harness-claude.md": "e9557285708dfc7dd163969879ee66ed892af24570ea814b0af391187b1e7f26",
+    "observations/candidate-transitive-reach-v2/source/harness-codex.md": "2b2d9a3727ef791dc2532b33d55a9a78647d2332f88e8cbd1239751d6baf2e95",
+    "observations/candidate-transitive-reach-v2/source/harness.md": "410dd2bf9f10e2efdacede637a7f5b25342bb7ffce5719e2cff86f445da18491",
+    "observations/candidate-transitive-reach-v2/source/profiles/fixture.md": "e3426cf337301f4cef23fb97202920bed96a4c18216143209bd49180c9bbf4c9",
+    "observations/candidate-transitive-reach-v2/source/profiles/production.md": "5b4c2d19a4be9dd2725ec433a1040200e73aaf8a07df587e44c06fa7e468e93f",
+    "observations/candidate-transitive-reach-v2/source/shape-only.md": "87b2869df9338c34a09b973d79289f6206b2360b3a9b29295ef06266f55dac5d"
+  },
+  "bundles": {
+    "observations/candidate-transitive-reach-v2/source/bundles/fixture/entry-codex+fixture.bundles/child.bundle.md": "a657340fc9eceb9b40ddd88380ab673136dab87c0ed8cc066d56af93b6ec7b33",
+    "observations/candidate-transitive-reach-v2/source/bundles/fixture/entry-codex+fixture.bundles/entry-codex+fixture.bundle.md": "7ac8e33a45768246c5c0ed9e4fd499298c8e6116a488b69fef8a932f1afdfdcb",
+    "observations/candidate-transitive-reach-v2/source/bundles/fixture/entry-codex+fixture.bundles/grandchild.bundle.md": "dbb097c39829af85cb80d9cd4213a48788728933f87a5e837480c8d91fc9b366"
+  },
+  "diagnostic_codes": [
+    "W_SUBST_UNUSED"
+  ]
+}

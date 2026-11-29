@@ -1,0 +1,85 @@
+{
+  "status": "authored boundary requirements; not observed production acceptance",
+  "cases": [
+    {
+      "id": "ordinary-omitted-scope",
+      "scope": "document",
+      "expected": "valid"
+    },
+    {
+      "id": "named-selected-entry-run",
+      "scope": "run",
+      "expected": "valid"
+    },
+    {
+      "id": "default-run",
+      "scope": "run",
+      "expected": "refuse"
+    },
+    {
+      "id": "included-unselected-run",
+      "scope": "run",
+      "expected": "inactive"
+    },
+    {
+      "id": "included-matching-entry-name",
+      "scope": "run",
+      "expected": "inactive"
+    },
+    {
+      "id": "included-explicit-run-selection",
+      "scope": "run",
+      "expected": "refuse at reference and declaration"
+    },
+    {
+      "id": "cached-explicit-run-selection",
+      "scope": "run",
+      "expected": "refuse at reference and declaration"
+    },
+    {
+      "id": "included-unselected-trial-stub",
+      "scope": "run",
+      "expected": "inactive"
+    },
+    {
+      "id": "included-explicit-trial-stub",
+      "scope": "run",
+      "expected": "E_STUB_OFF_ENTRY"
+    },
+    {
+      "id": "trial-stub-document-pairs",
+      "scope": "document",
+      "expected": "refuse"
+    },
+    {
+      "id": "trial-stub-omitted-scope-pairs",
+      "scope": "document",
+      "expected": "refuse"
+    },
+    {
+      "id": "selected-over-default-local",
+      "scope": "document",
+      "expected": "selected pair at same key"
+    },
+    {
+      "id": "trial-over-configuration-over-writer",
+      "scope": "same exact key",
+      "expected": "ordered layers"
+    },
+    {
+      "id": "writer-exact-versus-trial-whole",
+      "scope": "different key specificity",
+      "expected": "writer exact wins"
+    },
+    {
+      "id": "equal-contributions",
+      "scope": "same layer",
+      "expected": "coalesce with declaration attribution"
+    },
+    {
+      "id": "unused-run-pair",
+      "scope": "bundle set",
+      "expected": "one diagnostic"
+    }
+  ]
+}

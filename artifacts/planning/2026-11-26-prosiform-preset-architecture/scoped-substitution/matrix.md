@@ -1,18 +1,18 @@
 # Scoped Substitution Acceptance Matrix
 
-These are planned checks, not executed results. Corpus-observable behavior belongs in source/invocation fixtures. In-process tests cover only records or fields the corpus cannot observe.
+W00 supplies syntax/boundary scrutiny and a bounded transport witness. It does not report the product acceptance matrix as passing. The [source/bundle inventory](../../2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/observations.md) links all actual runs; [authored shape expectations](../../2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/shape-expectations.json) and [boundary expectations](../../2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/contract-expectations.json) remain separate.
 
-| Family | Required observations |
-| --- | --- |
-| Shape | Omitted document scope, explicit document/run, empty pairs, malformed objects, unknown/duplicate keys, wrong types, invalid scope and refused list-shaped subst |
-| Selection | All harness/profile pairings, fixed harness/open profile, missing and contradictory profile choices, unchanged brief independence |
-| Reach | Ordinary inclusion, inline composition, dispatch briefs, transitive dispatch, repeated references and group deduplication |
-| Fields | Whole-file mapping preserves anchors, explicit fragment wins, field-only selection carries no unrelated setting, fragments belong to their writing source |
-| Entry ownership | Inactive nested run and trial-stub declarations, explicit nested selection with E_STUB_OFF_ENTRY for stubs, cached selection, matching tag names, default run scope and a wrapper-owned fixture map |
-| Precedence | Exact section before whole document, trial over configuration over writer-local at the same key, same-layer conflicts refuse, equal contributions remain attributable |
-| Publication | Deterministic bundle identity, separate profile output sets, check mode, output collision and refusal leave no partial set |
-| Deferral | Setting links target the concrete selected file/heading; a separately compiled deferred flow establishes its own configuration |
-| Neighbours | Established document routing, trial reporting, unused-pair diagnostics, model maps, existing budgets and atomic publication |
-| Evidence | Source/build hashes, all outcomes and failures, principal source/root/child links, deterministic four-way matrix and at most two fresh synthetic contexts on one representative consuming path |
+| Family | W00 actual evidence | Product acceptance obligation |
+| --- | --- | --- |
+| Shape | Accepted compiler refuses nested objects; ten shape controls distinguish current statuses from intended validity; the candidate projects scrutinised valid objects | Canonical mapping parser, empty pairs, duplicate/unknown keys, wrong types and invalid scopes, refused legacy list |
+| Selection | Four fixed harness/profile combinations; projection without entry map leaves the logical child value; corrected candidate refuses missing and conflicting profiles | Fixed/open selection, command-line pick-time capture and brief independence under run choices |
+| Reach | Candidate ordinary inclusion, immediate composition, repeated dispatch and transitive child produce three distinct bundles | Production run maps through dispatch briefs, grouping and all compiled paths |
+| Fields | Child carries one board value, excludes owner body and publishes concrete deferred owner target; actual explicit/fragment-only value controls; fragment-only key refuses | Preserve these observations under the canonical production implementation |
+| Entry ownership | Baseline refuses inactive/matching-name included stubs; candidate leaves a same-name nested run declaration inactive but permits cached explicit activation | Permit inactive included declarations; refuse explicit off-entry run/stub selection on fresh and cached references; refuse default run and document-scoped stub pairs |
+| Precedence | Accepted primitive exact-section-before-whole ordering across two layers; entry-before-writer at same key; selected-over-default source control; cli.layer conflict origins and equal coalescence | Three distinct trial/configuration/writer layers and declaration attribution for all equal contributions |
+| Publication | Refused baseline/candidate cases emit no bundle set; repeated fixed inputs preserve source/output hashes and profile-specific selection names | Canonical check mode, collisions and full-set atomic refusal regressions |
+| Deferral | Actual setting links target selected files/headings; no native follow-up occurs | Fresh deferred compilation establishes its own map; names alone convey no mapping |
+| Neighbours | Historical document/stub controls retained; all four historical stub bundle hashes match accepted-source rebuilds; false candidate W_SUBST_UNUSED remains visible | Ordinary/trial diagnostic separation, once-per-set genuine unused pairs, model maps and budgets |
+| Evidence | 33 compiler observations and 31 fresh deterministic reproductions; 18 primitive observations including one resolved out-of-domain method probe; source, bundle and compiler hashes; failed probes retained | W01–W03 implementation checks and W05 bounded native observation after deterministic acceptance |
 
-Native observations begin only during delivery after deterministic acceptance and a predeclared source/model/harness/scorer protocol. They consume public synthetic settings only, report actual tool receipts and efficiency, and assert no classifier or private application parity. This planning request starts none.
+Corpus-observable behavior belongs in source/invocation fixtures. In-process tests cover records or fields the corpus cannot observe. Native observations require a predeclared source/model/harness/scorer protocol, public synthetic settings and actual tool receipts. W00 starts none.

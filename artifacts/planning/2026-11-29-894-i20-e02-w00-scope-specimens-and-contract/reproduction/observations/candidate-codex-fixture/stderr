@@ -1,0 +1,1 @@
+{"severity": "warning", "message": "the subst key 'profiles/current.md' of prosiform.fixture in 'entry.md' names no link its document writes, so it substitutes nothing", "code": "W_SUBST_UNUSED", "source": "profiles/current.md", "remedy": "name an identity the declaring document links, or drop the pair"}

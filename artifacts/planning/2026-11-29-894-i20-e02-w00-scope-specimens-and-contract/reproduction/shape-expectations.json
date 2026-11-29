@@ -1,0 +1,65 @@
+{
+  "status": "authored requirements; baseline statuses are observations, candidate does not validate the new schema",
+  "cases": [
+    {
+      "id": "document-omitted",
+      "authored_contract_valid_shape": true,
+      "actual_baseline_exit": 1,
+      "observation": "observations/shape-document-omitted/result.json"
+    },
+    {
+      "id": "document-explicit",
+      "authored_contract_valid_shape": true,
+      "actual_baseline_exit": 1,
+      "observation": "observations/shape-document-explicit/result.json"
+    },
+    {
+      "id": "run-explicit",
+      "authored_contract_valid_shape": true,
+      "actual_baseline_exit": 1,
+      "observation": "observations/shape-run-explicit/result.json"
+    },
+    {
+      "id": "pairs-missing",
+      "authored_contract_valid_shape": false,
+      "actual_baseline_exit": 1,
+      "observation": "observations/shape-pairs-missing/result.json"
+    },
+    {
+      "id": "pairs-scalar",
+      "authored_contract_valid_shape": false,
+      "actual_baseline_exit": 1,
+      "observation": "observations/shape-pairs-scalar/result.json"
+    },
+    {
+      "id": "scope-number",
+      "authored_contract_valid_shape": false,
+      "actual_baseline_exit": 1,
+      "observation": "observations/shape-scope-number/result.json"
+    },
+    {
+      "id": "scope-unknown",
+      "authored_contract_valid_shape": false,
+      "actual_baseline_exit": 1,
+      "observation": "observations/shape-scope-unknown/result.json"
+    },
+    {
+      "id": "unknown-key",
+      "authored_contract_valid_shape": false,
+      "actual_baseline_exit": 1,
+      "observation": "observations/shape-unknown-key/result.json"
+    },
+    {
+      "id": "duplicate-key",
+      "authored_contract_valid_shape": false,
+      "actual_baseline_exit": 1,
+      "observation": "observations/shape-duplicate-key/result.json"
+    },
+    {
+      "id": "legacy-list",
+      "authored_contract_valid_shape": false,
+      "actual_baseline_exit": 0,
+      "observation": "observations/shape-legacy-list/result.json"
+    }
+  ]
+}

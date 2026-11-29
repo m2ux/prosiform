@@ -1,0 +1,1 @@
+{"severity": "error", "message": "prosiform.selected.subst must be a list", "code": "E_INVALID_CONVERSION_METADATA", "reference": "shape-only.md", "chain": ["shape-only.md"], "location": {"file": "shape-only.md", "line": 5, "column": 7}}
