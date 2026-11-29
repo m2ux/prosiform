@@ -7,4 +7,4 @@
 - [x] Run the released observation and retain its authentication refusal
 - [x] Publish source, release, failed attempt and unknown usage evidence
 - [x] Provide the separate bounded execution proposal
-- [ ] Record valid changed-path native behavior — AC9 remains open for the separately planned execution task
+- [x] Record instrument/refusal delivery — actual comparison is separately planned as W06/AC10

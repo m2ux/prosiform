@@ -1315,14 +1315,14 @@
     "native_cost_usd": null,
     "error_code": "unauthorized",
     "feature_behavior_observed": false,
-    "ac9_satisfied": false,
     "retry_authorized": false,
     "credential_category": "isolated eval-owned file snapshot",
     "isolated_codex_home": "/tmp/pf-i20-w05-eval/config/codex",
     "credential_copy_source": "/home/mike1/projects/eval/prosiform/config/codex/auth.json",
     "credential_contents_retained": false,
-    "coordinator_metadata_diagnosis": "persistent eval snapshot expired; active host snapshot unexpired; no interactive login required",
-    "next": "separate bounded execution task after root-owned replan and fresh auth-only host snapshot"
+    "coordinator_metadata_diagnosis": "Persistent eval snapshot expired; active host snapshot unexpired. Fresh auth-only host copy is available; no host login changed.",
+    "next": "separate bounded execution task after root-owned replan and fresh auth-only host snapshot",
+    "original_ac9_satisfied": false
   },
   "final_static_closure": {
     "verdict": "PASS",
@@ -1333,5 +1333,7 @@
     "cost_usd": 0.124564
   },
   "static_review_cost_total_usd": 0.463546,
-  "next": "Root-owned separate bounded execution task; AC9 remains open"
+  "next": "W06 matched execution under a separate four-context release",
+  "instrument_criterion": "AC9: frozen instrument, calibration and adjudicated initial refusal complete",
+  "behavior_criterion": "AC10: new separately bounded matched execution pending"
 }

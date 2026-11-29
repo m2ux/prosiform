@@ -2,7 +2,7 @@
 
 ## Current Result
 
-The one released control attempt stopped on unauthorized credential refresh in 1.892 seconds. One root and zero children started; no workflow state or source/bundle read occurred. The candidate did not start. Usage and native cost are unavailable, not zero. This environmental refusal establishes no feature behavior or performance acceptance; AC9 remains open.
+The one released control attempt stopped on unauthorized credential refresh in 1.892 seconds. One root and zero children started; no workflow state or source/bundle read occurred. The candidate did not start. Usage and native cost are unavailable, not zero. This environmental refusal establishes no feature behavior or performance acceptance; The separately planned AC10 native comparison remains open.
 
 ## Prepared And Verified
 

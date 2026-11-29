@@ -8,6 +8,10 @@ Deliver [I20 #867](https://github.com/m2ux/prosiform/issues/867) on the Python t
 
 Task pull requests target their epic bases and merge after their observing checks and review. Epic review pull requests are handed to the user. Native classifier trials stay paused; Prosiform observations use their predeclared public synthetic inputs.
 
+## Run Allowance
+
+Task creation, Epic creation, Migration, Re-prioritisation and Folded work are admitted within I20. New initiatives and hot-fixes remain user decisions.
+
 ## Artifacts
 
 | Artifact | What it holds |

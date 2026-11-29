@@ -35,6 +35,7 @@ All active task lanes are empty under the user's no-lanes decision. The tracker 
 | [e01/w03.md](e01/w03.md) | Task scope, exact declared files, review and checks |
 | [e01/w04.md](e01/w04.md) | Task scope, exact declared files, review and checks |
 | [e01/w05.md](e01/w05.md) | Task scope, exact declared files, review and checks |
+| [e01/w06.md](e01/w06.md) | Separately bounded matched native execution |
 | [e01-body.md](e01-body.md) | Complete issue body draft for review before publication |
 | [e02/w00.md](e02/w00.md) | Task scope, exact declared files, review and checks |
 | [e02/w01.md](e02/w01.md) | Task scope, exact declared files, review and checks |
