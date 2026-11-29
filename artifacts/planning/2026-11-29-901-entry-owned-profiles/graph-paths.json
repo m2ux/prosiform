@@ -1,0 +1,254 @@
+[
+  {
+    "label": "metadata-validation",
+    "result": {
+      "status": "ok",
+      "from": {
+        "name": "_preset",
+        "filePath": "src/prosiform/metadata.py",
+        "startLine": 548
+      },
+      "to": {
+        "name": "_substitution",
+        "filePath": "src/prosiform/metadata.py",
+        "startLine": 668
+      },
+      "hopCount": 1,
+      "hops": [
+        {
+          "name": "_preset",
+          "filePath": "src/prosiform/metadata.py",
+          "startLine": 548
+        },
+        {
+          "name": "_substitution",
+          "filePath": "src/prosiform/metadata.py",
+          "startLine": 668
+        }
+      ],
+      "edges": [
+        {
+          "relType": "CALLS",
+          "confidence": 0.85
+        }
+      ],
+      "line_coordinate": "normalized editor lines; trace API storage rows plus one"
+    }
+  },
+  {
+    "label": "entry-map-capture",
+    "result": {
+      "status": "ok",
+      "from": {
+        "name": "main",
+        "filePath": "src/prosiform/cli.py",
+        "startLine": 5377
+      },
+      "to": {
+        "name": "stubbed",
+        "filePath": "src/prosiform/closure.py",
+        "startLine": 310
+      },
+      "hopCount": 4,
+      "hops": [
+        {
+          "name": "main",
+          "filePath": "src/prosiform/cli.py",
+          "startLine": 5377
+        },
+        {
+          "name": "execute",
+          "filePath": "src/prosiform/cli.py",
+          "startLine": 5273
+        },
+        {
+          "name": "bundle_one",
+          "filePath": "src/prosiform/cli.py",
+          "startLine": 4922
+        },
+        {
+          "name": "staked",
+          "filePath": "src/prosiform/cli.py",
+          "startLine": 2787
+        },
+        {
+          "name": "stubbed",
+          "filePath": "src/prosiform/closure.py",
+          "startLine": 310
+        }
+      ],
+      "edges": [
+        {
+          "relType": "CALLS",
+          "confidence": 0.85
+        },
+        {
+          "relType": "CALLS",
+          "confidence": 0.85
+        },
+        {
+          "relType": "CALLS",
+          "confidence": 0.85
+        },
+        {
+          "relType": "CALLS",
+          "confidence": 0.85
+        }
+      ],
+      "line_coordinate": "normalized editor lines; trace API storage rows plus one"
+    }
+  },
+  {
+    "label": "mapping-use",
+    "result": {
+      "status": "ok",
+      "from": {
+        "name": "main",
+        "filePath": "src/prosiform/cli.py",
+        "startLine": 5377
+      },
+      "to": {
+        "name": "record",
+        "filePath": "src/prosiform/closure.py",
+        "startLine": 216
+      },
+      "hopCount": 7,
+      "hops": [
+        {
+          "name": "main",
+          "filePath": "src/prosiform/cli.py",
+          "startLine": 5377
+        },
+        {
+          "name": "execute",
+          "filePath": "src/prosiform/cli.py",
+          "startLine": 5273
+        },
+        {
+          "name": "bundle_one",
+          "filePath": "src/prosiform/cli.py",
+          "startLine": 4922
+        },
+        {
+          "name": "traverse",
+          "filePath": "src/prosiform/cli.py",
+          "startLine": 3000
+        },
+        {
+          "name": "required",
+          "filePath": "src/prosiform/cli.py",
+          "startLine": 2154
+        },
+        {
+          "name": "inside",
+          "filePath": "src/prosiform/closure.py",
+          "startLine": 888
+        },
+        {
+          "name": "redirect",
+          "filePath": "src/prosiform/closure.py",
+          "startLine": 352
+        },
+        {
+          "name": "record",
+          "filePath": "src/prosiform/closure.py",
+          "startLine": 216
+        }
+      ],
+      "edges": [
+        {
+          "relType": "CALLS",
+          "confidence": 0.85
+        },
+        {
+          "relType": "CALLS",
+          "confidence": 0.85
+        },
+        {
+          "relType": "CALLS",
+          "confidence": 0.85
+        },
+        {
+          "relType": "CALLS",
+          "confidence": 0.85
+        },
+        {
+          "relType": "CALLS",
+          "confidence": 0.85
+        },
+        {
+          "relType": "CALLS",
+          "confidence": 0.85
+        },
+        {
+          "relType": "CALLS",
+          "confidence": 0.85
+        }
+      ],
+      "line_coordinate": "normalized editor lines; trace API storage rows plus one"
+    }
+  },
+  {
+    "label": "preset-inspection",
+    "result": {
+      "status": "ok",
+      "from": {
+        "name": "main",
+        "filePath": "src/prosiform/cli.py",
+        "startLine": 5377
+      },
+      "to": {
+        "name": "details",
+        "filePath": "src/prosiform/listing.py",
+        "startLine": 10
+      },
+      "hopCount": 4,
+      "hops": [
+        {
+          "name": "main",
+          "filePath": "src/prosiform/cli.py",
+          "startLine": 5377
+        },
+        {
+          "name": "execute",
+          "filePath": "src/prosiform/cli.py",
+          "startLine": 5273
+        },
+        {
+          "name": "list_presets",
+          "filePath": "src/prosiform/cli.py",
+          "startLine": 1758
+        },
+        {
+          "name": "render",
+          "filePath": "src/prosiform/listing.py",
+          "startLine": 41
+        },
+        {
+          "name": "details",
+          "filePath": "src/prosiform/listing.py",
+          "startLine": 10
+        }
+      ],
+      "edges": [
+        {
+          "relType": "CALLS",
+          "confidence": 0.85
+        },
+        {
+          "relType": "CALLS",
+          "confidence": 0.85
+        },
+        {
+          "relType": "CALLS",
+          "confidence": 0.85
+        },
+        {
+          "relType": "CALLS",
+          "confidence": 0.85
+        }
+      ],
+      "line_coordinate": "normalized editor lines; trace API storage rows plus one"
+    }
+  }
+]

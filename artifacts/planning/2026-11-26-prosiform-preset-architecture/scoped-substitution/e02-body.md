@@ -34,9 +34,9 @@ An author selects a profile once at the entry, and every dispatched bundle resol
 
 ## Delivery Checkpoint
 
-W00–W04 are delivered. AC1–AC7 and AC9 are verified. Task PRs #900 and #902 merge into i20/e02/main; the current product revision is 74f1b7ce1ae4989ee89c5aa0139e467052055567. The [guide/inspection handoff](https://github.com/m2ux/prosiform/blob/e24980d5d7bf3e7ce8bdbfe03398011efe3ccdb0/artifacts/planning/2026-11-29-894-i20-e02-w04-scope-guide-and-preset/handoff.md) records full checks, current independent review/CI, declared-scope inspection and faithful source/bundle examples.
+All six work items and all nine acceptance criteria are verified at 916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85. Task PRs #900 and #902 deliver the compiler and guide; the integration correction preserves captured configuration through same-source composition. W05 is delivered by engineering commit d171e6728e7e6973d2d11ef654a329d24f0fcf4d.
 
-W05 retains two source-bound native creations that failed the isolation readback gate before inference; AC8 remains unchecked. A separately gated readOnly follow-up admits exactly two additional public synthetic consuming contexts, with unchanged model/provider/consumer semantics, refreshed accepted source/compiler/bundles, confined host read/write tools and actual input-before-output receipts. Aggregate W05 cap: four created contexts and at most two inference turns; no additional retry or probe. The follow-up pins the E02 composition integration correction at 916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85, including refreshed compiler module hashes and all four synthetic combinations. Launch waits for required product checks, published protocol, live checkpoint readback and the exact source-bound release. No private classifier trial or fixture-board effect is included. E02 stays In Progress and epic PR #901 stays draft until the evidence and final integration review are complete.
+Both native profile consumers read the exact selected compiled child before writing and returning the expected integer. The initial two creations stopped before inference and remain recorded; the separately frozen follow-up used two creations and two inference turns. Independent review verifies all four creations, capability confinement, raw hashes, cumulative usage and credential cleanup. This bounded witness establishes consumption only. The epic remains open for the user's integration review and merge of PR #901.
 
 ## Work Breakdown
 
@@ -47,7 +47,7 @@ W05 retains two source-bound native creations that failed the isolation readback
 | [W02](https://github.com/m2ux/prosiform/pull/900) | Maintained source and corpus shape | AC3 | W00 | W01, W03 | | ✓ |
 | [W03](https://github.com/m2ux/prosiform/pull/900) | Entry mapping and child transport | AC4, AC5, AC9 | W00 | W01, W02 | | ✓ |
 | [W04](https://github.com/m2ux/prosiform/pull/902) | Scope guide and preset listing | AC6, AC7 | W01, W02, W03, [E01:W04](https://github.com/m2ux/prosiform/issues/870) | | | ✓ |
-| [W05](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-11-29-894-i20-e02-w05-bounded-profile-consumption-evidence/) | Bounded profile consumption evidence | AC8 | W04 | | | |
+| [W05](https://github.com/m2ux/prosiform/commit/d171e6728e7e6973d2d11ef654a329d24f0fcf4d) | Bounded profile consumption evidence | AC8 | W04 | | | ✓ |
 
 ## Acceptance Criteria
 
@@ -58,7 +58,7 @@ W05 retains two source-bound native creations that failed the isolation readback
 - [x] **AC5.** Invalid run or trial-stub activation or conflicting contributions publish no result and identify their declarations, as the negative scope matrix shows.
 - [x] **AC6.** The public contract and guide describe the emitted declaration, selection and field-specific binding behavior, as executable example, diagnostic and link checks show.
 - [x] **AC7.** Preset inspection identifies declared substitution scope without bundling, as listing fixtures show.
-- [ ] **AC8.** A representative changed profile-consumption path has reproducible source-bound observation evidence, as the predeclared bounded observation record shows.
+- [x] **AC8.** A representative changed profile-consumption path has reproducible source-bound observation evidence, as the predeclared bounded observation record shows.
 
 - [x] **AC9.** Unselected trial-stub declarations in included sources are inert, as inclusion and matching-name fixtures show.
 
@@ -70,3 +70,6 @@ W05 retains two source-bound native creations that failed the isolation readback
 - **R4.** [Dispatched bundle transport](https://github.com/m2ux/prosiform/blob/cbcfd090ae48b4df6e62edd5913aada151c1cd2a/src/prosiform/cli.py#L4674) — existing run mapping carried to child builds.
 
 - **R5.** [Stub declaration issue](https://github.com/m2ux/prosiform/issues/893) — source requirements for inactive declarations, entry activation and preserved trial behavior.
+
+- **R6.** [Bounded consumption evidence](https://github.com/m2ux/prosiform/blob/d171e6728e7e6973d2d11ef654a329d24f0fcf4d/artifacts/planning/2026-11-29-894-i20-e02-w05-bounded-profile-consumption-evidence/README.md) — source-bound native receipts and retained failures.
+- **R7.** [Integration review](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/agent-review.json) — exact-head criteria, source and execution review.

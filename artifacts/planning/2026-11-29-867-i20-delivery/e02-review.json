@@ -2,8 +2,9 @@
   "number": 901,
   "html_url": "https://github.com/m2ux/prosiform/pull/901",
   "draft": true,
-  "head": "74f1b7ce1ae4989ee89c5aa0139e467052055567",
+  "head": "916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85",
   "head_ref": "i20/e02/main",
   "base": "dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f",
-  "base_ref": "main"
+  "base_ref": "main",
+  "phase": "final evidence published before ready and board handoff"
 }

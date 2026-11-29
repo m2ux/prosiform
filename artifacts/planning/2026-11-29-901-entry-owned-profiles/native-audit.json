@@ -1,0 +1,78 @@
+{
+  "product_revision": "916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85",
+  "passed_consumption_witness": true,
+  "task_created_contexts": 4,
+  "task_turn_start_requests": 2,
+  "observations": [
+    {
+      "phase": "initial",
+      "arm": "fixture",
+      "raw_sha256": "2e439622e9ce794c96d8a22c490539c080977a830a295601eac7bc3454e6b430",
+      "created_contexts": 1,
+      "turn_start_requests": 0,
+      "dynamic_tool_calls": 0,
+      "native_children": 0,
+      "copied_auth_absent": true,
+      "outcome": "stopped before inference at sandbox readback gate"
+    },
+    {
+      "phase": "initial",
+      "arm": "production",
+      "raw_sha256": "30432480acccfcacf4db839d81c8ea88552852469d8bc5006e5710a13d8ba5b2",
+      "created_contexts": 1,
+      "turn_start_requests": 0,
+      "dynamic_tool_calls": 0,
+      "native_children": 0,
+      "copied_auth_absent": true,
+      "outcome": "stopped before inference at sandbox readback gate"
+    },
+    {
+      "phase": "follow-up",
+      "arm": "fixture",
+      "raw_sha256": "ddd66793405227e9df34df8a3c0c85d646b4eec99d91b70b470c60249f2bec8a",
+      "created_contexts": 1,
+      "turn_start_requests": 1,
+      "dynamic_tool_calls": 2,
+      "native_children": 0,
+      "copied_auth_absent": true,
+      "selected_read_completed_before_write": true,
+      "typed_result": {
+        "board_number": 810001
+      },
+      "final_cumulative_usage_once": {
+        "totalTokens": 56979,
+        "inputTokens": 56762,
+        "cachedInputTokens": 43648,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 217,
+        "reasoningOutputTokens": 38
+      },
+      "uncached_input_tokens": 13114
+    },
+    {
+      "phase": "follow-up",
+      "arm": "production",
+      "raw_sha256": "a7558857ac9f7cf7d3314aa908d28dde56bc1ad60c38b0a76df85fb4f45f7fad",
+      "created_contexts": 1,
+      "turn_start_requests": 1,
+      "dynamic_tool_calls": 2,
+      "native_children": 0,
+      "copied_auth_absent": true,
+      "selected_read_completed_before_write": true,
+      "typed_result": {
+        "board_number": 820002
+      },
+      "final_cumulative_usage_once": {
+        "totalTokens": 55247,
+        "inputTokens": 55025,
+        "cachedInputTokens": 42752,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 222,
+        "reasoningOutputTokens": 44
+      },
+      "uncached_input_tokens": 12273
+    }
+  ],
+  "native_cost_usd": null,
+  "scope": "Two synthetic profile consumers; no classifier trial, performance parity or population reliability claim."
+}

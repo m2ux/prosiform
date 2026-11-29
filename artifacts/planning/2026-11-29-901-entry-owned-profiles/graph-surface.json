@@ -1,0 +1,1896 @@
+{
+  "summary": {
+    "changed_count": 136,
+    "affected_count": 67,
+    "changed_files": 705,
+    "risk_level": "critical"
+  },
+  "changed_symbols": [
+    {
+      "id": "Section:README.md:L1:<img src=\"docs/images/prosiform-mark.svg\" alt=\"\" height=\"32\"> Prosiform",
+      "name": "<img src=\"docs/images/prosiform-mark.svg\" alt=\"\" height=\"32\"> Prosiform",
+      "type": "Section",
+      "filePath": "README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:README.md:L35:Installation",
+      "name": "Installation",
+      "type": "Section",
+      "filePath": "README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:README.md:L44:Current Source Metadata",
+      "name": "Current Source Metadata",
+      "type": "Section",
+      "filePath": "README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:checks/tests/test_corpus_run.py:test_settings_in_presets_are_declared",
+      "name": "test_settings_in_presets_are_declared",
+      "type": "Function",
+      "filePath": "checks/tests/test_corpus_run.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:docs/bundles.md:L1:Bundles",
+      "name": "Bundles",
+      "type": "Section",
+      "filePath": "docs/bundles.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:docs/bundles.md:L24:Derived names",
+      "name": "Derived names",
+      "type": "Section",
+      "filePath": "docs/bundles.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:docs/dispatch.md:L1:Dispatch",
+      "name": "Dispatch",
+      "type": "Section",
+      "filePath": "docs/dispatch.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:docs/dispatch.md:L17:What a dispatch changes",
+      "name": "What a dispatch changes",
+      "type": "Section",
+      "filePath": "docs/dispatch.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:docs/glossary.md:L1:Glossary",
+      "name": "Glossary",
+      "type": "Section",
+      "filePath": "docs/glossary.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:docs/glossary.md:L17:Sources",
+      "name": "Sources",
+      "type": "Section",
+      "filePath": "docs/glossary.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:docs/glossary.md:L37:References",
+      "name": "References",
+      "type": "Section",
+      "filePath": "docs/glossary.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:docs/selection.md:L1:Selection",
+      "name": "Selection",
+      "type": "Section",
+      "filePath": "docs/selection.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:docs/selection.md:L34:Presets in force",
+      "name": "Presets in force",
+      "type": "Section",
+      "filePath": "docs/selection.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:docs/selection.md:L51:Independent Choices In Practice",
+      "name": "Independent Choices In Practice",
+      "type": "Section",
+      "filePath": "docs/selection.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:docs/selection.md:L55:Shared Profile Binding",
+      "name": "Shared Profile Binding",
+      "type": "Section",
+      "filePath": "docs/selection.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:docs/selection.md:L76:The substitution mapping",
+      "name": "The substitution mapping",
+      "type": "Section",
+      "filePath": "docs/selection.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:docs/sources.md:L1:Sources",
+      "name": "Sources",
+      "type": "Section",
+      "filePath": "docs/sources.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:docs/sources.md:L40:Frontmatter",
+      "name": "Frontmatter",
+      "type": "Section",
+      "filePath": "docs/sources.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:docs/validation.md:L1:Validation",
+      "name": "Validation",
+      "type": "Section",
+      "filePath": "docs/validation.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:docs/validation.md:L74:What a run refuses",
+      "name": "What a run refuses",
+      "type": "Section",
+      "filePath": "docs/validation.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:evals/diagram-following/test_score.py:choice_source",
+      "name": "choice_source",
+      "type": "Function",
+      "filePath": "evals/diagram-following/test_score.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:evals/diagram-following/test_workflow.py:test_the_real_target_of_a_preset_deferral_leads_elsewhere",
+      "name": "test_the_real_target_of_a_preset_deferral_leads_elsewhere",
+      "type": "Function",
+      "filePath": "evals/diagram-following/test_workflow.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:evals/diagram-following/test_workflow.py:test_bundle_reference_selects_declared_presets_and_reads_qualified_output",
+      "name": "test_bundle_reference_selects_declared_presets_and_reads_qualified_output",
+      "type": "Function",
+      "filePath": "evals/diagram-following/test_workflow.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:evals/diagram-following/workflow.py:_run_choices",
+      "name": "_run_choices",
+      "type": "Function",
+      "filePath": "evals/diagram-following/workflow.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:example/project-lifecycle/README.md:L1:Project Lifecycle Example",
+      "name": "Project Lifecycle Example",
+      "type": "Section",
+      "filePath": "example/project-lifecycle/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:example/project-lifecycle/README.md:L61:Ports and adapters",
+      "name": "Ports and adapters",
+      "type": "Section",
+      "filePath": "example/project-lifecycle/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:invocation.md:L1:Invocation",
+      "name": "Invocation",
+      "type": "Section",
+      "filePath": "invocation.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:invocation.md:L15:Options",
+      "name": "Options",
+      "type": "Section",
+      "filePath": "invocation.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:invocation.md:L50:Preset Listing",
+      "name": "Preset Listing",
+      "type": "Section",
+      "filePath": "invocation.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:invocation.md:L90:Conversion metadata",
+      "name": "Conversion metadata",
+      "type": "Section",
+      "filePath": "invocation.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:invocation.md:L119:Bundling",
+      "name": "Bundling",
+      "type": "Section",
+      "filePath": "invocation.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:substs",
+      "name": "substs",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:stated_once",
+      "name": "stated_once",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:agreed",
+      "name": "agreed",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:src/prosiform/cli.py:agreed.substitutes@775:4",
+      "name": "substitutes",
+      "type": "Property",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:src/prosiform/cli.py:Governed",
+      "name": "Governed",
+      "type": "Class",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:src/prosiform/cli.py:Governed.scope",
+      "name": "scope",
+      "type": "Property",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:src/prosiform/cli.py:Governed.declarations",
+      "name": "declarations",
+      "type": "Property",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:routed",
+      "name": "routed",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:layer",
+      "name": "layer",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:briefed",
+      "name": "briefed",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:stubbed",
+      "name": "stubbed",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:checked_models",
+      "name": "checked_models",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:run_names",
+      "name": "run_names",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:entry_pairs",
+      "name": "entry_pairs",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:staked",
+      "name": "staked",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:stub_off_entry",
+      "name": "stub_off_entry",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:choice_context",
+      "name": "choice_context",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:traverse",
+      "name": "traverse",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:traverse.load@3070:4",
+      "name": "load",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:dispatch_choices",
+      "name": "dispatch_choices",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:substituted",
+      "name": "substituted",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:src/prosiform/cli.py:Bundled",
+      "name": "Bundled",
+      "type": "Class",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:src/prosiform/cli.py:Bundled.run_pairs",
+      "name": "run_pairs",
+      "type": "Property",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:src/prosiform/cli.py:Bundled.in_force#0",
+      "name": "in_force",
+      "type": "Method",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:bundle_one",
+      "name": "bundle_one",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:bundle_one.dispatched_file@4974:4",
+      "name": "dispatched_file",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/cli.py:unused_pairs",
+      "name": "unused_pairs",
+      "type": "Function",
+      "filePath": "src/prosiform/cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/closure.py:matching_presets",
+      "name": "matching_presets",
+      "type": "Function",
+      "filePath": "src/prosiform/closure.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:src/prosiform/closure.py:Redirect",
+      "name": "Redirect",
+      "type": "Class",
+      "filePath": "src/prosiform/closure.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:src/prosiform/closure.py:Redirect.layer",
+      "name": "layer",
+      "type": "Property",
+      "filePath": "src/prosiform/closure.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:src/prosiform/closure.py:Redirects",
+      "name": "Redirects",
+      "type": "Class",
+      "filePath": "src/prosiform/closure.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:src/prosiform/closure.py:Redirects.__init__#0",
+      "name": "__init__",
+      "type": "Method",
+      "filePath": "src/prosiform/closure.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:src/prosiform/closure.py:Redirects.record#6",
+      "name": "record",
+      "type": "Method",
+      "filePath": "src/prosiform/closure.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:src/prosiform/closure.py:Redirects.served#3",
+      "name": "served",
+      "type": "Method",
+      "filePath": "src/prosiform/closure.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:src/prosiform/closure.py:Substitution",
+      "name": "Substitution",
+      "type": "Class",
+      "filePath": "src/prosiform/closure.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:src/prosiform/closure.py:Substitution.configuration",
+      "name": "configuration",
+      "type": "Property",
+      "filePath": "src/prosiform/closure.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:src/prosiform/closure.py:Substitution.__post_init__#0",
+      "name": "__post_init__",
+      "type": "Method",
+      "filePath": "src/prosiform/closure.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:src/prosiform/closure.py:Substitution.stubbed#3",
+      "name": "stubbed",
+      "type": "Method",
+      "filePath": "src/prosiform/closure.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:src/prosiform/closure.py:Substitution.redirect#2",
+      "name": "redirect",
+      "type": "Method",
+      "filePath": "src/prosiform/closure.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/listing.py:details",
+      "name": "details",
+      "type": "Function",
+      "filePath": "src/prosiform/listing.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:src/prosiform/metadata.py:Preset",
+      "name": "Preset",
+      "type": "Class",
+      "filePath": "src/prosiform/metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:src/prosiform/metadata.py:Preset.subst_scope",
+      "name": "subst_scope",
+      "type": "Property",
+      "filePath": "src/prosiform/metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:src/prosiform/metadata.py:Preset.subst_location",
+      "name": "subst_location",
+      "type": "Property",
+      "filePath": "src/prosiform/metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:src/prosiform/metadata.py:Preset.stub_location",
+      "name": "stub_location",
+      "type": "Property",
+      "filePath": "src/prosiform/metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:src/prosiform/metadata.py:Conversion",
+      "name": "Conversion",
+      "type": "Class",
+      "filePath": "src/prosiform/metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:src/prosiform/metadata.py:Conversion.run_entry",
+      "name": "run_entry",
+      "type": "Property",
+      "filePath": "src/prosiform/metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:src/prosiform/metadata.py:Conversion.carried#0",
+      "name": "carried",
+      "type": "Method",
+      "filePath": "src/prosiform/metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/metadata.py:_preset",
+      "name": "_preset",
+      "type": "Function",
+      "filePath": "src/prosiform/metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/prosiform/metadata.py:_substitution",
+      "name": "_substitution",
+      "type": "Function",
+      "filePath": "src/prosiform/metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:src/prosiform/metadata.py:_substitution.fields@678:4",
+      "name": "fields",
+      "type": "Property",
+      "filePath": "src/prosiform/metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_cli.py:substituting",
+      "name": "substituting",
+      "type": "Function",
+      "filePath": "src/tests/test_cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_cli.py:test_two_selected_presets_mapping_one_key_two_ways_are_refused",
+      "name": "test_two_selected_presets_mapping_one_key_two_ways_are_refused",
+      "type": "Function",
+      "filePath": "src/tests/test_cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_cli.py:test_selected_presets_agreeing_about_a_setting_union",
+      "name": "test_selected_presets_agreeing_about_a_setting_union",
+      "type": "Function",
+      "filePath": "src/tests/test_cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_cli.py:test_a_selected_preset_disagreeing_with_default_holds_over_it",
+      "name": "test_a_selected_preset_disagreeing_with_default_holds_over_it",
+      "type": "Function",
+      "filePath": "src/tests/test_cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Variable:src/tests/test_cli.py:WORK_KIND",
+      "name": "WORK_KIND",
+      "type": "Variable",
+      "filePath": "src/tests/test_cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Variable:src/tests/test_cli.py:ROUTED_BRIEF",
+      "name": "ROUTED_BRIEF",
+      "type": "Variable",
+      "filePath": "src/tests/test_cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_cli.py:test_a_default_pair_an_alternative_agrees_with_routes_in_a_copy",
+      "name": "test_a_default_pair_an_alternative_agrees_with_routes_in_a_copy",
+      "type": "Function",
+      "filePath": "src/tests/test_cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_cli.py:test_a_subst_side_is_read_by_the_reference_grammar",
+      "name": "test_a_subst_side_is_read_by_the_reference_grammar",
+      "type": "Function",
+      "filePath": "src/tests/test_cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_cli.py:test_a_subst_pair_the_reference_grammar_reads_is_admitted",
+      "name": "test_a_subst_pair_the_reference_grammar_reads_is_admitted",
+      "type": "Function",
+      "filePath": "src/tests/test_cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_cli.py:routed",
+      "name": "routed",
+      "type": "Function",
+      "filePath": "src/tests/test_cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_cli.py:test_a_dispatching_click_s_tooltip_tags_select_its_bundle_s_presets",
+      "name": "test_a_dispatching_click_s_tooltip_tags_select_its_bundle_s_presets",
+      "type": "Function",
+      "filePath": "src/tests/test_cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_cli.py:test_a_click_tooltip_selects_presets_as_a_link_title",
+      "name": "test_a_click_tooltip_selects_presets_as_a_link_title",
+      "type": "Function",
+      "filePath": "src/tests/test_cli.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_deferred_presets.py:test_the_published_deferred_command_matches_immediate_selected_content",
+      "name": "test_the_published_deferred_command_matches_immediate_selected_content",
+      "type": "Function",
+      "filePath": "src/tests/test_deferred_presets.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_dispatch_publication.py:task",
+      "name": "task",
+      "type": "Function",
+      "filePath": "src/tests/test_dispatch_publication.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Variable:src/tests/test_dispatch_variants.py:PRESETS",
+      "name": "PRESETS",
+      "type": "Variable",
+      "filePath": "src/tests/test_dispatch_variants.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_dispatch_variants.py:test_equivalent_requests_bundle_once_under_the_contract_name",
+      "name": "test_equivalent_requests_bundle_once_under_the_contract_name",
+      "type": "Function",
+      "filePath": "src/tests/test_dispatch_variants.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_dispatch_variants.py:branching",
+      "name": "branching",
+      "type": "Function",
+      "filePath": "src/tests/test_dispatch_variants.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Variable:src/tests/test_entry_presets.py:PRESETS",
+      "name": "PRESETS",
+      "type": "Variable",
+      "filePath": "src/tests/test_entry_presets.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_entry_presets.py:test_a_later_occurrence_activates_substitution_at_the_reference_depth",
+      "name": "test_a_later_occurrence_activates_substitution_at_the_reference_depth",
+      "type": "Function",
+      "filePath": "src/tests/test_entry_presets.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_entry_presets.py:late_withheld_tree",
+      "name": "late_withheld_tree",
+      "type": "Function",
+      "filePath": "src/tests/test_entry_presets.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_entry_presets.py:test_a_body_absent_from_the_final_placement_schedules_no_dispatch",
+      "name": "test_a_body_absent_from_the_final_placement_schedules_no_dispatch",
+      "type": "Function",
+      "filePath": "src/tests/test_entry_presets.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_entry_presets.py:test_a_body_absent_from_final_placement_emits_no_self_composition_warning",
+      "name": "test_a_body_absent_from_final_placement_emits_no_self_composition_warning",
+      "type": "Function",
+      "filePath": "src/tests/test_entry_presets.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_example_project_lifecycle.py:test_an_adapter_binds_through_one_preset_and_one_link",
+      "name": "test_an_adapter_binds_through_one_preset_and_one_link",
+      "type": "Function",
+      "filePath": "src/tests/test_example_project_lifecycle.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_metadata.py:test_every_key_names_a_preset_holding_a_mapping",
+      "name": "test_every_key_names_a_preset_holding_a_mapping",
+      "type": "Function",
+      "filePath": "src/tests/test_metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_metadata.py:test_subst_holds_ordered_pairs_and_a_default_document_scope",
+      "name": "test_subst_holds_ordered_pairs_and_a_default_document_scope",
+      "type": "Function",
+      "filePath": "src/tests/test_metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_metadata.py:test_substitution_records_retain_scope_pair_order_and_lexical_origins",
+      "name": "test_substitution_records_retain_scope_pair_order_and_lexical_origins",
+      "type": "Function",
+      "filePath": "src/tests/test_metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_metadata.py:test_a_choice_line_declares_an_alternative",
+      "name": "test_a_choice_line_declares_an_alternative",
+      "type": "Function",
+      "filePath": "src/tests/test_metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_metadata.py:test_a_subst_entry_is_a_colon_pair",
+      "name": "test_a_subst_entry_is_a_colon_pair",
+      "type": "Function",
+      "filePath": "src/tests/test_metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_metadata.py:test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it",
+      "name": "test_a_subst_entry_that_is_no_colon_pair_is_refused_naming_it",
+      "type": "Function",
+      "filePath": "src/tests/test_metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_metadata.py:test_error_marks_and_no_related",
+      "name": "test_error_marks_and_no_related",
+      "type": "Function",
+      "filePath": "src/tests/test_metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_metadata.py:test_tab_and_unicode_column",
+      "name": "test_tab_and_unicode_column",
+      "type": "Function",
+      "filePath": "src/tests/test_metadata.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_preset_listing.py:test_listing_layout_keeps_each_role_and_its_declared_setting_lines",
+      "name": "test_listing_layout_keeps_each_role_and_its_declared_setting_lines",
+      "type": "Function",
+      "filePath": "src/tests/test_preset_listing.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_selection.py:test_traversal_keeps_each_selection_when_a_default_pair_redirects_its_target",
+      "name": "test_traversal_keeps_each_selection_when_a_default_pair_redirects_its_target",
+      "type": "Function",
+      "filePath": "src/tests/test_selection.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Variable:src/tests/test_stub_presets.py:STUB",
+      "name": "STUB",
+      "type": "Variable",
+      "filePath": "src/tests/test_stub_presets.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_stub_presets.py:test_an_entry_stub_holds_over_the_stage_s_own_pair",
+      "name": "test_an_entry_stub_holds_over_the_stage_s_own_pair",
+      "type": "Function",
+      "filePath": "src/tests/test_stub_presets.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:stating",
+      "name": "stating",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:stubbing",
+      "name": "stubbing",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:test_an_entry_stub_holds_over_a_documents_pair_for_one_key",
+      "name": "test_an_entry_stub_holds_over_a_documents_pair_for_one_key",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:test_a_default_pair_publishes_the_substitute_as_a_route",
+      "name": "test_a_default_pair_publishes_the_substitute_as_a_route",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:test_a_selected_presets_pair_holds_over_defaults",
+      "name": "test_a_selected_presets_pair_holds_over_defaults",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:test_a_pair_no_link_names_warns_unused_naming_its_document",
+      "name": "test_a_pair_no_link_names_warns_unused_naming_its_document",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:test_a_pair_reached_only_by_a_heading_outside_the_selection_stays_quiet",
+      "name": "test_a_pair_reached_only_by_a_heading_outside_the_selection_stays_quiet",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:test_two_tag_selections_selecting_disagreeing_pairs_are_refused",
+      "name": "test_two_tag_selections_selecting_disagreeing_pairs_are_refused",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:test_a_pair_whose_substitute_names_no_markdown_document_is_refused",
+      "name": "test_a_pair_whose_substitute_names_no_markdown_document_is_refused",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:test_a_preset_pair_reads_the_same_from_any_working_directory",
+      "name": "test_a_preset_pair_reads_the_same_from_any_working_directory",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:test_a_section_only_substitute_names_a_section_of_its_keys_document",
+      "name": "test_a_section_only_substitute_names_a_section_of_its_keys_document",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:test_two_documents_declaring_one_key_are_two_pairs",
+      "name": "test_two_documents_declaring_one_key_are_two_pairs",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:test_a_folder_side_is_refused_naming_the_entry",
+      "name": "test_a_folder_side_is_refused_naming_the_entry",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:test_a_copy_routing_its_dispatches_apart_from_the_group_places_its_own",
+      "name": "test_a_copy_routing_its_dispatches_apart_from_the_group_places_its_own",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:test_a_default_pair_in_force_for_a_copy_alone_routes_quietly",
+      "name": "test_a_default_pair_in_force_for_a_copy_alone_routes_quietly",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:test_a_copys_presets_clash_with_no_including_references",
+      "name": "test_a_copys_presets_clash_with_no_including_references",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:test_two_including_references_mapping_one_key_apart_are_refused",
+      "name": "test_two_including_references_mapping_one_key_apart_are_refused",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_subst.py:test_a_copys_route_stays_quiet_beside_a_groups_ordinary_pair",
+      "name": "test_a_copys_route_stays_quiet_beside_a_groups_ordinary_pair",
+      "type": "Function",
+      "filePath": "src/tests/test_subst.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_variant_integrity.py:test_variant_substitutions_to_distinct_sections_route_each_pair",
+      "name": "test_variant_substitutions_to_distinct_sections_route_each_pair",
+      "type": "Function",
+      "filePath": "src/tests/test_variant_integrity.py",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:src/tests/test_variant_integrity.py:test_a_pair_used_by_one_variant_routes_another_variants_pair_alike",
+      "name": "test_a_pair_used_by_one_variant_routes_another_variants_pair_alike",
+      "type": "Function",
+      "filePath": "src/tests/test_variant_integrity.py",
+      "change_type": "touched"
+    }
+  ],
+  "affected_processes": [
+    {
+      "id": "proc_0_file_heading",
+      "name": "File_heading → Identity",
+      "process_type": "cross_community",
+      "step_count": 10,
+      "changed_steps": [
+        {
+          "symbol": "redirect",
+          "step": 8
+        },
+        {
+          "symbol": "record",
+          "step": 9
+        }
+      ]
+    },
+    {
+      "id": "proc_21_group",
+      "name": "Group → Matching_presets",
+      "process_type": "cross_community",
+      "step_count": 9,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 9
+        }
+      ]
+    },
+    {
+      "id": "proc_31_dispatch_choices",
+      "name": "Dispatch_choices → Input_failure",
+      "process_type": "intra_community",
+      "step_count": 7,
+      "changed_steps": [
+        {
+          "symbol": "dispatch_choices",
+          "step": 1
+        },
+        {
+          "symbol": "choice_context",
+          "step": 2
+        },
+        {
+          "symbol": "routed",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "proc_40_dispatch_choices",
+      "name": "Dispatch_choices → Single_line",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "dispatch_choices",
+          "step": 1
+        },
+        {
+          "symbol": "choice_context",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_41_dispatch_choices",
+      "name": "Dispatch_choices → Parent_document",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "dispatch_choices",
+          "step": 1
+        },
+        {
+          "symbol": "choice_context",
+          "step": 2
+        },
+        {
+          "symbol": "routed",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "proc_43_staked",
+      "name": "Staked → Headings",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "staked",
+          "step": 1
+        },
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_58_placement",
+      "name": "Placement → Located",
+      "process_type": "intra_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "briefed",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_74_activated",
+      "name": "Activated → _run_choices",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "_run_choices",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "proc_84_dispatches",
+      "name": "Dispatches → Selection_name",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "dispatched_file",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_86_bundle_one",
+      "name": "Bundle_one → Of",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "bundle_one",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_89_placement",
+      "name": "Placement → Picks",
+      "process_type": "intra_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "briefed",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_143_dispatches",
+      "name": "Dispatches → Colliding",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "dispatched_file",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_144_dispatches",
+      "name": "Dispatches → Selection_text",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "dispatched_file",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_146_bundle_one",
+      "name": "Bundle_one → In_force",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "in_force",
+          "step": 3
+        },
+        {
+          "symbol": "bundle_one",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_150_joined",
+      "name": "Joined → Preset_refusal",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "agreed",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_161_group",
+      "name": "Group → Identity",
+      "process_type": "cross_community",
+      "step_count": 10,
+      "changed_steps": [
+        {
+          "symbol": "redirect",
+          "step": 8
+        },
+        {
+          "symbol": "record",
+          "step": 9
+        }
+      ]
+    },
+    {
+      "id": "proc_179_briefed",
+      "name": "Briefed → Matching_presets",
+      "process_type": "cross_community",
+      "step_count": 8,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 8
+        }
+      ]
+    },
+    {
+      "id": "proc_185_dispatch_choices",
+      "name": "Dispatch_choices → Regions",
+      "process_type": "cross_community",
+      "step_count": 7,
+      "changed_steps": [
+        {
+          "symbol": "dispatch_choices",
+          "step": 1
+        },
+        {
+          "symbol": "choice_context",
+          "step": 2
+        },
+        {
+          "symbol": "routed",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "proc_189_governing",
+      "name": "Governing → Input_failure",
+      "process_type": "intra_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_198_staked",
+      "name": "Staked → Parent_document",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "staked",
+          "step": 1
+        },
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_210_resolved",
+      "name": "Resolved → Located",
+      "process_type": "intra_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "briefed",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_239_prepared",
+      "name": "Prepared → Identity",
+      "process_type": "cross_community",
+      "step_count": 10,
+      "changed_steps": [
+        {
+          "symbol": "redirect",
+          "step": 8
+        },
+        {
+          "symbol": "record",
+          "step": 9
+        }
+      ]
+    },
+    {
+      "id": "proc_256_lifted",
+      "name": "Lifted → Matching_presets",
+      "process_type": "cross_community",
+      "step_count": 7,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 7
+        }
+      ]
+    },
+    {
+      "id": "proc_264_resolved",
+      "name": "Resolved → Input_failure",
+      "process_type": "intra_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_287_resolved",
+      "name": "Resolved → Picks",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "briefed",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_295_target",
+      "name": "Target → Identity",
+      "process_type": "cross_community",
+      "step_count": 8,
+      "changed_steps": [
+        {
+          "symbol": "redirect",
+          "step": 6
+        },
+        {
+          "symbol": "record",
+          "step": 7
+        }
+      ]
+    },
+    {
+      "id": "proc_311_picked",
+      "name": "Picked → Matching_presets",
+      "process_type": "cross_community",
+      "step_count": 7,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 7
+        }
+      ]
+    },
+    {
+      "id": "proc_315_staked",
+      "name": "Staked → Regions",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "staked",
+          "step": 1
+        },
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_317_staked",
+      "name": "Staked → Input_failure",
+      "process_type": "intra_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "staked",
+          "step": 1
+        },
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_320_bundle_one",
+      "name": "Bundle_one → Hold",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "bundle_one",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_324_staked",
+      "name": "Staked → Single_line",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "staked",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_333_intended",
+      "name": "Intended → Identity",
+      "process_type": "cross_community",
+      "step_count": 8,
+      "changed_steps": [
+        {
+          "symbol": "redirect",
+          "step": 6
+        },
+        {
+          "symbol": "record",
+          "step": 7
+        }
+      ]
+    },
+    {
+      "id": "proc_349_dispatches",
+      "name": "Dispatches → Matching_presets",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 4
+        },
+        {
+          "symbol": "dispatched_file",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_354_bundle_one",
+      "name": "Bundle_one → Input_failure",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "bundle_one",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_363_bundle_one",
+      "name": "Bundle_one → Is_markdown",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "bundle_one",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_366_dispatched_link",
+      "name": "Dispatched_link → Identity",
+      "process_type": "cross_community",
+      "step_count": 8,
+      "changed_steps": [
+        {
+          "symbol": "redirect",
+          "step": 6
+        },
+        {
+          "symbol": "record",
+          "step": 7
+        }
+      ]
+    },
+    {
+      "id": "proc_382_checked_models",
+      "name": "Checked_models → Matching_presets",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 4
+        },
+        {
+          "symbol": "checked_models",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_385_checked_models",
+      "name": "Checked_models → Names",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "checked_models",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_386_placement",
+      "name": "Placement → Input_failure",
+      "process_type": "intra_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "briefed",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_395_directives",
+      "name": "Directives → Identity",
+      "process_type": "cross_community",
+      "step_count": 8,
+      "changed_steps": [
+        {
+          "symbol": "redirect",
+          "step": 6
+        },
+        {
+          "symbol": "record",
+          "step": 7
+        }
+      ]
+    },
+    {
+      "id": "proc_407_entry_pairs",
+      "name": "Entry_pairs → Normalized",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "entry_pairs",
+          "step": 1
+        },
+        {
+          "symbol": "layer",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_408_dispatch_choices",
+      "name": "Dispatch_choices → Level",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "dispatch_choices",
+          "step": 1
+        },
+        {
+          "symbol": "choice_context",
+          "step": 2
+        },
+        {
+          "symbol": "routed",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "proc_410_entry_models",
+      "name": "Entry_models → Matching_presets",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_413_entry_pairs",
+      "name": "Entry_pairs → Names",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "entry_pairs",
+          "step": 1
+        },
+        {
+          "symbol": "run_names",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_433_joined",
+      "name": "Joined → Normalized",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "agreed",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_436_governing",
+      "name": "Governing → Matching_presets",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_438_governing",
+      "name": "Governing → Regions",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_444_rewritten_preamble",
+      "name": "Rewritten_preamble → Identity",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "redirect",
+          "step": 4
+        },
+        {
+          "symbol": "record",
+          "step": 5
+        }
+      ]
+    },
+    {
+      "id": "proc_451_entry_pairs",
+      "name": "Entry_pairs → Decoded",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "entry_pairs",
+          "step": 1
+        },
+        {
+          "symbol": "layer",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_453_entry_pairs",
+      "name": "Entry_pairs → Components",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "entry_pairs",
+          "step": 1
+        },
+        {
+          "symbol": "layer",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_454_bundle_one",
+      "name": "Bundle_one → Answer",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "bundle_one",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_456_staked",
+      "name": "Staked → Level",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "staked",
+          "step": 1
+        },
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_457_joined",
+      "name": "Joined → Matching_presets",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 3
+        },
+        {
+          "symbol": "agreed",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_469_joined",
+      "name": "Joined → Decoded",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "agreed",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_471_joined",
+      "name": "Joined → Components",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "agreed",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_473_stated_once",
+      "name": "Stated_once → Normalized",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "stated_once",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_475_placement",
+      "name": "Placement → Matching_presets",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_477_resolved",
+      "name": "Resolved → Regions",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_481_entry_pairs",
+      "name": "Entry_pairs → Admissible",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "entry_pairs",
+          "step": 1
+        },
+        {
+          "symbol": "layer",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_492_staked",
+      "name": "Staked → Matching_presets",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 3
+        },
+        {
+          "symbol": "staked",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_497_joined",
+      "name": "Joined → Admissible",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "agreed",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_505_stated_once",
+      "name": "Stated_once → Components",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "stated_once",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_524_placement",
+      "name": "Placement → Identity",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "briefed",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_531_stated_once",
+      "name": "Stated_once → Decoded",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "stated_once",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_538_joined",
+      "name": "Joined → Identity",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "agreed",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_550_resolved",
+      "name": "Resolved → Identity",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "briefed",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_551_stated_once",
+      "name": "Stated_once → Admissible",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "stated_once",
+          "step": 1
+        }
+      ]
+    }
+  ]
+}

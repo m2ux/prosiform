@@ -35,8 +35,9 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 | [next-blockers.json](next-blockers.json) | E02 prerequisite outputs absent from main; no eligible unit |
 | [w06-dependency-review.txt](w06-dependency-review.txt) | Validated execution split and unchanged epic priority map |
 | [baseline.md](baseline.md) | Current-main repository check evidence |
-| [e02-review-body.md](e02-review-body.md) | Current E02 epic draft body |
-| [e02-review.json](e02-review.json) | E02 epic draft identity |
+| [e02-review-body.md](e02-review-body.md) | Current E02 epic review body |
+| [e02-review.json](e02-review.json) | E02 epic review identity |
+| [E02 integration](../2026-11-29-901-entry-owned-profiles/README.md) | Measured overview, final checks and independent review |
 | [todos.md](todos.md) | Current delivery steps |
 | [plan-publication.json](plan-publication.json) | Saved issue identities and current plan validation |
 | [change-list.md](change-list.md) | Applied and held scoped plan changes |
@@ -55,4 +56,4 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 
 E01 is Done: PR #896 merges into main at dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f, and issue #870 is closed as completed. All ten E01 rows and thirteen criteria are verified. Its native evidence retains one approved four-context pair, independent actual-outcome review, cache accounting and the separate generic encrypted-target verdict.
 
-E02 remains In Progress. W00–W04 and AC1–AC7/AC9 are verified. PRs #900/#902 merge the implementation and guide/inspection into i20/e02/main at 74f1b7ce1ae4989ee89c5aa0139e467052055567. W05 bounded observation is reserved and starts with a pinned public protocol before native execution. Epic draft #901 awaits final observation and integration review. E03 and E04 remain Backlog under the confirmed priority order.
+E02 has all six work items and all nine criteria verified. PRs #900/#902 and the reviewed composition correction form i20/e02/main at 916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85. The bounded native record preserves initial setup failures and two passing profile consumers. Final integration review is complete; PR #901 publication and board handoff are being synchronized. E03 and E04 retain the confirmed priority order.

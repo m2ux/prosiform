@@ -1,0 +1,22 @@
+
+  GitNexus Analyzer (1.6.12)
+
+  GitNexus Analyzer (1.6.12)
+{"level":40,"time":1795988533876,"name":"gitnexus","msg":"[scope-resolution] 5 property read/write site(s) name a field that IS defined in this workspace, but only in another language, so per-language inference declined to link them. Queries for these fields return an empty result that does NOT mean \"unused\" — it means the definition anchor is in a different language. Affected: opened (python), stdout (python)"}
+{"level":40,"time":1795988533995,"name":"gitnexus","truncation":{"truncated":true,"entryPointCandidatesDropped":435,"entryPointsUnexplored":0,"walksCutByBudget":46,"tracesDepthCapped":3,"calleesDropped":990,"processesDropped":0},"msg":"[processes] 574 flows reported, but whole flows are MISSING: 435 of 635 candidate entry point(s) never ranked in, 0 ranked entry point(s) never traced, 0 deduplicated flow(s) dropped at maxProcesses, 3 trace(s) cut at maxTraceDepth, 990 callee(s) skipped at maxBranching, 46 walk(s) cut by the per-entry trace budget. An absent flow does NOT mean the code path does not exist."}
+[2KIncremental: changed=1, added=0, deleted=0 (skipping wipe + 617 unchanged file rows preserved)
+[2KIncremental: +22 importer(s) added to writable set (BFS depth ≤ 4)
+
+  Analysis failed: EROFS: read-only file system, open '/home/mike1/.gitnexus/registry.json.tmp.e8bab32ceff90b1b'
+Error: EROFS: read-only file system, open '/home/mike1/.gitnexus/registry.json.tmp.e8bab32ceff90b1b'
+    at async Object.open (node:internal/fs/promises:636:25)
+    at async writeFileAtomic (file:///home/mike1/.nvm/versions/node/v24.21.0/lib/node_modules/gitnexus/dist/storage/fs-atomic.js:56:20)
+    at async writeRegistry (file:///home/mike1/.nvm/versions/node/v24.21.0/lib/node_modules/gitnexus/dist/storage/repo-manager.js:688:5)
+    at async registerRepoUnlocked (file:///home/mike1/.nvm/versions/node/v24.21.0/lib/node_modules/gitnexus/dist/storage/repo-manager.js:946:5)
+    at async withRegistryLock (file:///home/mike1/.nvm/versions/node/v24.21.0/lib/node_modules/gitnexus/dist/storage/repo-manager.js:484:16)
+    at async runFullAnalysisInner (file:///home/mike1/.nvm/versions/node/v24.21.0/lib/node_modules/gitnexus/dist/core/run-analyze.js:3355:29)
+    at async runFullAnalysis (file:///home/mike1/.nvm/versions/node/v24.21.0/lib/node_modules/gitnexus/dist/core/run-analyze.js:654:16)
+    at async analyzeCommandImpl (file:///home/mike1/.nvm/versions/node/v24.21.0/lib/node_modules/gitnexus/dist/cli/analyze.js:1155:24)
+    at async analyzeCommand (file:///home/mike1/.nvm/versions/node/v24.21.0/lib/node_modules/gitnexus/dist/cli/analyze.js:585:9)
+    at async analyzeOrWatchCommandWithRunnerIdentity (file:///home/mike1/.nvm/versions/node/v24.21.0/lib/node_modules/gitnexus/dist/cli/analyze.js:610:5)
+sbx: exit 1; writable: /tmp /home/mike1/projects/dev/md-composer/.project/main/.worktrees/pr/901 (name more with SBX_EXTRA_ROOTS=dir1:dir2)

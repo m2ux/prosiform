@@ -1,0 +1,1336 @@
+[
+  {
+    "requested": {
+      "id": "proc_0_file_heading",
+      "name": "File_heading → Identity",
+      "process_type": "cross_community",
+      "step_count": 10,
+      "changed_steps": [
+        {
+          "symbol": "redirect",
+          "step": 8
+        },
+        {
+          "symbol": "record",
+          "step": 9
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_0_file_heading | File_heading → Identity | 10 | 1 | Function:src/prosiform/bundle.py:file_heading | file_heading | src/prosiform/bundle.py | 800 | 819 |\n| proc_0_file_heading | File_heading → Identity | 10 | 2 | Function:src/prosiform/bundle.py:shown_text | shown_text | src/prosiform/bundle.py | 438 | 467 |\n| proc_0_file_heading | File_heading → Identity | 10 | 3 | Function:src/prosiform/bundle.py:emitted_visible | emitted_visible | src/prosiform/bundle.py | 369 | 435 |\n| proc_0_file_heading | File_heading → Identity | 10 | 4 | Function:src/prosiform/closure.py:withholding_target | withholding_target | src/prosiform/closure.py | 936 | 952 |\n| proc_0_file_heading | File_heading → Identity | 10 | 5 | Function:src/prosiform/closure.py:resolvable | resolvable | src/prosiform/closure.py | 955 | 973 |\n| proc_0_file_heading | File_heading → Identity | 10 | 6 | Function:src/prosiform/closure.py:named | named | src/prosiform/closure.py | 976 | 997 |\n| proc_0_file_heading | File_heading → Identity | 10 | 7 | Function:src/prosiform/closure.py:inside | inside | src/prosiform/closure.py | 888 | 914 |\n| proc_0_file_heading | File_heading → Identity | 10 | 8 | Method:src/prosiform/closure.py:Substitution.redirect#2 | redirect | src/prosiform/closure.py | 352 | 403 |\n| proc_0_file_heading | File_heading → Identity | 10 | 9 | Method:src/prosiform/closure.py:Redirects.record#6 | record | src/prosiform/closure.py | 216 | 245 |\n| proc_0_file_heading | File_heading → Identity | 10 | 10 | Function:src/prosiform/closure.py:identity | identity | src/prosiform/closure.py | 170 | 182 |",
+      "row_count": 10
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_21_group",
+      "name": "Group → Matching_presets",
+      "process_type": "cross_community",
+      "step_count": 9,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 9
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_21_group | Group → Matching_presets | 9 | 1 | Method:src/prosiform/dispatch.py:Placing.group#1 | group | src/prosiform/dispatch.py | 948 | 1062 |\n| proc_21_group | Group → Matching_presets | 9 | 2 | Method:src/prosiform/dispatch.py:Placing.close#0 | close | src/prosiform/dispatch.py | 840 | 845 |\n| proc_21_group | Group → Matching_presets | 9 | 3 | Method:src/prosiform/dispatch.py:Placing.place#4 | place | src/prosiform/dispatch.py | 847 | 918 |\n| proc_21_group | Group → Matching_presets | 9 | 4 | Method:src/prosiform/dispatch.py:Placing.looping#1 | looping | src/prosiform/dispatch.py | 705 | 745 |\n| proc_21_group | Group → Matching_presets | 9 | 5 | Function:src/prosiform/dispatch.py:Placing.looping.walk@720:8#1 | walk | src/prosiform/dispatch.py | 721 | 743 |\n| proc_21_group | Group → Matching_presets | 9 | 6 | Method:src/prosiform/dispatch.py:Placing.brief_of#1 | brief_of | src/prosiform/dispatch.py | 697 | 703 |\n| proc_21_group | Group → Matching_presets | 9 | 7 | Function:src/prosiform/closure.py:briefing | briefing | src/prosiform/closure.py | 727 | 744 |\n| proc_21_group | Group → Matching_presets | 9 | 8 | Function:src/prosiform/closure.py:brief_of | brief_of | src/prosiform/closure.py | 621 | 638 |\n| proc_21_group | Group → Matching_presets | 9 | 9 | Function:src/prosiform/closure.py:matching_presets | matching_presets | src/prosiform/closure.py | 120 | 147 |",
+      "row_count": 9
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_31_dispatch_choices",
+      "name": "Dispatch_choices → Input_failure",
+      "process_type": "intra_community",
+      "step_count": 7,
+      "changed_steps": [
+        {
+          "symbol": "dispatch_choices",
+          "step": 1
+        },
+        {
+          "symbol": "choice_context",
+          "step": 2
+        },
+        {
+          "symbol": "routed",
+          "step": 4
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_31_dispatch_choices | Dispatch_choices → Input_failure | 7 | 1 | Function:src/prosiform/cli.py:dispatch_choices | dispatch_choices | src/prosiform/cli.py | 3428 | 3485 |\n| proc_31_dispatch_choices | Dispatch_choices → Input_failure | 7 | 2 | Function:src/prosiform/cli.py:choice_context | choice_context | src/prosiform/cli.py | 2880 | 2997 |\n| proc_31_dispatch_choices | Dispatch_choices → Input_failure | 7 | 3 | Function:src/prosiform/cli.py:local_choices | local_choices | src/prosiform/cli.py | 993 | 1044 |\n| proc_31_dispatch_choices | Dispatch_choices → Input_failure | 7 | 4 | Function:src/prosiform/cli.py:routed | routed | src/prosiform/cli.py | 925 | 990 |\n| proc_31_dispatch_choices | Dispatch_choices → Input_failure | 7 | 5 | Function:src/prosiform/cli.py:selection | selection | src/prosiform/cli.py | 2113 | 2151 |\n| proc_31_dispatch_choices | Dispatch_choices → Input_failure | 7 | 6 | Function:src/prosiform/cli.py:rooted | rooted | src/prosiform/cli.py | 2078 | 2110 |\n| proc_31_dispatch_choices | Dispatch_choices → Input_failure | 7 | 7 | Function:src/prosiform/cli.py:input_failure | input_failure | src/prosiform/cli.py | 475 | 501 |",
+      "row_count": 7
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_40_dispatch_choices",
+      "name": "Dispatch_choices → Single_line",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "dispatch_choices",
+          "step": 1
+        },
+        {
+          "symbol": "choice_context",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_40_dispatch_choices | Dispatch_choices → Single_line | 6 | 1 | Function:src/prosiform/cli.py:dispatch_choices | dispatch_choices | src/prosiform/cli.py | 3428 | 3485 |\n| proc_40_dispatch_choices | Dispatch_choices → Single_line | 6 | 2 | Function:src/prosiform/cli.py:choice_context | choice_context | src/prosiform/cli.py | 2880 | 2997 |\n| proc_40_dispatch_choices | Dispatch_choices → Single_line | 6 | 3 | Function:src/prosiform/cli.py:local_choices | local_choices | src/prosiform/cli.py | 993 | 1044 |\n| proc_40_dispatch_choices | Dispatch_choices → Single_line | 6 | 4 | Function:src/prosiform/choice_groups.py:collect | collect | src/prosiform/choice_groups.py | 95 | 108 |\n| proc_40_dispatch_choices | Dispatch_choices → Single_line | 6 | 5 | Function:src/prosiform/choice_groups.py:group_identity | group_identity | src/prosiform/choice_groups.py | 82 | 92 |\n| proc_40_dispatch_choices | Dispatch_choices → Single_line | 6 | 6 | Function:src/prosiform/tags.py:single_line | single_line | src/prosiform/tags.py | 30 | 39 |",
+      "row_count": 6
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_41_dispatch_choices",
+      "name": "Dispatch_choices → Parent_document",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "dispatch_choices",
+          "step": 1
+        },
+        {
+          "symbol": "choice_context",
+          "step": 2
+        },
+        {
+          "symbol": "routed",
+          "step": 4
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_41_dispatch_choices | Dispatch_choices → Parent_document | 6 | 1 | Function:src/prosiform/cli.py:dispatch_choices | dispatch_choices | src/prosiform/cli.py | 3428 | 3485 |\n| proc_41_dispatch_choices | Dispatch_choices → Parent_document | 6 | 2 | Function:src/prosiform/cli.py:choice_context | choice_context | src/prosiform/cli.py | 2880 | 2997 |\n| proc_41_dispatch_choices | Dispatch_choices → Parent_document | 6 | 3 | Function:src/prosiform/cli.py:local_choices | local_choices | src/prosiform/cli.py | 993 | 1044 |\n| proc_41_dispatch_choices | Dispatch_choices → Parent_document | 6 | 4 | Function:src/prosiform/cli.py:routed | routed | src/prosiform/cli.py | 925 | 990 |\n| proc_41_dispatch_choices | Dispatch_choices → Parent_document | 6 | 5 | Function:src/prosiform/cli.py:preambled | preambled | src/prosiform/cli.py | 903 | 922 |\n| proc_41_dispatch_choices | Dispatch_choices → Parent_document | 6 | 6 | Function:src/prosiform/cli.py:parent_document | parent_document | src/prosiform/cli.py | 3753 | 3757 |",
+      "row_count": 6
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_43_staked",
+      "name": "Staked → Headings",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "staked",
+          "step": 1
+        },
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_43_staked | Staked → Headings | 6 | 1 | Function:src/prosiform/cli.py:staked | staked | src/prosiform/cli.py | 2787 | 2829 |\n| proc_43_staked | Staked → Headings | 6 | 2 | Function:src/prosiform/cli.py:local_choices | local_choices | src/prosiform/cli.py | 993 | 1044 |\n| proc_43_staked | Staked → Headings | 6 | 3 | Function:src/prosiform/cli.py:routed | routed | src/prosiform/cli.py | 925 | 990 |\n| proc_43_staked | Staked → Headings | 6 | 4 | Function:src/prosiform/cli.py:preambled | preambled | src/prosiform/cli.py | 903 | 922 |\n| proc_43_staked | Staked → Headings | 6 | 5 | Function:src/prosiform/bundle.py:carries_title | carries_title | src/prosiform/bundle.py | 774 | 779 |\n| proc_43_staked | Staked → Headings | 6 | 6 | Method:src/prosiform/bundle.py:Group.headings#0 | headings | src/prosiform/bundle.py | 226 | 228 |",
+      "row_count": 6
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_58_placement",
+      "name": "Placement → Located",
+      "process_type": "intra_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "briefed",
+          "step": 3
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_58_placement | Placement → Located | 5 | 1 | Function:src/prosiform/cli.py:placement | placement | src/prosiform/cli.py | 3760 | 3837 |\n| proc_58_placement | Placement → Located | 5 | 2 | Function:src/prosiform/cli.py:placement.place@3792:4 | place | src/prosiform/cli.py | 3793 | 3825 |\n| proc_58_placement | Placement → Located | 5 | 3 | Function:src/prosiform/cli.py:briefed | briefed | src/prosiform/cli.py | 2585 | 2634 |\n| proc_58_placement | Placement → Located | 5 | 4 | Function:src/prosiform/cli.py:alternative_brief | alternative_brief | src/prosiform/cli.py | 884 | 900 |\n| proc_58_placement | Placement → Located | 5 | 5 | Function:src/prosiform/cli.py:located | located | src/prosiform/cli.py | 4569 | 4579 |",
+      "row_count": 5
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_74_activated",
+      "name": "Activated → _run_choices",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "_run_choices",
+          "step": 4
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_74_activated | Activated → _run_choices | 4 | 1 | Function:evals/diagram-following/workflow.py:activated | activated | evals/diagram-following/workflow.py | 1463 | 1482 |\n| proc_74_activated | Activated → _run_choices | 4 | 2 | Function:evals/diagram-following/workflow.py:bundle_set_walk.activate@1633:4 | activate | evals/diagram-following/workflow.py | 1634 | 1647 |\n| proc_74_activated | Activated → _run_choices | 4 | 3 | Function:evals/diagram-following/workflow.py:effective_presets | effective_presets | evals/diagram-following/workflow.py | 712 | 716 |\n| proc_74_activated | Activated → _run_choices | 4 | 4 | Function:evals/diagram-following/workflow.py:_run_choices | _run_choices | evals/diagram-following/workflow.py | 719 | 756 |",
+      "row_count": 4
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_84_dispatches",
+      "name": "Dispatches → Selection_name",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "dispatched_file",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_84_dispatches | Dispatches → Selection_name | 4 | 1 | Function:src/prosiform/candidate.py:dispatches | dispatches | src/prosiform/candidate.py | 1228 | 1279 |\n| proc_84_dispatches | Dispatches → Selection_name | 4 | 2 | Function:src/prosiform/cli.py:bundle_one.dispatched_file@4974:4 | dispatched_file | src/prosiform/cli.py | 4975 | 4983 |\n| proc_84_dispatches | Dispatches → Selection_name | 4 | 3 | Function:src/prosiform/cli.py:bundle_file | bundle_file | src/prosiform/cli.py | 4854 | 4856 |\n| proc_84_dispatches | Dispatches → Selection_name | 4 | 4 | Function:src/prosiform/cli.py:selection_name | selection_name | src/prosiform/cli.py | 4838 | 4851 |",
+      "row_count": 4
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_86_bundle_one",
+      "name": "Bundle_one → Of",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "bundle_one",
+          "step": 1
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_86_bundle_one | Bundle_one → Of | 4 | 1 | Function:src/prosiform/cli.py:bundle_one | bundle_one | src/prosiform/cli.py | 4922 | 5068 |\n| proc_86_bundle_one | Bundle_one → Of | 4 | 2 | Function:src/prosiform/cli.py:probe | probe | src/prosiform/cli.py | 1742 | 1755 |\n| proc_86_bundle_one | Bundle_one → Of | 4 | 3 | Function:src/prosiform/cli.py:read_declaration | read_declaration | src/prosiform/cli.py | 1715 | 1739 |\n| proc_86_bundle_one | Bundle_one → Of | 4 | 4 | Method:src/prosiform/limits.py:Limits.of#1 | of | src/prosiform/limits.py | 109 | 111 |",
+      "row_count": 4
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_89_placement",
+      "name": "Placement → Picks",
+      "process_type": "intra_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "briefed",
+          "step": 3
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_89_placement | Placement → Picks | 4 | 1 | Function:src/prosiform/cli.py:placement | placement | src/prosiform/cli.py | 3760 | 3837 |\n| proc_89_placement | Placement → Picks | 4 | 2 | Function:src/prosiform/cli.py:placement.place@3792:4 | place | src/prosiform/cli.py | 3793 | 3825 |\n| proc_89_placement | Placement → Picks | 4 | 3 | Function:src/prosiform/cli.py:briefed | briefed | src/prosiform/cli.py | 2585 | 2634 |\n| proc_89_placement | Placement → Picks | 4 | 4 | Function:src/prosiform/tags.py:picks | picks | src/prosiform/tags.py | 20 | 22 |",
+      "row_count": 4
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_143_dispatches",
+      "name": "Dispatches → Colliding",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "dispatched_file",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_143_dispatches | Dispatches → Colliding | 3 | 1 | Function:src/prosiform/candidate.py:dispatches | dispatches | src/prosiform/candidate.py | 1228 | 1279 |\n| proc_143_dispatches | Dispatches → Colliding | 3 | 2 | Function:src/prosiform/cli.py:bundle_one.dispatched_file@4974:4 | dispatched_file | src/prosiform/cli.py | 4975 | 4983 |\n| proc_143_dispatches | Dispatches → Colliding | 3 | 3 | Function:src/prosiform/cli.py:colliding | colliding | src/prosiform/cli.py | 4718 | 4729 |",
+      "row_count": 3
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_144_dispatches",
+      "name": "Dispatches → Selection_text",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "dispatched_file",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_144_dispatches | Dispatches → Selection_text | 3 | 1 | Function:src/prosiform/candidate.py:dispatches | dispatches | src/prosiform/candidate.py | 1228 | 1279 |\n| proc_144_dispatches | Dispatches → Selection_text | 3 | 2 | Function:src/prosiform/cli.py:bundle_one.dispatched_file@4974:4 | dispatched_file | src/prosiform/cli.py | 4975 | 4983 |\n| proc_144_dispatches | Dispatches → Selection_text | 3 | 3 | Function:src/prosiform/cli.py:selection_text | selection_text | src/prosiform/cli.py | 5239 | 5247 |",
+      "row_count": 3
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_146_bundle_one",
+      "name": "Bundle_one → In_force",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "in_force",
+          "step": 3
+        },
+        {
+          "symbol": "bundle_one",
+          "step": 1
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_146_bundle_one | Bundle_one → In_force | 3 | 1 | Function:src/prosiform/cli.py:bundle_one | bundle_one | src/prosiform/cli.py | 4922 | 5068 |\n| proc_146_bundle_one | Bundle_one → In_force | 3 | 2 | Function:src/prosiform/cli.py:budgets | budgets | src/prosiform/cli.py | 621 | 623 |\n| proc_146_bundle_one | Bundle_one → In_force | 3 | 3 | Method:src/prosiform/cli.py:Bundled.in_force#0 | in_force | src/prosiform/cli.py | 4897 | 4919 |",
+      "row_count": 3
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_150_joined",
+      "name": "Joined → Preset_refusal",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "agreed",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_150_joined | Joined → Preset_refusal | 3 | 1 | Function:src/prosiform/cli.py:joined | joined | src/prosiform/cli.py | 3537 | 3558 |\n| proc_150_joined | Joined → Preset_refusal | 3 | 2 | Function:src/prosiform/cli.py:agreed | agreed | src/prosiform/cli.py | 765 | 827 |\n| proc_150_joined | Joined → Preset_refusal | 3 | 3 | Function:src/prosiform/cli.py:preset_refusal | preset_refusal | src/prosiform/cli.py | 672 | 702 |",
+      "row_count": 3
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_161_group",
+      "name": "Group → Identity",
+      "process_type": "cross_community",
+      "step_count": 10,
+      "changed_steps": [
+        {
+          "symbol": "redirect",
+          "step": 8
+        },
+        {
+          "symbol": "record",
+          "step": 9
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_161_group | Group → Identity | 10 | 1 | Function:src/prosiform/bundle.py:group | group | src/prosiform/bundle.py | 1040 | 1213 |\n| proc_161_group | Group → Identity | 10 | 2 | Function:src/prosiform/bundle.py:shown_text | shown_text | src/prosiform/bundle.py | 438 | 467 |\n| proc_161_group | Group → Identity | 10 | 3 | Function:src/prosiform/bundle.py:emitted_visible | emitted_visible | src/prosiform/bundle.py | 369 | 435 |\n| proc_161_group | Group → Identity | 10 | 4 | Function:src/prosiform/closure.py:withholding_target | withholding_target | src/prosiform/closure.py | 936 | 952 |\n| proc_161_group | Group → Identity | 10 | 5 | Function:src/prosiform/closure.py:resolvable | resolvable | src/prosiform/closure.py | 955 | 973 |\n| proc_161_group | Group → Identity | 10 | 6 | Function:src/prosiform/closure.py:named | named | src/prosiform/closure.py | 976 | 997 |\n| proc_161_group | Group → Identity | 10 | 7 | Function:src/prosiform/closure.py:inside | inside | src/prosiform/closure.py | 888 | 914 |\n| proc_161_group | Group → Identity | 10 | 8 | Method:src/prosiform/closure.py:Substitution.redirect#2 | redirect | src/prosiform/closure.py | 352 | 403 |\n| proc_161_group | Group → Identity | 10 | 9 | Method:src/prosiform/closure.py:Redirects.record#6 | record | src/prosiform/closure.py | 216 | 245 |\n| proc_161_group | Group → Identity | 10 | 10 | Function:src/prosiform/closure.py:identity | identity | src/prosiform/closure.py | 170 | 182 |",
+      "row_count": 10
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_179_briefed",
+      "name": "Briefed → Matching_presets",
+      "process_type": "cross_community",
+      "step_count": 8,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 8
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_179_briefed | Briefed → Matching_presets | 8 | 1 | Method:src/prosiform/dispatch.py:Placing.briefed#4 | briefed | src/prosiform/dispatch.py | 619 | 691 |\n| proc_179_briefed | Briefed → Matching_presets | 8 | 2 | Method:src/prosiform/dispatch.py:Placing.place#4 | place | src/prosiform/dispatch.py | 847 | 918 |\n| proc_179_briefed | Briefed → Matching_presets | 8 | 3 | Method:src/prosiform/dispatch.py:Placing.looping#1 | looping | src/prosiform/dispatch.py | 705 | 745 |\n| proc_179_briefed | Briefed → Matching_presets | 8 | 4 | Function:src/prosiform/dispatch.py:Placing.looping.walk@720:8#1 | walk | src/prosiform/dispatch.py | 721 | 743 |\n| proc_179_briefed | Briefed → Matching_presets | 8 | 5 | Method:src/prosiform/dispatch.py:Placing.brief_of#1 | brief_of | src/prosiform/dispatch.py | 697 | 703 |\n| proc_179_briefed | Briefed → Matching_presets | 8 | 6 | Function:src/prosiform/closure.py:briefing | briefing | src/prosiform/closure.py | 727 | 744 |\n| proc_179_briefed | Briefed → Matching_presets | 8 | 7 | Function:src/prosiform/closure.py:brief_of | brief_of | src/prosiform/closure.py | 621 | 638 |\n| proc_179_briefed | Briefed → Matching_presets | 8 | 8 | Function:src/prosiform/closure.py:matching_presets | matching_presets | src/prosiform/closure.py | 120 | 147 |",
+      "row_count": 8
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_185_dispatch_choices",
+      "name": "Dispatch_choices → Regions",
+      "process_type": "cross_community",
+      "step_count": 7,
+      "changed_steps": [
+        {
+          "symbol": "dispatch_choices",
+          "step": 1
+        },
+        {
+          "symbol": "choice_context",
+          "step": 2
+        },
+        {
+          "symbol": "routed",
+          "step": 4
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_185_dispatch_choices | Dispatch_choices → Regions | 7 | 1 | Function:src/prosiform/cli.py:dispatch_choices | dispatch_choices | src/prosiform/cli.py | 3428 | 3485 |\n| proc_185_dispatch_choices | Dispatch_choices → Regions | 7 | 2 | Function:src/prosiform/cli.py:choice_context | choice_context | src/prosiform/cli.py | 2880 | 2997 |\n| proc_185_dispatch_choices | Dispatch_choices → Regions | 7 | 3 | Function:src/prosiform/cli.py:local_choices | local_choices | src/prosiform/cli.py | 993 | 1044 |\n| proc_185_dispatch_choices | Dispatch_choices → Regions | 7 | 4 | Function:src/prosiform/cli.py:routed | routed | src/prosiform/cli.py | 925 | 990 |\n| proc_185_dispatch_choices | Dispatch_choices → Regions | 7 | 5 | Function:src/prosiform/cli.py:preambled | preambled | src/prosiform/cli.py | 903 | 922 |\n| proc_185_dispatch_choices | Dispatch_choices → Regions | 7 | 6 | Function:src/prosiform/bundle.py:carries_title | carries_title | src/prosiform/bundle.py | 774 | 779 |\n| proc_185_dispatch_choices | Dispatch_choices → Regions | 7 | 7 | Function:src/prosiform/source.py:regions | regions | src/prosiform/source.py | 470 | 480 |",
+      "row_count": 7
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_189_governing",
+      "name": "Governing → Input_failure",
+      "process_type": "intra_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_189_governing | Governing → Input_failure | 6 | 1 | Function:src/prosiform/cli.py:governing | governing | src/prosiform/cli.py | 1157 | 1251 |\n| proc_189_governing | Governing → Input_failure | 6 | 2 | Function:src/prosiform/cli.py:local_choices | local_choices | src/prosiform/cli.py | 993 | 1044 |\n| proc_189_governing | Governing → Input_failure | 6 | 3 | Function:src/prosiform/cli.py:routed | routed | src/prosiform/cli.py | 925 | 990 |\n| proc_189_governing | Governing → Input_failure | 6 | 4 | Function:src/prosiform/cli.py:selection | selection | src/prosiform/cli.py | 2113 | 2151 |\n| proc_189_governing | Governing → Input_failure | 6 | 5 | Function:src/prosiform/cli.py:rooted | rooted | src/prosiform/cli.py | 2078 | 2110 |\n| proc_189_governing | Governing → Input_failure | 6 | 6 | Function:src/prosiform/cli.py:input_failure | input_failure | src/prosiform/cli.py | 475 | 501 |",
+      "row_count": 6
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_198_staked",
+      "name": "Staked → Parent_document",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "staked",
+          "step": 1
+        },
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_198_staked | Staked → Parent_document | 5 | 1 | Function:src/prosiform/cli.py:staked | staked | src/prosiform/cli.py | 2787 | 2829 |\n| proc_198_staked | Staked → Parent_document | 5 | 2 | Function:src/prosiform/cli.py:local_choices | local_choices | src/prosiform/cli.py | 993 | 1044 |\n| proc_198_staked | Staked → Parent_document | 5 | 3 | Function:src/prosiform/cli.py:routed | routed | src/prosiform/cli.py | 925 | 990 |\n| proc_198_staked | Staked → Parent_document | 5 | 4 | Function:src/prosiform/cli.py:preambled | preambled | src/prosiform/cli.py | 903 | 922 |\n| proc_198_staked | Staked → Parent_document | 5 | 5 | Function:src/prosiform/cli.py:parent_document | parent_document | src/prosiform/cli.py | 3753 | 3757 |",
+      "row_count": 5
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_210_resolved",
+      "name": "Resolved → Located",
+      "process_type": "intra_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "briefed",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_210_resolved | Resolved → Located | 4 | 1 | Function:src/prosiform/cli.py:resolved | resolved | src/prosiform/cli.py | 1061 | 1154 |\n| proc_210_resolved | Resolved → Located | 4 | 2 | Function:src/prosiform/cli.py:briefed | briefed | src/prosiform/cli.py | 2585 | 2634 |\n| proc_210_resolved | Resolved → Located | 4 | 3 | Function:src/prosiform/cli.py:alternative_brief | alternative_brief | src/prosiform/cli.py | 884 | 900 |\n| proc_210_resolved | Resolved → Located | 4 | 4 | Function:src/prosiform/cli.py:located | located | src/prosiform/cli.py | 4569 | 4579 |",
+      "row_count": 4
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_239_prepared",
+      "name": "Prepared → Identity",
+      "process_type": "cross_community",
+      "step_count": 10,
+      "changed_steps": [
+        {
+          "symbol": "redirect",
+          "step": 8
+        },
+        {
+          "symbol": "record",
+          "step": 9
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_239_prepared | Prepared → Identity | 10 | 1 | Function:src/prosiform/grouping.py:prepared | prepared | src/prosiform/grouping.py | 186 | 273 |\n| proc_239_prepared | Prepared → Identity | 10 | 2 | Function:src/prosiform/bundle.py:shown_text | shown_text | src/prosiform/bundle.py | 438 | 467 |\n| proc_239_prepared | Prepared → Identity | 10 | 3 | Function:src/prosiform/bundle.py:emitted_visible | emitted_visible | src/prosiform/bundle.py | 369 | 435 |\n| proc_239_prepared | Prepared → Identity | 10 | 4 | Function:src/prosiform/closure.py:withholding_target | withholding_target | src/prosiform/closure.py | 936 | 952 |\n| proc_239_prepared | Prepared → Identity | 10 | 5 | Function:src/prosiform/closure.py:resolvable | resolvable | src/prosiform/closure.py | 955 | 973 |\n| proc_239_prepared | Prepared → Identity | 10 | 6 | Function:src/prosiform/closure.py:named | named | src/prosiform/closure.py | 976 | 997 |\n| proc_239_prepared | Prepared → Identity | 10 | 7 | Function:src/prosiform/closure.py:inside | inside | src/prosiform/closure.py | 888 | 914 |\n| proc_239_prepared | Prepared → Identity | 10 | 8 | Method:src/prosiform/closure.py:Substitution.redirect#2 | redirect | src/prosiform/closure.py | 352 | 403 |\n| proc_239_prepared | Prepared → Identity | 10 | 9 | Method:src/prosiform/closure.py:Redirects.record#6 | record | src/prosiform/closure.py | 216 | 245 |\n| proc_239_prepared | Prepared → Identity | 10 | 10 | Function:src/prosiform/closure.py:identity | identity | src/prosiform/closure.py | 170 | 182 |",
+      "row_count": 10
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_256_lifted",
+      "name": "Lifted → Matching_presets",
+      "process_type": "cross_community",
+      "step_count": 7,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 7
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_256_lifted | Lifted → Matching_presets | 7 | 1 | Method:src/prosiform/dispatch.py:Placing.lifted#4 | lifted | src/prosiform/dispatch.py | 802 | 818 |\n| proc_256_lifted | Lifted → Matching_presets | 7 | 2 | Method:src/prosiform/dispatch.py:Placing.looping#1 | looping | src/prosiform/dispatch.py | 705 | 745 |\n| proc_256_lifted | Lifted → Matching_presets | 7 | 3 | Function:src/prosiform/dispatch.py:Placing.looping.walk@720:8#1 | walk | src/prosiform/dispatch.py | 721 | 743 |\n| proc_256_lifted | Lifted → Matching_presets | 7 | 4 | Method:src/prosiform/dispatch.py:Placing.brief_of#1 | brief_of | src/prosiform/dispatch.py | 697 | 703 |\n| proc_256_lifted | Lifted → Matching_presets | 7 | 5 | Function:src/prosiform/closure.py:briefing | briefing | src/prosiform/closure.py | 727 | 744 |\n| proc_256_lifted | Lifted → Matching_presets | 7 | 6 | Function:src/prosiform/closure.py:brief_of | brief_of | src/prosiform/closure.py | 621 | 638 |\n| proc_256_lifted | Lifted → Matching_presets | 7 | 7 | Function:src/prosiform/closure.py:matching_presets | matching_presets | src/prosiform/closure.py | 120 | 147 |",
+      "row_count": 7
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_264_resolved",
+      "name": "Resolved → Input_failure",
+      "process_type": "intra_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_264_resolved | Resolved → Input_failure | 6 | 1 | Function:src/prosiform/cli.py:resolved | resolved | src/prosiform/cli.py | 1061 | 1154 |\n| proc_264_resolved | Resolved → Input_failure | 6 | 2 | Function:src/prosiform/cli.py:local_choices | local_choices | src/prosiform/cli.py | 993 | 1044 |\n| proc_264_resolved | Resolved → Input_failure | 6 | 3 | Function:src/prosiform/cli.py:routed | routed | src/prosiform/cli.py | 925 | 990 |\n| proc_264_resolved | Resolved → Input_failure | 6 | 4 | Function:src/prosiform/cli.py:selection | selection | src/prosiform/cli.py | 2113 | 2151 |\n| proc_264_resolved | Resolved → Input_failure | 6 | 5 | Function:src/prosiform/cli.py:rooted | rooted | src/prosiform/cli.py | 2078 | 2110 |\n| proc_264_resolved | Resolved → Input_failure | 6 | 6 | Function:src/prosiform/cli.py:input_failure | input_failure | src/prosiform/cli.py | 475 | 501 |",
+      "row_count": 6
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_287_resolved",
+      "name": "Resolved → Picks",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "briefed",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_287_resolved | Resolved → Picks | 3 | 1 | Function:src/prosiform/cli.py:resolved | resolved | src/prosiform/cli.py | 1061 | 1154 |\n| proc_287_resolved | Resolved → Picks | 3 | 2 | Function:src/prosiform/cli.py:briefed | briefed | src/prosiform/cli.py | 2585 | 2634 |\n| proc_287_resolved | Resolved → Picks | 3 | 3 | Function:src/prosiform/tags.py:picks | picks | src/prosiform/tags.py | 20 | 22 |",
+      "row_count": 3
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_295_target",
+      "name": "Target → Identity",
+      "process_type": "cross_community",
+      "step_count": 8,
+      "changed_steps": [
+        {
+          "symbol": "redirect",
+          "step": 6
+        },
+        {
+          "symbol": "record",
+          "step": 7
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_295_target | Target → Identity | 8 | 1 | Function:src/prosiform/bundle.py:target | target | src/prosiform/bundle.py | 721 | 771 |\n| proc_295_target | Target → Identity | 8 | 2 | Function:src/prosiform/closure.py:bundled | bundled | src/prosiform/closure.py | 917 | 933 |\n| proc_295_target | Target → Identity | 8 | 3 | Function:src/prosiform/closure.py:resolvable | resolvable | src/prosiform/closure.py | 955 | 973 |\n| proc_295_target | Target → Identity | 8 | 4 | Function:src/prosiform/closure.py:named | named | src/prosiform/closure.py | 976 | 997 |\n| proc_295_target | Target → Identity | 8 | 5 | Function:src/prosiform/closure.py:inside | inside | src/prosiform/closure.py | 888 | 914 |\n| proc_295_target | Target → Identity | 8 | 6 | Method:src/prosiform/closure.py:Substitution.redirect#2 | redirect | src/prosiform/closure.py | 352 | 403 |\n| proc_295_target | Target → Identity | 8 | 7 | Method:src/prosiform/closure.py:Redirects.record#6 | record | src/prosiform/closure.py | 216 | 245 |\n| proc_295_target | Target → Identity | 8 | 8 | Function:src/prosiform/closure.py:identity | identity | src/prosiform/closure.py | 170 | 182 |",
+      "row_count": 8
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_311_picked",
+      "name": "Picked → Matching_presets",
+      "process_type": "cross_community",
+      "step_count": 7,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 7
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_311_picked | Picked → Matching_presets | 7 | 1 | Method:src/prosiform/dispatch.py:Placing.picked#3 | picked | src/prosiform/dispatch.py | 920 | 946 |\n| proc_311_picked | Picked → Matching_presets | 7 | 2 | Method:src/prosiform/dispatch.py:Placing.looping#1 | looping | src/prosiform/dispatch.py | 705 | 745 |\n| proc_311_picked | Picked → Matching_presets | 7 | 3 | Function:src/prosiform/dispatch.py:Placing.looping.walk@720:8#1 | walk | src/prosiform/dispatch.py | 721 | 743 |\n| proc_311_picked | Picked → Matching_presets | 7 | 4 | Method:src/prosiform/dispatch.py:Placing.brief_of#1 | brief_of | src/prosiform/dispatch.py | 697 | 703 |\n| proc_311_picked | Picked → Matching_presets | 7 | 5 | Function:src/prosiform/closure.py:briefing | briefing | src/prosiform/closure.py | 727 | 744 |\n| proc_311_picked | Picked → Matching_presets | 7 | 6 | Function:src/prosiform/closure.py:brief_of | brief_of | src/prosiform/closure.py | 621 | 638 |\n| proc_311_picked | Picked → Matching_presets | 7 | 7 | Function:src/prosiform/closure.py:matching_presets | matching_presets | src/prosiform/closure.py | 120 | 147 |",
+      "row_count": 7
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_315_staked",
+      "name": "Staked → Regions",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "staked",
+          "step": 1
+        },
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_315_staked | Staked → Regions | 6 | 1 | Function:src/prosiform/cli.py:staked | staked | src/prosiform/cli.py | 2787 | 2829 |\n| proc_315_staked | Staked → Regions | 6 | 2 | Function:src/prosiform/cli.py:local_choices | local_choices | src/prosiform/cli.py | 993 | 1044 |\n| proc_315_staked | Staked → Regions | 6 | 3 | Function:src/prosiform/cli.py:routed | routed | src/prosiform/cli.py | 925 | 990 |\n| proc_315_staked | Staked → Regions | 6 | 4 | Function:src/prosiform/cli.py:preambled | preambled | src/prosiform/cli.py | 903 | 922 |\n| proc_315_staked | Staked → Regions | 6 | 5 | Function:src/prosiform/bundle.py:carries_title | carries_title | src/prosiform/bundle.py | 774 | 779 |\n| proc_315_staked | Staked → Regions | 6 | 6 | Function:src/prosiform/source.py:regions | regions | src/prosiform/source.py | 470 | 480 |",
+      "row_count": 6
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_317_staked",
+      "name": "Staked → Input_failure",
+      "process_type": "intra_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "staked",
+          "step": 1
+        },
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_317_staked | Staked → Input_failure | 6 | 1 | Function:src/prosiform/cli.py:staked | staked | src/prosiform/cli.py | 2787 | 2829 |\n| proc_317_staked | Staked → Input_failure | 6 | 2 | Function:src/prosiform/cli.py:local_choices | local_choices | src/prosiform/cli.py | 993 | 1044 |\n| proc_317_staked | Staked → Input_failure | 6 | 3 | Function:src/prosiform/cli.py:routed | routed | src/prosiform/cli.py | 925 | 990 |\n| proc_317_staked | Staked → Input_failure | 6 | 4 | Function:src/prosiform/cli.py:selection | selection | src/prosiform/cli.py | 2113 | 2151 |\n| proc_317_staked | Staked → Input_failure | 6 | 5 | Function:src/prosiform/cli.py:rooted | rooted | src/prosiform/cli.py | 2078 | 2110 |\n| proc_317_staked | Staked → Input_failure | 6 | 6 | Function:src/prosiform/cli.py:input_failure | input_failure | src/prosiform/cli.py | 475 | 501 |",
+      "row_count": 6
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_320_bundle_one",
+      "name": "Bundle_one → Hold",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "bundle_one",
+          "step": 1
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_320_bundle_one | Bundle_one → Hold | 4 | 1 | Function:src/prosiform/cli.py:bundle_one | bundle_one | src/prosiform/cli.py | 4922 | 5068 |\n| proc_320_bundle_one | Bundle_one → Hold | 4 | 2 | Function:src/prosiform/cli.py:probe | probe | src/prosiform/cli.py | 1742 | 1755 |\n| proc_320_bundle_one | Bundle_one → Hold | 4 | 3 | Function:src/prosiform/cli.py:read_declaration | read_declaration | src/prosiform/cli.py | 1715 | 1739 |\n| proc_320_bundle_one | Bundle_one → Hold | 4 | 4 | Method:src/prosiform/limits.py:Limits.hold#2 | hold | src/prosiform/limits.py | 100 | 107 |",
+      "row_count": 4
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_324_staked",
+      "name": "Staked → Single_line",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "staked",
+          "step": 1
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_324_staked | Staked → Single_line | 5 | 1 | Function:src/prosiform/cli.py:staked | staked | src/prosiform/cli.py | 2787 | 2829 |\n| proc_324_staked | Staked → Single_line | 5 | 2 | Function:src/prosiform/cli.py:local_choices | local_choices | src/prosiform/cli.py | 993 | 1044 |\n| proc_324_staked | Staked → Single_line | 5 | 3 | Function:src/prosiform/choice_groups.py:collect | collect | src/prosiform/choice_groups.py | 95 | 108 |\n| proc_324_staked | Staked → Single_line | 5 | 4 | Function:src/prosiform/choice_groups.py:group_identity | group_identity | src/prosiform/choice_groups.py | 82 | 92 |\n| proc_324_staked | Staked → Single_line | 5 | 5 | Function:src/prosiform/tags.py:single_line | single_line | src/prosiform/tags.py | 30 | 39 |",
+      "row_count": 5
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_333_intended",
+      "name": "Intended → Identity",
+      "process_type": "cross_community",
+      "step_count": 8,
+      "changed_steps": [
+        {
+          "symbol": "redirect",
+          "step": 6
+        },
+        {
+          "symbol": "record",
+          "step": 7
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_333_intended | Intended → Identity | 8 | 1 | Function:src/prosiform/candidate.py:intended | intended | src/prosiform/candidate.py | 343 | 428 |\n| proc_333_intended | Intended → Identity | 8 | 2 | Function:src/prosiform/closure.py:bundled | bundled | src/prosiform/closure.py | 917 | 933 |\n| proc_333_intended | Intended → Identity | 8 | 3 | Function:src/prosiform/closure.py:resolvable | resolvable | src/prosiform/closure.py | 955 | 973 |\n| proc_333_intended | Intended → Identity | 8 | 4 | Function:src/prosiform/closure.py:named | named | src/prosiform/closure.py | 976 | 997 |\n| proc_333_intended | Intended → Identity | 8 | 5 | Function:src/prosiform/closure.py:inside | inside | src/prosiform/closure.py | 888 | 914 |\n| proc_333_intended | Intended → Identity | 8 | 6 | Method:src/prosiform/closure.py:Substitution.redirect#2 | redirect | src/prosiform/closure.py | 352 | 403 |\n| proc_333_intended | Intended → Identity | 8 | 7 | Method:src/prosiform/closure.py:Redirects.record#6 | record | src/prosiform/closure.py | 216 | 245 |\n| proc_333_intended | Intended → Identity | 8 | 8 | Function:src/prosiform/closure.py:identity | identity | src/prosiform/closure.py | 170 | 182 |",
+      "row_count": 8
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_349_dispatches",
+      "name": "Dispatches → Matching_presets",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 4
+        },
+        {
+          "symbol": "dispatched_file",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_349_dispatches | Dispatches → Matching_presets | 4 | 1 | Function:src/prosiform/candidate.py:dispatches | dispatches | src/prosiform/candidate.py | 1228 | 1279 |\n| proc_349_dispatches | Dispatches → Matching_presets | 4 | 2 | Function:src/prosiform/cli.py:bundle_one.dispatched_file@4974:4 | dispatched_file | src/prosiform/cli.py | 4975 | 4983 |\n| proc_349_dispatches | Dispatches → Matching_presets | 4 | 3 | Function:src/prosiform/closure.py:bundle_selection | bundle_selection | src/prosiform/closure.py | 159 | 167 |\n| proc_349_dispatches | Dispatches → Matching_presets | 4 | 4 | Function:src/prosiform/closure.py:matching_presets | matching_presets | src/prosiform/closure.py | 120 | 147 |",
+      "row_count": 4
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_354_bundle_one",
+      "name": "Bundle_one → Input_failure",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "bundle_one",
+          "step": 1
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_354_bundle_one | Bundle_one → Input_failure | 4 | 1 | Function:src/prosiform/cli.py:bundle_one | bundle_one | src/prosiform/cli.py | 4922 | 5068 |\n| proc_354_bundle_one | Bundle_one → Input_failure | 4 | 2 | Function:src/prosiform/cli.py:probe | probe | src/prosiform/cli.py | 1742 | 1755 |\n| proc_354_bundle_one | Bundle_one → Input_failure | 4 | 3 | Function:src/prosiform/cli.py:reading | reading | src/prosiform/cli.py | 1575 | 1613 |\n| proc_354_bundle_one | Bundle_one → Input_failure | 4 | 4 | Function:src/prosiform/cli.py:input_failure | input_failure | src/prosiform/cli.py | 475 | 501 |",
+      "row_count": 4
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_363_bundle_one",
+      "name": "Bundle_one → Is_markdown",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "bundle_one",
+          "step": 1
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_363_bundle_one | Bundle_one → Is_markdown | 3 | 1 | Function:src/prosiform/cli.py:bundle_one | bundle_one | src/prosiform/cli.py | 4922 | 5068 |\n| proc_363_bundle_one | Bundle_one → Is_markdown | 3 | 2 | Function:src/prosiform/cli.py:declared_entries | declared_entries | src/prosiform/cli.py | 1810 | 1841 |\n| proc_363_bundle_one | Bundle_one → Is_markdown | 3 | 3 | Function:src/prosiform/profile.py:is_markdown | is_markdown | src/prosiform/profile.py | 246 | 252 |",
+      "row_count": 3
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_366_dispatched_link",
+      "name": "Dispatched_link → Identity",
+      "process_type": "cross_community",
+      "step_count": 8,
+      "changed_steps": [
+        {
+          "symbol": "redirect",
+          "step": 6
+        },
+        {
+          "symbol": "record",
+          "step": 7
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_366_dispatched_link | Dispatched_link → Identity | 8 | 1 | Function:src/prosiform/dispatch.py:dispatched_link | dispatched_link | src/prosiform/dispatch.py | 477 | 514 |\n| proc_366_dispatched_link | Dispatched_link → Identity | 8 | 2 | Function:src/prosiform/closure.py:withholding_target | withholding_target | src/prosiform/closure.py | 936 | 952 |\n| proc_366_dispatched_link | Dispatched_link → Identity | 8 | 3 | Function:src/prosiform/closure.py:resolvable | resolvable | src/prosiform/closure.py | 955 | 973 |\n| proc_366_dispatched_link | Dispatched_link → Identity | 8 | 4 | Function:src/prosiform/closure.py:named | named | src/prosiform/closure.py | 976 | 997 |\n| proc_366_dispatched_link | Dispatched_link → Identity | 8 | 5 | Function:src/prosiform/closure.py:inside | inside | src/prosiform/closure.py | 888 | 914 |\n| proc_366_dispatched_link | Dispatched_link → Identity | 8 | 6 | Method:src/prosiform/closure.py:Substitution.redirect#2 | redirect | src/prosiform/closure.py | 352 | 403 |\n| proc_366_dispatched_link | Dispatched_link → Identity | 8 | 7 | Method:src/prosiform/closure.py:Redirects.record#6 | record | src/prosiform/closure.py | 216 | 245 |\n| proc_366_dispatched_link | Dispatched_link → Identity | 8 | 8 | Function:src/prosiform/closure.py:identity | identity | src/prosiform/closure.py | 170 | 182 |",
+      "row_count": 8
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_382_checked_models",
+      "name": "Checked_models → Matching_presets",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 4
+        },
+        {
+          "symbol": "checked_models",
+          "step": 1
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_382_checked_models | Checked_models → Matching_presets | 4 | 1 | Function:src/prosiform/cli.py:checked_models | checked_models | src/prosiform/cli.py | 2724 | 2758 |\n| proc_382_checked_models | Checked_models → Matching_presets | 4 | 2 | Function:src/prosiform/closure.py:model_of | model_of | src/prosiform/closure.py | 712 | 724 |\n| proc_382_checked_models | Checked_models → Matching_presets | 4 | 3 | Function:src/prosiform/closure.py:level_of | level_of | src/prosiform/closure.py | 671 | 688 |\n| proc_382_checked_models | Checked_models → Matching_presets | 4 | 4 | Function:src/prosiform/closure.py:matching_presets | matching_presets | src/prosiform/closure.py | 120 | 147 |",
+      "row_count": 4
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_385_checked_models",
+      "name": "Checked_models → Names",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "checked_models",
+          "step": 1
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_385_checked_models | Checked_models → Names | 3 | 1 | Function:src/prosiform/cli.py:checked_models | checked_models | src/prosiform/cli.py | 2724 | 2758 |\n| proc_385_checked_models | Checked_models → Names | 3 | 2 | Function:src/prosiform/closure.py:alternatives_of | alternatives_of | src/prosiform/closure.py | 586 | 606 |\n| proc_385_checked_models | Checked_models → Names | 3 | 3 | Function:src/prosiform/tags.py:names | names | src/prosiform/tags.py | 25 | 27 |",
+      "row_count": 3
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_386_placement",
+      "name": "Placement → Input_failure",
+      "process_type": "intra_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "briefed",
+          "step": 3
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_386_placement | Placement → Input_failure | 4 | 1 | Function:src/prosiform/cli.py:placement | placement | src/prosiform/cli.py | 3760 | 3837 |\n| proc_386_placement | Placement → Input_failure | 4 | 2 | Function:src/prosiform/cli.py:placement.place@3792:4 | place | src/prosiform/cli.py | 3793 | 3825 |\n| proc_386_placement | Placement → Input_failure | 4 | 3 | Function:src/prosiform/cli.py:briefed | briefed | src/prosiform/cli.py | 2585 | 2634 |\n| proc_386_placement | Placement → Input_failure | 4 | 4 | Function:src/prosiform/cli.py:input_failure | input_failure | src/prosiform/cli.py | 475 | 501 |",
+      "row_count": 4
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_395_directives",
+      "name": "Directives → Identity",
+      "process_type": "cross_community",
+      "step_count": 8,
+      "changed_steps": [
+        {
+          "symbol": "redirect",
+          "step": 6
+        },
+        {
+          "symbol": "record",
+          "step": 7
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_395_directives | Directives → Identity | 8 | 1 | Method:src/prosiform/composition.py:Composing.directives#2 | directives | src/prosiform/composition.py | 254 | 294 |\n| proc_395_directives | Directives → Identity | 8 | 2 | Method:src/prosiform/composition.py:Composing.directive#6 | directive | src/prosiform/composition.py | 296 | 340 |\n| proc_395_directives | Directives → Identity | 8 | 3 | Function:src/prosiform/closure.py:resolvable | resolvable | src/prosiform/closure.py | 955 | 973 |\n| proc_395_directives | Directives → Identity | 8 | 4 | Function:src/prosiform/closure.py:named | named | src/prosiform/closure.py | 976 | 997 |\n| proc_395_directives | Directives → Identity | 8 | 5 | Function:src/prosiform/closure.py:inside | inside | src/prosiform/closure.py | 888 | 914 |\n| proc_395_directives | Directives → Identity | 8 | 6 | Method:src/prosiform/closure.py:Substitution.redirect#2 | redirect | src/prosiform/closure.py | 352 | 403 |\n| proc_395_directives | Directives → Identity | 8 | 7 | Method:src/prosiform/closure.py:Redirects.record#6 | record | src/prosiform/closure.py | 216 | 245 |\n| proc_395_directives | Directives → Identity | 8 | 8 | Function:src/prosiform/closure.py:identity | identity | src/prosiform/closure.py | 170 | 182 |",
+      "row_count": 8
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_407_entry_pairs",
+      "name": "Entry_pairs → Normalized",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "entry_pairs",
+          "step": 1
+        },
+        {
+          "symbol": "layer",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_407_entry_pairs | Entry_pairs → Normalized | 5 | 1 | Function:src/prosiform/cli.py:entry_pairs | entry_pairs | src/prosiform/cli.py | 2770 | 2784 |\n| proc_407_entry_pairs | Entry_pairs → Normalized | 5 | 2 | Function:src/prosiform/cli.py:layer | layer | src/prosiform/cli.py | 1266 | 1302 |\n| proc_407_entry_pairs | Entry_pairs → Normalized | 5 | 3 | Function:src/prosiform/cli.py:subst_identity | subst_identity | src/prosiform/cli.py | 661 | 669 |\n| proc_407_entry_pairs | Entry_pairs → Normalized | 5 | 4 | Function:src/prosiform/closure.py:resolve | resolve | src/prosiform/closure.py | 800 | 845 |\n| proc_407_entry_pairs | Entry_pairs → Normalized | 5 | 5 | Function:src/prosiform/closure.py:normalized | normalized | src/prosiform/closure.py | 493 | 505 |",
+      "row_count": 5
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_408_dispatch_choices",
+      "name": "Dispatch_choices → Level",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "dispatch_choices",
+          "step": 1
+        },
+        {
+          "symbol": "choice_context",
+          "step": 2
+        },
+        {
+          "symbol": "routed",
+          "step": 4
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_408_dispatch_choices | Dispatch_choices → Level | 6 | 1 | Function:src/prosiform/cli.py:dispatch_choices | dispatch_choices | src/prosiform/cli.py | 3428 | 3485 |\n| proc_408_dispatch_choices | Dispatch_choices → Level | 6 | 2 | Function:src/prosiform/cli.py:choice_context | choice_context | src/prosiform/cli.py | 2880 | 2997 |\n| proc_408_dispatch_choices | Dispatch_choices → Level | 6 | 3 | Function:src/prosiform/cli.py:local_choices | local_choices | src/prosiform/cli.py | 993 | 1044 |\n| proc_408_dispatch_choices | Dispatch_choices → Level | 6 | 4 | Function:src/prosiform/cli.py:routed | routed | src/prosiform/cli.py | 925 | 990 |\n| proc_408_dispatch_choices | Dispatch_choices → Level | 6 | 5 | Function:src/prosiform/preamble.py:selected | selected | src/prosiform/preamble.py | 45 | 66 |\n| proc_408_dispatch_choices | Dispatch_choices → Level | 6 | 6 | Function:src/prosiform/source.py:level | level | src/prosiform/source.py | 433 | 435 |",
+      "row_count": 6
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_410_entry_models",
+      "name": "Entry_models → Matching_presets",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 3
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_410_entry_models | Entry_models → Matching_presets | 3 | 1 | Function:src/prosiform/cli.py:entry_models | entry_models | src/prosiform/cli.py | 2697 | 2721 |\n| proc_410_entry_models | Entry_models → Matching_presets | 3 | 2 | Function:src/prosiform/closure.py:level_map | level_map | src/prosiform/closure.py | 691 | 709 |\n| proc_410_entry_models | Entry_models → Matching_presets | 3 | 3 | Function:src/prosiform/closure.py:matching_presets | matching_presets | src/prosiform/closure.py | 120 | 147 |",
+      "row_count": 3
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_413_entry_pairs",
+      "name": "Entry_pairs → Names",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "entry_pairs",
+          "step": 1
+        },
+        {
+          "symbol": "run_names",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_413_entry_pairs | Entry_pairs → Names | 3 | 1 | Function:src/prosiform/cli.py:entry_pairs | entry_pairs | src/prosiform/cli.py | 2770 | 2784 |\n| proc_413_entry_pairs | Entry_pairs → Names | 3 | 2 | Function:src/prosiform/cli.py:run_names | run_names | src/prosiform/cli.py | 2761 | 2767 |\n| proc_413_entry_pairs | Entry_pairs → Names | 3 | 3 | Function:src/prosiform/tags.py:names | names | src/prosiform/tags.py | 25 | 27 |",
+      "row_count": 3
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_433_joined",
+      "name": "Joined → Normalized",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "agreed",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_433_joined | Joined → Normalized | 5 | 1 | Function:src/prosiform/cli.py:joined | joined | src/prosiform/cli.py | 3537 | 3558 |\n| proc_433_joined | Joined → Normalized | 5 | 2 | Function:src/prosiform/cli.py:agreed | agreed | src/prosiform/cli.py | 765 | 827 |\n| proc_433_joined | Joined → Normalized | 5 | 3 | Function:src/prosiform/cli.py:subst_identity | subst_identity | src/prosiform/cli.py | 661 | 669 |\n| proc_433_joined | Joined → Normalized | 5 | 4 | Function:src/prosiform/closure.py:resolve | resolve | src/prosiform/closure.py | 800 | 845 |\n| proc_433_joined | Joined → Normalized | 5 | 5 | Function:src/prosiform/closure.py:normalized | normalized | src/prosiform/closure.py | 493 | 505 |",
+      "row_count": 5
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_436_governing",
+      "name": "Governing → Matching_presets",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 3
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_436_governing | Governing → Matching_presets | 3 | 1 | Function:src/prosiform/cli.py:governing | governing | src/prosiform/cli.py | 1157 | 1251 |\n| proc_436_governing | Governing → Matching_presets | 3 | 2 | Function:src/prosiform/cli.py:picked | picked | src/prosiform/cli.py | 868 | 881 |\n| proc_436_governing | Governing → Matching_presets | 3 | 3 | Function:src/prosiform/closure.py:matching_presets | matching_presets | src/prosiform/closure.py | 120 | 147 |",
+      "row_count": 3
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_438_governing",
+      "name": "Governing → Regions",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_438_governing | Governing → Regions | 5 | 1 | Function:src/prosiform/cli.py:governing | governing | src/prosiform/cli.py | 1157 | 1251 |\n| proc_438_governing | Governing → Regions | 5 | 2 | Function:src/prosiform/cli.py:local_choices | local_choices | src/prosiform/cli.py | 993 | 1044 |\n| proc_438_governing | Governing → Regions | 5 | 3 | Function:src/prosiform/cli.py:routed | routed | src/prosiform/cli.py | 925 | 990 |\n| proc_438_governing | Governing → Regions | 5 | 4 | Function:src/prosiform/cli.py:selection | selection | src/prosiform/cli.py | 2113 | 2151 |\n| proc_438_governing | Governing → Regions | 5 | 5 | Function:src/prosiform/source.py:regions | regions | src/prosiform/source.py | 470 | 480 |",
+      "row_count": 5
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_444_rewritten_preamble",
+      "name": "Rewritten_preamble → Identity",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "redirect",
+          "step": 4
+        },
+        {
+          "symbol": "record",
+          "step": 5
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_444_rewritten_preamble | Rewritten_preamble → Identity | 6 | 1 | Function:src/prosiform/preamble.py:rewritten_preamble | rewritten_preamble | src/prosiform/preamble.py | 82 | 113 |\n| proc_444_rewritten_preamble | Rewritten_preamble → Identity | 6 | 2 | Function:src/prosiform/preamble.py:destination | destination | src/prosiform/preamble.py | 69 | 79 |\n| proc_444_rewritten_preamble | Rewritten_preamble → Identity | 6 | 3 | Function:src/prosiform/closure.py:inside | inside | src/prosiform/closure.py | 888 | 914 |\n| proc_444_rewritten_preamble | Rewritten_preamble → Identity | 6 | 4 | Method:src/prosiform/closure.py:Substitution.redirect#2 | redirect | src/prosiform/closure.py | 352 | 403 |\n| proc_444_rewritten_preamble | Rewritten_preamble → Identity | 6 | 5 | Method:src/prosiform/closure.py:Redirects.record#6 | record | src/prosiform/closure.py | 216 | 245 |\n| proc_444_rewritten_preamble | Rewritten_preamble → Identity | 6 | 6 | Function:src/prosiform/closure.py:identity | identity | src/prosiform/closure.py | 170 | 182 |",
+      "row_count": 6
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_451_entry_pairs",
+      "name": "Entry_pairs → Decoded",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "entry_pairs",
+          "step": 1
+        },
+        {
+          "symbol": "layer",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_451_entry_pairs | Entry_pairs → Decoded | 6 | 1 | Function:src/prosiform/cli.py:entry_pairs | entry_pairs | src/prosiform/cli.py | 2770 | 2784 |\n| proc_451_entry_pairs | Entry_pairs → Decoded | 6 | 2 | Function:src/prosiform/cli.py:layer | layer | src/prosiform/cli.py | 1266 | 1302 |\n| proc_451_entry_pairs | Entry_pairs → Decoded | 6 | 3 | Function:src/prosiform/cli.py:subst_identity | subst_identity | src/prosiform/cli.py | 661 | 669 |\n| proc_451_entry_pairs | Entry_pairs → Decoded | 6 | 4 | Function:src/prosiform/closure.py:resolve | resolve | src/prosiform/closure.py | 800 | 845 |\n| proc_451_entry_pairs | Entry_pairs → Decoded | 6 | 5 | Function:src/prosiform/closure.py:segment | segment | src/prosiform/closure.py | 476 | 490 |\n| proc_451_entry_pairs | Entry_pairs → Decoded | 6 | 6 | Function:src/prosiform/closure.py:decoded | decoded | src/prosiform/closure.py | 431 | 462 |",
+      "row_count": 6
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_453_entry_pairs",
+      "name": "Entry_pairs → Components",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "entry_pairs",
+          "step": 1
+        },
+        {
+          "symbol": "layer",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_453_entry_pairs | Entry_pairs → Components | 5 | 1 | Function:src/prosiform/cli.py:entry_pairs | entry_pairs | src/prosiform/cli.py | 2770 | 2784 |\n| proc_453_entry_pairs | Entry_pairs → Components | 5 | 2 | Function:src/prosiform/cli.py:layer | layer | src/prosiform/cli.py | 1266 | 1302 |\n| proc_453_entry_pairs | Entry_pairs → Components | 5 | 3 | Function:src/prosiform/cli.py:subst_identity | subst_identity | src/prosiform/cli.py | 661 | 669 |\n| proc_453_entry_pairs | Entry_pairs → Components | 5 | 4 | Function:src/prosiform/closure.py:resolve | resolve | src/prosiform/closure.py | 800 | 845 |\n| proc_453_entry_pairs | Entry_pairs → Components | 5 | 5 | Function:src/prosiform/closure.py:components | components | src/prosiform/closure.py | 419 | 428 |",
+      "row_count": 5
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_454_bundle_one",
+      "name": "Bundle_one → Answer",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "bundle_one",
+          "step": 1
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_454_bundle_one | Bundle_one → Answer | 3 | 1 | Function:src/prosiform/cli.py:bundle_one | bundle_one | src/prosiform/cli.py | 4922 | 5068 |\n| proc_454_bundle_one | Bundle_one → Answer | 3 | 2 | Function:src/prosiform/cli.py:declared_entries | declared_entries | src/prosiform/cli.py | 1810 | 1841 |\n| proc_454_bundle_one | Bundle_one → Answer | 3 | 3 | Method:src/prosiform/closure.py:Declarations.answer#1 | answer | src/prosiform/closure.py | 869 | 877 |",
+      "row_count": 3
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_456_staked",
+      "name": "Staked → Level",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "staked",
+          "step": 1
+        },
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_456_staked | Staked → Level | 5 | 1 | Function:src/prosiform/cli.py:staked | staked | src/prosiform/cli.py | 2787 | 2829 |\n| proc_456_staked | Staked → Level | 5 | 2 | Function:src/prosiform/cli.py:local_choices | local_choices | src/prosiform/cli.py | 993 | 1044 |\n| proc_456_staked | Staked → Level | 5 | 3 | Function:src/prosiform/cli.py:routed | routed | src/prosiform/cli.py | 925 | 990 |\n| proc_456_staked | Staked → Level | 5 | 4 | Function:src/prosiform/preamble.py:selected | selected | src/prosiform/preamble.py | 45 | 66 |\n| proc_456_staked | Staked → Level | 5 | 5 | Function:src/prosiform/source.py:level | level | src/prosiform/source.py | 433 | 435 |",
+      "row_count": 5
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_457_joined",
+      "name": "Joined → Matching_presets",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 3
+        },
+        {
+          "symbol": "agreed",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_457_joined | Joined → Matching_presets | 3 | 1 | Function:src/prosiform/cli.py:joined | joined | src/prosiform/cli.py | 3537 | 3558 |\n| proc_457_joined | Joined → Matching_presets | 3 | 2 | Function:src/prosiform/cli.py:agreed | agreed | src/prosiform/cli.py | 765 | 827 |\n| proc_457_joined | Joined → Matching_presets | 3 | 3 | Function:src/prosiform/closure.py:matching_presets | matching_presets | src/prosiform/closure.py | 120 | 147 |",
+      "row_count": 3
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_469_joined",
+      "name": "Joined → Decoded",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "agreed",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_469_joined | Joined → Decoded | 6 | 1 | Function:src/prosiform/cli.py:joined | joined | src/prosiform/cli.py | 3537 | 3558 |\n| proc_469_joined | Joined → Decoded | 6 | 2 | Function:src/prosiform/cli.py:agreed | agreed | src/prosiform/cli.py | 765 | 827 |\n| proc_469_joined | Joined → Decoded | 6 | 3 | Function:src/prosiform/cli.py:subst_identity | subst_identity | src/prosiform/cli.py | 661 | 669 |\n| proc_469_joined | Joined → Decoded | 6 | 4 | Function:src/prosiform/closure.py:resolve | resolve | src/prosiform/closure.py | 800 | 845 |\n| proc_469_joined | Joined → Decoded | 6 | 5 | Function:src/prosiform/closure.py:segment | segment | src/prosiform/closure.py | 476 | 490 |\n| proc_469_joined | Joined → Decoded | 6 | 6 | Function:src/prosiform/closure.py:decoded | decoded | src/prosiform/closure.py | 431 | 462 |",
+      "row_count": 6
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_471_joined",
+      "name": "Joined → Components",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "agreed",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_471_joined | Joined → Components | 5 | 1 | Function:src/prosiform/cli.py:joined | joined | src/prosiform/cli.py | 3537 | 3558 |\n| proc_471_joined | Joined → Components | 5 | 2 | Function:src/prosiform/cli.py:agreed | agreed | src/prosiform/cli.py | 765 | 827 |\n| proc_471_joined | Joined → Components | 5 | 3 | Function:src/prosiform/cli.py:subst_identity | subst_identity | src/prosiform/cli.py | 661 | 669 |\n| proc_471_joined | Joined → Components | 5 | 4 | Function:src/prosiform/closure.py:resolve | resolve | src/prosiform/closure.py | 800 | 845 |\n| proc_471_joined | Joined → Components | 5 | 5 | Function:src/prosiform/closure.py:components | components | src/prosiform/closure.py | 419 | 428 |",
+      "row_count": 5
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_473_stated_once",
+      "name": "Stated_once → Normalized",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "stated_once",
+          "step": 1
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_473_stated_once | Stated_once → Normalized | 4 | 1 | Function:src/prosiform/cli.py:stated_once | stated_once | src/prosiform/cli.py | 705 | 762 |\n| proc_473_stated_once | Stated_once → Normalized | 4 | 2 | Function:src/prosiform/cli.py:subst_identity | subst_identity | src/prosiform/cli.py | 661 | 669 |\n| proc_473_stated_once | Stated_once → Normalized | 4 | 3 | Function:src/prosiform/closure.py:resolve | resolve | src/prosiform/closure.py | 800 | 845 |\n| proc_473_stated_once | Stated_once → Normalized | 4 | 4 | Function:src/prosiform/closure.py:normalized | normalized | src/prosiform/closure.py | 493 | 505 |",
+      "row_count": 4
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_475_placement",
+      "name": "Placement → Matching_presets",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 3
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_475_placement | Placement → Matching_presets | 3 | 1 | Function:src/prosiform/cli.py:placement | placement | src/prosiform/cli.py | 3760 | 3837 |\n| proc_475_placement | Placement → Matching_presets | 3 | 2 | Function:src/prosiform/cli.py:pair | pair | src/prosiform/cli.py | 3488 | 3503 |\n| proc_475_placement | Placement → Matching_presets | 3 | 3 | Function:src/prosiform/closure.py:matching_presets | matching_presets | src/prosiform/closure.py | 120 | 147 |",
+      "row_count": 3
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_477_resolved",
+      "name": "Resolved → Regions",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "routed",
+          "step": 3
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_477_resolved | Resolved → Regions | 5 | 1 | Function:src/prosiform/cli.py:resolved | resolved | src/prosiform/cli.py | 1061 | 1154 |\n| proc_477_resolved | Resolved → Regions | 5 | 2 | Function:src/prosiform/cli.py:local_choices | local_choices | src/prosiform/cli.py | 993 | 1044 |\n| proc_477_resolved | Resolved → Regions | 5 | 3 | Function:src/prosiform/cli.py:routed | routed | src/prosiform/cli.py | 925 | 990 |\n| proc_477_resolved | Resolved → Regions | 5 | 4 | Function:src/prosiform/cli.py:selection | selection | src/prosiform/cli.py | 2113 | 2151 |\n| proc_477_resolved | Resolved → Regions | 5 | 5 | Function:src/prosiform/source.py:regions | regions | src/prosiform/source.py | 470 | 480 |",
+      "row_count": 5
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_481_entry_pairs",
+      "name": "Entry_pairs → Admissible",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "entry_pairs",
+          "step": 1
+        },
+        {
+          "symbol": "layer",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_481_entry_pairs | Entry_pairs → Admissible | 6 | 1 | Function:src/prosiform/cli.py:entry_pairs | entry_pairs | src/prosiform/cli.py | 2770 | 2784 |\n| proc_481_entry_pairs | Entry_pairs → Admissible | 6 | 2 | Function:src/prosiform/cli.py:layer | layer | src/prosiform/cli.py | 1266 | 1302 |\n| proc_481_entry_pairs | Entry_pairs → Admissible | 6 | 3 | Function:src/prosiform/cli.py:subst_identity | subst_identity | src/prosiform/cli.py | 661 | 669 |\n| proc_481_entry_pairs | Entry_pairs → Admissible | 6 | 4 | Function:src/prosiform/closure.py:resolve | resolve | src/prosiform/closure.py | 800 | 845 |\n| proc_481_entry_pairs | Entry_pairs → Admissible | 6 | 5 | Function:src/prosiform/closure.py:segment | segment | src/prosiform/closure.py | 476 | 490 |\n| proc_481_entry_pairs | Entry_pairs → Admissible | 6 | 6 | Function:src/prosiform/closure.py:admissible | admissible | src/prosiform/closure.py | 465 | 473 |",
+      "row_count": 6
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_492_staked",
+      "name": "Staked → Matching_presets",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "matching_presets",
+          "step": 3
+        },
+        {
+          "symbol": "staked",
+          "step": 1
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_492_staked | Staked → Matching_presets | 3 | 1 | Function:src/prosiform/cli.py:staked | staked | src/prosiform/cli.py | 2787 | 2829 |\n| proc_492_staked | Staked → Matching_presets | 3 | 2 | Function:src/prosiform/cli.py:picked | picked | src/prosiform/cli.py | 868 | 881 |\n| proc_492_staked | Staked → Matching_presets | 3 | 3 | Function:src/prosiform/closure.py:matching_presets | matching_presets | src/prosiform/closure.py | 120 | 147 |",
+      "row_count": 3
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_497_joined",
+      "name": "Joined → Admissible",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "agreed",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_497_joined | Joined → Admissible | 6 | 1 | Function:src/prosiform/cli.py:joined | joined | src/prosiform/cli.py | 3537 | 3558 |\n| proc_497_joined | Joined → Admissible | 6 | 2 | Function:src/prosiform/cli.py:agreed | agreed | src/prosiform/cli.py | 765 | 827 |\n| proc_497_joined | Joined → Admissible | 6 | 3 | Function:src/prosiform/cli.py:subst_identity | subst_identity | src/prosiform/cli.py | 661 | 669 |\n| proc_497_joined | Joined → Admissible | 6 | 4 | Function:src/prosiform/closure.py:resolve | resolve | src/prosiform/closure.py | 800 | 845 |\n| proc_497_joined | Joined → Admissible | 6 | 5 | Function:src/prosiform/closure.py:segment | segment | src/prosiform/closure.py | 476 | 490 |\n| proc_497_joined | Joined → Admissible | 6 | 6 | Function:src/prosiform/closure.py:admissible | admissible | src/prosiform/closure.py | 465 | 473 |",
+      "row_count": 6
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_505_stated_once",
+      "name": "Stated_once → Components",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "stated_once",
+          "step": 1
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_505_stated_once | Stated_once → Components | 4 | 1 | Function:src/prosiform/cli.py:stated_once | stated_once | src/prosiform/cli.py | 705 | 762 |\n| proc_505_stated_once | Stated_once → Components | 4 | 2 | Function:src/prosiform/cli.py:subst_identity | subst_identity | src/prosiform/cli.py | 661 | 669 |\n| proc_505_stated_once | Stated_once → Components | 4 | 3 | Function:src/prosiform/closure.py:resolve | resolve | src/prosiform/closure.py | 800 | 845 |\n| proc_505_stated_once | Stated_once → Components | 4 | 4 | Function:src/prosiform/closure.py:components | components | src/prosiform/closure.py | 419 | 428 |",
+      "row_count": 4
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_524_placement",
+      "name": "Placement → Identity",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "briefed",
+          "step": 3
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_524_placement | Placement → Identity | 4 | 1 | Function:src/prosiform/cli.py:placement | placement | src/prosiform/cli.py | 3760 | 3837 |\n| proc_524_placement | Placement → Identity | 4 | 2 | Function:src/prosiform/cli.py:placement.place@3792:4 | place | src/prosiform/cli.py | 3793 | 3825 |\n| proc_524_placement | Placement → Identity | 4 | 3 | Function:src/prosiform/cli.py:briefed | briefed | src/prosiform/cli.py | 2585 | 2634 |\n| proc_524_placement | Placement → Identity | 4 | 4 | Function:src/prosiform/closure.py:identity | identity | src/prosiform/closure.py | 170 | 182 |",
+      "row_count": 4
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_531_stated_once",
+      "name": "Stated_once → Decoded",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "stated_once",
+          "step": 1
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_531_stated_once | Stated_once → Decoded | 5 | 1 | Function:src/prosiform/cli.py:stated_once | stated_once | src/prosiform/cli.py | 705 | 762 |\n| proc_531_stated_once | Stated_once → Decoded | 5 | 2 | Function:src/prosiform/cli.py:subst_identity | subst_identity | src/prosiform/cli.py | 661 | 669 |\n| proc_531_stated_once | Stated_once → Decoded | 5 | 3 | Function:src/prosiform/closure.py:resolve | resolve | src/prosiform/closure.py | 800 | 845 |\n| proc_531_stated_once | Stated_once → Decoded | 5 | 4 | Function:src/prosiform/closure.py:segment | segment | src/prosiform/closure.py | 476 | 490 |\n| proc_531_stated_once | Stated_once → Decoded | 5 | 5 | Function:src/prosiform/closure.py:decoded | decoded | src/prosiform/closure.py | 431 | 462 |",
+      "row_count": 5
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_538_joined",
+      "name": "Joined → Identity",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "agreed",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_538_joined | Joined → Identity | 3 | 1 | Function:src/prosiform/cli.py:joined | joined | src/prosiform/cli.py | 3537 | 3558 |\n| proc_538_joined | Joined → Identity | 3 | 2 | Function:src/prosiform/cli.py:agreed | agreed | src/prosiform/cli.py | 765 | 827 |\n| proc_538_joined | Joined → Identity | 3 | 3 | Function:src/prosiform/closure.py:identity | identity | src/prosiform/closure.py | 170 | 182 |",
+      "row_count": 3
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_550_resolved",
+      "name": "Resolved → Identity",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "briefed",
+          "step": 2
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_550_resolved | Resolved → Identity | 3 | 1 | Function:src/prosiform/cli.py:resolved | resolved | src/prosiform/cli.py | 1061 | 1154 |\n| proc_550_resolved | Resolved → Identity | 3 | 2 | Function:src/prosiform/cli.py:briefed | briefed | src/prosiform/cli.py | 2585 | 2634 |\n| proc_550_resolved | Resolved → Identity | 3 | 3 | Function:src/prosiform/closure.py:identity | identity | src/prosiform/closure.py | 170 | 182 |",
+      "row_count": 3
+    }
+  },
+  {
+    "requested": {
+      "id": "proc_551_stated_once",
+      "name": "Stated_once → Admissible",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "stated_once",
+          "step": 1
+        }
+      ]
+    },
+    "result": {
+      "markdown": "| process_id | process_name | step_count | step_index | symbol_id | symbol_name | file_path | start_line | end_line |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| proc_551_stated_once | Stated_once → Admissible | 5 | 1 | Function:src/prosiform/cli.py:stated_once | stated_once | src/prosiform/cli.py | 705 | 762 |\n| proc_551_stated_once | Stated_once → Admissible | 5 | 2 | Function:src/prosiform/cli.py:subst_identity | subst_identity | src/prosiform/cli.py | 661 | 669 |\n| proc_551_stated_once | Stated_once → Admissible | 5 | 3 | Function:src/prosiform/closure.py:resolve | resolve | src/prosiform/closure.py | 800 | 845 |\n| proc_551_stated_once | Stated_once → Admissible | 5 | 4 | Function:src/prosiform/closure.py:segment | segment | src/prosiform/closure.py | 476 | 490 |\n| proc_551_stated_once | Stated_once → Admissible | 5 | 5 | Function:src/prosiform/closure.py:admissible | admissible | src/prosiform/closure.py | 465 | 473 |",
+      "row_count": 5
+    }
+  }
+]

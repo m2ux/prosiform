@@ -1,6 +1,8 @@
 ## Overview
 
-Authors can select one profile at the compilation entry and supply its settings to every generated child bundle. Production configuration, trial overrides and local mappings have separate roles, with invalid activation rejected before output is published.
+Authors can **select one profile at the compilation entry** and use its settings throughout the generated bundle set. Harness and profile choices stay independent, so either harness can use the fixture or production profile.
+
+This gives production configuration an explicit run scope alongside document-local mappings and trial overrides. The compiler preserves field-specific links, precedence and declaration origins, rejects conflicting or nested activation, and warns once for unused run settings. Preset inspection exposes declared scope without building output. Public examples and actual native consumers demonstrate the resulting source-to-bundle bindings.
 
 ## Changes
 
@@ -19,7 +21,7 @@ Authors can select one profile at the compilation entry and supply its settings 
 ### Entry Ownership
 
 - **Guard activation.**
-  The initial compilation reference owns run selection; later, cached and same-source references refuse activation with source locations.
+  The initial compilation reference owns run selection; later, cached and same-source references refuse activation with source locations. Untagged composed copies consume the captured configuration without reopening profile selection.
 - **Keep deferred runs explicit.**
   Deferred workflows establish their own configuration, while deferred setting links retain their selected concrete target.
 
@@ -40,3 +42,7 @@ Authors can select one profile at the compilation entry and supply its settings 
 - **R1.** [Entry-owned scoped substitution](https://github.com/m2ux/prosiform/pull/900) — Canonical metadata, maintained inputs, transport, activation guards and observing checks.
 
 - **R2.** [Scope guide and preset inspection](https://github.com/m2ux/prosiform/pull/902) — Declared scope, public examples and inspection without bundling.
+
+- **R3.** [Architecture Overview](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/architecture-overview.md) — measured structure, ordered flows and reading order.
+- **R4.** [Agent Review](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/agent-review.json) — exact-head integration and acceptance review, including the corrected composition case.
+- **R5.** [Native Consumption Evidence](https://github.com/m2ux/prosiform/blob/d171e6728e7e6973d2d11ef654a329d24f0fcf4d/artifacts/planning/2026-11-29-894-i20-e02-w05-bounded-profile-consumption-evidence/README.md) — selected input reads, typed results, usage and retained setup failures.

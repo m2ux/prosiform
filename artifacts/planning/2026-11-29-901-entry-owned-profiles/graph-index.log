@@ -1,0 +1,15 @@
+
+  GitNexus Analyzer (1.6.12)
+
+  GitNexus Analyzer (1.6.12)
+[2KPrevious analyze run did not complete cleanly (incrementalInProgress flag set); last dirty state: phase=load-graph, toWrite=23, importerExpansion=22, effectiveWrite=50, deleteCount=50; forcing full rebuild to restore a known-good index.
+{"level":40,"time":1795988562470,"name":"gitnexus","msg":"[scope-resolution] 5 property read/write site(s) name a field that IS defined in this workspace, but only in another language, so per-language inference declined to link them. Queries for these fields return an empty result that does NOT mean \"unused\" — it means the definition anchor is in a different language. Affected: opened (python), stdout (python)"}
+{"level":40,"time":1795988562579,"name":"gitnexus","truncation":{"truncated":true,"entryPointCandidatesDropped":435,"entryPointsUnexplored":0,"walksCutByBudget":46,"tracesDepthCapped":3,"calleesDropped":990,"processesDropped":0},"msg":"[processes] 574 flows reported, but whole flows are MISSING: 435 of 635 candidate entry point(s) never ranked in, 0 ranked entry point(s) never traced, 0 deduplicated flow(s) dropped at maxProcesses, 3 trace(s) cut at maxTraceDepth, 990 callee(s) skipped at maxBranching, 46 walk(s) cut by the per-entry trace budget. An absent flow does NOT mean the code path does not exist."}
+[2KRebuilt the graph and FTS while reusing cached parser output for 119 file(s) (parse cache 99+1.6.12). For same-version capture/query development changes, increment SCHEMA_BUMP in src/storage/parse-cache.ts to invalidate parser output.
+[2KParse cache: pruned 1 stale chunk entries
+
+  Repository indexed successfully (7.5s)
+
+  7,974 nodes | 20,303 edges | 297 clusters | 574 flows
+  /home/mike1/projects/dev/md-composer/.project/main/.worktrees/pr/901
+
