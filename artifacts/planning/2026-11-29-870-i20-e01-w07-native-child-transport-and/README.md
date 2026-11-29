@@ -42,3 +42,14 @@ The held unit contains W07, W08 and W09 on one task branch. Its independent file
 | [source-review-adjudication.md](source-review-adjudication.md) | Scope, findings and rejected speculative observations |
 | [verify-review-source.py](verify-review-source.py) | Public-byte verification and packet method |
 | [review-execution.py](review-execution.py) | Isolated bounded source-review method |
+
+## W09 Delta Source Review
+
+| Artifact | What It Holds |
+| --- | --- |
+| [delta-source-review.json](delta-source-review.json) | Actual independent verdict, usage and original-receipt hash |
+| [delta-source-review-proof.json](delta-source-review-proof.json) | Immutable public input verification and primary source ranges |
+| [delta-source-review-attempt.json](delta-source-review-attempt.json) | Actual provider, model, cost, isolation and duration |
+| [delta-source-review-adjudication.md](delta-source-review-adjudication.md) | Coordinator disposition and native release boundary |
+| [verify-delta-review-source.py](verify-delta-review-source.py) | Public-byte verification and delta packet method |
+| [delta-review-execution.py](delta-review-execution.py) | Bounded isolated delta review method |

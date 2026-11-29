@@ -1,0 +1,63 @@
+{
+  "result": "**PASS**\n\nI found no concrete, realistic correctness defect in the repair delta. This is a source review only and establishes no native execution.\n\n**Checked against the delta**\n- **Resume removal.** `Bridge.notice` now only records a child from the native `started` activity, and the model and effort checks stay there. `summarize` no longer reads the snapshot turns or `reports`. The stub no longer answers `thread/resume`, and the test asserts zero resume requests. No other path can still send one.\n- **Child turn association.** `summarize` sorts dispatches by activity position and gives each one a distinct, unassigned child turn.\n  - A creation may take a child turn that began before the parent's started notification.\n  - A follow-up may take a later turn even if it began before the interacted metadata arrived.\n  - A follow-up whose turn is missing, failed or interrupted reports `unfinished`. It cannot reuse the earlier question's turn, so a question is not mistaken for the follow-up's answer.\n  - Both race orderings have regression tests.\n- **Completion and usage.** A child counts as done only through `turn_done` and the text of its own turn. Usage is counted once per thread. An unfinished child leaves the total as `None`, and a missing thread usage raises a `ProtocolError` only when the root completed and no child is unfinished.\n- **Error retention.** The failure result now carries commands and reads taken from the projected `pf` and `read` events, plus the known usage. Model and token facts stay unknown on error. The `FAIL_AFTER_READ` stub path ends in an unsupported request, which raises inside the try block, so the test exercises that path.\n- **Prompt and bytes.** The prompt delta adds a single shared line, and the control and candidate prompt SHA256 values are identical. The selected child bundle bytes match exactly across the two arms.\n- **Gate coverage.** The gate still requires the exact child bundle-read SHA, parent/child identity, fresh history, the successful child write, both literal replies, the root route, the command checks, the observed-context count and the usage totals. The preflight carries its own copy of the changed-pick-observe and run checks. Both are outside the changed product owners.\n\n**Owners**\n- Turn association, completion and failure retention: `codex_agent.summarize` and `Bridge.run`.\n- Child configuration validation and live cap: `Bridge.notice`.\n- Native-shaped fixture: `stub_codex.py`.\n- Feature gate: `changed-pick-observe.derive` and `gate`.\n\n**Non-blocking observation**\n- A follow-up's turn is chosen as the earliest unassigned turn of that child. If a child ran several turns that were never dispatched, the association could shift. The stated allocation of one child with at most one follow-up does not reach this case. The gate's `starts`, context and usage checks would still fail closed.",
+  "is_error": false,
+  "subtype": "success",
+  "total_cost_usd": 0.44238,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 105534,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2024,
+    "output_tokens_details": {
+      "thinking_tokens": 1083
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 105534,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2024,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 105534,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 105534
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 2024,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 105534,
+      "webSearchRequests": 0,
+      "costUSD": 0.44238,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1083,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 105534,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "num_turns": 1,
+  "stop_reason": "end_turn",
+  "duration_ms": 22687,
+  "receipt_sha256": "42cf83557f9fdfd3c3616a2b9e490256b36f035acc0307897b62d41f16661b62",
+  "scope": "independent source delta review; no native execution"
+}

@@ -1,0 +1,481 @@
+{
+  "product_revision": "a053683dabc8bfd6651375d1ceca2b370a3f207b",
+  "engineering_revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+  "previous_reviewed_product": "7364bf4d9e1524d262992e8fff96b2edbd4cd738",
+  "files": [
+    {
+      "path": "evals/diagram-following/README.md",
+      "revision": "a053683dabc8bfd6651375d1ceca2b370a3f207b",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/a053683dabc8bfd6651375d1ceca2b370a3f207b/evals/diagram-following/README.md",
+      "bytes": 58584,
+      "sha256": "36e571730d7c875069ac815150c516dcb6fc3bb72e5aa1ee80ce00d5d69254de",
+      "anonymous_verified": true
+    },
+    {
+      "path": "evals/diagram-following/codex_agent.py",
+      "revision": "a053683dabc8bfd6651375d1ceca2b370a3f207b",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/a053683dabc8bfd6651375d1ceca2b370a3f207b/evals/diagram-following/codex_agent.py",
+      "bytes": 35830,
+      "sha256": "d03cbefd44cd40ec95754378e03c85357147d8a376539c928f380f6aa60ccf03",
+      "anonymous_verified": true
+    },
+    {
+      "path": "evals/diagram-following/stub_codex.py",
+      "revision": "a053683dabc8bfd6651375d1ceca2b370a3f207b",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/a053683dabc8bfd6651375d1ceca2b370a3f207b/evals/diagram-following/stub_codex.py",
+      "bytes": 7793,
+      "sha256": "3cee2338939449f0d432274b94b94626bef495301e847c3650ad6e17bcd3be2b",
+      "anonymous_verified": true
+    },
+    {
+      "path": "evals/diagram-following/test_codex_agent.py",
+      "revision": "a053683dabc8bfd6651375d1ceca2b370a3f207b",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/a053683dabc8bfd6651375d1ceca2b370a3f207b/evals/diagram-following/test_codex_agent.py",
+      "bytes": 30919,
+      "sha256": "9ad4447e7294140db7afb2647078ab8b33fcd0a06ac85fdf8432e9b5bb93ac1c",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-run.py",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-run.py",
+      "bytes": 19079,
+      "sha256": "a1f1a2ed6eef4f0fcaac0468fb7f92e7e5a4280765f792a3aafbedcaf548f5ee",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-observe.py",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-observe.py",
+      "bytes": 13072,
+      "sha256": "66af05f37dac4fec258ddc5386d05c3a02a05baeabd086a51eba74bdcd1ad4b2",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-preflight.py",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-preflight.py",
+      "bytes": 16910,
+      "sha256": "a4e4c71ef50e2abd82db7c8ef4a08769fdc13d6bfdd6eba16e24f7ef3c72866b",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-protocol.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-26-prosiform-preset-architecture/changed-pick-protocol.md",
+      "bytes": 7616,
+      "sha256": "f86dd45651f20f48a03485cbae549c33796a40b3783c64fd7010e83fe4a3f85a",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e01/w09.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e01/w09.md",
+      "bytes": 3967,
+      "sha256": "3c936cffd0f8a3fbb15ce49eaa557d43c7f76ff626b3e0564a13a2c54f27f350",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/source-review.json",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/source-review.json",
+      "bytes": 6010,
+      "sha256": "8f6934dbc6fac8eda654d35d40e72b21d3e69945f2a53521fd08082f291cd685",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/source-review-adjudication.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/source-review-adjudication.md",
+      "bytes": 1527,
+      "sha256": "e8986dc64f9998b43b80752e7f538cde0ef4281db2b86533912c5e23a338d9eb",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/outcome.json",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/outcome.json",
+      "bytes": 1517,
+      "sha256": "2c4760afc6cc7585e8b2e78e823f249e4782e605bfde787a1f686c1384c2e50a",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/outcome.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/outcome.md",
+      "bytes": 2163,
+      "sha256": "c8f259f2d74c26e9ef43b0467055d5c3ea8bdecbae6217e83cc255d48dede125",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/autoattach-proof.json",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/autoattach-proof.json",
+      "bytes": 1733,
+      "sha256": "f68d8c2180fec74b3a8f51904a9ed954f55d7ee6d8244785027476eecfcfce6f",
+      "anonymous_verified": true
+    },
+    {
+      "path": "codex-rs/app-server/src/lib.rs",
+      "revision": "rust-v0.172.0",
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.172.0/codex-rs/app-server/src/lib.rs",
+      "bytes": 66093,
+      "sha256": "b2e13ff8723a112318156348d7ad17a64347809ef326eb6e9aa3167cbdc053b5",
+      "anonymous_verified": true,
+      "included_ranges": [
+        [
+          1068,
+          1095
+        ],
+        [
+          1355,
+          1376
+        ]
+      ]
+    },
+    {
+      "path": "codex-rs/app-server/src/request_processors/thread_lifecycle.rs",
+      "revision": "rust-v0.172.0",
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.172.0/codex-rs/app-server/src/request_processors/thread_lifecycle.rs",
+      "bytes": 60066,
+      "sha256": "20af46cec30640ab7221c75bcf6d279dec48d29e3536e3d67259fd0fb5532cfb",
+      "anonymous_verified": true,
+      "included_ranges": [
+        [
+          191,
+          244
+        ],
+        [
+          419,
+          436
+        ]
+      ]
+    },
+    {
+      "path": "codex-rs/core/src/agent/control/spawn.rs",
+      "revision": "rust-v0.172.0",
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.172.0/codex-rs/core/src/agent/control/spawn.rs",
+      "bytes": 55321,
+      "sha256": "1695d742465ddacec28d3460dc95588a87e45fcf7163a23a026f9fa7d8a19b44",
+      "anonymous_verified": true,
+      "included_ranges": [
+        [
+          45,
+          58
+        ],
+        [
+          963,
+          973
+        ],
+        [
+          1007,
+          1037
+        ],
+        [
+          1069,
+          1075
+        ]
+      ]
+    },
+    {
+      "path": "codex-rs/core/src/thread_spawn.rs",
+      "revision": "rust-v0.172.0",
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.172.0/codex-rs/core/src/thread_spawn.rs",
+      "bytes": 7886,
+      "sha256": "f94e3e276ff6fa950a99cd4aa0e993dc914574c410b9f7c18ffb4f6b0ed5fc4f",
+      "anonymous_verified": true,
+      "included_ranges": [
+        [
+          84,
+          88
+        ],
+        [
+          99,
+          124
+        ]
+      ]
+    },
+    {
+      "path": "codex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs",
+      "revision": "rust-v0.172.0",
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.172.0/codex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs",
+      "bytes": 8702,
+      "sha256": "440d1558ccd53dcf49ae08979a35cb44db5e8c55a7068b5cb00ac5add20a4504",
+      "anonymous_verified": true,
+      "included_ranges": [
+        [
+          152,
+          177
+        ]
+      ]
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/bundles/candidate/worker__check-alpha+large.bundle.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/bundles/candidate/worker__check-alpha%2Blarge.bundle.md",
+      "bytes": 602,
+      "sha256": "cdcd429ba22ab1311fb9e4690e161efcb388eff9dbda9e4260b45ae38a6a1f48",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/bundles/candidate/worker__check-alpha+small.bundle.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/bundles/candidate/worker__check-alpha%2Bsmall.bundle.md",
+      "bytes": 602,
+      "sha256": "575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/bundles/candidate/workflow.bundle.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/bundles/candidate/workflow.bundle.md",
+      "bytes": 936,
+      "sha256": "d701b7b7ee6a4457b3a92aa4b70f39dcdad112e590e11ab26df183ad13b27418",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/bundles/control/worker__check-alpha+large.bundle.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/bundles/control/worker__check-alpha%2Blarge.bundle.md",
+      "bytes": 602,
+      "sha256": "cdcd429ba22ab1311fb9e4690e161efcb388eff9dbda9e4260b45ae38a6a1f48",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/bundles/control/worker__check-alpha+small.bundle.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/bundles/control/worker__check-alpha%2Bsmall.bundle.md",
+      "bytes": 602,
+      "sha256": "575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/bundles/control/workflow.bundle.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/bundles/control/workflow.bundle.md",
+      "bytes": 932,
+      "sha256": "fa31b1d6ae3796c50ad85d6dd79f3840bab27a64611dfb1159314ab35f2df8b3",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/calibration.json",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/calibration.json",
+      "bytes": 7532,
+      "sha256": "4ca64bc700657eb63ed1569c198e22bae293b11795ebde64e8aa46037f6f7b63",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/caller-instruction.txt",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/caller-instruction.txt",
+      "bytes": 1834,
+      "sha256": "e79727e63731172d14baa70b3e2605bd293797b8a5f7543cb4b36b8701fac057",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/equivalence.json",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/equivalence.json",
+      "bytes": 842,
+      "sha256": "788660f31ef184f88f2269f9a07b5aebecd3e67f8e547b40c55d54594197fe09",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/freeze.json",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/freeze.json",
+      "bytes": 10611,
+      "sha256": "0122dc8048c8b8225d2cce77e132be81377c95512ae1f7f7ac7dda5af75db401",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/component-alpha.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/component-alpha.md",
+      "bytes": 64,
+      "sha256": "2866f6fab7065a5bcfc134a3678b4c6ff897230821d7e11291a1d6b23a3ec9e3",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/component.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/component.md",
+      "bytes": 57,
+      "sha256": "b2e888badbbc123e62c5319ac372c6a882607ac2650ddfc9037d79cb1708311b",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/states/choose.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/states/choose.md",
+      "bytes": 196,
+      "sha256": "06b830180a0328a830ca476153971deef8ee076052bb8ca3c11ba5c6beb72c0d",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/states/entry.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/states/entry.md",
+      "bytes": 38,
+      "sha256": "bc9e52e4cb27483bac78c864aad837d4aef66d065b3c13ff4862781ad2f07e33",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/states/exit.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/states/exit.md",
+      "bytes": 56,
+      "sha256": "b6b3a8045b4c4caaf5f703f0ce7603c073e67059fc9abc44fae18c21b31412e6",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/test-large.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/test-large.md",
+      "bytes": 54,
+      "sha256": "5cbe251cd707027a83feacea2bfbaf1b23dbd96a5d80a0eb7928a308390f10fb",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/test-small.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/test-small.md",
+      "bytes": 54,
+      "sha256": "cda731907ed79a4272be012455e5e3de0ce24b12a62ed86b5d7b285489dc4db4",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/test.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/test.md",
+      "bytes": 47,
+      "sha256": "c24498ede28604db2d4eaefa4950b3f2d928faa8c3caa01189e588830b60c04d",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/worker.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/worker.md",
+      "bytes": 816,
+      "sha256": "07487ed6a0564db5d738f49bd0f76ca4ef77f139560d7fb8f1a7a3c036df58d7",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/workflow.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/bundle-set/workflow.md",
+      "bytes": 269,
+      "sha256": "91ed480ea9d81256581cef9d2ffe3ecb0877450caf2952d96614b5556e391b68",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/scenarios.toml",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/candidate/scenarios.toml",
+      "bytes": 237,
+      "sha256": "b32bfc3e9fd891c8dad2b773806bd251ad3a569b081418e7432125bbcf69f428",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/component-alpha.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/component-alpha.md",
+      "bytes": 64,
+      "sha256": "2866f6fab7065a5bcfc134a3678b4c6ff897230821d7e11291a1d6b23a3ec9e3",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/component.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/component.md",
+      "bytes": 57,
+      "sha256": "b2e888badbbc123e62c5319ac372c6a882607ac2650ddfc9037d79cb1708311b",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/states/choose.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/states/choose.md",
+      "bytes": 192,
+      "sha256": "238d2250f6a261a2cf4ee4addc660ad39a1b83215f39294d16da11f6e44dc115",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/states/entry.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/states/entry.md",
+      "bytes": 38,
+      "sha256": "bc9e52e4cb27483bac78c864aad837d4aef66d065b3c13ff4862781ad2f07e33",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/states/exit.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/states/exit.md",
+      "bytes": 56,
+      "sha256": "b6b3a8045b4c4caaf5f703f0ce7603c073e67059fc9abc44fae18c21b31412e6",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/test-large.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/test-large.md",
+      "bytes": 54,
+      "sha256": "5cbe251cd707027a83feacea2bfbaf1b23dbd96a5d80a0eb7928a308390f10fb",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/test-small.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/test-small.md",
+      "bytes": 54,
+      "sha256": "cda731907ed79a4272be012455e5e3de0ce24b12a62ed86b5d7b285489dc4db4",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/test.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/test.md",
+      "bytes": 47,
+      "sha256": "c24498ede28604db2d4eaefa4950b3f2d928faa8c3caa01189e588830b60c04d",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/worker.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/worker.md",
+      "bytes": 696,
+      "sha256": "8321918dd661944804c5107ee093d822dac455aef9362e0f7b14a237802e5b6a",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/workflow.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/bundle-set/workflow.md",
+      "bytes": 269,
+      "sha256": "91ed480ea9d81256581cef9d2ffe3ecb0877450caf2952d96614b5556e391b68",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/scenarios.toml",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/inputs/control/scenarios.toml",
+      "bytes": 237,
+      "sha256": "b32bfc3e9fd891c8dad2b773806bd251ad3a569b081418e7432125bbcf69f428",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/prompt-delta.md",
+      "revision": "c6821e7d86129d4f11e3d3d3a7b20875c762542a",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/c6821e7d86129d4f11e3d3d3a7b20875c762542a/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/w09-preparation-r2/prompt-delta.md",
+      "bytes": 581,
+      "sha256": "5eb9333bff62d88ccebfb3dc384349501a7daee7e7b4e6774646bc92d2d287b5",
+      "anonymous_verified": true
+    }
+  ],
+  "input_sha256": "ea3a0403ed8ebfed9587b8cd283410d014f3fcb046ca9231ab59ba783ccf3a1c",
+  "input_bytes": 283463,
+  "kind": "repair delta after accepted complete review",
+  "native_contexts_started_by_review": 0
+}
