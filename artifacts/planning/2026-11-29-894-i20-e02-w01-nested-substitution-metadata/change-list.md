@@ -168,3 +168,7 @@ Three new fixture identities use nested in place of the glossary-avoided word in
 ## Original Entry Ownership
 
 Independent review observed same-source dispatch and ordinary-reference activation bypasses. The original compilation context and its initial reference own run-preset activation; later same-source references and inherited child entries retain the fixed map without activating run presets. Parent loading preserves selecting/declaration origins before dispatch normalization. Real-source refusal and permitted document-local child controls hold this boundary. Genuine deferred compilations retain their fresh entry ownership and map. The original and independently fixed observations are preserved under production-validation/same-entry-review.
+
+## Preset Name Identity
+
+Required independent review found entry-map capture trimming ordinary/stub names contrary to matching_presets. The approved ten exact source-control paths are recorded in production-validation/padded-name-review/declared-paths.json before edits. The shared matcher owns identity for map capture and ordinary selection. Original bad output is retained.

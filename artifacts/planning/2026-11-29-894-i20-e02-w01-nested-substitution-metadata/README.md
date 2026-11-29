@@ -13,17 +13,13 @@ Implement canonical nested substitution metadata, convert maintained sources and
 | [w03.md](w03.md) | Entry capture, transport, refusals and contract |
 | [todos.md](todos.md) | Delivery steps |
 | [analysis.md](analysis.md) | Scope, implementation ownership and fit |
-
 | [change-list.md](change-list.md) | Applied and held scope decisions |
 | [source-inventory.json](source-inventory.json) | Pre-change source and expected-bundle hashes |
-
 | [additional-source-inventory.json](additional-source-inventory.json) | Exact further active input paths and pre-change hashes |
-
 | [fit-checkpoint/README.md](fit-checkpoint/README.md) | Held candidate, focused checks, exact source/bundle hashes and failed observations |
-
-| [resume-independent-controls/README.md](resume-independent-controls/README.md) | Resumed metadata and diagnostic-order controls while profile validity remains pending |
-
+| [resume-independent-controls/README.md](resume-independent-controls/README.md) | Historical metadata and diagnostic-order controls while profile validity was pending |
 | [production-validation/README.md](production-validation/README.md) | Complete production matrix and full repository checks |
+| [production-validation/results.md](production-validation/results.md) | Published task head, observing criterion checks and source-bound final results |
 
 ## Links
 

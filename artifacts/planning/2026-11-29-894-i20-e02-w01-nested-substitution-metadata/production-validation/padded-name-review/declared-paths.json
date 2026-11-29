@@ -1,0 +1,16 @@
+{
+  "paths": [
+    "fixtures/run-substitution-scope/padded-configuration-name/manifest.toml",
+    "fixtures/run-substitution-scope/padded-configuration-name/source/entry.md",
+    "fixtures/run-substitution-scope/padded-configuration-name/source/fixture.md",
+    "fixtures/run-substitution-scope/padded-configuration-name/source/settings.md",
+    "fixtures/run-substitution-scope/padded-configuration-name/expected/entry.bundle.md",
+    "fixtures/run-substitution-scope/padded-stub-name/manifest.toml",
+    "fixtures/run-substitution-scope/padded-stub-name/source/entry.md",
+    "fixtures/run-substitution-scope/padded-stub-name/source/fixture.md",
+    "fixtures/run-substitution-scope/padded-stub-name/source/settings.md",
+    "fixtures/run-substitution-scope/padded-stub-name/expected/entry.bundle.md"
+  ],
+  "reason": "Entry map capture must use matching_presets identity: only choice names are trimmed; ordinary and stub names retain exact spelling.",
+  "original_head": "4cb3999ae9aae413e60d8e59b0fedb0a60530ac9"
+}
