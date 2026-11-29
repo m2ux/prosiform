@@ -20,4 +20,6 @@
 
 - Folded work — A demonstrated fixed-deferral regression validates settled local choices without eagerly validating unrelated future metadata; authoritative target declarations and captured identity remain publication obligations.
 
+- Folded work — The fixture-family catalogue names the local choice-group corpus alongside the other public source and invocation families.
+
 The acceptance criteria, lanes and priority retain their admitted values. Native classifier trials remain paused.
