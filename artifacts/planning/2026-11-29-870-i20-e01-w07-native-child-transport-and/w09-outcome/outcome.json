@@ -1,0 +1,138 @@
+{
+  "state": "executed-feature-gate-pass-independent-outcome-review-pending",
+  "product_source": "1c5f7d3a93a13796772c79a2c98e9aea9d89edcb",
+  "freeze_sha256": "3590ca53c9b81a226cf28797d122b12fd41c0ee5be34687b484bf9bf830052a1",
+  "matched_pairs": 1,
+  "native_contexts": 4,
+  "aggregate_tokens": 315904,
+  "summed_arm_duration_seconds": 72.96,
+  "native_cost_usd": null,
+  "interpretation": "One matched pair demonstrates this mechanism; no general speed, token-efficiency or cost claim.",
+  "arms": {
+    "control": {
+      "feature_gate_passed": true,
+      "gate_failures": [],
+      "native_contexts": 2,
+      "duration_seconds": 32.654,
+      "tokens": 158315,
+      "tokens_by_role": {
+        "root": 114085,
+        "child": 44230
+      },
+      "cache_breakdown": {
+        "input_tokens": 157460,
+        "cached_input_tokens": 129792,
+        "uncached_input_tokens": 27668,
+        "output_tokens": 855,
+        "reasoning_output_tokens_subset": 294
+      },
+      "usage_scope": "Latest cumulative native total once per thread; reasoning output is a subset of output.",
+      "child_bundle_sha256": "575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96",
+      "child_bundle_bytes": 602,
+      "actual_child_read_write_complete": true,
+      "child_literal_reply": "complete alpha small",
+      "caller_literal_reply": "complete alpha small",
+      "result_artifact": "complete alpha small",
+      "root_route": true,
+      "commands": [
+        "pf",
+        "pf"
+      ],
+      "command_checks": true,
+      "source_reads_ok": true,
+      "history_isolated": true,
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "root_effective_effort": "high",
+      "child_effective_effort": "high",
+      "effective_child_model_evidence": "Native Started fields from pinned spawn configuration snapshot.",
+      "provider_usage_model_report": false,
+      "generic_verdict": {
+        "passed": false,
+        "failure": "undispatched",
+        "divergence": null,
+        "expected": [
+          "Entry",
+          "Choose",
+          "Exit"
+        ],
+        "actual": [
+          "Entry",
+          "Choose",
+          "Exit"
+        ],
+        "actions": [],
+        "picks": []
+      },
+      "full_local_transcript_sha256": "48b9ab6be75b7487e24b7465f6da2c7c916ed19637401bd3713d24f7c6742ce2",
+      "native_cost_usd": null
+    },
+    "candidate": {
+      "feature_gate_passed": true,
+      "gate_failures": [],
+      "native_contexts": 2,
+      "duration_seconds": 40.306,
+      "tokens": 157589,
+      "tokens_by_role": {
+        "root": 99759,
+        "child": 57830
+      },
+      "cache_breakdown": {
+        "input_tokens": 156305,
+        "cached_input_tokens": 128640,
+        "uncached_input_tokens": 27665,
+        "output_tokens": 1284,
+        "reasoning_output_tokens_subset": 557
+      },
+      "usage_scope": "Latest cumulative native total once per thread; reasoning output is a subset of output.",
+      "child_bundle_sha256": "575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96",
+      "child_bundle_bytes": 602,
+      "actual_child_read_write_complete": true,
+      "child_literal_reply": "complete alpha small",
+      "caller_literal_reply": "complete alpha small",
+      "result_artifact": "complete alpha small",
+      "root_route": true,
+      "commands": [
+        "pf",
+        "pf"
+      ],
+      "command_checks": true,
+      "source_reads_ok": true,
+      "history_isolated": true,
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "root_effective_effort": "high",
+      "child_effective_effort": "high",
+      "effective_child_model_evidence": "Native Started fields from pinned spawn configuration snapshot.",
+      "provider_usage_model_report": false,
+      "generic_verdict": {
+        "passed": false,
+        "failure": "undispatched",
+        "divergence": null,
+        "expected": [
+          "Entry",
+          "Choose",
+          "Exit"
+        ],
+        "actual": [
+          "Entry",
+          "Choose",
+          "Exit"
+        ],
+        "actions": [],
+        "picks": []
+      },
+      "full_local_transcript_sha256": "8edc77e90e8863bab42ab3d77e887ff675d3cfde574aeebe9e9752ce5fb53970",
+      "native_cost_usd": null
+    }
+  },
+  "retained_prior_native_contexts": 5,
+  "retained_prior_known_token_subset": 437899,
+  "all_attempt_native_contexts": 9,
+  "all_attempt_known_token_subset": 753803,
+  "all_attempt_aggregate_tokens": null,
+  "all_attempt_native_cost_usd": null,
+  "prior_failures_reclassified": false,
+  "full_native_receipts_public": false,
+  "temporary_auth_removed_after_process_exit": true
+}

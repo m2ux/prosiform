@@ -1,0 +1,77 @@
+{
+  "source_head": "1c5f7d3a93a13796772c79a2c98e9aea9d89edcb",
+  "bundle_sha256": "575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96",
+  "model": "gpt-6.1-sol",
+  "effort": "high",
+  "root_effective_effort": "high",
+  "child_effort_configured": "high",
+  "child_effective_effort": "high",
+  "child_completed": true,
+  "dynamic_tools": true,
+  "harness_mode": "v2",
+  "history_isolated": true,
+  "spawn_arguments": {
+    "task_name": "check_component",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "high",
+    "fork_turns": "none",
+    "message": null
+  },
+  "root": true,
+  "roots": 1,
+  "child": true,
+  "child_read": true,
+  "child_wrote": true,
+  "child_status": "complete alpha small",
+  "caller_status": "complete alpha small",
+  "result": "complete alpha small",
+  "threads": 2,
+  "starts": 1,
+  "observed_contexts": 2,
+  "usage_proven": true,
+  "root_route": true,
+  "command_checks": true,
+  "picked_paths": [],
+  "source_reads_ok": true,
+  "native_ok": true,
+  "caller_wrote_result": true,
+  "generic_verdict": {
+    "passed": false,
+    "failure": "undispatched",
+    "divergence": null,
+    "expected": [
+      "Entry",
+      "Choose",
+      "Exit"
+    ],
+    "actual": [
+      "Entry",
+      "Choose",
+      "Exit"
+    ],
+    "actions": [],
+    "picks": []
+  },
+  "commands": [
+    "pf",
+    "pf"
+  ],
+  "reads": [
+    "workflow.bundles/workflow.bundle.md",
+    "inputs/test.txt",
+    "workflow.bundles/worker__check-alpha+small.bundle.md",
+    "trace-check-component.log"
+  ],
+  "scorer_passed": false,
+  "tokens": 157589,
+  "duration_seconds": 40.306,
+  "tokens_in_budget": true,
+  "time_in_budget": true,
+  "exit_status": 0,
+  "usage_by_role": {
+    "root": 99759,
+    "child": 57830
+  },
+  "gate_failures": [],
+  "child_parent": true
+}

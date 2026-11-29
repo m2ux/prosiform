@@ -1,19 +1,19 @@
 {
-  "state": "running",
+  "state": "feature-gate-pass-outcome-review-pending",
   "pull_request": "https://github.com/m2ux/prosiform/pull/899",
   "product_revision": "1c5f7d3a93a13796772c79a2c98e9aea9d89edcb",
   "published_preparation": "eaef92aa99dbe26651bbd98129654fa7c9c99621",
   "freeze_sha256": "3590ca53c9b81a226cf28797d122b12fd41c0ee5be34687b484bf9bf830052a1",
   "source_review": "PASS",
   "evaluation_tests_passed": 904,
-  "native_execution": "first user-authorized frozen W09 attempt started",
+  "native_execution": "one user-authorized frozen W09 pair completed",
   "input_scope": "public synthetic workflow bundles and fixture inputs",
   "provider": "OpenAI Codex",
   "model": "gpt-6.1-sol",
   "effort": "high",
   "new_contexts_max": 4,
-  "new_native_contexts_started": null,
-  "auth_copy_created": true,
+  "new_native_contexts_started": 4,
+  "auth_copy_created": false,
   "attempt_marker_present": true,
   "native_receipts_present": true,
   "workspace_created": true,
@@ -42,5 +42,9 @@
     "invalid_control_stops_candidate": true,
     "retries": 0
   },
-  "prior_automatic_approval_rejection": "before execution; zero new contexts and no authentication copy at rejection"
+  "prior_automatic_approval_rejection": "before execution; zero new contexts and no authentication copy at rejection",
+  "temporary_auth_removed": true,
+  "aggregate_tokens": 315904,
+  "summed_arm_seconds": 72.96,
+  "native_cost_usd": null
 }

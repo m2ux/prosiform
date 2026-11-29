@@ -1,0 +1,53 @@
+{
+  "native_id_map_bijective": true,
+  "method_script": "/tmp/pf-i20-w09-deidentify-evidence.py",
+  "verification_scope": "Every retained row recomputed from its original local row; allowlisted field omission plus bijective native-ID and workspace-path rewriting only.",
+  "arms": {
+    "control": {
+      "verified_retained_rows": 77,
+      "excluded_rows": 12,
+      "excluded_method_type_counts": {
+        "codex_request:initialize": 1,
+        "response": 4,
+        "codex_request:initialized": 1,
+        "codex_request:config/read": 1,
+        "codex_config": 1,
+        "codex_request:turn/start": 1,
+        "codex_request:command/exec": 2,
+        "result": 1
+      },
+      "native_ids_absent_from_body_strings": true,
+      "workspace_paths_relative": true,
+      "child_parent_boolean": true,
+      "selected_native_child_read_body_receipts": [
+        {
+          "bytes": 602,
+          "sha256": "575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96"
+        }
+      ]
+    },
+    "candidate": {
+      "verified_retained_rows": 82,
+      "excluded_rows": 12,
+      "excluded_method_type_counts": {
+        "codex_request:initialize": 1,
+        "response": 4,
+        "codex_request:initialized": 1,
+        "codex_request:config/read": 1,
+        "codex_config": 1,
+        "codex_request:turn/start": 1,
+        "codex_request:command/exec": 2,
+        "result": 1
+      },
+      "native_ids_absent_from_body_strings": true,
+      "workspace_paths_relative": true,
+      "child_parent_boolean": true,
+      "selected_native_child_read_body_receipts": [
+        {
+          "bytes": 602,
+          "sha256": "575b940c8a52626eb2f349d4f024273685ef8c4d61f3e05abbad7bb9da588b96"
+        }
+      ]
+    }
+  }
+}
