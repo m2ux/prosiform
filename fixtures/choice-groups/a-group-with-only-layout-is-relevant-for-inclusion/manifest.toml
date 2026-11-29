@@ -1,4 +1,4 @@
-description = "A layout-only group is relevant to the included document despite the absence of routed links, and a named entry pick validates that selection without publishing."
+description = "A layout-only group is relevant to the carried document despite the absence of routed links, and a named entry pick validates that selection without publishing."
 
 clauses = ["Local choice groups", "Presets — Exactly one alternative"]
 

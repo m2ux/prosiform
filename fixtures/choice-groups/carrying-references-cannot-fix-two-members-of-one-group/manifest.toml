@@ -1,4 +1,4 @@
-description = "The union of including references cannot select two harness members of one carried document."
+description = "The union of carrying references cannot select two harness members of one carried document."
 
 clauses = ["Local choice groups", "Presets — One document under several selections"]
 

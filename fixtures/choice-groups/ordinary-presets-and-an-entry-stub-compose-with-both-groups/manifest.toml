@@ -1,4 +1,4 @@
-description = "Ordinary local notes routing and a run-wide entry stub compose beside one member of each relevant group, including a stub route authored by the selected harness document."
+description = "Ordinary local notes routing and a run-wide entry stub compose beside one member of each relevant group; the stub redirects a link in the selected harness document."
 
 clauses = ["Local choice groups", "Presets — Stubs", "Presets — Selected presets union"]
 

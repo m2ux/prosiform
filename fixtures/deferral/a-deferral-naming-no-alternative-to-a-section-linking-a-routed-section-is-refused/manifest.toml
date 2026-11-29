@@ -1,4 +1,4 @@
-description = "A deferred link with no title names Hand-off, whose self-link includes Steps and its routed body link. The later selection needs an alternative, so publication fails with E_ALTERNATIVE_UNRESOLVED and no bundle."
+description = "A deferred link with no title names Hand-off, whose self-link selects Steps and its routed body link. The later selection needs an alternative, so publication fails with E_ALTERNATIVE_UNRESOLVED and no bundle."
 
 clauses = [
   "Link classification and resource handling — The pick token",

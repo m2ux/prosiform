@@ -1,9 +1,9 @@
 ---
 prosiform:
-  NextOne:
+  one:
     choice: {group: Harness, states: First next choice.}
     subst: [{next-body.md: next-one.md}]
-  NextTwo:
+  two:
     choice: {group: Harness, states: Second next choice.}
     subst: [{next-body.md: next-two.md}]
 ---

@@ -1,4 +1,4 @@
-description = "A picking dispatch refuses a brief declared by any alternative, including one in its fixed group."
+description = "A picking dispatch refuses a brief declared by any alternative, even one in its fixed group."
 
 clauses = ["Local choice groups"]
 
