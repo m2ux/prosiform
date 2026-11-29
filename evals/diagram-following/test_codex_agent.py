@@ -690,6 +690,43 @@ def test_a_completed_child_requires_its_actual_answer_and_usage() -> None:
     assert result["tokens"] is None
 
 
+@pytest.mark.parametrize("status", ["failed", "interrupted"])
+def test_an_unsuccessful_child_turn_cannot_complete_its_final_answer(
+    status: str,
+) -> None:
+    child = finished("child", "Done.")
+    child[-1]["params"]["turn"]["status"] = status
+    events = [
+        *group("a"),
+        call("a", "child"),
+        *child,
+        usage("child", 30),
+        usage("root", 100),
+        *finished("root", "Done."),
+    ]
+    result = summarize(events, "root")
+    assert result["starts"][0]["returned"] == "unfinished"
+    assert result["tokens"] is None
+
+
+def test_native_error_payloads_stay_outside_observations() -> None:
+    private = "provider-private-error-sentinel"
+    native = event(
+        "turn/completed",
+        turn={
+            "id": "t",
+            "status": "failed",
+            "error": {"message": private, "provider": {"encrypted_content": private}},
+        },
+    )
+    assert private not in json.dumps(observation(native))
+    bridge = Bridge(["codex"], "gpt-6.1-sol", "medium", 1000)
+    bridge.pending[1] = ("thread", None)
+    with pytest.raises(ProtocolError) as raised:
+        bridge.response({"id": 1, "error": {"message": private}}, "Follow work.md")
+    assert private not in str(raised.value)
+
+
 def test_live_aggregate_cap_uses_latest_cumulative_usage_once(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -268,7 +268,9 @@ def observation(event: dict[str, Any]) -> dict[str, Any] | None:
     elif method == "thread/tokenUsage/updated":
         held["tokenUsage"] = {"total": params["tokenUsage"]["total"]}
     elif method in {"turn/started", "turn/completed"}:
-        held["turn"] = selected(params["turn"], "id", "status", "error")
+        held["turn"] = selected(params["turn"], "id", "status")
+        if params["turn"].get("error") is not None:
+            held["turn"]["error"] = {"message": "native turn reported an error"}
     elif method == "item/tool/call":
         held.update(selected(params, "callId", "tool", "arguments"))
     else:
@@ -351,7 +353,10 @@ def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
         if method in {"turn/started", "turn/completed"} and thread:
             turn_key = (thread, params["turn"]["id"])
             turn_first.setdefault(turn_key, index)
-            if method == "turn/completed":
+            if (
+                method == "turn/completed"
+                and params["turn"].get("status") == "completed"
+            ):
                 turn_done[turn_key] = index
         if event.get("type") == "pf":
             commands.append(event["command"])
@@ -752,9 +757,9 @@ class Bridge:
             if kind == "config":
                 raise ProtocolError("Codex configuration readback was refused")
             if kind == "pf":
-                self.tool_result(data[0], json.dumps(event["error"]), False)
+                self.tool_result(data[0], "Codex command execution was refused.", False)
                 return
-            raise ProtocolError(f"Codex {kind} refused: {event['error']}")
+            raise ProtocolError(f"Codex {kind} was refused")
         result = event["result"]
         if kind == "initialize":
             self.send({"method": "initialized"})
