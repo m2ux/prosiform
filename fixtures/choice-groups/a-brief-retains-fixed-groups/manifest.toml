@@ -1,0 +1,12 @@
+description = "A brief bundles its fixed harness route independently of the open profile, and every published profile child retains that harness."
+
+clauses = ["Local choice groups", "Local choice groups — Publication", "Link classification and resource handling — Dispatch briefs"]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/guide.bundle.md", "expected/workflow-Codex+Fixture.bundle.md", "expected/workflow-Codex+Production.bundle.md"]
+diagnostics = []

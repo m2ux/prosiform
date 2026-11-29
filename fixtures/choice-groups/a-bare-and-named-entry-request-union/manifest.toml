@@ -1,0 +1,12 @@
+description = "Bare and named requests union by local group, so one pick for each group is sufficient."
+
+clauses = ["Local choice groups", "Presets — Bundle selection identity", "Local choice groups — Entry picks"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"?,?profile\")", "--pick", "Codex", "--pick", "Fixture"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/workflow-Codex+Fixture.bundle.md"]
+diagnostics = []

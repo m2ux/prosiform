@@ -1,0 +1,15 @@
+description = "A profile selection supplies no member of the relevant harness group."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"Fixture\")"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_ALTERNATIVE_UNRESOLVED"
+message_contains = ["harness", "Codex", "Claude"]

@@ -1,0 +1,16 @@
+description = "A listing of a document declaring nothing is refused."
+
+clauses = ["Preset listing — Declarations alone"]
+
+[invocation]
+cwd = "source"
+arguments = ["--presets", "notes.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_TARGET_NOT_FOUND"
+reference = "notes.md"
+message_contains = ["declares no prosiform mapping"]

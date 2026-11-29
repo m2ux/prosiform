@@ -275,16 +275,12 @@ def shell_runs(
     made: list[tuple[str | None, str, Path | None]] = []
     for run in item.runs:
         line = published_line(workspace, run) if run.by is None else None
-        for step in (
-            (replace(run, pick=None), run)
-            if listed and run.pick is not None
-            else (run,)
-        ):
+        for step in (replace(run, picks=()), run) if listed and run.picks else (run,):
             if line is None:
                 made.append((run.by, shlex.join(["pf", *step.args]), None))
                 continue
             folder, link = line
-            picked = ("--pick", step.pick) if step.pick is not None else ()
+            picked = tuple(word for pick in step.picks for word in ("--pick", pick))
             relative = folder.relative_to(workspace).as_posix()
             command = (
                 f"cd {shlex.quote(relative)} && {shlex.join(['pf', link, *picked])}"

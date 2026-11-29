@@ -1,4 +1,4 @@
-description = "A deferred link names both alternatives of its target, so the later run would find two in force, and the run refuses the link with E_UNSUPPORTED_CONSTRUCT, naming the target's alternatives, and publishes nothing."
+description = "A deferred link names two members of its target's local choice group, so publication fails cardinality with E_ALTERNATIVE_UNRESOLVED and no bundle."
 
 clauses = [
   "Link classification and resource handling — The pick token",
@@ -11,13 +11,18 @@ cwd = "source"
 arguments = ["guide.md"]
 
 [expected]
-exit_status = 1
+exit_status = 2
 
 [[expected.diagnostics]]
 severity = "error"
-code = "E_UNSUPPORTED_CONSTRUCT"
-message_contains = ["names 'epic', 'task'", "declares the alternatives 'epic', 'task'"]
+code = "E_ALTERNATIVE_UNRESOLVED"
+message_contains = ["epic", "task"]
 reference = "work-kind.md"
 resolved = "work-kind.md"
-source = "guide.md:8"
+source = "work-kind.md"
 chain = ["guide.md", "work-kind.md"]
+
+[expected.diagnostics.location]
+file = "guide.md"
+line = 8
+column = 1

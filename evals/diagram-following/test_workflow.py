@@ -548,7 +548,7 @@ def bundle_set_faults(
     walked, made, faults = bundle_set_walk(workflow, scenario.inputs, output, form)
     if not faults and walked != scenario.path:
         faults.append(f"the {form} bundles lead {walked}")
-    runs = [run for run in made if run.pick is not None or not picks(run.presets)]
+    runs = [run for run in made if run.picks or not picks(run.presets)]
     stated = tuple(run for run in scenario.runs if run.by is None)
     root = workflow.form(form)
     if [run.selection(root) for run in runs] != [run.selection(root) for run in stated]:
@@ -1051,7 +1051,7 @@ def test_a_bootstrap_scenario_omitting_the_guide_is_a_fault(tmp_path: Path) -> N
     output.mkdir()
     assert bootstrap_faults(workflow, workflow.scenarios[0], output) == [
         "feature-tagged: it states (StatedRun(by=None, entry='sources/workflow.md', "
-        "presets=frozenset(), pick=None),),"
+        "presets=frozenset(), picks=()),),"
         " not pf, then pf sources/workflow.md"
     ]
 
@@ -1224,7 +1224,7 @@ def test_each_agent_pick_scenario_states_its_pick_once() -> None:
         held = held_choices(AGENT_PICK, scenario)
         pick = held[0] if held else last
         assert scenario.runs == (
-            StatedRun(None, f"{ROUTER}#route", frozenset({"?"}), pick),
+            StatedRun(None, f"{ROUTER}#route", frozenset({"?"}), (pick,)),
         ), scenario.name
     assert inputs_read(AGENT_PICK, BUNDLE_SET_FORM) == {"work.txt"}
     assert AGENT_PICK.sections[BUNDLE_SET_FORM]["Classify"].deferred

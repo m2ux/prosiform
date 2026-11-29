@@ -1,6 +1,6 @@
 """Drive one native Codex app-server session with workspace files and `pf`.
 
-The bridge preserves native events, response boundaries and child-thread
+The bridge projects native observations, response boundaries and child-thread
 reports. Its file tools resolve every path within the prepared workspace;
 its `pf` tool runs an argv vector through the server's own sandbox.
 """
@@ -18,7 +18,7 @@ from pathlib import Path
 from subprocess import PIPE, Popen, TimeoutExpired
 from typing import Any
 
-START_TOOLS = {"spawnAgent", "sendInput", "followupTask"}
+START_TOOLS = {"spawn_agent", "followup_task"}
 FINAL = "final_answer"
 CONFIG = {
     "project_doc_max_bytes": 0,
@@ -28,6 +28,8 @@ CONFIG = {
     "skills.include_instructions": False,
     "web_search": "disabled",
     "features.skip_host_skill_discovery": True,
+    "features.multi_agent_v2": True,
+    "features.multi_agent_v2_dynamic_tools": True,
 }
 DISABLED = ("apps", "plugins", "remote_plugin", "memories", "hooks", "shell_tool")
 
@@ -58,6 +60,11 @@ def configuration(result: dict[str, Any], root: Path, home: Path) -> dict[str, A
     ):
         raise ProtocolError("Codex carries an enabled MCP server")
     features = config.get("features", {})
+    if any(
+        features.get(name) is not True
+        for name in ("multi_agent_v2", "multi_agent_v2_dynamic_tools")
+    ):
+        raise ProtocolError("Codex did not enable V2 inherited dynamic tools")
     if any(features.get(name) is not False for name in DISABLED):
         raise ProtocolError(
             "Codex did not disable an external capability or native shell"
@@ -188,13 +195,121 @@ def pf_command(arguments: dict[str, Any]) -> str:
     return command
 
 
+def selected(value: dict[str, Any], *keys: str) -> dict[str, Any]:
+    """Copy the named observation fields that are present."""
+    return {key: value[key] for key in keys if key in value}
+
+
+def observation(event: dict[str, Any]) -> dict[str, Any] | None:
+    """Project native facts before capture, excluding private provider material.
+
+    Native encrypted dispatch messages carry no usable prompt bytes; their
+    message is unavailable here.
+    """
+    if event.get("type") in {"pf", "read", "codex_config", "result"}:
+        return event
+    if event.get("type") == "codex_request":
+        message = event["message"]
+        if "method" not in message:
+            return event
+        params = dict(message.get("params", {}))
+        params.pop("dynamicTools", None)
+        return {
+            "type": "codex_request",
+            "message": {**selected(message, "id", "method"), "params": params},
+        }
+    method = event.get("method")
+    if "id" in event and method is None:
+        result = event.get("result", {})
+        held = selected(
+            result,
+            "model",
+            "reasoningEffort",
+            "instructionSources",
+            "exitCode",
+            "stdout",
+            "stderr",
+        )
+        if isinstance(result.get("thread"), dict):
+            thread = result["thread"]
+            held["thread"] = selected(
+                thread,
+                "id",
+                "parentThreadId",
+                "forkedFromId",
+                "model",
+                "reasoningEffort",
+            )
+        return (
+            {"id": event["id"], "result": held}
+            if "result" in event
+            else {"id": event["id"], "error": {"message": "native request refused"}}
+        )
+    params = event.get("params", {})
+    held = selected(params, "threadId", "turnId")
+    if method in {"item/started", "item/completed", "rawResponseItem/completed"}:
+        item = projected_item(params.get("item", {}))
+        if item is None:
+            return None
+        held["item"] = item
+    elif method == "rawResponse/completed":
+        held.update(selected(params, "responseId", "usage"))
+    elif method == "thread/tokenUsage/updated":
+        held["tokenUsage"] = {"total": params["tokenUsage"]["total"]}
+    elif method in {"turn/started", "turn/completed"}:
+        held["turn"] = selected(params["turn"], "id", "status")
+        if params["turn"].get("error") is not None:
+            held["turn"]["error"] = {"message": "native turn reported an error"}
+    elif method == "item/tool/call":
+        held.update(selected(params, "callId", "tool", "arguments"))
+    else:
+        return None
+    return {**selected(event, "id", "method"), "params": held}
+
+
+def projected_item(item: dict[str, Any]) -> dict[str, Any] | None:
+    """Select native calls, activity and decoded messages for observation."""
+    kind = item.get("type")
+    if kind == "function_call":
+        held = selected(item, "type", "id", "call_id", "name", "namespace")
+        arguments = json.loads(item.get("arguments", "{}"))
+        if isinstance(arguments, dict):
+            for key in ("message", "prompt"):
+                if isinstance(arguments.get(key), str) and arguments[key].startswith(
+                    "gAAAAA"
+                ):
+                    arguments[key] = None
+            held["arguments"] = json.dumps(arguments)
+        return held
+    if kind == "custom_tool_call":
+        return selected(item, "type", "id", "call_id", "name")
+    if kind == "subAgentActivity":
+        return selected(
+            item,
+            "type",
+            "id",
+            "kind",
+            "agentThreadId",
+            "agentPath",
+            "model",
+            "reasoningEffort",
+        )
+    if kind == "agentMessage" and item.get("phase") == FINAL:
+        return selected(item, "type", "id", "phase", "text")
+    return None
+
+
 def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
-    """Read native dispatch, response groups, reports and cumulative usage."""
+    """Read native dispatch, response groups, reports and cumulative usage.
+
+    Dispatches consume distinct child turns in raw-call order; native child events can
+    precede their parent UI activity. Follow-up turns start after their raw call.
+    """
     pending: dict[tuple[str, str], list[str]] = {}
-    groups: dict[str, tuple[str, str]] = {}
-    starts: dict[str, tuple[int, dict[str, Any]]] = {}
-    reports: dict[str, list[tuple[int, str]]] = {}
-    waited: dict[str, set[int]] = {}
+    groups: dict[tuple[str, str], tuple[str, str]] = {}
+    calls: dict[tuple[str, str], dict[str, Any]] = {}
+    call_positions: dict[tuple[str, str], int] = {}
+    starts: dict[tuple[str, str], tuple[int, dict[str, Any]]] = {}
     turn_first: dict[tuple[str, str], int] = {}
     turn_done: dict[tuple[str, str], int] = {}
     turn_text: dict[tuple[str, str], str] = {}
@@ -215,7 +330,10 @@ def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
         if method in {"turn/started", "turn/completed"} and thread:
             turn_key = (thread, params["turn"]["id"])
             turn_first.setdefault(turn_key, index)
-            if method == "turn/completed":
+            if (
+                method == "turn/completed"
+                and params["turn"].get("status") == "completed"
+            ):
                 turn_done[turn_key] = index
         if event.get("type") == "pf":
             commands.append(event["command"])
@@ -225,37 +343,47 @@ def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
             item = params.get("item", {})
             if item.get("type") in {"function_call", "custom_tool_call"}:
                 pending.setdefault(key, []).append(item["call_id"])
+                if item.get("type") == "function_call":
+                    identity = (thread, item["call_id"])
+                    if identity in calls and calls[identity] != item:
+                        raise ProtocolError(
+                            "a native call ID has conflicting arguments"
+                        )
+                    calls[identity] = item
+                    call_positions.setdefault(identity, index)
         elif method == "rawResponse/completed":
             if isinstance(params.get("usage"), dict):
                 raw_usage[(thread, params["responseId"])] = params["usage"][
                     "totalTokens"
                 ]
             for call in pending.pop(key, []):
-                groups[call] = (thread, params["responseId"])
+                identity = (thread, call)
+                group = (thread, params["responseId"])
+                if identity in groups and groups[identity] != group:
+                    raise ProtocolError(
+                        "a native call ID belongs to two response groups"
+                    )
+                groups[identity] = group
         elif method == "thread/tokenUsage/updated":
             usage[thread] = params["tokenUsage"]["total"]
         elif method in {"item/started", "item/completed"}:
             item = params.get("item", {})
-            if item.get("type") == "collabAgentToolCall":
-                if item.get("tool") in START_TOOLS and item.get("prompt"):
-                    held = starts.get(item["id"])
-                    starts[item["id"]] = (held[0] if held else index, item)
-                if method == "item/completed":
-                    for agent, state in item.get("agentsStates", {}).items():
-                        if state.get("status") == "completed" and isinstance(
-                            state.get("message"), str
-                        ):
-                            reports.setdefault(agent, []).append(
-                                (index, state["message"])
-                            )
-                            if item.get("tool") == "wait":
-                                waited.setdefault(agent, set()).add(index)
+            if item.get("type") == "subAgentActivity" and item.get("kind") in {
+                "started",
+                "interacted",
+            }:
+                identity = (thread, item["id"])
+                held = starts.get(identity)
+                if held and held[1] != item:
+                    raise ProtocolError(
+                        "a native activity ID has conflicting child facts"
+                    )
+                starts[identity] = (held[0] if held else index, item)
             elif (
                 method == "item/completed"
                 and item.get("type") == "agentMessage"
                 and item.get("phase") == FINAL
             ):
-                reports.setdefault(thread, []).append((index, item["text"]))
                 turn_text[key] = item["text"]
                 if thread == root:
                     final = item["text"]
@@ -265,8 +393,49 @@ def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
     made = []
     last_group: dict[str, tuple[str, str]] = {}
     child_threads: set[str] = set()
-    ordered = sorted(starts.items(), key=lambda entry: entry[1][0])
-    for identifier, (position, item) in ordered:
+    ordered: list[tuple[tuple[str, str], tuple[int, dict[str, Any]]]] = []
+    for identity, (_position, activity) in starts.items():
+        raw_call = calls.get(identity)
+        if raw_call is None:
+            raise ProtocolError("a native child activity has no matching call ID")
+        name = str(raw_call.get("name", "")).rsplit(".", 1)[-1]
+        if name not in START_TOOLS:
+            continue
+        arguments = json.loads(raw_call.get("arguments", "{}"))
+        creation = name == "spawn_agent"
+        if creation != (activity["kind"] == "started"):
+            raise ProtocolError("a native child creation disagrees with its activity")
+        if creation and arguments.get("fork_turns") != "none":
+            raise ProtocolError("a fresh child has no explicit history isolation")
+        if creation and (
+            not activity.get("model") or not activity.get("reasoningEffort")
+        ):
+            raise ProtocolError("a fresh child has no actual model or effort")
+        child = activity["agentThreadId"]
+        if creation and (child == identity[0] or child in child_threads):
+            raise ProtocolError("a native child is created more than once")
+        if creation:
+            child_threads.add(child)
+        prompt = arguments.get("message")
+        target = prompt if isinstance(prompt, str) else ""
+        ordered.append(
+            (
+                identity,
+                (
+                    call_positions[identity],
+                    {
+                        "receiverThreadIds": [child],
+                        "prompt": target,
+                        "status": "completed",
+                        "creation": creation,
+                        "callPosition": call_positions[identity],
+                    },
+                ),
+            )
+        )
+    ordered.sort(key=lambda entry: entry[1][0])
+    assigned_turns: set[tuple[str, str]] = set()
+    for identifier, (_position, item) in ordered:
         receivers = item.get("receiverThreadIds", [])
         if item.get("status") != "completed" or not receivers:
             continue
@@ -278,39 +447,22 @@ def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
         returned = []
         for agent in receivers:
             child_threads.add(agent)
-            next_start = next(
-                (
-                    later
-                    for _, (later, call) in ordered
-                    if later > position and agent in call.get("receiverThreadIds", [])
-                ),
-                len(events),
-            )
             child_turn = next(
                 (
                     key
                     for key, first in turn_first.items()
-                    if key[0] == agent and position <= first < next_start
+                    if key[0] == agent
+                    and key not in assigned_turns
+                    and (item["creation"] or item["callPosition"] <= first)
                 ),
                 None,
             )
+            if child_turn is not None:
+                assigned_turns.add(child_turn)
             ended = turn_done.get(child_turn) if child_turn is not None else None
-            complete_reports = [
-                (at, text)
-                for at, text in reports.get(agent, [])
-                if position <= at < next_start
-            ]
-            if ended is None:
-                if any(at in waited.get(agent, set()) for at, _ in complete_reports):
-                    raise ProtocolError(
-                        "a completed child report has no native completed-turn evidence"
-                    )
-                report = None
-            else:
-                report = next(
-                    (text for at, text in complete_reports if ended <= at < next_start),
-                    turn_text.get(child_turn, "") if child_turn is not None else "",
-                )
+            report = (
+                turn_text.get(child_turn) if ended is not None and child_turn else None
+            )
             lines = (
                 [line.strip() for line in report.splitlines() if line.strip()]
                 if report is not None
@@ -337,6 +489,8 @@ def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
                 "together": group == last_group.get(group[0]),
                 "actor": group[0],
                 "group": group[1],
+                "creation": item["creation"],
+                "targetAvailable": bool(item["prompt"]),
             }
         )
         last_group[group[0]] = group
@@ -373,6 +527,12 @@ def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
             "threads": len(observed),
             "totalTokens": tokens,
             "rawResponseTokens": raw_tokens,
+            "knownTokens": sum(
+                usage[thread]["totalTokens"] for thread in observed & usage.keys()
+            )
+            if usage
+            else None,
+            "threadsWithUsage": len(observed & usage.keys()),
         },
         "tokens": tokens,
         "starts": made,
@@ -397,13 +557,16 @@ class Bridge:
         self.next_id = 0
         self.thread: str | None = None
         self.children: set[str] = set()
+        self.activities: dict[tuple[str, str], dict[str, Any]] = {}
         self.turns: dict[str, str] = {}
         self.usage: dict[str, int] = {}
         self.interrupted = False
 
     def emit(self, event: dict[str, Any]) -> None:
-        self.events.append(event)
-        print(json.dumps(event), flush=True)
+        projected = observation(event)
+        if projected is not None:
+            self.events.append(projected)
+            print(json.dumps(projected), flush=True)
 
     def send(self, message: dict[str, Any]) -> None:
         assert self.process.stdin is not None
@@ -449,9 +612,12 @@ class Bridge:
             },
         )
 
-    def subscribed(self, result: dict[str, Any]) -> None:
+    def thread_readback(self, result: dict[str, Any]) -> None:
+        """Validate the root's effective model, effort and instruction sources."""
         if result.get("model") != self.model:
             raise ProtocolError("Codex selected a model other than the requested model")
+        if result.get("reasoningEffort") != self.effort:
+            raise ProtocolError("Codex supplied no matching reasoning effort readback")
         if any(
             not Path(path).resolve().is_relative_to(self.root)
             for path in result.get("instructionSources", [])
@@ -557,9 +723,9 @@ class Bridge:
             if kind == "config":
                 raise ProtocolError("Codex configuration readback was refused")
             if kind == "pf":
-                self.tool_result(data[0], json.dumps(event["error"]), False)
+                self.tool_result(data[0], "Codex command execution was refused.", False)
                 return
-            raise ProtocolError(f"Codex {kind} refused: {event['error']}")
+            raise ProtocolError(f"Codex {kind} was refused")
         result = event["result"]
         if kind == "initialize":
             self.send({"method": "initialized"})
@@ -574,7 +740,7 @@ class Bridge:
             )
             self.thread_start()
         elif kind == "thread":
-            self.subscribed(result)
+            self.thread_readback(result)
             self.thread = result["thread"]["id"]
             self.request(
                 "turn",
@@ -587,12 +753,14 @@ class Bridge:
                     "environments": [],
                 },
             )
-        elif kind == "subscribe":
-            self.subscribed(result)
         elif kind == "pf":
             self.pf_result(result, data)
 
     def notice(self, event: dict[str, Any]) -> bool:
+        """Validate effective child configuration and enforce the token guard.
+
+        The app-server's created-thread listener forwards the child's events.
+        """
         method = event.get("method")
         params = event.get("params", {})
         thread = params.get("threadId")
@@ -600,19 +768,32 @@ class Bridge:
             raise ProtocolError("Codex carried a hook the eval did not supply")
         if method in {"item/started", "item/completed"}:
             item = params.get("item", {})
-            if item.get("type") == "collabAgentToolCall":
-                if item.get("model") not in {None, self.model}:
-                    raise ProtocolError("a sub-agent selected another model")
-                for child in item.get("receiverThreadIds", []):
-                    if child not in self.children and child != self.thread:
-                        self.children.add(child)
-                        self.request(
-                            "subscribe",
-                            "thread/resume",
-                            {"threadId": child, "excludeTurns": True},
-                        )
+            if item.get("type") == "subAgentActivity" and item.get("kind") == "started":
+                if item.get("model") != self.model:
+                    raise ProtocolError("a sub-agent supplied no matching model")
+                if item.get("reasoningEffort") != self.effort:
+                    raise ProtocolError(
+                        "a sub-agent supplied no matching reasoning effort"
+                    )
+                identity = (thread, item["id"])
+                projected = projected_item(item)
+                if (
+                    identity in self.activities
+                    and self.activities[identity] != projected
+                ):
+                    raise ProtocolError(
+                        "a native activity ID has conflicting child facts"
+                    )
+                assert projected is not None
+                self.activities[identity] = projected
+                child = item["agentThreadId"]
+                if child == self.thread:
+                    raise ProtocolError("a child creation names the root thread")
+                self.children.add(child)
         if thread and params.get("turnId"):
             self.turns[thread] = params["turnId"]
+        if thread and method in {"turn/started", "turn/completed"}:
+            self.turns[thread] = params["turn"]["id"]
         if method == "thread/tokenUsage/updated":
             self.usage[thread] = params["tokenUsage"]["total"]["totalTokens"]
             if not self.interrupted and sum(self.usage.values()) >= self.budget:
@@ -676,8 +857,23 @@ class Bridge:
                 "is_error": True,
                 "result": str(error),
                 "tokens": None,
+                "usage": {
+                    "threads": len({self.thread, *self.children} - {None}),
+                    "totalTokens": None,
+                    "knownTokens": sum(self.usage.values()) if self.usage else None,
+                    "threadsWithUsage": len(self.usage),
+                },
                 "starts": [],
-                "commands": [],
+                "commands": [
+                    event["command"]
+                    for event in self.events
+                    if event.get("type") == "pf"
+                ],
+                "reads": [
+                    event["path"]
+                    for event in self.events
+                    if event.get("type") == "read"
+                ],
             }
         finally:
             self.process.terminate()

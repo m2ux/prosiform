@@ -1,0 +1,18 @@
+description = "An ordinary entry preset cannot answer a bare request on a document without alternatives."
+
+clauses = ["Local choice groups", "Local choice groups — Requests"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Guide](guide.md \"other, ?\")", "--pick", "draft"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["bare ?", "no unresolved relevant choice group"]
+reference = "guide.md"
+resolved = "guide.md"
+chain = ["guide.md"]

@@ -12,9 +12,10 @@ arguments = ["--help"]
 [expected]
 exit_status = 0
 stdout_contains = [
-  "pf [OPTIONS] REF [--pick ALTERNATIVE]",
+  "pf [OPTIONS] REF [--pick ALTERNATIVE]...",
   "a link as a bundle publishes it, or",
-  "the alternative for an entry whose title carries ?",
+  "one alternative for each requested entry group;",
+  "repeatable",
   "default 256",
   "bundling, validation, or informational",
   "dependency, policy, safety, or resource-limit failure",

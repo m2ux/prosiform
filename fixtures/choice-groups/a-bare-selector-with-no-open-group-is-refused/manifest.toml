@@ -1,0 +1,15 @@
+description = "A bare request on content unaffected by any group is exhausted and invalid usage."
+
+clauses = ["Local choice groups", "Local choice groups — Requests"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md#notes \"?\")"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["?"]

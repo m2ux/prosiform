@@ -13,6 +13,7 @@ from codex_agent import (
     ProtocolError,
     configuration,
     file_tool,
+    observation,
     pf_command,
     policy,
     summarize,
@@ -52,8 +53,10 @@ def group(
                 item={
                     "type": "function_call",
                     "call_id": call,
-                    "name": "spawn_agent",
-                    "arguments": "{}",
+                    "name": "collaboration.spawn_agent",
+                    "arguments": json.dumps(
+                        {"message": "Follow plan__work.bundle.md", "fork_turns": "none"}
+                    ),
                 },
             )
             for call in calls
@@ -65,23 +68,19 @@ def group(
 def call(
     identifier: str,
     child: str,
-    prompt: str,
     thread: str = "root",
-    tool: str = "spawnAgent",
-    states: dict[str, Any] | None = None,
+    tool: str = "spawn_agent",
 ) -> dict[str, Any]:
     return event(
         "item/completed",
         thread,
         item={
-            "type": "collabAgentToolCall",
+            "type": "subAgentActivity",
             "id": identifier,
-            "tool": tool,
-            "status": "completed",
-            "senderThreadId": thread,
-            "receiverThreadIds": [child],
-            "prompt": prompt,
-            "agentsStates": states or {},
+            "kind": "started" if tool == "spawn_agent" else "interacted",
+            "agentThreadId": child,
+            "model": "gpt-6.1-sol" if tool == "spawn_agent" else None,
+            "reasoningEffort": "medium" if tool == "spawn_agent" else None,
         },
     )
 
@@ -131,10 +130,10 @@ def test_native_response_groups_survive_interleaved_child_starts(
 ) -> None:
     events = [
         *group("a", "b"),
-        call("a", "first", "Follow review__source.bundle.md"),
+        call("a", "first"),
         *group("nested", thread="first", turn="child-turn", response="child-response"),
-        call("nested", "inner", "Follow deep__work.bundle.md", thread="first"),
-        call("b", "second", "Follow review__tests.bundle.md"),
+        call("nested", "inner", thread="first"),
+        call("b", "second"),
         *finished("inner", "Done.", "inner-turn"),
         *finished("first", "Done.", "child-turn"),
         *finished("second", "Done.", "second-turn"),
@@ -149,8 +148,8 @@ def test_native_response_groups_survive_interleaved_child_starts(
         (row["actor"], row["group"], row["together"]) for row in result["starts"]
     ] == [
         ("root", "response-1", False),
-        ("first", "child-response", False),
         ("root", "response-1", True),
+        ("first", "child-response", False),
     ]
     assert all(row["returned"] == "done" for row in result["starts"])
     assert result["tokens"] == 240
@@ -159,8 +158,8 @@ def test_native_response_groups_survive_interleaved_child_starts(
     starts = Codex().starts(transcript)
     assert [(start.actor, start.group, start.together) for start in starts] == [
         ("root", "response-1", False),
-        ("first", "child-response", False),
         ("root", "response-1", True),
+        ("first", "child-response", False),
     ]
     assert all(start.parent is None and start.commands == () for start in starts)
 
@@ -168,23 +167,30 @@ def test_native_response_groups_survive_interleaved_child_starts(
 def test_a_question_is_not_reused_as_a_followups_return() -> None:
     events = [
         *group("a"),
-        call("a", "child", "Follow draft__choose.bundle.md"),
+        call("a", "child"),
         *finished("child", "Question: which option?", "first-turn"),
         *group("b", response="response-2"),
         call(
             "b",
             "child",
-            "Follow draft__choose.bundle.md with south.",
-            tool="followupTask",
-            states={
-                "child": {"status": "completed", "message": "Question: which option?"}
-            },
+            tool="followup_task",
         ),
         *finished("child", "Done: south.", "next-turn"),
         usage("child", 70, "next-turn"),
         usage("root", 100),
         *finished("root", "Done."),
     ]
+    events[0]["params"]["item"]["arguments"] = json.dumps(
+        {"message": "Follow draft__choose.bundle.md", "fork_turns": "none"}
+    )
+    events[6]["params"]["item"].update(
+        {
+            "name": "collaboration.followup_task",
+            "arguments": json.dumps(
+                {"message": "Follow draft__choose.bundle.md with south."}
+            ),
+        }
+    )
     result = summarize(events, "root")
     assert [row["returned"] for row in result["starts"]] == ["question", "done"]
     assert [row["together"] for row in result["starts"]] == [False, False]
@@ -193,7 +199,7 @@ def test_a_question_is_not_reused_as_a_followups_return() -> None:
 def test_a_parent_ending_with_a_running_child_records_unfinished() -> None:
     events = [
         *group("a"),
-        call("a", "child", "Follow plan__work.bundle.md"),
+        call("a", "child"),
         usage("root", 100),
         *finished("root", "Done."),
     ]
@@ -203,9 +209,171 @@ def test_a_parent_ending_with_a_running_child_records_unfinished() -> None:
     assert result["tokens"] is None
 
 
+def test_auto_forwarded_child_turn_can_complete_before_started_activity() -> None:
+    events = [
+        *group("a"),
+        *finished("child", "Done.", "early-child-turn"),
+        usage("child", 30, "early-child-turn"),
+        call("a", "child"),
+        usage("root", 100),
+        *finished("root", "Done."),
+    ]
+    result = summarize(events, "root")
+    assert result["starts"][0]["returned"] == "done"
+    assert result["tokens"] == 130
+
+
+@pytest.mark.parametrize("new_turn", [True, False])
+def test_followup_uses_a_distinct_turn_even_before_interacted_activity(
+    new_turn: bool,
+) -> None:
+    followup = group("b", response="followup-response")
+    followup[0]["params"]["item"].update(
+        {
+            "name": "collaboration.followup_task",
+            "arguments": json.dumps({"message": "Follow work.md with south."}),
+        }
+    )
+    events = [
+        *group("a"),
+        call("a", "child"),
+        *finished("child", "Question: which option?", "first-turn"),
+        *followup,
+    ]
+    if new_turn:
+        events.extend(finished("child", "Done: south.", "followup-turn"))
+    events.extend(
+        [
+            call("b", "child", tool="followup_task"),
+            usage("child", 70),
+            usage("root", 100),
+            *finished("root", "Done."),
+        ]
+    )
+    result = summarize(events, "root")
+    assert [start["returned"] for start in result["starts"]] == [
+        "question",
+        "done" if new_turn else "unfinished",
+    ]
+    assert result["tokens"] == (170 if new_turn else None)
+
+
+def test_followup_cannot_consume_an_unsolicited_turn_before_its_raw_call() -> None:
+    followup = group("b", response="followup-response")
+    followup[0]["params"]["item"].update(
+        {
+            "name": "collaboration.followup_task",
+            "arguments": json.dumps({"message": "Follow work.md with south."}),
+        }
+    )
+    events = [
+        *group("a"),
+        call("a", "child"),
+        *finished("child", "Question: which option?", "first-turn"),
+        *finished("child", "Done: unrelated.", "unsolicited-turn"),
+        *followup,
+        call("b", "child", tool="followup_task"),
+        usage("child", 70, "unsolicited-turn"),
+        usage("root", 100),
+        *finished("root", "Done."),
+    ]
+    result = summarize(events, "root")
+    assert [start["returned"] for start in result["starts"]] == [
+        "question",
+        "unfinished",
+    ]
+    assert result["tokens"] is None
+
+
+def test_multiple_followups_each_consume_their_own_native_turn() -> None:
+    events = [
+        *group("a"),
+        call("a", "child"),
+        *finished("child", "Question: first?", "first-turn"),
+    ]
+    for identifier, text in (("b", "Question: second?"), ("c", "Done.")):
+        followup = group(identifier, response="response-" + identifier)
+        followup[0]["params"]["item"].update(
+            {
+                "name": "collaboration.followup_task",
+                "arguments": json.dumps({"message": "Follow work.md with answer."}),
+            }
+        )
+        events.extend(
+            [
+                *followup,
+                *finished("child", text, "turn-" + identifier),
+                call(identifier, "child", tool="followup_task"),
+            ]
+        )
+    events.extend([usage("child", 70), usage("root", 100), *finished("root", "Done.")])
+    result = summarize(events, "root")
+    assert [start["returned"] for start in result["starts"]] == [
+        "question",
+        "question",
+        "done",
+    ]
+    assert result["tokens"] == 170
+
+
+@pytest.mark.parametrize("together", [False, True])
+def test_queued_followups_use_raw_call_order_with_reversed_activities(
+    together: bool,
+) -> None:
+    followups = (
+        group("b", "c", response="followup-response")
+        if together
+        else [*group("b", response="response-b"), *group("c", response="response-c")]
+    )
+    for held in followups:
+        item = held["params"].get("item")
+        if item:
+            item.update(
+                {
+                    "name": "collaboration.followup_task",
+                    "arguments": json.dumps({"message": "Follow " + item["call_id"]}),
+                }
+            )
+    result = summarize(
+        [
+            *group("a"),
+            call("a", "child"),
+            *finished("child", "Question: first?", "first-turn"),
+            *followups,
+            *finished("child", "Question: second?", "turn-b"),
+            *finished("child", "Done.", "turn-c"),
+            call("c", "child", tool="followup_task"),
+            call("b", "child", tool="followup_task"),
+            usage("child", 70),
+            usage("root", 100),
+            *finished("root", "Done."),
+        ],
+        "root",
+    )
+    assert [
+        (start["target"], start["returned"], start["group"], start["together"])
+        for start in result["starts"][1:]
+    ] == [
+        (
+            "Follow b",
+            "question",
+            "followup-response" if together else "response-b",
+            False,
+        ),
+        (
+            "Follow c",
+            "done",
+            "followup-response" if together else "response-c",
+            together,
+        ),
+    ]
+    assert result["tokens"] == 170
+
+
 def test_missing_native_response_boundaries_are_a_plumbing_fault() -> None:
     events = [
-        call("a", "child", "Follow plan__work.bundle.md"),
+        *group("a")[:1],
+        call("a", "child"),
         *finished("child", "Done."),
         usage("child", 20),
         usage("root", 100),
@@ -369,15 +537,31 @@ def test_native_thread_readback_refuses_another_model_or_outside_instructions(
     monkeypatch.chdir(tmp_path)
     bridge = Bridge(["codex"], "gpt-6.1-sol", "medium", 1000)
     with pytest.raises(ProtocolError, match="model"):
-        bridge.subscribed({"model": "another-model", "instructionSources": []})
+        bridge.thread_readback({"model": "another-model", "instructionSources": []})
     with pytest.raises(ProtocolError, match="instructions"):
-        bridge.subscribed(
+        bridge.thread_readback(
             {
                 "model": "gpt-6.1-sol",
+                "reasoningEffort": "medium",
                 "instructionSources": [str(tmp_path.parent / "AGENTS.md")],
             }
         )
-    bridge.subscribed({"model": "gpt-6.1-sol", "instructionSources": []})
+    bridge.thread_readback(
+        {"model": "gpt-6.1-sol", "reasoningEffort": "medium", "instructionSources": []}
+    )
+
+
+@pytest.mark.parametrize("effort", [None, "low"])
+def test_root_thread_readback_requires_actual_effort(effort: str | None) -> None:
+    bridge = Bridge(["codex"], "gpt-6.1-sol", "high", 1000)
+    with pytest.raises(ProtocolError, match="effort"):
+        bridge.thread_readback(
+            {
+                "model": "gpt-6.1-sol",
+                "reasoningEffort": effort,
+                "instructionSources": [],
+            }
+        )
 
 
 def isolated_config() -> dict[str, Any]:
@@ -386,6 +570,8 @@ def isolated_config() -> dict[str, Any]:
             "features": {
                 **dict.fromkeys(DISABLED, False),
                 "skip_host_skill_discovery": True,
+                "multi_agent_v2": True,
+                "multi_agent_v2_dynamic_tools": True,
             },
             "project_doc_max_bytes": 0,
         },
@@ -428,7 +614,7 @@ def test_an_inherited_mcp_server_is_refused_before_a_thread(tmp_path: Path) -> N
         configuration(result, tmp_path, tmp_path / "home")
 
 
-def test_child_subscription_is_native_and_happens_once(
+def test_native_child_notices_register_once_without_control_requests(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.chdir(tmp_path)
@@ -436,12 +622,11 @@ def test_child_subscription_is_native_and_happens_once(
     bridge.thread = "root"
     requested: list[tuple[Any, ...]] = []
     monkeypatch.setattr(bridge, "request", lambda *args: requested.append(args))
-    started = call("a", "child", "Follow plan__work.bundle.md")
+    started = call("a", "child")
     assert bridge.notice(started) is False
     assert bridge.notice(started) is False
-    assert requested == [
-        ("subscribe", "thread/resume", {"threadId": "child", "excludeTurns": True})
-    ]
+    assert requested == []
+    assert bridge.children == {"child"}
 
 
 def test_codex_preflight_requires_auth_and_refuses_caller_context(
@@ -598,3 +783,252 @@ def test_the_bridge_records_each_file_its_read_tool_opened(
         {"type": "read", "threadId": "root", "path": "work.md"}
     ]
     assert summarize(bridge.events, "root")["reads"] == ["work.md"]
+
+
+@pytest.mark.parametrize("fork", [None, "all", False])
+def test_a_fresh_child_requires_explicit_no_history(fork: Any) -> None:
+    events = [*group("a"), call("a", "child")]
+    arguments = {"message": "Follow work.md"}
+    if fork is not None:
+        arguments["fork_turns"] = fork
+    events[0]["params"]["item"]["arguments"] = json.dumps(arguments)
+    with pytest.raises(ProtocolError, match="history isolation"):
+        summarize(events, "root")
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("model", None),
+        ("model", "wrong"),
+        ("reasoningEffort", None),
+        ("reasoningEffort", "low"),
+    ],
+)
+def test_actual_child_model_and_effort_are_required(field: str, value: Any) -> None:
+    bridge = Bridge(["codex"], "gpt-6.1-sol", "medium", 1000)
+    activity = call("a", "child")
+    activity["params"]["item"][field] = value
+    with pytest.raises(ProtocolError, match="model|effort"):
+        bridge.notice(activity)
+
+
+def test_conflicting_activity_or_call_ids_are_refused() -> None:
+    events = [
+        *group("a"),
+        call("a", "child"),
+        call("a", "other"),
+    ]
+    with pytest.raises(ProtocolError, match="conflicting child"):
+        summarize(events, "root")
+    events = [*group("a"), call("wrong", "child")]
+    with pytest.raises(ProtocolError, match="matching call ID"):
+        summarize(events, "root")
+
+
+def test_missing_child_completion_cannot_borrow_final_message() -> None:
+    events = [
+        *group("a"),
+        call("a", "child"),
+        *finished("child", "Done.")[:-1],
+        usage("child", 30),
+        usage("root", 100),
+        *finished("root", "Done."),
+    ]
+    result = summarize(events, "root")
+    assert result["starts"][0]["returned"] == "unfinished"
+    assert result["tokens"] is None
+
+
+def test_a_completed_child_requires_its_actual_answer_and_usage() -> None:
+    child_finished = finished("child", "Done.")
+    events = [
+        *group("a"),
+        call("a", "child"),
+        *child_finished,
+        usage("root", 100),
+        *finished("root", "Done."),
+    ]
+    with pytest.raises(ProtocolError, match="token usage"):
+        summarize(events, "root")
+    events.insert(-1, usage("child", 30))
+    events.remove(child_finished[1])
+    result = summarize(events, "root")
+    assert result["starts"][0]["returned"] == "unfinished"
+    assert result["tokens"] is None
+
+
+@pytest.mark.parametrize("status", ["failed", "interrupted"])
+def test_an_unsuccessful_child_turn_cannot_complete_its_final_answer(
+    status: str,
+) -> None:
+    child = finished("child", "Done.")
+    child[-1]["params"]["turn"]["status"] = status
+    events = [
+        *group("a"),
+        call("a", "child"),
+        *child,
+        usage("child", 30),
+        usage("root", 100),
+        *finished("root", "Done."),
+    ]
+    result = summarize(events, "root")
+    assert result["starts"][0]["returned"] == "unfinished"
+    assert result["tokens"] is None
+
+
+def test_native_error_payloads_stay_outside_observations() -> None:
+    private = "provider-private-error-sentinel"
+    native = event(
+        "turn/completed",
+        turn={
+            "id": "t",
+            "status": "failed",
+            "error": {"message": private, "provider": {"encrypted_content": private}},
+        },
+    )
+    assert private not in json.dumps(observation(native))
+    bridge = Bridge(["codex"], "gpt-6.1-sol", "medium", 1000)
+    bridge.pending[1] = ("thread", None)
+    with pytest.raises(ProtocolError) as raised:
+        bridge.response({"id": 1, "error": {"message": private}}, "Follow work.md")
+    assert private not in str(raised.value)
+
+
+def test_live_aggregate_cap_uses_latest_cumulative_usage_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    bridge = Bridge(["codex"], "gpt-6.1-sol", "medium", 200)
+    requests = []
+    monkeypatch.setattr(bridge, "request", lambda *args: requests.append(args))
+    for notice in [usage("root", 80), usage("child", 50), usage("child", 50)]:
+        bridge.notice(notice)
+    assert requests == []
+    bridge.notice(usage("child", 120))
+    assert bridge.interrupted
+    assert len(requests) == 2
+    bridge.notice(usage("child", 120))
+    assert len(requests) == 2
+
+
+def test_projection_preserves_calls_and_strips_private_frames() -> None:
+    private = "provider-private-sentinel"
+    for item in [
+        {"type": "reasoning", "encrypted_content": private, "summary": [private]},
+        {"type": "message", "role": "system", "content": [private]},
+        {"type": "message", "role": "developer", "content": [private]},
+    ]:
+        assert observation(event("rawResponseItem/completed", item=item)) is None
+    raw = group("a")[0]
+    raw["params"]["item"]["arguments"] = json.dumps(
+        {"message": "gAAAAA" + private, "fork_turns": "none", "model": "gpt-6.1-sol"}
+    )
+    raw["params"]["item"]["internal_chat_message_metadata_passthrough"] = private
+    projected = observation(raw)
+    assert projected is not None
+    assert private not in json.dumps(projected)
+    assert json.loads(projected["params"]["item"]["arguments"])["fork_turns"] == "none"
+    request = {
+        "type": "codex_request",
+        "message": {
+            "method": "thread/start",
+            "params": {
+                "model": "gpt-6.1-sol",
+                "dynamicTools": [{"description": private}],
+            },
+        },
+    }
+    assert private not in json.dumps(observation(request))
+
+
+def test_opaque_target_retains_native_child_completion_and_usage() -> None:
+    events = [
+        *group("a"),
+        call("a", "child"),
+        *finished("child", "Done."),
+        usage("child", 30),
+        usage("root", 100),
+        *finished("root", "Done."),
+    ]
+    events[0]["params"]["item"]["arguments"] = json.dumps(
+        {"message": None, "fork_turns": "none"}
+    )
+    result = summarize(events, "root")
+    assert result["starts"][0]["target"] == ""
+    assert result["starts"][0]["targetAvailable"] is False
+    assert result["starts"][0]["returned"] == "done"
+    assert not names(result["starts"][0]["target"], "work#check")
+    assert result["tokens"] == 130
+
+
+def test_the_stdio_bridge_observes_inherited_child_tool_receipts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "config"))
+    monkeypatch.setenv("STUB_CODEX_CHILD", "1")
+    ran = subprocess.run(
+        Codex().argv(
+            [sys.executable, str(STUB_SERVER)],
+            "gpt-6.1-sol",
+            1000,
+            reasoning_effort="medium",
+        ),
+        input="Follow workflow.md.",
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    rows = [json.loads(line) for line in ran.stdout.splitlines()]
+    result = rows[-1]
+    assert result["is_error"] is False, result
+    assert result["tokens"] == 150
+    assert result["usage"]["threads"] == 2
+    assert result["starts"][0]["returned"] == "done"
+    assert result["starts"][0]["target"] == ""
+    assert result["starts"][0]["targetAvailable"] is False
+    assert "synthetic-opaque-dispatch" not in ran.stdout
+    assert (tmp_path / "actions/child.txt").read_text() == "child receipt"
+    requests = [row["message"] for row in rows if row.get("type") == "codex_request"]
+    assert (
+        len(
+            [
+                request
+                for request in requests
+                if request.get("method") == "thread/resume"
+            ]
+        )
+        == 0
+    )
+    assert any(
+        row.get("type") == "read" and row.get("threadId") == "child" for row in rows
+    )
+
+
+def test_native_failure_retains_known_commands_reads_and_usage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "config"))
+    monkeypatch.setenv("STUB_CODEX_FAIL_AFTER_READ", "1")
+    ran = subprocess.run(
+        Codex().argv(
+            [sys.executable, str(STUB_SERVER)],
+            "gpt-6.1-sol",
+            1000,
+            reasoning_effort="medium",
+        ),
+        input="Follow workflow.md.",
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    transcript = tmp_path / "transcript.jsonl"
+    transcript.write_text(ran.stdout)
+    result = Codex().result(transcript)
+    assert result is not None and result["is_error"] is True
+    assert Codex().commands(transcript) == ("pf > guide.txt 2>&1",)
+    assert Codex().reads(transcript) == ("guide.txt",)
+    known_usage = result.get("usage")
+    assert isinstance(known_usage, dict) and known_usage["knownTokens"] == 120
+    assert result["tokens"] is None

@@ -1,0 +1,15 @@
+description = "A picking dispatch refuses a brief whose route requires a member of its open profile group."
+
+clauses = ["Local choice groups", "Local choice groups — Publication", "Link classification and resource handling — Dispatch briefs"]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_ALTERNATIVE_UNRESOLVED"
+message_contains = ["profile"]

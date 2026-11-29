@@ -141,9 +141,25 @@ from urllib.parse import quote, unquote
 
 from markdown_it import MarkdownIt
 
-from prosiform.cli import RUN_FOLDER_SUFFIX, bundle_file, selection_name
-from prosiform.closure import BundleSelection, matching_presets
-from prosiform.source import declaration
+from prosiform.choice_groups import Mode, Resolution
+from prosiform.cli import (
+    RUN_FOLDER_SUFFIX,
+    bundle_file,
+    choice_context,
+    local_choices,
+    probe,
+    read_document,
+    run_names,
+    selection_name,
+    staked,
+    stubbed,
+)
+from prosiform.cli import (
+    entry as command_entry,
+)
+from prosiform.closure import UNSUBSTITUTED, BundleSelection, Declarations
+from prosiform.limits import NESTING, in_force
+from prosiform.profile import parse
 from prosiform.tags import PICK, picks
 from prosiform.tags import read as read_tags
 
@@ -388,8 +404,6 @@ DIAGNOSTIC = re.compile(r"^([EW]_[A-Z_]+):", re.MULTILINE)
 """The code opening each diagnostic `pf` writes to its standard error."""
 UNRESOLVED = "E_ALTERNATIVE_UNRESOLVED"
 """The refusal a run on a `?` line answers with, listing the alternatives."""
-ALTERNATIVE = re.compile(r"^  (\S+) {2,}(\S.*)$", re.MULTILINE)
-"""One alternative of the listing, beside its choice line."""
 NAMED_INPUT = re.compile(r"`inputs/([^`]+)`")
 """An input file a step names."""
 
@@ -665,22 +679,15 @@ class StatedRun:
     `<document>#<heading>`, or nothing for the session's own. `entry` is one
     `<document>[#<fragment>]` from the shell form's directory, or nothing for
     bare `pf`. `presets` holds normalized complete names from the title of
-    the link the run names its entry by, and `pick` the alternative standing
-    for `?` among them. Output and diagnostic options are the agent's to
-    choose.
+    the link the run names its entry by, and `picks` the ordered complete
+    alternative names supplied by repeated `--pick`. Output and diagnostic
+    options are the agent's to choose.
     """
 
     by: str | None
     entry: str | None = None
     presets: frozenset[str] = frozenset()
-    pick: str | None = None
-
-    @property
-    def tags(self) -> frozenset[str]:
-        """The names the run selects, its pick standing where `?` stands."""
-        if self.pick is None:
-            return self.presets
-        return self.presets - {PICK} | read_tags(self.pick)
+    picks: tuple[str, ...] = ()
 
     @property
     def args(self) -> tuple[str, ...]:
@@ -691,12 +698,10 @@ class StatedRun:
         """
         if self.entry is None:
             return ()
-        if not self.presets:
-            return (self.entry,)
         title = ",".join(sorted(self.presets))
         return (
-            f'[Entry]({self.entry} "{title}")',
-            *(("--pick", self.pick) if self.pick is not None else ()),
+            f'[Entry]({self.entry} "{title}")' if self.presets else self.entry,
+            *(word for pick in self.picks for word in ("--pick", pick)),
         )
 
     def selection(self, root: Path) -> tuple[str | None, str | None, frozenset[str]]:
@@ -705,12 +710,50 @@ class StatedRun:
 
 
 def effective_presets(root: Path, run: StatedRun) -> frozenset[str]:
-    """Declared named presets selected by one explicit request."""
-    if run.entry is None or not run.tags:
+    """Declared named presets selected by `_run_choices`."""
+    if run.entry is None:
         return frozenset()
-    path = root / run.entry.partition("#")[0]
-    conversion = declaration(path.read_text(), file=str(path))
-    return frozenset(preset.name for preset in matching_presets(conversion, run.tags))
+    return frozenset(preset.name for preset in _run_choices(root, run).presets)
+
+
+def _run_choices(root: Path, run: StatedRun) -> Resolution:
+    """Resolve one run through the compiler's entry, context and local-choice owners.
+
+    An unpicked selector is a listing request; selected runs use entry validation.
+    """
+    reference = command_entry(run.args[0], run.picks)
+    limits = in_force({})
+    opened = read_document(root, reference, limits)
+    names = run_names(reference)
+    source = stubbed(opened.source, names)
+    tokens = parse(source.text, limits.of(NESTING))
+    substitution = staked(UNSUBSTITUTED, reference, {reference.path: source})
+    mode: Mode = "entry" if run.picks else "defer"
+    context = choice_context(
+        root,
+        source,
+        tokens,
+        opened.capture,
+        reference,
+        Declarations(lambda found: probe(root, found, limits)),
+        substitution,
+        names,
+        limits,
+        mode,
+    )
+    resolution = local_choices(
+        reference.path,
+        source.conversion,
+        tokens,
+        context.references,
+        [reference],
+        substitution=substitution,
+        mode=mode,
+        picks=run.picks,
+    )
+    if context.pending is not None:
+        raise context.pending
+    return resolution
 
 
 @dataclass(frozen=True)
@@ -1077,7 +1120,7 @@ def read_run(row: dict[str, object], named: str) -> StatedRun:
         raise CorpusError(f"{named}: a run's pick needs presets carrying {PICK}")
     if set(row) - {"by", "entry", "presets", "pick"}:
         raise CorpusError(f"{named}: a run's fields are entry, presets, pick and by")
-    return StatedRun(by, entry, read_tags(presets), pick)
+    return StatedRun(by, entry, read_tags(presets), () if pick is None else (pick,))
 
 
 def read_action(
@@ -1591,7 +1634,7 @@ def bundle_set_walk(
     def activate(request: StatedRun) -> str:
         made = bundled(request)
         if picks(request.presets):
-            request = replace(request, pick=picked(request, made, inputs))
+            request = replace(request, picks=picked(root, request, made, inputs))
             made = bundled(request)
         reference = request.entry
         assert reference is not None
@@ -1614,13 +1657,17 @@ def bundle_set_walk(
 
 
 def picked(
-    request: StatedRun, made: subprocess.CompletedProcess[bytes], inputs: dict[str, str]
-) -> str:
-    """The alternative a run on a `?` line leaves to the agent, as its inputs pick.
+    root: Path,
+    request: StatedRun,
+    made: subprocess.CompletedProcess[bytes],
+    inputs: dict[str, str],
+) -> tuple[str, ...]:
+    """The alternatives inputs choose for each requested group of a listing.
 
     The run answers with the target's alternatives and their choice lines, in
-    declaration order. The pick is the alternative whose choice line, less its
-    closing stop, an input holds, letter case aside; where no input holds one,
+    declaration order through `_run_choices`. Each pick is the alternative
+    whose choice line, less its closing stop, an input holds, letter case aside;
+    where no input holds one,
     it is the alternative listed last, which stands for any other work. A
     listing absent, or two choice lines held, is a fault.
     """
@@ -1628,22 +1675,24 @@ def picked(
     command = shlex.join(("pf", *request.args))
     if made.returncode != 2 or UNRESOLVED not in reported(made.stderr):
         raise CorpusError(f"{command} lists no alternatives: {stderr}")
-    listed: list[tuple[str, str]] = ALTERNATIVE.findall(
-        stderr.partition(f"{UNRESOLVED}:")[2]
-    )
-    if not listed:
+    selected = []
+    for group in _run_choices(root, request).groups:
+        if not group.requested or group.selected is not None:
+            continue
+        held = [
+            preset.name
+            for preset in group.group.alternatives
+            if any(
+                (preset.choice or "").rstrip(".").casefold() in value.casefold()
+                for value in inputs.values()
+            )
+        ]
+        if len(held) > 1:
+            raise CorpusError(f"the inputs hold the choice lines of {held}, not one")
+        selected.append(held[0] if held else group.group.alternatives[-1].name)
+    if not selected:
         raise CorpusError(f"{command} lists no alternatives")
-    held = [
-        name
-        for name, choice in listed
-        if any(
-            choice.rstrip(".").casefold() in value.casefold()
-            for value in inputs.values()
-        )
-    ]
-    if len(held) > 1:
-        raise CorpusError(f"the inputs hold the choice lines of {held}, not one")
-    return held[0] if held else listed[-1][0]
+    return tuple(selected)
 
 
 def section_body(directory: Path, document: str, heading: str) -> str:

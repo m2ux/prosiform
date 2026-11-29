@@ -60,6 +60,12 @@ from prosiform.candidate import (
     Unsafe,
     validate,
 )
+from prosiform.choice_groups import Mode as ChoiceMode
+from prosiform.choice_groups import Resolution as ChoiceResolution
+from prosiform.choice_groups import SelectorRefusal
+from prosiform.choice_groups import Unresolved as UnresolvedChoice
+from prosiform.choice_groups import collect as choice_groups
+from prosiform.choice_groups import resolve as resolve_choices
 from prosiform.closure import (
     DECLARING,
     DRIVE,
@@ -118,7 +124,6 @@ from prosiform.composition import (
 from prosiform.diagnostics import (
     ERROR,
     FORMATS,
-    INDENT,
     TEXT,
     WARNING,
     Diagnostic,
@@ -163,6 +168,7 @@ from prosiform.limits import (
 from prosiform.limits import (
     CODES as LIMITS_CODES,
 )
+from prosiform.listing import render as preset_listing
 from prosiform.marks import (
     DEFERRAL_MARK,
     DISPATCH_MARK,
@@ -233,7 +239,7 @@ from prosiform.source import (
     CODES as SOURCE_CODES,
 )
 from prosiform.tags import PICK, picks
-from prosiform.tags import read as read_tags
+from prosiform.tags import names as tag_names
 
 NAME = "pf"
 
@@ -378,7 +384,8 @@ Symbol grammar:
      inputs the dispatching step states as given, one per value where
      that step applies to several.
      A failure cancels nothing; all failures return together.
-  ?  among a link's title tags leaves the pick to you, made with --pick.
+  ?  among a link's title tags leaves each unresolved relevant group to you;
+     ?group names one local group. Give one --pick per requested group.
      On a ⇉ link it points at a sub-section listing one ⇉ line for each
      alternative beside its choice line: hand on the one bundle whose
      choice line fits your work
@@ -388,7 +395,7 @@ Usage:
   pf bundles a Markdown document that declares prosiform into one or
   more bundles.
 
-  pf -o <folder> '<link>' [--pick <alternative>]
+  pf -o <folder> '<link>' [--pick <alternative>]...
   pf -o <folder> <document>[#<section>]
 
   -o <folder>            folder the run's bundles are written into, made if
@@ -397,15 +404,15 @@ Usage:
                          or a Mermaid click or class diagram link line
   <document>             one document, or document#section, named from the
                          working directory
-  --pick <alternative>   the alternative a link whose title carries ?
-                         leaves to you
+  --pick <alternative>   one member of a requested group; repeat for each
+                         open group in the entry's title
 
 Bundling a link:
 
   Run pf on a link in a bundle as written, quoted as one argument, from
   the folder that bundle is in, never on a ⇉ or ⫽ link. When its title
-  carries ?, add --pick naming the alternative that fits your task if
-  you know it, or when pf lists the alternatives:
+  carries ? or ?group, add one --pick naming the alternative that fits
+  each requested group if you know it, or when pf lists the groups:
 
     pf -o out '[¬ Review](modes/review.md#review "checks, final draft")'
     pf -o out 'click Intake "activities/intake.md" "?"' --pick Epic
@@ -427,6 +434,22 @@ class Failure(Exception):
         super().__init__(diagnostic.message)
         self.status = status
         self.diagnostic = diagnostic
+
+
+class PresetDisagreement(Failure):
+    """A selected-preset union failure checked after local group resolution."""
+
+
+class CaptureFailure(Failure):
+    """A captured input's bytes, access route or filesystem identity is invalid."""
+
+
+class ChoiceFailure(Failure):
+    """A located diagnostic and the typed local-service refusal it represents."""
+
+    def __init__(self, refused: UnresolvedChoice, diagnostic: Diagnostic) -> None:
+        super().__init__(refused.status, diagnostic)
+        self.refused = refused
 
 
 def usage_failure(
@@ -759,7 +782,7 @@ def agreed(
             and stated is not None
             and ((stated.group, stated.depth) != (one.group, one.depth))
         ):
-            raise preset_refusal(
+            failure = preset_refusal(
                 f"prosiform.{stated.preset}.{GROUP} and "
                 f"prosiform.{one.preset}.{GROUP}, both {selected}, state "
                 f"{{{stated.group}: {stated.depth}}} and "
@@ -772,13 +795,14 @@ def agreed(
                     f"prosiform.{one.preset}.{GROUP} is {{{one.group}: {one.depth}}}",
                 ),
             )
+            raise PresetDisagreement(failure.status, failure.diagnostic)
         for pair in preset.substs:
             key = subst_identity(pair.original, document)
             named_first, first_pair = substitutes.setdefault(key, (preset.name, pair))
             if identity(subst_reference(first_pair, document)) != identity(
                 subst_reference(pair, document)
             ):
-                raise preset_refusal(
+                failure = preset_refusal(
                     f"prosiform.{named_first}.{SUBST} and "
                     f"prosiform.{preset.name}.{SUBST}, both {selected}, map "
                     f"{pair.original!r} to {first_pair.substitute!r} and "
@@ -792,6 +816,7 @@ def agreed(
                         f"to {pair.substitute!r}",
                     ),
                 )
+                raise PresetDisagreement(failure.status, failure.diagnostic)
 
 
 @dataclass(frozen=True)
@@ -845,58 +870,21 @@ def picked(
     return tuple(one for one in conversion.alternatives if one.name in names)
 
 
-def unresolved(
-    path: str,
-    conversion: Conversion,
-    rerun: bool = False,
-    placing: Reference | None = None,
-    carried: bool = False,
-    varying: bool = False,
-) -> Failure:
-    """The diagnostic for the alternative refusal `resolved` identifies.
-
-    `placing` locates a composing reference or dispatch; an absent value
-    names the document alone. `rerun`, `carried` and `varying` choose
-    the remedy for an entry pick, a carried brief or an alternative
-    brief, respectively. Alternatives and their choice lines are listed
-    in declaration order.
-    """
-    width = max(len(one.name) for one in conversion.alternatives)
-    rows = "".join(
-        f"\n{INDENT}{one.name.ljust(width)}  {one.choice}"
-        for one in conversion.alternatives
-    )
+def alternative_brief(target: Reference) -> Failure:
+    """Locate an alternative-declared picking brief at its dispatch."""
     return Failure(
         USAGE_FAILURE,
         Diagnostic(
             ERROR,
-            f"{path} needs one alternative in force:{rows}",
+            f"{target.path} declares a picking dispatch's brief in an alternative",
             code=ALTERNATIVE_UNRESOLVED,
-            source=path,
-            remedy=(
-                "rerun with --pick naming the alternative that fits your task"
-                if rerun
-                else "name the alternative that fits your task in the title or "
-                "tooltip of each link reaching it, a link entry's among them"
-                if placing is None
-                else f"write the brief {placing.original!r} so it bundles with no "
-                "alternative in force, since the picking dispatch carrying it "
-                "leaves the pick to its agent"
-                if carried
-                else "declare the brief in default or an ordinary preset, so it "
-                "does not vary by alternative, since the picking dispatch "
-                "carrying it leaves the pick to its agent"
-                if varying
-                else "name the alternative that fits your task in the title of "
-                "the directive or dispatch placing this copy"
-            ),
-            reference=None if placing is None else placing.original,
-            chain=None if placing is None else placing.chain,
-            location=(
-                None
-                if placing is None or placing.origin is None
-                else located(placing.origin)
-            ),
+            source=target.path,
+            remedy="declare the brief in default or an ordinary preset, so it "
+            "does not vary by alternative, since the picking dispatch "
+            "carrying it leaves the pick to its agent",
+            reference=target.original,
+            chain=target.chain or None,
+            location=None if target.origin is None else located(target.origin),
         ),
     )
 
@@ -930,15 +918,21 @@ def routed(
     references: Sequence[Reference],
     entries: Collection[Reference],
     grouped: bool = True,
+    alternatives: Sequence[Preset] | None = None,
+    substitution: Substitution = UNSUBSTITUTED,
 ) -> bool:
     """Whether alternatives affect the selected content of one document.
 
     A group pair matters where `grouped` is true; a substitution matters
     where a selected link names its key. `selection` owns the selected
     regions and `preambled` decides whether to add the introduction.
-    `linked`, `names` and `subst_identity` own link-key matching.
+    `names` and `subst_identity` own link-key matching. The supplied
+    `alternatives` narrow the query to one group; an absent value queries
+    them all. Only the entry-stub part of `substitution` redirects the
+    selected link identities used by this relevance query.
     """
-    if grouped and any(one.membership is not None for one in conversion.alternatives):
+    alternatives = conversion.alternatives if alternatives is None else alternatives
+    if grouped and any(one.membership is not None for one in alternatives):
         return True
     chosen = selection(path, tokens, references, entries)
     read_regions = tuple(regions(tokens)) if chosen is None else chosen.regions
@@ -948,16 +942,95 @@ def routed(
         path,
         tokens,
         including,
-        any(pair(conversion, one.tags) is not None for one in including),
+        conversion.default.membership is not None
+        or any(
+            preset.membership is not None
+            for one in including
+            for preset in matching_presets(conversion, one.tags)
+        ),
         entries,
     ):
         read_regions += introduction.regions
-    written = linked(path, tokens, read_regions)
+    entry_map = Substitution(entry=substitution.entry, stubs=substitution.stubs)
+    written = frozenset(
+        (found.path, found.fragment)
+        for use in uses(tokens, read_regions)
+        if not use.resource
+        and (found := named(path, use.destination, entry_map)) is not None
+    )
     return any(
         names(written, subst_identity(pair.original, path))
-        for one in conversion.alternatives
+        for one in alternatives
         for pair in one.substs
     )
+
+
+def local_choices(
+    path: str,
+    conversion: Conversion,
+    tokens: Sequence[Token],
+    references: Sequence[Reference],
+    entries: Collection[Reference],
+    grouped: bool = True,
+    substitution: Substitution = UNSUBSTITUTED,
+    mode: ChoiceMode = "entry",
+    picks: Sequence[str] = (),
+) -> ChoiceResolution:
+    """Resolve one local scope through `choice_groups.resolve` and `routed`.
+
+    The scope's references supply their selected-preset union. Resolution
+    refusals retain the writing reference's source context.
+    """
+    declarations = tuple((one, one.choice_group) for one in conversion.presets)
+    relevant = frozenset(
+        group.name
+        for group in choice_groups(declarations)
+        if routed(
+            path,
+            conversion,
+            tokens,
+            references,
+            entries,
+            grouped,
+            group.alternatives,
+            substitution,
+        )
+    )
+    reference = references[0]
+    try:
+        return resolve_choices(
+            declarations,
+            frozenset(tag for one in references for tag in one.tags),
+            relevant,
+            target=path,
+            mode=mode,
+            picks=picks,
+            location=None if reference.origin is None else located(reference.origin),
+        )
+    except UnresolvedChoice as refused:
+        raise ChoiceFailure(
+            refused,
+            replace(
+                refused.diagnostic,
+                reference=reference.original,
+                source=refused.diagnostic.source or reference.origin,
+                chain=reference.chain or None,
+            ),
+        ) from refused
+
+
+@dataclass(frozen=True)
+class ChoiceScope:
+    """A local `path`, its selecting `references`, grouping flag and `resolution`.
+
+    References retain every selected fragment and tag set. `grouped` identifies
+    a carried union; an absent flag identifies one composed-copy selection.
+    """
+
+    path: str
+    references: tuple[Reference, ...]
+    grouped: bool
+    resolution: ChoiceResolution
 
 
 def resolved(
@@ -966,17 +1039,16 @@ def resolved(
     selected: Mapping[str, Sequence[Reference]],
     entries: Collection[Reference],
     hops: Iterable[Hop],
-) -> None:
-    """Hold each carried group or composed copy to its required alternative count.
+    substitution: Substitution = UNSUBSTITUTED,
+) -> tuple[ChoiceScope, ...]:
+    """Return resolved `ChoiceScope` facts for carried unions and composed copies.
 
-    Each inclusion set `included` keeps and each composing tag selection
-    is checked separately. Several selected alternatives fail; none
-    fails where `routed` finds an effect. `picked` supplies the count,
-    `briefed` identifies carried briefs, and `unresolved` renders the
-    failure. A picking dispatch takes precedence when locating its
-    carried brief; an entry carrying the pick token permits the rerun
-    remedy `entry` supports.
+    `included` supplies each carried scope, while fragment and tag identity
+    separate copy scopes. `local_choices` owns local resolution and `briefed`
+    identifies picking briefs. Their dispatch origin takes precedence when
+    locating a refusal, whose remedy requires an independent brief.
     """
+    facts: list[ChoiceScope] = []
     carried: dict[tuple[str, str | None, frozenset[str]], Reference] = {}
     for hop in hops:
         if picks(hop.target.tags):
@@ -992,45 +1064,69 @@ def resolved(
             *([(including, True)] if including else []),
             *(
                 (
-                    [one for one in references if one.composes and one.tags == tags],
+                    [
+                        one
+                        for one in references
+                        if one.composes and (one.fragment, one.tags) == (fragment, tags)
+                    ],
                     False,
                 )
-                for tags in dict.fromkeys(
-                    one.tags for one in references if one.composes
+                for fragment, tags in dict.fromkeys(
+                    (one.fragment, one.tags) for one in references if one.composes
                 )
             ),
         ]
         for reaching, grouped in held:
-            placing = None if grouped else reaching[0]
-            count = len(picked(conversion, reaching))
-            if count > 1:
-                raise unresolved(path, conversion, placing=placing)
-            if count == 0 and routed(
-                path, conversion, parsed[path], reaching, entries, grouped
-            ):
-                brief = None
-                if not grouped:
-                    needing = [
-                        one
-                        for one in reaching
-                        if routed(path, conversion, parsed[path], [one], entries, False)
-                    ]
-                    brief = next(
-                        (
-                            carried[key]
-                            for one in needing
-                            if (key := (one.path, one.fragment, one.tags)) in carried
-                        ),
-                        None,
-                    )
-                    placing = needing[0] if brief is None else brief
-                raise unresolved(
+            brief = next(
+                (
+                    carried[key]
+                    for one in reaching
+                    if (key := (one.path, one.fragment, one.tags)) in carried
+                ),
+                None,
+            )
+            if brief is not None:
+                reaching = [brief, *(one for one in reaching if one != brief)]
+            try:
+                choices = local_choices(
                     path,
                     conversion,
-                    rerun=any(one in entries and picks(one.tags) for one in reaching),
-                    placing=placing,
-                    carried=brief is not None,
+                    parsed[path],
+                    reaching,
+                    entries,
+                    grouped,
+                    substitution,
                 )
+            except Failure as failure:
+                if brief is not None:
+                    raise Failure(
+                        failure.status,
+                        replace(
+                            failure.diagnostic,
+                            remedy="Make the brief independent of the open choice "
+                            "group; declare it in default or an ordinary preset.",
+                        ),
+                    ) from failure
+                raise
+            picked_origins = {
+                choice.group.name: choice.selected
+                for one in reaching
+                if one.choices is not None
+                for choice in one.choices.groups
+                if choice.origin == "pick"
+            }
+            choices = replace(
+                choices,
+                groups=tuple(
+                    replace(choice, origin="pick", requested=True)
+                    if choice.group.name in picked_origins
+                    and choice.selected == picked_origins[choice.group.name]
+                    else choice
+                    for choice in choices.groups
+                ),
+            )
+            facts.append(ChoiceScope(path, tuple(reaching), grouped, choices))
+    return tuple(facts)
 
 
 def governing(
@@ -1038,6 +1134,7 @@ def governing(
     parsed: Mapping[str, Sequence[Token]],
     selected: Mapping[str, Sequence[Reference]],
     entries: Collection[Reference],
+    substitution: Substitution = UNSUBSTITUTED,
 ) -> dict[str, dict[tuple[str, str | None], Governed]]:
     """The substitution pairs governing each carried document's group.
 
@@ -1052,22 +1149,76 @@ def governing(
     for path, references in selected.items():
         conversion = read[path].conversion
         including = included(references, parsed, read)
-        if len(picked(conversion, including)) > 1:
-            raise unresolved(path, conversion)
+        members = picked(conversion, including)
+        if any(
+            sum(one.choice_group == group.name for one in members) > 1
+            for group in choice_groups(
+                (one, one.choice_group) for one in conversion.presets
+            )
+        ):
+            local_choices(
+                path,
+                conversion,
+                parsed[path],
+                including,
+                entries,
+                substitution=substitution,
+            )
         for reference in references:
-            if len(picked(conversion, [reference])) > 1:
-                raise unresolved(
+            members = picked(conversion, [reference])
+            if any(
+                sum(one.choice_group == group.name for one in members) > 1
+                for group in choice_groups(
+                    (one, one.choice_group) for one in conversion.presets
+                )
+            ):
+                local_choices(
                     path,
                     conversion,
-                    placing=reference if reference.composes else None,
+                    parsed[path],
+                    [reference],
+                    entries,
+                    not reference.composes,
+                    substitution,
                 )
-            agreed(conversion, reference.tags, reference, path)
+            try:
+                agreed(conversion, reference.tags, reference, path)
+            except Failure:
+                scope = (
+                    [
+                        one
+                        for one in references
+                        if one.composes
+                        and one.tags == reference.tags
+                        and one.fragment == reference.fragment
+                    ]
+                    if reference.composes
+                    else including
+                )
+                local_choices(
+                    path,
+                    conversion,
+                    parsed[path],
+                    scope,
+                    entries,
+                    not reference.composes,
+                    substitution,
+                )
+                raise
         standing = defaults(conversion, path)
         above: dict[tuple[str, str | None], Governed] = {}
         for reference in including:
             for preset in matching_presets(conversion, reference.tags):
                 clash = layer(above, preset, path)
                 if clash is not None:
+                    local_choices(
+                        path,
+                        conversion,
+                        parsed[path],
+                        including,
+                        entries,
+                        substitution=substitution,
+                    )
                     raise disagreeing(*clash, path, reference)
         in_force = {**standing, **above}
         if in_force:
@@ -1120,7 +1271,7 @@ def disagreeing(
     first: Governed, later: Governed, document: str, reference: Reference
 ) -> Failure:
     """Two presets selected for one document mapping one key to two substitutes."""
-    return preset_refusal(
+    failure = preset_refusal(
         f"prosiform.{first.preset}.{SUBST} and prosiform.{later.preset}.{SUBST}, "
         f"both selected for {document!r}, map {later.pair.original!r} to "
         f"{first.pair.substitute!r} and {later.pair.substitute!r}",
@@ -1133,6 +1284,7 @@ def disagreeing(
             f"{later.pair.substitute!r}",
         ),
     )
+    return PresetDisagreement(failure.status, failure.diagnostic)
 
 
 def copies(
@@ -1183,29 +1335,13 @@ def governed(
     )
 
 
-class Once(argparse.Action):
-    """An argument action storing one option value in the parser namespace."""
-
-    def __call__(
-        self,
-        parser: argparse.ArgumentParser,
-        namespace: argparse.Namespace,
-        values: str | Sequence[Any] | None,
-        option_string: str | None = None,
-    ) -> None:
-        """Store the option value, refusing a second supplied value."""
-        if getattr(namespace, self.dest, None) is not None:
-            raise usage_failure(f"{option_string} is supplied more than once")
-        setattr(namespace, self.dest, values)
-
-
 def parser() -> Parser:
     """The command's grammar: every option the contract declares, and no other."""
     grammar = Parser(
         prog=NAME,
         add_help=False,
         allow_abbrev=False,
-        usage=f"{NAME} [OPTIONS] REF [--pick ALTERNATIVE]",
+        usage=f"{NAME} [OPTIONS] REF [--pick ALTERNATIVE]...",
         description=(
             "Bundle the local Markdown closure of one entry reference, "
             "and of each target they dispatch, into validated bundles. Run with "
@@ -1268,6 +1404,12 @@ def parser() -> Parser:
         help="usage, defaults and exit statuses",
     )
     grammar.add_argument(
+        "--presets",
+        metavar="DOC",
+        action="append",
+        help="list one document's presets, choice groups and stubs; publish nothing",
+    )
+    grammar.add_argument(
         "entry",
         metavar="REF",
         nargs="?",
@@ -1276,8 +1418,9 @@ def parser() -> Parser:
     grammar.add_argument(
         "--pick",
         metavar="ALTERNATIVE",
-        action=Once,
-        help="the alternative for an entry whose title carries ?",
+        action="append",
+        default=[],
+        help="one alternative for each requested entry group; repeatable",
     )
     return grammar
 
@@ -1308,14 +1451,14 @@ def diagnostic_format(arguments: Sequence[str]) -> str:
     return selected
 
 
-def entry(text: str, pick: str | None) -> Reference:
-    """Normalize one invocation entry and apply its optional pick.
+def entry(text: str, pick: Sequence[str] | None) -> Reference:
+    """Normalize one invocation entry and retain its ordered pick occurrences.
 
     `entry.published` reads an authored link, `tags.read` reads its
     title and `closure.resolve` owns destination normalization. A tag
-    `profile.marked_tag` rejects is invalid usage. `pick` is admitted
-    only beside the pick token and joins the entry's tags; the token
-    is retained. An external entry is refused as outside the source
+    `profile.marked_tag` rejects is invalid usage. Picks require selector
+    requests and remain separate until `traverse` validates them against
+    the entry's loaded metadata. An external entry is refused as outside the source
     root. `execute` owns selection of the invocation root.
     """
     try:
@@ -1325,21 +1468,20 @@ def entry(text: str, pick: str | None) -> Reference:
             f"the entry {text!r} {refused}", reference=text
         ) from refused
     tags = frozenset() if link is None else link.tags
-    stating = marked_tag(tags)
+    stating = marked_tag(tag_names(tags))
     if stating is not None:
         raise usage_failure(
             f"the entry {text!r} carries the title tag {stating!r}, which "
             f"states operator marks, and a title names presets alone",
             reference=text,
         )
-    if pick is not None:
+    if pick:
         if not picks(tags):
             raise usage_failure(
                 f"--pick names the alternative for an entry whose title carries "
                 f"{PICK!r}, and the entry {text!r} carries none",
                 reference=text,
             )
-        tags = tags | read_tags(pick)
     if link is not None:
         text = link.destination
     try:
@@ -1363,7 +1505,7 @@ def entry(text: str, pick: str | None) -> Reference:
             remedy="name a document under the invocation working directory",
             reference=text,
         )
-    return replace(found, tags=tags)
+    return replace(found, tags=tags, entry_picks=tuple(pick or ()))
 
 
 def entered(requested: Sequence[Reference]) -> list[Reference]:
@@ -1535,39 +1677,99 @@ def read_document(
     return Opened(source, len(data), captured)
 
 
-def probe(root: Path, found: Reference, limits: Limits) -> Probed:
-    """Answer whether a target exists and declares, without retaining a capture.
+def read_declaration(root: Path, found: Reference, limits: Limits) -> Conversion:
+    """Read bounded frontmatter through the declaration probe's source owners.
 
-    `access.read_head` reads up to `source.closes_head` within the file
-    byte budget; `source.declaration` owns decoding. Probe bytes do not
-    consume the cumulative input budget. An absent ordinary target
-    returns `closure.Probed.ABSENT`; an absent redirected target is
-    reported through `reading`. `delimiting` translates metadata faults.
+    `access.read_head` stops at `source.closes_head`; `source.declaration`
+    owns decoding. Head bytes do not consume a bundle's cumulative input
+    budget. The caller supplies `reading` for access-refusal translation;
+    `delimiting` translates metadata faults.
     """
-    with reading(found):
-        try:
-            head = read_head(
-                root,
-                found.walk or found.path,
-                limit=limits.of(FILE_BYTES),
-                ended=closes_head,
-            )
-        except Absent:
-            if found.redirected:
-                raise
-            return Probed.ABSENT
+    head = read_head(
+        root,
+        found.walk or found.path,
+        limit=limits.of(FILE_BYTES),
+        ended=closes_head,
+    )
     try:
         limits.hold(FILE_BYTES, len(head))
     except Crossed as crossed:
         raise unindexable(crossed, found.path, found.chain) from crossed
     with delimiting(found):
-        settings = declaration(
+        return declaration(
             decoded_text(found, head),
             file=found.path,
             max_bytes=limits.of(FILE_BYTES),
             max_depth=limits.of(NESTING),
         )
+
+
+def probe(root: Path, found: Reference, limits: Limits) -> Probed:
+    """Answer whether a target exists and declares, without retaining a capture.
+
+    `read_declaration` owns the head read. An absent ordinary target returns
+    `closure.Probed.ABSENT`; `reading` reports an absent redirected target.
+    """
+    with reading(found):
+        try:
+            settings = read_declaration(root, found, limits)
+        except Absent:
+            if found.redirected:
+                raise
+            return Probed.ABSENT
     return Probed.DECLARING if settings.declared else Probed.SILENT
+
+
+def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
+    """Print one plain document's declarations without selecting or bundling it.
+
+    Listing accepts no fragment, published link, positional entry or entry
+    pick. `entry` owns path normalization and confinement; `read_declaration`
+    supplies the decoded settings, and `listing.render` owns their text.
+    """
+    if len(options.presets) != 1:
+        raise usage_failure("--presets names exactly one document; give it once")
+    document = options.presets[0]
+    if options.entry is not None or options.pick:
+        raise usage_failure("--presets names one document, not an entry or --pick")
+    found = entered([entry(document, None)])[0]
+    if "#" in document or found.tags or published(document) is not None:
+        raise usage_failure(
+            "--presets requires a plain document path without a fragment or link",
+            reference=document,
+        )
+    if not found.path:
+        raise usage_failure("--presets requires a document path", reference=document)
+    if not is_markdown(found.path):
+        raise input_failure(
+            f"the document {document!r} has a suffix outside the {PROFILE} profile",
+            code=UNSUPPORTED_ENTRY_SUFFIX,
+            remedy=f"name a document ending {' or '.join(SUFFIXES)}",
+            reference=document,
+            chain=found.chain,
+        )
+    limits = budgets(options)
+    with reading(found):
+        settings = read_declaration(Path.cwd().resolve(), found, limits)
+    if not settings.declared:
+        raise input_failure(
+            f"{document!r} declares no prosiform mapping, so it has no presets to list",
+            code=TARGET_NOT_FOUND,
+            remedy="name a document that declares prosiform",
+            reference=document,
+            chain=found.chain,
+        )
+    try:
+        text = preset_listing(found.path, settings, limits)
+    except Crossed as crossed:
+        raise input_failure(
+            f"the preset listing reached {crossed.counted} bytes, which crosses "
+            f"the {crossed.budget.name} budget of {crossed.limit}",
+            code=RESOURCE_LIMIT,
+            remedy=crossed.remedy,
+            reference=document,
+        ) from crossed
+    publish(text, stdout)
 
 
 def declared_entries(
@@ -1628,7 +1830,7 @@ def refused(
 
 def changed(path: str, what: str, chain: Sequence[str]) -> Failure:
     """Report a captured source that differs from the read used by the run."""
-    return input_failure(
+    failure = input_failure(
         f"the source {path!r} {what}, so the bundle would carry bytes the run "
         f"no longer reads",
         code=SOURCE_CHANGED,
@@ -1637,6 +1839,7 @@ def changed(path: str, what: str, chain: Sequence[str]) -> Failure:
         source=path,
         chain=chain,
     )
+    return CaptureFailure(failure.status, failure.diagnostic)
 
 
 def unsafe(boundary: Unsafe, chain: Sequence[str]) -> Failure:
@@ -2350,8 +2553,8 @@ def briefed(hop: Hop, conversion: Conversion) -> Reference | None:
     `closure.brief_of` owns brief selection and `closure.briefing` constructs
     its reference; conflicts and malformed references become located
     invocation failures. A picking dispatch
-    whose alternative declares a brief produces `unresolved` with the
-    varying-brief remedy. A returned brief inherits the dispatch's
+    whose alternative declares a brief produces `alternative_brief`.
+    A returned brief inherits the dispatch's
     origin and replaces its final chain hop with the brief identity.
     """
     target = hop.target
@@ -2384,7 +2587,7 @@ def briefed(hop: Hop, conversion: Conversion) -> Reference | None:
     if picks(target.tags) and any(
         one.brief is not None for one in conversion.alternatives
     ):
-        raise unresolved(target.path, conversion, placing=target, varying=True)
+        raise alternative_brief(target)
     if found is None:
         return None
     return replace(
@@ -2409,13 +2612,15 @@ def verify_cached(root: Path, one: Reference, captured: Mapping[str, Capture]) -
         os.close(open_source(root, one.walk or one.path, observed))
     except (Unreadable, OSError) as error:
         code = SOURCE_SYMLINK if isinstance(error, Symlinked) else SOURCE_ACCESS
-        raise input_failure(
+        failure = input_failure(
             str(error),
             code=code,
             remedy="check the referring path",
             reference=one.original,
+            resolved=one.path,
             chain=one.chain,
-        ) from error
+        )
+        raise CaptureFailure(failure.status, failure.diagnostic) from error
     if observed[-1][1:] != captured[one.path].file_identity:
         raise changed(one.path, "source identity changed", one.chain)
 
@@ -2481,8 +2686,8 @@ def entry_models(
 def checked_models(hops: Sequence[Hop], read: Mapping[str, Source]) -> None:
     """Refuse a dispatch whose level the run's level map names no model for.
 
-    A dispatch carrying the pick token is checked for each alternative
-    its target declares, since each is a bundle of its own.
+    `closure.alternatives_of` supplies each child selection of a picking
+    dispatch from its captured resolution.
     """
     for hop in hops:
         conversion = read[hop.target.path].conversion
@@ -2518,10 +2723,10 @@ def checked_models(hops: Sequence[Hop], read: Mapping[str, Source]) -> None:
 def run_names(entry: Reference) -> frozenset[str]:
     """The names a run selects stubs by: those its entry's title gives.
 
-    The pick token names no preset and `default` selects no named one,
-    so neither is among them.
+    `tags.names` excludes selector requests and `default` selects no named
+    preset, so neither supplies a run name.
     """
-    return frozenset(name for name in entry.tags if name not in (PICK, DEFAULT))
+    return tag_names(entry.tags) - {DEFAULT}
 
 
 def entry_stubs(
@@ -2579,6 +2784,132 @@ def stub_off_entry(one: Reference, conversion: Conversion) -> None:
         )
 
 
+@dataclass(frozen=True)
+class ChoiceContext:
+    """An entry's discovered `references` and a pending local selection failure."""
+
+    references: tuple[Reference, ...]
+    pending: Failure | None = None
+
+
+def choice_context(
+    root: Path,
+    source: Source,
+    tokens: Sequence[Token],
+    capture: Capture,
+    reference: Reference,
+    declarations: Declarations,
+    substitution: Substitution,
+    run: frozenset[str],
+    limits: Limits,
+    mode: ChoiceMode,
+) -> ChoiceContext:
+    """Discover an included entry's selected union before resolving its requests.
+
+    `local_choices` proves directly covered groups and unequivocal first
+    selector refusals before discovery. Otherwise `traverse` discovers with
+    selector tokens excluded and withheld request validation disabled.
+
+    `mode` gives discovery its responsibility. Entry and dispatch keep current
+    build failures; deferral retains known valid target references when a
+    future body or resource boundary ends exploration. Its target metadata,
+    captured input and initial fragment are authoritative before exploration.
+    Captured-input integrity failures propagate in every mode. Local target
+    group and union failures remain pending until authored requests, picks and
+    cardinality are validated by the caller. `limits` supplies caller ceilings,
+    and `traverse.load` owns captured-entry reuse. Discovery chooses no member.
+    """
+    direct = replace(reference, composes=False)
+    if mode != "defer":
+        selection(reference.path, tokens, [direct], [direct])
+    try:
+        proof = local_choices(
+            reference.path,
+            source.conversion,
+            tokens,
+            [direct],
+            [direct],
+            substitution=substitution,
+            mode="defer",
+        )
+    except ChoiceFailure as failure:
+        if isinstance(failure.refused, SelectorRefusal) and failure.refused.reason in {
+            "malformed",
+            "unknown",
+            "fixed",
+        }:
+            return ChoiceContext((direct,))
+    else:
+        if all(one.selected is not None or one.requested for one in proof.groups):
+            return ChoiceContext((direct,))
+    entry = replace(
+        reference,
+        tags=tag_names(reference.tags),
+        entry_picks=(),
+        choices=None,
+        origin=None,
+        chain=(identity(reference),),
+        composes=False,
+        defers=False,
+    )
+    discovered: list[Reference] = []
+    pending: Failure | None = None
+    try:
+        traverse(
+            root,
+            [entry],
+            limits,
+            declarations,
+            substitution,
+            run,
+            validate_withheld=False,
+            discovery=discovered,
+            captured_entry=(reference.path, Opened(source, capture.size, capture)),
+        )
+    except Crossed:
+        if mode != "defer":
+            raise
+    except CaptureFailure:
+        raise
+    except Failure as failure:
+        local_group = isinstance(failure, ChoiceFailure) and (
+            failure.diagnostic.resolved == reference.path
+        )
+        local_union = (
+            isinstance(failure, PresetDisagreement)
+            and failure.diagnostic.location is not None
+            and failure.diagnostic.location.file == reference.path
+        )
+        if (local_group or local_union) or (
+            mode != "defer" and isinstance(failure, (ChoiceFailure, PresetDisagreement))
+        ):
+            pending = failure
+        elif mode != "defer":
+            raise
+    references: list[Reference] = []
+    for one in discovered:
+        if one.path != reference.path:
+            continue
+        if mode == "defer":
+            try:
+                selection(reference.path, tokens, [one], [entry])
+            except Failure:
+                continue
+        references.append(one)
+    reaching = included(
+        references,
+        {reference.path: tokens},
+        {reference.path: source},
+    )
+    return ChoiceContext(
+        (
+            replace(reference, composes=False),
+            *(one for one in reaching if one != entry),
+        ),
+        pending,
+    )
+
+
 def traverse(
     root: Path,
     requested: Sequence[Reference],
@@ -2586,7 +2917,9 @@ def traverse(
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
     run: frozenset[str] = frozenset(),
-    picking: bool = True,
+    validate_withheld: bool = True,
+    discovery: list[Reference] | None = None,
+    captured_entry: tuple[str, Opened] | None = None,
 ) -> tuple[
     dict[str, Source],
     dict[str, list[Token]],
@@ -2621,8 +2954,10 @@ def traverse(
 
     `staked` binds the run mapping, `stubbed` attaches its names and
     `stub_off_entry` checks declarations. `confirm` checks withheld
-    targets after closure. When `picking` is true, `stated_pick` checks
-    their picks, using `later_needs_pick` for a later run's requirement.
+    targets after closure. `choice_context` supplies selected unions for
+    `local_choices`, while `dispatch_choices` retains dispatch resolution.
+    Discovery-only calls disable `validate_withheld`; `discovery` then retains
+    the known references after each completed round for `choice_context`.
     """
     read: dict[str, Source] = {}
     parsed: dict[str, list[Token]] = {}
@@ -2642,12 +2977,23 @@ def traverse(
     entry = substitution.entry or requested[0].path
 
     def load(one: Reference) -> None:
+        """Read and parse one path, or reuse its `captured_entry` snapshot.
+
+        Snapshot reuse verifies the current access path's identity and counts
+        the captured bytes under this traversal's own budgets.
+        """
         nonlocal total
         verify_cached(root, one, captured)
         if one.path in read:
             return
         limits.hold(FILES, len(read) + 1)
-        opened = read_document(root, one, limits, total)
+        if captured_entry is not None and one.path == captured_entry[0]:
+            opened = captured_entry[1]
+            verify_cached(root, one, {one.path: opened.capture})
+            limits.hold(FILE_BYTES, opened.size)
+            limits.hold(INPUT_BYTES, total + opened.size)
+        else:
+            opened = read_document(root, one, limits, total)
         if one.path != entry:
             stub_off_entry(one, opened.source.conversion)
         source = stubbed(opened.source, run)
@@ -2668,10 +3014,56 @@ def traverse(
         )
 
     frontier = list(requested)
+    entered_choices = False
     while frontier:
         for one in frontier:
             load(one)
         substitution = staked(substitution, requested[0], read)
+        if not entered_choices:
+            normalized: list[Reference] = []
+            for one in requested:
+                if not picks(one.tags) and not one.entry_picks:
+                    normalized.append(one)
+                    continue
+                context = choice_context(
+                    root,
+                    read[one.path],
+                    parsed[one.path],
+                    captured[one.path],
+                    one,
+                    declarations,
+                    substitution,
+                    run,
+                    limits,
+                    "entry",
+                )
+                choices = local_choices(
+                    one.path,
+                    read[one.path].conversion,
+                    parsed[one.path],
+                    context.references,
+                    [one],
+                    substitution=substitution,
+                    picks=one.entry_picks,
+                )
+                if context.pending is not None:
+                    raise context.pending
+                tags = tag_names(one.tags) | frozenset(
+                    choice.selected.name.strip().casefold()
+                    for choice in choices.groups
+                    if choice.origin == "pick" and choice.selected is not None
+                )
+                normalized.append(
+                    replace(one, tags=tags, entry_picks=(), choices=choices)
+                )
+                run = run | tag_names(tags)
+            requested = normalized
+            found = list(normalized)
+            if discovery is not None:
+                discovery[:] = found
+            for path, source in read.items():
+                read[path] = stubbed(source, run)
+            entered_choices = True
         discovered: list[Reference] = []
         reselecting: list[Reference] = []
         carried = contributing(found)
@@ -2681,7 +3073,7 @@ def traverse(
         }
         mapping = governed(
             substitution,
-            governing(read, parsed, carried, requested),
+            governing(read, parsed, carried, requested, substitution),
             copies(read, carried),
         ).unrecorded()
         # A later preset can invalidate answers from the preceding mapping.
@@ -2780,6 +3172,17 @@ def traverse(
                 ):
                     dispatching.setdefault((link.name, link.target.tags), link)
                     load(link.target)
+                    if validate_withheld:
+                        dispatch_choices(
+                            root,
+                            read,
+                            parsed,
+                            captured,
+                            link.target,
+                            substitution,
+                            limits,
+                            declarations,
+                        )
                     brief = briefed(link, read[link.target.path].conversion)
                     if brief is not None:
                         briefs.append(brief)
@@ -2815,17 +3218,9 @@ def traverse(
                     discovered.append(one)
         found.extend(discovered)
         found.extend(reselecting)
+        if discovery is not None:
+            discovery[:] = found
         frontier = [*discovered, *reselecting]
-    later: dict[tuple[str, str | None, frozenset[str]], bool] = {}
-
-    def needs_pick(deferral: Reference) -> bool:
-        key = (deferral.path, deferral.fragment, deferral.tags)
-        if key not in later:
-            later[key] = later_needs_pick(
-                root, deferral, read[deferral.path].conversion, declarations
-            )
-        return later[key]
-
     for one in postponed.values():
         if one.path not in read:
             limits.hold(FILES, len(read) + 1)
@@ -2844,8 +3239,46 @@ def traverse(
             captured[one.path] = opened.capture
             parsed[one.path] = tokens
         confirm(parsed[one.path], one)
-        if picking and (one.defers or picks(one.tags)):
-            stated_pick(read[one.path].conversion, one, needs_pick)
+        if validate_withheld and one.defers:
+            source = read[one.path]
+            later_entry = replace(
+                one, tags=one.tags | source.conversion.carried(), composes=False
+            )
+            source = replace(
+                source,
+                conversion=replace(source.conversion, run=run_names(later_entry)),
+            )
+            pairs = entry_stubs(later_entry, source.conversion)
+            later_map = Substitution().stubbed(
+                one.path, {key: held.substitute for key, held in pairs.items()}
+            )
+            discovered_context = choice_context(
+                root,
+                source,
+                parsed[one.path],
+                captured[one.path],
+                later_entry,
+                declarations,
+                later_map,
+                run_names(later_entry),
+                limits,
+                "defer",
+            )
+            local_choices(
+                one.path,
+                source.conversion,
+                parsed[one.path],
+                discovered_context.references,
+                [discovered_context.references[0]],
+                substitution=later_map,
+                mode="defer",
+            )
+            if discovered_context.pending is not None:
+                raise discovered_context.pending
+        elif validate_withheld and picks(one.tags):
+            dispatch_choices(
+                root, read, parsed, captured, one, substitution, limits, declarations
+            )
     return (
         read,
         parsed,
@@ -2886,117 +3319,58 @@ def confirm(
     )
 
 
-def later_needs_pick(
+def dispatch_choices(
     root: Path,
-    one: Reference,
-    target: Conversion,
+    read: dict[str, Source],
+    parsed: Mapping[str, Sequence[Token]],
+    captured: Mapping[str, Capture],
+    reference: Reference,
+    substitution: Substitution,
+    limits: Limits,
     declarations: Declarations,
-) -> bool:
-    """Whether a deferral's later run requires a pick.
-
-    Simulate that target as an entry through `traverse`, using default
-    `limits.in_force` budgets and `metadata.Conversion.carried` names.
-    `included`, `picked` and `routed` supply the alternative test
-    `resolved` owns. A successful unpicked traversal needs a pick
-    where that test finds one missing. A failed unpicked traversal
-    needs a pick only where an alternative traversal succeeds.
-    """
-    entry = replace(
-        one,
-        composes=False,
-        defers=False,
-        origin=None,
-        chain=(identity(one),),
-        tags=one.tags | target.carried(),
-    )
-
-    def traversed(
-        tags: frozenset[str],
-    ) -> tuple[dict[str, Source], dict[str, list[Token]], list[Reference]] | None:
-        chosen = replace(entry, tags=tags)
-        try:
-            read, parsed, _, _, found, _, _ = traverse(
-                root,
-                [chosen],
-                in_force({}),
-                declarations,
-                Substitution(),
-                run_names(chosen),
-                picking=False,
-            )
-        except (Failure, Crossed):
-            return None
-        return read, parsed, found
-
-    unpicked = traversed(entry.tags)
-    if unpicked is None:
-        return any(
-            traversed(entry.tags | {alternative.name.casefold()}) is not None
-            for alternative in target.alternatives
-        )
-    read, parsed, found = unpicked
-    conversion = read[one.path].conversion
-    references = included(contributing(found)[one.path], parsed, read)
-    return not picked(conversion, references) and routed(
-        one.path, conversion, parsed[one.path], references, [entry]
-    )
-
-
-def stated_pick(
-    conversion: Conversion,
-    one: Reference,
-    needs_pick: Callable[[Reference], bool],
 ) -> None:
-    """Require a deferral or picking dispatch to state a usable pick.
+    """Capture one dispatch's validated resolution for `closure.alternatives_of`.
 
-    `picked` supplies selected alternatives, `tags.picks` identifies the
-    pick token, and `needs_pick` supplies later-run need. A deferral
-    may name at most one alternative, and must name one or carry the
-    token where needed. A picking dispatch names no alternative beside
-    its token. The token is refused for a target with no alternatives.
-    A defect is located at the source link with its inclusion chain.
+    The per-document key is its fragment and authored tags. Every record is
+    an included dispatch target under this run's entry map; deferrals and
+    carried/copy unions have their own resolution paths and store no record.
+    A growing traversal replaces the key's result before publication.
     """
-    alternatives = conversion.alternatives
-    pick = picks(one.tags)
-    kind = "deferred link" if one.defers else "dispatch"
-    if not alternatives:
-        if not pick:
-            return
-        message = (
-            f"the {kind} {one.original!r} carries the pick token "
-            f"{PICK!r}, but {one.path} declares no alternative to pick"
-        )
-        remedy = f"remove {PICK!r} from the link's title"
-    else:
-        names = [preset.name for preset in picked(conversion, (one,))]
-        if (len(names) == 1 and not pick) or (not names and pick):
-            return
-        if not names and not needs_pick(one):
-            return
-        listed = ", ".join(repr(preset.name) for preset in alternatives)
-        if pick:
-            stated = (
-                f"names {', '.join(repr(name) for name in names)} beside the pick "
-                f"token {PICK!r}"
-            )
-        elif names:
-            stated = f"names {', '.join(repr(name) for name in names)}"
-        else:
-            stated = "names no alternative"
-        message = (
-            f"the {kind} {one.original!r} {stated}; {one.path} declares "
-            f"the alternatives {listed}, and the link must name exactly one of "
-            f"them or carry {PICK!r} alone"
-        )
-        remedy = f"title the link with one alternative, or with {PICK!r} alone"
-    raise input_failure(
-        message,
-        code=UNSUPPORTED_CONSTRUCT,
-        remedy=remedy,
-        reference=one.original,
-        resolved=one.path,
-        source=one.origin,
-        chain=one.chain,
+    source = read[reference.path]
+    context = choice_context(
+        root,
+        source,
+        parsed[reference.path],
+        captured[reference.path],
+        reference,
+        declarations,
+        substitution,
+        source.conversion.run,
+        limits,
+        "dispatch",
+    )
+    resolution = local_choices(
+        reference.path,
+        source.conversion,
+        parsed[reference.path],
+        context.references,
+        [context.references[0]],
+        substitution=substitution,
+        mode="dispatch",
+    )
+    if context.pending is not None:
+        raise context.pending
+    held = tuple(
+        (fragment, tags, result)
+        for fragment, tags, result in source.conversion.choice_selections
+        if (fragment, tags) != (reference.fragment, reference.tags)
+    )
+    read[reference.path] = replace(
+        source,
+        conversion=replace(
+            source.conversion,
+            choice_selections=(*held, (reference.fragment, reference.tags, resolution)),
+        ),
     )
 
 
@@ -4386,7 +4760,8 @@ class Bundled:
     holds source captures and `unselected` unused preset names. `pairs`
     and `copied` hold group and copy substitution pairs; `linked` holds
     authored target identities by source. `models` is the run's level
-    map and `substitution` its reference mapping.
+    map and `substitution` its reference mapping. `choices` holds its local
+    `ChoiceScope` records.
     """
 
     text: str
@@ -4404,6 +4779,7 @@ class Bundled:
     linked: Mapping[str, frozenset[tuple[str, str | None]]]
     models: tuple[tuple[str, str], ...] = ()
     substitution: Substitution = UNSUBSTITUTED
+    choices: tuple[ChoiceScope, ...] = ()
 
     def in_force(self) -> Iterator[tuple[str, tuple[str, str | None], Governed]]:
         """Each pair in force for a document, its group's then its copies', by path."""
@@ -4451,12 +4827,13 @@ def bundle_one(
         )
     except Crossed as crossed:
         raise crossing(crossed) from crossed
+    requested = found[: len(requested)]
     substitution = staked(substitution, requested[0], read)
     if models is None:
         models = entry_models(requested[0], read[requested[0].path].conversion)
     read = levelled(read, models)
     checked_models(hops, read)
-    resolved(read, parsed, contributing(found), requested, hops)
+    choices = resolved(read, parsed, contributing(found), requested, hops, substitution)
     selected = bundle_selection(requested[0], read[requested[0].path].conversion)
     name = bundle_file(selected)
     named = {name: selected}
@@ -4473,7 +4850,7 @@ def bundle_one(
             raise colliding(file, selection_text(earlier), selection_text(effective))
         return file
 
-    pairs = governing(read, parsed, contributing(found), requested)
+    pairs = governing(read, parsed, contributing(found), requested, substitution)
     copied = copies(read, contributing(found))
     bundled, coinciding, hops, itself = compose(
         read,
@@ -4546,6 +4923,7 @@ def bundle_one(
         },
         models,
         substitution,
+        choices,
     )
 
 
@@ -4756,6 +5134,9 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
     if options.codes:
         publish("".join(f"{code}\n" for code in CODES), stdout)
         return SUCCESS
+    if options.presets is not None:
+        list_presets(options, stdout)
+        return SUCCESS
 
     fault = conformance_fault(os.environ)
     if options.entry is None:
@@ -4782,6 +5163,7 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
     output = Path(options.output).resolve()
     run = run_names(requested[0])
     first = bundle_one(root, requested, options, mapping, run)
+    run = run | frozenset(name.strip().casefold() for name in first.selection.presets)
     folder = run_folder(output, first.selection)
     single = {first.selection}
     built = dispatched_set(root, first, single, options, run)

@@ -1,0 +1,11 @@
+description = "Independent dispatched sections require only groups affecting their own content; irrelevant notes may retain an explicitly selected member or use default alone."
+
+clauses = ["Local choice groups", "Presets — Exactly one alternative", "Presets — Bundle selection identity"]
+
+[invocation]
+cwd = "source"
+arguments = ["-c", "guide.md"]
+
+[expected]
+exit_status = 0
+diagnostics = []

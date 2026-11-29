@@ -1,0 +1,12 @@
+description = "The harness entry carries four fixed pairs and either one open harness or one open profile."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["harness-profiles/entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/harness-profiles_entry.bundle.md", "expected/harness-profiles_workflow-claude+fixture.bundle.md", "expected/harness-profiles_workflow-claude+production.bundle.md", "expected/harness-profiles_workflow-codex+fixture.bundle.md", "expected/harness-profiles_workflow-codex+production.bundle.md"]
+diagnostics = []

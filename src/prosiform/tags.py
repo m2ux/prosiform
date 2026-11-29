@@ -1,4 +1,4 @@
-"""Read preset-name lists with `read` and identify agent picks with `picks`."""
+"""Read complete title names and distinguish local selector requests."""
 
 PICK = "?"
 
@@ -18,8 +18,22 @@ def read(text: str | None) -> frozenset[str]:
 
 
 def picks(tags: frozenset[str]) -> bool:
-    """Whether a normalized list contains the agent-pick token `PICK`.
+    """Whether a normalized list contains a bare or named selector request."""
+    return any(name.startswith(PICK) for name in tags)
 
-    The token requests a choice among alternatives rather than a named preset.
-    """
-    return PICK in tags
+
+def names(tags: frozenset[str]) -> frozenset[str]:
+    """The ordinary title names, excluding the selector namespace `picks` reads."""
+    return frozenset(name for name in tags if not name.startswith(PICK))
+
+
+def single_line(text: str) -> bool:
+    """Whether one name is nonblank, printable and written on one line."""
+    return bool(text.strip()) and not any(
+        char in "\u0085\u2028\u2029"
+        or ord(char) < 32
+        or 127 <= ord(char) <= 159
+        or 0xD800 <= ord(char) <= 0xDFFF
+        or ord(char) in (0xFFFE, 0xFFFF)
+        for char in text
+    )

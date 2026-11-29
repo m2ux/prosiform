@@ -1,0 +1,12 @@
+description = "A named profile entry pick retains its explicit harness in the effective binding."
+
+clauses = ["Local choice groups", "Presets — Bundle selection identity", "Local choice groups — Entry picks"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"Codex, ?profile\")", "--pick", "Production"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/workflow-Codex+Production.bundle.md"]
+diagnostics = []

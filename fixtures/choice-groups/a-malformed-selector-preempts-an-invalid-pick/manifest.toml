@@ -1,0 +1,15 @@
+description = "The first malformed selector pre-empts a fixed-group request, an invalid entry pick and a selected-preset routing conflict."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"Codex,Fixture,? missing,?profile\")", "--pick", "unknown"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["? missing"]

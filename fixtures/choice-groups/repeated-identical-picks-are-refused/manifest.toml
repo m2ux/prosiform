@@ -1,0 +1,15 @@
+description = "Repeating the identical harness pick is a duplicate answer to one group."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"?\")", "--pick", "Codex", "--pick", "Codex"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["harness", "Codex"]

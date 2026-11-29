@@ -1,0 +1,12 @@
+description = "Complete local group identities preserve slash, hash, colon, backslash and internal spacing, while distinct spaced and hyphenated names stay separate and the raw declared preset spelling controls filename encoding."
+
+clauses = ["Local choice groups", "Local choice groups — Local identity", "Presets — Bundle selection identity"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"?HARNESS/PROFILE,?HARNESS#PROFILE,?HARNESS:PROFILE,?HARNESS\\PROFILE,?TEST PROFILE,?TEST-PROFILE\")", "--pick", "hyphen", "--pick", "spaced", "--pick", "backslash", "--pick", "colon", "--pick", "hash", "--pick", "codex"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/workflow-%20Codex%20+Backslash+Colon+Hash+Hyphen+Spaced.bundle.md"]
+diagnostics = []

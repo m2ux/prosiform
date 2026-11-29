@@ -1,0 +1,18 @@
+description = "A missing entry fragment is refused before an unknown selector even when a layout-only choice group makes relevance independent of routed links."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["-c", "[Workflow](workflow.md#absent \"?missing\")"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_TARGET_NOT_FOUND"
+message_contains = ["absent"]
+reference = "workflow.md#absent"
+resolved = "workflow.md"
+chain = ["workflow.md#absent"]

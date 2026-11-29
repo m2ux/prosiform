@@ -1,0 +1,15 @@
+description = "Two members of the same profile group are refused even with one valid harness choice."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"Codex,Fixture,Production\")"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_ALTERNATIVE_UNRESOLVED"
+message_contains = ["profile", "Fixture", "Production"]

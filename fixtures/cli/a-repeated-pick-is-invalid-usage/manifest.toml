@@ -12,4 +12,4 @@ exit_status = 2
 [[expected.diagnostics]]
 severity = "error"
 code = "E_INVALID_USAGE"
-message_contains = ["--pick"]
+message_contains = ["duplicate", "epic"]

@@ -1,0 +1,16 @@
+description = "A request contradicting its fixed harness is refused."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Run](harness-profiles/workflow.md \"codex, fixture, ?harness\")"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+resolved = "harness-profiles/workflow.md"
+message_contains = ["?harness", "fixed by codex"]

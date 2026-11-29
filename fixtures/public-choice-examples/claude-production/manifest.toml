@@ -1,0 +1,12 @@
+description = "The selected harness is claude and the selected profile is production."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Run](harness-profiles/workflow.md \"claude, production\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/harness-profiles_workflow-claude+production.bundle.md"]
+diagnostics = []

@@ -1,0 +1,12 @@
+description = "A listing at its output budget."
+
+clauses = ["Preset listing — Bounded listing output"]
+
+[invocation]
+cwd = "source"
+arguments = ["--presets", "empty.md", "--budget", "output-bytes=18"]
+
+[expected]
+exit_status = 0
+stdout_contains = ["empty.md\n\ndefault\n"]
+diagnostics = []

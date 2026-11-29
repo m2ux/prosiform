@@ -191,7 +191,7 @@ def test_dispatch_guidance_names_the_published_heading(name: str) -> None:
 
 def test_architecture_module_inventory_matches_the_package() -> None:
     text = (ROOT / "docs/architecture.md").read_text()
-    documented = set(re.findall(r"^\| `([a-z]+)` \|", text, re.MULTILINE))
+    documented = set(re.findall(r"^\| `([a-z_]+)` \|", text, re.MULTILINE))
     implemented = {
         path.stem
         for path in (ROOT / "src/prosiform").glob("*.py")
@@ -216,3 +216,25 @@ def test_budget_reproduction_supplies_one_explicit_entry() -> None:
     for line in lines:
         parsed = command_parser().parse_args(shlex.split(line)[1:])
         assert parsed.entry == "work-planner/modes/plan-mode.md"
+
+
+@pytest.mark.parametrize(
+    "fixture",
+    sorted((ROOT / "fixtures/public-choice-examples").iterdir()),
+    ids=lambda path: path.name,
+)
+def test_public_choice_fixtures_carry_the_shipped_example_sources(
+    fixture: Path,
+) -> None:
+    """The corpus observes the same source bytes the public example ships."""
+    example = ROOT / "example/local-choice-groups"
+    shipped = {
+        path.relative_to(example): path.read_bytes()
+        for path in example.rglob("*.md")
+        if path.name != "README.md"
+    }
+    source = fixture / "source"
+    captured = {
+        path.relative_to(source): path.read_bytes() for path in source.rglob("*.md")
+    }
+    assert captured == shipped

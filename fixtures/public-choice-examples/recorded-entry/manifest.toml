@@ -1,0 +1,17 @@
+description = "The entry stub supplies recorded component data throughout its dispatched bundles."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Checks](entry.md \"recorded\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry-recorded.bundle.md", "expected/worker-alpha+grouped+large.bundle.md", "expected/worker-alpha+grouped+small.bundle.md", "expected/worker-beta+grouped+large.bundle.md", "expected/worker-beta+grouped+small.bundle.md"]
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_SUBST_USED"
+source = "component.md"
+resolved = "recorded-data.md"

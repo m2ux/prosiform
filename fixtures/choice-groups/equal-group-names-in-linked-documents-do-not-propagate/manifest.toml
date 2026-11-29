@@ -1,0 +1,15 @@
+description = "A parent harness choice does not satisfy an equally named local group in a linked document whose own reference selects no member."
+
+clauses = ["Local choice groups", "Presets — What a selection governs"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"Codex,Fixture\")"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_ALTERNATIVE_UNRESOLVED"
+message_contains = ["harness", "one", "two"]
