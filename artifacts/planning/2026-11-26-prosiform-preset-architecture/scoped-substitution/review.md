@@ -49,3 +49,10 @@ The reviewed scope, numbering and priorities are published. Live issue bodies ha
 - The completed bounded control retains its failed result and unstarted candidate. The further task adopts its unmet native criterion and depends on its delivered record; the completed row's Coverage is empty under Task grain.
 - E01:W05, E01:W07 remain split: the immutable instrument and initial refused attempt are retained; the further task owns the supported V2 adapter and instrument changes together with their tests and its separately released comparison. Shared aggregate evidence files are updated serially.
 - E01:W06, E01:W07 remain split: the bounded failed control is immutable evidence; the further task changes the native adapter and receipt interpretation. No original allocation grants another attempt.
+
+
+## Evaluation Caller And Observation Contract
+
+- E01:W07, E01:W08 form one joined publication unit: the native adapter and current entry-pick scorer have disjoint source owners, but their complete evaluation gate must pass together before the epic ships.
+- The generic dispatch scorer requires a plaintext target that the native encrypted direct-call protocol does not expose. Its actual verdict remains retained. The feature observation consumes native child identity, the actual successful selected-bundle read and exact SHA, completed literal reply and binding write for destination/behavior proof. Existing root-route, command/order, picked-path and authored-source-read checks remain mandatory, as do child count, ancestry, history, model, time and aggregate usage. An opaque dispatch or caller-produced binding alone cannot pass.
+- CodeMode has a plaintext origin and an executed-tool inventory, but exact emitted nested-call correlation is unproven. This observation uses no CodeMode parser, decryption, inferred prompt or invented normalized target.

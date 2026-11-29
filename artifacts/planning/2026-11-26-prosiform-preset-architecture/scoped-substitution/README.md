@@ -96,3 +96,5 @@ All active task lanes are empty under the user's no-lanes decision. The tracker 
 | Python theme board | https://github.com/users/m2ux/projects/18 |
 
 - [e01/w07.md](e01/w07.md) — Native V2 child observation and bounded changed-pick acceptance
+
+- [e01/w08.md](e01/w08.md) — Effective entry-pick interpretation in evaluation
