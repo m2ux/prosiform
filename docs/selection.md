@@ -52,6 +52,27 @@ A document declares its presets, as [Sources](sources.md#frontmatter) states, an
 
 The [local-choice-groups example](../example/local-choice-groups/README.md) binds a component independently of its test. Its worker declares two named groups and an ordinary layout preset; its entry alone declares the recorded-data stub. The [harness/profile source](../example/local-choice-groups/harness-profiles/workflow.md) routes two harnesses and two profiles through explicit local links, with every pairing available. Choosing a profile in that source governs its own links; the group name grants no wider configuration scope.
 
+### Shared Profile Binding
+
+The public synthetic scope fixtures separate harness choice from an entry-owned profile. The [entry declaration](../fixtures/run-substitution-scope/codex-production/source/entry.md) uses document scope for the harness and `subst: {scope: run, pairs: [{profiles/current.md: production.md}]}` for the profile. The logical `profiles/current.md` need not exist: the selected file is [profiles/production.md](../fixtures/run-substitution-scope/codex-production/source/profiles/production.md), because the replacement resolves beside the key.
+
+The [child source](../fixtures/run-substitution-scope/codex-production/source/child.md) links `profiles/current.md#board-number` and defers `profiles/current.md#report-owner`. Its [emitted bundle](../fixtures/run-substitution-scope/codex-production/expected/child.bundle.md) contains the literal board value `820002`, excludes the report-owner body, and publishes the deferred destination `../profiles/production.md#report-owner` from the run folder. The [root bundle](../fixtures/run-substitution-scope/codex-production/expected/entry-codex+production.bundle.md) contains Codex and dispatches `child.bundle.md`. Selecting fixture configuration yields board `810001` and a concrete `fixture.md#report-owner` destination. Field values remain authored text; bundling selects sections rather than parsing application settings.
+
+| Harness / Profile | Executable Case | Root Bundle | Child Bundle |
+| --- | --- | --- | --- |
+| Codex / Production | [Invocation](../fixtures/run-substitution-scope/codex-production/manifest.toml) | [Root](../fixtures/run-substitution-scope/codex-production/expected/entry-codex+production.bundle.md) | [Child](../fixtures/run-substitution-scope/codex-production/expected/child.bundle.md) |
+| Codex / Fixture | [Invocation](../fixtures/run-substitution-scope/codex-fixture/manifest.toml) | [Root](../fixtures/run-substitution-scope/codex-fixture/expected/entry-codex+fixture.bundle.md) | [Child](../fixtures/run-substitution-scope/codex-fixture/expected/child.bundle.md) |
+| Claude / Production | [Invocation](../fixtures/run-substitution-scope/claude-production/manifest.toml) | [Root](../fixtures/run-substitution-scope/claude-production/expected/entry-claude+production.bundle.md) | [Child](../fixtures/run-substitution-scope/claude-production/expected/child.bundle.md) |
+| Claude / Fixture | [Invocation](../fixtures/run-substitution-scope/claude-fixture/manifest.toml) | [Root](../fixtures/run-substitution-scope/claude-fixture/expected/entry-claude+fixture.bundle.md) | [Child](../fixtures/run-substitution-scope/claude-fixture/expected/child.bundle.md) |
+
+To reproduce the first case with a build of this source, run from its `source` directory:
+
+```text
+pf -o out '[Entry](entry.md "codex, production")'
+```
+
+The command exits `0` and publishes the two byte-checked bundles above. Each manifest supplies its exact invocation; the repository corpus runs all four. These fixtures inspect public synthetic text and start no application operation or agent trial. A [deferred workflow](../fixtures/run-substitution-scope/deferred-workflow-boundary/manifest.toml) remains a separate run, and a [fresh deferred profile](../fixtures/run-substitution-scope/fresh-deferred-profile/manifest.toml) demonstrates its own selection. [The substitution mapping](#the-substitution-mapping) owns their boundary.
+
 ## The substitution mapping
 
 A `subst` pair states that a link names something else, so a document routes a link to the material a preset selects, and a trial builds a bundle against stand-in material without the tree under test being edited. The design's [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/f3d10cafb79ae9c6baf0b08232653ef7a5269c96/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) section states the mapping in full. A preset's `subst` is the only channel a substitution has, and a link with no applicable writer-local or captured run pair retains its authored destination. The [project-lifecycle example](../example/project-lifecycle/README.md) binds a skill's engineering lifecycle this way: one document's presets each substitute a different SDLC's practice for the default its links name, and the skill's entry selects one preset by a tagged link.

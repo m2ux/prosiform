@@ -20,6 +20,8 @@ A `⇉` or `⫽` link contributes nothing to the bundle that carries it: no cont
 
 The run bundles each distinct effective selection once, transitively: a dispatched bundle's own dispatches are further bundles in the same run folder. The selection comprises the canonical document, fragment and matching named presets. Two dispatches of one destination selecting different named presets produce distinct bundles, even if their settings happen to agree; reordered, repeated, differently cased and unknown tags add no variant. Every dispatch names its selection's bundle file, whose deterministic preset qualifier [Bundles](bundles.md#derived-names) defines.
 
+[Entry activation](selection.md#presets-in-force) owns the fixed run map children consume, including a dispatch back into the entry's source. The [shared-profile example](selection.md#shared-profile-binding) links the actual root dispatch and child setting sections.
+
 A dispatch is bundled up front, so a deferral mark has nothing to defer: `[¬⇉ the lift](lift.md)` and `[¬⫽ the lift](lift.md)` are refused, as [References](references.md#operators) states.
 
 Each is bundled under every rule an entry's is. Budgets hold per bundle, so `depth` counts hops from that bundle's entry and the others count what that bundle alone opens, reaches and publishes.
