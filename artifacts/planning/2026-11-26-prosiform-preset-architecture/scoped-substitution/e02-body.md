@@ -34,33 +34,33 @@ An author selects a profile once at the entry, and every dispatched bundle resol
 
 ## Delivery Checkpoint
 
-The operator approves explicitly selected run-wide profiles even when no flow consumes their settings. Unused settings produce warnings; actual-use discovery across child bundles is not required for entry run configuration. Writer-local choice relevance retains its existing rules. The existing joined W01–W03 unit resumes with its worktree and reservations preserved; no discovery task or additional traversal is admitted. E02 remains In Progress.
+W00–W03 are delivered; AC1–AC5 and AC9 are verified. PR #900 merges the reviewed implementation into i20/e02/main at 46f0ae0b2abe5a52fd2e52b38ba190c98114f60d. The [final evidence](https://github.com/m2ux/prosiform/blob/d6d5b02a9eaaf71a019758d49a461eac2405fa74/artifacts/planning/2026-11-29-894-i20-e02-w01-nested-substitution-metadata/handoff.md) retains 2,192 build tests, 1,472 harness tests, 899 corpus cases, 904 deterministic evaluation checks, current independent review and successful GitHub CI.
 
-W00 and AC1 are complete. The [independent checks](https://github.com/m2ux/prosiform/blob/514e8eff42d1211fe05bb363f447014543dfc0b0/artifacts/planning/2026-11-29-894-i20-e02-w01-nested-substitution-metadata/resume-independent-controls/README.md) record 649 passing focused tests and 33 passing source fixtures. Complete scope/refusal acceptance, full repository checks and product PR/review/merge remain open.
+The operator-approved unused-profile warning policy is implemented. Source identity, mapping precedence, entry-only activation, cached/same-source guards and failure observations are indexed with the actual source and bundles. W04 guide/listing and W05 bounded observation remain open. E02 stays In Progress while delivery continues.
 
 ## Work Breakdown
 
 | Task | Description | Coverage | Depends on | Joins | Lane | Done |
 | --- | --- | --- | --- | --- | --- | --- |
 | [W00](https://github.com/m2ux/prosiform/commit/527e67b14e684af501d3334cdf3040319d9394da) | Scope specimens and contract | AC1 | [E01:W02](https://github.com/m2ux/prosiform/issues/870) | | | ✓ |
-| [W01](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-11-29-894-i20-e02-w01-nested-substitution-metadata/) | Nested substitution metadata | AC2 | W00 | W02, W03 | | |
-| [W02](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-11-29-894-i20-e02-w01-nested-substitution-metadata/) | Maintained source and corpus shape | AC3 | W00 | W01, W03 | | |
-| [W03](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-11-29-894-i20-e02-w01-nested-substitution-metadata/) | Entry mapping and child transport | AC4, AC5, AC9 | W00 | W01, W02 | | |
+| [W01](https://github.com/m2ux/prosiform/pull/900) | Nested substitution metadata | AC2 | W00 | W02, W03 | | ✓ |
+| [W02](https://github.com/m2ux/prosiform/pull/900) | Maintained source and corpus shape | AC3 | W00 | W01, W03 | | ✓ |
+| [W03](https://github.com/m2ux/prosiform/pull/900) | Entry mapping and child transport | AC4, AC5, AC9 | W00 | W01, W02 | | ✓ |
 | [W04](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e02/w04.md) | Scope guide and preset listing | AC6, AC7 | W01, W02, W03, [E01:W04](https://github.com/m2ux/prosiform/issues/870) | | | |
 | [W05](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e02/w05.md) | Bounded profile consumption evidence | AC8 | W04 | | | |
 
 ## Acceptance Criteria
 
 - [x] **AC1.** The nested substitution form and entry-scope boundary are accepted from source and expected-result specimens before contract admission, as the scrutiny record shows.
-- [ ] **AC2.** Metadata accepts the canonical nested substitution settings and refuses invalid shapes or scope values, as metadata tests and corpus fixtures show.
-- [ ] **AC3.** Maintained sources use canonical substitution settings with their established document and trial outcomes preserved, as the source inventory, paired hashes and full repository checks show.
-- [ ] **AC4.** Entry-owned configuration and trial mappings govern their bundle set under the declared path, fragment, precedence and reach rules, as the four-way binding and dispatch/deferral regression fixtures show.
-- [ ] **AC5.** Invalid run or trial-stub activation or conflicting contributions publish no result and identify their declarations, as the negative scope matrix shows.
+- [x] **AC2.** Metadata accepts the canonical nested substitution settings and refuses invalid shapes or scope values, as metadata tests and corpus fixtures show.
+- [x] **AC3.** Maintained sources use canonical substitution settings with their established document and trial outcomes preserved, as the source inventory, paired hashes and full repository checks show.
+- [x] **AC4.** Entry-owned configuration and trial mappings govern their bundle set under the declared path, fragment, precedence and reach rules, as the four-way binding and dispatch/deferral regression fixtures show.
+- [x] **AC5.** Invalid run or trial-stub activation or conflicting contributions publish no result and identify their declarations, as the negative scope matrix shows.
 - [ ] **AC6.** The public contract and guide describe the emitted declaration, selection and field-specific binding behavior, as executable example, diagnostic and link checks show.
 - [ ] **AC7.** Preset inspection identifies declared substitution scope without bundling, as listing fixtures show.
 - [ ] **AC8.** A representative changed profile-consumption path has reproducible source-bound observation evidence, as the predeclared bounded observation record shows.
 
-- [ ] **AC9.** Unselected trial-stub declarations in included sources are inert, as inclusion and matching-name fixtures show.
+- [x] **AC9.** Unselected trial-stub declarations in included sources are inert, as inclusion and matching-name fixtures show.
 
 ## References
 
