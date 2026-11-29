@@ -1,0 +1,157 @@
+{
+  "instrument_only": true,
+  "native_contexts": 0,
+  "checks": [
+    {
+      "name": "matching-instrument-facts",
+      "synthetic": true,
+      "failures": []
+    },
+    {
+      "name": "reject-source_head",
+      "synthetic": true,
+      "failures": [
+        "source_head"
+      ]
+    },
+    {
+      "name": "reject-cwd",
+      "synthetic": true,
+      "failures": [
+        "cwd"
+      ]
+    },
+    {
+      "name": "reject-bundle_sha256",
+      "synthetic": true,
+      "failures": [
+        "bundle_sha256"
+      ]
+    },
+    {
+      "name": "reject-model",
+      "synthetic": true,
+      "failures": [
+        "model"
+      ]
+    },
+    {
+      "name": "reject-effort",
+      "synthetic": true,
+      "failures": [
+        "effort"
+      ]
+    },
+    {
+      "name": "reject-child_status",
+      "synthetic": true,
+      "failures": [
+        "child_status"
+      ]
+    },
+    {
+      "name": "reject-child_parent",
+      "synthetic": true,
+      "failures": [
+        "child_parent"
+      ]
+    },
+    {
+      "name": "reject-child_read",
+      "synthetic": true,
+      "failures": [
+        "child_read"
+      ]
+    },
+    {
+      "name": "reject-child_wrote",
+      "synthetic": true,
+      "failures": [
+        "child_wrote"
+      ]
+    },
+    {
+      "name": "reject-threads",
+      "synthetic": true,
+      "failures": [
+        "threads"
+      ]
+    },
+    {
+      "name": "reject-starts",
+      "synthetic": true,
+      "failures": [
+        "starts"
+      ]
+    },
+    {
+      "name": "reject-result",
+      "synthetic": true,
+      "failures": [
+        "result"
+      ]
+    },
+    {
+      "name": "reject-scorer_passed",
+      "synthetic": true,
+      "failures": [
+        "scorer_passed"
+      ]
+    },
+    {
+      "name": "parse-complete-synthetic-transcript",
+      "synthetic": true,
+      "failures": []
+    },
+    {
+      "name": "native-cwd",
+      "synthetic": true,
+      "failures": [
+        "cwd"
+      ]
+    },
+    {
+      "name": "native-child-model",
+      "synthetic": true,
+      "failures": [
+        "model"
+      ]
+    },
+    {
+      "name": "native-effort",
+      "synthetic": true,
+      "failures": [
+        "effort"
+      ]
+    },
+    {
+      "name": "native-parent-lineage",
+      "synthetic": true,
+      "failures": [
+        "child_parent"
+      ]
+    },
+    {
+      "name": "native-read-bytes",
+      "synthetic": true,
+      "failures": [
+        "bundle_sha256"
+      ]
+    },
+    {
+      "name": "native-final-status",
+      "synthetic": true,
+      "failures": [
+        "child_status"
+      ]
+    },
+    {
+      "name": "measured-source-readback",
+      "synthetic": true,
+      "failures": [
+        "source_head"
+      ]
+    }
+  ],
+  "missing_fact_checks": 15
+}

@@ -14,6 +14,18 @@ W04 owns the preset-listing compiler change. W05 prepares its bounded observatio
 | --- | --- |
 | [w05.md](w05.md) | Declared scope, criteria and checks |
 | [todos.md](todos.md) | Delivery steps |
+| [Protocol](../2026-11-26-prosiform-preset-architecture/changed-pick-protocol.md) | Matched task, source boundary and release conditions |
+| [Results](../2026-11-26-prosiform-preset-architecture/changed-pick-results.md) | Actual instrument-fit evidence and open work |
+| [Evidence](../2026-11-26-prosiform-preset-architecture/changed-pick-evidence.json) | Source hashes and synthetic calibration |
+| [Scenario adapter](../2026-11-26-prosiform-preset-architecture/changed-pick-run.py) | Existing-runner preparation and bounded pair wrapper |
+| [Receipt gate](../2026-11-26-prosiform-preset-architecture/changed-pick-observe.py) | Native source/binding evidence checks |
+| [Calibration](../2026-11-26-prosiform-preset-architecture/changed-pick-preflight.py) | Explicitly synthetic negative controls |
+| [Control source](instrument-fit/inputs/control/bundle-set/workflow.md) | Preliminary legacy pick source; linked files sit beside it |
+| [Candidate source](instrument-fit/inputs/candidate/bundle-set/workflow.md) | Preliminary named pick source; linked files sit beside it |
+| [Control bundles](instrument-fit/bundles/control/workflow.bundle.md) | Preliminary caller and child bundle set |
+| [Candidate bundles](instrument-fit/bundles/candidate/workflow.bundle.md) | Preliminary caller and child bundle set |
+| [Preliminary freeze](instrument-fit/freeze.json) | Exact source/package/owner identities |
+| [Calibration receipt](instrument-fit/calibration.json) | Instrument-only observed checks |
 
 ## Links
 

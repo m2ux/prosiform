@@ -1,0 +1,50 @@
+# Bounded Changed-Pick Observation
+
+## Question
+
+Does a caller preserve the fixed alpha component while choosing the small test from one published dispatch pick, and does its fresh child actually read the selected bundle and return the literal complete alpha small answer?
+
+## Matched Arms
+
+| Property | Control | Candidate |
+| --- | --- | --- |
+| Compiler source | Released 0.37.0, cbcfd090ae48b4df6e62edd5913aada151c1cd2a | Final integrated E01 source, pending W04 |
+| Fixed component | Ordinary alpha substitution preset | Selected alpha in local component group |
+| Open test request | Bare ? for one unnamed test group | Named ?test for the test group |
+| Task input | test.txt: small | test.txt: small |
+| Expected child answer | complete alpha small | complete alpha small |
+
+The control's single test axis is the existing mechanism. The candidate explicitly separates two local groups. The component and test definitions, task input, parent graph, child operation, instruction, native adapter, model and effort are matched. Source differences are confined to the choice metadata and pick selector. Each invoked compiler package is compared byte-for-byte with its declared immutable Git revision.
+
+## Instrument Owners
+
+The product's evals/diagram-following/run.py owns workspace preparation, session timeout and record retention; workflow.py owns scenario parsing and bundle capture; harness.py and codex_agent.py own native configuration, tools, child subscriptions and usage; score.py owns graph, dispatch and source-read scoring. Their code is imported unchanged. The three declared scripts supply one synthetic scenario, exact identity checks and receipt calibration.
+
+The installed opencode binary is absent. The existing native Codex adapter is selected explicitly: gpt-6.1-sol with high reasoning effort, first-party OpenAI destination. This is a public I20 observation, independent of paused private classifier trials. Inputs consist only of the public synthetic task sources and generated bundles, the public compiler guide and workspace-relative trial files. No private registry, classifier instructions, repository data or fixture board is supplied.
+
+## Bounds And Release
+
+- One matched pair, control then candidate
+- One fresh caller and one fresh child per arm: at most four fresh contexts total
+- At most 600 seconds and 500,000 aggregate tokens per arm; no dollar cost is reported by this native adapter
+- No retry, replacement model, extra case or full default matrix
+- Preserve every attempt; a failed or incomplete observation remains evidence
+- Native release requires final W04 integration, exact source and bundle freeze, instrument calibration, coordinator review and an explicit one-child-per-arm protocol
+
+The unchanged adapter records native child starts. The protocol allocates one fresh child per arm, explicitly forbids closing/replacing it, and configures the existing concurrent-capacity limit and V1 depth where supported. Concurrency is not a lifetime cap. An extra start fails the observation, stops the pair and preserves actual context counts; no candidate follows an invalid control and no retry follows either arm. Acceptance requires exactly four observed contexts across the pair. This is a bounded observation, not hostile-agent containment. Native execution remains held pending final source freeze and coordinator release.
+
+## Freeze
+
+The preparation records the product commit, both invoked compiler package/module identities, every input/source/bundle hash, imported harness/scorer/runbook hashes, model, effort, token/time/context bounds and exact workspace shape. The final freeze and release are separate from the preliminary instrument-fit source. Each arm verifies its source, compiler and bundle identities before starting. A create-only attempt marker prevents silently replacing an earlier native run.
+
+## Acceptance And Calibration
+
+The unchanged scorer must pass the three-state parent path and selected dispatch action. The supplemental gate requires exactly one root and one child, a native parent-child relationship, model readbacks for both, high reasoning requested at the root, the child's actual read of the selected bundle with matching returned bytes, the child's binding write, its literal complete alpha small final answer and the caller's retained result. The gate fails when evidence is missing. Child-specific effort readback must be reported separately from the root's requested high effort; a matching root request alone does not prove a child-specific setting.
+
+Calibration uses explicitly synthetic event structures. Positive fixtures exercise parsing; wrong source readback, working directory, bundle bytes, model, effort, lineage, status, result, child writes and count are rejected. This calibrates the instrument, not native behavior. Native records, if released, include raw events, tool responses, final artifacts, session verdicts and cumulative usage once per observed thread.
+
+## Triage And Claims
+
+Use the existing runbook's miss, defect and unclear distinctions. A miss retains a valid opportunity the agent did otherwise. A source, transport, scorer, login or instrument defect stops the pair and is escalated. No failed session is replaced. Unlike a historical matrix run, this bounded task preserves failed evidence in its planning record. It writes no baseline.
+
+Both child bundles are already byte-identical in the preliminary source comparison, so unchanged child material receives equivalence evidence, not additional native runs. The changed caller presentation receives at most the one matched pair after release. This cannot establish general reliability, throughput, timing or performance equivalence. All deterministic combinations remain owned by the compiler matrix.

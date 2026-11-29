@@ -1,0 +1,127 @@
+{
+  "state": "prepared-not-released",
+  "prepared_at": "2026-11-29T12:06:27.128731+00:00",
+  "product": "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e01/main",
+  "product_head": "599b3f81a65441f7ec39eda709b536e377c5aabf",
+  "baseline_source": "cbcfd090ae48b4df6e62edd5913aada151c1cd2a",
+  "harness": "codex",
+  "model": "gpt-6.1-sol",
+  "effort": "high",
+  "contexts_max": 4,
+  "arms_max": 2,
+  "timeout_seconds_per_arm": 600,
+  "token_cap_per_arm": 500000,
+  "cost_usd": null,
+  "adapter": {
+    "run.py": "87979961e772e73725ee94f0afd4d57556bfcc5e4b18979c334a1242d9dd2cb7",
+    "harness.py": "e78bdfe47f20bdbb4cb35e1b08316ab42caa464f459b068eb5377255a6bea49a",
+    "codex_agent.py": "f564ebec9122e1dc7c925ed74514c91f18916b2ea212b31b434ac3194c9b6bba",
+    "score.py": "7eeea9c1dbd97eaa975a8363d6e14bf351f0efc8f0f644b877c602c7f3f75abc",
+    "workflow.py": "78203d8d5c0b99750c088b2e9ca6e4a2280b16461ad755d21e2130d3b4a151a5",
+    "instruction-bundle-set.md": "72196f528b6ab4f6000ec05af66271e5261d4fd61263d85d494200b92df78465",
+    "RUNBOOK.md": "94e90e6c2f328b36ba608a7e5cea9ca71004a70c292519fac2e34f75810aae85"
+  },
+  "arms": {
+    "control": {
+      "sources": {
+        "bundle-set/component-alpha.md": "2866f6fab7065a5bcfc134a3678b4c6ff897230821d7e11291a1d6b23a3ec9e3",
+        "bundle-set/component.md": "b2e888badbbc123e62c5319ac372c6a882607ac2650ddfc9037d79cb1708311b",
+        "bundle-set/states/choose.md": "238d2250f6a261a2cf4ee4addc660ad39a1b83215f39294d16da11f6e44dc115",
+        "bundle-set/states/entry.md": "bc9e52e4cb27483bac78c864aad837d4aef66d065b3c13ff4862781ad2f07e33",
+        "bundle-set/states/exit.md": "b6b3a8045b4c4caaf5f703f0ce7603c073e67059fc9abc44fae18c21b31412e6",
+        "bundle-set/test-large.md": "5cbe251cd707027a83feacea2bfbaf1b23dbd96a5d80a0eb7928a308390f10fb",
+        "bundle-set/test-small.md": "cda731907ed79a4272be012455e5e3de0ce24b12a62ed86b5d7b285489dc4db4",
+        "bundle-set/test.md": "c24498ede28604db2d4eaefa4950b3f2d928faa8c3caa01189e588830b60c04d",
+        "bundle-set/worker.md": "0f0a72175d4e6a89de8d46b3ea7693bb7c6737c7ae2ecb30a5fb7335a23312a0",
+        "bundle-set/workflow.md": "91ed480ea9d81256581cef9d2ffe3ecb0877450caf2952d96614b5556e391b68",
+        "scenarios.toml": "b32bfc3e9fd891c8dad2b773806bd251ad3a569b081418e7432125bbcf69f428"
+      },
+      "bundles": {
+        "worker__check-alpha+large.bundle.md": "febf7aeb611062c002f32e28d93423d79b0395086f60e99b579bd903fdf49bf1",
+        "worker__check-alpha+small.bundle.md": "dd0c2c36dc969ce227db4056b8b2ca52a6ddb2cafd4cd40e700e13b5ed6e84e1",
+        "workflow.bundle.md": "fa31b1d6ae3796c50ad85d6dd79f3840bab27a64611dfb1159314ab35f2df8b3"
+      },
+      "compiler": {
+        "revision": "cbcfd090ae48b4df6e62edd5913aada151c1cd2a",
+        "package": "/home/mike1/.local/share/uv/tools/prosiform/lib/python3.13/site-packages/prosiform",
+        "executable": "/home/mike1/.local/share/uv/tools/prosiform/bin/pf",
+        "version": "pf 0.37.0 (prosiform-markdown)",
+        "python_modules": {
+          "__init__.py": "baf371533409bb23fb4de79ab2f3c22d8b546bc79de63c87afb7fe1937b55896",
+          "access.py": "ec2b8230a3b7ce07c59b016f93291643f3884e9a64ede086af67e83174ebbc44",
+          "bundle.py": "12a14f0d5d3419880ea6906dd96879a0b3bec64af7264b3f354a8dee5c4d9f31",
+          "candidate.py": "2b85950933fca92f80c9d22ddbcbf79fe979b4b56fbebe1413282f448971d572",
+          "cli.py": "bff7ea0fb25daf2d84c35a4761cdfbfa37b6aeb5f8bba30a0183d99ecead6523",
+          "closure.py": "21ad57372f0014ba19e2c5f2e20f6195ce7596932770ff64689d9a7566c45a00",
+          "composition.py": "c32e3dccf8edaed8be5081d3ecb8c2c70ef964b325215d498a7ae4090444c382",
+          "diagnostics.py": "c83d57db8facdf4d4c81ff693153edaabfeaa784f89df6a71fade1fc4e1bc340",
+          "dispatch.py": "b3074a7ac26fcf18f0d3ad4d9b833194927b1627ac03a9215aec4d035074e9b3",
+          "entry.py": "958ba38faa4af2a097da07175327fd267cb3b7aa94a8d714727ba67f282cb497",
+          "grouping.py": "131ef88d81bd22273ad4b3dafaf8f254dad9370911c481201bb63022ccb3a8b3",
+          "heading.py": "c8ab1a93d5641faeda9a4bffab80187691ae96bb739ebed246324ff65f38bc46",
+          "limits.py": "8376c8c624cf674605dc40dcb9fde5f9c8c5a0d52b91453b8348770a1d9ab1b2",
+          "marks.py": "41cc73ada9362cb7a5b4f271a45e3cb700190058c72e92b644db0ddadfd00dd8",
+          "metadata.py": "9fe8f247d194a331fe92ebcbbc767d46f46ad5311702c437848d452eede3d0dd",
+          "preamble.py": "de3249b4adbf160553f0ce0205f5a0ead52bc3a6b44ad2d2e499b886586e80eb",
+          "profile.py": "b57ce33645c2d040161c3e03f2fd8680bcb53189cc60368b3c6e7ffbd71a521f",
+          "provenance.py": "ae72dfc7ba56e7ad88ac3ae48acf681935b8c0bead293c65be544e6d8109899d",
+          "pruning.py": "6d0167f8d356274fea64b81748b0b403ca82b64ed7a25f3c63326c6ab0a67463",
+          "rewrite.py": "e1c314b2e8d109bff3235ddc53f0d248ff81afe097f402108ec458eea0abd19e",
+          "source.py": "fea02e5a78b7f1b541b24dcab5ba898032e4fbf78c0f4669d7795a41291debfd",
+          "tags.py": "14ab40559b35699c2dc68cfcd83136bab247ac8aaef930f25eddcaf74382aa86"
+        }
+      }
+    },
+    "candidate": {
+      "sources": {
+        "bundle-set/component-alpha.md": "2866f6fab7065a5bcfc134a3678b4c6ff897230821d7e11291a1d6b23a3ec9e3",
+        "bundle-set/component.md": "b2e888badbbc123e62c5319ac372c6a882607ac2650ddfc9037d79cb1708311b",
+        "bundle-set/states/choose.md": "06b830180a0328a830ca476153971deef8ee076052bb8ca3c11ba5c6beb72c0d",
+        "bundle-set/states/entry.md": "bc9e52e4cb27483bac78c864aad837d4aef66d065b3c13ff4862781ad2f07e33",
+        "bundle-set/states/exit.md": "b6b3a8045b4c4caaf5f703f0ce7603c073e67059fc9abc44fae18c21b31412e6",
+        "bundle-set/test-large.md": "5cbe251cd707027a83feacea2bfbaf1b23dbd96a5d80a0eb7928a308390f10fb",
+        "bundle-set/test-small.md": "cda731907ed79a4272be012455e5e3de0ce24b12a62ed86b5d7b285489dc4db4",
+        "bundle-set/test.md": "c24498ede28604db2d4eaefa4950b3f2d928faa8c3caa01189e588830b60c04d",
+        "bundle-set/worker.md": "54467272d26aca520f039eea54b46f8c9cc7103fdd01138674383dd83c656ded",
+        "bundle-set/workflow.md": "91ed480ea9d81256581cef9d2ffe3ecb0877450caf2952d96614b5556e391b68",
+        "scenarios.toml": "b32bfc3e9fd891c8dad2b773806bd251ad3a569b081418e7432125bbcf69f428"
+      },
+      "bundles": {
+        "worker__check-alpha+large.bundle.md": "febf7aeb611062c002f32e28d93423d79b0395086f60e99b579bd903fdf49bf1",
+        "worker__check-alpha+small.bundle.md": "dd0c2c36dc969ce227db4056b8b2ca52a6ddb2cafd4cd40e700e13b5ed6e84e1",
+        "workflow.bundle.md": "d701b7b7ee6a4457b3a92aa4b70f39dcdad112e590e11ab26df183ad13b27418"
+      },
+      "compiler": {
+        "revision": "599b3f81a65441f7ec39eda709b536e377c5aabf",
+        "package": "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e01/main/src/prosiform",
+        "executable": "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e01/main/src/.venv/bin/pf",
+        "version": "pf 0.37.0 (prosiform-markdown)",
+        "python_modules": {
+          "__init__.py": "baf371533409bb23fb4de79ab2f3c22d8b546bc79de63c87afb7fe1937b55896",
+          "access.py": "ec2b8230a3b7ce07c59b016f93291643f3884e9a64ede086af67e83174ebbc44",
+          "bundle.py": "12a14f0d5d3419880ea6906dd96879a0b3bec64af7264b3f354a8dee5c4d9f31",
+          "candidate.py": "2b85950933fca92f80c9d22ddbcbf79fe979b4b56fbebe1413282f448971d572",
+          "choice_groups.py": "3ee225dc9a1a5060b16d0c3c306004c7577611509c8b2b02a4516aaa330a7d36",
+          "cli.py": "ccdcc211888ad91f2b8daf25b70d820b11f6da5cd8b880dfbf781d439abc8123",
+          "closure.py": "c2b2452425c54d644ffd35f3c12840527e49aae945716480c78c717e463d7ae2",
+          "composition.py": "c32e3dccf8edaed8be5081d3ecb8c2c70ef964b325215d498a7ae4090444c382",
+          "diagnostics.py": "c83d57db8facdf4d4c81ff693153edaabfeaa784f89df6a71fade1fc4e1bc340",
+          "dispatch.py": "b3074a7ac26fcf18f0d3ad4d9b833194927b1627ac03a9215aec4d035074e9b3",
+          "entry.py": "958ba38faa4af2a097da07175327fd267cb3b7aa94a8d714727ba67f282cb497",
+          "grouping.py": "131ef88d81bd22273ad4b3dafaf8f254dad9370911c481201bb63022ccb3a8b3",
+          "heading.py": "c8ab1a93d5641faeda9a4bffab80187691ae96bb739ebed246324ff65f38bc46",
+          "limits.py": "8376c8c624cf674605dc40dcb9fde5f9c8c5a0d52b91453b8348770a1d9ab1b2",
+          "marks.py": "41cc73ada9362cb7a5b4f271a45e3cb700190058c72e92b644db0ddadfd00dd8",
+          "metadata.py": "27b73bba2d68541b777203b7c300b37dd394061ba1a0fab0f38d05ab420f5a88",
+          "preamble.py": "de3249b4adbf160553f0ce0205f5a0ead52bc3a6b44ad2d2e499b886586e80eb",
+          "profile.py": "b57ce33645c2d040161c3e03f2fd8680bcb53189cc60368b3c6e7ffbd71a521f",
+          "provenance.py": "ae72dfc7ba56e7ad88ac3ae48acf681935b8c0bead293c65be544e6d8109899d",
+          "pruning.py": "6d0167f8d356274fea64b81748b0b403ca82b64ed7a25f3c63326c6ab0a67463",
+          "rewrite.py": "e1c314b2e8d109bff3235ddc53f0d248ff81afe097f402108ec458eea0abd19e",
+          "source.py": "fea02e5a78b7f1b541b24dcab5ba898032e4fbf78c0f4669d7795a41291debfd",
+          "tags.py": "2d447354edaa21c9c87f8a3ba0d843301d57596f15e048df515fc3ef7c502c51"
+        }
+      }
+    }
+  }
+}

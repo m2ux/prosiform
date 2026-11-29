@@ -214,3 +214,12 @@ The user adds named ?group requests to E01. [Plan and task ownership](named-sele
 | E02 Build Ledger | https://github.com/m2ux/prosiform/issues/868 |
 | E03 Preset Imports | https://github.com/m2ux/prosiform/issues/869 |
 | E01 Local Choice Groups | https://github.com/m2ux/prosiform/issues/870 |
+
+## Changed-Pick Observation
+
+- [Protocol](changed-pick-protocol.md)
+- [Results](changed-pick-results.md)
+- [Evidence](changed-pick-evidence.json)
+- [Scenario adapter](changed-pick-run.py)
+- [Receipt gate](changed-pick-observe.py)
+- [Calibration](changed-pick-preflight.py)
