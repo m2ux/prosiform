@@ -23,6 +23,13 @@ Authors can select one profile at the compilation entry and supply its settings 
 - **Keep deferred runs explicit.**
   Deferred workflows establish their own configuration, while deferred setting links retain their selected concrete target.
 
+### Preset Inspection
+
+- **Expose declared scope.**
+  Inspection reports document/run settings, including empty declarations, without selecting presets, following targets or publishing bundles.
+- **Show executable bindings.**
+  The guide links independent harness/profile sources and byte-checked root/child snapshots with reproducible commands.
+
 ### Authoring Contract
 
 - **State the binding rules.**
@@ -31,3 +38,5 @@ Authors can select one profile at the compilation entry and supply its settings 
 ## References
 
 - **R1.** [Entry-owned scoped substitution](https://github.com/m2ux/prosiform/pull/900) — Canonical metadata, maintained inputs, transport, activation guards and observing checks.
+
+- **R2.** [Scope guide and preset inspection](https://github.com/m2ux/prosiform/pull/902) — Declared scope, public examples and inspection without bundling.

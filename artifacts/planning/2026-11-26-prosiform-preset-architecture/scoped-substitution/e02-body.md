@@ -34,9 +34,9 @@ An author selects a profile once at the entry, and every dispatched bundle resol
 
 ## Delivery Checkpoint
 
-W00–W03 are delivered; AC1–AC5 and AC9 are verified. PR #900 merges the reviewed implementation into i20/e02/main at 46f0ae0b2abe5a52fd2e52b38ba190c98114f60d. The [final evidence](https://github.com/m2ux/prosiform/blob/d6d5b02a9eaaf71a019758d49a461eac2405fa74/artifacts/planning/2026-11-29-894-i20-e02-w01-nested-substitution-metadata/handoff.md) retains 2,192 build tests, 1,472 harness tests, 899 corpus cases, 904 deterministic evaluation checks, current independent review and successful GitHub CI.
+W00–W04 are delivered. AC1–AC7 and AC9 are verified. Task PRs #900 and #902 merge into i20/e02/main; the current product revision is 74f1b7ce1ae4989ee89c5aa0139e467052055567. The [guide/inspection handoff](https://github.com/m2ux/prosiform/blob/e24980d5d7bf3e7ce8bdbfe03398011efe3ccdb0/artifacts/planning/2026-11-29-894-i20-e02-w04-scope-guide-and-preset/handoff.md) records full checks, current independent review/CI, declared-scope inspection and faithful source/bundle examples.
 
-The operator-approved unused-profile warning policy is implemented. Source identity, mapping precedence, entry-only activation, cached/same-source guards and failure observations are indexed with the actual source and bundles. W04 guide/listing and W05 bounded observation remain open. E02 stays In Progress while delivery continues.
+W05 remains: at most two fresh public synthetic consuming contexts, with predeclared source/model/harness/scorer and actual execution receipts. No private classifier trial or fixture-board effect is included. E02 stays In Progress and epic PR #901 stays draft until the evidence and final integration review are complete.
 
 ## Work Breakdown
 
@@ -46,7 +46,7 @@ The operator-approved unused-profile warning policy is implemented. Source ident
 | [W01](https://github.com/m2ux/prosiform/pull/900) | Nested substitution metadata | AC2 | W00 | W02, W03 | | ✓ |
 | [W02](https://github.com/m2ux/prosiform/pull/900) | Maintained source and corpus shape | AC3 | W00 | W01, W03 | | ✓ |
 | [W03](https://github.com/m2ux/prosiform/pull/900) | Entry mapping and child transport | AC4, AC5, AC9 | W00 | W01, W02 | | ✓ |
-| [W04](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-11-29-894-i20-e02-w04-scope-guide-and-preset/) | Scope guide and preset listing | AC6, AC7 | W01, W02, W03, [E01:W04](https://github.com/m2ux/prosiform/issues/870) | | | |
+| [W04](https://github.com/m2ux/prosiform/pull/902) | Scope guide and preset listing | AC6, AC7 | W01, W02, W03, [E01:W04](https://github.com/m2ux/prosiform/issues/870) | | | ✓ |
 | [W05](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e02/w05.md) | Bounded profile consumption evidence | AC8 | W04 | | | |
 
 ## Acceptance Criteria
@@ -56,8 +56,8 @@ The operator-approved unused-profile warning policy is implemented. Source ident
 - [x] **AC3.** Maintained sources use canonical substitution settings with their established document and trial outcomes preserved, as the source inventory, paired hashes and full repository checks show.
 - [x] **AC4.** Entry-owned configuration and trial mappings govern their bundle set under the declared path, fragment, precedence and reach rules, as the four-way binding and dispatch/deferral regression fixtures show.
 - [x] **AC5.** Invalid run or trial-stub activation or conflicting contributions publish no result and identify their declarations, as the negative scope matrix shows.
-- [ ] **AC6.** The public contract and guide describe the emitted declaration, selection and field-specific binding behavior, as executable example, diagnostic and link checks show.
-- [ ] **AC7.** Preset inspection identifies declared substitution scope without bundling, as listing fixtures show.
+- [x] **AC6.** The public contract and guide describe the emitted declaration, selection and field-specific binding behavior, as executable example, diagnostic and link checks show.
+- [x] **AC7.** Preset inspection identifies declared substitution scope without bundling, as listing fixtures show.
 - [ ] **AC8.** A representative changed profile-consumption path has reproducible source-bound observation evidence, as the predeclared bounded observation record shows.
 
 - [x] **AC9.** Unselected trial-stub declarations in included sources are inert, as inclusion and matching-name fixtures show.

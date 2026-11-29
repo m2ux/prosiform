@@ -55,4 +55,4 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 
 E01 is Done: PR #896 merges into main at dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f, and issue #870 is closed as completed. All ten E01 rows and thirteen criteria are verified. Its native evidence retains one approved four-context pair, independent actual-outcome review, cache accounting and the separate generic encrypted-target verdict.
 
-E02 remains In Progress. W00–W03 and AC1–AC5/AC9 are verified. PR #900 merges at 46f0ae0b2abe5a52fd2e52b38ba190c98114f60d after full deterministic checks, GitHub CI and independent review. W04 guide/listing is reserved and starts from the verified merged source; W05 bounded observation follows. Epic draft #901 remains draft. E03 and E04 remain Backlog under the confirmed priority order.
+E02 remains In Progress. W00–W04 and AC1–AC7/AC9 are verified. PRs #900/#902 merge the implementation and guide/inspection into i20/e02/main at 74f1b7ce1ae4989ee89c5aa0139e467052055567. W05 bounded observation is next. Epic draft #901 awaits final observation and integration review. E03 and E04 remain Backlog under the confirmed priority order.
