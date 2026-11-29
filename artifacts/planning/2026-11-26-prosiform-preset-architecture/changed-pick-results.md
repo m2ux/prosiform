@@ -23,3 +23,7 @@ The first configuration probe used the existing eval-owned home. The application
 ## Review
 
 Cross-family static adjudication and final source/bundle review are pending. Native observations are pending. No AC9 completion is claimed.
+
+## Static Review Corrections
+
+The actual different-family review returned REQUEST CHANGES. All fourteen items are retained with implemented corrections or pinned-owner dispositions in the unit record. Corrected calibration passes 38 named checks and 20 missing-fact controls. The reviewed v3 freeze retains unchanged source741b and bundle bytes, with corrected scenario adapters. Narrow closure and native release remain pending; zero native contexts have started.

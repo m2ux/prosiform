@@ -92,7 +92,7 @@ def guarded_agent(command: list[str]) -> int:
         if event.get("method") not in {"item/started", "item/completed"}:
             continue
         item = event.get("params", {}).get("item", {})
-        if item.get("type") == "collabAgentToolCall" and item.get("tool") in {"spawnAgent", "sendInput", "followupTask"} and item.get("prompt"):
+        if item.get("type") == "collabAgentToolCall" and item.get("tool") == "spawnAgent":
             starts.add(item["id"])
             if len(starts) > 1:
                 print(json.dumps({"type": "pick_observation_stop", "reason": "extra child start", "observed_start_calls": len(starts)}), flush=True)
@@ -223,6 +223,7 @@ def compiler(executable: Path, product: Path, revision: str) -> dict:
         assert actual == content, f"compiler package differs from {revision}:{file}"
         matched[str(relative)] = hashlib.sha256(actual).hexdigest()
     assert matched
+    assert set(matched) == {str(path.relative_to(package)) for path in package.rglob("*.py")}
     return {"revision": revision, "package": str(package), "executable": str(executable.resolve()), "version": subprocess.check_output([str(executable), "--version"], text=True).strip(), "python_modules": matched}
 
 
@@ -291,6 +292,7 @@ def execute(arguments) -> None:
     with attempt.open("x") as stream:
         json.dump({"began": datetime.now(UTC).isoformat(), "release": digest(arguments.release)}, stream)
     old_path = os.environ.get("PATH", "")
+    pair = {}
     for arm in ("control", "candidate"):
         source = output / "inputs" / arm
         assert manifest(source) == pins["arms"][arm]["sources"]
@@ -311,19 +313,31 @@ def execute(arguments) -> None:
         audit = output / "execution" / (arm + ".json")
         audit.parent.mkdir(exist_ok=True)
         audit.write_text(json.dumps({"source_head": pins["product_head"], "compiler": measured, "cwd": str(output / "workspaces" / arm), "prompt_sha256": hashlib.sha256(instruction.encode()).hexdigest(), "codex_version": subprocess.check_output(["codex", "--version"], text=True).strip(), "configuration": configuration(env, output, codex_agent)}, indent=2) + "\n")
-        run.start(run.Session(MODEL, item.name, scenario.name, "bundle-set", 1), item, scenario, guarded, instruction, {(item.name, "bundle-set"): bundles}, output / "native" / arm, output / "workspaces" / arm, env, TIMEOUT, adapter)
-        print(arm + " complete", flush=True)
         observer_path = Path(__file__).with_name("changed-pick-observe.py")
         spec = importlib.util.spec_from_file_location("pick_observer", observer_path)
         observer = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(observer)
         records = output / "native" / arm
-        facts, expected = observer.derive(records / "transcript.jsonl", records / "session.json", pins, arm)
-        failures = observer.gate(facts, expected)
-        (records / "gate.json").write_text(json.dumps({"facts": facts, "expected": expected, "failures": failures}, indent=2) + "\n")
+        facts, expected, failures = {}, {}, []
+        try:
+            run.start(run.Session(MODEL, item.name, scenario.name, "bundle-set", 1), item, scenario, guarded, instruction, {(item.name, "bundle-set"): bundles}, records, output / "workspaces" / arm, env, TIMEOUT, adapter)
+            facts, expected = observer.derive(records / "transcript.jsonl", records / "session.json", pins, arm)
+            failures = observer.gate(facts, expected)
+            receipt_error = None
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            failures = ["unreadable receipt"]
+            receipt_error = type(error).__name__ + ": " + str(error)
+        records.mkdir(exist_ok=True, parents=True)
+        gated = {"facts": facts, "expected": expected, "failures": failures, "receipt_error": receipt_error}
+        (records / "gate.json").write_text(json.dumps(gated, indent=2) + "\n")
+        pair[arm] = gated
         if failures:
+            (output / "pair.json").write_text(json.dumps({"passed": False, "arms": pair, "stop": arm}, indent=2) + "\n")
             print(arm + " fails; pair stops: " + ", ".join(failures), flush=True)
             return
+        print(arm + " complete", flush=True)
+    threads = {row["facts"][field] for row in pair.values() for field in ("root_id", "child_id")}
+    (output / "pair.json").write_text(json.dumps({"passed": len(threads) == 4, "fresh_contexts_observed": len(threads), "arms": pair}, indent=2) + "\n")
 
 
 def main() -> None:

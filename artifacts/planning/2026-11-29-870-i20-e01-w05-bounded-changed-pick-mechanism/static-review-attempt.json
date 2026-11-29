@@ -1,0 +1,13 @@
+{
+  "exit_status": 0,
+  "duration_seconds": 29.491,
+  "model": "claude-sonnet-5-5",
+  "effort": "low",
+  "max_budget_usd": 3,
+  "limit_seconds": 600,
+  "input_sha256": "c156650223c816d9ea24ce41575a074069ff87845eeadf4cddf647c24750574a",
+  "input_bytes": 64516,
+  "input_revision": "35df723726b7572f2173ce37e43c0246cc401a80",
+  "tool_access": false,
+  "fresh_empty_cwd": true
+}

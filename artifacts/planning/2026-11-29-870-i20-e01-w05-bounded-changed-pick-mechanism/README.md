@@ -14,6 +14,17 @@ W04 owns the preset-listing compiler change. W05 prepares its bounded observatio
 | --- | --- |
 | [w05.md](w05.md) | Declared scope, criteria and checks |
 | [todos.md](todos.md) | Delivery steps |
+| [Static review](static-review.json) | Complete actual different-family findings |
+| [Static input proof](static-review-proof.json) | Anonymous immutable public byte verification |
+| [Static attempt](static-review-attempt.json) | Exact model/input/time/budget receipt |
+| [Finding dispositions](static-review-adjudication.md) | All fourteen findings, fixes and owner checks |
+| [Owner evidence](owner-evidence.json) | Pinned unchanged launch, file-tool and retention functions |
+| [Reviewed freeze](final-reviewed/freeze.json) | Final corrected scenario adapters and integrated compiler pins |
+| [Reviewed calibration](final-reviewed/calibration.json) | Corrected receipt/creation/usage boundary checks |
+| [Reviewed control source](final-reviewed/inputs/control/bundle-set/workflow.md) | Frozen legacy caller and linked sources |
+| [Reviewed candidate source](final-reviewed/inputs/candidate/bundle-set/workflow.md) | Frozen named-group caller and linked sources |
+| [Reviewed control bundle](final-reviewed/bundles/control/workflow.bundle.md) | Final control caller and child set |
+| [Reviewed candidate bundle](final-reviewed/bundles/candidate/workflow.bundle.md) | Final candidate caller and child set |
 | [Public review input](public-review-input.py) | Anonymous immutable source verification for static scrutiny |
 | [Static review runner](public-review-run.py) | Bounded public-only different-family review |
 | [Final freeze](final/freeze.json) | Integrated source, compiler packages, native client and adapter/prompt hashes |

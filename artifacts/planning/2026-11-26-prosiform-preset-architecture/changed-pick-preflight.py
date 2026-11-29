@@ -17,11 +17,12 @@ def main() -> None:
     spec.loader.exec_module(owner)
     expected = {
         "source_head": "source-a", "cwd": "/trial/candidate",
-        "bundle_sha256": "bytes-a", "model": "gpt-6.1-sol", "effort": "high", "child_effort_default": "high",
-        "root": True, "child": True, "child_parent": True,
+        "bundle_sha256": "bytes-a", "model": "gpt-6.1-sol", "effort": "high", "child_effort_configured": "high",
+        "root": True, "roots": 1, "child": True, "child_parent": True,
         "child_read": True, "child_wrote": True,
         "child_status": "complete alpha small", "result": "complete alpha small",
         "threads": 2, "starts": 1, "scorer_passed": True,
+        "tokens_in_budget": True, "time_in_budget": True, "exit_status": 0,
     }
     rows = [{"name": "matching-instrument-facts", "synthetic": True, "failures": owner.gate(expected, expected)}]
     assert rows[0]["failures"] == []
@@ -48,7 +49,7 @@ def main() -> None:
         (records / "actions").mkdir()
         (root / "execution").mkdir()
         audit = {"source_head": "source-a", "configuration": {"agents": {"default_subagent_reasoning_effort": "high"}}}
-        freeze = {"product_head": "source-a", "workspaces_root": str(root / "workspaces"), "model": "gpt-6.1-sol", "effort": "high", "arms": {"candidate": {"bundles": {"worker__check-alpha+small.bundle.md": owner.sha(b"the actual child bundle")}}}}
+        freeze = {"product_head": "source-a", "workspaces_root": str(root / "workspaces"), "model": "gpt-6.1-sol", "effort": "high", "token_cap_per_arm": 500000, "timeout_seconds_per_arm": 600, "arms": {"candidate": {"bundles": {"worker__check-alpha+small.bundle.md": owner.sha(b"the actual child bundle")}}}}
         events = [
             {"type": "codex_request", "message": {"id": 1, "method": "thread/start", "params": {"cwd": str(root / "workspaces/candidate")}}},
             {"id": 1, "result": {"thread": {"id": "parent"}, "model": "gpt-6.1-sol"}},
@@ -62,7 +63,7 @@ def main() -> None:
             {"method": "item/completed", "params": {"threadId": "child", "item": {"type": "agentMessage", "phase": "final_answer", "text": "complete alpha small"}}},
             {"type": "codex_request", "message": {"id": "write", "result": {"success": True, "contentItems": [{"type": "inputText", "text": "Written."}]}}},
         ]
-        session = {"usage": {"threads": 2}, "verdict": {"passed": True}}
+        session = {"usage": {"threads": 2}, "verdict": {"passed": True}, "tokens": 100, "duration_seconds": 1, "exit_status": 0}
         (records / "session.json").write_text(json.dumps(session))
         (records / "actions/result.txt").write_text("complete alpha small")
         (records / "actions/binding.txt").write_text("alpha small")
@@ -85,6 +86,10 @@ def main() -> None:
             ("native-final-status", 9, ("params", "item", "text"), "done", "child_status"),
             ("native-failed-child-write", 10, ("message", "result", "success"), False, "child_wrote"),
             ("native-caller-only-write", 8, ("params", "threadId"), "parent", "child_wrote"),
+            ("native-failed-read", 7, ("message", "result", "success"), False, "child_read"),
+            ("native-same-basename-other-directory", 6, ("params", "arguments", "path"), "elsewhere/worker__check-alpha+small.bundle.md", "child_read"),
+            ("native-wrong-write-content", 8, ("params", "arguments", "content"), "beta small", "child_wrote"),
+            ("native-wrong-child-receiver", 5, ("params", "item", "receiverThreadIds"), ["other-child"], "child_read"),
         ):
             changed = json.loads(json.dumps(events))
             target = changed[index]
@@ -97,6 +102,29 @@ def main() -> None:
         failures = observed(events, {**audit, "source_head": "source-b"})
         assert "source_head" in failures
         rows.append({"name": "measured-source-readback", "synthetic": True, "failures": failures})
+        for name, changed, due in (
+            ("missing-child-read", [row for index,row in enumerate(events) if index not in (6,7)], "child_read"),
+            ("missing-child-write-response", events[:-1], "child_wrote"),
+        ):
+            failures = observed(changed, audit)
+            assert due in failures
+            rows.append({"name": name, "synthetic": True, "failures": failures})
+        collided = json.loads(json.dumps(events))
+        collided[6]['id'] = 2
+        collided[7]['message']['id'] = 2
+        collided = collided[:3] + collided[6:8] + collided[3:6] + collided[8:]
+        assert observed(collided,audit) == []
+        rows.append({"name":"directional-rpc-id-collision","synthetic":True,"failures":[]})
+        for field,value,due in (("tokens",500001,"tokens_in_budget"),("duration_seconds",601,"time_in_budget"),("usage",None,"threads")):
+            (records/'session.json').write_text(json.dumps({**session,field:value}))
+            failures=observed(events,audit)
+            assert due in failures
+            rows.append({"name":"reject-session-"+field,"synthetic":True,"failures":failures})
+        (records/'session.json').write_text(json.dumps(session))
+        (records/'actions/binding.txt').write_text('beta small')
+        failures=observed(events,audit)
+        assert 'child_wrote' in failures
+        rows.append({"name":"wrong-retained-binding","synthetic":True,"failures":failures})
     with tempfile.TemporaryDirectory() as folder:
         fixture = Path(folder) / "adapter_fixture.py"
         fixture.write_text('import json,time\nfor name in ("one","two"):\n print(json.dumps({"method":"item/started","params":{"item":{"type":"collabAgentToolCall","tool":"spawnAgent","id":name,"prompt":"a child"}}}),flush=True)\ntime.sleep(15)\n')
@@ -104,6 +132,14 @@ def main() -> None:
         assert guarded.returncode != 0
         assert '"reason": "extra child start"' in guarded.stdout
         rows.append({"name": "stop-extra-start-process-group", "synthetic": True, "returncode": guarded.returncode, "failures": []})
+        fixture.write_text('import json\nfor name,tool in (("one","spawnAgent"),("two","sendInput")):\n print(json.dumps({"method":"item/started","params":{"item":{"type":"collabAgentToolCall","tool":tool,"id":name,"prompt":"a child"}}}),flush=True)\n')
+        followed=subprocess.run([sys.executable,str(Path(__file__).with_name('changed-pick-run.py')),'agent','--adapter-args',json.dumps([sys.executable,str(fixture)])],capture_output=True,text=True,timeout=5,start_new_session=True)
+        assert followed.returncode == 0
+        rows.append({"name":"followup-does-not-create-child","synthetic":True,"failures":[]})
+        fixture.write_text('import json,time\nfor name in ("one","two"):\n item={"type":"collabAgentToolCall","tool":"spawnAgent","id":name}\n if name=="one": item["prompt"]="a child"\n print(json.dumps({"method":"item/started","params":{"item":item}}),flush=True)\ntime.sleep(15)\n')
+        empty_spawn=subprocess.run([sys.executable,str(Path(__file__).with_name('changed-pick-run.py')),'agent','--adapter-args',json.dumps([sys.executable,str(fixture)])],capture_output=True,text=True,timeout=5,start_new_session=True)
+        assert empty_spawn.returncode != 0 and '"reason": "extra child start"' in empty_spawn.stdout
+        rows.append({"name":"stop-empty-prompt-spawn","synthetic":True,"failures":[]})
     print(json.dumps({"instrument_only": True, "native_contexts": 0, "checks": rows, "missing_fact_checks": len(expected)}, indent=2))
 
 
