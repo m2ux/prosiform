@@ -1,0 +1,43 @@
+{
+  "product_revision": "217ed9434b66c9638b32db43997a8029385f8025",
+  "engineering_revision": "dd3418822c45f333461d6c013135aef1fd0c5fbd",
+  "previous_reviewed_product": "30ee0cb8fdd40d185c8308225aef6c2e7b7a31eb",
+  "files": [
+    {
+      "path": "evals/diagram-following/codex_agent.py",
+      "revision": "217ed9434b66c9638b32db43997a8029385f8025",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/217ed9434b66c9638b32db43997a8029385f8025/evals/diagram-following/codex_agent.py",
+      "bytes": 35770,
+      "sha256": "dd7a5a73f6db7f740a2f6f9b46c882fe510fd789932e7d581505206f205ebeec",
+      "anonymous_verified": true
+    },
+    {
+      "path": "evals/diagram-following/test_codex_agent.py",
+      "revision": "217ed9434b66c9638b32db43997a8029385f8025",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/217ed9434b66c9638b32db43997a8029385f8025/evals/diagram-following/test_codex_agent.py",
+      "bytes": 34577,
+      "sha256": "02901b6c8c1bb02bddefae4886dec1bc029f6245b307e5187559a1eb4f390c68",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/followup-source-review.json",
+      "revision": "dd3418822c45f333461d6c013135aef1fd0c5fbd",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/dd3418822c45f333461d6c013135aef1fd0c5fbd/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/followup-source-review.json",
+      "bytes": 4016,
+      "sha256": "2beb2d889b3ccc0bf27bfef0b2e6077e69f03f97642ef1f748bf986c229fb527",
+      "anonymous_verified": true
+    },
+    {
+      "path": "artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/followup-source-review-adjudication.md",
+      "revision": "dd3418822c45f333461d6c013135aef1fd0c5fbd",
+      "url": "https://raw.githubusercontent.com/m2ux/prosiform/dd3418822c45f333461d6c013135aef1fd0c5fbd/artifacts/planning/2026-11-29-870-i20-e01-w07-native-child-transport-and/followup-source-review-adjudication.md",
+      "bytes": 1064,
+      "sha256": "61da7643af70d1c3c0ea9338b551e0373dd48c26f002af0a02edfe15f35d2058",
+      "anonymous_verified": true
+    }
+  ],
+  "input_sha256": "d9d4e9a3fa8325fde5ceb46525da8455f369574986305779a9b514f48146b5e6",
+  "input_bytes": 81683,
+  "kind": "narrow follow-up association closure",
+  "native_contexts_started_by_review": 0
+}

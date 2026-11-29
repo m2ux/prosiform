@@ -64,3 +64,14 @@ The held unit contains W07, W08 and W09 on one task branch. Its independent file
 | [followup-source-review-adjudication.md](followup-source-review-adjudication.md) | Pending call-order repair and release hold |
 | [verify-followup-review-source.py](verify-followup-review-source.py) | Narrow public-source packet method |
 | [followup-review-execution.py](followup-review-execution.py) | Isolated bounded review method |
+
+## Raw-Call-Order Recheck
+
+| Artifact | What It Holds |
+| --- | --- |
+| [order-source-review.json](order-source-review.json) | Actual PASS, usage and original-receipt hash |
+| [order-source-review-proof.json](order-source-review-proof.json) | Verified exact public owner and prior-finding inputs |
+| [order-source-review-attempt.json](order-source-review-attempt.json) | Actual model, provider, cost and isolation |
+| [order-source-review-adjudication.md](order-source-review-adjudication.md) | Fixed finding and test-clarity disposition |
+| [verify-order-review-source.py](verify-order-review-source.py) | Narrow recheck packet verification |
+| [order-review-execution.py](order-review-execution.py) | Bounded isolated recheck method |

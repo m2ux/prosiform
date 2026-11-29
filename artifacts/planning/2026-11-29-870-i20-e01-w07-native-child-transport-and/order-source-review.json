@@ -1,0 +1,63 @@
+{
+  "result": "**PASS**\n\nThis is a source-only review of the supplied data. It makes no native execution claim.\n\n**Owner checked:** `codex_agent.summarize`, plus its regressions in `test_codex_agent.py`.\n\n**Dispatch order.** The ordering defect from the retained review is repaired.\n- `ordered` is now keyed on `call_positions[identity]`, the raw `function_call` receipt index, instead of the parent activity position.\n- The allocation loop then runs in raw-call order, so `assigned_turns` advances in the order the calls were made.\n- `turn_first` is insertion-ordered by event index, so `next(...)` picks the earliest eligible unassigned turn.\n- In the reversed-activity case, b takes turn-b and c takes turn-c, even though c's `interacted` activity arrives first.\n- `last_group` and `together` now follow raw order. The updated expectations in the interleaved-starts test (a, b, then nested) match this.\n- Questions and answers are therefore attributed to the actual call and response group. This holds both for a shared group (`together=True`) and for separate groups.\n\n**Stale lower bound.**\n- The follow-up guard `callPosition <= first` is unchanged.\n- A follow-up still cannot take a turn that began before its raw call.\n- Late `interacted` metadata is not required, since only the raw position is used.\n\n**Fresh creation.**\n- Creation still skips the lower bound, so a child turn that completes before the parent `started` UI is still assigned.\n- The existing early-arrival test covers this.\n\n**Multiple follow-ups.**\n- The count is unbounded: each follow-up consumes the next distinct turn.\n- The turn-per-follow-up test and the new reversed-activity regression both cover this.\n- The new test uses different dispositions (question, then done), so a swap would fail it.\n- I traced its expected values (targets, dispositions, groups, `together`, tokens 170) through the code, and they hold for both parametrizations.\n\n**Non-blocking residual (test owner `test_codex_agent.py`).** The stale-turn test passes partly because the helper `usage(\"child\", \u2026)` defaults to `turn-root`. That creates an incidental, unfinished child turn key that a later follow-up claims. Giving that usage event an explicit turn would make the test assert its intent directly. This is not a correctness defect in `summarize`.",
+  "is_error": false,
+  "subtype": "success",
+  "total_cost_usd": 0.144264,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 30290,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2310,
+    "output_tokens_details": {
+      "thinking_tokens": 1531
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 30290,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2310,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 30290,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 30290
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 2310,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 30290,
+      "webSearchRequests": 0,
+      "costUSD": 0.144264,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1531,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 30290,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "num_turns": 1,
+  "stop_reason": "end_turn",
+  "duration_ms": 20282,
+  "receipt_sha256": "cba50bb819eac8f9a5f18ba0edc5051dce1d985ce1fdf729b01a5aa763388736",
+  "scope": "narrow raw-call-order source recheck; no native execution"
+}
