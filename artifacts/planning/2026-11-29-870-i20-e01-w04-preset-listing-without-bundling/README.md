@@ -24,6 +24,7 @@ W04 owns the preset-listing compiler change. W05 prepares its bounded observatio
 | [delivery.md](delivery.md) | Verified task PR and coordinator handoff |
 | [pr-readback.json](pr-readback.json) | Published PR body, head and base readback |
 | [check-runs.json](check-runs.json) | Initial exact-head CI readback |
+| [peer-review.md](peer-review.md) | Exact-head coordinator source review |
 | [todos.md](todos.md) | Delivery steps |
 
 ## Links
