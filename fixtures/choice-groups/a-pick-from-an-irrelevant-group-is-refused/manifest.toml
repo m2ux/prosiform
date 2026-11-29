@@ -1,0 +1,15 @@
+description = "A harness member cannot answer the profile-only entry request where the harness group is irrelevant."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md#profile-only \"?profile\")", "--pick", "Codex"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["Codex"]

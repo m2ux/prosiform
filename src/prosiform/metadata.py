@@ -24,10 +24,11 @@ from ruamel.yaml.events import (
 from ruamel.yaml.reader import ReaderError
 from ruamel.yaml.scanner import Scanner, ScannerError
 
+from prosiform.choice_groups import Resolution, group_identity
 from prosiform.diagnostics import ERROR, Diagnostic, Location, RelatedLocation
 from prosiform.heading import worded
 from prosiform.limits import FILE_BYTES, NESTING, SCALAR_DIGITS
-from prosiform.tags import PICK
+from prosiform.tags import PICK, names, single_line
 
 INVALID_FRONTMATTER = "E_INVALID_FRONTMATTER"
 INVALID_CONVERSION_METADATA = "E_INVALID_CONVERSION_METADATA"
@@ -112,7 +113,8 @@ class Preset:
 
     `name` identifies the preset. `membership` holds its group pair,
     and `substs` its substitution entries in declaration order.
-    `choice` holds an alternative's choice line, `stub` a stand-in's
+    `choice` holds an alternative's choice line and `choice_group` its local
+    group identity or None. `stub` holds a stand-in's
     line and `brief` a section fragment. `level` holds a capability
     level and `levels` the declared level-to-model pairs in order.
     """
@@ -125,6 +127,7 @@ class Preset:
     brief: str | None = None
     level: str | None = None
     levels: tuple[tuple[str, str], ...] = ()
+    choice_group: str | None = None
 
 
 @dataclass(frozen=True)
@@ -133,13 +136,16 @@ class Conversion:
 
     `declared` records the presence of a prosiform mapping. `presets`
     holds the presets in declaration order. `run` holds the run's names
-    and `models` its level-to-model pairs.
+    and `models` its level-to-model pairs. `choice_selections` holds the
+    validated dispatch resolutions `cli.dispatch_choices` records, each
+    indexed by fragment and authored title tags.
     """
 
     declared: bool = False
     presets: tuple[Preset, ...] = ()
     run: frozenset[str] = frozenset()
     models: tuple[tuple[str, str], ...] = ()
+    choice_selections: tuple[tuple[str | None, frozenset[str], Resolution], ...] = ()
 
     @property
     def default(self) -> Preset:
@@ -162,9 +168,13 @@ class Conversion:
         did not select. `cli.entry_stubs` owns run stub selection.
         """
         declared = {
-            preset.name.casefold() for preset in self.presets if preset.stub is None
+            preset.name.strip().casefold()
+            if preset.choice is not None
+            else preset.name.casefold()
+            for preset in self.presets
+            if preset.stub is None
         }
-        return frozenset(name for name in self.run if name not in declared)
+        return frozenset(name for name in names(self.run) if name not in declared)
 
 
 class InvalidMetadata(Exception):
@@ -464,6 +474,7 @@ def decode(
             metadata.location,
         )
     presets: list[Preset] = []
+    alternatives: dict[str, Location] = {}
     for key, value in zip(metadata.children[::2], metadata.children[1::2], strict=True):
         if key.kind != "str":
             raise _fail(
@@ -474,7 +485,7 @@ def decode(
         name = "prosiform." + key.value
         if key.value == ROOT:
             raise _refused_root(name, key.location)
-        if key.value == PICK:
+        if key.value.strip().startswith(PICK):
             raise _fail(
                 INVALID_CONVERSION_METADATA,
                 f"{name} is refused: {PICK} is the title token leaving the pick "
@@ -495,7 +506,26 @@ def decode(
                 f"preset holding its settings{remedy}",
                 value.location,
             )
-        presets.append(_preset(key.value, value))
+        preset = _preset(key.value, value)
+        if preset.choice is not None:
+            identity = preset.name.strip().casefold()
+            if not identity or "," in preset.name:
+                raise _fail(
+                    INVALID_CONVERSION_METADATA,
+                    f"{name} must name one nonblank complete title token "
+                    "without a comma",
+                    key.location,
+                )
+            if identity in alternatives:
+                raise _fail(
+                    INVALID_CONVERSION_METADATA,
+                    f"{name} repeats an alternative's trimmed case-folded name; "
+                    "rename it to a distinct complete name",
+                    key.location,
+                    alternatives[identity],
+                )
+            alternatives[identity] = key.location
+        presets.append(preset)
     return Conversion(declared=True, presets=tuple(presets))
 
 
@@ -529,7 +559,7 @@ def _preset(preset: str, mapping: _Node) -> Preset:
             raise _fail(
                 INVALID_CONVERSION_METADATA, f"{name} must be a list", value.location
             )
-        if key.value == CHOICE and preset.casefold() == DEFAULT:
+        if key.value == CHOICE and preset.strip().casefold() == DEFAULT:
             raise _fail(
                 INVALID_CONVERSION_METADATA,
                 f"{name} is refused: {DEFAULT} is in force wherever its document "
@@ -537,13 +567,8 @@ def _preset(preset: str, mapping: _Node) -> Preset:
                 "the choice within a named preset",
                 key.location,
             )
-        if key.value == CHOICE and not _one_line(value):
-            raise _fail(
-                INVALID_CONVERSION_METADATA,
-                f"{name} must be a non-empty string holding no line break, "
-                "since it is printed beside its alternative as one row",
-                value.location,
-            )
+        if key.value == CHOICE:
+            _choice(name, value)
         if key.value == STUB and preset.casefold() == DEFAULT:
             raise _fail(
                 INVALID_CONVERSION_METADATA,
@@ -591,13 +616,15 @@ def _preset(preset: str, mapping: _Node) -> Preset:
             )
         fields[key.value] = value
     named = f"prosiform.{preset}."
-
+    choice = (
+        _choice(named + CHOICE, fields[CHOICE]) if CHOICE in fields else (None, None)
+    )
     held = fields[SUBST].children if SUBST in fields else []
     return Preset(
         preset,
         _membership(preset, named + GROUP, fields[GROUP]) if GROUP in fields else None,
         tuple(_subst(f"{named}{SUBST}[{at}]", entry) for at, entry in enumerate(held)),
-        fields[CHOICE].value if CHOICE in fields else None,
+        choice[1],
         fields[STUB].value if STUB in fields else None,
         fields[BRIEF].value if BRIEF in fields else None,
         fields[LEVEL].value if LEVEL in fields else None,
@@ -611,6 +638,40 @@ def _preset(preset: str, mapping: _Node) -> Preset:
         )
         if LEVELS in fields
         else (),
+        choice[0],
+    )
+
+
+def _choice(name: str, node: _Node) -> tuple[str | None, str]:
+    """Read a plain choice line or the exact group/states choice mapping.
+
+    `_one_line` owns line validation and `choice_groups.group_identity` owns
+    local group names. Declaration errors retain their physical value location.
+    """
+    if _one_line(node):
+        return None, node.value
+    if node.kind == "map":
+        fields = {
+            key.value: value
+            for key, value in zip(node.children[::2], node.children[1::2], strict=True)
+            if key.kind == "str"
+        }
+        if len(node.children) == 4 and set(fields) == {"group", "states"}:
+            group, states = fields["group"], fields["states"]
+            if group.kind == "str" and _one_line(states):
+                try:
+                    return group_identity(group.value), states.value
+                except ValueError as invalid:
+                    raise _fail(
+                        INVALID_CONVERSION_METADATA,
+                        f"{name}.group: {invalid}",
+                        group.location,
+                    ) from invalid
+    raise _fail(
+        INVALID_CONVERSION_METADATA,
+        f"{name} must be a non-empty string holding no line break, or a mapping "
+        "holding exactly group and states, each a valid string",
+        node.location,
     )
 
 
@@ -632,18 +693,6 @@ def _models(node: _Node) -> bool:
 def _one_line(node: _Node) -> bool:
     """Whether one value is a non-empty string holding no line break."""
     return node.kind == "str" and node.value.splitlines() == [node.value]
-
-
-def _single_line(text: str) -> bool:
-    """Whether one name is nonblank, printable and written on one line."""
-    return bool(text.strip()) and not any(
-        char in "\u0085\u2028\u2029"
-        or ord(char) < 32
-        or 127 <= ord(char) <= 159
-        or 0xD800 <= ord(char) <= 0xDFFF
-        or ord(char) in (0xFFFE, 0xFFFF)
-        for char in text
-    )
 
 
 def _level(node: _Node) -> int | None:
@@ -681,7 +730,7 @@ def _pair(name: str, entry: _Node, shape: str, noun: str) -> tuple[_Node, _Node]
 def _membership(preset: str, name: str, entry: _Node) -> Membership:
     """A named group membership validated from one preset entry.
 
-    `_pair` owns entry shape, `_single_line` owns printable names,
+    `_pair` owns entry shape, `tags.single_line` owns printable names,
     `heading.worded` identifies a word and `_level` validates depth.
     A group name carrying a colon or slash is invalid metadata.
     """
@@ -691,7 +740,7 @@ def _membership(preset: str, name: str, entry: _Node) -> Membership:
         "a mapping holding one group and its depth, as {<group>: <depth>}",
         "group",
     )
-    if not _single_line(group.value) or any(char in ":/" for char in group.value):
+    if not single_line(group.value) or any(char in ":/" for char in group.value):
         raise _fail(
             INVALID_CONVERSION_METADATA,
             f"{name} must name a group printable, single-line and nonblank, "

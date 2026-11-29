@@ -1,0 +1,11 @@
+description = "A composed section writing no routed link requires no member of a layout-only choice group because layout places no copy."
+
+clauses = ["Local choice groups", "Presets — Exactly one alternative", "Section composition — Presets and subst"]
+
+[invocation]
+cwd = "source"
+arguments = ["-c", "guide.md"]
+
+[expected]
+exit_status = 0
+diagnostics = []

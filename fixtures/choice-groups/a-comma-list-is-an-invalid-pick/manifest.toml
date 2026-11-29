@@ -1,0 +1,15 @@
+description = "One entry pick value cannot name a comma-separated list of alternatives."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"?\")", "--pick", "Codex, Fixture"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["Codex, Fixture"]

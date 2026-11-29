@@ -19,4 +19,4 @@ exit_status = 2
 severity = "error"
 code = "E_ALTERNATIVE_UNRESOLVED"
 source = "work-kind.md"
-message_contains = ["work-kind.md needs one alternative in force:\n  initiative  States a goal and lists its epics.\n  epic        Lists its tasks in a Work Breakdown table.\n  task        One pull request's worth of work."]
+message_contains = ["initiative", "States a goal and lists its epics.", "epic", "Lists its tasks in a Work Breakdown table.", "task", "One pull request's worth of work."]

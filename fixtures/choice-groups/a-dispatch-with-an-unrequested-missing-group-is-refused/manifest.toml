@@ -1,0 +1,15 @@
+description = "Requesting only the profile at a dispatch supplies no implicit choice or request for the relevant harness."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_ALTERNATIVE_UNRESOLVED"
+message_contains = ["harness"]

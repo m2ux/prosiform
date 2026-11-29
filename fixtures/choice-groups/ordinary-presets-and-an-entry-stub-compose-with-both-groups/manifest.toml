@@ -1,0 +1,16 @@
+description = "Ordinary local notes routing and a run-wide entry stub compose beside one member of each relevant group, including a stub route authored by the selected harness document."
+
+clauses = ["Local choice groups", "Presets — Stubs", "Presets — Selected presets union"]
+
+[invocation]
+cwd = "source"
+arguments = ["-c", "[Workflow](workflow.md \"Codex,Fixture,Small,Offline\")"]
+
+[expected]
+exit_status = 0
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_SUBST_USED"
+source = "environment.md"
+resolved = "offline.md"

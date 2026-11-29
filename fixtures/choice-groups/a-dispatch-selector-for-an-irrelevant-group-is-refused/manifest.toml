@@ -1,0 +1,15 @@
+description = "A dispatch to harness-only content refuses an irrelevant profile request before counting open groups."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_UNSUPPORTED_CONSTRUCT"
+message_contains = ["profile"]

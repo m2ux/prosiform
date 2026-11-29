@@ -14,6 +14,7 @@ A family is a directory of fixtures sharing a subject. The design clauses each f
 | `ancestor-promotion/` | A heading-only ancestor promoted to a selection, and the dependencies it reaches. |
 | `boundary/` | Block boundaries between bundled content: lists, code and YAML examples, file groups. |
 | `candidate-validation/` | Candidate validation of the bundle against the post-bundling invariants. |
+| `choice-groups/` | Independent local alternatives, named and bare requests, entry picks, and dispatch and deferral scope. |
 | `citation/` | A link above the working directory cited as text. |
 | `cli/` | The command-line grammar: its link and plain-path entries, the pick, options, budgets, exit statuses and JSON diagnostics. |
 | `composition/` | [Section composition](../docs/composition.md): directive labels, scopes, contributions, deferral, cycles and refusals. |

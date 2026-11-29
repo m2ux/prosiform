@@ -12,11 +12,15 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
 from prosiform.diagnostics import ERROR, Diagnostic, Location
+from prosiform.tags import single_line
 
 if TYPE_CHECKING:
     from prosiform.metadata import Preset
 
 type Mode = Literal["entry", "defer", "dispatch"]
+type SelectorReason = Literal[
+    "malformed", "unknown", "irrelevant", "fixed", "exhausted"
+]
 
 
 @dataclass(frozen=True)
@@ -60,19 +64,30 @@ class Unresolved(Exception):
         self.status = status
 
 
+class SelectorRefusal(Unresolved):
+    """A selector's normalized raw `token` and classified `reason` for refusal."""
+
+    def __init__(
+        self,
+        diagnostic: Diagnostic,
+        status: int,
+        token: str,
+        reason: SelectorReason,
+    ) -> None:
+        super().__init__(diagnostic, status)
+        self.token = token
+        self.reason = reason
+
+
 def group_identity(name: str) -> str:
     """Normalize a complete printable group identifier or raise ValueError.
 
+    `tags.single_line` owns printable single-line name validation.
     Surrounding whitespace is trimmed and Unicode case is folded. Internal
-    whitespace and punctuation retain their meaning. Commas, question marks,
-    operator marks and nonprintable characters are forbidden in the written
-    name, including its surrounding whitespace.
+    whitespace and punctuation retain their meaning. Commas, question marks
+    and operator marks are forbidden in the written name.
     """
-    if (
-        not name.strip()
-        or not name.isprintable()
-        or any(char in name for char in ",?↳⇉⫽¬")
-    ):
+    if not single_line(name) or any(char in name for char in ",?↳⇉⫽¬"):
         raise ValueError(f"invalid choice group identifier {name!r}")
     return name.strip().casefold()
 
@@ -80,22 +95,14 @@ def group_identity(name: str) -> str:
 def collect(declarations: Iterable[tuple[Preset, str | None]]) -> tuple[Group, ...]:
     """Collect choices under `group_identity` in first-alternative order.
 
-    Ordinary presets and stubs supply no group. Alternative names are unique
-    after trimming and case folding across this document and occupy one
-    nonblank title token without a leading question mark. Invalid alternative
-    identities raise ValueError for the metadata caller to locate.
+    Ordinary presets and stubs supply no group. The caller supplies declarations
+    validated by `metadata.decode`, which owns alternative-name validity and
+    uniqueness at their physical locations.
     """
     found: dict[str | None, list[Preset]] = {}
-    names: set[str] = set()
     for preset, name in declarations:
         if preset.choice is None:
             continue
-        identity = preset.name.strip().casefold()
-        if not identity or identity.startswith("?") or "," in identity:
-            raise ValueError(f"invalid alternative name {preset.name!r}")
-        if identity in names:
-            raise ValueError(f"duplicate alternative name {preset.name!r}")
-        names.add(identity)
         normalized = None if name is None else group_identity(name)
         found.setdefault(normalized, []).append(preset)
     return tuple(Group(name, tuple(members)) for name, members in found.items())
@@ -122,6 +129,7 @@ def _refused(
             message,
             code,
             resolved=target,
+            source=target if code == "E_ALTERNATIVE_UNRESOLVED" else None,
             remedy=remedy,
             location=location,
         ),
@@ -150,12 +158,14 @@ def _requests(
     code = "E_INVALID_USAGE" if mode == "entry" else "E_UNSUPPORTED_CONSTRUCT"
     for token in sorted(tag for tag in tags if tag.startswith("?")):
         problem = ""
+        reason: SelectorReason = "malformed"
         remedy = "Name a declared relevant unfixed group with ? followed by its name."
         if token == "?":
             if unresolved:
                 requested.update(unresolved)
                 continue
             problem = "bare ? has no unresolved relevant choice group"
+            reason = "exhausted"
             remedy = "Remove the exhausted bare request."
         else:
             try:
@@ -167,13 +177,16 @@ def _requests(
             else:
                 group = available.get(name)
                 if group is None:
+                    reason = "unknown"
                     problem = f"unknown choice group {name!r} in selector {token!r}"
                     if groups:
                         remedy += " Available: " + "; ".join(map(_label, groups))
                 elif name not in relevant:
+                    reason = "irrelevant"
                     problem = f"selector {token!r} names irrelevant {_label(group)}"
                     remedy = "Remove this request or select content this group affects."
                 elif fixed[name]:
+                    reason = "fixed"
                     members = ", ".join(one.name for one in fixed[name])
                     problem = (
                         f"selector {token!r} names {_label(group)} fixed by {members}"
@@ -182,7 +195,8 @@ def _requests(
                 else:
                     requested.add(name)
                     continue
-        raise _refused(target, location, code, problem, remedy)
+        refusal = _refused(target, location, code, problem, remedy)
+        raise SelectorRefusal(refusal.diagnostic, refusal.status, token, reason)
     return frozenset(requested)
 
 
@@ -254,9 +268,6 @@ def resolve(
     alternative order with individual remedies. Returned presets retain their
     declaration spelling and order; ordinary presets and stubs stay additive.
     """
-    # Metadata uses the shared identifier readers while constructing its presets.
-    from prosiform.metadata import DEFAULT
-
     groups = collect(declarations)
     fixed = {
         group.name: tuple(
@@ -311,8 +322,13 @@ def resolve(
         tuple(
             preset
             for preset, _ in declarations
-            if preset.name.strip().casefold() != DEFAULT
-            and preset.name.strip().casefold() in names
+            if preset.name.strip().casefold() != "default"
+            and (
+                preset.name.strip().casefold()
+                if preset.choice is not None
+                else preset.name.casefold()
+            )
+            in names
         ),
         tuple(selections),
     )

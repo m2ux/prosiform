@@ -1,0 +1,15 @@
+description = "One refusal names the missing requested harness pick and the relevant profile that needs an explicit title choice."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"?harness\")"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_ALTERNATIVE_UNRESOLVED"
+message_contains = ["harness", "profile", "Codex", "Claude", "Fixture", "Production"]

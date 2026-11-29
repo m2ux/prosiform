@@ -1,0 +1,11 @@
+description = "Two composed copies select different complete harness and profile pairs under independent local counts and routes."
+
+clauses = ["Local choice groups", "Presets — One document under several selections", "Section composition — Presets and subst"]
+
+[invocation]
+cwd = "source"
+arguments = ["-c", "guide.md"]
+
+[expected]
+exit_status = 0
+diagnostics = []

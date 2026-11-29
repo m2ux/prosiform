@@ -1,0 +1,15 @@
+description = "Valid members from independent groups still fail when their layout pairs disagree."
+
+clauses = ["Local choice groups", "Presets — Selected presets union"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"Codex,Fixture\")"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["Codex", "Fixture"]

@@ -178,7 +178,7 @@ The build in `src/prosiform` carries a run through the modules below beside the 
 | `metadata` | Decodes a frontmatter block's YAML into conversion settings: presets, `group` pairs and `subst` pairs. |
 | `choice_groups` | Resolves local alternative cardinality, selector requests and entry picks before selected presets are combined. |
 | `entry` | Reads the command-line entry: a published Markdown link, `click` line or class diagram `link` line, through the readers that read an authored link, or a plain path. |
-| `tags` | Normalizes complete comma-separated preset names for link titles and the entry's `--pick`. |
+| `tags` | Normalizes complete preset-name lists, identifies selector requests and validates printable single-line names. |
 | `marks` | Reads the operator marks a link's text opens with, a diagram link's element text among them. |
 | `profile` | Configures the `prosiform-markdown` parser, reads the diagram links in `mermaid` fences as uses, and refuses what the profile does not admit. |
 | `closure` | Normalises each reference from the file that writes it, classifies it by its target's declaration, and reads its operators and any directive label. |

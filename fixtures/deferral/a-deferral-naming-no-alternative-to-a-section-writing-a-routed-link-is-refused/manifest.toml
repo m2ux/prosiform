@@ -1,4 +1,4 @@
-description = "A deferred link titled with the ordinary preset checks alone names the Steps section of stage.md, which links body.md, a key both of its alternatives route. An ordinary preset is no pick. The later run would need an alternative in force and find none, so the run refuses the link with E_UNSUPPORTED_CONSTRUCT, naming the target's alternatives, and publishes nothing."
+description = "A deferred link selects the ordinary checks preset but no member of the target's relevant local choice group; publication fails with E_ALTERNATIVE_UNRESOLVED and no bundle."
 
 clauses = [
   "Link classification and resource handling — The pick token",
@@ -11,13 +11,18 @@ cwd = "source"
 arguments = ["guide.md"]
 
 [expected]
-exit_status = 1
+exit_status = 2
 
 [[expected.diagnostics]]
 severity = "error"
-code = "E_UNSUPPORTED_CONSTRUCT"
-message_contains = ["names no alternative", "declares the alternatives 'alpha', 'beta'"]
+code = "E_ALTERNATIVE_UNRESOLVED"
+message_contains = ["alpha", "beta"]
 reference = "stage.md#steps"
 resolved = "stage.md"
-source = "guide.md:8"
+source = "stage.md"
 chain = ["guide.md", "stage.md#steps"]
+
+[expected.diagnostics.location]
+file = "guide.md"
+line = 8
+column = 1

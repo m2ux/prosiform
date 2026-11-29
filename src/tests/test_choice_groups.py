@@ -7,6 +7,7 @@ import pytest
 from prosiform.choice_groups import (
     Group,
     Mode,
+    SelectorRefusal,
     Unresolved,
     collect,
     group_identity,
@@ -102,6 +103,20 @@ def test_ordinary_presets_and_stubs_are_additive_without_supplying_a_choice() ->
     assert "group 'profile'" not in caught.value.diagnostic.message
 
 
+def test_returned_presets_retain_ordinary_and_stub_key_matching() -> None:
+    ordinary = Preset(" ordinary ")
+    stub = Preset(" stub ", stub="Stand in")
+    alternative = Preset(" Codex ", choice="Run Codex")
+    result = resolve(
+        ((ordinary, None), (stub, None), (alternative, "harness")),
+        read("ordinary, stub, codex"),
+        frozenset({"harness"}),
+        target=TARGET,
+    )
+    assert result.presets == (alternative,)
+    assert result.groups[0].selected is alternative
+
+
 def test_unnamed_group_has_no_textual_alias_and_can_coexist_with_named_unnamed() -> (
     None
 ):
@@ -152,6 +167,12 @@ def test_complete_group_names_retain_literal_punctuation_and_unicode_identity(
     assert result.groups[0].group == Group(name.casefold(), (CODEX,))
 
 
+def test_group_identity_trims_unicode_spaces_and_preserves_internal_spacing() -> None:
+    assert group_identity("\u2003Harness\u00a0") == "harness"
+    assert group_identity("test\u00a0profile") == "test\u00a0profile"
+    assert group_identity("test  profile") == "test  profile"
+
+
 def test_distinct_complete_names_and_local_documents_do_not_share_membership() -> None:
     result = resolve(
         ((CODEX, "test profile"), (FIXTURE, "test-profile")),
@@ -195,18 +216,6 @@ def test_invalid_group_identities_are_returned_to_the_metadata_boundary(
 ) -> None:
     with pytest.raises(ValueError, match="invalid choice group identifier"):
         group_identity(name)
-
-
-@pytest.mark.parametrize("group", ["harness", "other"])
-def test_alternative_names_are_unique_across_normalized_groups(group: str) -> None:
-    with pytest.raises(ValueError, match="duplicate alternative"):
-        collect(((CODEX, "harness"), (Preset(" CODEX ", choice="Other"), group)))
-
-
-@pytest.mark.parametrize("name", ["", " ", "?", " ?harness ", "codex,fixture"])
-def test_alternatives_have_one_nonreserved_complete_title_token(name: str) -> None:
-    with pytest.raises(ValueError, match="invalid alternative name"):
-        collect(((Preset(name, choice="Choice"), "harness"),))
 
 
 @pytest.mark.parametrize(
@@ -294,11 +303,32 @@ def test_selector_phase_sorts_raw_tokens_and_suppresses_pick_phase() -> None:
     assert "'z-invalid'" in caught.value.diagnostic.message
 
 
+@pytest.mark.parametrize(
+    ("title", "relevant", "token", "reason"),
+    [
+        ("? harness", RELEVANT, "? harness", "malformed"),
+        ("?missing", RELEVANT, "?missing", "unknown"),
+        ("?profile", frozenset({"harness"}), "?profile", "irrelevant"),
+        ("codex,?harness", RELEVANT, "?harness", "fixed"),
+        ("codex,fixture,?", RELEVANT, "?", "exhausted"),
+    ],
+)
+def test_selector_refusal_returns_its_token_and_reason(
+    title: str, relevant: frozenset[str | None], token: str, reason: str
+) -> None:
+    with pytest.raises(SelectorRefusal) as caught:
+        resolve(DECLARATIONS, read(title), relevant, target=TARGET)
+    assert caught.value.token == token
+    assert caught.value.reason == reason
+    assert caught.value.diagnostic.code == "E_INVALID_USAGE"
+
+
 def test_missing_groups_follow_declaration_order_with_own_remedies() -> None:
     with pytest.raises(Unresolved) as caught:
         resolve(DECLARATIONS, read("?harness"), RELEVANT, target=TARGET)
     diagnostic = caught.value.diagnostic
     assert diagnostic.code == "E_ALTERNATIVE_UNRESOLVED"
+    assert diagnostic.source == TARGET
     assert diagnostic.message.index("harness") < diagnostic.message.index("profile")
     assert diagnostic.remedy is not None
     harness, profile = diagnostic.remedy.splitlines()

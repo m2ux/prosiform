@@ -1,4 +1,4 @@
-description = "A deferred link with no title names the Hand-off section of stage.md, which writes no routed link itself but links the Steps section of its own document, and Steps links body.md, a key both alternatives route. The later run carries Steps through that link and would need an alternative in force, so the run refuses the deferral with E_UNSUPPORTED_CONSTRUCT, naming the target's alternatives, and publishes nothing."
+description = "A deferred link with no title names Hand-off, whose self-link includes Steps and its routed body link. The later selection needs an alternative, so publication fails with E_ALTERNATIVE_UNRESOLVED and no bundle."
 
 clauses = [
   "Link classification and resource handling — The pick token",
@@ -11,13 +11,18 @@ cwd = "source"
 arguments = ["guide.md"]
 
 [expected]
-exit_status = 1
+exit_status = 2
 
 [[expected.diagnostics]]
 severity = "error"
-code = "E_UNSUPPORTED_CONSTRUCT"
-message_contains = ["names no alternative", "declares the alternatives 'alpha', 'beta'"]
+code = "E_ALTERNATIVE_UNRESOLVED"
+message_contains = ["alpha", "The work is of kind alpha.", "beta", "The work is of kind beta."]
 reference = "stage.md#hand-off"
 resolved = "stage.md"
-source = "guide.md:8"
+source = "stage.md"
 chain = ["guide.md", "stage.md#hand-off"]
+
+[expected.diagnostics.location]
+file = "guide.md"
+line = 8
+column = 1

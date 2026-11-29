@@ -1,0 +1,12 @@
+description = "A plain-string unnamed choice group and a named profile group share one bare request and receive one pick each."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"?\")", "--pick", "Codex", "--pick", "Fixture"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/workflow-Codex+Fixture.bundle.md"]
+diagnostics = []

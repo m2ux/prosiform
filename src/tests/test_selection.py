@@ -7,6 +7,8 @@ import pytest
 from markdown_it.token import Token
 
 from prosiform import cli
+from prosiform.choice_groups import Unresolved
+from prosiform.choice_groups import resolve as resolve_choices
 from prosiform.closure import (
     BundleSelection,
     Reference,
@@ -279,30 +281,34 @@ def test_a_selection_naming_no_alternative_picks_none(names: str | None) -> None
 
 
 @pytest.mark.parametrize(
-    ("rerun", "remedy"),
+    ("requested", "remedy"),
     [
-        (True, "rerun with --pick naming the alternative that fits your task"),
-        (
-            False,
-            "name the alternative that fits your task in the title or tooltip of "
-            "each link reaching it, a link entry's among them",
-        ),
+        (True, "with one --pick."),
+        (False, "in the title."),
     ],
 )
 def test_the_unresolved_failure_lists_each_alternative_beside_its_choice_line(
-    rerun: bool, remedy: str
+    requested: bool, remedy: str
 ) -> None:
-    failure = cli.unresolved("work-kind.md", ROUTER, rerun=rerun)
+    with pytest.raises(Unresolved) as caught:
+        resolve_choices(
+            tuple((one, one.choice_group) for one in ROUTER.presets),
+            read("?" if requested else None),
+            frozenset({None}),
+            target="work-kind.md",
+        )
+    failure = caught.value
     assert failure.status == cli.USAGE_FAILURE
     assert failure.diagnostic.code == cli.ALTERNATIVE_UNRESOLVED
     assert failure.diagnostic.source == "work-kind.md"
     assert failure.diagnostic.message == (
-        "work-kind.md needs one alternative in force:\n"
-        "  Initiative  States a goal and lists its epics.\n"
-        "  Epic        Lists its tasks in a Work Breakdown table.\n"
-        "  Task        One pull request's worth of work."
+        "missing alternative for choice group ("
+        "Initiative: States a goal and lists its epics.; "
+        "Epic: Lists its tasks in a Work Breakdown table.; "
+        "Task: One pull request's worth of work.)"
     )
-    assert failure.diagnostic.remedy == remedy
+    assert failure.diagnostic.remedy is not None
+    assert failure.diagnostic.remedy.endswith(remedy)
 
 
 STAGE = (

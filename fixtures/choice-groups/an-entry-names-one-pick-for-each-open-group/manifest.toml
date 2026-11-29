@@ -1,0 +1,12 @@
+description = "Bare ? requests both relevant groups and one entry pick per group selects their complete binding."
+
+clauses = ["Local choice groups", "Presets — Bundle selection identity", "Local choice groups — Entry picks"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"?\")", "--pick", "Claude", "--pick", "Production"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/workflow-Claude+Production.bundle.md"]
+diagnostics = []

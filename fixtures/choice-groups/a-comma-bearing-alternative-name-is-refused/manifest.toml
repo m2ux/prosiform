@@ -1,0 +1,14 @@
+description = "An alternative name must occupy one complete title token and cannot contain a comma."
+
+clauses = ["Local choice groups", "Local choice groups — Local identity"]
+
+[invocation]
+cwd = "source"
+arguments = ["workflow.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_CONVERSION_METADATA"

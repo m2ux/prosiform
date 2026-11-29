@@ -1,0 +1,12 @@
+description = "A bare entry request skips the fixed harness and accepts one pick for the remaining profile."
+
+clauses = ["Local choice groups", "Presets — Bundle selection identity", "Local choice groups — Entry picks"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"Codex, ?\")", "--pick", "Fixture"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/workflow-Codex+Fixture.bundle.md"]
+diagnostics = []

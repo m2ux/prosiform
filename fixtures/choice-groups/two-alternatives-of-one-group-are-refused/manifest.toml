@@ -1,0 +1,15 @@
+description = "Two selected harness members are refused before their conflicting routes are combined."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_ALTERNATIVE_UNRESOLVED"
+message_contains = ["harness", "Codex", "Claude"]

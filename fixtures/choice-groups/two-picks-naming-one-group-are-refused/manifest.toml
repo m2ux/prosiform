@@ -1,0 +1,15 @@
+description = "Two picks answering the harness group are invalid usage even though the profile also needs its pick."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"?harness,?profile\")", "--pick", "Codex", "--pick", "Claude"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["harness"]

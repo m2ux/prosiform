@@ -19,7 +19,7 @@ code = "E_ALTERNATIVE_UNRESOLVED"
 source = "stage.md"
 reference = "stage.md#given"
 chain = ["guide.md", "stage.md#given"]
-message_contains = ["stage.md needs one alternative in force:\n  Task  One pull request's worth of work.\n  Epic  Lists its tasks in a Work Breakdown table."]
+message_contains = ["Task", "One pull request's worth of work.", "Epic", "Lists its tasks in a Work Breakdown table."]
 
 [expected.diagnostics.location]
 file = "guide.md"

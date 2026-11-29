@@ -1,7 +1,6 @@
 """Explicit entry grammar and occurrence selection through the command path."""
 
 import shlex
-from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -122,30 +121,26 @@ def test_headings_and_labels_select_no_presets(
         assert "CHECKED" in linked.bundle and "DEFAULT" not in linked.bundle
 
 
-def test_both_consumers_call_the_shared_reader(
+def test_entry_link_titles_use_the_source_reader_and_picks_retain_occurrence_order(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     tree(tmp_path)
     written(tmp_path, "entry.md", DECLARED + '[Link](guide.md "checks,draft")\n')
-    calls: list[tuple[str, str | None]] = []
+    calls: list[str | None] = []
 
-    def observe(consumer: str) -> Callable[[str | None], frozenset[str]]:
-        def reading(text: str | None) -> frozenset[str]:
-            calls.append((consumer, text))
-            return read(text)
+    def reading(text: str | None) -> frozenset[str]:
+        calls.append(text)
+        return read(text)
 
-        return reading
-
-    monkeypatch.setattr(cli, "read_tags", observe("cli"))
-    monkeypatch.setattr(source, "read_tags", observe("source"))
+    monkeypatch.setattr(source, "read_tags", reading)
     run = invoke("entry.md", cwd=tmp_path)
     assert run.status == 0, run.stderr
-    assert ("source", "checks,draft") in calls
+    assert "checks,draft" in calls
     calls.clear()
-    run = invoke('[Guide](guide.md "other, ?")', "--pick", "draft", cwd=tmp_path)
-    assert run.status == 0, run.stderr
-    assert ("source", "other, ?") in calls
-    assert ("cli", "draft") in calls
+    found = cli.entry('[Guide](guide.md "other, ?")', (" Draft ", "checks"))
+    assert "other, ?" in calls
+    assert found.tags == {"other", "?"}
+    assert found.entry_picks == (" Draft ", "checks")
 
 
 def test_a_selected_dispatch_names_and_bundles_its_qualified_bundle(
@@ -246,7 +241,9 @@ def test_the_guides_click_command_bundles_its_pick(tmp_path: Path) -> None:
         tmp_path,
         "activities/intake.md",
         "---\nprosiform:\n  Epic:\n    choice: An epic.\n"
-        "  Task:\n    choice: A task.\n---\n# Intake\n\nIntake steps.\n",
+        "    group: {intakes: 1}\n"
+        "  Task:\n    choice: A task.\n    group: {intakes: 1}\n"
+        "---\n# Intake\n\nIntake steps.\n",
     )
     command = next(
         line.strip()
