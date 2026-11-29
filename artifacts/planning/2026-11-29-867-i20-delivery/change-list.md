@@ -12,3 +12,5 @@
 - Applied — Folded work: E01 W01/W02 share a five-criterion unit so real builds observe AC2–AC6 together; W01 also owns the architecture inventory row and underscore-aware module inventory reader. Existing hold, branch and session are retained.
 
 - Applied — Queue reconciliation: E01 retains In Progress throughout continuous delivery while its next unit is reserved, following the user's active-epic status instruction. No Ready transition is applied between its units.
+
+- Applied — Folded W04 inventory: the new listing module has its architecture inventory row declared before implementation. W05 preparation runs concurrently; native release waits for the final integrated compiler source.
