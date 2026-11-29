@@ -148,3 +148,7 @@ The three bundle-set/reference documents are active authored compilation inputs:
 - fixtures/listing/a-listing-names-a-document-s-presets/source/worker.md
 - fixtures/listing/a-listing-requires-a-document-path/source/worker.md
 - fixtures/listing/a-listing-selects-no-pick/source/worker.md
+
+## Folded Rule Summary Corrections
+
+The actual explicit-selection rule is owned by cli.stub_off_entry. docs/glossary.md and docs/validation.md are admitted for narrow stale declaration-wide refusal summaries. Broader guide and listing work remains W04. The nine diagnostic-migration manifests and explicit nested-stub entry control are registered in production-validation/declared-source-matrix.json before edits.
