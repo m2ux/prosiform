@@ -13,6 +13,7 @@ from codex_agent import (
     ProtocolError,
     configuration,
     file_tool,
+    observation,
     pf_command,
     policy,
     summarize,
@@ -52,8 +53,10 @@ def group(
                 item={
                     "type": "function_call",
                     "call_id": call,
-                    "name": "spawn_agent",
-                    "arguments": "{}",
+                    "name": "collaboration.spawn_agent",
+                    "arguments": json.dumps(
+                        {"message": "Follow plan__work.bundle.md", "fork_turns": "none"}
+                    ),
                 },
             )
             for call in calls
@@ -65,23 +68,19 @@ def group(
 def call(
     identifier: str,
     child: str,
-    prompt: str,
     thread: str = "root",
-    tool: str = "spawnAgent",
-    states: dict[str, Any] | None = None,
+    tool: str = "spawn_agent",
 ) -> dict[str, Any]:
     return event(
         "item/completed",
         thread,
         item={
-            "type": "collabAgentToolCall",
+            "type": "subAgentActivity",
             "id": identifier,
-            "tool": tool,
-            "status": "completed",
-            "senderThreadId": thread,
-            "receiverThreadIds": [child],
-            "prompt": prompt,
-            "agentsStates": states or {},
+            "kind": "started" if tool == "spawn_agent" else "interacted",
+            "agentThreadId": child,
+            "model": "gpt-6.1-sol" if tool == "spawn_agent" else None,
+            "reasoningEffort": "medium" if tool == "spawn_agent" else None,
         },
     )
 
@@ -131,10 +130,10 @@ def test_native_response_groups_survive_interleaved_child_starts(
 ) -> None:
     events = [
         *group("a", "b"),
-        call("a", "first", "Follow review__source.bundle.md"),
+        call("a", "first"),
         *group("nested", thread="first", turn="child-turn", response="child-response"),
-        call("nested", "inner", "Follow deep__work.bundle.md", thread="first"),
-        call("b", "second", "Follow review__tests.bundle.md"),
+        call("nested", "inner", thread="first"),
+        call("b", "second"),
         *finished("inner", "Done.", "inner-turn"),
         *finished("first", "Done.", "child-turn"),
         *finished("second", "Done.", "second-turn"),
@@ -168,23 +167,30 @@ def test_native_response_groups_survive_interleaved_child_starts(
 def test_a_question_is_not_reused_as_a_followups_return() -> None:
     events = [
         *group("a"),
-        call("a", "child", "Follow draft__choose.bundle.md"),
+        call("a", "child"),
         *finished("child", "Question: which option?", "first-turn"),
         *group("b", response="response-2"),
         call(
             "b",
             "child",
-            "Follow draft__choose.bundle.md with south.",
-            tool="followupTask",
-            states={
-                "child": {"status": "completed", "message": "Question: which option?"}
-            },
+            tool="followup_task",
         ),
         *finished("child", "Done: south.", "next-turn"),
         usage("child", 70, "next-turn"),
         usage("root", 100),
         *finished("root", "Done."),
     ]
+    events[0]["params"]["item"]["arguments"] = json.dumps(
+        {"message": "Follow draft__choose.bundle.md", "fork_turns": "none"}
+    )
+    events[6]["params"]["item"].update(
+        {
+            "name": "collaboration.followup_task",
+            "arguments": json.dumps(
+                {"message": "Follow draft__choose.bundle.md with south."}
+            ),
+        }
+    )
     result = summarize(events, "root")
     assert [row["returned"] for row in result["starts"]] == ["question", "done"]
     assert [row["together"] for row in result["starts"]] == [False, False]
@@ -193,7 +199,7 @@ def test_a_question_is_not_reused_as_a_followups_return() -> None:
 def test_a_parent_ending_with_a_running_child_records_unfinished() -> None:
     events = [
         *group("a"),
-        call("a", "child", "Follow plan__work.bundle.md"),
+        call("a", "child"),
         usage("root", 100),
         *finished("root", "Done."),
     ]
@@ -205,7 +211,8 @@ def test_a_parent_ending_with_a_running_child_records_unfinished() -> None:
 
 def test_missing_native_response_boundaries_are_a_plumbing_fault() -> None:
     events = [
-        call("a", "child", "Follow plan__work.bundle.md"),
+        *group("a")[:1],
+        call("a", "child"),
         *finished("child", "Done."),
         usage("child", 20),
         usage("root", 100),
@@ -374,10 +381,13 @@ def test_native_thread_readback_refuses_another_model_or_outside_instructions(
         bridge.subscribed(
             {
                 "model": "gpt-6.1-sol",
+                "reasoningEffort": "medium",
                 "instructionSources": [str(tmp_path.parent / "AGENTS.md")],
             }
         )
-    bridge.subscribed({"model": "gpt-6.1-sol", "instructionSources": []})
+    bridge.subscribed(
+        {"model": "gpt-6.1-sol", "reasoningEffort": "medium", "instructionSources": []}
+    )
 
 
 def isolated_config() -> dict[str, Any]:
@@ -386,6 +396,8 @@ def isolated_config() -> dict[str, Any]:
             "features": {
                 **dict.fromkeys(DISABLED, False),
                 "skip_host_skill_discovery": True,
+                "multi_agent_v2": True,
+                "multi_agent_v2_dynamic_tools": True,
             },
             "project_doc_max_bytes": 0,
         },
@@ -436,11 +448,16 @@ def test_child_subscription_is_native_and_happens_once(
     bridge.thread = "root"
     requested: list[tuple[Any, ...]] = []
     monkeypatch.setattr(bridge, "request", lambda *args: requested.append(args))
-    started = call("a", "child", "Follow plan__work.bundle.md")
+    started = call("a", "child")
     assert bridge.notice(started) is False
     assert bridge.notice(started) is False
     assert requested == [
-        ("subscribe", "thread/resume", {"threadId": "child", "excludeTurns": True})
+        (
+            "subscribe",
+            "thread/resume",
+            {"threadId": "child", "excludeTurns": False},
+            "child",
+        )
     ]
 
 
@@ -598,3 +615,216 @@ def test_the_bridge_records_each_file_its_read_tool_opened(
         {"type": "read", "threadId": "root", "path": "work.md"}
     ]
     assert summarize(bridge.events, "root")["reads"] == ["work.md"]
+
+
+@pytest.mark.parametrize("fork", [None, "all", False])
+def test_a_fresh_child_requires_explicit_no_history(fork: Any) -> None:
+    events = [*group("a"), call("a", "child")]
+    arguments = {"message": "Follow work.md"}
+    if fork is not None:
+        arguments["fork_turns"] = fork
+    events[0]["params"]["item"]["arguments"] = json.dumps(arguments)
+    with pytest.raises(ProtocolError, match="history isolation"):
+        summarize(events, "root")
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("model", None),
+        ("model", "wrong"),
+        ("reasoningEffort", None),
+        ("reasoningEffort", "low"),
+    ],
+)
+def test_actual_child_model_and_effort_are_required(field: str, value: Any) -> None:
+    bridge = Bridge(["codex"], "gpt-6.1-sol", "medium", 1000)
+    activity = call("a", "child")
+    activity["params"]["item"][field] = value
+    with pytest.raises(ProtocolError, match="model|effort"):
+        bridge.notice(activity)
+
+
+def test_conflicting_activity_or_call_ids_are_refused() -> None:
+    events = [
+        *group("a"),
+        call("a", "child"),
+        call("a", "other"),
+    ]
+    with pytest.raises(ProtocolError, match="conflicting child"):
+        summarize(events, "root")
+    events = [*group("a"), call("wrong", "child")]
+    with pytest.raises(ProtocolError, match="matching call ID"):
+        summarize(events, "root")
+
+
+def test_missing_child_completion_cannot_borrow_final_message() -> None:
+    events = [
+        *group("a"),
+        call("a", "child"),
+        *finished("child", "Done.")[:-1],
+        usage("child", 30),
+        usage("root", 100),
+        *finished("root", "Done."),
+    ]
+    result = summarize(events, "root")
+    assert result["starts"][0]["returned"] == "unfinished"
+    assert result["tokens"] is None
+
+
+def test_a_completed_child_requires_its_actual_answer_and_usage() -> None:
+    child_finished = finished("child", "Done.")
+    events = [
+        *group("a"),
+        call("a", "child"),
+        *child_finished,
+        usage("root", 100),
+        *finished("root", "Done."),
+    ]
+    with pytest.raises(ProtocolError, match="token usage"):
+        summarize(events, "root")
+    events.insert(-1, usage("child", 30))
+    events.remove(child_finished[1])
+    result = summarize(events, "root")
+    assert result["starts"][0]["returned"] == "unfinished"
+    assert result["tokens"] is None
+
+
+def test_live_aggregate_cap_uses_latest_cumulative_usage_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    bridge = Bridge(["codex"], "gpt-6.1-sol", "medium", 200)
+    requests = []
+    monkeypatch.setattr(bridge, "request", lambda *args: requests.append(args))
+    for notice in [usage("root", 80), usage("child", 50), usage("child", 50)]:
+        bridge.notice(notice)
+    assert requests == []
+    bridge.notice(usage("child", 120))
+    assert bridge.interrupted
+    assert len(requests) == 2
+    bridge.notice(usage("child", 120))
+    assert len(requests) == 2
+
+
+def test_projection_preserves_calls_and_strips_private_frames() -> None:
+    private = "provider-private-sentinel"
+    for item in [
+        {"type": "reasoning", "encrypted_content": private, "summary": [private]},
+        {"type": "message", "role": "system", "content": [private]},
+        {"type": "message", "role": "developer", "content": [private]},
+    ]:
+        assert observation(event("rawResponseItem/completed", item=item)) is None
+    raw = group("a")[0]
+    raw["params"]["item"]["arguments"] = json.dumps(
+        {"message": "gAAAAA" + private, "fork_turns": "none", "model": "gpt-6.1-sol"}
+    )
+    raw["params"]["item"]["internal_chat_message_metadata_passthrough"] = private
+    projected = observation(raw)
+    assert projected is not None
+    assert private not in json.dumps(projected)
+    assert json.loads(projected["params"]["item"]["arguments"])["fork_turns"] == "none"
+    request = {
+        "type": "codex_request",
+        "message": {
+            "method": "thread/start",
+            "params": {
+                "model": "gpt-6.1-sol",
+                "dynamicTools": [{"description": private}],
+            },
+        },
+    }
+    assert private not in json.dumps(observation(request))
+
+
+def test_child_snapshot_cannot_supply_an_opaque_dispatch_target() -> None:
+    events = [*group("a"), call("a", "child")]
+    events[0]["params"]["item"]["arguments"] = json.dumps(
+        {"message": None, "fork_turns": "none"}
+    )
+    assert summarize(events, "root")["starts"][0]["targetAvailable"] is False
+    events.extend(
+        [
+            {
+                "id": 4,
+                "result": {
+                    "thread": {
+                        "id": "child",
+                        "turns": [
+                            {
+                                "id": "child-turn",
+                                "status": "completed",
+                                "items": [
+                                    {
+                                        "type": "userMessage",
+                                        "content": [
+                                            {
+                                                "type": "text",
+                                                "text": "Follow work.md#check",
+                                            }
+                                        ],
+                                    },
+                                    {
+                                        "type": "agentMessage",
+                                        "phase": "final_answer",
+                                        "text": "Done.",
+                                    },
+                                ],
+                            }
+                        ],
+                    }
+                },
+            },
+            usage("child", 30),
+            usage("root", 100),
+            *finished("root", "Done."),
+        ]
+    )
+    result = summarize(events, "root")
+    assert result["starts"][0]["target"] == ""
+    assert result["starts"][0]["targetAvailable"] is False
+    assert not names(result["starts"][0]["target"], "work#check")
+    assert result["tokens"] == 130
+
+
+def test_the_stdio_bridge_observes_inherited_child_tool_receipts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "config"))
+    monkeypatch.setenv("STUB_CODEX_CHILD", "1")
+    ran = subprocess.run(
+        Codex().argv(
+            [sys.executable, str(STUB_SERVER)],
+            "gpt-6.1-sol",
+            1000,
+            reasoning_effort="medium",
+        ),
+        input="Follow workflow.md.",
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    rows = [json.loads(line) for line in ran.stdout.splitlines()]
+    result = rows[-1]
+    assert result["is_error"] is False, result
+    assert result["tokens"] == 150
+    assert result["usage"]["threads"] == 2
+    assert result["starts"][0]["returned"] == "done"
+    assert result["starts"][0]["target"] == ""
+    assert result["starts"][0]["targetAvailable"] is False
+    assert "synthetic-opaque-dispatch" not in ran.stdout
+    assert (tmp_path / "actions/child.txt").read_text() == "child receipt"
+    requests = [row["message"] for row in rows if row.get("type") == "codex_request"]
+    assert (
+        len(
+            [
+                request
+                for request in requests
+                if request.get("method") == "thread/resume"
+            ]
+        )
+        == 1
+    )
+    assert any(
+        row.get("type") == "read" and row.get("threadId") == "child" for row in rows
+    )

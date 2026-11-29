@@ -122,8 +122,8 @@ TEXT = "text"
 class Start:
     """One sub-agent start a session's transcript records.
 
-    `target` is the prompt the dispatching call carried, naming the file or
-    section it handed over; `returned` is what the sub-agent gave back, and `together`
+    `target` is the readable prompt the dispatching call carried, or empty
+    when unavailable; `returned` is what the sub-agent gave back, and `together`
     says whether it started in the same message as the start above it.
     `parent` is the index of the start whose sub-agent made this one, or
     nothing for a start the session made itself, so each sub-agent's own
@@ -1372,7 +1372,7 @@ class Codex:
         )
 
     def starts(self, transcript: Path) -> tuple[Start, ...]:
-        """Native dispatch prompts, response groups and completed child reports."""
+        """Native dispatch observations, with `Start`'s unavailable-target rule."""
         result = self.result(transcript)
         held = result.get("starts") if result else None
         return (
