@@ -4,10 +4,10 @@ prosiform:
     brief: "#given"
   Task:
     choice: One task.
-    subst: [{body.md: task-body.md}]
+    subst: {pairs: [{body.md: task-body.md}]}
   Epic:
     choice: Many tasks.
-    subst: [{body.md: epic-body.md}]
+    subst: {pairs: [{body.md: epic-body.md}]}
 ---
 # Stage
 

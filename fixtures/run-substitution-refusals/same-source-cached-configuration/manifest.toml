@@ -1,0 +1,14 @@
+description = "A later same-source reference cannot activate run configuration or trial material."
+
+clauses = ["Presets — Stubs", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Root](entry.md#root \"fixture\")"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"

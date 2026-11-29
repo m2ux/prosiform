@@ -2,22 +2,22 @@
 prosiform:
   " Codex ":
     choice: {group: " harness/profile ", states: Use binding 1.}
-    subst: [{route1.md: selected1.md}]
+    subst: {pairs: [{route1.md: selected1.md}]}
   "Hash":
     choice: {group: "harness#profile", states: Use binding 2.}
-    subst: [{route2.md: selected2.md}]
+    subst: {pairs: [{route2.md: selected2.md}]}
   "Colon":
     choice: {group: "harness:profile", states: Use binding 3.}
-    subst: [{route3.md: selected3.md}]
+    subst: {pairs: [{route3.md: selected3.md}]}
   "Backslash":
     choice: {group: "harness\\profile", states: Use binding 4.}
-    subst: [{route4.md: selected4.md}]
+    subst: {pairs: [{route4.md: selected4.md}]}
   "Spaced":
     choice: {group: "test profile", states: Use binding 5.}
-    subst: [{route5.md: selected5.md}]
+    subst: {pairs: [{route5.md: selected5.md}]}
   "Hyphen":
     choice: {group: "test-profile", states: Use binding 6.}
-    subst: [{route6.md: selected6.md}]
+    subst: {pairs: [{route6.md: selected6.md}]}
 ---
 # Workflow
 

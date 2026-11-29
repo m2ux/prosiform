@@ -2,7 +2,7 @@
 prosiform:
   Offline:
     stub: Stand in for the environment.
-    subst: [{harness.md: offline.md}]
+    subst: {scope: run, pairs: [{harness.md: offline.md}]}
 ---
 # Guide
 

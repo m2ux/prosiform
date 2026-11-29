@@ -4,16 +4,16 @@ prosiform:
     brief: "#contract"
   codex:
     choice: {group: harness, states: The requested harness is Codex.}
-    subst: [{harness.md: harness-codex.md}]
+    subst: {pairs: [{harness.md: harness-codex.md}]}
   claude:
     choice: {group: harness, states: The requested harness is Claude Code.}
-    subst: [{harness.md: harness-claude.md}]
+    subst: {pairs: [{harness.md: harness-claude.md}]}
   fixture:
     choice: {group: profile, states: The requested inputs are fixtures.}
-    subst: [{profile.md: profiles/fixture.md}]
+    subst: {pairs: [{profile.md: profiles/fixture.md}]}
   production:
     choice: {group: profile, states: The requested inputs are production inputs.}
-    subst: [{profile.md: profiles/production.md}]
+    subst: {pairs: [{profile.md: profiles/production.md}]}
 ---
 # Select Run Context
 

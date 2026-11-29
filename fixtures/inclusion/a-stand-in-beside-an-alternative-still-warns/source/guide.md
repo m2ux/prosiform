@@ -2,7 +2,7 @@
 prosiform:
   mock:
     stub: The checklist is a stand-in.
-    subst: [{checklist.md: stub.md}]
+    subst: {scope: run, pairs: [{checklist.md: stub.md}]}
 ---
 # Guide
 

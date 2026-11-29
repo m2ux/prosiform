@@ -59,8 +59,8 @@ def test_a_path_holding_link_syntax_unescaped_is_invalid_usage(
 
 PRESETS = (
     "---\nprosiform:\n"
-    "  default:\n    subst: [{body.md: default.md}]\n"
-    "  checks:\n    subst: [{body.md: checked.md}]\n"
+    "  default:\n    subst: {pairs: [{body.md: default.md}]}\n"
+    "  checks:\n    subst: {pairs: [{body.md: checked.md}]}\n"
     "  draft: {}\n---\n"
 )
 
@@ -285,7 +285,7 @@ def test_a_later_occurrence_activates_substitution_at_the_reference_depth(
     written(
         tmp_path,
         "entry.md",
-        "---\nprosiform:\n  checks:\n    subst: [{old.md: new.md}]\n---\n"
+        "---\nprosiform:\n  checks:\n    subst: {pairs: [{old.md: new.md}]}\n---\n"
         "# Guide\n\n[Body](old.md)\n",
     )
     written(tmp_path, "old.md", DECLARED + '# Old\n\n[Back](entry.md "checks")\n')
@@ -302,7 +302,7 @@ def late_withheld_tree(root: Path, mark: str, fragment: str = "") -> None:
     written(
         root,
         "entry.md",
-        "---\nprosiform:\n  checks:\n    subst: [{old.md: new.md}]\n---\n"
+        "---\nprosiform:\n  checks:\n    subst: {pairs: [{old.md: new.md}]}\n---\n"
         f"# Guide\n\n[Trigger](trigger.md)\n\n[{mark} Job](old.md{fragment})\n",
     )
     written(root, "trigger.md", DECLARED + '# Trigger\n\n[Back](entry.md "checks")\n')
@@ -340,7 +340,7 @@ def test_a_body_absent_from_the_final_placement_schedules_no_dispatch(
     written(
         tmp_path,
         "entry.md",
-        "---\nprosiform:\n  checks:\n    subst: [{old.md: new.md}]\n---\n"
+        "---\nprosiform:\n  checks:\n    subst: {pairs: [{old.md: new.md}]}\n---\n"
         "# Guide\n\n[Body](old.md)\n",
     )
     written(
@@ -364,7 +364,7 @@ def test_a_body_absent_from_final_placement_emits_no_self_composition_warning(
     written(
         tmp_path,
         "entry.md",
-        "---\nprosiform:\n  checks:\n    subst: [{old.md: new.md}]\n---\n"
+        "---\nprosiform:\n  checks:\n    subst: {pairs: [{old.md: new.md}]}\n---\n"
         "# Guide\n\n[Body](old.md)\n",
     )
     written(

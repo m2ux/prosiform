@@ -4,10 +4,10 @@ prosiform:
     brief: "#given"
   alpha:
     choice: The work is of kind alpha.
-    subst: [{rules.md: alpha-rules.md}]
+    subst: {pairs: [{rules.md: alpha-rules.md}]}
   beta:
     choice: The work is of kind beta.
-    subst: [{rules.md: beta-rules.md}]
+    subst: {pairs: [{rules.md: beta-rules.md}]}
 ---
 # Investigate
 

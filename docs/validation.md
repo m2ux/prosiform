@@ -73,11 +73,11 @@ Diagnostics go to standard error. `-d json` emits one JSON object per line, and 
 
 ## What a run refuses
 
-Each check below ends the run before anything is written, under the code it names. The fixture corpus's [catalogues](../fixtures/README.md#the-catalogues) state the [design](https://github.com/m2ux/prosiform/blob/25b9048ed3bb710ee428c76492fa15ce772732c0/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) clause behind each code.
+Each check below ends the run before anything is written, under the code it names. The fixture corpus's [catalogues](../fixtures/README.md#the-catalogues) state the [design](https://github.com/m2ux/prosiform/blob/f3d10cafb79ae9c6baf0b08232653ef7a5269c96/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) clause behind each code.
 
 | Check | Code | Exit |
 | --- | --- | --- |
-| A command line the grammar does not admit, an invalid entry selector or pick, a preset disagreement, a `subst` rule within one preset | `E_INVALID_USAGE` | `2` |
+| A command line the grammar does not admit, an invalid entry selector or pick, a preset disagreement, a `subst` rule within one preset, or explicit off-entry run-configuration activation | `E_INVALID_USAGE` | `2` |
 | Several alternatives in one local group, a relevant group missing its member or requested entry pick, a dispatch leaving several groups open, or a brief depending on its open group | `E_ALTERNATIVE_UNRESOLVED` | `2` |
 | An entry outside the profile's suffixes | `E_UNSUPPORTED_ENTRY_SUFFIX` | `1` |
 | An entry written as an absolute or drive path, or with a scheme or authority | `E_SOURCE_OUTSIDE_ROOT` | `1` |
@@ -88,7 +88,7 @@ Each check below ends the run before anything is written, under the code it name
 | A `prosiform` declaration outside its grammar, malformed choice group or choice mapping, colliding alternative names, a reserved preset name beginning with `?`, or invalid `stub`, `level` or `levels` | `E_INVALID_CONVERSION_METADATA` | `1` |
 | A dispatch whose target's [level](dispatch.md#models) the entry's level map names no model for | `E_LEVEL_UNMAPPED` | `1` |
 | A `level` in force for the run's entry | `E_LEVEL_ON_ENTRY` | `1` |
-| A `stub` declared by a document the run bundles other than its entry | `E_STUB_OFF_ENTRY` | `1` |
+| Explicit selection of a `stub` off the compilation entry, also on a cached source | `E_STUB_OFF_ENTRY` | `1` |
 | Two depths for one group | `E_GROUP_CONFLICT` | `1` |
 | A target, a fragment's heading, or the prosiform declaration a preset listing requires, that does not exist | `E_TARGET_NOT_FOUND` | `1` |
 | A fragment naming a heading two headings share, or one inside a container | `E_AMBIGUOUS_SOURCE_HEADING`, `E_NESTED_SECTION_TARGET` | `1` |

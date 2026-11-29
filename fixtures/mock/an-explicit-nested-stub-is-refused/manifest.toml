@@ -1,0 +1,14 @@
+description = "an explicit nested stub is refused"
+
+clauses = ["Conversion metadata — subst holds colon pairs", "Link classification and resource handling — The substitution mapping", "Presets — Stubs"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_STUB_OFF_ENTRY"

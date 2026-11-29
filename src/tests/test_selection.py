@@ -200,7 +200,8 @@ def test_traversal_keeps_each_selection_when_a_default_pair_redirects_its_target
     tmp_path: Path,
 ) -> None:
     (tmp_path / "guide.md").write_text(
-        "---\nprosiform:\n  default:\n    subst: [{rules.md: stand-in.md}]\n---\n"
+        "---\nprosiform:\n  default:\n"
+        "    subst: {pairs: [{rules.md: stand-in.md}]}\n---\n"
         '# Guide\n\n[One](rules.md "checks") [Two](rules.md "draft")\n'
     )
     source(tmp_path, "stand-in.md", "# Stand-In\n")

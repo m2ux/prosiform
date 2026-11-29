@@ -1,7 +1,7 @@
 ---
 prosiform:
   Checks:
-    subst: [{steps.md: checked-steps.md}]
+    subst: {pairs: [{steps.md: checked-steps.md}]}
 ---
 # Rules
 

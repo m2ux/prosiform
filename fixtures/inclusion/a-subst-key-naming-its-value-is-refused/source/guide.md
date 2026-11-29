@@ -1,7 +1,7 @@
 ---
 prosiform:
   default:
-    subst: [{rules.md: ./rules.md}]
+    subst: {pairs: [{rules.md: ./rules.md}]}
 ---
 # Guide
 

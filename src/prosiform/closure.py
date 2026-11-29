@@ -124,8 +124,8 @@ def matching_presets(
 
     Tags hold normalized complete names. An unmatched name adds nothing,
     and the reserved default token supplies no named selection. A stub
-    the run's own names select matches whatever the tags name, since
-    the run selects its entry's stubs wherever it bundles the entry.
+    the original entry context's run names select also matches there;
+    `Conversion.run_entry` identifies that owning context.
     """
     return tuple(
         preset
@@ -138,7 +138,11 @@ def matching_presets(
                 else preset.name.casefold()
             )
             in tags
-            or (preset.stub is not None and preset.name.casefold() in conversion.run)
+            or (
+                conversion.run_entry
+                and preset.stub is not None
+                and preset.name.casefold() in conversion.run
+            )
         )
     )
 
@@ -189,7 +193,8 @@ class Redirect:
     `resolved` holds the substituted identity, `would` the input identity,
     `source` the authored destination, and `origin` its optional source
     position. `pair` identifies the serving declaration and key;
-    `declared` holds that pair's substitute identity.
+    `declared` holds that pair's substitute identity and `layer` identifies
+    document routing, entry configuration or trial use.
     """
 
     resolved: str
@@ -198,14 +203,15 @@ class Redirect:
     origin: str | None
     pair: Served
     declared: str
+    layer: str = "document"
 
 
 class Redirects:
     """Collect a run's substitutions and served pairs through `record`."""
 
     def __init__(self) -> None:
-        self._records: dict[tuple[Served, tuple[str, str | None]], Redirect] = {}
-        self._served: set[tuple[Served, tuple[str, str | None]]] = set()
+        self._records: dict[tuple[Served, tuple[str, str | None], str], Redirect] = {}
+        self._served: set[tuple[Served, tuple[str, str | None], str]] = set()
 
     def record(
         self,
@@ -214,14 +220,15 @@ class Redirects:
         substitute: Reference,
         found: Reference,
         origin: str | None = None,
+        layer: str = "document",
     ) -> None:
         """Record a served pair and substitute, retaining the first occurrence.
 
-        A pair and its declared target identify one record. Its first
+        A layer, pair and declared target identify one record. Its first
         reference supplies the original destination and resolved substitute.
         A later occurrence may supply an origin where the first had none.
         """
-        named = (pair, (declared.path, declared.fragment))
+        named = (pair, (declared.path, declared.fragment), layer)
         self._served.add(named)
         earlier = self._records.get(named)
         if earlier is None:
@@ -232,13 +239,16 @@ class Redirects:
                 origin,
                 pair,
                 identity(declared),
+                layer,
             )
         elif earlier.origin is None and origin is not None:
             self._records[named] = replace(earlier, origin=origin)
 
-    def served(self, pair: Served, declared: Reference) -> bool:
-        """Whether a reference used this pair with its declared substitute."""
-        return (pair, (declared.path, declared.fragment)) in self._served
+    def served(
+        self, pair: Served, declared: Reference, layer: str = "document"
+    ) -> bool:
+        """Whether a reference used this layer's pair and declared substitute."""
+        return (pair, (declared.path, declared.fragment), layer) in self._served
 
     def targets(self) -> tuple[Redirect, ...]:
         """Each substitution the run performed, in the order it first reached one."""
@@ -252,7 +262,8 @@ class Substitution:
     `documents` holds each document's pairs, and `contributions` each
     composed copy's pairs. `writer` names the current document and
     `selection` its optional composed-copy selection. `entry` names the
-    run's entry and `stubs` its pairs. `composed` selects a copy;
+    run's entry, `stubs` its trial pairs and `configuration` its configuration
+    pairs. `composed` selects a copy;
     `redirect` owns lookup and occurrence preservation.
     """
 
@@ -267,6 +278,7 @@ class Substitution:
     selection: tuple[str, frozenset[str]] | None = None
     entry: str | None = None
     stubs: Mapping[tuple[str, str | None], Reference] = MappingProxyType({})
+    configuration: Mapping[tuple[str, str | None], Reference] = MappingProxyType({})
 
     def __post_init__(self) -> None:
         """Copy each pair mapping into read-only views."""
@@ -291,12 +303,20 @@ class Substitution:
             ),
         )
         object.__setattr__(self, "stubs", MappingProxyType(dict(self.stubs)))
+        object.__setattr__(
+            self, "configuration", MappingProxyType(dict(self.configuration))
+        )
 
     def stubbed(
-        self, entry: str, stubs: Mapping[tuple[str, str | None], Reference]
+        self,
+        entry: str,
+        stubs: Mapping[tuple[str, str | None], Reference],
+        configuration: Mapping[tuple[str, str | None], Reference] = MappingProxyType(
+            {}
+        ),
     ) -> "Substitution":
-        """This mapping with the run's entry and its stubs' pairs, one record shared."""
-        return replace(self, entry=entry, stubs=stubs)
+        """Bind the entry's trial and configuration pairs, sharing its record."""
+        return replace(self, entry=entry, stubs=stubs, configuration=configuration)
 
     def governed(
         self,
@@ -336,7 +356,7 @@ class Substitution:
         otherwise its document pairs. External references and a mapping
         without a writer return their input. Lookup asks for the exact
         document and section before the document alone, asking the entry's
-        stubs before the writer's pairs for each key. A stub naming the
+        trial stubs, configuration and writer's pairs for each key. A stub naming the
         writer as a stand-in is excluded unless its key names the writer.
 
         The substitute supplies its path and access walk. Its fragment holds
@@ -358,16 +378,20 @@ class Substitution:
         }
         served = next(
             (
-                (serving, key, held[key])
+                (serving, key, held[key], layer)
                 for key in ((found.path, found.fragment), (found.path, None))
-                for serving, held in ((self.entry, stubs), (self.writer, pairs))
+                for serving, held, layer in (
+                    (self.entry, stubs, "trial"),
+                    (self.entry, self.configuration, "configuration"),
+                    (self.writer, pairs, "document"),
+                )
                 if serving is not None and key in held
             ),
             None,
         )
         if served is None:
             return found
-        serving, key, named = served
+        serving, key, named, layer = served
         substituted = replace(
             found,
             path=named.path,
@@ -375,7 +399,7 @@ class Substitution:
             walk=named.walk,
             redirected=True,
         )
-        self.redirects.record((serving, key), named, substituted, found, origin)
+        self.redirects.record((serving, key), named, substituted, found, origin, layer)
         return substituted
 
 

@@ -2,12 +2,12 @@
 prosiform:
   epic:
     choice: Lists its tasks in a Work Breakdown table.
-    subst: [{body.md: epic-body.md}]
+    subst: {pairs: [{body.md: epic-body.md}]}
   task:
     choice: One pull request's worth of work.
-    subst: [{body.md: task-body.md}]
+    subst: {pairs: [{body.md: task-body.md}]}
   checks:
-    subst: [{review.md: checked-review.md}]
+    subst: {pairs: [{review.md: checked-review.md}]}
 ---
 # Work Kind
 

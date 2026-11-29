@@ -1,7 +1,7 @@
 ---
 prosiform:
   strict:
-    subst: [{counting.md: strict.md}, {retired.md: strict.md}]
+    subst: {pairs: [{counting.md: strict.md}, {retired.md: strict.md}]}
 ---
 # Stage
 

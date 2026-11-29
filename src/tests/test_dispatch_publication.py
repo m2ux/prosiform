@@ -37,8 +37,8 @@ def task(root: Path) -> None:
         root,
         "task.md",
         "---\nprosiform:\n"
-        "  checks:\n    subst: [{body.md: checked.md}]\n"
-        "  draft:\n    subst: [{body.md: drafted.md}]\n"
+        "  checks:\n    subst: {pairs: [{body.md: checked.md}]}\n"
+        "  draft:\n    subst: {pairs: [{body.md: drafted.md}]}\n"
         "  audit: {}\n"
         "---\n# Task\n\n[Body](body.md)\n",
     )

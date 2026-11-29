@@ -2,10 +2,10 @@
 prosiform:
   alpha:
     choice: The choice is alpha.
-    subst: [{body.md: alpha.md}]
+    subst: {pairs: [{body.md: alpha.md}]}
   beta:
     choice: The choice is beta.
-    subst: [{body.md: beta.md}]
+    subst: {pairs: [{body.md: beta.md}]}
 ---
 # Later
 

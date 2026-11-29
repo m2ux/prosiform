@@ -12,9 +12,9 @@ from prosiform.dispatch import file_destination
 
 PRESETS = (
     "---\nprosiform:\n"
-    "  default:\n    subst: [{body.md: default.md}]\n"
-    "  checks:\n    subst: [{body.md: checked.md}]\n"
-    "  draft:\n    subst: [{body.md: drafted.md}]\n---\n"
+    "  default:\n    subst: {pairs: [{body.md: default.md}]}\n"
+    "  checks:\n    subst: {pairs: [{body.md: checked.md}]}\n"
+    "  draft:\n    subst: {pairs: [{body.md: drafted.md}]}\n---\n"
 )
 
 
@@ -63,7 +63,7 @@ def test_equivalent_requests_bundle_once_under_the_contract_name(
         tmp_path,
         "task.md",
         "---\nprosiform:\n"
-        "  checks:\n    subst: [{body.md: checked.md}]\n"
+        "  checks:\n    subst: {pairs: [{body.md: checked.md}]}\n"
         "  draft: {}\n---\n# Task\n\n[Body](body.md)\n",
     )
     observed: list[BundleSelection] = []
@@ -116,8 +116,8 @@ def branching(root: Path, ending: str) -> None:
         root,
         "task.md",
         "---\nprosiform:\n"
-        "  default:\n    subst: [{next.md: default-next.md}]\n"
-        "  checks:\n    subst: [{next.md: selected-next.md}]\n---\n"
+        "  default:\n    subst: {pairs: [{next.md: default-next.md}]}\n"
+        "  checks:\n    subst: {pairs: [{next.md: selected-next.md}]}\n---\n"
         "# Task\n\n[⇉ Next](next.md)\n",
     )
     written(

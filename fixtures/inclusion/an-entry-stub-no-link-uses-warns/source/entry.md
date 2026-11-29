@@ -3,8 +3,10 @@ prosiform:
   recorded:
     stub: Reads the recorded review in place of a live one.
     subst:
-      - review.md: recorded-review.md
-      - notes.md: recorded-review.md
+      scope: run
+      pairs:
+        - review.md: recorded-review.md
+        - notes.md: recorded-review.md
 ---
 # Entry
 

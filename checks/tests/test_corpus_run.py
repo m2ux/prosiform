@@ -483,7 +483,7 @@ def test_settings_in_presets_are_declared(tmp_path: Path) -> None:
     fixture = declaring(
         write_fixture(tmp_path / "fixture"),
         "prosiform:\n  default: {group: {modes: 1}}\n"
-        "  Checks: {subst: [{a.md: b.md}]}\n  Draft: {}",
+        "  Checks: {subst: {pairs: [{a.md: b.md}]}}\n  Draft: {}",
     )
     assert undeclared(fixture) == ()
 
@@ -492,7 +492,7 @@ def test_settings_in_presets_are_declared(tmp_path: Path) -> None:
     ("declared", "key"),
     [
         ("{group: {modes: 1}}", "group"),
-        ("{subst: [{a.md: b.md}]}", "subst"),
+        ("{subst: {pairs: [{a.md: b.md}]}}", "subst"),
         ('{root: "."}', "root"),
         ("{Target: x}", "Target"),
     ],

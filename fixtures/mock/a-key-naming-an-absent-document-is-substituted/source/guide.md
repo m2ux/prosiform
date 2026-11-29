@@ -1,5 +1,5 @@
 ---
-prosiform: {default: {subst: [{rules.md: stub.md}]}}
+prosiform: {default: {subst: {pairs: [{rules.md: stub.md}]}}}
 ---
 # Guide
 

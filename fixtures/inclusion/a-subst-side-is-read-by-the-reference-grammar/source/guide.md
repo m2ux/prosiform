@@ -2,8 +2,9 @@
 prosiform:
   default:
     subst:
-      - {"rules.md#Step 1: Setup": stub.md}
-      - {rules.md: "stub.md?draft"}
+      pairs:
+        - {"rules.md#Step 1: Setup": stub.md}
+        - {rules.md: "stub.md?draft"}
 ---
 # Guide
 

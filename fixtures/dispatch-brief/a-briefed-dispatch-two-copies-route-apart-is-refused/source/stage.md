@@ -1,7 +1,7 @@
 ---
 prosiform:
   task:
-    subst: [{run.md: task-run.md}]
+    subst: {pairs: [{run.md: task-run.md}]}
 ---
 # Stage
 

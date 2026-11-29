@@ -3,4 +3,4 @@ prosiform: {}
 ---
 # Entry
 
-Hand over [⇉ the stage](stage.md).
+Hand over [⇉ the stage](stage.md "recorded").

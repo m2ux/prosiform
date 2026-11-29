@@ -2,10 +2,10 @@
 prosiform:
   one:
     choice: {group: Harness, states: First next choice.}
-    subst: [{next-body.md: next-one.md}]
+    subst: {pairs: [{next-body.md: next-one.md}]}
   two:
     choice: {group: Harness, states: Second next choice.}
-    subst: [{next-body.md: next-two.md}]
+    subst: {pairs: [{next-body.md: next-two.md}]}
 ---
 # Next
 

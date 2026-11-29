@@ -1,7 +1,7 @@
 ---
 prosiform:
   Target:
-    subst: [{checks.md: stub.md}]
+    subst: {pairs: [{checks.md: stub.md}]}
 ---
 # Rules
 

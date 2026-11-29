@@ -24,4 +24,4 @@ chain = ["guide.md", "rules.md"]
 [expected.diagnostics.location]
 file = "rules.md"
 line = 4
-column = 13
+column = 21

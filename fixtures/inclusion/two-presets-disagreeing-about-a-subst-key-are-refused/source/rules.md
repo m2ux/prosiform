@@ -1,9 +1,9 @@
 ---
 prosiform:
   Checks:
-    subst: [{steps.md: checked-steps.md}]
+    subst: {pairs: [{steps.md: checked-steps.md}]}
   Draft:
-    subst: [{steps.md: draft-steps.md}]
+    subst: {pairs: [{steps.md: draft-steps.md}]}
 ---
 # Rules
 

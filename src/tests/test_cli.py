@@ -1017,7 +1017,11 @@ def test_headings_an_author_repeats_warn_of_nothing(root: Path) -> None:
 
 def substituting(*entries: str) -> str:
     """One source's conversion metadata whose `default` holds each `subst` entry."""
-    return "---\nprosiform:\n  default:\n    subst: [" + ", ".join(entries) + "]\n---\n"
+    return (
+        "---\nprosiform:\n  default:\n    subst: {pairs: ["
+        + ", ".join(entries)
+        + "]}\n---\n"
+    )
 
 
 @pytest.mark.parametrize(
@@ -1025,15 +1029,17 @@ def substituting(*entries: str) -> str:
     [
         (
             ('{"rules.md#Checks": a.md}', '{"rules.md#Checks": b.md}'),
-            "prosiform.default.subst[1] key 'rules.md#Checks' names the identity",
+            "prosiform.default.subst.pairs[1] key 'rules.md#Checks' names the identity",
         ),
         (
             ("{rules.md: a.md}", "{notes/../rules.md: b.md}"),
-            "prosiform.default.subst[1] key 'notes/../rules.md' names the identity",
+            "prosiform.default.subst.pairs[1] key 'notes/../rules.md' "
+            "names the identity",
         ),
         (
             ('{"guide.md#Checks": "#Checks"}',),
-            "prosiform.default.subst[0] maps 'guide.md#Checks' to '#Checks', which "
+            "prosiform.default.subst.pairs[0] maps 'guide.md#Checks' to '#Checks', "
+            "which "
             "name one identity",
         ),
     ],
@@ -1126,8 +1132,8 @@ def test_two_selected_presets_mapping_one_key_two_ways_are_refused(
     written(
         root,
         "rules.md",
-        "---\nprosiform:\n  Checks:\n    subst: [{steps.md: a.md}]\n"
-        "  Draft:\n    subst: [{./steps.md: b.md}]\n---\n# Rules\n",
+        "---\nprosiform:\n  Checks:\n    subst: {pairs: [{steps.md: a.md}]}\n"
+        "  Draft:\n    subst: {pairs: [{./steps.md: b.md}]}\n---\n# Rules\n",
     )
     run = invoke("-d", "json", "guide.md", cwd=root)
     assert run.status == USAGE_FAILURE
@@ -1157,9 +1163,9 @@ def test_selected_presets_agreeing_about_a_setting_union(root: Path) -> None:
         root,
         "rules.md",
         "---\nprosiform:\n"
-        "  Checks:\n    group: {reviews: 1}\n    subst: [{steps.md: a.md}]\n"
+        "  Checks:\n    group: {reviews: 1}\n    subst: {pairs: [{steps.md: a.md}]}\n"
         "  Draft:\n    group: {reviews: 1}\n"
-        "    subst: [{./steps.md: ./a.md}]\n"
+        "    subst: {pairs: [{./steps.md: ./a.md}]}\n"
         "---\n# Rules\n\nAll.\n",
     )
     run = invoke("guide.md", cwd=root)
@@ -1181,8 +1187,8 @@ def test_a_selected_preset_disagreeing_with_default_holds_over_it(
         root,
         "rules.md",
         "---\nprosiform:\n"
-        "  default:\n    group: {reviews: 2}\n    subst: [{steps.md: a.md}]\n"
-        "  Checks:\n    group: {reviews: 1}\n    subst: [{steps.md: b.md}]\n"
+        "  default:\n    group: {reviews: 2}\n    subst: {pairs: [{steps.md: a.md}]}\n"
+        "  Checks:\n    group: {reviews: 1}\n    subst: {pairs: [{steps.md: b.md}]}\n"
         "---\n# Rules\n\nAll.\n",
     )
     run = invoke("guide.md", cwd=root)
@@ -1321,8 +1327,10 @@ def test_a_document_both_deferred_and_bundled_is_weighed(root: Path) -> None:
 
 WORK_KIND = (
     "---\nprosiform:\n"
-    "  Epic:\n    choice: Lists its tasks.\n    subst: [{body.md: epic-body.md}]\n"
-    "  Task:\n    choice: One pull request.\n    subst: [{body.md: task-body.md}]\n"
+    "  Epic:\n    choice: Lists its tasks.\n"
+    "    subst: {pairs: [{body.md: epic-body.md}]}\n"
+    "  Task:\n    choice: One pull request.\n"
+    "    subst: {pairs: [{body.md: task-body.md}]}\n"
     "  Checks:\n    group: {reviews: 1}\n"
     "---\n# Work Kind\n\nPopulate [the body](body.md).\n"
 )
@@ -1403,8 +1411,9 @@ def test_an_entry_carrying_no_pick_token_is_refused_with_a_remedy_the_run_accept
 
 ROUTED_BRIEF = (
     '---\nprosiform:\n  default:\n    brief: "#given"\n'
-    "  Task:\n    choice: One task.\n    subst: [{body.md: task-body.md}]\n"
-    "  Epic:\n    choice: Many tasks.\n    subst: [{body.md: epic-body.md}]\n---\n"
+    "  Task:\n    choice: One task.\n    subst: {pairs: [{body.md: task-body.md}]}\n"
+    "  Epic:\n    choice: Many tasks.\n"
+    "    subst: {pairs: [{body.md: epic-body.md}]}\n---\n"
     "# Stage\n\n## Given\n\nRead [the body](body.md#body).\n\n"
     "## Steps\n\n1. Do the work.\n\n"
     "## Notes\n\nSee [the body](body.md#body).\n"
@@ -1485,9 +1494,10 @@ def test_a_default_pair_an_alternative_agrees_with_routes_in_a_copy(
     written(
         tmp_path,
         "stage.md",
-        "---\nprosiform:\n  default:\n    subst: [{body.md: alpha-body.md}]\n"
-        "  alpha:\n    choice: Alpha.\n    subst: [{body.md: alpha-body.md}]\n"
-        "  beta:\n    choice: Beta.\n    subst: [{body.md: beta-body.md}]\n---\n"
+        "---\nprosiform:\n  default:\n    subst: {pairs: [{body.md: alpha-body.md}]}\n"
+        "  alpha:\n    choice: Alpha.\n    subst: {pairs: [{body.md: alpha-body.md}]}\n"
+        "  beta:\n    choice: Beta.\n"
+        "    subst: {pairs: [{body.md: beta-body.md}]}\n---\n"
         "# Stage\n\n## Given\n\nRead [the body](body.md#body).\n",
     )
     for name in ("body.md", "alpha-body.md", "beta-body.md"):
@@ -2714,17 +2724,17 @@ def test_a_subst_side_is_read_by_the_reference_grammar(
     written(
         root,
         "guide.md",
-        "---\nprosiform:\n  default:\n    subst:\n"
-        f"      - {{a.md: b.md}}\n      - {entry}\n---\n# Guide\n",
+        "---\nprosiform:\n  default:\n    subst:\n      pairs:\n"
+        f"        - {{a.md: b.md}}\n        - {entry}\n---\n# Guide\n",
     )
     run = invoke("-d", "json", "guide.md", cwd=root)
     assert run.status == INPUT_FAILURE, run.stderr
     [diagnostic] = run.diagnostics()
     assert diagnostic["code"] == INVALID_CONVERSION_METADATA
     message = diagnostic["message"]
-    assert message.startswith(f"prosiform.default.subst[1] side {side!r} ")
+    assert message.startswith(f"prosiform.default.subst.pairs[1] side {side!r} ")
     assert clause in message
-    assert diagnostic["location"] == {"file": "guide.md", "line": 6, "column": 9}
+    assert diagnostic["location"] == {"file": "guide.md", "line": 7, "column": 11}
 
 
 def test_a_subst_pair_the_reference_grammar_reads_is_admitted(root: Path) -> None:
@@ -2735,10 +2745,10 @@ def test_a_subst_pair_the_reference_grammar_reads_is_admitted(root: Path) -> Non
     written(
         root,
         "guide.md",
-        "---\nprosiform:\n  default:\n    subst:\n"
-        "      - {rules.md#Checks: ../stub.md}\n"
-        "      - {a%20b.md: ./c.md}\n"
-        '      - {"rules.md#Step 1: Setup": stub.md}\n'
+        "---\nprosiform:\n  default:\n    subst:\n      pairs:\n"
+        "        - {rules.md#Checks: ../stub.md}\n"
+        "        - {a%20b.md: ./c.md}\n"
+        '        - {"rules.md#Step 1: Setup": stub.md}\n'
         "---\n# Guide\n\nEvery step.\n",
     )
     run = invoke("-d", "json", "guide.md", cwd=root)
@@ -2762,14 +2772,14 @@ def routed(root: Path, pairs: str, fragment: str = "") -> None:
         root,
         "guide.md",
         "---\nprosiform:\n  mock:\n    stub: The checklist is a stand-in.\n"
-        "    subst: [{checklist.md: stub.md}]\n---\n"
+        "    subst: {scope: run, pairs: [{checklist.md: stub.md}]}\n---\n"
         f'# Guide\n\nSee [kind](work-kind.md{fragment} "epic").\n',
     )
     written(
         root,
         "work-kind.md",
         "---\nprosiform:\n  epic:\n    choice: Lists its tasks.\n"
-        f"    subst: [{pairs}]\n"
+        f"    subst: {{pairs: [{pairs}]}}\n"
         + "---\n# Work Kind\n\n## Populate\n\nPopulate [the body](body.md).\n\n"
         "## Review\n\nReview against [the checklist](checklist.md#steps).\n",
     )
@@ -3658,7 +3668,7 @@ def test_a_dispatching_click_s_tooltip_tags_select_its_bundle_s_presets(
     written(
         root,
         "intake.md",
-        "---\nprosiform:\n  checks:\n    subst: [{form.md: stub.md}]\n---\n"
+        "---\nprosiform:\n  checks:\n    subst: {pairs: [{form.md: stub.md}]}\n---\n"
         "# Intake\n\nFill [the form](form.md).\n",
     )
     written(root, "form.md", DECLARED + "# Form\n\nThe full form.\n")
@@ -3762,7 +3772,7 @@ def test_a_click_tooltip_selects_presets_as_a_link_title(root: Path) -> None:
     written(
         root,
         "rules.md",
-        "---\nprosiform:\n  checks:\n    subst: [{form.md: stub.md}]\n---\n"
+        "---\nprosiform:\n  checks:\n    subst: {pairs: [{form.md: stub.md}]}\n---\n"
         "# Rules\n\nFill [the form](form.md).\n",
     )
     written(root, "form.md", DECLARED + "# Form\n\nThe full form.\n")

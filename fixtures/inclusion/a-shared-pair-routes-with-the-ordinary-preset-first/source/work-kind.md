@@ -1,10 +1,10 @@
 ---
 prosiform:
   mock:
-    subst: [{body.md: epic-body.md}]
+    subst: {pairs: [{body.md: epic-body.md}]}
   epic:
     choice: Lists its tasks in a Work Breakdown table.
-    subst: [{body.md: epic-body.md}]
+    subst: {pairs: [{body.md: epic-body.md}]}
 ---
 # Work Kind
 

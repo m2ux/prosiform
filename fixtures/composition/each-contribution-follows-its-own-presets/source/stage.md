@@ -1,7 +1,7 @@
 ---
 prosiform:
   task:
-    subst: [{body.md: task-body.md}]
+    subst: {pairs: [{body.md: task-body.md}]}
 ---
 # Stage
 
