@@ -18,4 +18,6 @@
 
 - Folded work — A demonstrated named-entry regression carries invocation resource ceilings through bounded selection discovery, preserving raised depth budgets without changing their accounting.
 
+- Folded work — A demonstrated fixed-deferral regression validates settled local choices without eagerly validating unrelated future metadata; authoritative target declarations and captured identity remain publication obligations.
+
 The acceptance criteria, lanes and priority retain their admitted values. Native classifier trials remain paused.
