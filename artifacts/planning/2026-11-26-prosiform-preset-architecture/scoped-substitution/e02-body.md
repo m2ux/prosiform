@@ -47,7 +47,7 @@ W05 remains: at most two fresh public synthetic consuming contexts, with predecl
 | [W02](https://github.com/m2ux/prosiform/pull/900) | Maintained source and corpus shape | AC3 | W00 | W01, W03 | | ✓ |
 | [W03](https://github.com/m2ux/prosiform/pull/900) | Entry mapping and child transport | AC4, AC5, AC9 | W00 | W01, W02 | | ✓ |
 | [W04](https://github.com/m2ux/prosiform/pull/902) | Scope guide and preset listing | AC6, AC7 | W01, W02, W03, [E01:W04](https://github.com/m2ux/prosiform/issues/870) | | | ✓ |
-| [W05](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e02/w05.md) | Bounded profile consumption evidence | AC8 | W04 | | | |
+| [W05](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-11-29-894-i20-e02-w05-bounded-profile-consumption-evidence/) | Bounded profile consumption evidence | AC8 | W04 | | | |
 
 ## Acceptance Criteria
 
