@@ -1,0 +1,26 @@
+{
+  "check_id": "held-source-hash-preservation",
+  "frozen_historical_source_result_files_equal": true,
+  "frozen_historical_source_result_files": 21,
+  "preexisting_index_delta": {
+    "README.md": {
+      "recorded": "99a9a7159fadc881b470ca51644d5c530beb2dd42779ded9e0c4af3f4bae4c1b",
+      "current": "96587b37a6338687703387d12c3e273114c9a2d9cc3117bcc3f83cf94073e40a"
+    }
+  },
+  "index_resume_start_bytes_equal": true,
+  "index_last_modified_commit": "4fce67b2c9b4d4a5dfe6d700d9e2acfd56cd00db",
+  "held_files": 370,
+  "intentional_held_file_deltas": {
+    "src/prosiform/cli.py": {
+      "held": "2d05804178a6de6bc9cc5b384159d2fa83c31b74c11514a486cb1326b3e9e1b9",
+      "current": "0ced75cd63e0fa68980a4c0c552f18b07d74f1bd436ad46be73b597c40592bee"
+    },
+    "src/tests/test_metadata.py": {
+      "held": "2139d9d252a385cc457754ca4856633ffab370faf896fabb880aee77984a27a0",
+      "current": "a0edc2604e7a930bbaac90d9613fd39532749812936fe870d70a028f10b0f23d"
+    }
+  },
+  "other_held_files_equal": true,
+  "full_historical_inventory": "artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/historical-hashes.json"
+}

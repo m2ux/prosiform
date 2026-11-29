@@ -1,0 +1,25 @@
+{
+  "command": [
+    "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src/.venv/bin/pf",
+    "-d",
+    "json",
+    "[Entry](entry.md \"codex, fixture, production\")"
+  ],
+  "cwd": "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/fixtures/run-substitution-refusals/conflicting-profiles/source",
+  "exit": 2,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "message": "several alternatives selected in group 'profile' (fixture: Uses fixture configuration; production: Uses production configuration)",
+      "code": "E_ALTERNATIVE_UNRESOLVED",
+      "reference": "entry.md",
+      "resolved": "entry.md",
+      "source": "entry.md",
+      "chain": [
+        "entry.md"
+      ],
+      "remedy": "Select exactly one alternative in group 'profile' (fixture: Uses fixture configuration; production: Uses production configuration) in the title."
+    }
+  ],
+  "stdout": ""
+}

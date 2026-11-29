@@ -1,0 +1,15 @@
+description = "Two fixed profile alternatives fail cardinality before their incompatible run-map pairs combine."
+
+clauses = ["Presets — Exactly one alternative", "Presets — Selected presets union"]
+
+[invocation]
+cwd = "source"
+arguments = ['[Entry](entry.md "codex, fixture, production")']
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_ALTERNATIVE_UNRESOLVED"
+message_contains = ["several alternatives selected in group 'profile'"]

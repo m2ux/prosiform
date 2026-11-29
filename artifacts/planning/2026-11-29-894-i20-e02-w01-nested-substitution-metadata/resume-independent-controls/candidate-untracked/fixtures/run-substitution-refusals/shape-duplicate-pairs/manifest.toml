@@ -1,0 +1,15 @@
+description = "shape duplicate pairs"
+
+clauses = ["Conversion metadata — subst holds colon pairs", "Metadata failures"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Entry](entry.md \"selected\")"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_FRONTMATTER"
+message_contains = ["duplicate YAML key 'pairs'"]

@@ -1,0 +1,17 @@
+{
+  "observations": [
+    {
+      "method": "actual diagnostic capture",
+      "interpreter": "system python3",
+      "exit": 1,
+      "error": "ModuleNotFoundError: jsonschema",
+      "resolution": "Use the existing locked src/.venv/bin/python. No dependency or product change."
+    },
+    {
+      "method": "focused count extraction",
+      "exit": 1,
+      "error": "The collection paths begin tests/ rather than src/tests/.",
+      "resolution": "Read the already captured paths directly; no tests repeated."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+description = "profiles/fixture.md"
+
+clauses = ["Conversion metadata — subst holds colon pairs", "Link classification and resource handling — The substitution mapping", "Presets — Stubs"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Entry](entry.md \"codex\")"]
+
+[expected]
+exit_status = 2
+bundles = []
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_ALTERNATIVE_UNRESOLVED"

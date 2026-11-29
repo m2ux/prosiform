@@ -1,0 +1,747 @@
+{
+  "criterion_checks": [
+    "canonical-shape-source-controls",
+    "fixed-cardinality-before-map-conflict",
+    "ordinary-same-layer-conflict"
+  ],
+  "observations": [
+    {
+      "id": "run-substitution-refusals/shape-legacy-list",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst must be a mapping",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 21
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-legacy-list: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-empty-object",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst.pairs must be a list",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 21
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-empty-object: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-missing-pairs",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst.pairs must be a list",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 21
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-missing-pairs: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-scalar-pairs",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst.pairs must be a list",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 29
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-scalar-pairs: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-null-pairs",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst.pairs must be a list",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 29
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-null-pairs: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-mapping-pairs",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst.pairs must be a list",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 29
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-mapping-pairs: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-unknown-scope",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst.scope must be document or run",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 29
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-unknown-scope: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-number-scope",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst.scope must be document or run",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 29
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-number-scope: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-boolean-scope",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst.scope must be document or run",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 29
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-boolean-scope: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-null-scope",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst.scope must be document or run",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 29
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-null-scope: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-sequence-scope",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst.scope must be document or run",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 29
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-sequence-scope: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-unknown-key",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst holds only pairs and scope",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 33
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-unknown-key: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-nonstring-key",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst holds only pairs and scope",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 33
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-nonstring-key: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-duplicate-pairs",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "duplicate YAML key 'pairs'",
+          "code": "E_INVALID_FRONTMATTER",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 33
+          },
+          "related": [
+            {
+              "file": "entry.md",
+              "line": 3,
+              "column": 22,
+              "message": "first key occurrence"
+            }
+          ]
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-duplicate-pairs: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-duplicate-scope",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "duplicate YAML key 'scope'",
+          "code": "E_INVALID_FRONTMATTER",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 34
+          },
+          "related": [
+            {
+              "file": "entry.md",
+              "line": 3,
+              "column": 22,
+              "message": "first key occurrence"
+            }
+          ]
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-duplicate-scope: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-scalar-shape",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst must be a mapping",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 21
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-scalar-shape: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-null-shape",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst must be a mapping",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 21
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-null-shape: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-scalar-pair",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 30
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-scalar-pair: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-empty-pair",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 30
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-empty-pair: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-multi-key-pair",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 30
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-multi-key-pair: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-nonstring-pair-key",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst.pairs[0] must name its original reference with a string key",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 30
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-nonstring-pair-key: pass"
+    },
+    {
+      "id": "run-substitution-refusals/shape-nonstring-pair-value",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst.pairs[0] must map a nonempty original reference to a nonempty substitute written as a string",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 30
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/shape-nonstring-pair-value: pass"
+    },
+    {
+      "id": "run-substitution-refusals/default-run",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.default.subst requires document scope in default and explicit run scope in a stub",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 20
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/default-run: pass"
+    },
+    {
+      "id": "run-substitution-refusals/stub-omitted-scope",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst requires document scope in default and explicit run scope in a stub",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 51
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/stub-omitted-scope: pass"
+    },
+    {
+      "id": "run-substitution-refusals/stub-document-scope",
+      "exit": 1,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.selected.subst requires document scope in default and explicit run scope in a stub",
+          "code": "E_INVALID_CONVERSION_METADATA",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "location": {
+            "file": "entry.md",
+            "line": 3,
+            "column": 51
+          }
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/stub-document-scope: pass"
+    },
+    {
+      "id": "run-substitution-scope/shape-empty-document-default",
+      "exit": 0,
+      "passed": true,
+      "diagnostics": [],
+      "stdout": "",
+      "written_files": 1,
+      "comparison": "run-substitution-scope/shape-empty-document-default: pass"
+    },
+    {
+      "id": "run-substitution-scope/shape-explicit-document-default",
+      "exit": 0,
+      "passed": true,
+      "diagnostics": [],
+      "stdout": "",
+      "written_files": 1,
+      "comparison": "run-substitution-scope/shape-explicit-document-default: pass"
+    },
+    {
+      "id": "run-substitution-scope/shape-empty-run-preset",
+      "exit": 0,
+      "passed": true,
+      "diagnostics": [],
+      "stdout": "",
+      "written_files": 1,
+      "comparison": "run-substitution-scope/shape-empty-run-preset: pass"
+    },
+    {
+      "id": "run-substitution-scope/shape-empty-trial",
+      "exit": 0,
+      "passed": true,
+      "diagnostics": [],
+      "stdout": "",
+      "written_files": 1,
+      "comparison": "run-substitution-scope/shape-empty-trial: pass"
+    },
+    {
+      "id": "run-substitution-scope/shape-trial-without-substitution",
+      "exit": 0,
+      "passed": true,
+      "diagnostics": [],
+      "stdout": "",
+      "written_files": 1,
+      "comparison": "run-substitution-scope/shape-trial-without-substitution: pass"
+    },
+    {
+      "id": "run-substitution-refusals/conflicting-profiles",
+      "exit": 2,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "several alternatives selected in group 'profile' (fixture: Uses fixture configuration; production: Uses production configuration)",
+          "code": "E_ALTERNATIVE_UNRESOLVED",
+          "reference": "entry.md",
+          "resolved": "entry.md",
+          "source": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "remedy": "Select exactly one alternative in group 'profile' (fixture: Uses fixture configuration; production: Uses production configuration) in the title."
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/conflicting-profiles: pass"
+    },
+    {
+      "id": "run-substitution-refusals/equal-pairs-with-conflicting-profile-choices",
+      "exit": 2,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "several alternatives selected in group 'profile' (first: Uses first profile; second: Uses second profile)",
+          "code": "E_ALTERNATIVE_UNRESOLVED",
+          "reference": "entry.md",
+          "resolved": "entry.md",
+          "source": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "remedy": "Select exactly one alternative in group 'profile' (first: Uses first profile; second: Uses second profile) in the title."
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/equal-pairs-with-conflicting-profile-choices: pass"
+    },
+    {
+      "id": "run-substitution-refusals/same-layer-conflict-without-alternatives",
+      "exit": 2,
+      "passed": true,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.first.subst and prosiform.second.subst, both selected for 'entry.md', map 'profiles/current.md' to 'fixture.md' and 'production.md'",
+          "code": "E_INVALID_USAGE",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "remedy": "map the reference to one substitute in the presets selected for one document",
+          "location": {
+            "file": "entry.md",
+            "line": 2,
+            "column": 59
+          },
+          "related": [
+            {
+              "file": "entry.md",
+              "line": 2,
+              "column": 148,
+              "message": "prosiform.second.subst maps 'profiles/current.md' to 'production.md'"
+            }
+          ]
+        }
+      ],
+      "stdout": "",
+      "written_files": 0,
+      "comparison": "run-substitution-refusals/same-layer-conflict-without-alternatives: pass"
+    }
+  ]
+}

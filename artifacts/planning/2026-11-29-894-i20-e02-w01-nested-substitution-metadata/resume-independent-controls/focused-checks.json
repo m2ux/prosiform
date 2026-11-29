@@ -1,0 +1,13 @@
+{
+  "tests_collected": {
+    "tests/test_cli.py": 335,
+    "tests/test_subst.py": 82,
+    "tests/test_metadata.py": 200,
+    "tests/test_entry_presets.py": 32
+  },
+  "total": 649,
+  "test_process_exit": 0,
+  "metadata_process_exit": 0,
+  "owner_lint_exit": 0,
+  "full_make_check": "not run; profile decision and coherent joined implementation pending"
+}
