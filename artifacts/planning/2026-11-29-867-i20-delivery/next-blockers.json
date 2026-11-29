@@ -2,15 +2,20 @@
   "scope": "I20, unlaned",
   "next_epic": "https://github.com/m2ux/prosiform/issues/894",
   "epic_status": "Ready",
-  "available_units": 0,
+  "available_units": 1,
   "held_units": 0,
-  "blocked_units": 4,
+  "blocked_units": 3,
   "unresolvable": 0,
   "undeclared": 0,
   "invalid": 0,
   "consumer_branch": "origin/main",
-  "consumer_commit": "cbcfd090ae48b4df6e62edd5913aada151c1cd2a",
-  "missing_outputs": [
+  "consumer_commit": "dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f",
+  "blocking_review": "https://github.com/m2ux/prosiform/pull/896",
+  "resolution": "User reviews and merges E01; refresh delivery and resume E02 W00 under the retained I20 authorization.",
+  "new_worker_started": false,
+  "state": "resolved-by-user-merge",
+  "resolved_by_merge": "dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f",
+  "prior_missing_outputs": [
     {
       "unit": "E02:W00",
       "producer": "E01:W02",
@@ -26,7 +31,20 @@
       "available_on_consumer": false
     }
   ],
-  "blocking_review": "https://github.com/m2ux/prosiform/pull/896",
-  "resolution": "User reviews and merges E01; refresh delivery and resume E02 W00 under the retained I20 authorization.",
-  "new_worker_started": false
+  "resolved_outputs": [
+    {
+      "unit": "E02:W00",
+      "producer": "E01:W02",
+      "pull_request": 895,
+      "merge_commit": "e4cefefb2927c02788922c67817c14c94e26c3e6",
+      "available_on_consumer": true
+    },
+    {
+      "unit": "E02:W04",
+      "producer": "E01:W04",
+      "pull_request": 898,
+      "merge_commit": "741b4b3bfa07093342494a9effc0949c0d99bc16",
+      "available_on_consumer": true
+    }
+  ]
 }

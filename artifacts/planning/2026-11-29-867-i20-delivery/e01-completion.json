@@ -1,0 +1,15 @@
+{
+  "epic": "https://github.com/m2ux/prosiform/issues/870",
+  "state": "closed",
+  "state_reason": "completed",
+  "review": "https://github.com/m2ux/prosiform/pull/896",
+  "merge_commit": "dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f",
+  "epic_head": "2e49afdf359f0aad9419bb1d47352f9eaf60f3f9",
+  "main_tree": "27de8801c0fe8e8f7e847a6a47eef4481aec9ae4",
+  "all_criteria_verified": true,
+  "all_expected_bases_merged": [
+    "i20/e01/main"
+  ],
+  "development_gate": "all linked pull requests merged",
+  "next_unit": "I20:E02:W00"
+}
