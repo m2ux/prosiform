@@ -14,6 +14,7 @@ The source base is e4cefefb2927c02788922c67817c14c94e26c3e6 on i20/e01/main. The
 | --- | --- |
 | [w03.md](w03.md) | Scope, declared files and checks |
 | [todos.md](todos.md) | Unit delivery steps |
+| [peer-review.md](peer-review.md) | Coordinator review of the exact example change |
 
 | [changes.md](changes.md) | Applied scope adjustment and observing instrument |
 
