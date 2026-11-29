@@ -28,4 +28,6 @@
 
 - Folded work — the active carried-reference refusal fixture uses the project vocabulary in its directory identity and declaration; admitted source labels and descriptions retain the same observable behavior under plain contract terms. Historical failed receipts keep their original hashes.
 
+- Folded work — the active entry self-selection regression identity uses the contract vocabulary; its source and expected bundle remain identical. Historical failed inputs and their hashes retain their original identities.
+
 The acceptance criteria, lanes and priority retain their admitted values. Native classifier trials remain paused.
