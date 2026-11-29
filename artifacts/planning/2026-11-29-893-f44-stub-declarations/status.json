@@ -1,0 +1,12 @@
+{
+  "issue": 893,
+  "url": "https://github.com/m2ux/prosiform/issues/893",
+  "board": "users/m2ux/projectsV2/18",
+  "item": 321969681,
+  "status": "Ready",
+  "target": "main",
+  "base": "cbcfd090ae48b4df6e62edd5913aada151c1cd2a",
+  "branch": "f44-stub-declarations",
+  "implementation": "not started",
+  "pull_request": null
+}
