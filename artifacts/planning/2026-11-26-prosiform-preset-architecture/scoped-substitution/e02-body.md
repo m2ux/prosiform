@@ -30,6 +30,12 @@ An author selects a profile once at the entry, and every dispatched bundle resol
 - **Source-bound evidence.**
   Synthetic fixtures show all independent harness/profile pairings, scope and refusal boundaries, and the original document/stub controls. A bounded observation checks a representative consuming path after deterministic acceptance.
 
+## Delivery Checkpoint
+
+W00 and AC1 are complete. Joined W01–W03 retains its reservations and isolated candidate while the operator decides whether an explicitly selected run-wide profile may be unused with warnings, or actual-use relevance must be proved across dispatched children before selection. The latter needs a separately scoped discovery specimen before production work resumes. E02 remains In Progress.
+
+The [held candidate evidence](https://github.com/m2ux/prosiform/blob/bb15e557169eab7bc9a1613a641293d13527fd82/artifacts/planning/2026-11-29-894-i20-e02-w01-nested-substitution-metadata/fit-checkpoint/README.md) records 199 passing metadata tests, six passing selected source fixtures and seven equal baseline/current bundle hashes. Complete scope/refusal acceptance and full repository checks remain open. No product merge or further acceptance criterion is recorded.
+
 ## Work Breakdown
 
 | Task | Description | Coverage | Depends on | Joins | Lane | Done |
