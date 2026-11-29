@@ -10,3 +10,5 @@
 - Applied — Folded work: named-pick contract registration includes its parent inventory, and the working contract's filename wording agrees with released 0.37.0 output identity. Frozen contract/source snapshots remain intact.
 
 - Applied — Folded work: E01 W01/W02 share a five-criterion unit so real builds observe AC2–AC6 together; W01 also owns the architecture inventory row and underscore-aware module inventory reader. Existing hold, branch and session are retained.
+
+- Applied — Queue reconciliation: E01 retains In Progress throughout continuous delivery while its next unit is reserved, following the user's active-epic status instruction. No Ready transition is applied between its units.

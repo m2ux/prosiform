@@ -14,6 +14,7 @@ Task pull requests target their epic bases and merge after their observing check
 | --- | --- |
 | [E01 W00](../2026-11-29-870-i20-e01-w00-named-pick-specimens-contract/README.md) | Named-pick source/result scrutiny and contract |
 | [E01 W01 + W02](../2026-11-29-870-i20-e01-w01-local-group-resolver-and/README.md) | Compiler delivery in [PR #895](https://github.com/m2ux/prosiform/pull/895) |
+| [E01 W03](../2026-11-29-870-i20-e01-w03-public-two-axis-example/README.md) | Public two-axis examples and guide |
 | [baseline.md](baseline.md) | Current-main repository check evidence |
 | [todos.md](todos.md) | Current delivery steps |
 | [plan-publication.json](plan-publication.json) | Saved issue identities and current plan validation |
