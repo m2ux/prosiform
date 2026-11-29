@@ -41,7 +41,7 @@ One document can state independent local component and test choice groups, while
 | [W01](https://github.com/m2ux/prosiform/pull/895) | Local group resolver and cardinality | AC2, AC3 | W00 | W02 | | ✓ |
 | [W02](https://github.com/m2ux/prosiform/pull/895) | Pick dispatch deferral and ledger | AC4, AC5, AC6 | W00 | W01 | | ✓ |
 | [W03](https://github.com/m2ux/prosiform/pull/897) | Public two-axis example and guide | AC7 | W02 | | | ✓ |
-| [W04](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-870-i20-e01-w04-preset-listing-without-bundling/) | Preset listing without bundling | AC8 | W03 | | | |
+| [W04](https://github.com/m2ux/prosiform/pull/898) | Preset listing without bundling | AC8 | W03 | | | ✓ |
 | [W05](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/) | Bounded changed-pick mechanism evidence | AC9 | W03 | | | |
 
 ## Acceptance Criteria
@@ -53,7 +53,7 @@ One document can state independent local component and test choice groups, while
 - [x] **AC5.** A dispatch leaving more than one group open is refused with a remedy for each open group, as the refusal fixtures show.
 - [x] **AC6.** Named and bare pick tokens resolve their requested local groups at the entry when one `--pick` names a member of each open group, as the entry-pick fixtures show.
 - [x] **AC7.** The public contract and executable two-axis examples describe bare, named and mixed fixed/open picks, as documentation and example checks show.
-- [ ] **AC8.** A listing of one document names its presets, its alternatives by choice group and its stubs, publishing nothing, as the listing fixtures show.
+- [x] **AC8.** A listing of one document names its presets, its alternatives by choice group and its stubs, publishing nothing, as the listing fixtures show.
 - [ ] **AC9.** A representative changed pick mechanism has a predeclared observation bounded to four fresh contexts, with remaining combinations covered by the deterministic binding matrix and unchanged paths by exact bundle equivalence, as the changed-behavior record shows.
 
 ## References

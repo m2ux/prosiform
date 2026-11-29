@@ -23,7 +23,7 @@ The final fixture correction adds two observed clause labels without changing it
 
 Later edits clarify preset-listing stdout and byte-budget prose and attach two observed clause labels to an existing manifest. Source, check code, fixture inputs, invocations and expectations remain identical. [Affected documentation checks](final-docs.log), the [affected fixture](final-fixture.log), and [conformance and independence](final-contract.log) passed after those edits.
 
-Final conformance has 407 clauses, 74 existing uncovered clauses and zero stale fixture declarations. This is compiler and source evidence, not native behavioral acceptance. GitHub exact-head checks and coordinator merge remain pending.
+Final conformance has 407 clauses, 74 existing uncovered clauses and zero stale fixture declarations. This is compiler and source evidence, not native behavioral acceptance. GitHub exact-head Checks and coordinator source review pass; PR #898 is merged into the epic base.
 
 ## Source And Output
 

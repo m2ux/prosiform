@@ -27,7 +27,7 @@
   "native_contexts": 0,
   "ci": {
     "head": "72e8577d168334d07d4a0bce590192218672152f",
-    "status": "pending"
+    "status": "success"
   },
   "files_sha256": {
     "README.md": "37f4144990887316561fcbcd36e977c814782bb5eaff7b15a190f8e7ce3b0f2c",
@@ -56,5 +56,6 @@
     "src/prosiform/cli.py": "6b7ca7e8ce41fab5eec78337500a2cc544a01bd45a8261fd81b4932c67770bdb",
     "src/prosiform/listing.py": "e5f2db1764bcd8dbe255f66b1b58ec9c036dea9d95fd00c20ad83fe81343e9ab",
     "src/tests/test_preset_listing.py": "66d08953f3686e9666b52c7ef3e9acfdd3ad25ee6b41cc9408335a2b4e3f9650"
-  }
+  },
+  "merge_commit": "741b4b3bfa07093342494a9effc0949c0d99bc16"
 }
