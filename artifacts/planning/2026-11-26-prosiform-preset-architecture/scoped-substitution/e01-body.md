@@ -43,7 +43,7 @@ One document can state independent local component and test choice groups, while
 | [W03](https://github.com/m2ux/prosiform/pull/897) | Public two-axis example and guide | AC7 | W02 | | | ✓ |
 | [W04](https://github.com/m2ux/prosiform/pull/898) | Preset listing without bundling | AC8 | W03 | | | ✓ |
 | [W05](https://github.com/m2ux/prosiform/commit/3e01271d76e5e9a255fdee5e507128d555e7a1f2) | Bounded changed-pick mechanism evidence | AC9 | W03 | | | ✓ |
-| [W06](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e01/w06.md) | Matched pick execution | AC10 | W04, W05 | | | |
+| [W06](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-870-i20-e01-w06-matched-pick-execution/) | Matched pick execution | AC10 | W04, W05 | | | |
 
 ## Acceptance Criteria
 
