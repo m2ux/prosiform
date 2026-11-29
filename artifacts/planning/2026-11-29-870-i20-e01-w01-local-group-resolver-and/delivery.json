@@ -1,0 +1,27 @@
+{
+  "pull_request": "https://github.com/m2ux/prosiform/pull/895",
+  "head": "c0851e9de1f180f3b3aeb78aca0cbd64b29081fb",
+  "base": "i20/e01/main",
+  "merge_commit": "e4cefefb2927c02788922c67817c14c94e26c3e6",
+  "merged_at": "2026-11-29T11:39:23Z",
+  "tasks": [
+    "W01",
+    "W02"
+  ],
+  "criteria": [
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6"
+  ],
+  "integrated_tree_matches_checked_head": true,
+  "source_tests": 2189,
+  "harness_tests": 1350,
+  "corpus": {
+    "passed": 795,
+    "total": 795
+  },
+  "cross_family_review": "complete with published receipts and closed findings",
+  "native_trials": false
+}

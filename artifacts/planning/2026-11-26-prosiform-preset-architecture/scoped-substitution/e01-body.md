@@ -38,8 +38,8 @@ One document can state independent local component and test choice groups, while
 | Task | Description | Coverage | Depends on | Joins | Lane | Done |
 | --- | --- | --- | --- | --- | --- | --- |
 | [W00](https://github.com/m2ux/prosiform/commit/25b9048ed3bb710ee428c76492fa15ce772732c0) | Named-pick specimens, contract and frozen controls | AC1 | [E00:W04](https://github.com/m2ux/prosiform/issues/890) | | | ✓ |
-| [W01](https://github.com/m2ux/prosiform/pull/895) | Local group resolver and cardinality | AC2, AC3 | W00 | W02 | | |
-| [W02](https://github.com/m2ux/prosiform/pull/895) | Pick dispatch deferral and ledger | AC4, AC5, AC6 | W00 | W01 | | |
+| [W01](https://github.com/m2ux/prosiform/pull/895) | Local group resolver and cardinality | AC2, AC3 | W00 | W02 | | ✓ |
+| [W02](https://github.com/m2ux/prosiform/pull/895) | Pick dispatch deferral and ledger | AC4, AC5, AC6 | W00 | W01 | | ✓ |
 | [W03](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e01/w03.md) | Public two-axis example and guide | AC7 | W02 | | | |
 | [W04](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e01/w04.md) | Preset listing without bundling | AC8 | W03 | | | |
 | [W05](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e01/w05.md) | Bounded changed-pick mechanism evidence | AC9 | W03 | | | |
@@ -47,11 +47,11 @@ One document can state independent local component and test choice groups, while
 ## Acceptance Criteria
 
 - [x] **AC1.** Public synthetic two-axis sources establish independent local exclusive groups and named pick forms against the frozen baseline before their contract is written, as the specimen scrutiny record shows.
-- [ ] **AC2.** A build selects one alternative in every relevant local group while preserving ordinary and stub scope, as the group-selection corpus shows.
-- [ ] **AC3.** The local resolution service identifies invalid or unresolved requests for each local group, as the named-selector negative matrix shows.
-- [ ] **AC4.** Published dispatches, deferrals and briefs preserve fixed, open and chosen groups, as named-pick integration fixtures and `make check` show.
-- [ ] **AC5.** A dispatch leaving more than one group open is refused with a remedy for each open group, as the refusal fixtures show.
-- [ ] **AC6.** Named and bare pick tokens resolve their requested local groups at the entry when one `--pick` names a member of each open group, as the entry-pick fixtures show.
+- [x] **AC2.** A build selects one alternative in every relevant local group while preserving ordinary and stub scope, as the group-selection corpus shows.
+- [x] **AC3.** The local resolution service identifies invalid or unresolved requests for each local group, as the named-selector negative matrix shows.
+- [x] **AC4.** Published dispatches, deferrals and briefs preserve fixed, open and chosen groups, as named-pick integration fixtures and `make check` show.
+- [x] **AC5.** A dispatch leaving more than one group open is refused with a remedy for each open group, as the refusal fixtures show.
+- [x] **AC6.** Named and bare pick tokens resolve their requested local groups at the entry when one `--pick` names a member of each open group, as the entry-pick fixtures show.
 - [ ] **AC7.** The public contract and executable two-axis examples describe bare, named and mixed fixed/open picks, as documentation and example checks show.
 - [ ] **AC8.** A listing of one document names its presets, its alternatives by choice group and its stubs, publishing nothing, as the listing fixtures show.
 - [ ] **AC9.** A representative changed pick mechanism has a predeclared observation bounded to four fresh contexts, with remaining combinations covered by the deterministic binding matrix and unchanged paths by exact bundle equivalence, as the changed-behavior record shows.

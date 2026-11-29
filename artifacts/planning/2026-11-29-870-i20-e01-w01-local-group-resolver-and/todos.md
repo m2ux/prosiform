@@ -7,4 +7,4 @@
 - [x] Address bounded review findings and pass exact-head required checks
 - [x] Publish task PR #895 with linked evidence
 - [x] Close the public delta review and refresh GitHub Checks
-- [ ] Coordinator current-head merge and live delivery synchronization
+- [x] Coordinator current-head merge and live delivery synchronization

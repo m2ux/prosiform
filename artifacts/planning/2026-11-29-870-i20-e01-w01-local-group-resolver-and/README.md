@@ -6,7 +6,7 @@
 
 Deliver the local group-resolution service and its compiler wiring under [E01 #870](https://github.com/m2ux/prosiform/issues/870). The admitted [contract](../2026-11-26-prosiform-preset-architecture/choice-groups-contract.md) and [matrix](../2026-11-26-prosiform-preset-architecture/choice-groups-matrix.md) fix its semantics. The same task pull request observes AC2–AC6 through real builds and focused service checks.
 
-The product base is current main cbcfd090ae48b4df6e62edd5913aada151c1cd2a. The unit has its own isolated task checkout and pull request into i20/e01/main. Native behavioral trials and later scope/ledger/import code are outside this unit.
+The [task pull request](https://github.com/m2ux/prosiform/pull/895) is merged into i20/e01/main at e4cefefb2927c02788922c67817c14c94e26c3e6, whose tree matches the checked head. The product base is current main cbcfd090ae48b4df6e62edd5913aada151c1cd2a. The unit has its own isolated task checkout and pull request into i20/e01/main. Native behavioral trials and later scope/ledger/import code are outside this unit.
 
 ## Artifacts
 
@@ -16,6 +16,7 @@ The product base is current main cbcfd090ae48b4df6e62edd5913aada151c1cd2a. The u
 | [w02.md](w02.md) | Compiler integration scope, declared files and checks |
 | [join.md](join.md) | Joined-unit reason and scope allowance |
 | [todos.md](todos.md) | Unit progress |
+| [delivery.json](delivery.json) | Confirmed task merge and criterion delivery |
 | [coverage-map.md](coverage-map.md) | Matrix cases, service evidence and explicit gaps |
 | [change-list.md](change-list.md) | Applied scope changes |
 | [existing-corpus-review.md](existing-corpus-review.md) | Existing corpus observations and review boundaries |
@@ -41,10 +42,7 @@ The product base is current main cbcfd090ae48b4df6e62edd5913aada151c1cd2a. The u
 
 | Resource | Link |
 | --- | --- |
+| Task Pull Request | https://github.com/m2ux/prosiform/pull/895 |
 | Epic | https://github.com/m2ux/prosiform/issues/870 |
 | Task PR | https://github.com/m2ux/prosiform/pull/895 |
 | Initiative | https://github.com/m2ux/prosiform/issues/867 |
-
-## Checked Product
-
-Product commit c0851e9de1f180f3b3aeb78aca0cbd64b29081fb passes the complete required target set. The cross-family source review and GitHub Checks pass on the accepted head, as [review.md](review.md) records. The coordinator owns task merge and live issue/board synchronization.
