@@ -2753,7 +2753,8 @@ def choice_context(
     and `traverse.load` owns captured-entry reuse. Discovery chooses no member.
     """
     direct = replace(reference, composes=False)
-    selection(reference.path, tokens, [direct], [direct])
+    if mode != "defer":
+        selection(reference.path, tokens, [direct], [direct])
     try:
         proof = local_choices(
             reference.path,
