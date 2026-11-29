@@ -13,6 +13,7 @@ W04 owns the preset-listing compiler change. W05 prepares its bounded observatio
 | Artifact | What it holds |
 | --- | --- |
 | [w04.md](w04.md) | Declared scope, criteria and checks |
+| [changes.md](changes.md) | Scope and listing decisions |
 | [todos.md](todos.md) | Delivery steps |
 
 ## Links

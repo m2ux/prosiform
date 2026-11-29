@@ -92,16 +92,18 @@ The pinned adapter and compatibility fixtures define the supported profile. Do n
 
 ## CLI contract
 
-Expose `pf` as the sole executable, with case-sensitive operational flags and diagnostics on stderr. A run writes its bundles into a folder of its own, named for its entry with the `.bundles` suffix, under the folder `-o` names, the invocation working directory by default. Standard output carries no bundle: the guide and the help, version and code-listing responses use it. Do not add subcommands, remote fetching, watch mode, or persistent caching to the initial interface.
+Expose `pf` as the sole executable, with case-sensitive operational flags and diagnostics on stderr. A run writes its bundles into a folder of its own, named for its entry with the `.bundles` suffix, under the folder `-o` names, the invocation working directory by default. Standard output carries no bundle: the guide and the help, version, code-listing and preset-listing responses use it. Do not add subcommands, remote fetching, watch mode, or persistent caching to the initial interface.
 
 ```text
 pf [OPTIONS] REF [--pick ALTERNATIVE]...
+pf --presets DOC
 pf
 ```
 
 | Option | Behavior |
 | --- | --- |
 | `REF` | The one entry bundled by the invocation: a published link or a plain local document or document-plus-fragment path, resolved from its working directory, as [Link entries](#link-entries) states. Required exactly once for bundling, as the command line's one positional argument. |
+| `--presets DOC` | Print one local Markdown document's declared presets, choice groups and stubs without bundling it, as [Preset listing](#preset-listing) states. |
 | `--pick ALTERNATIVE` | The alternative put in force for an entry whose title or tooltip carries a bare `?` or named `?group` request, as **The agent's pick** under [Presets](#presets) states. Repeatable, one complete alternative for each requested open local choice group of such an entry. |
 | `-o DIR` | The folder the run's own folder is written into, under its automatic name with the `.bundles` suffix, relative to the invocation working directory; the invocation working directory when absent. A folder that does not exist is made, with every parent it lacks, and one the run cannot make fails as Publication states. `-` names standard output, which carries no bundle, and is refused. A run folder holding any captured source is refused. |
 | `-c` | Discover, bundle, and validate without emitting or publishing the bundle. |
@@ -116,6 +118,12 @@ pf
 An entry reference beginning with `-` is read as an option, so it is supplied after a `--` separator, as in `pf -o out -- -guide.md`. The separator ends the options and the one word after it is the entry.
 
 A command line the grammar above does not admit is refused with `E_INVALID_USAGE`: bundling without an entry, two entry references, a text holding a Markdown link that is not that one link alone, two `--pick` occurrences answering one group, `--pick` without an entry, `--pick` beside an entry whose title or tooltip requests no open group, a plain path among them, an entry whose title or tooltip holds a tag stating operator marks, which names no preset and would reach the tooltips of the deferring diagram links the run publishes, an undeclared option, an invalid option value, a budget entry Resource limits refuses, an entry reference naming a fragment alone, whose diagnostic names `document#fragment` as the remedy, `-o -`, or a run folder holding any captured source. These failures exit 2. Informational invocations, including bare `pf`, require no entry. Root declarations are source input and follow the diagnostics below. Check mode applies the same invocation and destination validation and publishes nothing.
+
+### Preset listing
+
+- **Listing one document:** The informational invocation accepts one plain local Markdown document path, resolved from the invocation working directory. A published link, fragment, positional entry or entry pick alongside the listing is invalid usage with exit 2. Diagnostics and budgets retain their documented meaning; check and output-folder options publish nothing and create no folder.
+- **Declarations alone:** The listing reads that document's frontmatter through the same bounded, rooted, no-follow access and metadata decoder as a declaration probe. It reads no body, traverses no reference, selects no preset and writes no output file or folder. Source and metadata failures retain their existing codes and diagnostic coordinates. A document declaring no prosiform mapping fails with E_TARGET_NOT_FOUND, exit 1; an empty prosiform mapping lists implicit default successfully.
+- **Declared roles and order:** Text on standard output names the document, then default, then each local choice group in first-alternative declaration order, then ordinary named presets and entry stubs under their roles. Alternatives keep their declaration order and choice lines; a named group's normalized identifier is the suffix a named selector uses, while the unnamed group is headed alternatives. Ordinary presets and stubs keep declaration order; stubs carry their stand-in lines. Each preset lists its declared layout group and depth, substitutions, brief, capability level and level-to-model pairs where present. Default is implicit where not declared. No import origin is inferred.
 
 ### Link entries
 

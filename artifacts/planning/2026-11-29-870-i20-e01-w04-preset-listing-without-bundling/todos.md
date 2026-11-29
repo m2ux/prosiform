@@ -1,6 +1,6 @@
 # Delivery Steps
 
-- [ ] Read the delivered source and admitted scope — in progress
-- [ ] Implement and validate the declared work
+- [x] Read the delivered source and admitted scope
+- [ ] Implement and validate the declared work — in progress
 - [ ] Review and publish the evidence
 - [ ] Record confirmed delivery
