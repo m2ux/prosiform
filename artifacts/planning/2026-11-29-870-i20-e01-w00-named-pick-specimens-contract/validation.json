@@ -1,0 +1,62 @@
+{
+  "criterion": "I20 E01 W00 AC1: document/source scrutiny and contract admission only",
+  "admitted_design_revision": "119c12e2e223cf32d18b71186ba274d8da75c8d2",
+  "inspected_public_source_revision": "cbcfd090ae48b4df6e62edd5913aada151c1cd2a",
+  "frozen_control_revision": "8cedda4cc06b0486168addc05f057161192a22a6",
+  "checks": {
+    "public_declaring_sources": 8,
+    "choice_mapping_routes": 4,
+    "independent_pairs": 4,
+    "frozen_hash_entries": 44,
+    "exact_frozen_diagnostic_controls": 5,
+    "expected_control_bundle_equivalences": 2,
+    "separate_ledger_evidence_unchanged": true,
+    "admitted_design_has_no_ledger_option": true,
+    "local_artifact_links": 234,
+    "local_artifact_link_documents": 6,
+    "expected_current_filename_qualifiers": 4,
+    "whitespace_diff_check": "pass",
+    "declared_file_scope": "pass",
+    "canonical_reserved_declarations": "match",
+    "final_frozen_hash_entries": 44
+  },
+  "current_installed_compiler": {
+    "version": "pf 0.37.0 (prosiform-markdown)",
+    "arguments": [
+      "-c",
+      "artifacts/planning/2026-11-26-prosiform-preset-architecture/specimens/named-selectors/proposed/workflow.md"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "E_INVALID_CONVERSION_METADATA: prosiform.codex.choice must be a non-empty string holding no line break, since it is printed beside its alternative as one row\n  reference: artifacts/planning/2026-11-26-prosiform-preset-architecture/specimens/named-selectors/proposed/workflow.md\n  chain: artifacts/planning/2026-11-26-prosiform-preset-architecture/specimens/named-selectors/proposed/workflow.md\n  location: artifacts/planning/2026-11-26-prosiform-preset-architecture/specimens/named-selectors/proposed/workflow.md:4:13\n"
+  },
+  "source_sha256": {
+    "proposed/entry.md": "d6621f41f8131f7cec32d493adaa9719d4f58b944299e30a2986d4481d5ff437",
+    "proposed/harness-claude.md": "19407bb83c6c43328a7862d67994286ce9777acd61a5ee32f98fc46e472c3913",
+    "proposed/harness-codex.md": "b9d6424dafbd696f61d4dcc58b1d3301431e45d39ccb52064c8c87c12c3e45b8",
+    "proposed/harness.md": "f0e11c5e90fe9584747e35994e5fb5118cbfb4c8c8e48284a721af203c0c63d4",
+    "proposed/profile.md": "3fba656da9e384a5b7c3fd8d3c3e243cfe155ebb948d39aaaa26f16c45c39231",
+    "proposed/profiles/fixture.md": "68ffa366bca5f6eece7969a0e3dc54cfcebca7ff55d8c29ee9b2dde663cd83cc",
+    "proposed/profiles/production.md": "b881190469e3b451ea0db213165938c2a438bcc279390d2a5896bbff95790d3a",
+    "proposed/workflow.md": "2ae1e466a4dcc154295a288aa1c7364388ae010e76d8017eec1ce9445e1e8b14"
+  },
+  "native_behavioral_trials": 0,
+  "future_expected_outputs_executed": false,
+  "admitted_design_blob": "4be72ef1a3df688d0c841f3587d6ff48bcdbebbe",
+  "filename_rule_sources": {
+    "revision": "cbcfd090ae48b4df6e62edd5913aada151c1cd2a",
+    "documents": [
+      "docs/bundles.md:28",
+      "src/prosiform/cli.py:4353"
+    ],
+    "rule": "Matched declaration spellings sorted by Unicode code point; each name percent-encoded; names joined by +; raw selector diagnostic sorting adds no filename input."
+  },
+  "independent_review": {
+    "status": "PASS",
+    "actual_model": "claude-sonnet-5-5",
+    "receipt": "review-03.json",
+    "reviewed_public_packet_sha256": "cda59f06c2694393e793b5a2387076488ce02b138c35fc710fcadb4e17a8ca72",
+    "scope": "Public supplied document contract and specimens only; no native behavior trial.",
+    "initial_attempt": "180-second timeout, exit 124, no response or usage receipt; not review evidence."
+  }
+}

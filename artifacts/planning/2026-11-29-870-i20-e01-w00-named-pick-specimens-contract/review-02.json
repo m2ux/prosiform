@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 39837,
+  "stop_reason": "end_turn",
+  "session_id": "cea9f56b-0037-4e29-ba19-e280bb57dd41",
+  "total_cost_usd": 0.101246,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 11373,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5575,
+    "output_tokens_details": {
+      "thinking_tokens": 4653
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 11373,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5575,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 11373,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 11373
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 5575,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 11373,
+      "webSearchRequests": 0,
+      "costUSD": 0.101246,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 4653,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 11373,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "**REQUEST CHANGES**\n\nThe nine earlier findings are resolved in the revised texts. Four contract gaps remain.\n\n1. **Cardinality versus union-conflict precedence is undefined.**\n   - The contract's three phases (selectors, picks, cardinality/dispatch limit) never place the layout/routing union-conflict check.\n   - Matrix R04 (`codex, claude, fixture`) and R05 expect `E_ALTERNATIVE_UNRESOLVED`. In the workflow, `codex` and `claude` both substitute `harness.md` with different targets, so the same input is also a routing conflict, which the table maps to `E_INVALID_USAGE`.\n   - R27/R28 and B05 expect `E_INVALID_USAGE` for conflicts.\n   - Nothing says that same-group multiplicity pre-empts the conflict check, or whether both are reported. The code returned for R04/R05 is therefore contradictory under the stated rules. Add the conflict check to the ordered phases and state its precedence relative to same-group counting.\n\n2. **Alternative-name uniqueness is not stated for normalized collisions.**\n   - The contract says picks and names use trim and case-fold matching. It never says that two preset keys in one document which normalize to the same name, for example `Codex` and `codex`, are malformed metadata or are ambiguous.\n   - Unique alternative names were an earlier finding. The only related rules cover commas, reserved `?` names and one-group membership. Without a collision rule, `--pick codex` and a `codex` title can match two alternatives.\n\n3. **Selector ordering for malformed tokens is underspecified.**\n   - \"First invalid selector in normalized token lexical order\" assumes every token has a normalized form.\n   - Tokens such as `? harness` and `??harness`, and tokens containing control or operator characters, have no defined normalization.\n   - R12 and R29 do not say how a malformed token sorts against unknown, irrelevant or fixed requests. State the sort key, for example trimmed, case-folded raw token.\n\n4. **Verification status still mixes tenses.**\n   - The matrix says the 44 hashes were \"verified in W00\" before the review. The Verification Boundary says W00 \"checks\" hashes and bindings, and that another model family \"reviews\".\n   - Completed and pending items are not cleanly separated. List which W00 checks are complete and which are pending, so the document-review status is unambiguous.\n\nEverything else is consistent. This covers the code and exit pairings for source versus entry selector defects, publication-time relevance (P08a/P08b), layout-only relevance (N21\u2013N23), group aggregation, selector/pick/cardinality precedence, literal names (R26a), reserved and comma-containing names, and the dispatch count exclusion.",
+  "ttft_ms": 32925,
+  "type": "result",
+  "duration_ms": 39962,
+  "uuid": "165f0338-4dd2-4d41-ad30-edb3104894f2",
+  "ttft_stream_ms": 847,
+  "time_to_request_ms": 122,
+  "first_content_frame_ms": 847,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

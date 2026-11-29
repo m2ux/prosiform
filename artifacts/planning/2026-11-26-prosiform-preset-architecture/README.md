@@ -12,7 +12,7 @@ Historical source and bundle controls retain their recorded bytes. The current i
 
 The [confirmed epic map](named-selector-renumber-map.md) makes choices E01 #870, ledger E02 #868 and imports E03 #869, retaining issue URLs and delivered commit links.
 
-The user adds named ?group requests to E01. [Plan and task ownership](named-selectors-plan.md) and [candidate source/result files](specimens/named-selectors/README.md) cover independent harness/profile choices. E01 W00 scrutinises the added forms before contract changes; The user prioritises E01 ahead of the remaining features; the task graph and later integration owners are updated while lanes and task numbers stay fixed.
+The user adds named ?group requests to E01. [Plan and task ownership](named-selectors-plan.md) and [scrutinized source/result files](specimens/named-selectors/README.md) cover independent harness/profile choices. E01 W00 records its scrutiny before admitting the [group contract](choice-groups-contract.md); the user prioritises E01 ahead of the remaining features; the task graph and later integration owners are updated while lanes and task numbers stay fixed.
 
 ## Artifacts
 
@@ -25,7 +25,9 @@ The user adds named ?group requests to E01. [Plan and task ownership](named-sele
 | [named-selector-validation.json](named-selector-validation.json) | Saved-context format, coverage and dependency checks |
 | [named-selector-readback.json](named-selector-readback.json) | Confirmed issue titles, priorities and preserved board statuses |
 | [named-selector-links.json](named-selector-links.json) | Actual Markdown navigation checks after folder renumbering |
-| [specimens/named-selectors/README.md](specimens/named-selectors/README.md) | Candidate named-selector files and their pending scrutiny |
+| [specimens/named-selectors/README.md](specimens/named-selectors/README.md) | Completed public source/result scrutiny and support boundary |
+| [choice-groups-contract.md](choice-groups-contract.md) | Admitted local-group, selector, cardinality and publication rules |
+| [choice-groups-matrix.md](choice-groups-matrix.md) | Historical controls and future selection/refusal expectations |
 | [decisions.md](decisions.md) | Rulings, the lane map, joins and conventions |
 | [design.md](design.md) | Proposed forms and the design link rule |
 | [draft-metadata.json](draft-metadata.json) | Identities, priorities, lanes and task counts |

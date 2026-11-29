@@ -5,25 +5,88 @@
       "harness": "codex",
       "profile": "fixture",
       "harness_source": "harness-codex.md",
-      "profile_source": "profiles/fixture.md"
+      "profile_source": "profiles/fixture.md",
+      "picks": [
+        "codex",
+        "fixture"
+      ],
+      "selected_presets": [
+        "codex",
+        "fixture"
+      ],
+      "excluded_sources": [
+        "harness-claude.md",
+        "profiles/production.md"
+      ],
+      "bundle_file": "workflow-codex+fixture.bundle.md"
     },
     {
       "harness": "codex",
       "profile": "production",
       "harness_source": "harness-codex.md",
-      "profile_source": "profiles/production.md"
+      "profile_source": "profiles/production.md",
+      "picks": [
+        "codex",
+        "production"
+      ],
+      "selected_presets": [
+        "codex",
+        "production"
+      ],
+      "excluded_sources": [
+        "harness-claude.md",
+        "profiles/fixture.md"
+      ],
+      "bundle_file": "workflow-codex+production.bundle.md"
     },
     {
       "harness": "claude",
       "profile": "fixture",
       "harness_source": "harness-claude.md",
-      "profile_source": "profiles/fixture.md"
+      "profile_source": "profiles/fixture.md",
+      "picks": [
+        "claude",
+        "fixture"
+      ],
+      "selected_presets": [
+        "claude",
+        "fixture"
+      ],
+      "excluded_sources": [
+        "harness-codex.md",
+        "profiles/production.md"
+      ],
+      "bundle_file": "workflow-claude+fixture.bundle.md"
     },
     {
       "harness": "claude",
       "profile": "production",
       "harness_source": "harness-claude.md",
-      "profile_source": "profiles/production.md"
+      "profile_source": "profiles/production.md",
+      "picks": [
+        "claude",
+        "production"
+      ],
+      "selected_presets": [
+        "claude",
+        "production"
+      ],
+      "excluded_sources": [
+        "harness-codex.md",
+        "profiles/fixture.md"
+      ],
+      "bundle_file": "workflow-claude+production.bundle.md"
     }
+  ],
+  "scope": "Hand-written future outcomes for E01; no compiler or native acceptance.",
+  "requests": [
+    "?harness, ?profile",
+    "?"
+  ],
+  "fixed_open_requests": [
+    "codex, ?profile",
+    "claude, ?profile",
+    "fixture, ?harness",
+    "production, ?harness"
   ]
 }

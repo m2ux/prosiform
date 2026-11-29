@@ -1,18 +1,61 @@
-HAND-WRITTEN EXPECTATIONS FOR W00 SCRUTINY; NOT ACTUAL BUNDLER OUTPUT
+HAND-WRITTEN EXPECTATIONS AFTER W00 SCRUTINY; NOT ACTUAL BUNDLER OUTPUT
 
-pf '[Workflow](workflow.md "?harness, ?profile")' --pick codex --pick fixture
-  Expected: codex in harness; fixture in profile; exactly those two routed sources.
+Run these future commands from proposed/. The outer label of a positional
+link entry supplies no source-link operator restriction. The source entry.md
+defers workflow.md; it is not itself the entry that receives workflow picks.
 
-pf '[Workflow](workflow.md "codex, ?profile")' --pick production
-  Expected: codex remains fixed; production answers the profile request.
+N05: pf '[Workflow](workflow.md "?harness, ?profile")' --pick codex --pick fixture
+  Expected exit 0: codex in harness; fixture in profile; exactly those routed
+  sources. Equal effective selection to the explicit title "codex, fixture".
 
-pf '[Workflow](workflow.md "?")' --pick claude --pick fixture
-  Expected: the bare request resolves the same group model.
+N08: pf '[Workflow](workflow.md "codex, ?profile")' --pick production
+  Expected exit 0: codex fixed; production answers profile only.
 
-An unknown ?missing selector is refused naming the missing local group.
-A missing profile pick is refused naming profile and its alternatives.
-codex, ?harness, ?profile is refused for contradicting a fixed harness group.
-Two picks from one group are refused naming both values and their group.
-A dispatch with both ?harness and ?profile open is refused, with a remedy per open group.
-A dispatch with codex fixed and ?profile open preserves codex on each published choice.
-A deferred link preserves both ?harness and ?profile until its entry picks them.
+N07: pf '[Workflow](workflow.md "?")' --pick claude --pick production
+  Expected exit 0: bare request answers the same local group model.
+
+N14: pf '[Profile](workflow.md#profile-only "?profile")' --pick fixture
+  Expected exit 0: profile relevant; harness irrelevant and unrequested.
+
+N15: pf workflow.md#notes
+  Expected exit 0: no routed link, no alternative required.
+
+R01: pf '[Workflow](workflow.md "codex")'
+  Expected E_ALTERNATIVE_UNRESOLVED, exit 2, naming profile and its choices.
+
+R06: pf '[Workflow](workflow.md "?harness, ?profile")' --pick codex
+  Expected E_ALTERNATIVE_UNRESOLVED, exit 2: add one profile pick.
+
+R08: pf '[Workflow](workflow.md "?missing, ?profile")'
+  Expected E_INVALID_USAGE, exit 2: name a declared complete relevant group.
+
+R10: pf '[Workflow](workflow.md "codex, ?harness, ?profile")'
+  Expected E_INVALID_USAGE, exit 2: remove contradictory harness request or fix.
+
+R13: pf '[Workflow](workflow.md "?harness, ?profile")' --pick codex --pick claude
+  Expected E_INVALID_USAGE, exit 2: two harness picks; give one per open group.
+
+R15: pf '[Workflow](workflow.md "codex, ?profile")' --pick claude
+  Expected E_INVALID_USAGE, exit 2: harness is fixed; pick fixture or production.
+
+R18: pf '[Workflow](workflow.md "?harness, ?profile")' --pick 'codex, fixture'
+  Expected E_INVALID_USAGE, exit 2: each occurrence names one complete member.
+
+Source-link expectations (these are written-title mutations, not commands):
+P01: [⇉ Workflow](workflow.md "codex, ?profile")
+  Two child choices in profile declaration order: codex+fixture and
+  codex+production. Both retain every fixed and ordinary selected preset.
+  Filenames preserve the current public naming rule: workflow-codex+fixture.bundle.md
+  and workflow-codex+production.bundle.md; published URLs escape filename bytes.
+P04: [⇉ Workflow](workflow.md "?harness, ?profile")
+  E_ALTERNATIVE_UNRESOLVED, exit 2; remedy per group to fix all but one.
+P06: [¬ Workflow](workflow.md "?harness, ?profile")
+  Preserve both requests, rebased destination and the existing carried-name
+  rules. A later run supplies one pick each.
+P07: [¬ Workflow](workflow.md "codex, ?profile")
+  Preserve fixed codex and requested profile.
+R20: [¬ Workflow](workflow.md "?missing, ?profile")
+  E_UNSUPPORTED_CONSTRUCT, exit 1 at the source link; correct the unknown group.
+
+The full declaration, scope, normalization, brief-independence and refusal
+matrix is ../../choice-groups-matrix.md from this specimen's root.

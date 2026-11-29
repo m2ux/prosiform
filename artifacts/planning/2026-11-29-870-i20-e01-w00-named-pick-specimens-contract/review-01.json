@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 12119,
+  "stop_reason": "end_turn",
+  "session_id": "6e36016c-9ce3-42ac-8af6-127b59f8617a",
+  "total_cost_usd": 0.055122,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 10247,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1413,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 10247,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1413,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 10247,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 10247
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 1413,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 10247,
+      "webSearchRequests": 0,
+      "costUSD": 0.055122,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 10247,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "**REQUEST CHANGES**\n\n1. **Diagnostic code mismatch for selector defects (contract vs. matrix).** The contract table assigns entry selector defects to `E_INVALID_USAGE` (exit 2) and source-title defects to `E_UNSUPPORTED_CONSTRUCT` (exit 1). Matrix rows R08\u2013R12 and R15 (all entry rows) agree. However, R20 says \"Any R08\u2013R12 defect in a permitted deferred source link\" gets `E_UNSUPPORTED_CONSTRUCT`, which includes R11 (bare `?` with nothing open). The contract's source-defect row lists only unknown, irrelevant, fixed or malformed selectors. A bare request with no open group is \"invalid\" without a code for the source case. Name it explicitly.\n\n2. **Bare `?` on a deferral.** The contract says a bare `?` with no remaining relevant group is invalid. A deferral's relevance is evaluated on the target's selected content, which may be unknown at authoring time (for example, N15 `#notes`). State whether a source-side bare `?` is checked at publication or only at the later entry.\n\n3. **Relevance of a named request when the alternative changes only layout.** \"Relevant\" covers routing and layout pairs. N14/R09 only cover routing. Add a layout-only case, or confirm that the existing rules cover it.\n\n4. **R07 conflicts with the contract on the unresolved-request remedy.** The contract says missing picks \"request one `--pick` for that group.\" R07 says the harness needs its pick and the profile \"needs an explicit choice\". The profile group is relevant, neither fixed nor requested, and so fails as cardinality. The one-run report must say whether both defects are published together. The contract says several missing groups are reported together for picks only. State the ordering and aggregation when pick-missing and cardinality-missing defects co-occur. Two implementations could emit one versus both.\n\n5. **Precedence among entry refusals.** An entry can contain a fixed-group request, an invalid pick, and a missing pick at once (R10 with picks). The contract does not say whether all defects are reported or only the first. Specify aggregation or ordering. Because all codes are `E_INVALID_USAGE` versus `E_ALTERNATIVE_UNRESOLVED`, the exit code is the same, but the code name differs, so determinism matters.\n\n6. **`--pick` matching and a duplicate-named alternative.** \"Declared alternative of the entry document\" is clear. But if the same alternative name appears in two groups (names are unique per document as presets, so probably impossible), say so. Also, alternative names containing commas become multiple tags under title splitting, yet `--pick` is \"exactly one complete name\". State that an alternative whose declared name has several comma tags cannot be picked, or how it is handled.\n\n7. **Trim-only versus fold equivalence for `?` reserved names.** Reserved names are \"trimmed spelling begins with `?`\". Confirm that a name with a leading `?` after a title-tag comma split cannot be written at all, since the name is split on commas. That is fine, but a `?`-prefixed name inside a comma list should be tested (R24 covers only single names).\n\n8. **Dispatch fixed-open count vs. irrelevant groups.** \"May leave exactly one relevant group open\" while a dispatch with `?profile` where profile is irrelevant: the contract covers the irrelevant refusal, but not whether an irrelevant named request in a dispatch counts as an open group for the \"exactly one\" limit. Clarify.\n\n9. **Status honesty.** B07 cites \"installed 0.37.0 check\", but the user context says the current text refuses mappings at 0.37.0. That is consistent. The expected bindings.json is labeled as hand-written, which is good. The matrix says \"44 hash entries verified in W00\" as an actual result while W00 is also the review under way. Reword it to say the verification was completed before this review, or mark it as pending.\n\n10. **Rows N17\u2013N20 and R-mutations** are described as \"not written files,\" so claims of \"expected\" coverage are clear. Fine.\n\nNo finding on independent exclusivity, group normalization, literal path punctuation, fixed-binding preservation, or the brief rules beyond the items above.",
+  "ttft_ms": 12207,
+  "type": "result",
+  "duration_ms": 12228,
+  "uuid": "bba6d257-955a-46d3-b3e7-cac03b5cc9af",
+  "ttft_stream_ms": 877,
+  "time_to_request_ms": 107,
+  "first_content_frame_ms": 877,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

@@ -1,6 +1,6 @@
 # Named Pick Selectors
 
-Status: planned in I20 E01. These source and expected-result files are candidates; they are not implemented or accepted contract text. E01 W00 owns scrutiny before its contract changes. E00's completed scrutiny and the frozen 0.36.0 controls remain recorded as delivered.
+Status: E01 W00 admits the local-group contract after public source/result scrutiny. E01 implementation remains planned. Expected-result files are hand-written future outcomes, not compiler output or native acceptance. E00's completed scrutiny and the frozen 0.36.0 controls retain their delivered evidence.
 
 ## Goal
 
@@ -36,10 +36,10 @@ The harness group offers codex and claude; the profile group offers fixture and 
 | E01 W04 | List the group identities that named selectors address | AC8 |
 | E01 W05 | Observe one representative changed named-pick path within the existing four-context bound | AC9 |
 
-## Candidate Files
+## Scrutinized Files
 
-[Source entry](specimens/named-selectors/proposed/entry.md), [workflow](specimens/named-selectors/proposed/workflow.md), [expected binding matrix](specimens/named-selectors/expected/bindings.json) and [invocations/refusals](specimens/named-selectors/expected/picks.txt) are written for scrutiny. [The specimen README](specimens/named-selectors/README.md) identifies their status. No proposed result is labelled actual bundler output.
+[Source entry](specimens/named-selectors/proposed/entry.md), [workflow](specimens/named-selectors/proposed/workflow.md), [expected binding matrix](specimens/named-selectors/expected/bindings.json) and [invocations/refusals](specimens/named-selectors/expected/picks.txt) are retained with the completed W00 scrutiny ruling. [The specimen README](specimens/named-selectors/README.md) identifies their provenance and support boundary. The [group contract](choice-groups-contract.md) owns the rules and the [group matrix](choice-groups-matrix.md) maps the cases. No proposed result is labelled actual bundler output.
 
 ## Scope Of This Plan Change
 
-The request is folded into existing rows and criteria. Task numbers, lanes and the bounded observation allowance retain their recorded values. Prerequisites and priority labels implement the user's E01-first order: E01=3, E02=2, E03=1. E01 ships first without ledger/import implementation. E02 W01 projects E01 selection facts and W02 aligns the accepted ledger clauses at admission; E03 W02 integrates pure imports with groups, the ledger and the existing listing. Imports carry no choice roles. F44 is a separate declaration-rule issue. No implementation, release, native evaluation or board advancement is authorized by this planning update.
+The request is folded into existing rows and criteria. Task numbers, lanes and the bounded observation allowance retain their recorded values. Prerequisites and priority labels implement the user's E01-first order: E01=3, E02=2, E03=1. E01 ships first without ledger/import implementation. E02 W01 projects E01 selection facts and W02 aligns the accepted ledger clauses at admission; E03 W02 integrates pure imports with groups, the ledger and the existing listing. Imports carry no choice roles. F44 is a separate declaration-rule issue. This record admits group clauses only. Product implementation, release evidence and the bounded native observation belong to their declared later rows.

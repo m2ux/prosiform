@@ -15,4 +15,18 @@ prosiform:
 ---
 # Workflow
 
+## Both
+
 Use [harness](harness.md) with [profile](profile.md).
+
+## Harness Only
+
+Use [harness](harness.md).
+
+## Profile Only
+
+Use [profile](profile.md).
+
+## Notes
+
+This synthetic section has no routed link.

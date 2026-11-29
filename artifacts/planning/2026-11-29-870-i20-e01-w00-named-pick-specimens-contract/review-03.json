@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 27886,
+  "stop_reason": "end_turn",
+  "session_id": "cbd92419-3210-418c-a36b-ec220a0ec5b9",
+  "total_cost_usd": 0.100108,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14991,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4014,
+    "output_tokens_details": {
+      "thinking_tokens": 3332
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 14991,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4014,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14991,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 14991
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 4014,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 14991,
+      "webSearchRequests": 0,
+      "costUSD": 0.100108,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3332,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 14991,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "**PASS**\n\nI found no unresolved contradictions across the contract, matrix, specimens and filename wording.\n\n- **Phase order:** The contract, matrix (R29\u2013R31) and working design all give the same four phases (selectors, picks, cardinality and open-group count, then preset-union conflicts). Raw-token lexical order applies only to selector diagnostics, and pick order is command-line order.\n- **Diagnostic codes:** Source-title selector defects (R20, P08a, P08b) use `E_UNSUPPORTED_CONSTRUCT` with exit 1. Entry selector and pick defects (R08\u2013R19) use `E_INVALID_USAGE` with exit 2. This matches the contract table.\n- **Alternative-name collisions:** The contract, R24/R24a and the working design agree. Normalized identity collisions fail across groups with `E_INVALID_CONVERSION_METADATA`, and comma-containing keys are malformed.\n- **Ordinary and stub scope:** Dispatch relevance uses the current entry map. Deferral validates in the later-entry context without the caller's stub pairs. The contract, working design, P08a/P08b, P09 and P17a all say this.\n- **Filename identity:** All the filename wording is aligned: declared spelling, Unicode code-point sort, per-name percent-encoding, `+` join. Group identifiers and diagnostic token order add no filename input. The working-design table, the `quote(name, safe=\"\")` evidence and the `bindings.json` bundle names (`codex+fixture`, `claude+production`, and so on) agree. The sorted order of the specimen names is correct.\n- **Verification facts:** The matrix keeps completed verification (the 44 hash entries and the W00 record) separate from future implementation rows.\n\nNon-blocking wording note: the working design says a picking dispatch leaves \"at most one\" group open. The contract says \"exactly one\", with zero open being a fixed dispatch. The behavior is the same, so this is not a contradiction. Aligning the phrase would remove any ambiguity.",
+  "ttft_ms": 23352,
+  "type": "result",
+  "duration_ms": 28010,
+  "uuid": "3d6ac472-c649-4ef6-a513-7d72d7f3bc38",
+  "ttft_stream_ms": 629,
+  "time_to_request_ms": 122,
+  "first_content_frame_ms": 629,
+  "queued_turn_count": 0,
+  "result_index": 0
+}
