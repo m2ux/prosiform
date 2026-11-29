@@ -68,7 +68,7 @@ The [child source](../fixtures/run-substitution-scope/codex-production/source/ch
 To reproduce the first case with a build of this source, run from its `source` directory:
 
 ```text
-pf -o out '[Entry](entry.md "codex, production")'
+pf '[Entry](entry.md "codex, production")'
 ```
 
 The command exits `0` and publishes the two byte-checked bundles above. Each manifest supplies its exact invocation; the repository corpus runs all four. These fixtures inspect public synthetic text and start no application operation or agent trial. A [deferred workflow](../fixtures/run-substitution-scope/deferred-workflow-boundary/manifest.toml) remains a separate run, and a [fresh deferred profile](../fixtures/run-substitution-scope/fresh-deferred-profile/manifest.toml) demonstrates its own selection. [The substitution mapping](#the-substitution-mapping) owns their boundary.
