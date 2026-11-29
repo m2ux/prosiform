@@ -76,6 +76,16 @@ verify('immutable reproduction guard', guard.returncode != 0 and 'Evidence is im
 
 primitives = read('primitive-results.json')['observations']
 verify('in-domain primitive outcomes', len([p for p in primitives if p['matched']]) == 17 and [p['id'] for p in primitives if not p['matched']] == ['fragment-key-owner'], '17 matches and one retained out-of-domain method probe')
+primitive_provenance = read('primitive-method-provenance.json')
+verify('original primitive receipt identity', digest(RECORD / primitive_provenance['receipt']) == primitive_provenance['receipt_sha256'], primitive_provenance['receipt_sha256'])
+verify('original primitive method identity', digest(RECORD / primitive_provenance['executed_method']) == primitive_provenance['executed_method_sha256'], primitive_provenance['executed_method_sha256'])
+fresh_primitives = read('primitive-reproduction/primitive-results.json')
+verify('fresh primitive observations', fresh_primitives['observations'] == primitives and fresh_primitives['module_sha256'] == read('primitive-results.json')['module_sha256'], '18 identical observations and accepted compiler module hashes')
+verify('fresh primitive method identity', fresh_primitives['method_sha256'] == digest(RECORD / 'proofs.py') == digest(RECORD / 'primitive-reproduction/proofs.py'), fresh_primitives['method_sha256'])
+before = {str(p.relative_to(RECORD)): digest(p) for p in RECORD.rglob('*') if p.is_file()}
+proof_guard = subprocess.run(['/home/mike1/.local/share/uv/tools/prosiform/bin/python', str(RECORD / 'proofs.py')], text=True, capture_output=True)
+after = {str(p.relative_to(RECORD)): digest(p) for p in RECORD.rglob('*') if p.is_file()}
+verify('immutable primitive guard', proof_guard.returncode != 0 and 'Primitive evidence is immutable' in proof_guard.stderr and before == after, {'exit': proof_guard.returncode, 'receipt_files_untouched': before == after})
 verify('no native trials', results['native_trials'] is False, False)
 
 authored_docs = [SCOPE / 'design.md', SCOPE / 'matrix.md', SCOPE / 'scrutiny.md', SCOPE / 'specimens/README.md', RECORD / 'README.md', RECORD / 'analysis.md', RECORD / 'observations.md', RECORD / 'failures.md']
@@ -103,7 +113,7 @@ untracked = subprocess.check_output(['git', '-C', str(ROOT), 'ls-files', '--othe
 record_prefix = str(RECORD.relative_to(ROOT)) + '/'
 verify('declared maintained-file scope', all(path in maintained or path.startswith(record_prefix) for path in changed + untracked), sorted(set(changed + untracked) - maintained)[:5])
 
-payload = {'status': 'W00 evidence integrity checks pass; production acceptance remains outside this unit', 'compiler_observations': 33, 'fresh_reproduced_observations': 31, 'hash_checked_case_files': case_files, 'in_domain_primitive_matches': 17, 'resolved_out_of_domain_probes': 1, 'local_links_checked': link_count, 'native_trials': False, 'checks': checks}
+payload = {'kind': 'derived integrity summary; regenerable without changing original receipts', 'status': 'W00 evidence integrity checks pass; production acceptance remains outside this unit', 'compiler_observations': 33, 'fresh_reproduced_observations': 31, 'fresh_primitive_observations': 18, 'hash_checked_case_files': case_files, 'in_domain_primitive_matches': 17, 'resolved_out_of_domain_probes': 1, 'local_links_checked': link_count, 'native_trials': False, 'checks': checks}
 (RECORD / 'validation.json').write_text(json.dumps(payload, indent=2) + '\n')
 if Path(__file__).resolve() != RECORD / 'validate.py':
     (RECORD / 'validate.py').write_text(Path(__file__).read_text())

@@ -14,6 +14,7 @@ The accepted source is dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f. This record est
 | [compiler-identity.json](compiler-identity.json) | Accepted compiler paths/hashes and installed release identity |
 | [contract-expectations.json](contract-expectations.json) | Authored entry/layer requirements |
 | [executed-method-d0224cbc37454a20dca593a401d0a013b41131dbaf125d3ad2e4496969eedca0.py](executed-method-d0224cbc37454a20dca593a401d0a013b41131dbaf125d3ad2e4496969eedca0.py) | Retained evidence method |
+| [executed-proof-3c398c6b7462542bb0d12dd497acfef1d702bda9db6e9179cdd59fe16b98bc3a.py](executed-proof-3c398c6b7462542bb0d12dd497acfef1d702bda9db6e9179cdd59fe16b98bc3a.py) | Retained evidence method |
 | [failed-method-v1.py](failed-method-v1.py) | Retained first relevance method |
 | [failures.md](failures.md) | Failed observations, method corrections and unsupported boundaries |
 | [historical-hashes.json](historical-hashes.json) | Historical specimens before maintained documentation edits |
@@ -374,6 +375,9 @@ The accepted source is dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f. This record est
 | [observations/writer-selected-over-default/stderr](observations/writer-selected-over-default/stderr) | Actual compiler diagnostic stream |
 | [observations/writer-selected-over-default/stdout](observations/writer-selected-over-default/stdout) | Actual compiler standard output |
 | [observations.md](observations.md) | Every actual source and emitted bundle |
+| [primitive-method-provenance.json](primitive-method-provenance.json) | Evidence checks, hashes or expectations |
+| [primitive-reproduction/primitive-results.json](primitive-reproduction/primitive-results.json) | Evidence checks, hashes or expectations |
+| [primitive-reproduction/proofs.py](primitive-reproduction/proofs.py) | Retained evidence method |
 | [primitive-results.json](primitive-results.json) | Actual primitive observations and resolved out-of-domain probe |
 | [proofs.py](proofs.py) | Accepted lexical, lookup and layer-owner probes |
 | [reconstructed-failed-method-v2.py](reconstructed-failed-method-v2.py) | Retained evidence method |

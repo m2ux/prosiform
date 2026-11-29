@@ -1,0 +1,7 @@
+{
+  "receipt": "primitive-results.json",
+  "receipt_sha256": "4dd39c4a75306ba9045e32e2e8e9574c89e58e05224a094fe185307c5660cab9",
+  "executed_method": "executed-proof-3c398c6b7462542bb0d12dd497acfef1d702bda9db6e9179cdd59fe16b98bc3a.py",
+  "executed_method_sha256": "3c398c6b7462542bb0d12dd497acfef1d702bda9db6e9179cdd59fe16b98bc3a",
+  "identity_note": "Exact proof source retained before the reproduction guard edit; this sidecar preserves the original receipt bytes, which contain no runtime method hash."
+}

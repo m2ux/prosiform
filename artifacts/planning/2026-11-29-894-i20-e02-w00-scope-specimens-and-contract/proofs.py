@@ -8,6 +8,11 @@ import sys
 
 SOURCE = Path('/home/mike1/projects/dev/md-composer/.project/main/.worktrees/pr/896-2e49afdf359f')
 RECORD = Path('/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract')
+if len(sys.argv) > 2 and sys.argv[1] == '--fresh-root':
+    RECORD = Path(sys.argv[2]).resolve()
+if (RECORD / 'primitive-results.json').exists():
+    raise FileExistsError('Primitive evidence is immutable; use --fresh-root with an unused output directory')
+RECORD.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(SOURCE / 'src'))
 from prosiform import cli
 from prosiform.closure import Reference, Substitution
@@ -78,6 +83,7 @@ check('conflict-related-origin', 'cli.disagreeing', [one.line for one in failure
 check('conflict-keeps-first-map', 'cli.layer', layer[whole].substitute.path, 'profiles/fixture.md')
 
 payload = {'mode': 'accepted-source primitive observations; no three-layer production implementation',
+           'method_sha256': digest(Path(__file__)),
            'module_sha256': {str(path.relative_to(SOURCE)): digest(path) for path in [SOURCE / 'src/prosiform/cli.py', SOURCE / 'src/prosiform/closure.py']},
            'observations': observations,
            'unsupported': ['Three independently attributed trial/configuration/writer layers', 'Retention of all equal contribution origins: cli.layer retains the first equal route', 'Candidate inactive/cached activation guards', 'Run-pair-specific diagnostics']}

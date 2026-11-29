@@ -21,6 +21,8 @@ The original 33 observations and their source/output hashes remain fixed. The fi
 
 The final reproduction method refuses an existing observation tree before writing. Use its --fresh-root option with an unused destination. A separate fresh reproduction contains 31 active observations; its status, source hashes and emitted bundle hashes match their frozen originals. The two superseded failed probes stay in the original set and are not regenerated. [Validation](validation.json) checks the overwrite guard and all reproduction identities.
 
+The primitive method also refuses an existing receipt and accepts an explicit --fresh-root destination. [Primitive provenance](primitive-method-provenance.json) binds the unmodified original receipt to its exact retained executed source. The [fresh primitive receipt](primitive-reproduction/primitive-results.json) retains identical observations under the guarded method. Validation summaries are derived checks and may be regenerated; original compiler and primitive receipts remain fixed.
+
 Frozen generated YAML sources retain a blank after the prosiform colon before a line break. The full diff whitespace check reports those source bytes; authored prose and methods pass a whitespace check that excludes raw observation snapshots. Rewriting those bytes would change the observed source hashes.
 
 All compiler failures publish no bundle set. Successful candidate output establishes compiler-seam feasibility alone. No native inference, application service or private classifier data is involved.

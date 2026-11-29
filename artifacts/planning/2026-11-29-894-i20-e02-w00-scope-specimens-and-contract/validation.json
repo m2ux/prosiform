@@ -1,11 +1,13 @@
 {
+  "kind": "derived integrity summary; regenerable without changing original receipts",
   "status": "W00 evidence integrity checks pass; production acceptance remains outside this unit",
   "compiler_observations": 33,
   "fresh_reproduced_observations": 31,
+  "fresh_primitive_observations": 18,
   "hash_checked_case_files": 223,
   "in_domain_primitive_matches": 17,
   "resolved_out_of_domain_probes": 1,
-  "local_links_checked": 945,
+  "local_links_checked": 954,
   "native_trials": false,
   "checks": [
     {
@@ -3406,6 +3408,34 @@
       "detail": "17 matches and one retained out-of-domain method probe"
     },
     {
+      "check": "original primitive receipt identity",
+      "passed": true,
+      "detail": "4dd39c4a75306ba9045e32e2e8e9574c89e58e05224a094fe185307c5660cab9"
+    },
+    {
+      "check": "original primitive method identity",
+      "passed": true,
+      "detail": "3c398c6b7462542bb0d12dd497acfef1d702bda9db6e9179cdd59fe16b98bc3a"
+    },
+    {
+      "check": "fresh primitive observations",
+      "passed": true,
+      "detail": "18 identical observations and accepted compiler module hashes"
+    },
+    {
+      "check": "fresh primitive method identity",
+      "passed": true,
+      "detail": "0e88f36f3074e6fa09df401fa2fa058f37e0235ac40b5e2feb888d21dc6dd022"
+    },
+    {
+      "check": "immutable primitive guard",
+      "passed": true,
+      "detail": {
+        "exit": 1,
+        "receipt_files_untouched": true
+      }
+    },
+    {
       "check": "no native trials",
       "passed": true,
       "detail": false
@@ -3713,6 +3743,11 @@
       "check": "local link: artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/README.md -> executed-method-d0224cbc37454a20dca593a401d0a013b41131dbaf125d3ad2e4496969eedca0.py",
       "passed": true,
       "detail": "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/executed-method-d0224cbc37454a20dca593a401d0a013b41131dbaf125d3ad2e4496969eedca0.py"
+    },
+    {
+      "check": "local link: artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/README.md -> executed-proof-3c398c6b7462542bb0d12dd497acfef1d702bda9db6e9179cdd59fe16b98bc3a.py",
+      "passed": true,
+      "detail": "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/executed-proof-3c398c6b7462542bb0d12dd497acfef1d702bda9db6e9179cdd59fe16b98bc3a.py"
     },
     {
       "check": "local link: artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/README.md -> failed-method-v1.py",
@@ -5515,6 +5550,21 @@
       "detail": "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/observations.md"
     },
     {
+      "check": "local link: artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/README.md -> primitive-method-provenance.json",
+      "passed": true,
+      "detail": "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/primitive-method-provenance.json"
+    },
+    {
+      "check": "local link: artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/README.md -> primitive-reproduction/primitive-results.json",
+      "passed": true,
+      "detail": "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/primitive-reproduction/primitive-results.json"
+    },
+    {
+      "check": "local link: artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/README.md -> primitive-reproduction/proofs.py",
+      "passed": true,
+      "detail": "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/primitive-reproduction/proofs.py"
+    },
+    {
       "check": "local link: artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/README.md -> primitive-results.json",
       "passed": true,
       "detail": "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/primitive-results.json"
@@ -7260,6 +7310,21 @@
       "detail": "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/failures.md"
     },
     {
+      "check": "local link: artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/analysis.md -> primitive-method-provenance.json",
+      "passed": true,
+      "detail": "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/primitive-method-provenance.json"
+    },
+    {
+      "check": "local link: artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/analysis.md -> primitive-reproduction/primitive-results.json",
+      "passed": true,
+      "detail": "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/primitive-reproduction/primitive-results.json"
+    },
+    {
+      "check": "local link: artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/analysis.md -> validation.json",
+      "passed": true,
+      "detail": "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/validation.json"
+    },
+    {
       "check": "local link: artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/observations.md -> results.json",
       "passed": true,
       "detail": "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/results.json"
@@ -8255,6 +8320,16 @@
       "detail": "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/validation.json"
     },
     {
+      "check": "local link: artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/failures.md -> primitive-method-provenance.json",
+      "passed": true,
+      "detail": "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/primitive-method-provenance.json"
+    },
+    {
+      "check": "local link: artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/failures.md -> primitive-reproduction/primitive-results.json",
+      "passed": true,
+      "detail": "/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/primitive-reproduction/primitive-results.json"
+    },
+    {
       "check": "evidence methods compile",
       "passed": true,
       "detail": 3
@@ -8265,9 +8340,9 @@
       "detail": [
         "artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/README.md",
         "artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/analysis.md",
-        "artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/compiler-identity.json",
-        "artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/contract-expectations.json",
-        "artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/executed-method-d0224cbc37454a20dca593a401d0a013b41131dbaf125d3ad2e4496969eedca0.py"
+        "artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/executed-proof-3c398c6b7462542bb0d12dd497acfef1d702bda9db6e9179cdd59fe16b98bc3a.py",
+        "artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/failures.md",
+        "artifacts/planning/2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/primitive-method-provenance.json"
       ]
     }
   ]
