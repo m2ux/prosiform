@@ -17,6 +17,9 @@ Task pull requests target their epic bases and merge after their observing check
 | [E01 W03](../2026-11-29-870-i20-e01-w03-public-two-axis-example/README.md) | Public two-axis examples and guide |
 | [E01 W04](../2026-11-29-870-i20-e01-w04-preset-listing-without-bundling/README.md) | W04 delivery scope and evidence |
 | [E01 W05](../2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/README.md) | W05 delivery scope and evidence |
+| [E01 architecture](../2026-11-29-896-local-choice-groups/architecture-overview.md) | Measured review structure and ordered paths |
+| [e01-graph.json](e01-graph.json) | Exact-head changed-symbol contexts and flow traces |
+| [e01-index-status.txt](e01-index-status.txt) | Exact-head index freshness |
 | [baseline.md](baseline.md) | Current-main repository check evidence |
 | [todos.md](todos.md) | Current delivery steps |
 | [plan-publication.json](plan-publication.json) | Saved issue identities and current plan validation |
