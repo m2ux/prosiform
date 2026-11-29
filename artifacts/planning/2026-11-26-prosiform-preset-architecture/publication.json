@@ -41,6 +41,24 @@
       "url": "https://github.com/m2ux/prosiform/issues/870"
     }
   },
-  "board_status": "Backlog",
-  "validation": "validation-results.json"
+  "validation": "named-selector-validation.json",
+  "board_statuses_by_issue": {
+    "867": "In Progress",
+    "868": "In Progress",
+    "869": "Backlog",
+    "870": "Backlog",
+    "890": "Done"
+  },
+  "named_selector_update": {
+    "date": "2026-11-29",
+    "planned": true,
+    "implemented": false,
+    "confirmed_epic_map": {
+      "E03": "E01",
+      "E01": "E02",
+      "E02": "E03"
+    },
+    "readback_confirmed": true,
+    "completed_ledger_contract_commit_preserved": true
+  }
 }

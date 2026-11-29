@@ -20,6 +20,10 @@ The user adds named ?group requests to E01. [Plan and task ownership](named-sele
 | --- | --- |
 | [named-selectors-plan.md](named-selectors-plan.md) | Named pick scope, existing task ownership and specimen gate |
 | [named-selector-todos.md](named-selector-todos.md) | Plan integration and publication checks |
+| [named-selector-renumber-map.md](named-selector-renumber-map.md) | Confirmed current identities, stable issue URLs and completed evidence |
+| [named-selector-validation.json](named-selector-validation.json) | Saved-context format, coverage and dependency checks |
+| [named-selector-readback.json](named-selector-readback.json) | Confirmed issue titles, priorities and preserved board statuses |
+| [named-selector-links.json](named-selector-links.json) | Actual Markdown navigation checks after folder renumbering |
 | [specimens/named-selectors/README.md](specimens/named-selectors/README.md) | Candidate named-selector files and their pending scrutiny |
 | [decisions.md](decisions.md) | Rulings, the lane map, joins and conventions |
 | [design.md](design.md) | Proposed forms and the design link rule |

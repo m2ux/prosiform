@@ -1,0 +1,63 @@
+{
+  "issues": [
+    {
+      "number": 867,
+      "title": "[I20] Preset Configuration: Effective Builds, Pure Reuse and Independent Local Choices",
+      "labels": [
+        "type:initiative",
+        "theme:python",
+        "bot:ai-assisted",
+        "priority: 1"
+      ],
+      "status": "In Progress"
+    },
+    {
+      "number": 868,
+      "title": "[I20:E02] Build Ledger: Each Bundle Identifies Its Effective Sources and Selections",
+      "labels": [
+        "type:epic",
+        "theme:python",
+        "bot:ai-assisted",
+        "priority: 2"
+      ],
+      "status": "In Progress"
+    },
+    {
+      "number": 869,
+      "title": "[I20:E03] Preset Imports: Pure Settings Retain Their Scope and Origins",
+      "labels": [
+        "type:epic",
+        "theme:python",
+        "bot:ai-assisted",
+        "priority: 1"
+      ],
+      "status": "Backlog"
+    },
+    {
+      "number": 870,
+      "title": "[I20:E01] Local Choice Groups: Independent Alternatives and Named Picks",
+      "labels": [
+        "type:epic",
+        "theme:python",
+        "bot:ai-assisted",
+        "priority: 3"
+      ],
+      "status": "Backlog"
+    },
+    {
+      "number": 890,
+      "title": "[I20:E00] Design Specimens: Each Proposed Form Scrutinised as Files Before Its Contract",
+      "labels": [
+        "type:epic",
+        "theme:python",
+        "bot:ai-assisted",
+        "priority: 4"
+      ],
+      "status": "Done"
+    }
+  ],
+  "titles_bodies_labels_verified": true,
+  "delivered_contract_commit_preserved": true,
+  "e00_remains_closed": true,
+  "statuses_not_changed": true
+}

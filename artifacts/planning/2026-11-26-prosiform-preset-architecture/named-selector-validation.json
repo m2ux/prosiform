@@ -1,5 +1,5 @@
 {
-  "scope": "Planning integration only; no feature implementation or native trials",
+  "scope": "User-confirmed named-selector plan and choices-first epic renumbering; no feature implementation or native trials",
   "issue_checks": [
     {
       "tool": "format.py",
@@ -47,5 +47,8 @@
     868,
     869,
     870
-  ]
+  ],
+  "saved_context": true,
+  "link_check": "named-selector-links.json",
+  "readback": "named-selector-readback.json"
 }
