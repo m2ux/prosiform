@@ -156,3 +156,7 @@ The actual explicit-selection rule is owned by cli.stub_off_entry. docs/glossary
 ## Compiler Caller Migration
 
 The active evals/diagram-following/workflow.py caller passes its existing parsed tokens to staked. Full make check exposed this exact typechecked caller. The edit changes no evaluation logic; the relevant existing eval harness runs deterministically with no paid native inference.
+
+## Independent Fixture Roots
+
+The one-off top-level run-substitution-scope witness is retired from the product tree because it enclosed independently running fixture roots. The maintained codex-fixture case supplies the same entry/child witness. Original source/output bytes remain in fit-checkpoint. Independent sibling fixtures keep the existing concurrent corpus runner and output ownership.

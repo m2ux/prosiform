@@ -1,0 +1,19 @@
+{
+  "retired_duplicate_paths": [
+    "main:fixtures/run-substitution-scope/expected/child.bundle.md",
+    "main:fixtures/run-substitution-scope/expected/entry-codex+fixture.bundle.md",
+    "main:fixtures/run-substitution-scope/manifest.toml",
+    "main:fixtures/run-substitution-scope/source/child.md",
+    "main:fixtures/run-substitution-scope/source/entry.md",
+    "main:fixtures/run-substitution-scope/source/harness-claude.md",
+    "main:fixtures/run-substitution-scope/source/harness-codex.md",
+    "main:fixtures/run-substitution-scope/source/harness.md",
+    "main:fixtures/run-substitution-scope/source/profiles/fixture.md",
+    "main:fixtures/run-substitution-scope/source/profiles/production.md",
+    "main:fixtures/run-substitution-scope/source/shape-only.md"
+  ],
+  "reason": "A fixture may not enclose independent subfixture roots; parent output collection races with sibling invocations.",
+  "maintained_witness": "fixtures/run-substitution-scope/codex-fixture/manifest.toml",
+  "historical_first_witness": "fit-checkpoint/candidate-untracked/fixtures/run-substitution-scope/",
+  "runtime_semantics_unchanged": true
+}
