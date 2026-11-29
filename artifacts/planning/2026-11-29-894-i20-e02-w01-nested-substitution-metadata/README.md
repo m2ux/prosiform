@@ -20,6 +20,9 @@ Implement canonical nested substitution metadata, convert maintained sources and
 | [resume-independent-controls/README.md](resume-independent-controls/README.md) | Historical metadata and diagnostic-order controls while profile validity was pending |
 | [production-validation/README.md](production-validation/README.md) | Complete production matrix and full repository checks |
 | [production-validation/results.md](production-validation/results.md) | Published task head, observing criterion checks and source-bound final results |
+| [agent-review.json](agent-review.json) | Complete independent review and fixed finding at the integrated task head |
+| [handoff.md](handoff.md) | Confirmed task merge, exact revisions and coordinator synchronization boundary |
+| [delivery/readiness.json](delivery/readiness.json) | Actual pre-merge gates and matching merge/readback result |
 
 ## Links
 
