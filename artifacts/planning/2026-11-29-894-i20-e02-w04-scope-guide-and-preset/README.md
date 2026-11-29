@@ -11,6 +11,7 @@ Document entry-owned profile substitution and expose its declared scope through 
 | [w04.md](w04.md) | Declared guide/listing work and observing checks |
 | [todos.md](todos.md) | Delivery steps |
 | [analysis.md](analysis.md) | Current source, boundaries and ownership |
+| [change-list.md](change-list.md) | Applied scope adjustments and held work |
 
 ## Links
 
