@@ -1,0 +1,51 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/900",
+    "head": "4cb3999ae9aae413e60d8e59b0fedb0a60530ac9",
+    "base": "dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f",
+    "base_ref": "i20/e02/main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-894-i20-e02-w01-nested-substitution-metadata/agent-review.json",
+    "reviewer": "Codex independent reviewer /root/i20_e02_w01/final_review",
+    "reviewed_at": "2026-11-29T20:50:02.456410+00:00",
+    "scope": {
+      "integration_diff": "Complete target-to-head diff: 679 changed paths, including 254 existing Markdown sources checked for equivalent frontmatter after canonical substitution normalization and identical remaining bodies; 385 new files inspected by every manifest and every distinct source and expected bundle. Reviewed all remaining code, tests, docs, diagnostic expectations and regenerated lifecycle assets.",
+      "definitions_and_callers": "metadata Preset/Conversion and _preset/_substitution; closure matching_presets, Redirects and immutable Substitution lookup; CLI agreed/layer/governing, routed/local_choices, entry_pairs/staked, stubbed/stub_off_entry, traverse and cached load, choice_context, deferred validation, dispatch_choices, briefed, bundle_one/dispatched_set, routes/substituted/unused_pairs; eval workflow._run_choices and all staked callers.",
+      "behavior_inspection": "Inspected specificity before layer priority, entry selection capture after picks, inherited map retention, independent deferred map construction, reference identity and same-source activation, inactive nested declarations, diagnostics and atomic publication, layer-specific use and equal declaration origins. Assumed independent local CLI runs and bounded bundle sets.",
+      "same_source_boundary": "Read coordinator original dispatch and ordinary cached methods, retained incorrect outputs, fixed diagnostics/empty outputs and same-source document-child bundles in production-validation/same-entry-review. Verified initial-reference ownership versus contextual run_entry=False for inherited children, and mode=defer fresh entry/map paths.",
+      "scope_exclusions": [],
+      "rejected_speculative_cases": [
+        "Explicitly selected unused and empty run profiles are the operator-approved behavior, not defects; document-local irrelevant-choice refusal remains covered.",
+        "A genuine deferred compilation owns a fresh map and may select its own run profile; inherited dispatch children may not.",
+        "No cross-process mutable state or service-scale claim exists in this CLI change."
+      ],
+      "limits": "No W04 guide/listing expansion or W05 paid/native evidence was reviewed or performed."
+    },
+    "criteria": {
+      "AC2": "Inspected metadata scope/order/origin assertions and malformed shape/default/trial source controls, with successful T-FULL evidence.",
+      "AC3": "Inspected maintained migration, paired source/bundle evidence, all 685 preserved original expected files, deterministic eval migration and source inventory; all 5091 inventory hashes independently match reviewed git archive.",
+      "AC4": "Inspected all four harness/profile outputs, pick-time capture, lexical key-relative paths and fragments, exact-key precedence, separate trial/configuration/writer layers, transitive dispatch/brief/grouping, deferred boundaries, unused warning and empty profile controls. Finding F1 prevents complete acceptance of canonical entry selection.",
+      "AC5": "Inspected same-layer conflict and local irrelevant-choice controls, authored selecting/declaration origins, atomic refusal receipts including same-source bypass corrections.",
+      "AC9": "Inspected inactive run/trial declarations, matching entry tags, wrapper layout and cached/fresh/same-source explicit activation refusals."
+    },
+    "validation": {
+      "source_bound_evidence": "https://github.com/m2ux/prosiform/blob/0edaf294ca20b18c2f0cd9cd0f17eb85da6962f9/artifacts/planning/2026-11-29-894-i20-e02-w01-nested-substitution-metadata/production-validation/results.md",
+      "inspected_full_check_results": "make check: 2192 build tests, 1470 harness tests, 897/897 corpus cases plus lock/lint/format/type/reachability/smoke/layout/tables/links/vocabulary/invocation/conformance/independence/release checks pass; actual logs inspected. make eval-harness: 904 deterministic checks pass. These are inspected author checks, not independently rerun full suites.",
+      "inventory_verification": {
+        "files": 5091,
+        "mismatches": [],
+        "original_expected_files_preserved": 685,
+        "post_check_delta": "One article in closure docstring; executable AST equality recorded."
+      },
+      "independent_probe": "Isolated actual CLI run at reviewed head with ordinary preset key \" fixture \" and title \"fixture\": status 0, entry.bundle.md contains FIXTURE and W_PRESET_UNUSED says the preset governs nothing. Original receipt /tmp/pf-independent-padded-before.json, method /tmp/pf-independent-padded-method.py.",
+      "live_pr_tips": "REST PR 900 head/base/base_ref verified equal to record before review; no edits or merge performed."
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "description": "src/prosiform/cli.py:2783 entry_pairs trims every declared preset name before comparing run names. matching_presets trims only choice-bearing names. For ordinary run preset key \" fixture \" and entry title \"fixture\", the preset is unmatched for selection and filename identity but its map still redirects settings.md to fixture.md. Actual run emits unqualified entry.bundle.md containing FIXTURE plus W_PRESET_UNUSED claiming the preset governs nothing. Trial names follow the same inconsistent path. Select entry contributions with the same name identity as matching_presets, preserving ordinary/stub name behavior, and add source controls for these cases.",
+        "severity": "blocking",
+        "disposition": "open"
+      }
+    ]
+  }
+]

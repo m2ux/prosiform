@@ -1,0 +1,42 @@
+{
+  "reviewed_head": "54b6b8a39dc140ded3ebb91b61c01f2537f16c77",
+  "status": 0,
+  "arguments": [
+    "-d",
+    "json",
+    "-o",
+    "/tmp/pf-independent-padded-iv5l35kd/out",
+    "[Entry](entry.md \"fixture\")"
+  ],
+  "compiler_sha256": "aa2a18155e35a8057fbd6055da092a1eef8688431a2dc715973dc95e42f783c9",
+  "sources": {
+    "fixture.md": {
+      "sha256": "9a1a4cbb10a50238cd1f709e7f74c80305e3a9048b00799d8c516a2e101a6311",
+      "text": "---\nprosiform: {}\n---\n# Fixture\n\nFIXTURE\n"
+    },
+    "settings.md": {
+      "sha256": "0bbde4073f349fc4a24655d17c242455886080b5c70cb306898b9cce591a7d2c",
+      "text": "---\nprosiform: {}\n---\n# Settings\n\nPRODUCTION\n"
+    },
+    "entry.md": {
+      "sha256": "294d67d21b946a18c27f28f6c6d70b0527262f23c5e0a4d33d48a2108b0ad295",
+      "text": "---\nprosiform:\n  \" fixture \":\n    subst: {scope: run, pairs: [{settings.md: fixture.md}]}\n---\n# Entry\n\nRead [settings](settings.md).\n"
+    }
+  },
+  "bundles": {
+    "out/entry.bundles/entry.bundle.md": {
+      "sha256": "6c2f3643fabdc7f0478cdb0b888fae949bb028dac9e21f003d585d53836b90ed",
+      "text": "# \u00a7 Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Entry](#entry) next.\n\n# Entry\n\nRead [settings](#settings).\n\n# Settings\n\nPRODUCTION\n"
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "W_PRESET_UNUSED",
+      "message": "the preset ' fixture ' of 'entry.md' is selected by no reference the run bundled, so it governs nothing"
+    }
+  ],
+  "snapshot_verification": {
+    "files": 5101,
+    "mismatches": []
+  }
+}

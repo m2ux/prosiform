@@ -1,0 +1,42 @@
+[
+  {
+    "id": "run-substitution-scope/padded-configuration-name",
+    "command": [
+      "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src/.venv/bin/pf",
+      "-d",
+      "json",
+      "[Entry](entry.md \"fixture\")"
+    ],
+    "exit": 0,
+    "diagnostics": [
+      {
+        "severity": "warning",
+        "message": "the preset ' fixture ' of 'entry.md' is selected by no reference the run bundled, so it governs nothing",
+        "code": "W_PRESET_UNUSED",
+        "source": "entry.md",
+        "remedy": "name the preset in the reaching link's title, or drop the preset"
+      }
+    ],
+    "bundle": "entry.bundle.md",
+    "bundle_sha256": "6c2f3643fabdc7f0478cdb0b888fae949bb028dac9e21f003d585d53836b90ed",
+    "contains_production": true,
+    "contains_fixture": false,
+    "cli_sha256": "aa2a18155e35a8057fbd6055da092a1eef8688431a2dc715973dc95e42f783c9"
+  },
+  {
+    "id": "run-substitution-scope/padded-stub-name",
+    "command": [
+      "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w01-nested-substitution-metadata/src/.venv/bin/pf",
+      "-d",
+      "json",
+      "[Entry](entry.md \"fixture\")"
+    ],
+    "exit": 0,
+    "diagnostics": [],
+    "bundle": "entry.bundle.md",
+    "bundle_sha256": "6c2f3643fabdc7f0478cdb0b888fae949bb028dac9e21f003d585d53836b90ed",
+    "contains_production": true,
+    "contains_fixture": false,
+    "cli_sha256": "aa2a18155e35a8057fbd6055da092a1eef8688431a2dc715973dc95e42f783c9"
+  }
+]

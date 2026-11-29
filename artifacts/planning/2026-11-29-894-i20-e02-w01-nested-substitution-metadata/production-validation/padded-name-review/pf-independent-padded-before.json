@@ -1,0 +1,47 @@
+{
+  "reviewed_head": "4cb3999ae9aae413e60d8e59b0fedb0a60530ac9",
+  "status": 0,
+  "arguments": [
+    "-d",
+    "json",
+    "-o",
+    "/tmp/pf-independent-padded-y_a1q3t8/out",
+    "[Entry](entry.md \"fixture\")"
+  ],
+  "diagnostics": [
+    {
+      "severity": "warning",
+      "message": "the preset ' fixture ' of 'entry.md' is selected by no reference the run bundled, so it governs nothing",
+      "code": "W_PRESET_UNUSED",
+      "source": "entry.md",
+      "remedy": "name the preset in the reaching link's title, or drop the preset"
+    }
+  ],
+  "compiler_sha256": "7ae2816f86de8d1f3f7332e6e8aa84ec4914ecc6a2161b290089c0b11742138a",
+  "sources": {
+    "fixture.md": {
+      "sha256": "9a1a4cbb10a50238cd1f709e7f74c80305e3a9048b00799d8c516a2e101a6311",
+      "text": "---\nprosiform: {}\n---\n# Fixture\n\nFIXTURE\n"
+    },
+    "settings.md": {
+      "sha256": "0bbde4073f349fc4a24655d17c242455886080b5c70cb306898b9cce591a7d2c",
+      "text": "---\nprosiform: {}\n---\n# Settings\n\nPRODUCTION\n"
+    },
+    "entry.md": {
+      "sha256": "294d67d21b946a18c27f28f6c6d70b0527262f23c5e0a4d33d48a2108b0ad295",
+      "text": "---\nprosiform:\n  \" fixture \":\n    subst: {scope: run, pairs: [{settings.md: fixture.md}]}\n---\n# Entry\n\nRead [settings](settings.md).\n"
+    }
+  },
+  "bundles": {
+    "out/entry.bundles/entry.bundle.md": {
+      "sha256": "0dacc2738d56a38c0f0ae5c45efa8d7238d9bc453005cc83468e2d8bd9a8836d",
+      "text": "# \u00a7 Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Entry](#entry) next.\n\n# Entry\n\nRead [settings](#fixture).\n\n# Fixture\n\nFIXTURE\n"
+    }
+  },
+  "method": "pf-independent-padded-method.py",
+  "source_inventory_verification": {
+    "pinned_files": 5091,
+    "mismatches": [],
+    "symlink_policy": "Resolved content matches inventory file-read hashing."
+  }
+}
