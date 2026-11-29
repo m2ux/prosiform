@@ -1,4 +1,4 @@
-description = "Preset inspection exposes declared substitution scope, including empty pairs, without selecting or reading body targets."
+description = "Preset inspection exposes declared substitution scope with empty pairs, without selecting or reading body targets."
 clauses = ["Preset listing", "Preset listing — Declarations alone", "Preset listing — Declared roles and order"]
 
 [invocation]
@@ -7,5 +7,5 @@ arguments = ["--presets", "entry.md", "-c", "-o", "absent/out"]
 
 [expected]
 exit_status = 0
-stdout_contains = ["default\n  subst  document", "codex  Uses Codex.\n         subst  document\n         harness.md -> codex.md", "fixture  Uses fixture settings.\n           subst  run\n           profiles/current.md -> fixture.md", "empty-run          subst  run", "explicit-document  subst  document", "  absent\n", "recorded  Reads recorded data.\n            subst  run"]
+stdout_contains = ["default\n  subst  document", "codex  Uses the selected harness.\n         subst  document\n         harness.md -> codex.md", "fixture  Uses fixture settings.\n           subst  run\n           profiles/current.md -> fixture.md", "empty-run          subst  run", "explicit-document  subst  document", "  absent\n", "recorded  Reads recorded data.\n            subst  run"]
 diagnostics = []

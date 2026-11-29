@@ -3,7 +3,7 @@ prosiform:
   default:
     subst: {pairs: []}
   codex:
-    choice: {group: harness, states: Uses Codex.}
+    choice: {group: harness, states: Uses the selected harness.}
     subst: {pairs: [{harness.md: codex.md}]}
   fixture:
     choice: {group: profile, states: Uses fixture settings.}

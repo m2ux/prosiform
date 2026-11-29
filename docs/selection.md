@@ -58,14 +58,14 @@ The public synthetic scope fixtures separate harness choice from an entry-owned 
 
 The [child source](../fixtures/run-substitution-scope/codex-production/source/child.md) links `profiles/current.md#board-number` and defers `profiles/current.md#report-owner`. Its [emitted bundle](../fixtures/run-substitution-scope/codex-production/expected/child.bundle.md) contains the literal board value `820002`, excludes the report-owner body, and publishes the deferred destination `../profiles/production.md#report-owner` from the run folder. The [root bundle](../fixtures/run-substitution-scope/codex-production/expected/entry-codex+production.bundle.md) contains Codex and dispatches `child.bundle.md`. Selecting fixture configuration yields board `810001` and a concrete `fixture.md#report-owner` destination. Field values remain authored text; bundling selects sections rather than parsing application settings.
 
-| Harness / Profile | Executable Case | Root Bundle | Child Bundle |
+| Harness / Profile | Executable Case | Root Snapshot | Child Snapshot |
 | --- | --- | --- | --- |
 | Codex / Production | [Invocation](../fixtures/run-substitution-scope/codex-production/manifest.toml) | [Root](../fixtures/run-substitution-scope/codex-production/expected/entry-codex+production.bundle.md) | [Child](../fixtures/run-substitution-scope/codex-production/expected/child.bundle.md) |
 | Codex / Fixture | [Invocation](../fixtures/run-substitution-scope/codex-fixture/manifest.toml) | [Root](../fixtures/run-substitution-scope/codex-fixture/expected/entry-codex+fixture.bundle.md) | [Child](../fixtures/run-substitution-scope/codex-fixture/expected/child.bundle.md) |
 | Claude / Production | [Invocation](../fixtures/run-substitution-scope/claude-production/manifest.toml) | [Root](../fixtures/run-substitution-scope/claude-production/expected/entry-claude+production.bundle.md) | [Child](../fixtures/run-substitution-scope/claude-production/expected/child.bundle.md) |
 | Claude / Fixture | [Invocation](../fixtures/run-substitution-scope/claude-fixture/manifest.toml) | [Root](../fixtures/run-substitution-scope/claude-fixture/expected/entry-claude+fixture.bundle.md) | [Child](../fixtures/run-substitution-scope/claude-fixture/expected/child.bundle.md) |
 
-To reproduce the first case with a build of this source, run from its `source` directory:
+The expected files above are byte-checked output snapshots. Their deferred paths resolve from the actual run folder beside the source's `profiles` directory. To reproduce the first case with a build of this source, run from its `source` directory:
 
 ```text
 pf '[Entry](entry.md "codex, production")'
