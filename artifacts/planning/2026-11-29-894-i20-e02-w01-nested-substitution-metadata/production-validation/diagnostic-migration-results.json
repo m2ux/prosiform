@@ -1,0 +1,227 @@
+[
+  {
+    "manifest": "fixtures/inclusion/a-duplicate-subst-entry-is-refused/manifest.toml",
+    "reason": "Nested diagnostic pair path and flow-mapping source column.",
+    "exit": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "prosiform.default.subst.pairs[1] key './rules.md' names the identity the key of prosiform.default.subst.pairs[0] names, so the preset maps one reference twice",
+        "code": "E_INVALID_USAGE",
+        "reference": "guide.md",
+        "chain": [
+          "guide.md"
+        ],
+        "remedy": "map each reference once in a preset",
+        "location": {
+          "file": "guide.md",
+          "line": 4,
+          "column": 42
+        },
+        "related": [
+          {
+            "file": "guide.md",
+            "line": 4,
+            "column": 21,
+            "message": "prosiform.default.subst.pairs[0] maps 'rules.md'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "manifest": "fixtures/inclusion/a-folder-subst-is-refused/manifest.toml",
+    "reason": "Nested diagnostic pair path and flow-mapping source column.",
+    "exit": 1,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "prosiform.default.subst.pairs[0] side 'rules/' ends in a path separator, so it names a folder, and a pair names one document or one section",
+        "code": "E_INVALID_CONVERSION_METADATA",
+        "reference": "guide.md",
+        "chain": [
+          "guide.md"
+        ],
+        "location": {
+          "file": "guide.md",
+          "line": 4,
+          "column": 21
+        }
+      }
+    ]
+  },
+  {
+    "manifest": "fixtures/inclusion/a-section-only-subst-key-is-refused/manifest.toml",
+    "reason": "Nested diagnostic pair path and flow-mapping source column.",
+    "exit": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "prosiform.default.subst.pairs[0] key '#Checks' names a section alone, and a key names the document whose references it redirects",
+        "code": "E_INVALID_USAGE",
+        "reference": "guide.md",
+        "chain": [
+          "guide.md"
+        ],
+        "remedy": "name the document the section belongs to, as rules.md#Checks",
+        "location": {
+          "file": "guide.md",
+          "line": 4,
+          "column": 21
+        }
+      }
+    ]
+  },
+  {
+    "manifest": "fixtures/inclusion/a-shim-s-stub-warns-beside-a-stage-s-routes/manifest.toml",
+    "reason": "Substitution metadata block nesting shifts the referring source line.",
+    "exit": 0,
+    "diagnostics": [
+      {
+        "severity": "warning",
+        "message": "the reference '../rules/source.md' is redirected to the substitute 'stand-ins/source.md', where it would have resolved to 'rules/source.md'",
+        "code": "W_SUBST_USED",
+        "resolved": "stand-ins/source.md",
+        "source": "../rules/source.md",
+        "location": {
+          "file": "stages/tally.md",
+          "line": 43,
+          "column": 1
+        }
+      },
+      {
+        "severity": "warning",
+        "message": "the preset 'lenient' of 'stages/tally.md' is selected by no reference the run bundled, so it governs nothing",
+        "code": "W_PRESET_UNUSED",
+        "source": "stages/tally.md",
+        "remedy": "name the preset in the reaching link's title, or drop the preset"
+      }
+    ]
+  },
+  {
+    "manifest": "fixtures/inclusion/a-subst-entry-is-a-colon-pair/manifest.toml",
+    "reason": "Nested diagnostic pair path and flow-mapping source column.",
+    "exit": 1,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "prosiform.default.subst.pairs[0] must be a mapping holding one original reference and its substitute, as {rules.md: stub.md}",
+        "code": "E_INVALID_CONVERSION_METADATA",
+        "reference": "guide.md",
+        "chain": [
+          "guide.md"
+        ],
+        "location": {
+          "file": "guide.md",
+          "line": 4,
+          "column": 21
+        }
+      }
+    ]
+  },
+  {
+    "manifest": "fixtures/inclusion/a-subst-key-naming-its-value-is-refused/manifest.toml",
+    "reason": "Nested diagnostic pair path and flow-mapping source column.",
+    "exit": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "prosiform.default.subst.pairs[0] maps 'rules.md' to './rules.md', which name one identity, so the substitute stands in for itself",
+        "code": "E_INVALID_USAGE",
+        "reference": "guide.md",
+        "chain": [
+          "guide.md"
+        ],
+        "remedy": "name a substitute other than the reference it replaces",
+        "location": {
+          "file": "guide.md",
+          "line": 4,
+          "column": 21
+        }
+      }
+    ]
+  },
+  {
+    "manifest": "fixtures/inclusion/a-subst-side-is-read-by-the-reference-grammar/manifest.toml",
+    "reason": "Nested diagnostic pair path and block-list source line/column.",
+    "exit": 1,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "prosiform.default.subst.pairs[1] side 'stub.md?draft' carries the query 'draft', which a local Markdown document reference does not admit",
+        "code": "E_INVALID_CONVERSION_METADATA",
+        "reference": "guide.md",
+        "chain": [
+          "guide.md"
+        ],
+        "location": {
+          "file": "guide.md",
+          "line": 7,
+          "column": 11
+        }
+      }
+    ]
+  },
+  {
+    "manifest": "fixtures/inclusion/two-presets-disagreeing-about-a-subst-key-are-refused/manifest.toml",
+    "reason": "Flow-mapping source column of the earlier pair.",
+    "exit": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "prosiform.Checks.subst and prosiform.Draft.subst, both selected by tags ['checks', 'draft'], map 'steps.md' to 'checked-steps.md' and 'draft-steps.md'",
+        "code": "E_INVALID_USAGE",
+        "reference": "rules.md",
+        "chain": [
+          "guide.md",
+          "rules.md"
+        ],
+        "remedy": "map the reference to one substitute in the selected presets",
+        "location": {
+          "file": "rules.md",
+          "line": 4,
+          "column": 21
+        },
+        "related": [
+          {
+            "file": "rules.md",
+            "line": 6,
+            "column": 21,
+            "message": "prosiform.Draft.subst maps 'steps.md' to 'draft-steps.md'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "manifest": "fixtures/inclusion/two-references-disagreeing-about-a-subst-key-are-refused/manifest.toml",
+    "reason": "Flow-mapping source column of the earlier pair.",
+    "exit": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "prosiform.Checks.subst and prosiform.Draft.subst, both selected for 'rules.md', map 'steps.md' to 'checked-steps.md' and 'draft-steps.md'",
+        "code": "E_INVALID_USAGE",
+        "reference": "rules.md",
+        "chain": [
+          "guide.md",
+          "rules.md"
+        ],
+        "remedy": "map the reference to one substitute in the presets selected for one document",
+        "location": {
+          "file": "rules.md",
+          "line": 4,
+          "column": 21
+        },
+        "related": [
+          {
+            "file": "rules.md",
+            "line": 6,
+            "column": 21,
+            "message": "prosiform.Draft.subst maps 'steps.md' to 'draft-steps.md'"
+          }
+        ]
+      }
+    ]
+  }
+]
