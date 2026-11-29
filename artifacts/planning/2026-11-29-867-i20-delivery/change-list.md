@@ -6,3 +6,5 @@
 - Applied — Folded work: F44 #893 is transferred to #894 W03/W04 and closed as not planned, with its original body and discussion intact.
 - Applied — Queue reconciliation: choices is Ready, the inactive ledger waits in Backlog, and the transferred hotfix has no board item.
 - Held outside scope — Unranked sibling initiatives and unrelated closed-board items are not changed by this I20 delivery.
+
+- Applied — Folded work: named-pick contract registration includes its parent inventory, and the working contract's filename wording agrees with released 0.37.0 output identity. Frozen contract/source snapshots remain intact.
