@@ -56,3 +56,12 @@ The reviewed scope, numbering and priorities are published. Live issue bodies ha
 - E01:W07, E01:W08 form one joined publication unit: the native adapter and current entry-pick scorer have disjoint source owners, but their complete evaluation gate must pass together before the epic ships.
 - The generic dispatch scorer requires a plaintext target that the native encrypted direct-call protocol does not expose. Its actual verdict remains retained. The feature observation consumes native child identity, the actual successful selected-bundle read and exact SHA, completed literal reply and binding write for destination/behavior proof. Existing root-route, command/order, picked-path and authored-source-read checks remain mandatory, as do child count, ancestry, history, model, time and aggregate usage. An opaque dispatch or caller-produced binding alone cannot pass.
 - CodeMode has a plaintext origin and an executed-tool inventory, but exact emitted nested-call correlation is unproven. This observation uses no CodeMode parser, decryption, inferred prompt or invented normalized target.
+
+
+## Automatic Child Event Continuation
+
+- E01:W07, E01:W08, E01:W09 form one publication unit. Privacy projection, current entry-pick interpretation and automatic child transport have distinct acceptance invariants; the task branch orders their commits and their integrated checks remain one delivery gate.
+- The failed native allocation remains immutable. Its candidate never starts, its five-context cumulative count includes the prior attempts, and unknown usage is not zero. A new four-context allocation is released only against its own reviewed source and freeze.
+- The native stdio backend already attaches created children to initialized clients, as the prior zero-resume child stream and pinned source prove. An explicit resume operation adds a stored-thread dependency the observer does not need.
+- The source-only effective configuration constructor records spawned-thread model and reasoning effort. No provider usage-model field is inferred from that configuration metadata.
+- Row-level start-order advice for the joined members does not create separate starts: the one held unit consumes the union of its outside prerequisites.

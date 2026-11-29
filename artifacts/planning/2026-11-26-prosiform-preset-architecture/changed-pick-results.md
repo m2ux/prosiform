@@ -2,6 +2,12 @@
 
 ## Current Result
 
+The [released native control](../2026-11-29-870-i20-e01-w07-native-child-transport-and/outcome.md) stops on a refused explicit child-resume operation. The candidate does not start. It observes two new contexts and 54,077 known root tokens, with child and total usage unknown. Two unstated compilation attempts are independently retained. Across all attempts, five contexts are observed and the known token subset is 437,899; total usage and native cost remain unknown. Native acceptance is open.
+
+The further source-backed continuation uses existing automatic child delivery and a separately reviewed allocation. The public failed-outcome report contains allowlisted metrics and hashes; complete projected receipts remain local.
+
+## Retained Earlier Result
+
 The separately released [W06 control](../2026-11-29-870-i20-e01-w06-matched-pick-execution/outcome.md) authenticates, issues one child spawn and observes a second native context, then fails the required fresh-child protocol. The candidate does not start and AC10 remains unmet. No retry occurs. The effective collaboration interface uses fork_turns=none and task_name; the frozen instrument requires native V1 fork_context=false and receiverThreadIds. Missing child evaluation-file transport is inferred from caller commentary, execution-environment stderr and absent child file receipts; encrypted child messages are not inspected. The caller reads the selected bundle and writes the expected binding and literal answer itself; these caller actions do not establish actual child reads or writes. The second context's child role is inferred, without the required native receiver-ID lineage proof.
 
 ## Usage And Bounds

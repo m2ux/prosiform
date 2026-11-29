@@ -24,3 +24,5 @@
 - Applied — Task creation and Folded work: joined E01 W08/AC12 repairs evaluation callers of the repeatable entry-pick contract on W07's task branch. Native W07 keeps the generic scorer's unavailable-target result and establishes feature destination through actual child read SHA and native receipts, retaining all root-route, command/order, source-read, history, binding, status and usage checks. No new native context or retry is released by this plan.
 
 - Applied — user-approved publication-history correction: engineering retains every later file with identical trees; W06 delivery links its reachable observation-only commit. No product source, frozen instrument or native allocation changes.
+
+- Applied — Task creation and Folded work: joined E01 W09 adopts native AC10 and covers automatic-child delivery AC13; privacy AC11 remains with W07 and entry-pick interpretation AC12 with W08. The exact failed W07 control is preserved with a minimal public report. The further allocation is four fresh contexts after source-backed transport repair, complete checks and delta review; it retries no prior allocation.

@@ -98,3 +98,5 @@ All active task lanes are empty under the user's no-lanes decision. The tracker 
 - [e01/w07.md](e01/w07.md) — Native V2 child observation and bounded changed-pick acceptance
 
 - [e01/w08.md](e01/w08.md) — Effective entry-pick interpretation in evaluation
+
+- [e01/w09.md](e01/w09.md) — Automatic native child events and matched execution

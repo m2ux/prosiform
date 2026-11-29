@@ -1,6 +1,6 @@
 {
-  "state": "matched-control-protocol-failure-candidate-not-started",
-  "native_contexts_started": 3,
+  "state": "native-child-resume-refused-candidate-unstarted",
+  "native_contexts_started": 5,
   "preliminary_freeze": {
     "state": "prepared-not-released",
     "prepared_at": "2026-11-29T12:06:27.128731+00:00",
@@ -1333,7 +1333,7 @@
     "cost_usd": 0.124564
   },
   "static_review_cost_total_usd": 0.743938,
-  "next": "AC10 remains unmet. A scoped adapter/tool-transport correction and new separately allocated execution require coordinator planning; no W06 retry.",
+  "next": "Automatic child-event repair and one separately released bounded pair; all prior failures remain retained.",
   "instrument_criterion": "AC9: frozen instrument, calibration and adjudicated initial refusal complete",
   "behavior_criterion": "AC10: new separately bounded matched execution pending",
   "w06_native_outcome": {
@@ -1553,10 +1553,11 @@
   "w06_freeze_sha256": "6e3b2006e38db3f9e175ce1430975b975c584acde34172f697a540069b57e1cd",
   "w06_static_result_review_cost_usd": 0.280392,
   "all_attempt_usage": {
-    "native_contexts": 3,
+    "native_contexts": 5,
+    "known_token_subset": 437899,
     "tokens": null,
     "native_cost_usd": null,
-    "reason": "Prior W05 refused root usage unavailable; W06 known raw cumulative usage is separate."
+    "reason": "W05 root and W07 child usage are unavailable."
   },
   "w07_preparation": {
     "state": "implementation-and-calibration-no-native-release",
@@ -1597,5 +1598,47 @@
     "named_calibration_checks": 51,
     "selected_child_bytes": 602,
     "attempt_marker_absent": true
+  },
+  "w07_native_outcome": {
+    "state": "control-subscription-refused-candidate-unstarted",
+    "source_revision": "7364bf4d9e1524d262992e8fff96b2edbd4cd738",
+    "freeze_sha256": "d07b734283750e20ae805b301db951dbdf0b22ba7730002116803061d0ae813f",
+    "new_native_roots": 1,
+    "new_native_children": 1,
+    "new_native_contexts": 2,
+    "known_root_tokens": 54077,
+    "child_tokens": null,
+    "total_tokens": null,
+    "native_cost_usd": null,
+    "duration_seconds": 27.428,
+    "candidate_started": false,
+    "retry_performed": false,
+    "normalized_error": "Codex subscribe was refused",
+    "refused_operation": "thread/resume",
+    "provider_refusal_detail_available": false,
+    "root_workflow_bundle_read": true,
+    "root_task_input_read": true,
+    "successful_child_reads": 0,
+    "successful_child_writes": 0,
+    "child_completed_turn_observed": false,
+    "unstated_compilation_attempts": 2,
+    "unstated_compilation_exit_statuses": [
+      2,
+      2
+    ],
+    "independent_actual_command_check": "unstated_run",
+    "generic_verdict": "errored",
+    "feature_gate_passed": false,
+    "historical_contexts_before_w07": 3,
+    "all_attempt_contexts": 5,
+    "known_token_subset_all_attempts": 437899,
+    "aggregate_all_attempt_tokens": null,
+    "aggregate_native_cost_usd": null,
+    "transcript_sha256": "29e9308a775a92f72ff183eb4227e975d07a02106b1a3f347fbc4d39c15557c2",
+    "complete_projected_receipts_retained_locally": true,
+    "full_trace_or_conversation_published": false,
+    "auth_material_or_paths_published": false,
+    "ac10_satisfied": false,
+    "next_inference_authorized": false
   }
 }
