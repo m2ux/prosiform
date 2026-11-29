@@ -1,0 +1,80 @@
+{
+  "state": "prepared-awaiting-source-bound-review",
+  "product_revision": "74f1b7ce1ae4989ee89c5aa0139e467052055567",
+  "product_tree": "dc71af1fbf1a607418b027099af425111b037652",
+  "compiler": {
+    "revision": "74f1b7ce1ae4989ee89c5aa0139e467052055567",
+    "package": "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w04-scope-guide-and-preset/src/prosiform",
+    "executable": "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w04-scope-guide-and-preset/src/.venv/bin/pf",
+    "version": "pf 0.37.0 (prosiform-markdown)",
+    "python_modules": {
+      "__init__.py": "baf371533409bb23fb4de79ab2f3c22d8b546bc79de63c87afb7fe1937b55896",
+      "access.py": "ec2b8230a3b7ce07c59b016f93291643f3884e9a64ede086af67e83174ebbc44",
+      "bundle.py": "12a14f0d5d3419880ea6906dd96879a0b3bec64af7264b3f354a8dee5c4d9f31",
+      "candidate.py": "2b85950933fca92f80c9d22ddbcbf79fe979b4b56fbebe1413282f448971d572",
+      "choice_groups.py": "3ee225dc9a1a5060b16d0c3c306004c7577611509c8b2b02a4516aaa330a7d36",
+      "cli.py": "aa2a18155e35a8057fbd6055da092a1eef8688431a2dc715973dc95e42f783c9",
+      "closure.py": "6a2c978a3ceba32a8096b18f19f2c890ed234ba628162f690ea48334d1f0a4f8",
+      "composition.py": "c32e3dccf8edaed8be5081d3ecb8c2c70ef964b325215d498a7ae4090444c382",
+      "diagnostics.py": "c83d57db8facdf4d4c81ff693153edaabfeaa784f89df6a71fade1fc4e1bc340",
+      "dispatch.py": "b3074a7ac26fcf18f0d3ad4d9b833194927b1627ac03a9215aec4d035074e9b3",
+      "entry.py": "958ba38faa4af2a097da07175327fd267cb3b7aa94a8d714727ba67f282cb497",
+      "grouping.py": "131ef88d81bd22273ad4b3dafaf8f254dad9370911c481201bb63022ccb3a8b3",
+      "heading.py": "c8ab1a93d5641faeda9a4bffab80187691ae96bb739ebed246324ff65f38bc46",
+      "limits.py": "8376c8c624cf674605dc40dcb9fde5f9c8c5a0d52b91453b8348770a1d9ab1b2",
+      "listing.py": "043d8594e14b5d06b5ed25384f654fd9512be3ec4fea05e1b8ddbb06ccc358dc",
+      "marks.py": "41cc73ada9362cb7a5b4f271a45e3cb700190058c72e92b644db0ddadfd00dd8",
+      "metadata.py": "4312843ae097288a8bbd8cf12b5e6c9e86e881282500bd3c34c9be7158788a55",
+      "preamble.py": "de3249b4adbf160553f0ce0205f5a0ead52bc3a6b44ad2d2e499b886586e80eb",
+      "profile.py": "b57ce33645c2d040161c3e03f2fd8680bcb53189cc60368b3c6e7ffbd71a521f",
+      "provenance.py": "ae72dfc7ba56e7ad88ac3ae48acf681935b8c0bead293c65be544e6d8109899d",
+      "pruning.py": "6d0167f8d356274fea64b81748b0b403ca82b64ed7a25f3c63326c6ab0a67463",
+      "rewrite.py": "e1c314b2e8d109bff3235ddc53f0d248ff81afe097f402108ec458eea0abd19e",
+      "source.py": "fea02e5a78b7f1b541b24dcab5ba898032e4fbf78c0f4669d7795a41291debfd",
+      "tags.py": "2d447354edaa21c9c87f8a3ba0d843301d57596f15e048df515fc3ef7c502c51"
+    }
+  },
+  "model": "gpt-6.1-sol",
+  "effort": "high",
+  "provider": "openai",
+  "harness": "frozen native Codex bridge",
+  "native_client": {
+    "path": "/home/mike1/.codex/packages/standalone/releases/0.172.0-x86_64-unknown-linux-musl/bin/codex",
+    "sha256": "ad83b94c093f0cdd8176a6bc8005a461bdf23a759863e157d40f562b8a9d664d",
+    "version": "codex-cli 0.172.0"
+  },
+  "contexts_max": 2,
+  "arm_order": [
+    "fixture",
+    "production"
+  ],
+  "tokens_per_context": 100000,
+  "seconds_per_context": 300,
+  "cost_usd": null,
+  "consumer_prompt_sha256": "698e71bbbaf851f03512008f56459bd412bdd1498bb336d3da0d6704a00ffe63",
+  "source": {
+    "child.md": "d6c3433b9ba482e3f3f5f2b84a5304de80789e4f7f68af128c7b3334bda620d0",
+    "entry.md": "927d14d24f299eb84d70dc2f5bb6d2884857a805de29d4cf7d87e2993d991ffa",
+    "harness-claude.md": "e9557285708dfc7dd163969879ee66ed892af24570ea814b0af391187b1e7f26",
+    "harness-codex.md": "2b2d9a3727ef791dc2532b33d55a9a78647d2332f88e8cbd1239751d6baf2e95",
+    "harness.md": "410dd2bf9f10e2efdacede637a7f5b25342bb7ffce5719e2cff86f445da18491",
+    "profiles/fixture.md": "e3426cf337301f4cef23fb97202920bed96a4c18216143209bd49180c9bbf4c9",
+    "profiles/production.md": "5b4c2d19a4be9dd2725ec433a1040200e73aaf8a07df587e44c06fa7e468e93f",
+    "shape-only.md": "87b2869df9338c34a09b973d79289f6206b2360b3a9b29295ef06266f55dac5d"
+  },
+  "matrix_sha256": "91fccf5cd28c0b891184c3a0081076db774046885c2d26a77a35c52ad02e5ce9",
+  "methods": {
+    "prepare.py": "d6f242e6cfea42e82c50c38c237aea492c9db665ff9c36305497adacecfa3bbc",
+    "observe.py": "67eead35306b95d7dc7c105b5641435d0f2cf84aa4e65195edd46d4384ce7d9a",
+    "score.py": "04c6a24ca3f258e37493dc05fd7d3f3cc7667c42a4fecc583c6df9ee599db29a"
+  },
+  "owners": {
+    "harness.py": "22de647e26a28869e13594d1c0d483c0e558ed856b5ec7313b206f522e885fac",
+    "codex_agent.py": "dd7a5a73f6db7f740a2f6f9b46c882fe510fd789932e7d581505206f205ebeec",
+    "changed-pick-run.py": "a1f1a2ed6eef4f0fcaac0468fb7f92e7e5a4280765f792a3aafbedcaf548f5ee"
+  },
+  "workspaces_root": "/tmp/pf-e02-w05-workspaces",
+  "protected_capture_root": "/tmp/pf-e02-w05-private",
+  "source_inputs": "public synthetic source plus selected compiled bundles only; no expected values or scorer",
+  "allowed_result": "actions/result.json"
+}

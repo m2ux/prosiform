@@ -1,0 +1,48 @@
+from pathlib import Path
+import contextlib
+import importlib.util
+import io
+import json
+import tempfile
+
+record=Path('/home/mike1/projects/dev/md-composer/.engineering/artifacts/planning/2026-11-29-894-i20-e02-w05-bounded-profile-consumption-evidence')
+spec=importlib.util.spec_from_file_location('scorer',record/'score.py')
+scorer=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(scorer)
+results=[]
+for mutation in ('none','unrelated-read','missing-write-completion','wrong-value','extra-tool','wrong-read-hash'):
+    with tempfile.TemporaryDirectory(prefix='pf-e02-w05-calibration-') as scratch:
+        root=Path(scratch)
+        scorer.RECORD=root/'public'
+        scorer.PRIVATE=root/'private'
+        scorer.WORKSPACES=root/'workspaces'
+        scorer.RECORD.mkdir()
+        scorer.PRIVATE.mkdir()
+        attempts=[]
+        matrix=[]
+        for arm,value in (('fixture',810001),('production',820002)):
+            result={'board_number':value+(1 if mutation=='wrong-value' else 0)}
+            raw=scorer.PRIVATE/arm
+            raw.mkdir()
+            artifact=scorer.WORKSPACES/arm/'actions/result.json'
+            artifact.parent.mkdir(parents=True)
+            artifact.write_text(json.dumps(result))
+            events=[{'type':'effective_context','model':'gpt-6.1-sol','effort':'high','provider':'openai','sandbox':{'networkAccess':False},'instructionSources':[]},{'type':'read','threadId':'private-calibration-thread','path':'bundles/child.bundle.md','sha256':'wrong' if mutation=='wrong-read-hash' else 'selected-hash','bytes':1},{'id':1,'method':'item/tool/call','params':{'threadId':'private-calibration-thread','tool':'write_file','arguments':{'path':'actions/result.json','content':json.dumps(result),'append':False}}}]
+            if mutation!='missing-write-completion':
+                events.append({'type':'codex_request','message':{'id':1,'result':{'success':True}}})
+            if mutation in ('unrelated-read','extra-tool'):
+                events.append({'id':2,'method':'item/tool/call','params':{'threadId':'private-calibration-thread','tool':'read_file' if mutation=='unrelated-read' else 'pf','arguments':{'path':'profiles/production.md'}}})
+            events.extend([{'method':'thread/tokenUsage/updated','params':{'threadId':'private-calibration-thread','tokenUsage':{'total':{'inputTokens':100,'cachedInputTokens':20,'outputTokens':10,'totalTokens':110}}}},{'method':'thread/tokenUsage/updated','params':{'threadId':'private-calibration-thread','tokenUsage':{'total':{'inputTokens':200,'cachedInputTokens':40,'outputTokens':20,'totalTokens':220}}}},{'type':'result','is_error':False,'result':json.dumps(result)}])
+            (raw/'raw.jsonl').write_text(''.join(json.dumps(e)+'\n' for e in events))
+            attempts.append({'arm':arm,'exit_status':0,'elapsed_seconds':1,'raw_sha256':None,'bridge_sha256':None,'stderr_sha256':None})
+            matrix.append({'harness':'codex','profile':arm,'bundles':{'child.bundle.md':'selected-hash'}})
+        (scorer.PRIVATE/'attempts.json').write_text(json.dumps(attempts))
+        (scorer.RECORD/'matrix.json').write_text(json.dumps(matrix))
+        with contextlib.redirect_stdout(io.StringIO()):
+            scorer.main()
+        actual=json.loads((scorer.RECORD/'result.json').read_text())
+        assert actual['passed'] is (mutation=='none'), mutation
+        assert all(a['final_cumulative_usage_once_per_thread']['totalTokens']==220 for a in actual['arms'])
+        results.append({'case':mutation,'expected_pass':mutation=='none','observed_pass':actual['passed'],'final_cumulative_tokens_per_thread':220})
+(record/'calibration.json').write_text(json.dumps({'native_contexts_started':0,'cases':results},indent=2)+'\n')
+print(json.dumps({'calibrations_passed':len(results),'native_contexts_started':0}))

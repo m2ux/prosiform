@@ -1,0 +1,16 @@
+{
+  "native_contexts_started": 0,
+  "agents": {
+    "max_concurrent_threads_per_session": null,
+    "max_depth": 0,
+    "default_subagent_model": null,
+    "default_subagent_reasoning_effort": null
+  },
+  "multi_agent_v2": true,
+  "harness_mode": "v2",
+  "multi_agent_v2_dynamic_tools": true,
+  "limit_meaning": "max_depth zero refuses native child contexts",
+  "credentials_accessed": false,
+  "model_threads_started": 0,
+  "native_client_version": "codex-cli 0.172.0"
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "harness": "codex",
+    "profile": "fixture",
+    "argv": [
+      "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w04-scope-guide-and-preset/src/.venv/bin/pf",
+      "[Entry](entry.md \"codex, fixture\")"
+    ],
+    "exit_status": 0,
+    "bundle_directory": "matrix/codex-fixture/source/entry-codex+fixture.bundles",
+    "bundles": {
+      "child.bundle.md": "5af2e8d573ca85c6c9db6cc7bf35de89e8d626dea244a354afb9d24f6279812c",
+      "entry-codex+fixture.bundle.md": "607ba28bb76e90cd443bdc0961646eac029914fd2fa9a5cba48c66dd2cdef43c"
+    },
+    "selected_value_only": true,
+    "owner_body_absent": true
+  },
+  {
+    "harness": "codex",
+    "profile": "production",
+    "argv": [
+      "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w04-scope-guide-and-preset/src/.venv/bin/pf",
+      "[Entry](entry.md \"codex, production\")"
+    ],
+    "exit_status": 0,
+    "bundle_directory": "matrix/codex-production/source/entry-codex+production.bundles",
+    "bundles": {
+      "child.bundle.md": "241c3c09bc1644733658626a1e1ecefd997a1051aefa680a0ce578c700314456",
+      "entry-codex+production.bundle.md": "607ba28bb76e90cd443bdc0961646eac029914fd2fa9a5cba48c66dd2cdef43c"
+    },
+    "selected_value_only": true,
+    "owner_body_absent": true
+  },
+  {
+    "harness": "claude",
+    "profile": "fixture",
+    "argv": [
+      "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w04-scope-guide-and-preset/src/.venv/bin/pf",
+      "[Entry](entry.md \"claude, fixture\")"
+    ],
+    "exit_status": 0,
+    "bundle_directory": "matrix/claude-fixture/source/entry-claude+fixture.bundles",
+    "bundles": {
+      "child.bundle.md": "42c093825aabed1b55813e4d5b938b096b0ce28fa387038b04ab2431033e703c",
+      "entry-claude+fixture.bundle.md": "505cd22894efee55f6a1eb4f5793242cca8f68ec40a521f6b2c4feae69a7189c"
+    },
+    "selected_value_only": true,
+    "owner_body_absent": true
+  },
+  {
+    "harness": "claude",
+    "profile": "production",
+    "argv": [
+      "/home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/w04-scope-guide-and-preset/src/.venv/bin/pf",
+      "[Entry](entry.md \"claude, production\")"
+    ],
+    "exit_status": 0,
+    "bundle_directory": "matrix/claude-production/source/entry-claude+production.bundles",
+    "bundles": {
+      "child.bundle.md": "7527ca3610b77bfa103847eb14f61074cc5ce8e721c3d4aaa150e58e73466dc1",
+      "entry-claude+production.bundle.md": "505cd22894efee55f6a1eb4f5793242cca8f68ec40a521f6b2c4feae69a7189c"
+    },
+    "selected_value_only": true,
+    "owner_body_absent": true
+  }
+]
