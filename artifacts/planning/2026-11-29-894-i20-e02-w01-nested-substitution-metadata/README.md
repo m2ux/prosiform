@@ -23,6 +23,8 @@ Implement canonical nested substitution metadata, convert maintained sources and
 
 | [resume-independent-controls/README.md](resume-independent-controls/README.md) | Resumed metadata and diagnostic-order controls while profile validity remains pending |
 
+| [production-validation/README.md](production-validation/README.md) | Complete production matrix and full repository checks |
+
 ## Links
 
 - [Epic](https://github.com/m2ux/prosiform/issues/894)

@@ -1,10 +1,9 @@
 # Delivery Steps
 
 - [x] Inspect the admitted owners and source inventory
-- [ ] Implement canonical metadata and entry-owned transport with maintained sources — held at fit checkpoint
-- [ ] Verify deterministic scope and refusal matrices and full checks
-- [ ] Review authoring and source ownership, publish the task PR and delivery evidence
+- [ ] Complete canonical metadata, maintained sources and entry-owned transport — in progress
+- [ ] Verify the deterministic scope/refusal matrix and full checks
+- [ ] Review owner prose, admit the contract and publish task evidence
+- [ ] Publish the task PR, complete agent review and merge to the epic base
 
-The current record and task worktree retain the joined unit. The semantic decision about run-choice relevance precedes resumption; any engineering-only discovery specimen requires a separately recorded bounded replan.
-
-The independent resumed metadata controls and fixed-cardinality ordering tranche is verified and archived. The joined implementation remains held on the operator profile-validity decision; no criterion or delivery row is marked complete.
+The operator accepts explicitly selected unused run profiles, with once-per-set unused-pair warnings. The preserved joined unit resumes under that decision. No selected-link discovery task is admitted.
