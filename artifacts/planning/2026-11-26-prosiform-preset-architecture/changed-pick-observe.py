@@ -15,7 +15,7 @@ def sha(text: bytes) -> str:
 
 def gate(facts: dict, expected: dict) -> list[str]:
     """Return each mismatched frozen fact; missing evidence fails the same check."""
-    keys = ("source_head", "cwd", "bundle_sha256", "model", "effort", "child_effort_configured", "root", "roots", "child", "child_parent", "child_read", "child_wrote", "child_status", "result", "threads", "starts", "scorer_passed", "tokens_in_budget", "time_in_budget", "exit_status")
+    keys = ("source_head", "cwd", "bundle_sha256", "model", "effort", "child_effort_configured", "harness_mode", "history_isolated", "root", "roots", "child", "child_parent", "child_read", "child_wrote", "child_status", "result", "threads", "starts", "scorer_passed", "tokens_in_budget", "time_in_budget", "exit_status")
     return [name for name in keys if facts.get(name) != expected.get(name)]
 
 
@@ -34,6 +34,7 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
     child_reads = []
     child_writes = []
     read_hashes = {}
+    spawn_arguments = {}
     for row in rows:
         if row.get("type") == "codex_request":
             message = row["message"]
@@ -46,6 +47,8 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
                     effort = message["params"].get("effort")
             elif "result" in message and message.get("id") in server_requests:
                 request = server_requests[message["id"]]
+                if not isinstance(message["result"], dict) or not isinstance(request.get("params", {}).get("arguments"), dict):
+                    continue
                 if request.get("method") == "item/tool/call" and request["params"].get("tool") == "read_file":
                     content = message["result"].get("contentItems", [])
                     text = "".join(item.get("text", "") for item in content)
@@ -65,9 +68,20 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
                         roots.append(thread)
                         if root is None:
                             root = thread
+        elif row.get("method") == "rawResponseItem/completed":
+            item = row.get("params", {}).get("item", {})
+            if item.get("type") == "function_call" and str(item.get("name", "")).rsplit(".", 1)[-1] == "spawn_agent":
+                try:
+                    args = json.loads(item.get("arguments", ""))
+                except (TypeError, ValueError):
+                    continue
+                if isinstance(args, dict):
+                    spawn_arguments[item.get("call_id")] = args
         elif row.get("method") == "item/tool/call":
             server_requests[row["id"]] = row
             params = row["params"]
+            if not isinstance(params.get("arguments"), dict):
+                continue
             if params.get("tool") == "read_file":
                 child_reads.append((params.get("threadId"), params["arguments"].get("path")))
         elif row.get("method") == "item/completed":
@@ -93,6 +107,7 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
     wrote = any(thread == child and relative(path) == "actions/binding.txt" and text.strip() == "alpha small" for thread, path, text in child_writes) and binding.is_file() and binding.read_text().strip() == "alpha small"
     session_data = json.loads(session.read_text())
     audit = json.loads((session.parent.parent.parent / "execution" / (arm + ".json")).read_text())
+    created_arguments = spawn_arguments.get(next(iter(spawn)), {}) if len(spawn) == 1 else {}
     result_path = session.parent / "actions/result.txt"
     model_values = {configs[thread].get("model") for thread in (root, child) if thread in configs}
     facts = {
@@ -103,6 +118,9 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
         "effort": effort,
         "child_effort_configured": audit.get("configuration", {}).get("agents", {}).get("default_subagent_reasoning_effort"),
         "child_effort_readback": configs.get(child, {}).get("reasoningEffort", "unavailable"),
+        "harness_mode": audit.get("configuration", {}).get("harness_mode"),
+        "history_isolated": created_arguments.get("fork_context") is False,
+        "spawn_arguments": created_arguments,
         "root": root is not None,
         "roots": len(roots),
         "root_id": root,
@@ -128,6 +146,7 @@ def derive(transcript: Path, session: Path, freeze: dict, arm: str) -> tuple[dic
         "bundle_sha256": freeze["arms"][arm]["bundles"][filename],
         "model": freeze["model"], "effort": freeze["effort"],
         "child_effort_configured": freeze["effort"],
+        "harness_mode": "v1", "history_isolated": True,
         "root": True, "roots": 1, "child": True, "child_parent": True,
         "child_read": True, "child_wrote": True,
         "child_status": "complete alpha small", "result": "complete alpha small",

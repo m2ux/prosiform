@@ -23,6 +23,7 @@ def main() -> None:
         "child_status": "complete alpha small", "result": "complete alpha small",
         "threads": 2, "starts": 1, "scorer_passed": True,
         "tokens_in_budget": True, "time_in_budget": True, "exit_status": 0,
+        "harness_mode": "v1", "history_isolated": True,
     }
     rows = [{"name": "matching-instrument-facts", "synthetic": True, "failures": owner.gate(expected, expected)}]
     assert rows[0]["failures"] == []
@@ -48,7 +49,7 @@ def main() -> None:
         records.mkdir(parents=True)
         (records / "actions").mkdir()
         (root / "execution").mkdir()
-        audit = {"source_head": "source-a", "configuration": {"agents": {"default_subagent_reasoning_effort": "high"}}}
+        audit = {"source_head": "source-a", "configuration": {"agents": {"default_subagent_reasoning_effort": "high"}, "harness_mode": "v1", "multi_agent_v2": False}}
         freeze = {"product_head": "source-a", "workspaces_root": str(root / "workspaces"), "model": "gpt-6.1-sol", "effort": "high", "token_cap_per_arm": 500000, "timeout_seconds_per_arm": 600, "arms": {"candidate": {"bundles": {"worker__check-alpha+small.bundle.md": owner.sha(b"the actual child bundle")}}}}
         events = [
             {"type": "codex_request", "message": {"id": 1, "method": "thread/start", "params": {"cwd": str(root / "workspaces/candidate")}}},
@@ -62,6 +63,7 @@ def main() -> None:
             {"id": "write", "method": "item/tool/call", "params": {"threadId": "child", "tool": "write_file", "arguments": {"path": "actions/binding.txt", "content": "alpha small"}}},
             {"method": "item/completed", "params": {"threadId": "child", "item": {"type": "agentMessage", "phase": "final_answer", "text": "complete alpha small"}}},
             {"type": "codex_request", "message": {"id": "write", "result": {"success": True, "contentItems": [{"type": "inputText", "text": "Written."}]}}},
+            {"method": "rawResponseItem/completed", "params": {"item": {"type": "function_call", "name": "spawn_agent", "call_id": "start", "arguments": json.dumps({"message": "read the selected bundle", "fork_context": False})}}},
         ]
         session = {"usage": {"threads": 2}, "verdict": {"passed": True}, "tokens": 100, "duration_seconds": 1, "exit_status": 0}
         (records / "session.json").write_text(json.dumps(session))
@@ -90,6 +92,10 @@ def main() -> None:
             ("native-same-basename-other-directory", 6, ("params", "arguments", "path"), "elsewhere/worker__check-alpha+small.bundle.md", "child_read"),
             ("native-wrong-write-content", 8, ("params", "arguments", "content"), "beta small", "child_wrote"),
             ("native-wrong-child-receiver", 5, ("params", "item", "receiverThreadIds"), ["other-child"], "child_read"),
+            ("native-malformed-read-arguments", 6, ("params", "arguments"), None, "child_read"),
+            ("native-malformed-tool-result", 7, ("message", "result"), None, "child_read"),
+            ("native-inherited-history", 11, ("params", "item", "arguments"), json.dumps({"fork_context": True}), "history_isolated"),
+            ("native-missing-fork-argument", 11, ("params", "item", "arguments"), json.dumps({}), "history_isolated"),
         ):
             changed = json.loads(json.dumps(events))
             target = changed[index]
@@ -104,7 +110,7 @@ def main() -> None:
         rows.append({"name": "measured-source-readback", "synthetic": True, "failures": failures})
         for name, changed, due in (
             ("missing-child-read", [row for index,row in enumerate(events) if index not in (6,7)], "child_read"),
-            ("missing-child-write-response", events[:-1], "child_wrote"),
+            ("missing-child-write-response", [row for index,row in enumerate(events) if index != 10], "child_wrote"),
         ):
             failures = observed(changed, audit)
             assert due in failures

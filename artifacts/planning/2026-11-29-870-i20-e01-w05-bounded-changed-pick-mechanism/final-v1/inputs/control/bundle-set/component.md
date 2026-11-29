@@ -1,0 +1,6 @@
+---
+prosiform: {}
+---
+# Component
+
+Unselected component.

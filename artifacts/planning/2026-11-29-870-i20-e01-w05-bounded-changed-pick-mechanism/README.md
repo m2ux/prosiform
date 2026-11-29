@@ -14,6 +14,18 @@ W04 owns the preset-listing compiler change. W05 prepares its bounded observatio
 | --- | --- |
 | [w05.md](w05.md) | Declared scope, criteria and checks |
 | [todos.md](todos.md) | Delivery steps |
+| [Narrow closure receipt](static-closure-review.json) | Actual fourteen-finding closure and remaining malformed-receipt fix |
+| [Narrow closure proof](static-closure-proof.json) | Anonymous immutable delta and owner input verification |
+| [Narrow closure attempt](static-closure-attempt.json) | Actual static model/input/time/cost limits |
+| [Final delta](final-delta.md) | Contract completeness, explicit V1/no-history mode and final receipt fix |
+| [Native V1 evidence](native-v1-evidence.json) | Installed-version schema/source and actual no-model configuration readback |
+| [Current freeze](final-v1/freeze.json) | Self-contained matched sources, V1 client and corrected adapter pins |
+| [Current calibration](final-v1/calibration.json) | Exact source/capture/fork/error negatives |
+| [Current configuration](final-v1/config-preflight.json) | Verified V1-only mode and child settings |
+| [Current control source](final-v1/inputs/control/bundle-set/workflow.md) | Matched legacy caller and linked definitions |
+| [Current candidate source](final-v1/inputs/candidate/bundle-set/workflow.md) | Matched named-group caller and linked definitions |
+| [Current control bundle](final-v1/bundles/control/workflow.bundle.md) | Frozen control entry and child set |
+| [Current candidate bundle](final-v1/bundles/candidate/workflow.bundle.md) | Frozen candidate entry and child set |
 | [Static review](static-review.json) | Complete actual different-family findings |
 | [Static input proof](static-review-proof.json) | Anonymous immutable public byte verification |
 | [Static attempt](static-review-attempt.json) | Exact model/input/time/budget receipt |

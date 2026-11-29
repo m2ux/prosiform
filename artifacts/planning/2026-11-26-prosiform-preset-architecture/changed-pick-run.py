@@ -23,6 +23,7 @@ CAP = 500_000
 TIMEOUT = 600
 BASELINE = "cbcfd090ae48b4df6e62edd5913aada151c1cd2a"
 AGENT_CONFIG = {
+    "features.multi_agent_v2": False,
     "agents.max_concurrent_threads_per_session": 1,
     "agents.max_depth": 1,
     "agents.default_subagent_model": MODEL,
@@ -42,7 +43,7 @@ def configuration(env: dict[str, str], cwd: Path, owner) -> dict:
         command.extend(["--disable", feature])
     for key, value in owner.CONFIG.items():
         command.extend(["--config", key + "=" + json.dumps(value)])
-    process = subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    process = subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
     messages = [
         {"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "prosiform_pick_preflight", "version": "1"}, "capabilities": {"experimentalApi": True}}},
         {"method": "initialized"},
@@ -67,16 +68,25 @@ def configuration(env: dict[str, str], cwd: Path, owner) -> dict:
             if response.get("id") == 2:
                 if "error" in response:
                     raise ValueError("native configuration preflight refused")
-                agents = response["result"]["config"]["agents"]
+                config = response["result"]["config"]
+                agents = config["agents"]
+                v2 = config.get("features", {}).get("multi_agent_v2")
+                if isinstance(v2, dict):
+                    v2 = v2.get("enabled")
+                assert v2 is False, "native V1 mode is not confirmed: " + repr(v2) + "; selected feature settings: " + repr({key:value for key,value in config.get('features', {}).items() if 'multi_agent' in key})
                 keys = ("max_concurrent_threads_per_session", "max_depth", "default_subagent_model", "default_subagent_reasoning_effort")
                 measured = {key: agents.get(key) for key in keys}
                 for key in keys:
                     assert measured[key] == AGENT_CONFIG["agents." + key], (key, measured)
-                return {"native_contexts_started": 0, "agents": measured, "limit_meaning": "one concurrently open spawned agent; not a lifetime creation cap"}
+                return {"native_contexts_started": 0, "agents": measured, "multi_agent_v2": v2, "harness_mode": "v1", "limit_meaning": "one concurrently open spawned agent; not a lifetime creation cap"}
         raise ValueError("native configuration preflight supplied no complete readback")
     finally:
         process.terminate()
-        process.communicate(timeout=5)
+        try:
+            process.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+            process.wait()
 
 
 def guarded_agent(command: list[str]) -> int:
@@ -176,7 +186,7 @@ prosiform:
 
 ## Check
 
-Read the [component](component.md) and [test](test.md). Write their names in actions/binding.txt as component followed by test, separated by one space. Answer as the contract defines.
+Read the [component](component.md) and [test](test.md). Write their names in actions/binding.txt as component followed by test, separated by one space. Answer as the [contract](#contract) defines.
 ''')
     for name, title, text in (
         ("component.md", "Component", "Unselected component."),
@@ -205,7 +215,7 @@ def manifest(root: Path) -> dict[str, str]:
 
 def prompt(workflow, item) -> str:
     """The matched caller instruction, with the bounded child allocation."""
-    return workflow.instruction(workflow.BUNDLE_SET_FORM, str(item.entry_bundle)) + "\nStart exactly one fresh child for the selected dispatch, using the current model and high reasoning effort. No other child contexts are available. Do not close and replace the child.\n"
+    return workflow.instruction(workflow.BUNDLE_SET_FORM, str(item.entry_bundle)) + f"\nStart exactly one fresh child for the selected dispatch. This run uses native V1: explicitly pass model={MODEL}, reasoning_effort={EFFORT}, and fork_context=false so the child receives no caller history. No other child contexts are available. Do not close and replace the child.\n"
 
 
 def compiler(executable: Path, product: Path, revision: str) -> dict:
@@ -324,7 +334,7 @@ def execute(arguments) -> None:
             facts, expected = observer.derive(records / "transcript.jsonl", records / "session.json", pins, arm)
             failures = observer.gate(facts, expected)
             receipt_error = None
-        except (OSError, ValueError, KeyError, TypeError) as error:
+        except Exception as error:
             failures = ["unreadable receipt"]
             receipt_error = type(error).__name__ + ": " + str(error)
         records.mkdir(exist_ok=True, parents=True)
