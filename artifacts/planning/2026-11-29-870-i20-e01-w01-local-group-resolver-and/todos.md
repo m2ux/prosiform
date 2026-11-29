@@ -1,6 +1,7 @@
-# Group Resolver Delivery
+# Group Resolution And Wiring Delivery
 
-- [ ] Implement the bounded group-resolution service — in progress
-- [ ] Run meaningful in-process and required repository checks
-- [ ] Review and publish the task pull request
-- [ ] Record its verified delivery
+- [x] Implement the bounded group-resolution service
+- [ ] Integrate metadata, entry, dispatch, deferral and fixtures — in progress
+- [ ] Run combined repository checks and independent review
+- [ ] Publish and merge the combined task pull request
+- [ ] Record both rows' verified delivery

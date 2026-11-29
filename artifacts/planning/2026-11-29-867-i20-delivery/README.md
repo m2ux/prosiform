@@ -13,7 +13,7 @@ Task pull requests target their epic bases and merge after their observing check
 | Artifact | What it holds |
 | --- | --- |
 | [E01 W00](../2026-11-29-870-i20-e01-w00-named-pick-specimens-contract/README.md) | Named-pick source/result scrutiny and contract |
-| [E01 W01](../2026-11-29-870-i20-e01-w01-local-group-resolver-and/README.md) | Local group resolver and cardinality |
+| [E01 W01 + W02](../2026-11-29-870-i20-e01-w01-local-group-resolver-and/README.md) | Local group resolution and compiler wiring |
 | [baseline.md](baseline.md) | Current-main repository check evidence |
 | [todos.md](todos.md) | Current delivery steps |
 | [plan-publication.json](plan-publication.json) | Saved issue identities and current plan validation |

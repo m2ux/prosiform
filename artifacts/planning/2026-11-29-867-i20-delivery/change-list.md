@@ -8,3 +8,5 @@
 - Held outside scope — Unranked sibling initiatives and unrelated closed-board items are not changed by this I20 delivery.
 
 - Applied — Folded work: named-pick contract registration includes its parent inventory, and the working contract's filename wording agrees with released 0.37.0 output identity. Frozen contract/source snapshots remain intact.
+
+- Applied — Folded work: E01 W01/W02 share a five-criterion unit so real builds observe AC2–AC6 together; W01 also owns the architecture inventory row and underscore-aware module inventory reader. Existing hold, branch and session are retained.
