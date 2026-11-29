@@ -10,7 +10,7 @@ spec=importlib.util.spec_from_file_location('scorer',record/'score.py')
 scorer=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(scorer)
 results=[]
-for mutation in ('none','unrelated-read','missing-write-completion','wrong-value','extra-tool','wrong-read-hash'):
+for mutation in ('none','unrelated-read','missing-write-completion','wrong-value','extra-tool','wrong-read-hash','late-read','failed-read','malformed-arguments'):
     with tempfile.TemporaryDirectory(prefix='pf-e02-w05-calibration-') as scratch:
         root=Path(scratch)
         scorer.RECORD=root/'public'
@@ -27,7 +27,13 @@ for mutation in ('none','unrelated-read','missing-write-completion','wrong-value
             artifact=scorer.WORKSPACES/arm/'actions/result.json'
             artifact.parent.mkdir(parents=True)
             artifact.write_text(json.dumps(result))
-            events=[{'type':'effective_context','model':'gpt-6.1-sol','effort':'high','provider':'openai','sandbox':{'networkAccess':False},'instructionSources':[]},{'type':'read','threadId':'private-calibration-thread','path':'bundles/child.bundle.md','sha256':'wrong' if mutation=='wrong-read-hash' else 'selected-hash','bytes':1},{'id':1,'method':'item/tool/call','params':{'threadId':'private-calibration-thread','tool':'write_file','arguments':{'path':'actions/result.json','content':json.dumps(result),'append':False}}}]
+            events=[{'type':'effective_context','model':'gpt-6.1-sol','effort':'high','provider':'openai','sandbox':{'networkAccess':False},'instructionSources':[]},{'id':10,'method':'item/tool/call','params':{'threadId':'private-calibration-thread','tool':'read_file','arguments':{'path':'bundles/child.bundle.md'}}},{'type':'read','threadId':'private-calibration-thread','path':'bundles/child.bundle.md','sha256':'wrong' if mutation=='wrong-read-hash' else 'selected-hash','bytes':1,'request_id':10}]
+            read_reply={'type':'codex_request','message':{'id':10,'result':{'success':mutation!='failed-read'}}}
+            if mutation!='late-read':
+                events.append(read_reply)
+            events.append({'id':1,'method':'item/tool/call','params':{'threadId':'private-calibration-thread','tool':'write_file','arguments':'invalid non-object' if mutation=='malformed-arguments' else {'path':'actions/result.json','content':json.dumps(result),'append':False}}})
+            if mutation=='late-read':
+                events.append(read_reply)
             if mutation!='missing-write-completion':
                 events.append({'type':'codex_request','message':{'id':1,'result':{'success':True}}})
             if mutation in ('unrelated-read','extra-tool'):

@@ -32,10 +32,17 @@ class Captured(codex_agent.Bridge):
     def __init__(self, capture):
         super().__init__(client(),'gpt-6.1-sol','high',100000)
         self.capture=capture
+        self.active_call_id=None
+    def handle_tool(self,event):
+        self.active_call_id=event['id']
+        try:
+            return super().handle_tool(event)
+        finally:
+            self.active_call_id=None
     def emit(self,event):
         if event.get('type')=='read':
             path=codex_agent.workspace_path(self.root,event['path'])
-            event={**event,'sha256':sha(path),'bytes':path.stat().st_size}
+            event={**event,'sha256':sha(path),'bytes':path.stat().st_size,'request_id':self.active_call_id}
         self.capture.write(json.dumps(event)+'\n')
         self.capture.flush()
         super().emit(event)
@@ -109,40 +116,49 @@ def main():
     assert not WORKSPACES.exists()
     assert not (PRIVATE/'attempts.json').exists()
     config=PRIVATE/'config'
-    shutil.copyfile('/home/mike1/.codex/auth.json',config/'codex/auth.json')
-    os.chmod(config/'codex/auth.json',0o600)
-    env=harness.Codex().environment(config,os.environ.copy())
-    assert harness.Codex().preflight(config,WORKSPACES,(RECORD/'source',)) is None
-    attempts=[]
-    for arm in freeze['arm_order']:
-        workspace=WORKSPACES/arm
-        workspace.mkdir(parents=True)
-        # Source profiles keep the deferred links faithful; only selected bundles vary.
-        shutil.copytree(RECORD/'source',workspace,dirs_exist_ok=True)
-        row=next(r for r in json.loads((RECORD/'matrix.json').read_text()) if r['harness']=='codex' and r['profile']==arm)
-        for name,digest in row['bundles'].items():
-            assert sha(RECORD/row['bundle_directory']/name)==digest
-        shutil.copytree(RECORD/row['bundle_directory'],workspace/'bundles')
-        capture=PRIVATE/arm
-        capture.mkdir(mode=0o700)
-        argv=[sys.executable,str(Path(__file__)),'bridge','--arm',arm]
-        began=time.monotonic()
-        with (capture/'bridge.jsonl').open('x') as out,(capture/'stderr.log').open('x') as err:
-            p=subprocess.Popen(argv,cwd=workspace,env=env,stdin=subprocess.PIPE,stdout=out,stderr=err,text=True,start_new_session=True)
-            try:
-                p.communicate((RECORD/'consumer-prompt.txt').read_text(),timeout=300)
-                status=p.returncode
-            except subprocess.TimeoutExpired:
-                os.killpg(p.pid,signal.SIGKILL)
-                p.wait()
-                status='timeout'
-        attempts.append({'arm':arm,'exit_status':status,'elapsed_seconds':round(time.monotonic()-began,3),'raw_sha256':sha(capture/'raw.jsonl') if (capture/'raw.jsonl').exists() else None,'bridge_sha256':sha(capture/'bridge.jsonl'),'stderr_sha256':sha(capture/'stderr.log')})
-        (PRIVATE/'attempts.json').write_text(json.dumps(attempts,indent=2)+'\n')
-        events=[json.loads(line) for line in (capture/'bridge.jsonl').read_text().splitlines()]
-        result=next((e for e in reversed(events) if e.get('type')=='result'),{})
-        # A failed first arm consumes its slot; an unexpected child ends the unit.
-        if result.get('usage',{}).get('threads',0)>1 or 'unexpected child context' in result.get('result',''):
-            break
+    credential=config/'codex/auth.json'
+    assert not credential.exists()
+    try:
+        shutil.copyfile('/home/mike1/.codex/auth.json',credential)
+        os.chmod(credential,0o600)
+        env=harness.Codex().environment(config,os.environ.copy())
+        assert harness.Codex().preflight(config,WORKSPACES,(RECORD/'source',)) is None
+        attempts=[]
+        for arm in freeze['arm_order']:
+            workspace=WORKSPACES/arm
+            workspace.mkdir(parents=True)
+            # Source profiles keep the deferred links faithful; only selected bundles vary.
+            shutil.copytree(RECORD/'source',workspace,dirs_exist_ok=True)
+            row=next(r for r in json.loads((RECORD/'matrix.json').read_text()) if r['harness']=='codex' and r['profile']==arm)
+            for name,digest in row['bundles'].items():
+                assert sha(RECORD/row['bundle_directory']/name)==digest
+            shutil.copytree(RECORD/row['bundle_directory'],workspace/'bundles')
+            capture=PRIVATE/arm
+            capture.mkdir(mode=0o700)
+            argv=[sys.executable,str(Path(__file__)),'bridge','--arm',arm]
+            began=time.monotonic()
+            with (capture/'bridge.jsonl').open('x') as out,(capture/'stderr.log').open('x') as err:
+                p=subprocess.Popen(argv,cwd=workspace,env=env,stdin=subprocess.PIPE,stdout=out,stderr=err,text=True,start_new_session=True)
+                try:
+                    p.communicate((RECORD/'consumer-prompt.txt').read_text(),timeout=300)
+                    status=p.returncode
+                except subprocess.TimeoutExpired:
+                    os.killpg(p.pid,signal.SIGKILL)
+                    p.wait()
+                    status='timeout'
+                finally:
+                    if p.poll() is None:
+                        os.killpg(p.pid,signal.SIGKILL)
+                        p.wait()
+            attempts.append({'arm':arm,'exit_status':status,'elapsed_seconds':round(time.monotonic()-began,3),'raw_sha256':sha(capture/'raw.jsonl') if (capture/'raw.jsonl').exists() else None,'bridge_sha256':sha(capture/'bridge.jsonl'),'stderr_sha256':sha(capture/'stderr.log')})
+            (PRIVATE/'attempts.json').write_text(json.dumps(attempts,indent=2)+'\n')
+            events=[json.loads(line) for line in (capture/'bridge.jsonl').read_text().splitlines()]
+            result=next((e for e in reversed(events) if e.get('type')=='result'),{})
+            # A failed first arm consumes its slot; an unexpected child ends the unit.
+            if result.get('usage',{}).get('threads',0)>1 or 'unexpected child context' in result.get('result',''):
+                break
+    finally:
+        credential.unlink(missing_ok=True)
     print(json.dumps({'attempted_arms':len(attempts),'raw_captures':'local protected files','native_cost_usd':None}))
 
 if __name__=='__main__':

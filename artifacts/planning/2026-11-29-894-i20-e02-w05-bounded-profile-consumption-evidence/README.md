@@ -18,7 +18,7 @@ The [guide specimens](../2026-11-29-894-i20-e02-w04-scope-guide-and-preset/resul
 | --- | --- |
 | [analysis.md](analysis.md) | Source and publication boundary |
 | [calibrate.py](calibrate.py) | Offline positive and negative scorer controls |
-| [calibration.json](calibration.json) | Six calibration outcomes; zero native contexts |
+| [calibration.json](calibration.json) | Positive and negative calibration outcomes; zero native contexts |
 | [change-list.md](change-list.md) | Applied and held scope changes |
 | [consumer-prompt.txt](consumer-prompt.txt) | Byte-identical instruction for both native contexts |
 | [freeze.json](freeze.json) | Exact source, client, compiler, method, input and output hashes |

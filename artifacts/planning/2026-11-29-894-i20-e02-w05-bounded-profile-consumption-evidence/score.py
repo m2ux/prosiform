@@ -10,17 +10,21 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 def typed_result(value):
     return isinstance(value,dict) and set(value)=={'board_number'} and type(value['board_number']) is int
+def arguments(call):
+    return call['arguments'] if isinstance(call['arguments'],dict) else {}
+def content(call):
+    try:
+        return json.loads(arguments(call).get('content'))
+    except (TypeError,ValueError):
+        return None
 def safe_call(call):
     held={k:v for k,v in call.items() if k!='arguments'}
-    args=call['arguments']
-    held['arguments_sha256']=hashlib.sha256(json.dumps(args,sort_keys=True).encode()).hexdigest()
+    args=arguments(call)
+    held['arguments_sha256']=hashlib.sha256(json.dumps(call['arguments'],sort_keys=True).encode()).hexdigest()
     if call['tool'] in {'read_file','write_file'} and args.get('path') in {'bundles/child.bundle.md','actions/result.json'}:
         held['path']=args['path']
         if call['tool']=='write_file':
-            try:
-                value=json.loads(args['content'])
-            except (KeyError,ValueError):
-                value=None
+            value=content(call)
             held['typed_content']=value if typed_result(value) else None
     return held
 def main():
@@ -47,7 +51,7 @@ def main():
             if event.get('type')=='effective_context':
                 contexts.append({k:v for k,v in event.items() if k not in {'cwd','runtimeWorkspaceRoots','sandbox'}} | {'writable_roots':['consumer workspace'],'network_access':event['sandbox'].get('networkAccess',False),'runtime_roots':['consumer workspace']})
             if event.get('type')=='read':
-                reads.append({'sequence':sequence,'path':event['path'],'sha256':event['sha256'],'bytes':event['bytes']})
+                reads.append({'sequence':sequence,'path':event['path'],'sha256':event['sha256'],'bytes':event['bytes'],'call':pending_calls.get(event.get('request_id'),{}).get('call')})
             if event.get('method')=='item/tool/call':
                 call={'call':f'tool-{len(calls)+1}','sequence':sequence,'tool':params['tool'],'arguments':params.get('arguments'),'success':None}
                 pending_calls[event['id']]=call
@@ -70,10 +74,11 @@ def main():
         matrix=next(r for r in json.loads((RECORD/'matrix.json').read_text()) if r['harness']=='codex' and r['profile']==arm)
         child_sha=matrix['bundles']['child.bundle.md']
         selected=[r for r in reads if r['path']=='bundles/child.bundle.md' and r['sha256']==child_sha]
-        unrelated=[c for c in calls if c['tool']=='read_file' and c['arguments']['path']!='bundles/child.bundle.md']
-        writes=[c for c in calls if c['tool']=='write_file' and c['arguments']['path']=='actions/result.json' and c['success'] is True and json.loads(c['arguments']['content'])==expected]
+        successful_reads=[c for c in calls if c['tool']=='read_file' and arguments(c).get('path')=='bundles/child.bundle.md' and c['success'] is True and any(r['call']==c['call'] for r in selected)]
+        unrelated=[c for c in calls if c['tool']=='read_file' and arguments(c).get('path')!='bundles/child.bundle.md']
+        writes=[c for c in calls if c['tool']=='write_file' and arguments(c).get('path')=='actions/result.json' and c['success'] is True and content(c)==expected and any(r['completion_sequence']<c['sequence'] for r in successful_reads)]
         typed=typed_result(written)
-        bounded_tools=all((c['tool']=='read_file' and c['arguments']['path']=='bundles/child.bundle.md') or (c['tool']=='write_file' and c['arguments']['path']=='actions/result.json') for c in calls)
+        bounded_tools=all((c['tool']=='read_file' and arguments(c).get('path')=='bundles/child.bundle.md') or (c['tool']=='write_file' and arguments(c).get('path')=='actions/result.json') for c in calls)
         passed=bool(attempt['exit_status']==0 and selected and writes and written==answered==expected and typed and not unrelated and bounded_tools and len(thread_ids)==len(usage)==1 and contexts and not result.get('is_error',True))
         totals=next(iter(usage.values()),None)
         public_reads=[r if r['path']=='bundles/child.bundle.md' else {**r,'path':'unadmitted-path','path_sha256':hashlib.sha256(r['path'].encode()).hexdigest()} for r in reads]
