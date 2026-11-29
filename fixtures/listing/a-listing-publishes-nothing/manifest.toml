@@ -1,0 +1,12 @@
+description = "A listing publishes nothing."
+
+clauses = ["Preset listing — Listing one document", "Preset listing — Declarations alone"]
+
+[invocation]
+cwd = "source"
+arguments = ["--presets", "empty.md", "-c", "-o", "absent/out"]
+
+[expected]
+exit_status = 0
+stdout_contains = ["empty.md\n\ndefault\n"]
+diagnostics = []

@@ -1,0 +1,15 @@
+description = "A listing selects no pick."
+
+clauses = ["Preset listing — Listing one document"]
+
+[invocation]
+cwd = "source"
+arguments = ["--presets", "worker.md", "--pick", "alpha"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["not an entry or --pick"]

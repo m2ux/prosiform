@@ -1,0 +1,12 @@
+description = "A listing names a document s presets."
+
+clauses = ["CLI contract — --presets DOC", "Preset listing", "Preset listing — Declarations alone", "Preset listing — Declared roles and order"]
+
+[invocation]
+cwd = "source"
+arguments = ["--presets", "worker.md"]
+
+[expected]
+exit_status = 0
+stdout_contains = ["worker.md\n\ndefault\n  brief  #contract\n  level  judgement", "component  one in force wherever the bundled content depends on it\n  alpha  The requested component is alpha.\n         component.md -> alpha.md\n  beta   The requested component is beta.\n         component.md -> beta.md", "test  one in force wherever the bundled content depends on it\n  small  The test is small.\n         test.md -> small.md\n  large  The test is large.\n         test.md -> large.md", "presets  each selected by name, any number together\n  grouped  group  checks -> 1", "stubs  selected by the run's entry title\n  recorded  Reads the recorded check.\n            check.md -> recorded-check.md"]
+diagnostics = []

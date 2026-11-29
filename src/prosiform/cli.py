@@ -168,6 +168,7 @@ from prosiform.limits import (
 from prosiform.limits import (
     CODES as LIMITS_CODES,
 )
+from prosiform.listing import render as preset_listing
 from prosiform.marks import (
     DEFERRAL_MARK,
     DISPATCH_MARK,
@@ -1403,6 +1404,12 @@ def parser() -> Parser:
         help="usage, defaults and exit statuses",
     )
     grammar.add_argument(
+        "--presets",
+        metavar="DOC",
+        action="append",
+        help="list one document's presets, choice groups and stubs; publish nothing",
+    )
+    grammar.add_argument(
         "entry",
         metavar="REF",
         nargs="?",
@@ -1670,39 +1677,99 @@ def read_document(
     return Opened(source, len(data), captured)
 
 
-def probe(root: Path, found: Reference, limits: Limits) -> Probed:
-    """Answer whether a target exists and declares, without retaining a capture.
+def read_declaration(root: Path, found: Reference, limits: Limits) -> Conversion:
+    """Read bounded frontmatter through the declaration probe's source owners.
 
-    `access.read_head` reads up to `source.closes_head` within the file
-    byte budget; `source.declaration` owns decoding. Probe bytes do not
-    consume the cumulative input budget. An absent ordinary target
-    returns `closure.Probed.ABSENT`; an absent redirected target is
-    reported through `reading`. `delimiting` translates metadata faults.
+    `access.read_head` stops at `source.closes_head`; `source.declaration`
+    owns decoding. Head bytes do not consume a bundle's cumulative input
+    budget. The caller supplies `reading` for access-refusal translation;
+    `delimiting` translates metadata faults.
     """
-    with reading(found):
-        try:
-            head = read_head(
-                root,
-                found.walk or found.path,
-                limit=limits.of(FILE_BYTES),
-                ended=closes_head,
-            )
-        except Absent:
-            if found.redirected:
-                raise
-            return Probed.ABSENT
+    head = read_head(
+        root,
+        found.walk or found.path,
+        limit=limits.of(FILE_BYTES),
+        ended=closes_head,
+    )
     try:
         limits.hold(FILE_BYTES, len(head))
     except Crossed as crossed:
         raise unindexable(crossed, found.path, found.chain) from crossed
     with delimiting(found):
-        settings = declaration(
+        return declaration(
             decoded_text(found, head),
             file=found.path,
             max_bytes=limits.of(FILE_BYTES),
             max_depth=limits.of(NESTING),
         )
+
+
+def probe(root: Path, found: Reference, limits: Limits) -> Probed:
+    """Answer whether a target exists and declares, without retaining a capture.
+
+    `read_declaration` owns the head read. An absent ordinary target returns
+    `closure.Probed.ABSENT`; `reading` reports an absent redirected target.
+    """
+    with reading(found):
+        try:
+            settings = read_declaration(root, found, limits)
+        except Absent:
+            if found.redirected:
+                raise
+            return Probed.ABSENT
     return Probed.DECLARING if settings.declared else Probed.SILENT
+
+
+def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
+    """Print one plain document's declarations without selecting or bundling it.
+
+    Listing accepts no fragment, published link, positional entry or entry
+    pick. `entry` owns path normalization and confinement; `read_declaration`
+    supplies the decoded settings, and `listing.render` owns their text.
+    """
+    if len(options.presets) != 1:
+        raise usage_failure("--presets names exactly one document; give it once")
+    document = options.presets[0]
+    if options.entry is not None or options.pick:
+        raise usage_failure("--presets names one document, not an entry or --pick")
+    found = entered([entry(document, None)])[0]
+    if "#" in document or found.tags or published(document) is not None:
+        raise usage_failure(
+            "--presets requires a plain document path without a fragment or link",
+            reference=document,
+        )
+    if not found.path:
+        raise usage_failure("--presets requires a document path", reference=document)
+    if not is_markdown(found.path):
+        raise input_failure(
+            f"the document {document!r} has a suffix outside the {PROFILE} profile",
+            code=UNSUPPORTED_ENTRY_SUFFIX,
+            remedy=f"name a document ending {' or '.join(SUFFIXES)}",
+            reference=document,
+            chain=found.chain,
+        )
+    limits = budgets(options)
+    with reading(found):
+        settings = read_declaration(Path.cwd().resolve(), found, limits)
+    if not settings.declared:
+        raise input_failure(
+            f"{document!r} declares no prosiform mapping, so it has no presets to list",
+            code=TARGET_NOT_FOUND,
+            remedy="name a document that declares prosiform",
+            reference=document,
+            chain=found.chain,
+        )
+    try:
+        text = preset_listing(found.path, settings, limits)
+    except Crossed as crossed:
+        raise input_failure(
+            f"the preset listing reached {crossed.counted} bytes, which crosses "
+            f"the {crossed.budget.name} budget of {crossed.limit}",
+            code=RESOURCE_LIMIT,
+            remedy=crossed.remedy,
+            reference=document,
+        ) from crossed
+    publish(text, stdout)
 
 
 def declared_entries(
@@ -5066,6 +5133,9 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
         return SUCCESS
     if options.codes:
         publish("".join(f"{code}\n" for code in CODES), stdout)
+        return SUCCESS
+    if options.presets is not None:
+        list_presets(options, stdout)
         return SUCCESS
 
     fault = conformance_fault(os.environ)

@@ -1,0 +1,15 @@
+description = "A listing over its output budget."
+
+clauses = ["Preset listing — Bounded listing output"]
+
+[invocation]
+cwd = "source"
+arguments = ["--presets", "empty.md", "--budget", "output-bytes=17"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_RESOURCE_LIMIT"
+message_contains = ["output-bytes budget of 17"]
