@@ -22,7 +22,7 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 | [E01 W04](../2026-11-29-870-i20-e01-w04-preset-listing-without-bundling/README.md) | W04 delivery scope and evidence |
 | [E01 W05](../2026-11-29-870-i20-e01-w05-bounded-changed-pick-mechanism/README.md) | W05 delivery scope and evidence |
 | [E01 W06](../2026-11-29-870-i20-e01-w06-matched-pick-execution/README.md) | Separately bounded execution with current credential source |
-| [E01 W07 + W08 + W09](../2026-11-29-870-i20-e01-w07-native-child-transport-and/README.md) | Reviewed source and frozen comparison in [draft PR #899](https://github.com/m2ux/prosiform/pull/899) |
+| [E01 W07 + W08 + W09](../2026-11-29-870-i20-e01-w07-native-child-transport-and/README.md) | Reviewed source and frozen comparison in [PR #899](https://github.com/m2ux/prosiform/pull/899) |
 | [E01 architecture](../2026-11-29-896-local-choice-groups/architecture-overview.md) | Measured review structure and ordered paths |
 | [e01-graph.json](e01-graph.json) | Exact-head changed-symbol contexts and flow traces |
 | [e01-index-status.txt](e01-index-status.txt) | Exact-head index freshness |
@@ -32,12 +32,15 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 | [e01-handoff.json](e01-handoff.json) | Retained ready review handoff and exact tips |
 | [e01-completion.json](e01-completion.json) | User merge, completed epic and verified outputs on main |
 | [E02 W00](../2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/README.md) | Current scope specimen and contract-admission unit |
-| [next-blockers.json](next-blockers.json) | E02 prerequisite outputs absent from main; no eligible unit |
+| [next-blockers.json](next-blockers.json) | E03 waits for E02 producer outputs on main; no eligible unit |
 | [w06-dependency-review.txt](w06-dependency-review.txt) | Validated execution split and unchanged epic priority map |
 | [baseline.md](baseline.md) | Current-main repository check evidence |
 | [e02-review-body.md](e02-review-body.md) | Current E02 epic review body |
 | [e02-review.json](e02-review.json) | E02 epic review identity |
 | [E02 integration](../2026-11-29-901-entry-owned-profiles/README.md) | Measured overview, final checks and independent review |
+| [e02-handoff.json](e02-handoff.json) | Ready review, exact tips, criteria and saved In Review status |
+| [e02-next-survey.txt](e02-next-survey.txt) | Source-bound E03 dependency check and zero available units |
+| [e02-next-queue.txt](e02-next-queue.txt) | Computed next-epic placement |
 | [todos.md](todos.md) | Current delivery steps |
 | [plan-publication.json](plan-publication.json) | Saved issue identities and current plan validation |
 | [change-list.md](change-list.md) | Applied and held scoped plan changes |
@@ -56,4 +59,6 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 
 E01 is Done: PR #896 merges into main at dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f, and issue #870 is closed as completed. All ten E01 rows and thirteen criteria are verified. Its native evidence retains one approved four-context pair, independent actual-outcome review, cache accounting and the separate generic encrypted-target verdict.
 
-E02 has all six work items and all nine criteria verified. PRs #900/#902 and the reviewed composition correction form i20/e02/main at 916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85. The bounded native record preserves initial setup failures and two passing profile consumers. Final integration review is complete; PR #901 publication and board handoff are being synchronized. E03 and E04 retain the confirmed priority order.
+E02 is In Review: all six work items and all nine criteria are verified at 916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85. PR #901 is ready, its exact-head CI succeeds and its published independent review has no unresolved finding. Both native profile consumers pass; initial setup failures and usage are retained. The user reviews and merges the epic.
+
+E03 is Ready and assigned. W01 waits for the E02 W03 output on main; the current delivery survey verifies that output is absent at dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f. No unit is eligible. E04 remains Backlog under the confirmed priority order. Native classifier trials remain held.

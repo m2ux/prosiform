@@ -1,0 +1,8 @@
+source: config/branches at bb615ddcc050b7fa12ac7ee83fcc093fa567fb78 in /home/mike1/projects/dev/md-composer/.project/main/.git
+#868 Ready: [I20:E03]
+  blocked I20:E03:W01: depends on W00, [E02:W03](https://github.com/m2ux/prosiform/issues/894)
+  blocked I20:E03:W02: depends on W01
+  blocked I20:E03:W03: depends on W02
+  blocked I20:E03:W04: depends on W03
+  output #868 W01: E02:W03 #900 46f0ae0b2abe absent at origin/main dd5a4817683f
+  available: 0, held: 0, blocked: 4, unresolvable: 0, undeclared: 0, merge: 0, unrecorded: 0, invalid: 0

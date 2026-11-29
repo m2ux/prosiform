@@ -1,0 +1,5 @@
+users/m2ux/projectsV2/18: Status field 428166189
+  set #868 [I20:E03] Build Ledger: Each Bundle Identifies Its Effective Sources and Selections: Backlog → Ready: gh api --method PATCH users/m2ux/projectsV2/18/items/319283558 --input /tmp/pf-i20-e02-next-queue/status-ready.json
+  assign #868 [I20:E03] Build Ledger: Each Bundle Identifies Its Effective Sources and Selections (Ready): gh api --method POST repos/m2ux/prosiform/issues/868/assignees -f 'assignees[]=m2ux'
+  next #867 [I20] Preset Configuration: Effective Builds, Pure Reuse and Independent Local Choices: E03
+  current: 5, to do: 1

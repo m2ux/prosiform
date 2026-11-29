@@ -1,0 +1,46 @@
+{
+  "pull_request": "https://github.com/m2ux/prosiform/pull/901",
+  "head": "916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85",
+  "base": "dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f",
+  "head_ref": "i20/e02/main",
+  "base_ref": "main",
+  "draft": false,
+  "epic": "https://github.com/m2ux/prosiform/issues/894",
+  "epic_state": "open",
+  "board": "users/m2ux/projectsV2/18",
+  "status": "In Review",
+  "delivered_rows": [
+    "W00",
+    "W01",
+    "W02",
+    "W03",
+    "W04",
+    "W05"
+  ],
+  "verified_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6",
+    "AC7",
+    "AC8",
+    "AC9"
+  ],
+  "agent_review": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/agent-review.json",
+  "architecture_overview": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/architecture-overview.md",
+  "checks": [
+    {
+      "name": "Checks",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/m2ux/prosiform/actions/runs/46313581815/job/141505261511"
+    }
+  ],
+  "native_evidence_commit": "d171e6728e7e6973d2d11ef654a329d24f0fcf4d",
+  "native_created_contexts": 4,
+  "native_inference_turns": 2,
+  "review_boundary": "The user reviews and merges epic PR901. No epic merge has been performed.",
+  "bookkeeping": "A local CLI-wrapper snapshot failed the board script format check. Review was held as draft; complete modern REST snapshots corrected the input, and current ready/In Review readbacks pass."
+}
