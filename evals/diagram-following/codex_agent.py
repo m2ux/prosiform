@@ -240,17 +240,6 @@ def observation(event: dict[str, Any]) -> dict[str, Any] | None:
                 "model",
                 "reasoningEffort",
             )
-            held["thread"]["turns"] = [
-                {
-                    **selected(turn, "id", "status"),
-                    "items": [
-                        item
-                        for raw in turn.get("items", [])
-                        if (item := projected_item(raw)) is not None
-                    ],
-                }
-                for turn in thread.get("turns", [])
-            ]
         return (
             {"id": event["id"], "result": held}
             if "result" in event
@@ -332,22 +321,6 @@ def summarize(events: list[dict[str, Any]], root: str) -> dict[str, Any]:
         params = event.get("params", {})
         thread = params.get("threadId", "")
         key = (thread, params.get("turnId", ""))
-        native_result = event.get("result")
-        resumed = (
-            native_result.get("thread", {}) if isinstance(native_result, dict) else {}
-        )
-        if resumed.get("id"):
-            for turn in resumed.get("turns", []):
-                snapshot_key = (resumed["id"], turn["id"])
-                turn_first.setdefault(snapshot_key, index)
-                if turn.get("status") == "completed":
-                    turn_done[snapshot_key] = index
-                for item in turn.get("items", []):
-                    if (
-                        item.get("type") == "agentMessage"
-                        and item.get("phase") == FINAL
-                    ):
-                        turn_text[snapshot_key] = item["text"]
         if thread and key[1]:
             turn_first.setdefault(key, index)
         if method in {"turn/started", "turn/completed"} and thread:
@@ -647,7 +620,8 @@ class Bridge:
             },
         )
 
-    def subscribed(self, result: dict[str, Any]) -> None:
+    def thread_readback(self, result: dict[str, Any]) -> None:
+        """Validate the root's effective model, effort and instruction sources."""
         if result.get("model") != self.model:
             raise ProtocolError("Codex selected a model other than the requested model")
         if result.get("reasoningEffort") != self.effort:
@@ -774,7 +748,7 @@ class Bridge:
             )
             self.thread_start()
         elif kind == "thread":
-            self.subscribed(result)
+            self.thread_readback(result)
             self.thread = result["thread"]["id"]
             self.request(
                 "turn",
@@ -787,14 +761,14 @@ class Bridge:
                     "environments": [],
                 },
             )
-        elif kind == "subscribe":
-            self.subscribed(result)
-            if result.get("thread", {}).get("id") != data:
-                raise ProtocolError("Codex resumed a different child thread")
         elif kind == "pf":
             self.pf_result(result, data)
 
     def notice(self, event: dict[str, Any]) -> bool:
+        """Validate effective child configuration and enforce the token guard.
+
+        The app-server's created-thread listener forwards the child's events.
+        """
         method = event.get("method")
         params = event.get("params", {})
         thread = params.get("threadId")
@@ -823,14 +797,7 @@ class Bridge:
                 child = item["agentThreadId"]
                 if child == self.thread:
                     raise ProtocolError("a child creation names the root thread")
-                if child not in self.children:
-                    self.children.add(child)
-                    self.request(
-                        "subscribe",
-                        "thread/resume",
-                        {"threadId": child, "excludeTurns": False},
-                        child,
-                    )
+                self.children.add(child)
         if thread and params.get("turnId"):
             self.turns[thread] = params["turnId"]
         if thread and method in {"turn/started", "turn/completed"}:
@@ -905,7 +872,16 @@ class Bridge:
                     "threadsWithUsage": len(self.usage),
                 },
                 "starts": [],
-                "commands": [],
+                "commands": [
+                    event["command"]
+                    for event in self.events
+                    if event.get("type") == "pf"
+                ],
+                "reads": [
+                    event["path"]
+                    for event in self.events
+                    if event.get("type") == "read"
+                ],
             }
         finally:
             self.process.terminate()

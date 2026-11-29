@@ -140,51 +140,6 @@ for line in sys.stdin:
                 },
             }
         )
-    elif method == "thread/resume":
-        emit(
-            {
-                "id": identifier,
-                "result": {
-                    "thread": {
-                        "id": "child",
-                        "parentThreadId": "root",
-                        "turns": [
-                            {
-                                "id": "child-turn",
-                                "status": "inProgress",
-                                "items": [
-                                    {
-                                        "type": "userMessage",
-                                        "content": [
-                                            {
-                                                "type": "text",
-                                                "text": "Follow work.md#check",
-                                            }
-                                        ],
-                                    }
-                                ],
-                            }
-                        ],
-                    },
-                    "model": "gpt-6.1-sol",
-                    "reasoningEffort": "medium",
-                    "instructionSources": [],
-                },
-            }
-        )
-        emit(
-            {
-                "id": 101,
-                "method": "item/tool/call",
-                "params": {
-                    "threadId": "child",
-                    "turnId": "child-turn",
-                    "callId": "read-1",
-                    "tool": "read_file",
-                    "arguments": {"path": "guide.txt"},
-                },
-            }
-        )
     elif identifier == 101:
         emit(
             {
@@ -206,7 +161,29 @@ for line in sys.stdin:
     elif identifier == 102:
         finish("child", 30)
         finish("root", 120)
+    elif identifier == 103:
+        notice(
+            "thread/tokenUsage/updated",
+            "root",
+            tokenUsage={"total": {"totalTokens": 120}},
+        )
+        emit({"id": 104, "method": "native/unsupported", "params": {}})
     elif identifier == 100:
+        if os.environ.get("STUB_CODEX_FAIL_AFTER_READ"):
+            emit(
+                {
+                    "id": 103,
+                    "method": "item/tool/call",
+                    "params": {
+                        "threadId": "root",
+                        "turnId": "root-turn",
+                        "callId": "read-root",
+                        "tool": "read_file",
+                        "arguments": {"path": "guide.txt"},
+                    },
+                }
+            )
+            continue
         if os.environ.get("STUB_CODEX_CHILD"):
             notice(
                 "rawResponseItem/completed",
@@ -240,5 +217,18 @@ for line in sys.stdin:
                     },
                 )
             notice("rawResponse/completed", "root", responseId="response-1")
+            emit(
+                {
+                    "id": 101,
+                    "method": "item/tool/call",
+                    "params": {
+                        "threadId": "child",
+                        "turnId": "child-turn",
+                        "callId": "read-1",
+                        "tool": "read_file",
+                        "arguments": {"path": "guide.txt"},
+                    },
+                }
+            )
             continue
         finish("root", 120)

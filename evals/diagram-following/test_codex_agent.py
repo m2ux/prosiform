@@ -376,18 +376,31 @@ def test_native_thread_readback_refuses_another_model_or_outside_instructions(
     monkeypatch.chdir(tmp_path)
     bridge = Bridge(["codex"], "gpt-6.1-sol", "medium", 1000)
     with pytest.raises(ProtocolError, match="model"):
-        bridge.subscribed({"model": "another-model", "instructionSources": []})
+        bridge.thread_readback({"model": "another-model", "instructionSources": []})
     with pytest.raises(ProtocolError, match="instructions"):
-        bridge.subscribed(
+        bridge.thread_readback(
             {
                 "model": "gpt-6.1-sol",
                 "reasoningEffort": "medium",
                 "instructionSources": [str(tmp_path.parent / "AGENTS.md")],
             }
         )
-    bridge.subscribed(
+    bridge.thread_readback(
         {"model": "gpt-6.1-sol", "reasoningEffort": "medium", "instructionSources": []}
     )
+
+
+@pytest.mark.parametrize("effort", [None, "low"])
+def test_root_thread_readback_requires_actual_effort(effort: str | None) -> None:
+    bridge = Bridge(["codex"], "gpt-6.1-sol", "high", 1000)
+    with pytest.raises(ProtocolError, match="effort"):
+        bridge.thread_readback(
+            {
+                "model": "gpt-6.1-sol",
+                "reasoningEffort": effort,
+                "instructionSources": [],
+            }
+        )
 
 
 def isolated_config() -> dict[str, Any]:
@@ -440,7 +453,7 @@ def test_an_inherited_mcp_server_is_refused_before_a_thread(tmp_path: Path) -> N
         configuration(result, tmp_path, tmp_path / "home")
 
 
-def test_child_subscription_is_native_and_happens_once(
+def test_native_child_notices_register_once_without_control_requests(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.chdir(tmp_path)
@@ -451,14 +464,8 @@ def test_child_subscription_is_native_and_happens_once(
     started = call("a", "child")
     assert bridge.notice(started) is False
     assert bridge.notice(started) is False
-    assert requested == [
-        (
-            "subscribe",
-            "thread/resume",
-            {"threadId": "child", "excludeTurns": False},
-            "child",
-        )
-    ]
+    assert requested == []
+    assert bridge.children == {"child"}
 
 
 def test_codex_preflight_requires_auth_and_refuses_caller_context(
@@ -773,52 +780,22 @@ def test_projection_preserves_calls_and_strips_private_frames() -> None:
     assert private not in json.dumps(observation(request))
 
 
-def test_child_snapshot_cannot_supply_an_opaque_dispatch_target() -> None:
-    events = [*group("a"), call("a", "child")]
+def test_opaque_target_retains_native_child_completion_and_usage() -> None:
+    events = [
+        *group("a"),
+        call("a", "child"),
+        *finished("child", "Done."),
+        usage("child", 30),
+        usage("root", 100),
+        *finished("root", "Done."),
+    ]
     events[0]["params"]["item"]["arguments"] = json.dumps(
         {"message": None, "fork_turns": "none"}
-    )
-    assert summarize(events, "root")["starts"][0]["targetAvailable"] is False
-    events.extend(
-        [
-            {
-                "id": 4,
-                "result": {
-                    "thread": {
-                        "id": "child",
-                        "turns": [
-                            {
-                                "id": "child-turn",
-                                "status": "completed",
-                                "items": [
-                                    {
-                                        "type": "userMessage",
-                                        "content": [
-                                            {
-                                                "type": "text",
-                                                "text": "Follow work.md#check",
-                                            }
-                                        ],
-                                    },
-                                    {
-                                        "type": "agentMessage",
-                                        "phase": "final_answer",
-                                        "text": "Done.",
-                                    },
-                                ],
-                            }
-                        ],
-                    }
-                },
-            },
-            usage("child", 30),
-            usage("root", 100),
-            *finished("root", "Done."),
-        ]
     )
     result = summarize(events, "root")
     assert result["starts"][0]["target"] == ""
     assert result["starts"][0]["targetAvailable"] is False
+    assert result["starts"][0]["returned"] == "done"
     assert not names(result["starts"][0]["target"], "work#check")
     assert result["tokens"] == 130
 
@@ -860,8 +837,37 @@ def test_the_stdio_bridge_observes_inherited_child_tool_receipts(
                 if request.get("method") == "thread/resume"
             ]
         )
-        == 1
+        == 0
     )
     assert any(
         row.get("type") == "read" and row.get("threadId") == "child" for row in rows
     )
+
+
+def test_native_failure_retains_known_commands_reads_and_usage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "config"))
+    monkeypatch.setenv("STUB_CODEX_FAIL_AFTER_READ", "1")
+    ran = subprocess.run(
+        Codex().argv(
+            [sys.executable, str(STUB_SERVER)],
+            "gpt-6.1-sol",
+            1000,
+            reasoning_effort="medium",
+        ),
+        input="Follow workflow.md.",
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    transcript = tmp_path / "transcript.jsonl"
+    transcript.write_text(ran.stdout)
+    result = Codex().result(transcript)
+    assert result is not None and result["is_error"] is True
+    assert Codex().commands(transcript) == ("pf > guide.txt 2>&1",)
+    assert Codex().reads(transcript) == ("guide.txt",)
+    known_usage = result.get("usage")
+    assert isinstance(known_usage, dict) and known_usage["knownTokens"] == 120
+    assert result["tokens"] is None
