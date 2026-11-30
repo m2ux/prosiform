@@ -17,3 +17,5 @@ Review of E01's plan and delivered changeset, with surviving corrections on E02'
 | [Graph method](graph-method.md) | Current-head measurements and limits |
 | [Graph data](graph.json) | Contexts, ordered processes and measured paths |
 | [Native bridge](native-bridge.json) | Eight byte-identical frozen native inputs; no new inference |
+
+[Final handoff](handoff.json) verifies PR #901 ready, all nine criteria checked and board In Review at the repaired head. The user merges the epic.
