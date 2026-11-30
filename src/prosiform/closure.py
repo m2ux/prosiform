@@ -207,11 +207,21 @@ class Redirect:
 
 
 class Redirects:
-    """Collect a run's substitutions and served pairs through `record`."""
+    """Collect substitutions and served pairs through `record`.
 
-    def __init__(self) -> None:
+    A run's record holds every substitution the run performed. A bundle's
+    record, made by `bundled`, holds the ones that bundle performed and
+    passes each on to the run's record it was made from.
+    """
+
+    def __init__(self, run: "Redirects | None" = None) -> None:
+        self._run = run
         self._records: dict[tuple[Served, tuple[str, str | None], str], Redirect] = {}
         self._served: set[tuple[Served, tuple[str, str | None], str]] = set()
+
+    def bundled(self) -> "Redirects":
+        """A record for one bundle, passing each record on to the run's."""
+        return Redirects(self._run or self)
 
     def record(
         self,
@@ -243,6 +253,8 @@ class Redirects:
             )
         elif earlier.origin is None and origin is not None:
             self._records[named] = replace(earlier, origin=origin)
+        if self._run is not None:
+            self._run.record(pair, declared, substitute, found, origin, layer)
 
     def served(
         self, pair: Served, declared: Reference, layer: str = "document"
@@ -251,7 +263,7 @@ class Redirects:
         return (pair, (declared.path, declared.fragment), layer) in self._served
 
     def targets(self) -> tuple[Redirect, ...]:
-        """Each substitution the run performed, in the order it first reached one."""
+        """Each substitution this record holds, in the order it first reached one."""
         return tuple(self._records.values())
 
 
@@ -344,6 +356,14 @@ class Substitution:
         substitution the run performed.
         """
         return replace(self, redirects=Redirects())
+
+    def bundled(self) -> "Substitution":
+        """This mapping, recording one bundle's substitutions apart.
+
+        `Redirects.bundled` makes the bundle's record, which passes what it
+        records on to the run's.
+        """
+        return replace(self, redirects=self.redirects.bundled())
 
     def writing(self, document: str) -> "Substitution":
         """The mapping in force for the links one document writes."""
@@ -688,16 +708,27 @@ def level_of(tags: frozenset[str], conversion: Conversion) -> str | None:
     return conversion.default.level
 
 
-def level_map(
-    tags: frozenset[str], conversion: Conversion
-) -> tuple[tuple[str, str], ...]:
+@dataclass(frozen=True)
+class Mapped:
+    """One level of a level map: its `name`, its `model`, and `presets`, the
+    names of the presets whose declarations hold it, in declaration order."""
+
+    name: str
+    model: str
+    presets: tuple[str, ...]
+
+
+def level_origins(tags: frozenset[str], conversion: Conversion) -> tuple[Mapped, ...]:
     """The level map a run entering a document with `tags` resolves every dispatch by.
 
     Each named preset the tags select layers its `levels` over
     `default`'s, level by level, and two selected presets giving one
-    level different models raise `Levels`.
+    level different models raise `Levels`. A level a selected preset
+    states is held by each selected preset stating it, and `default`'s
+    declaration holds none of it; a level no selected preset states is
+    held by `default`.
     """
-    held = dict(conversion.default.levels)
+    held = {level: (model, (DEFAULT,)) for level, model in conversion.default.levels}
     stated: dict[str, Preset] = {}
     for preset in matching_presets(conversion, tags):
         for level, model in preset.levels:
@@ -705,8 +736,18 @@ def level_map(
             if earlier is not None and dict(earlier.levels)[level] != model:
                 raise Levels(earlier, preset, level)
             stated.setdefault(level, preset)
-            held[level] = model
-    return tuple(held.items())
+            holding = held[level][1] if earlier is not None else ()
+            held[level] = (model, (*holding, preset.name))
+    return tuple(
+        Mapped(level, model, presets) for level, (model, presets) in held.items()
+    )
+
+
+def level_map(
+    tags: frozenset[str], conversion: Conversion
+) -> tuple[tuple[str, str], ...]:
+    """Each level and model of the map `level_origins` resolves."""
+    return tuple((one.name, one.model) for one in level_origins(tags, conversion))
 
 
 def model_of(target: Reference, conversion: Conversion) -> str | None:

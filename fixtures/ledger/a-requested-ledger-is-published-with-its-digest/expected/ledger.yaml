@@ -1,0 +1,47 @@
+schema: 1
+build:
+  tool: "pf"
+  version: "0.38.0"
+  profile: "prosiform-markdown"
+invocation:
+  entry: "[Pick](entry.md \"?\")"
+  picks: ["beta"]
+  budgets:
+    files: 256
+    file-bytes: 1048576
+    input-bytes: 16777216
+    output-bytes: 262144
+    targets: 4096
+    links: 32768
+    nesting: 64
+    depth: 8
+sources:
+  - path: "entry.md"
+    sha256: "306092a85743b3be8f516b63daf0a6df8b8e1e6c9a56538d1cb5d157b839fb9e"
+    use: "content"
+  - path: "beta.md"
+    sha256: "b01933204f450bf2e8f777e7d7cb99d7aa51e597d36cefc4f1f9018687b8ab96"
+    use: "content"
+bundles:
+  - file: "entry-beta.bundle.md"
+    sha256: "05c2e09249e67fa4311ba5264f87332d139b014390d9b95b99087238d7cfe4b4"
+    role: "entry"
+    document: "entry.md"
+    selected: ["beta"]
+    content:
+      - source: "entry.md"
+        lines: [10, 12]
+        presets: ["default", "beta"]
+        choices:
+          - group: "harness"
+            alternative: "beta"
+      - source: "beta.md"
+        lines: [6, 6]
+        presets: ["default"]
+    substitutions:
+      - key: "tool.md"
+        substitute: "beta.md"
+        kind: "routing"
+        declared: "entry.md"
+        preset: "beta"
+        scope: "document"

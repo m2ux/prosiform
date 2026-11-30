@@ -8,8 +8,9 @@ it must take: a JSON Schema document, so the schema is data every reader
 of the corpus reads rather than code any one of them owns.
 
 TOML's value model is a subset of JSON's, so a parsed manifest validates
-directly. Reading needs the standard library and `jsonschema`, which the
-locked development group carries.
+directly. A ledger a fixture expects, read as data, validates the same way
+against `fixtures/ledger.schema.json`. Reading needs the standard library
+and `jsonschema`, which the locked development group carries.
 """
 
 import json
@@ -25,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 CORPUS = ROOT / "fixtures"
 SCHEMA = CORPUS / "manifest.schema.json"
+LEDGER_SCHEMA = CORPUS / "ledger.schema.json"
 MANIFEST_NAME = "manifest.toml"
 
 CATALOGUES = {"error": "errorCode", "warning": "warningCode"}
@@ -36,6 +38,24 @@ def schema() -> dict[str, Any]:
     with SCHEMA.open("rb") as handle:
         document: dict[str, Any] = json.load(handle)
     return document
+
+
+@cache
+def ledger_schema() -> dict[str, Any]:
+    """The build ledger's schema, which every ledger a fixture expects holds to."""
+    with LEDGER_SCHEMA.open("rb") as handle:
+        document: dict[str, Any] = json.load(handle)
+    return document
+
+
+def ledger_errors(ledger: Any) -> list[str]:
+    """Every way one ledger, as data, departs from the ledger schema."""
+    validator = Draft202012Validator(ledger_schema())
+    return [
+        f"{'.'.join(str(part) for part in error.absolute_path) or '(root)'}: "
+        f"{error.message}"
+        for error in validator.iter_errors(ledger)
+    ]
 
 
 def severities() -> list[str]:
@@ -100,6 +120,10 @@ def missing_files(fixture: Path, manifest: dict[str, Any]) -> list[str]:
     for bundle in manifest.get("expected", {}).get("bundles", []):
         if isinstance(bundle, str) and not (fixture / bundle).is_file():
             missing.append(f"expected.bundles: {bundle} is not a file")
+    declared = manifest.get("expected", {}).get("ledger")
+    ledger = declared.get("file") if isinstance(declared, dict) else None
+    if isinstance(ledger, str) and not (fixture / ledger).is_file():
+        missing.append(f"expected.ledger.file: {ledger} is not a file")
     return missing
 
 

@@ -1,0 +1,20 @@
+description = "An entry declaring nothing past its frontmatter carries no line into its bundle, so the ledger records it as metadata."
+
+clauses = [
+  "What the ledger records — sources",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "-o", "bundles", "entry.md"]
+
+[expected]
+exit_status = 0
+bundles = [
+  "expected/entry.bundle.md",
+]
+diagnostics = []
+
+[expected.ledger]
+file = "expected/ledger.yaml"
+to = "folder"

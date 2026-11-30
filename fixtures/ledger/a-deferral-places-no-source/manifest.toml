@@ -1,0 +1,21 @@
+description = "A deferring link places nothing, so a target another reference carries stands where that reference names it."
+
+clauses = [
+  "Build ledger — Order",
+  "What the ledger records — sources",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "-o", "bundles", "guide.md"]
+
+[expected]
+exit_status = 0
+bundles = [
+  "expected/guide.bundle.md",
+]
+diagnostics = []
+
+[expected.ledger]
+file = "expected/ledger.yaml"
+to = "folder"

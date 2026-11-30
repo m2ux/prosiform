@@ -1,0 +1,14 @@
+description = "A published set whose sources, bundles and ledger are the bytes its ledger and digest record verifies, with both streams empty."
+
+clauses = [
+  "Verification — The digest first",
+  "Verification — Exit status",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--verify", "bundles/entry-recorded.bundles"]
+
+[expected]
+exit_status = 0
+diagnostics = []

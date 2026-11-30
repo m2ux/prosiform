@@ -1,0 +1,18 @@
+description = "A ledger stating a schema number this build does not read, its digest rewritten to match, is refused before any source or bundle is opened."
+
+clauses = [
+  "Verification — The ledger read",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--verify", "bundles/entry-recorded.bundles"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_LEDGER_MISMATCH"
+source = "bundles/entry-recorded.bundles/ledger.yaml"
+message_contains = ["states schema 2, and this build reads schema 1"]

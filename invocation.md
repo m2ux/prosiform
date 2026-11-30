@@ -5,6 +5,7 @@ Bundle one local Markdown entry and its dependencies into one validated bundle, 
 ```text
 pf [OPTIONS] REF [--pick ALTERNATIVE]...
 pf --presets DOC
+pf --verify FOLDER
 pf
 ```
 
@@ -15,22 +16,26 @@ pf
 ## Options
 
 Flags are case-sensitive.
-`pf -h` and these tables agree; `make invocation` verifies them. The profile is `prosiform-markdown`, which `-v` reports beside the version. A conformance run's fault is not an option: the run reads it from its environment, as the design's [Conformance faults](https://github.com/m2ux/prosiform/blob/f3d10cafb79ae9c6baf0b08232653ef7a5269c96/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section states.
+`pf -h` and these tables agree; `make invocation` verifies them. The profile is `prosiform-markdown`, which `-v` reports beside the version. A conformance run's fault is not an option: the run reads it from its environment, as the design's [Conformance faults](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section states.
 
 | Option | Effect |
 | --- | --- |
 | `REF` | a link as a bundle publishes it, or document[#fragment]; paths from cwd |
 | `-o DIR` | folder the run's own folder of bundles is written into, made if absent, swapped in whole; default: the working directory |
 | `-c` | discover, bundle, validate; publish nothing; accepts -o |
+| `--ledger` | write the run's ledger.yaml and its digest beside its bundles; with -c, write the ledger to stdout; never beside -C, -v or -h |
 | `-d {text,json}` | stderr diagnostics; default text |
 | `--budget NAME=VALUE` | set the budget NAME to VALUE, a positive decimal integer, given once per budget; repeatable; the budgets, their defaults and what each counts are listed below |
 | `-C, --codes` | list this build's error and warning codes |
 | `-v, --version` | tool version and profile identifier |
 | `-h, --help` | usage, defaults and exit statuses |
 | `--presets DOC` | list one document's presets, choice groups and stubs; publish nothing |
+| `--verify FOLDER` | hold one published run folder to its ledger and report each source or bundle that differs; publish nothing |
 | `--pick ALTERNATIVE` | one alternative for each requested entry group; repeatable |
 
 Bundling requires exactly one `REF`: a published link — a Markdown link, a Mermaid `click` line or a class diagram `link` line — or a plain path. A link's destination names the document and section bundled, and its title or tooltip selects that document's presets; the operator marks opening a link's text direct the agent and are ignored. A plain path selects no named preset, and one holding `](` is written percent-encoded or as a link's destination. Each `--pick` names one complete alternative of a requested local group. A named `?group` requests that complete group; bare `?` requests every otherwise unresolved relevant group. Give one occurrence per requested group. Duplicate picks for one group, members of fixed or unrequested groups, comma-separated pick values, and picks beside a plain path or a title without requests are invalid usage and exit `2`. Two entry references, a text holding several links, and ordinary title tags stating operator marks are invalid usage too. Informational invocations require no entry.
+
+`--verify FOLDER` names one published run folder and nothing else: `--verify` given twice, or beside an entry or any option but `-d`, is invalid usage. [Bundles](docs/bundles.md#verifying-a-published-set) states what it reads and reports.
 
 ### Budgets
 
@@ -95,7 +100,7 @@ Matching presets layer over `default` in declaration order and govern the destin
 
 A preset holding `stub` binds trial material. [Selection](docs/selection.md#presets-in-force) states entry-owned activation and inactive nested declarations; [Sources](docs/sources.md#frontmatter) states the canonical substitution settings.
 
-A preset holding `choice` is an alternative. A string supplies its choice line in the document's unnamed group; a mapping holds exactly `group` and `states`, naming a local group and its choice line. The preset's separate `group` setting retains its layout meaning. Exactly one alternative is selected in each relevant choice group, while ordinary presets stay additive and stubs keep their entry scope. A document-local group is relevant where its alternatives route selected links or place an included document; layout places no composed copy. Entry run-configuration groups follow the configuration rule in Selection. Several members in any group, or none in a relevant unrequested group, fail with `E_ALTERNATIVE_UNRESOLVED` and exit `2`. Requests and picks are validated before cardinality, and cardinality before preset-union conflicts. A deferral can preserve several open requests; a picking dispatch leaves exactly one group open and retains every fixed alternative. Its brief may use fixed alternatives and ordinary presets, and must be independent of the open group. An alternative no reference picked raises no `W_PRESET_UNUSED`. [Selection](docs/selection.md#presets-in-force) and the design's [Local choice groups](https://github.com/m2ux/prosiform/blob/f3d10cafb79ae9c6baf0b08232653ef7a5269c96/artifacts/planning/2026-10-17-prosiform-v1/design.md#local-choice-groups) section state the rules.
+A preset holding `choice` is an alternative. A string supplies its choice line in the document's unnamed group; a mapping holds exactly `group` and `states`, naming a local group and its choice line. The preset's separate `group` setting retains its layout meaning. Exactly one alternative is selected in each relevant choice group, while ordinary presets stay additive and stubs keep their entry scope. A document-local group is relevant where its alternatives route selected links or place an included document; layout places no composed copy. Entry run-configuration groups follow the configuration rule in Selection. Several members in any group, or none in a relevant unrequested group, fail with `E_ALTERNATIVE_UNRESOLVED` and exit `2`. Requests and picks are validated before cardinality, and cardinality before preset-union conflicts. A deferral can preserve several open requests; a picking dispatch leaves exactly one group open and retains every fixed alternative. Its brief may use fixed alternatives and ordinary presets, and must be independent of the open group. An alternative no reference picked raises no `W_PRESET_UNUSED`. [Selection](docs/selection.md#presets-in-force) and the design's [Local choice groups](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#local-choice-groups) section state the rules.
 
 ```yaml
 ---
@@ -134,7 +139,7 @@ The bundle is arranged in file headings and groups, composed sections stand bene
 
 ## Output
 
-A run publishes its bundles into a folder of its own, named for its entry with the `.bundles` suffix, under the folder `-o DIR` names, made if absent, or under the working directory when `-o` is absent. The folder is swapped in whole, so a reader sees one run's set or the one before it. Standard output carries no bundle: the guide and the help, version, code-listing and preset-listing responses use it. `-o -`, which names standard output, and a run folder holding a source the run read are each invalid usage.
+A run publishes its bundles into a folder of its own, named for its entry with the `.bundles` suffix, under the folder `-o DIR` names, made if absent, or under the working directory when `-o` is absent. The folder is swapped in whole, so a reader sees one run's set or the one before it. `--ledger` adds the run's `ledger.yaml` and its digest, `ledger.yaml.sha256`, to that folder in the same swap, and leaves the bundles' bytes as they are without it. Standard output carries no bundle: the guide and the help, version, code-listing and preset-listing responses use it, and so does the ledger of a check run given `--ledger`, which publishes nothing. `-o -`, which names standard output, and a run folder holding a source the run read are each invalid usage.
 
 File and directory names use hyphens rather than underscores. A path separator is written as `_` in the derived name, so a hyphen keeps a directory boundary visible in the filename.
 

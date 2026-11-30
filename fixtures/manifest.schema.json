@@ -108,6 +108,26 @@
           "description": "The text standard output must carry, where the whole of the response is a build's own. An informational response reporting a version is such a run: the version belongs to the implementation, and what the contract states is the rest. Declared absent, standard output carries nothing.",
           "$ref": "#/$defs/carriedText"
         },
+        "ledger": {
+          "description": "The ledger the run must write, and where. Held to the ledger schema beside the corpus and compared as data with the file named, the build's version set aside, since the version belongs to the implementation. Written to the folder, the run's folder holds ledger.yaml and ledger.yaml.sha256, the digest line the standard checksum tool writes for it. Written to stdout, standard output is the ledger and the run's folder holds neither file. Declared absent, the run writes no ledger.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file",
+            "to"
+          ],
+          "properties": {
+            "file": {
+              "$ref": "#/$defs/ledgerPath"
+            },
+            "to": {
+              "enum": [
+                "folder",
+                "stdout"
+              ]
+            }
+          }
+        },
         "diagnostics": {
           "description": "The diagnostics the run must emit on standard error, in order. A run emitting none declares an empty list.",
           "type": "array",
@@ -259,6 +279,11 @@
       "type": "string",
       "pattern": "^expected/[^/\\\\]+\\.bundle\\.md$"
     },
+    "ledgerPath": {
+      "description": "The ledger the fixture expects, held under expected/.",
+      "type": "string",
+      "pattern": "^expected/[^/\\\\]+\\.yaml$"
+    },
     "errorCode": {
       "description": "The error catalogue: the stable error codes the design declares, each prefixed E_. Each is the name of a failure the contract defines, so a fixture cannot expect one it does not. A diagnostic whose severity is error draws its code from here.",
       "enum": [
@@ -272,6 +297,8 @@
         "E_INVALID_CONVERSION_METADATA",
         "E_GROUP_CONFLICT",
         "E_INVALID_USAGE",
+        "E_LEDGER_MISMATCH",
+        "E_LEDGER_NOT_FOUND",
         "E_LEVEL_ON_ENTRY",
         "E_LEVEL_UNMAPPED",
         "E_NESTED_SECTION_TARGET",

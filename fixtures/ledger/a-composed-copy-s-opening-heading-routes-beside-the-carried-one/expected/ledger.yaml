@@ -1,0 +1,65 @@
+schema: 1
+build:
+  tool: "pf"
+  version: "0.38.0"
+  profile: "prosiform-markdown"
+invocation:
+  entry: "entry.md"
+  picks: []
+  budgets:
+    files: 256
+    file-bytes: 1048576
+    input-bytes: 16777216
+    output-bytes: 262144
+    targets: 4096
+    links: 32768
+    nesting: 64
+    depth: 8
+sources:
+  - path: "entry.md"
+    sha256: "d97c974bee3ff797ab57f11c9bebd677bb5ad98b0db45f4492247e432d4ad751"
+    use: "content"
+  - path: "lib.md"
+    sha256: "407b8ff665b139b29a97bcb61d778b34bde1e2001b8446183e24c61a9adf451a"
+    use: "content"
+  - path: "tool.md"
+    sha256: "ae0a521924ce2bed98e5e762339f4b3ab7c13a6e6cf19426b1a7e1d0fa99a324"
+    use: "content"
+  - path: "x.md"
+    sha256: "17b009455bc3980a95bfac94fcf395ae61e6683cea06aa21855fd5ffed71087d"
+    use: "content"
+  - path: "z.md"
+    sha256: "657bcf55710241de7981741bf1013c870fa9e3066f23a4c4c575fe5de7feb0da"
+    use: "content"
+bundles:
+  - file: "entry.bundle.md"
+    sha256: "95c79dd1c79d7ea3783d781540d1f029a6c3f111629ec81a50f3ac76e3773fc7"
+    role: "entry"
+    document: "entry.md"
+    selected: []
+    content:
+      - source: "entry.md"
+        lines: [4, 6]
+        presets: ["default"]
+      - source: "lib.md"
+        lines: [12, 12]
+        presets: ["default", "r"]
+      - source: "lib.md"
+        lines: [10, 12]
+        presets: ["default"]
+      - source: "x.md"
+        lines: [6, 6]
+        presets: ["default"]
+      - source: "z.md"
+        lines: [6, 6]
+        presets: ["default"]
+      - source: "tool.md"
+        lines: [6, 6]
+        presets: ["default"]
+    substitutions:
+      - key: "tool.md"
+        substitute: "x.md"
+        kind: "routing"
+        declared: "lib.md"
+        preset: "r"
+        scope: "document"

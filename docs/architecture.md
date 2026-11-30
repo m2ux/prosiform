@@ -141,7 +141,7 @@ flowchart LR
 
 ## Bundle
 
-The run's output reaches disk as files. It writes its [**bundles**](bundles.md) into one folder of its own, named for its entry, and swaps that folder in whole, so a reader sees one run's output or the previous one, never a mixture. Nothing else in the output folder is touched.
+The run's output reaches disk as files. It writes its [**bundles**](bundles.md) into one folder of its own, named for its entry, and swaps that folder in whole, so a reader sees one run's output or the previous one, never a mixture. Nothing else in the output folder is touched. A run given `--ledger` adds its [**ledger**](bundles.md#the-ledger) to that folder in the same swap: a record of the sources it read, the presets and links it followed and the bundles it wrote, projected from the run's records and never read by a run.
 
 ```mermaid
 flowchart LR
@@ -193,10 +193,11 @@ The build in `src/prosiform` carries a run through the modules below beside the 
 | `provenance` | Records the source range or generated heading each part of the candidate came from. |
 | `pruning` | Omits empty generated wrappers while retaining authored and addressed structure. |
 | `candidate` | Reparses the candidate and holds it to its provenance before anything is published. |
+| `ledger` | Projects a build's capture and provenance records into its ledger and writes the ledger as YAML. |
 | `limits` | Declares the eight budgets and counts each against its boundary. |
 | `diagnostics` | Writes the diagnostic stream as text or JSON. |
 
-A source's bytes become its content and settings, then the parser's tokens and uses, then classified references. The arranging modules turn the selection into groups, rewriting each link as a group is built and recording its provenance; validation reads that record against the reparsed candidate, and `cli` publishes what passes. `limits`, `diagnostics` and `heading` serve every stage.
+A source's bytes become its content and settings, then the parser's tokens and uses, then classified references. The arranging modules turn the selection into groups, rewriting each link as a group is built and recording its provenance; validation reads that record against the reparsed candidate, and `cli` publishes what passes. Under `--ledger`, `ledger` projects the captured sources and that record into the run's ledger, which `cli` publishes with the bundles. `limits`, `diagnostics` and `heading` serve every stage.
 
 ```mermaid
 flowchart LR
@@ -208,6 +209,8 @@ flowchart LR
   Arrange -. "records" .-> Provenance["provenance"]
   Provenance -. "read by" .-> Candidate
   Candidate --> Publish["cli<br/><i>the run folder</i>"]
+  Provenance -. "projected by" .-> Ledger["ledger<br/><i>under --ledger</i>"]
+  Ledger -.-> Publish
 ```
 
 *Figure 11. Each Module Hands the Next What It Made.*

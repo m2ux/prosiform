@@ -1,0 +1,86 @@
+schema: 1
+build:
+  tool: "pf"
+  version: "0.38.0"
+  profile: "prosiform-markdown"
+invocation:
+  entry: "entry.md"
+  picks: []
+  budgets:
+    files: 256
+    file-bytes: 1048576
+    input-bytes: 16777216
+    output-bytes: 262144
+    targets: 4096
+    links: 32768
+    nesting: 64
+    depth: 4
+levels:
+  - name: "judgement"
+    model: "model-a"
+    declared: "entry.md"
+    preset: "default"
+sources:
+  - path: "entry.md"
+    sha256: "ae5e6cdcb96ade4ac97d2bf7219967f5546e8ff67dcb8cfe0866cd686e3fe1bc"
+    use: "content"
+  - path: "guide.md"
+    sha256: "f1bc39706a37dc5ea5a16a7fe827da7756d3283faabd4e02364c6b0e35df3f5e"
+    use: "content"
+  - path: "task.md"
+    sha256: "354dcfe9ada078da9d95cbdf35fe091c88e37765082b3034a64308a45ca04f5b"
+    use: "content"
+bundles:
+  - file: "entry.bundle.md"
+    sha256: "b6089d34a6b22824d52466a09cef9f0698dc4b3beb0f8320ca6bc8df31334d18"
+    role: "entry"
+    document: "entry.md"
+    selected: []
+    content:
+      - source: "entry.md"
+        lines: [7, 9]
+        presets: ["default"]
+      - source: "task.md"
+        lines: [11, 11]
+        presets: ["default"]
+      - source: "guide.md"
+        lines: [8, 10]
+        presets: ["default"]
+        group:
+          name: "checks"
+          depth: 2
+      - source: "task.md"
+        lines: [11, 11]
+        presets: ["default"]
+        group:
+          name: "checks"
+          depth: 2
+    briefs:
+      - target: "task.md"
+        section: "brief"
+      - target: "task.md"
+        section: "brief"
+    dispatches:
+      - target: "task.md"
+        source: "entry.md"
+        title: "now"
+        level: "judgement"
+        model: "model-a"
+        bundle: "task.bundle.md"
+      - target: "task.md"
+        source: "guide.md"
+        title: ""
+        level: "judgement"
+        model: "model-a"
+        bundle: "task.bundle.md"
+  - file: "task.bundle.md"
+    sha256: "e7589a58f75c6afc4549a3502b60d07e39dc110e2ff8431bf1560cb0babb1ce7"
+    role: "dispatched"
+    document: "task.md"
+    selected: []
+    level: "judgement"
+    model: "model-a"
+    content:
+      - source: "task.md"
+        lines: [7, 15]
+        presets: ["default"]

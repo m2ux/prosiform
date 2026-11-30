@@ -14,6 +14,7 @@ tests exercise, and a fixture's verdict against a real build is a thing
 only a real build can produce.
 """
 
+import hashlib
 import json
 import shlex
 import shutil
@@ -36,6 +37,7 @@ from runner import (
     DIAGNOSTICS,
     EXIT_STATUS,
     INVOCATION,
+    LEDGER,
     MANIFEST,
     STDOUT_TEXT,
     BuildNotConfigured,
@@ -976,3 +978,180 @@ def test_a_fault_points_the_run_at_the_copy(
     given = Path(written[0])
     assert given.name == "source"
     assert given != (fixture / "source").resolve()
+
+
+LEDGER_DATA: dict[str, Any] = {
+    "schema": 1,
+    "build": {"tool": "pf", "version": "1.0.0", "profile": "prosiform-markdown"},
+    "invocation": {"entry": "guide.md", "picks": [], "budgets": {"files": 256}},
+    "sources": [{"path": "guide.md", "sha256": "0" * 64, "use": "content"}],
+    "bundles": [
+        {
+            "file": BUNDLE_NAME,
+            "sha256": "1" * 64,
+            "role": "entry",
+            "document": "guide.md",
+            "selected": [],
+            "content": [
+                {"source": "guide.md", "lines": [1, 1], "presets": ["default"]}
+            ],
+        }
+    ],
+}
+
+
+def ledger_text(**build: str) -> bytes:
+    """A ledger holding to the ledger schema, its build fields overridden."""
+    return json.dumps(
+        {**LEDGER_DATA, "build": {**LEDGER_DATA["build"], **build}}
+    ).encode()
+
+
+def checksum(ledger: bytes) -> bytes:
+    return f"{hashlib.sha256(ledger).hexdigest()}  ledger.yaml\n".encode()
+
+
+def ledger_fixture(directory: Path, to: str) -> Path:
+    """A fixture whose run writes its bundle and declares its ledger written `to`."""
+    fixture = write_fixture(
+        directory,
+        arguments=("--ledger", "guide.md"),
+        bundle=None if to == "stdout" else b"# Guide\n",
+    )
+    (fixture / "expected").mkdir(exist_ok=True)
+    (fixture / "expected" / "ledger.yaml").write_bytes(ledger_text())
+    with (fixture / MANIFEST_NAME).open("a", encoding="utf-8") as manifest:
+        manifest.write(
+            f'\n[expected.ledger]\nfile = "expected/ledger.yaml"\nto = "{to}"\n'
+        )
+    assert errors(read(fixture / MANIFEST_NAME)) == []
+    return fixture
+
+
+def ledgering(directory: Path, files: dict[str, bytes], stdout: bytes = b"") -> str:
+    """A configured build writing each file into its run folder, and `stdout`."""
+    canned = directory / "canned"
+    canned.mkdir(parents=True, exist_ok=True)
+    (canned / "stdout").write_bytes(stdout)
+    script = f"cat {shlex.quote(str(canned / 'stdout'))}; mkdir -p {RUN_FOLDER}; "
+    for name, data in files.items():
+        (canned / name).write_bytes(data)
+        script += f"cat {shlex.quote(str(canned / name))} > {RUN_FOLDER}/{name}; "
+    return shlex.join(["/bin/sh", "-c", script])
+
+
+def published_ledger(directory: Path, ledger: bytes, digest: bytes) -> str:
+    """A configured build publishing its bundle, `ledger` and `digest`."""
+    return ledgering(
+        directory,
+        {
+            BUNDLE_NAME: b"# Guide\n",
+            "ledger.yaml": ledger,
+            "ledger.yaml.sha256": digest,
+        },
+    )
+
+
+def test_a_published_ledger_and_its_digest_meet_the_declaration(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The version belongs to the build, so a ledger naming another one passes."""
+    fixture = ledger_fixture(tmp_path / "fixture", "folder")
+    ledger = ledger_text(version="2.3.4")
+    configure(monkeypatch, published_ledger(tmp_path, ledger, checksum(ledger)))
+    result = run_fixture(fixture)
+    assert result.passed, result.report()
+
+
+def test_a_differing_ledger_is_located_by_its_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fixture = ledger_fixture(tmp_path / "fixture", "folder")
+    ledger = ledger_text(profile="another")
+    configure(monkeypatch, published_ledger(tmp_path, ledger, checksum(ledger)))
+    detail = detail_of(run_fixture(fixture), LEDGER)
+    assert "build.profile: expected 'prosiform-markdown', written 'another'" in detail
+
+
+def test_a_ledger_departing_from_the_schema_is_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fixture = ledger_fixture(tmp_path / "fixture", "stdout")
+    configure(monkeypatch, ledgering(tmp_path, {}, ledger_text(tool="other")))
+    detail = detail_of(run_fixture(fixture), LEDGER)
+    assert "departs from the ledger schema" in detail
+    assert "build.tool" in detail
+
+
+def test_a_digest_that_is_not_the_checksum_line_is_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fixture = ledger_fixture(tmp_path / "fixture", "folder")
+    ledger = ledger_text()
+    digest = checksum(ledger).replace(b"  ", b" ")
+    configure(monkeypatch, published_ledger(tmp_path, ledger, digest))
+    detail = detail_of(run_fixture(fixture), LEDGER)
+    assert "ledger.yaml.sha256 is not the checksum line for ledger.yaml" in detail
+
+
+def test_a_ledger_on_standard_output_meets_the_declaration(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fixture = ledger_fixture(tmp_path / "fixture", "stdout")
+    configure(monkeypatch, ledgering(tmp_path, {}, ledger_text()))
+    result = run_fixture(fixture)
+    assert result.passed, result.report()
+
+
+def test_a_ledger_no_declaration_names_is_a_file_no_bundle_declares(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fixture = write_fixture(tmp_path / "fixture", bundle=b"# Guide\n")
+    configure(
+        monkeypatch,
+        ledgering(tmp_path, {BUNDLE_NAME: b"# Guide\n", "ledger.yaml": ledger_text()}),
+    )
+    detail = detail_of(run_fixture(fixture), BUNDLES)
+    assert "the run wrote ledger.yaml, which the manifest declares no bundle" in detail
+
+
+def test_a_ledger_written_beside_no_bundle_is_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fixture = ledger_fixture(tmp_path / "fixture", "folder")
+    ledger = ledger_text()
+    (tmp_path / "ledger.yaml").write_bytes(ledger)
+    (tmp_path / "ledger.yaml.sha256").write_bytes(checksum(ledger))
+    script = (
+        f"mkdir {RUN_FOLDER} other.bundles; printf '# Guide\\n' > "
+        f"{RUN_FOLDER}/{BUNDLE_NAME}; "
+        f"cat {shlex.quote(str(tmp_path / 'ledger.yaml'))} > "
+        "other.bundles/ledger.yaml; "
+        f"cat {shlex.quote(str(tmp_path / 'ledger.yaml.sha256'))} > "
+        f"{RUN_FOLDER}/ledger.yaml.sha256"
+    )
+    configure(monkeypatch, shlex.join(["/bin/sh", "-c", script]))
+    detail = detail_of(run_fixture(fixture), LEDGER)
+    assert "the run wrote ledger.yaml into other.bundles" in detail
+
+
+def test_a_ledger_declaration_that_is_no_table_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fixture = write_fixture(tmp_path / "fixture")
+    with (fixture / MANIFEST_NAME).open("a", encoding="utf-8") as manifest:
+        manifest.write('ledger = "expected/ledger.yaml"\n')
+    configure(monkeypatch, "/bin/true")
+    result = run_fixture(fixture)
+    assert result.state == State.FAILED_IN_ITSELF
+    assert "expected.ledger" in detail_of(result, MANIFEST)
+
+
+def test_a_declared_ledger_the_run_does_not_write_is_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fixture = ledger_fixture(tmp_path / "fixture", "folder")
+    configure(monkeypatch, ledgering(tmp_path, {BUNDLE_NAME: b"# Guide\n"}))
+    detail = detail_of(run_fixture(fixture), LEDGER)
+    assert "the run wrote no ledger.yaml into its folder" in detail
+    assert "the run wrote no ledger.yaml.sha256 into its folder" in detail

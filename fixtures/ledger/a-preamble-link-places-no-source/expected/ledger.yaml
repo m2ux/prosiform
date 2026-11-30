@@ -1,0 +1,58 @@
+schema: 1
+build:
+  tool: "pf"
+  version: "0.38.0"
+  profile: "prosiform-markdown"
+invocation:
+  entry: "entry.md"
+  picks: []
+  budgets:
+    files: 256
+    file-bytes: 1048576
+    input-bytes: 16777216
+    output-bytes: 262144
+    targets: 4096
+    links: 32768
+    nesting: 64
+    depth: 8
+sources:
+  - path: "entry.md"
+    sha256: "ae53c5dbb783a42d1c6640edab4301d2dc3df316c0e6ee1efa6346028c10ad69"
+    use: "content"
+  - path: "docs/rules.md"
+    sha256: "d3b9937b3686964543c1d8975d44fff5e6cb047c54cc602489b06a2c9276a0da"
+    use: "content"
+  - path: "c.md"
+    sha256: "45583caa0182bc360b8e02743c36dbdb8ecf514ea0dac852d633eeb82e642a36"
+    use: "content"
+  - path: "z.md"
+    sha256: "657bcf55710241de7981741bf1013c870fa9e3066f23a4c4c575fe5de7feb0da"
+    use: "content"
+bundles:
+  - file: "entry.bundle.md"
+    sha256: "49bed3a358a9de494e9104fe4ce979cd8af184052aa5bbceb4116589659b82af"
+    role: "entry"
+    document: "entry.md"
+    selected: []
+    content:
+      - source: "entry.md"
+        lines: [4, 6]
+        presets: ["default"]
+      - source: "docs/rules.md"
+        lines: [10, 12]
+        presets: ["default"]
+        group:
+          name: "checks"
+          depth: 2
+      - source: "c.md"
+        lines: [6, 6]
+        presets: ["default"]
+      - source: "z.md"
+        lines: [6, 6]
+        presets: ["default"]
+      - source: "docs/rules.md"
+        lines: [8, 8]
+        presets: ["default"]
+        group:
+          name: "docs"
+          depth: 2

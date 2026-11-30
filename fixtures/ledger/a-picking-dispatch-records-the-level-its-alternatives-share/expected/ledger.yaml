@@ -1,0 +1,167 @@
+schema: 1
+build:
+  tool: "pf"
+  version: "0.38.0"
+  profile: "prosiform-markdown"
+invocation:
+  entry: "entry.md"
+  picks: []
+  budgets:
+    files: 256
+    file-bytes: 1048576
+    input-bytes: 16777216
+    output-bytes: 262144
+    targets: 4096
+    links: 32768
+    nesting: 64
+    depth: 8
+levels:
+  - name: "judgement"
+    model: "big-model"
+    declared: "entry.md"
+    preset: "default"
+  - name: "light"
+    model: "small-model"
+    declared: "entry.md"
+    preset: "default"
+sources:
+  - path: "entry.md"
+    sha256: "1615fcd85be80d8543e09663f9220255a60864cb5feb8d652036eb02797ede34"
+    use: "content"
+  - path: "worker.md"
+    sha256: "33d2f4e34380ba5db60990608f9e8575daba52b88d89fa823b6229570714c29b"
+    use: "content"
+  - path: "review.md"
+    sha256: "5a3354c205d463ec0d70bd969dce0eef0dba4efd1e03dbc36cae23cef5cf7634"
+    use: "content"
+  - path: "alpha.md"
+    sha256: "06d04027e47acca230e77ef86afa9929c382384d58341c3dcbbd7bc3b7091bbf"
+    use: "content"
+  - path: "beta.md"
+    sha256: "685b6f08a72ef0bfdd1c6321966e043d600b49366eaccf8c070b8287993f8309"
+    use: "content"
+bundles:
+  - file: "entry.bundle.md"
+    sha256: "d243f412a59040ceae167c009b8e3ef53b3f0746dd9ff85db24d73cbb66b475c"
+    role: "entry"
+    document: "entry.md"
+    selected: []
+    content:
+      - source: "entry.md"
+        lines: [8, 10]
+        presets: ["default"]
+    dispatches:
+      - target: "worker.md"
+        source: "entry.md"
+        title: "?"
+        level: "light"
+        model: "small-model"
+        choices:
+          - alternative: "alpha"
+            states: "The component is alpha."
+            bundle: "worker-alpha.bundle.md"
+          - alternative: "beta"
+            states: "The component is beta."
+            bundle: "worker-beta.bundle.md"
+      - target: "review.md"
+        source: "entry.md"
+        title: "?"
+        choices:
+          - alternative: "alpha"
+            states: "The component is alpha."
+            bundle: "review-alpha.bundle.md"
+          - alternative: "beta"
+            states: "The component is beta."
+            bundle: "review-beta.bundle.md"
+  - file: "worker-alpha.bundle.md"
+    sha256: "e0ef5e2498e1713a2b5736a5bacfc51183200fa4ef8c8e402db4fb59bb5dcf00"
+    role: "dispatched"
+    document: "worker.md"
+    selected: ["alpha"]
+    level: "light"
+    model: "small-model"
+    content:
+      - source: "worker.md"
+        lines: [18, 20]
+        presets: ["default", "alpha"]
+        choices:
+          - alternative: "alpha"
+      - source: "alpha.md"
+        lines: [6, 6]
+        presets: ["default"]
+    substitutions:
+      - key: "component.md"
+        substitute: "alpha.md"
+        kind: "routing"
+        declared: "worker.md"
+        preset: "alpha"
+        scope: "document"
+  - file: "worker-beta.bundle.md"
+    sha256: "4bb1301d36e50f693e54ee1fd14253547dbb8ac47586721064623a18c3050278"
+    role: "dispatched"
+    document: "worker.md"
+    selected: ["beta"]
+    level: "light"
+    model: "small-model"
+    content:
+      - source: "worker.md"
+        lines: [18, 20]
+        presets: ["default", "beta"]
+        choices:
+          - alternative: "beta"
+      - source: "beta.md"
+        lines: [6, 6]
+        presets: ["default"]
+    substitutions:
+      - key: "component.md"
+        substitute: "beta.md"
+        kind: "routing"
+        declared: "worker.md"
+        preset: "beta"
+        scope: "document"
+  - file: "review-alpha.bundle.md"
+    sha256: "ec97012387cb80671e1b43d4b28cc2fbeafa68fb002e3f4fbf158f4862d077d9"
+    role: "dispatched"
+    document: "review.md"
+    selected: ["alpha"]
+    level: "light"
+    model: "small-model"
+    content:
+      - source: "review.md"
+        lines: [17, 19]
+        presets: ["default", "alpha"]
+        choices:
+          - alternative: "alpha"
+      - source: "alpha.md"
+        lines: [6, 6]
+        presets: ["default"]
+    substitutions:
+      - key: "component.md"
+        substitute: "alpha.md"
+        kind: "routing"
+        declared: "review.md"
+        preset: "alpha"
+        scope: "document"
+  - file: "review-beta.bundle.md"
+    sha256: "b6465d65d135c20f458a1e0fd888140ea0532b446c3959bc3bb541fbc6703775"
+    role: "dispatched"
+    document: "review.md"
+    selected: ["beta"]
+    level: "judgement"
+    model: "big-model"
+    content:
+      - source: "review.md"
+        lines: [17, 19]
+        presets: ["default", "beta"]
+        choices:
+          - alternative: "beta"
+      - source: "beta.md"
+        lines: [6, 6]
+        presets: ["default"]
+    substitutions:
+      - key: "component.md"
+        substitute: "beta.md"
+        kind: "routing"
+        declared: "review.md"
+        preset: "beta"
+        scope: "document"

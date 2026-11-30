@@ -1,0 +1,21 @@
+description = "A link in a title the reference selects no part of places nothing, so its source stands where the selected section names it."
+
+clauses = [
+  "Build ledger — Order",
+  "What the ledger records — sources",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "-o", "bundles", "entry.md"]
+
+[expected]
+exit_status = 0
+bundles = [
+  "expected/entry.bundle.md",
+]
+diagnostics = []
+
+[expected.ledger]
+file = "expected/ledger.yaml"
+to = "folder"

@@ -16,7 +16,7 @@ import sys
 import uuid
 from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from importlib.metadata import version
 from pathlib import Path
 from typing import IO, Any, NoReturn
@@ -27,6 +27,7 @@ from markdown_it.token import Token
 from prosiform import PROFILE
 from prosiform.access import (
     Absent,
+    Outside,
     Symlinked,
     Unreadable,
     directory,
@@ -89,10 +90,12 @@ from prosiform.closure import (
     briefing,
     bundle_selection,
     bundled_pick,
+    carried_names,
     components,
     conflicting,
     contradicting,
     deferred,
+    deferred_title,
     deferring_dispatch,
     directive,
     gapped,
@@ -104,6 +107,7 @@ from prosiform.closure import (
     model_of,
     named,
     operators,
+    rebased,
     resolve,
     withholding,
     withholding_target,
@@ -136,11 +140,15 @@ from prosiform.dispatch import (
     DISPATCH_CYCLE,
     HEADING_COLLISION,
     Anchors,
+    Dispatched,
     Hop,
+    Link,
     Refused,
+    Written,
     analysed,
     anchors,
     cycle,
+    links_in,
     region_of,
     selfward,
     subsections,
@@ -148,6 +156,18 @@ from prosiform.dispatch import (
 )
 from prosiform.entry import NotOneLink, published
 from prosiform.grouping import member_headings, merged, prepared
+from prosiform.ledger import (
+    DIGEST_FILE,
+    LEDGER_FILE,
+    Illegible,
+    Invocation,
+    Undeclared,
+    Unrecorded,
+    digest,
+    project,
+    serialize,
+)
+from prosiform.ledger import read as read_ledger
 from prosiform.limits import (
     BUDGETS,
     EXPANSION_DEPTH,
@@ -204,7 +224,16 @@ from prosiform.profile import (
     parse,
     refusals,
 )
-from prosiform.provenance import Contributing, Range
+from prosiform.provenance import (
+    Contributing,
+    Deferral,
+    Instruction,
+    Located,
+    Range,
+    Record,
+    Served,
+    Target,
+)
 from prosiform.pruning import Removed, prune
 from prosiform.rewrite import Definition, definitions
 from prosiform.source import (
@@ -241,6 +270,7 @@ from prosiform.source import (
 )
 from prosiform.tags import PICK, picks
 from prosiform.tags import names as tag_names
+from prosiform.tags import read as read_tags
 
 NAME = "pf"
 
@@ -259,6 +289,8 @@ ALTERNATIVE_UNRESOLVED = "E_ALTERNATIVE_UNRESOLVED"
 INVALID_ENCODING = "E_INVALID_ENCODING"
 GROUP_CONFLICT = "E_GROUP_CONFLICT"
 INVALID_USAGE = "E_INVALID_USAGE"
+LEDGER_MISMATCH = "E_LEDGER_MISMATCH"
+LEDGER_NOT_FOUND = "E_LEDGER_NOT_FOUND"
 LEVEL_ON_ENTRY = "E_LEVEL_ON_ENTRY"
 LEVEL_UNMAPPED = "E_LEVEL_UNMAPPED"
 PUBLICATION_FAILED = "E_PUBLICATION_FAILED"
@@ -294,6 +326,8 @@ CODES = tuple(
             INVALID_ENCODING,
             GROUP_CONFLICT,
             INVALID_USAGE,
+            LEDGER_MISMATCH,
+            LEDGER_NOT_FOUND,
             LEVEL_ON_ENTRY,
             LEVEL_UNMAPPED,
             PUBLICATION_FAILED,
@@ -1381,7 +1415,8 @@ def parser() -> Parser:
         prog=NAME,
         add_help=False,
         allow_abbrev=False,
-        usage=f"{NAME} [OPTIONS] REF [--pick ALTERNATIVE]...",
+        usage=f"{NAME} [OPTIONS] REF [--pick ALTERNATIVE]...\n"
+        f"       {NAME} --verify FOLDER",
         description=(
             "Bundle the local Markdown closure of one entry reference, "
             "and of each target they dispatch, into validated bundles. Run with "
@@ -1394,7 +1429,6 @@ def parser() -> Parser:
         "-o",
         dest="output",
         metavar="DIR",
-        default=CURRENT_FOLDER,
         help="folder the run's own folder of bundles is written into, made if absent, "
         "swapped in whole; default: the working directory",
     )
@@ -1403,6 +1437,22 @@ def parser() -> Parser:
         dest="check",
         action="store_true",
         help="discover, bundle, validate; publish nothing; accepts -o",
+    )
+    grammar.add_argument(
+        "--ledger",
+        dest="ledger",
+        action="count",
+        default=0,
+        help="write the run's ledger.yaml and its digest beside its bundles; "
+        "with -c, write the ledger to stdout; never beside -C, -v or -h",
+    )
+    grammar.add_argument(
+        "--verify",
+        dest="verify",
+        metavar="FOLDER",
+        action="append",
+        help="hold one published run folder to its ledger and report each "
+        "source or bundle that differs; publish nothing",
     )
     grammar.add_argument(
         "-d",
@@ -2557,6 +2607,25 @@ def dispatches(
 ) -> Iterator[Hop]:
     """Dispatch hops in the selected regions, with source locations and routes.
 
+    `dispatched_links` supplies each occurrence and `hop_of` its hop.
+    """
+    for link in dispatched_links(
+        path, source, tokens, chosen, chain, declarations, substitution
+    ):
+        yield hop_of(link, path, chain)
+
+
+def dispatched_links(
+    path: str,
+    source: Source,
+    tokens: Sequence[Token],
+    chosen: Selection | None,
+    chain: Sequence[str],
+    declarations: Declarations = DECLARING,
+    substitution: Substitution = UNSUBSTITUTED,
+) -> Iterator[Link]:
+    """Dispatched links in the selected regions, in source order.
+
     `dispatch.written_in` supplies recognized dispatch occurrences. A
     recognized dispatch with empty text is refused at its occurrence.
     `source.Click` owns diagram-link text and title interpretation.
@@ -2577,14 +2646,106 @@ def dispatches(
                     source=location(path, link.location.line),
                     chain=(*chain, link.written),
                 )
-            yield Hop(
-                replace(
-                    link.reference,
-                    origin=location(path, link.location.line),
-                    chain=(*chain, identity(link.reference)),
-                ),
-                link.location,
-            )
+            yield link
+
+
+def hop_of(link: Link, path: str, chain: Sequence[str]) -> Hop:
+    """The hop one dispatched link `path` writes takes, its chain extended."""
+    return Hop(
+        replace(
+            link.reference,
+            origin=location(path, link.location.line),
+            chain=(*chain, identity(link.reference)),
+        ),
+        link.location,
+    )
+
+
+def deferral(
+    path: str,
+    one: Written,
+    declarations: Declarations,
+    substitution: Substitution,
+    conversions: Mapping[str, Conversion],
+    folder: BundleFolder,
+) -> Deferral | None:
+    """The deferral one written link publishes, or none where it defers nothing.
+
+    A link carrying the deferral mark and no composition mark defers its
+    target; a deferred directive's link is the activation
+    `composition.Composing.activation` records. `closure.withholding_target`
+    resolves the target, `closure.carried_names` supplies the run's names
+    its title gains, `closure.deferred_title` the title and
+    `closure.rebased` the published path. The link is written in one
+    Markdown form: the label's text with each backslash and bracket
+    escaped, the rebased destination, and the title double-quoted with
+    each backslash and quote escaped, so the link reads back as one link.
+    """
+    if not deferred(one.opening) or directive(one.opening):
+        return None
+    found = withholding_target(
+        path,
+        one.destination,
+        one.opening,
+        declarations,
+        substitution,
+        tags=read_tags(one.title),
+    )
+    if found is None:
+        return None
+    names = carried_names(found, conversions)
+    title = deferred_title(one.title, names)
+    suffix = "" if title is None else f' "{escaped_text(title, chr(34))}"'
+    label = escaped_text(one.text, "[]")
+    return Deferral(
+        one.at,
+        (found.path, found.fragment),
+        names,
+        f"[{label}]({rebased(found, one.destination, folder)}{suffix})",
+    )
+
+
+def escaped_text(text: str, special: str) -> str:
+    """Text with each backslash and each character of `special` backslash-escaped."""
+    return "".join(f"\\{one}" if one == "\\" or one in special else one for one in text)
+
+
+def published_deferrals(
+    groups: Sequence[Group],
+    read: Mapping[str, Source],
+    parsed: Mapping[str, Sequence[Token]],
+    declarations: Declarations,
+    substitution: Substitution,
+    folder: BundleFolder,
+) -> tuple[Deferral, ...]:
+    """Each deferring link the published groups carry, once, in emission order.
+
+    A carried region's links are read by `dispatch.links_in` under the
+    mapping its selection takes, recording nothing, and classified by
+    `deferral`; an activation block carries its own `Deferral`. A link
+    carried twice under one target is one deferral.
+    """
+    conversions = {path: source.conversion for path, source in read.items()}
+    found: dict[tuple[Located, Target], Deferral] = {}
+    for one in groups:
+        for part in one.record.parts:
+            if isinstance(part, Instruction) and part.deferral is not None:
+                found.setdefault(
+                    (part.deferral.at, part.deferral.target), part.deferral
+                )
+            if not isinstance(part, Range):
+                continue
+            reading = substitution.composed(part.path, part.selecting).unrecorded()
+            tokens = parsed[part.path]
+            for written in links_in(
+                part.path, read[part.path], tokens, region_of(tokens, part)
+            ):
+                held = deferral(
+                    part.path, written, declarations, reading, conversions, folder
+                )
+                if held is not None:
+                    found.setdefault((held.at, held.target), held)
+    return tuple(found.values())
 
 
 def briefed(hop: Hop, conversion: Conversion) -> Reference | None:
@@ -4391,8 +4552,15 @@ def compose(
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
     folder: BundleFolder = WORKING_FOLDER,
-) -> tuple[str, list[Diagnostic], list[Hop], list[Diagnostic]]:
-    """The validated bundle, heading warnings and published dispatch hops.
+) -> tuple[
+    str,
+    list[Diagnostic],
+    list[tuple[Link, Hop]],
+    list[Diagnostic],
+    tuple[Group, ...],
+    tuple[Deferral, ...],
+]:
+    """The validated bundle, warnings, published dispatches, groups and deferrals.
 
     `placement` orders sources and `assembled` builds their groups.
     Construction runs twice: the first pass discovers emitted headings,
@@ -4408,10 +4576,13 @@ def compose(
     translating boundary refusals to input failures. Dispatch placement
     and heading collisions use `dispatch`'s located refusals.
 
-    Published hops and self-composition warnings are read from
-    `emitted_regions`, using `dispatches` and `composing_itself`.
+    Published dispatches and self-composition warnings are read from
+    `emitted_regions`, using `dispatched_links` and `composing_itself`:
+    each written link once for each target it reaches, with its hop.
     `empty_sections` and `coincident` supply heading warnings. `folder`
-    is the publication context passed to the builders.
+    is the publication context passed to the builders. The groups are
+    the ones the bundle text is assembled from, with their provenance,
+    and `published_deferrals` reads the deferrals they publish.
     """
     chains = reaching(contributing(found))
     selected, placers = placement(
@@ -4545,17 +4716,17 @@ def compose(
     except Unsafe as boundary:
         reached = chains.get(boundary.path or "", ())
         raise unsafe(boundary, reached) from boundary
-    hops: dict[tuple[str, frozenset[str]], Hop] = {}
+    links: dict[tuple[Located, Served], tuple[Link, Hop]] = {}
     itself: dict[tuple[Location | None, str | None], Diagnostic] = {}
     for part, region in emitted_regions(groups, parsed):
         path = part.path
         chosen = Selection((region,))
         chain = chains.get(path, ())
         reading = substitution.composed(path, part.selecting)
-        for hop in dispatches(
+        for link in dispatched_links(
             path, read[path], parsed[path], chosen, chain, declarations, reading
         ):
-            hops.setdefault((hop.name, hop.target.tags), hop)
+            links.setdefault((link.at, link.served), (link, hop_of(link, path, chain)))
         for warning in composing_itself(
             path, read[path], parsed[path], chosen, chain, reading
         ):
@@ -4564,8 +4735,10 @@ def compose(
         bundled,
         empty_sections(removed, read, parsed, chains)
         + coincident(groups, selected, joins, read, parsed, declarations, substitution),
-        list(hops.values()),
+        list(links.values()),
         list(itself.values()),
+        tuple(groups),
+        published_deferrals(groups, read, parsed, declarations, substitution, folder),
     )
 
 
@@ -4645,16 +4818,44 @@ def publish(text: str, stream: IO[str]) -> None:
         stream.write(text)
         stream.flush()
     except OSError as refused:
-        if stream is sys.stdout:
-            sys.stdout = open(os.devnull, "w")
-        raise Failure(
-            PUBLICATION_FAILURE,
-            Diagnostic(
-                ERROR,
-                f"standard output refused the response: {refused}",
-                code=PUBLICATION_FAILED,
-            ),
-        ) from refused
+        raise refused_output(stream, refused) from refused
+
+
+def publish_encoded(text: str, stream: IO[str]) -> None:
+    """Write one response to standard output as its UTF-8 bytes.
+
+    A stream over a binary buffer takes the bytes whatever its own
+    encoding and newline translation, so the response is the same bytes
+    a file holding it carries. A stream without one takes the text.
+    """
+    buffer = getattr(stream, "buffer", None)
+    if buffer is None:
+        publish(text, stream)
+        return
+    try:
+        stream.flush()
+        buffer.write(text.encode(ENCODING))
+        buffer.flush()
+    except OSError as refused:
+        raise refused_output(stream, refused) from refused
+
+
+def refused_output(stream: IO[str], refused: OSError) -> Failure:
+    """Standard output refusing a response, as a publication failure.
+
+    The refusing stream is replaced by the null device, so the run's
+    exit does not write to it again.
+    """
+    if stream is sys.stdout:
+        sys.stdout = open(os.devnull, "w")
+    return Failure(
+        PUBLICATION_FAILURE,
+        Diagnostic(
+            ERROR,
+            f"standard output refused the response: {refused}",
+            code=PUBLICATION_FAILED,
+        ),
+    )
 
 
 @dataclass(frozen=True)
@@ -4675,6 +4876,7 @@ def publication(
     check: bool,
     retained: bool = False,
     notices: Sequence[Diagnostic] = (),
+    beside: Sequence[tuple[str, str]] = (),
 ) -> None:
     """Validate the publication set, emit its warnings and optionally write it.
 
@@ -4685,8 +4887,9 @@ def publication(
 
     Bundle warnings are emitted in bundle order, followed by `notices`.
     When `check` is true, validation and warnings complete without
-    writing bundle files; otherwise the set and `retained` request are
-    passed to `publish_folder`.
+    writing bundle files; otherwise the set, each `beside` file as its
+    name and text, and the `retained` request are passed to
+    `publish_folder`, so the folder that stands holds them all.
     """
     for one in bundles:
         try:
@@ -4725,7 +4928,12 @@ def publication(
     for notice in notices:
         reporter.emit(notice)
     if not check:
-        publish_folder(bundles, folder, reporter, retained)
+        publish_folder(
+            [*((one.name, one.text) for one in bundles), *beside],
+            folder,
+            reporter,
+            retained,
+        )
 
 
 def occupied(folder: Path) -> str | None:
@@ -4799,11 +5007,12 @@ def sibling(folder: Path, role: str) -> Path:
 
 
 def publish_folder(
-    bundles: Sequence[Bundle], folder: Path, reporter: Reporter, retained: bool
+    files: Sequence[tuple[str, str]], folder: Path, reporter: Reporter, retained: bool
 ) -> None:
     """Publish a staged bundle folder, preserving the earlier set on failure.
 
-    Bundles are written into a fresh sibling folder. The existing run
+    Each file, a name and its text, is written into a fresh sibling
+    folder. The existing run
     path is renamed aside, then the staged folder is renamed into
     place; a reader sees a complete set or, between renames, no path.
     Symbolic links are renamed and removed without following them.
@@ -4821,12 +5030,12 @@ def publish_folder(
     except OSError as refused:
         raise refusal(folder, refused) from refused
     try:
-        for one in bundles:
-            with (staged / one.name).open("x", encoding=ENCODING, newline="") as file:
-                file.write(one.text)
+        for name, text in files:
+            with (staged / name).open("x", encoding=ENCODING, newline="") as file:
+                file.write(text)
     except OSError as refused:
         shutil.rmtree(staged, ignore_errors=True)
-        raise refusal(staged / one.name, refused) from refused
+        raise refusal(staged / name, refused) from refused
     if retained and not (folder.exists() or folder.is_symlink()):
         folder.mkdir()
     aside = None
@@ -4916,6 +5125,11 @@ def bundle_file(selection: BundleSelection) -> str:
     return selection_name(selection) + BUNDLE_SUFFIX
 
 
+def output_folder(options: argparse.Namespace) -> Path:
+    """The folder -o names, resolved; the working directory where it names none."""
+    return Path(options.output or CURRENT_FOLDER).resolve()
+
+
 def run_folder(output: Path, entry: BundleSelection) -> Path:
     """The run's output path, using its entry's `selection_name` and bundle suffix."""
     return output / (selection_name(entry) + RUN_FOLDER_SUFFIX)
@@ -4933,7 +5147,16 @@ class Bundled:
     authored target identities by source. `models` is the run's level
     map and `substitution` its reference mapping. `choices` holds its local
     `ChoiceScope` records. `run_pairs` retains entry-layer declaration evidence
-    independently of each document and copy's governing pairs.
+    independently of each document and copy's governing pairs. `records`
+    holds the provenance of each group the text is assembled from, `read`
+    each source the bundle read under the run's level map, and `entry` the
+    reference the bundle was built for, its tags resolved. `references`
+    holds each document's references in `contributing` order, and
+    `placed` the ones `included` places in its group. `dispatches` holds
+    each dispatched link the bundle carries, once for each target it
+    reaches, and `deferrals` each deferring link it publishes, both in
+    emission order. `substitution` records the substitutions this bundle
+    performed.
     """
 
     text: str
@@ -4953,6 +5176,17 @@ class Bundled:
     substitution: Substitution = UNSUBSTITUTED
     choices: tuple[ChoiceScope, ...] = ()
     run_pairs: tuple[tuple[tuple[str, str | None], Governed], ...] = ()
+    records: tuple[Record, ...] = ()
+    read: Mapping[str, Source] = field(default_factory=dict)
+    entry: Reference | None = None
+    references: Mapping[str, tuple[Reference, ...]] = field(default_factory=dict)
+    placed: Mapping[str, tuple[Reference, ...]] = field(default_factory=dict)
+    dispatches: tuple[Dispatched, ...] = ()
+    deferrals: tuple[Deferral, ...] = ()
+
+    def mapping(self) -> Substitution:
+        """The mapping the bundle's links resolved by, as `governed` makes it."""
+        return governed(self.substitution, self.pairs, self.copied)
 
     def in_force(self) -> Iterator[tuple[str, tuple[str, str | None], Governed]]:
         """Each pair in force for a document, its group's then its copies', by path."""
@@ -5001,7 +5235,10 @@ def bundle_one(
     `closure.bundle_selection` identifies dispatched selections;
     `closure.alternatives_of` expands a picking dispatch. `unselected`,
     `governing`, `copies` and `linked` supply evidence for run warnings.
+    `Substitution.bundled` records this bundle's substitutions apart from
+    the run's record, which receives each of them too.
     """
+    substitution = substitution.bundled()
     limits = budgets(options)
     declarations = Declarations(lambda found: probe(root, found, limits))
     declared_entries(requested, declarations)
@@ -5027,9 +5264,7 @@ def bundle_one(
     selected = bundle_selection(requested[0], read[requested[0].path].conversion)
     name = bundle_file(selected)
     named = {name: selected}
-    written = run_folder(
-        Path(options.output).resolve(), selected if entry is None else entry
-    )
+    written = run_folder(output_folder(options), selected if entry is None else entry)
     folder = BundleFolder(root.as_posix(), written.as_posix())
 
     def dispatched_file(reference: Reference) -> str:
@@ -5044,7 +5279,7 @@ def bundle_one(
 
     pairs = governing(read, parsed, contributing(found), requested, substitution)
     copied = copies(read, contributing(found))
-    bundled, coinciding, hops, itself = compose(
+    bundled, coinciding, carried, itself, composed, deferring = compose(
         read,
         parsed,
         defined,
@@ -5058,13 +5293,15 @@ def bundle_one(
     )
     dispatching: dict[BundleSelection, Hop] = {}
     own: list[Hop] = []
-    for hop in hops:
+    sent: list[Dispatched] = []
+    for link, hop in carried:
         conversion = replace(read[hop.target.path].conversion, run_entry=False)
         targets = (
             [one for one, _alternative in alternatives_of(hop.target, conversion)]
             if picks(hop.target.tags)
             else [hop.target]
         )
+        sent.append(Dispatched(link, tuple(dispatched_file(one) for one in targets)))
         for target in targets:
             selection = bundle_selection(target, conversion)
             if selection in dispatching:
@@ -5125,6 +5362,16 @@ def bundle_one(
         )
         if entry is None
         else (),
+        tuple(one.record for one in composed),
+        read,
+        requested[0],
+        {path: tuple(held) for path, held in contributing(found).items()},
+        {
+            path: tuple(included(held, parsed, read))
+            for path, held in contributing(found).items()
+        },
+        tuple(sent),
+        deferring,
     )
 
 
@@ -5338,6 +5585,29 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
     grammar = parser()
     options = grammar.parse_args(list(arguments))
 
+    if options.verify is not None:
+        return verify(options, reporter)
+    if options.ledger > 1:
+        raise usage_failure("--ledger is given at most once")
+    if options.ledger and options.entry is None:
+        raise usage_failure(
+            "--ledger names the ledger of a run bundling one entry, and this "
+            "command line names no entry reference"
+        )
+    informational = [
+        name
+        for name, given in (
+            ("-C", options.codes),
+            ("-v", options.version),
+            ("-h", options.help),
+        )
+        if given
+    ]
+    if options.ledger and informational:
+        raise usage_failure(
+            f"--ledger names the ledger of a run bundling one entry, and "
+            f"{', '.join(informational)}, which bundles nothing, was given beside it"
+        )
     if options.help:
         publish(grammar.format_help(), stdout)
         return SUCCESS
@@ -5373,7 +5643,7 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
     root = Path.cwd().resolve()
     requested = entered(requested)
 
-    output = Path(options.output).resolve()
+    output = output_folder(options)
     run = run_names(requested[0])
     first = bundle_one(root, requested, options, mapping, run)
     run = run | frozenset(name.strip().casefold() for name in first.selection.presets)
@@ -5418,6 +5688,11 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
             for selected, one in built.items()
         ),
     ]
+    ledger = (
+        ledger_text(options, [first, *built.values()], captured, folder)
+        if options.ledger
+        else None
+    )
     publication(
         bundles,
         folder,
@@ -5430,8 +5705,319 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
             *unused_pairs((first, *built.values()), mapping),
             *unused_presets((first, *built.values())),
         ],
+        ()
+        if ledger is None or options.check
+        else ((LEDGER_FILE, ledger), (DIGEST_FILE, digest(ledger.encode(ENCODING)))),
     )
+    if ledger is not None and options.check:
+        publish_encoded(ledger, stdout)
     return SUCCESS
+
+
+def ledger_text(
+    options: argparse.Namespace,
+    bundles: Sequence[Bundled],
+    captured: Mapping[str, Capture],
+    folder: Path,
+) -> str:
+    """The run's ledger, projected from its bundles and captures and serialized.
+
+    A record the projection cannot write fails the run as a ledger it
+    cannot publish, naming the ledger's path in the run's folder, before
+    anything is written.
+    """
+    invocation = Invocation(options.entry, tuple(options.pick), budgets(options))
+    try:
+        return serialize(project(invocation, bundles, captured))
+    except (Unrecorded, Undeclared) as unwritable:
+        raise Failure(
+            PUBLICATION_FAILURE,
+            Diagnostic(
+                ERROR,
+                f"the ledger {str(folder / LEDGER_FILE)!r} cannot be written: "
+                f"{unwritable}",
+                code=PUBLICATION_FAILED,
+            ),
+        ) from unwritable
+
+
+REBUILD = "rebuild the bundle set"
+RESTORE = "rebuild the bundle set, or restore the source the ledger records"
+REQUEST = "rebuild the bundle set with --ledger"
+DIGEST_LINE = re.compile(rb"([0-9a-f]{64})  ledger\.yaml\n")
+"""The one line `ledger.digest` writes, its hash captured."""
+
+
+def mismatch(message: str, path: str, remedy: str = REBUILD) -> Diagnostic:
+    """One way a published set differs from its ledger, naming the path it concerns."""
+    return Diagnostic(ERROR, message, code=LEDGER_MISMATCH, source=path, remedy=remedy)
+
+
+def differing(
+    what: str, named: str, path: str, recorded: str, data: bytes, remedy: str
+) -> list[Diagnostic]:
+    """A file whose bytes hash to other than the ledger records, or nothing."""
+    found = hashed(data)
+    if found == recorded:
+        return []
+    return [
+        mismatch(
+            f"the {what} {named!r} differs from the bytes the ledger records: "
+            f"recorded {recorded}, found {found}",
+            path,
+            remedy,
+        )
+    ]
+
+
+def verify(options: argparse.Namespace, reporter: Reporter) -> int:
+    """Hold one published run folder to its ledger, reporting each difference.
+
+    `--verify` names one folder and nothing else, so any option but `-d`
+    beside it is invalid usage. `verified` owns the comparison; each
+    finding is a diagnostic of its own, and any finding returns the
+    input-failure status.
+    """
+    beside = [
+        name
+        for name, given in (
+            ("an entry reference", options.entry is not None),
+            ("--pick", bool(options.pick)),
+            ("--ledger", bool(options.ledger)),
+            ("-c", options.check),
+            ("-o", options.output is not None),
+            ("--budget", bool(options.budgets)),
+            ("--presets", options.presets is not None),
+            ("-C", options.codes),
+            ("-v", options.version),
+            ("-h", options.help),
+        )
+        if given
+    ]
+    if len(options.verify) > 1:
+        raise usage_failure("--verify names one published folder; give it once")
+    if beside:
+        raise usage_failure(
+            f"--verify names one published folder, and {', '.join(beside)} "
+            f"was given beside it"
+        )
+    found = verified(Path.cwd().resolve(), options.verify[0])
+    for one in found:
+        reporter.emit(one)
+    return INPUT_FAILURE if found else SUCCESS
+
+
+def verified(root: Path, folder: str) -> list[Diagnostic]:
+    """Each way the run folder `folder` names differs from the ledger inside it.
+
+    The digest is read first, held to the one line `ledger.digest` writes,
+    and the ledger's bytes held to it; a ledger that differs from its
+    digest, or stands with none, is not read.
+    `ledger.read` then holds the ledger to its schema before any other
+    file is opened. `held_sources` and `held_bundles` compare the rest.
+    Each path is named from the working directory `root`.
+    """
+    named = os.path.normpath(folder)
+    at = root / named
+    ledger_path = posixpath.join(named, LEDGER_FILE)
+    if not at.is_dir():
+        return [
+            Diagnostic(
+                ERROR,
+                f"{named!r} names no folder, so no ledger records a set there",
+                code=LEDGER_NOT_FOUND,
+                source=named,
+                remedy="name the folder a run published its bundles into",
+            )
+        ]
+    digest_path = posixpath.join(named, DIGEST_FILE)
+    try:
+        line = read_source(at, DIGEST_FILE)
+    except Absent:
+        if not (at / LEDGER_FILE).exists():
+            return [
+                Diagnostic(
+                    ERROR,
+                    f"the folder {named!r} holds no {LEDGER_FILE}, so nothing "
+                    f"records what it was built from",
+                    code=LEDGER_NOT_FOUND,
+                    source=ledger_path,
+                    remedy=REQUEST,
+                )
+            ]
+        return [
+            mismatch(
+                f"the folder {named!r} holds a ledger and no {DIGEST_FILE}, so "
+                f"nothing holds the ledger to the bytes that were written",
+                digest_path,
+                REQUEST,
+            )
+        ]
+    except (Unreadable, OSError) as refused:
+        return [
+            mismatch(
+                f"the digest {digest_path!r} cannot be read as a regular file: "
+                f"{refused}",
+                digest_path,
+            )
+        ]
+    recorded = DIGEST_LINE.fullmatch(line)
+    if recorded is None:
+        return [
+            mismatch(
+                f"the digest {digest_path!r} is not the one line sha256sum writes "
+                f"for {LEDGER_FILE}",
+                digest_path,
+                REQUEST,
+            )
+        ]
+    try:
+        data = read_source(at, LEDGER_FILE)
+    except Absent:
+        return [
+            Diagnostic(
+                ERROR,
+                f"the folder {named!r} holds no {LEDGER_FILE}, so nothing records "
+                f"what it was built from",
+                code=LEDGER_NOT_FOUND,
+                source=ledger_path,
+                remedy=REQUEST,
+            )
+        ]
+    except (Unreadable, OSError) as refused:
+        return [
+            mismatch(
+                f"the ledger {ledger_path!r} cannot be read as a regular file: "
+                f"{refused}",
+                ledger_path,
+            )
+        ]
+    if line != digest(data).encode(ENCODING):
+        return [
+            mismatch(
+                f"the ledger {ledger_path!r} differs from the digest written with "
+                f"it: recorded {recorded[1].decode(ENCODING)}, found {hashed(data)}",
+                ledger_path,
+            )
+        ]
+    try:
+        ledger = read_ledger(decode(data))
+    except (UnicodeDecodeError, Illegible) as illegible:
+        reason = (
+            f"is not {ENCODING.upper()}"
+            if isinstance(illegible, UnicodeDecodeError)
+            else str(illegible)
+        )
+        return [
+            mismatch(
+                f"the ledger {ledger_path!r} {reason}",
+                ledger_path,
+                "verify the set with the build that wrote it, or rebuild it",
+            )
+        ]
+    return [
+        *held_sources(root, ledger["sources"]),
+        *held_bundles(at, named, ledger["bundles"]),
+    ]
+
+
+def held_sources(root: Path, rows: Sequence[Mapping[str, Any]]) -> list[Diagnostic]:
+    """Each source the ledger names whose bytes differ, in the ledger's order.
+
+    A source is read from the working directory `root` as the build reads
+    one, through `access.read_source`, walking any parent segments as the
+    build walked them: an absolute path or one reaching its file through a
+    symbolic link is refused with the build's own code, and a path no file
+    system can name is refused as an access fault.
+    """
+    found: list[Diagnostic] = []
+    for row in rows:
+        path, recorded = row["path"], row["sha256"]
+        try:
+            data = read_source(root, path)
+        except Outside:
+            found.append(
+                Diagnostic(
+                    ERROR,
+                    f"the source {path!r} the ledger records is an absolute path, "
+                    f"which the working directory cannot contain",
+                    code=SOURCE_OUTSIDE_ROOT,
+                    source=path,
+                    remedy="verify the set from the working directory it was built in",
+                )
+            )
+        except Symlinked as linked:
+            found.append(
+                Diagnostic(
+                    ERROR,
+                    f"the source {path!r} the ledger records is reached through "
+                    f"{linked}, a symbolic link",
+                    code=SOURCE_SYMLINK,
+                    source=path,
+                    remedy=RESTORE,
+                )
+            )
+        except Absent:
+            found.append(
+                mismatch(
+                    f"the source {path!r} is not where the ledger records it: "
+                    f"recorded {recorded}",
+                    path,
+                    RESTORE,
+                )
+            )
+        except (OSError, ValueError) as error:
+            found.append(
+                Diagnostic(
+                    ERROR,
+                    f"the source {path!r} cannot be read: {error}",
+                    code=SOURCE_ACCESS,
+                    source=path,
+                    remedy="check source permissions",
+                )
+            )
+        else:
+            found.extend(differing("source", path, path, recorded, data, RESTORE))
+    return found
+
+
+def held_bundles(
+    at: Path, named: str, rows: Sequence[Mapping[str, Any]]
+) -> list[Diagnostic]:
+    """The folder's bundles against the ledger's list, in both directions.
+
+    Each bundle the ledger names is read from the folder `at` as a regular
+    file, in the ledger's order; then each file the folder holds that the
+    ledger names neither as a bundle nor as itself or its digest, in name
+    order. `named` is the folder as the working directory names it.
+    """
+    found: list[Diagnostic] = []
+    listed = {row["file"] for row in rows}
+    for row in rows:
+        file, recorded = row["file"], row["sha256"]
+        path = posixpath.join(named, file)
+        try:
+            data = read_source(at, file)
+        except (Unreadable, OSError, ValueError):
+            found.append(
+                mismatch(
+                    f"the bundle {file!r} is not in the folder the ledger records "
+                    f"it in, as a regular file: recorded {recorded}",
+                    path,
+                )
+            )
+        else:
+            found.extend(differing("bundle", file, path, recorded, data, REBUILD))
+    for name in sorted(os.listdir(at)):
+        if name not in listed and name not in (LEDGER_FILE, DIGEST_FILE):
+            found.append(
+                mismatch(
+                    f"the file {name!r} is in the folder and the ledger records no "
+                    f"bundle of that name",
+                    posixpath.join(named, name),
+                )
+            )
+    return found
 
 
 def main(

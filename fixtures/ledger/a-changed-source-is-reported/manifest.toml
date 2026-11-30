@@ -1,0 +1,19 @@
+description = "A source edited after the set was published is reported by its path, with the hash the ledger records and the hash found."
+
+clauses = [
+  "Verification — Sources",
+  "Verification — Reports",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--verify", "bundles/entry-recorded.bundles"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_LEDGER_MISMATCH"
+source = "worker.md"
+message_contains = ["the source 'worker.md' differs"]

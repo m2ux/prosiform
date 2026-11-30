@@ -58,7 +58,7 @@ A backslash ending a line is a hard line break, so the lines keep the breaks the
 
 ## Publication
 
-The run folder is written whole beside the earlier one and renamed onto it. An earlier set standing there is renamed aside first and removed once the new folder stands, so a reader sees one run's set or the one before it, never a mixture.
+The run folder is written whole beside the earlier one and renamed onto it. An earlier set standing there is renamed aside first and removed once the new folder stands, so a reader sees one run's set or the one before it, never a mixture. Under `--ledger` the run's `ledger.yaml` and `ledger.yaml.sha256` are written into that folder with the bundles, so the folder that stands holds all of them or the run publishes nothing.
 
 Nothing else in the output folder is touched, not even an author's folder named like the entry. A symbolic link standing at the run folder's path is replaced as the link it is, and whatever it names is left as it was. Anything else at that path, a regular file among them, is material no run wrote: the run refuses it with `E_PUBLICATION_FAILED`, under `-c` as without it, and leaves it where it stands.
 
@@ -74,9 +74,35 @@ flowchart LR
 
 *Figure 2. The Swap In Order, and What Each Refusal Leaves Behind.*
 
+## The ledger
+
+A run given [`--ledger`](../invocation.md#options) also publishes its ledger: what the build read, selected and wrote, so a later reader can hold the sources and the bundles to it. The ledger is projected from the run's own records and is never read by a run, so the bundles, diagnostics and exit status are the same with the option and without it. The design's [Build ledger](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger) section states every field and its order, and the [ledger schema](../fixtures/ledger.schema.json), numbered `1` by the ledger's `schema` key, admits each field it writes.
+
+- **`ledger.yaml`** is YAML, each string double-quoted. It names the build and its version, the entry and each `--pick` as written and every budget in force, and the run's level map with the document and preset declaring each level.
+- **Sources:** each source the run opened, with the SHA-256 of its raw bytes and its use: `content` where a bundle carries its bytes, `metadata` where the run read only its declaration, as it does a deferred target's.
+- **Bundles:** each bundle the run wrote, with its SHA-256, its role, `entry` or `dispatched`, the document and presets it bundles, and a dispatched bundle's level and model. Under each bundle stand the source lines it carries and the presets they were carried under, each `subst` pair it used, one row for each dispatch and deferral it writes, and one for each dispatch carrying a brief.
+- **`ledger.yaml.sha256`** is the ledger's own SHA-256 in the line `sha256sum` writes, so `sha256sum -c ledger.yaml.sha256` checks it from the run folder. It sits beside the ledger, so it reports a ledger changed by accident; a caller guarding against deliberate change keeps the line somewhere else.
+- **Check mode:** `-c --ledger` writes to standard output the ledger the same command line without `-c` publishes, byte for byte, and publishes nothing.
+
+A ledger records the build alone. Its model is the name the build published on a dispatch, not the model, provider or effort a sub-agent ran on; delivery, and whether the work was done well, are the agent harness's evidence. Warnings stay on standard error, and no row names the line a setting is declared on. A ledger states facts and no policy: what a reader accepts of them is the reader's to decide.
+
+The [build-ledger example](../example/build-ledger/README.md) is a small dispatching run whose ledger a test holds to the schema and to the files the run writes.
+
+### Verifying a published set
+
+`pf --verify FOLDER` holds one published run folder to the ledger inside it, as the design's [Verification](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#verification) section states, and writes nothing.
+
+- **The digest first.** The ledger's bytes are held to `ledger.yaml.sha256` before the ledger is read; a ledger that differs from it, or stands without it, is reported and not read.
+- **The ledger.** The ledger is read under the rules frontmatter is read by and held to schema `1` before any source or bundle is opened. One that does not parse, states another schema, departs from it, or names one bundle or source twice is refused.
+- **Sources.** Each source is opened from the working directory as a build opens one, and its bytes hashed. A path with parent segments is walked as the build walked it; an absolute path, or one reached through a symbolic link, is refused with the build's own code.
+- **Bundles.** Each bundle is read from the folder as a regular file, and the folder's files are compared with the ledger's list in both directions.
+- **Reports.** Each differing path is a diagnostic of its own, naming the path from the working directory. An unchanged set exits `0` with both streams empty, and any finding exits `1`: `E_LEDGER_MISMATCH` for a source, bundle or ledger that differs or is absent, `E_LEDGER_NOT_FOUND` for a folder holding no ledger.
+
+Verification reads a set the caller trusts to be the one published, and states nothing about who wrote the ledger.
+
 ## The output folder
 
-`-o DIR` names the folder the run's own folder is written into, made with any absent parents if it is absent. The working directory is the default. `-o -` is refused: standard output carries no bundle, only the guide, an informational response, or nothing.
+`-o DIR` names the folder the run's own folder is written into, made with any absent parents if it is absent. The working directory is the default. `-o -` is refused: standard output carries no bundle, only the guide, an informational response, a check run's ledger, or nothing.
 
 A run folder holding any source the run reads is refused, so a run can never write over its own input.
 

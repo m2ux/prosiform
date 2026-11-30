@@ -1,0 +1,27 @@
+description = "A composed section, a routed reference, a dispatch's brief, a quote and a table cell each place what they name, a dispatch's target among them, in the order the run reads each placed source."
+
+clauses = [
+  "Build ledger — Order",
+  "What the ledger records — sources",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "-o", "bundles", "entry.md"]
+
+[expected]
+exit_status = 0
+bundles = [
+  "expected/boss.bundle.md",
+  "expected/deep.bundle.md",
+  "expected/entry.bundle.md",
+  "expected/helper.bundle.md",
+  "expected/q.bundle.md",
+  "expected/t.bundle.md",
+  "expected/work.bundle.md",
+]
+diagnostics = []
+
+[expected.ledger]
+file = "expected/ledger.yaml"
+to = "folder"

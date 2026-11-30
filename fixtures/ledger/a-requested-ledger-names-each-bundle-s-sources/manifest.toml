@@ -1,0 +1,37 @@
+description = "A run asked for its ledger publishes it and its digest beside its bundles, naming each source it opened with its hash and use, each bundle's content regions, presets, substitutions with their scope, the entry stub, the level map, the picking dispatch with its alternatives and the deferral carrying the run's names."
+
+clauses = [
+  "Build ledger — Publication",
+  "Build ledger — Order",
+  "What the ledger records — sources",
+  "What the ledger records — substitutions",
+  "What the ledger records — dispatches",
+  "What the ledger records — deferrals",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "-o", "bundles", "[Run](entry.md \"recorded\")"]
+
+[expected]
+exit_status = 0
+bundles = [
+  "expected/entry-recorded.bundle.md",
+  "expected/worker-alpha+small.bundle.md",
+  "expected/worker-beta+small.bundle.md",
+]
+
+[expected.ledger]
+file = "expected/ledger.yaml"
+to = "folder"
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_SUBST_USED"
+resolved = "recorded-review.md"
+source = "review.md"
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_PRESET_UNUSED"
+source = "worker.md"

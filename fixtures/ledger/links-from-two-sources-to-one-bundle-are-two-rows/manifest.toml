@@ -1,0 +1,24 @@
+description = "Two sources each writing a dispatch to one bundle are two dispatch rows naming that bundle, each with its brief row and carried brief region, beside the fragment's lines, the grouped region's group and the overridden budget."
+
+clauses = [
+  "What the ledger records — dispatches",
+  "What the ledger records — briefs",
+  "What the ledger records — content",
+  "What the ledger records — invocation",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "-o", "bundles", "--budget", "depth=4", "entry.md"]
+
+[expected]
+exit_status = 0
+bundles = [
+  "expected/entry.bundle.md",
+  "expected/task.bundle.md",
+]
+diagnostics = []
+
+[expected.ledger]
+file = "expected/ledger.yaml"
+to = "folder"

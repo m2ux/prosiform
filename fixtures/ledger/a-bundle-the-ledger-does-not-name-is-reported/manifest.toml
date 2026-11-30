@@ -1,0 +1,18 @@
+description = "A bundle the folder holds that the ledger does not name is reported by its path."
+
+clauses = [
+  "Verification — Bundles",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--verify", "bundles/entry-recorded.bundles"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_LEDGER_MISMATCH"
+source = "bundles/entry-recorded.bundles/worker-gamma+small.bundle.md"
+message_contains = ["the ledger records no bundle of that name"]

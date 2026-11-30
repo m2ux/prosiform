@@ -61,7 +61,7 @@ flowchart TD
 
 ## Failure
 
-A failing run writes no bundle and publishes nothing. A run validates every bundle it produces before it writes any, so a failure in one writes none.
+A failing run writes no bundle and publishes nothing. A run validates every bundle it produces before it writes any, so a failure in one writes none. A run given `--ledger` publishes its ledger and digest in the swap that publishes its bundles, so a failing run writes neither, and a ledger the run cannot project or write fails it with `E_PUBLICATION_FAILED`, leaving any earlier set where it stands.
 
 Each diagnostic carries a stable code, the source location or reference it concerns, the identity that reference resolved to where there is one, the chain of references that reached it, and a remedy where one can be stated accurately.
 
@@ -73,7 +73,7 @@ Diagnostics go to standard error. `-d json` emits one JSON object per line, and 
 
 ## What a run refuses
 
-Each check below ends the run before anything is written, under the code it names. The fixture corpus's [catalogues](../fixtures/README.md#the-catalogues) state the [design](https://github.com/m2ux/prosiform/blob/f3d10cafb79ae9c6baf0b08232653ef7a5269c96/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) clause behind each code.
+Each check below ends the run before anything is written, under the code it names. The fixture corpus's [catalogues](../fixtures/README.md#the-catalogues) state the [design](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) clause behind each code.
 
 | Check | Code | Exit |
 | --- | --- | --- |
@@ -108,6 +108,20 @@ A run that publishes may warn: `W_COINCIDENT_HEADING`, `W_COMPOSE_SELF`, `W_DISP
 
 For `E_STUB_OFF_ENTRY`, select the trial stub on the initial entry reference and let bundled or dispatched sources consume that map. A bundled source's declaration can remain inactive; remove the explicit nested selection, rather than deleting the declaration. [Presets in force](selection.md#presets-in-force) owns this boundary. The [off-entry refusal fixture](../fixtures/run-substitution-refusals/same-source-dispatch-stub/manifest.toml) observes exit `1` and no publication; the [inactive-wrapper fixture](../fixtures/run-substitution-scope/inactive-wrapper-workflow/manifest.toml) observes the valid wrapper arrangement.
 
+## What verification reports
+
+`pf --verify FOLDER` holds a published run folder to its ledger and writes nothing, as [Bundles](bundles.md#verifying-a-published-set) states. Each finding is a diagnostic of its own naming the path it concerns, and any finding exits `1`; an unchanged set exits `0` with both streams empty.
+
+| Finding | Code | Exit |
+| --- | --- | --- |
+| `--verify` given twice, or beside an entry or any option but `-d` | `E_INVALID_USAGE` | `2` |
+| A folder holding no `ledger.yaml`, or a name that is no folder | `E_LEDGER_NOT_FOUND` | `1` |
+| A digest that is not the one line `sha256sum` writes for the ledger; a ledger differing from its digest, or standing without one; a ledger that does not parse, states another schema, departs from it, or names one bundle or source twice | `E_LEDGER_MISMATCH` | `1` |
+| A source or bundle whose bytes differ from the ledger's, one the ledger names that is absent, or a file in the folder the ledger does not name | `E_LEDGER_MISMATCH` | `1` |
+| An absolute source path | `E_SOURCE_OUTSIDE_ROOT` | `1` |
+| A source reached through a symbolic link | `E_SOURCE_SYMLINK` | `1` |
+| A source that cannot be opened or read | `E_SOURCE_ACCESS` | `1` |
+
 ## Budgets
 
 Each budget is a deterministic limit that fails the run rather than truncating a bundle. For bundling, every budget holds per bundle, because each bundle is read by one agent from its own entry. A preset listing applies output-bytes to its complete text before writing it.
@@ -122,6 +136,6 @@ One scalar of either notation therefore carries at most 65,536 characters, and a
 
 ## The corpus
 
-The corpus under [`fixtures/`](../fixtures/README.md) is the behavioural contract. Each fixture declares a source tree, an invocation and an expected result, and names no language, package or module, so it binds any implementation rather than describing one.
+The corpus under [`fixtures/`](../fixtures/README.md) is the behavioural contract. Each fixture declares a source tree, an invocation and an expected result, and names no language, package or module, so it binds any implementation rather than describing one. A fixture asking for a ledger declares the ledger its run writes, and the runner holds it to the [ledger schema](../fixtures/ledger.schema.json) published beside the corpus.
 
 A fixture may declare behaviour a build does not yet meet, marking it `awaiting` the work that delivers it. The corpus stays green, and the change that delivers the work fails until the marker goes.
