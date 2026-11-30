@@ -42,3 +42,12 @@ Codex CLI 0.172.0, `codex exec -s read-only`, over the design diff, the contract
 | F7. "No effect" for off-entry level conflicts contradicted flattening | Medium | Fixed: flattening still refuses conflicts; valid off-entry levels publish no model |
 | F8. The cycle's location departed from the specimen's | Medium | Fixed: the returned-to identity's import is `location` and each later import `related`, matching the specimen and `E_DISPATCH_CYCLE`; exact coordinates in the matrix |
 | F9. Missing rows: two-selected and two-reference conflicts, layer precedence, later deferral activation, cached off-entry refusal, byte budgets; the origin fixture could not separate the key and substitute bases | Medium | Fixed: each row added, and a key declared in another folder than its document |
+
+## Plan Changes
+
+| Change | State |
+| --- | --- |
+| Epic #869 row W00 links its delivering commit `6b6370b0e` | Applied |
+| AC1 tick and the W00 Done cell | Held for the coordinator's criterion verification |
+
+No issue arose from this delivery.
