@@ -1,0 +1,26 @@
+{
+  "release": "0.39.0",
+  "pull_request": "https://github.com/m2ux/prosiform/pull/914",
+  "release_head": "8cb6208996286f23b1857ebcaf5e15e04b51979c",
+  "merge": "a2c8d8482bd5fffc1c94e1a56831341d555ddc42",
+  "tree": {
+    "release_head": "e7af7b55e2bbeb6a45b806d29cb7a986585ef78a",
+    "merge": "e7af7b55e2bbeb6a45b806d29cb7a986585ef78a",
+    "identical": true
+  },
+  "tags": {
+    "contract/v0.39.0": {"object": "610e55faf51323ceba438f8cfa1ce60c9fb1407e", "commit": "a2c8d8482bd5fffc1c94e1a56831341d555ddc42", "annotated": true},
+    "python/v0.39.0": {"object": "dfa00ababd40519bd217b21ed81b552e516f9692", "commit": "a2c8d8482bd5fffc1c94e1a56831341d555ddc42", "annotated": true}
+  },
+  "release_tag_check": "make releases on the merge before push: python/v0.39.0 reports 0.39.0 and implements contract/v0.39.0 (2 statements held)",
+  "merge_ci": {"check": "Checks", "conclusion": "success", "url": "https://github.com/m2ux/prosiform/actions/runs/46463373640/job/142005341484"},
+  "installed": {
+    "command": "/home/mike1/.local/bin/pf",
+    "version": "pf 0.39.0 (prosiform-markdown)",
+    "source": "git+file:///home/mike1/projects/dev/md-composer@python/v0.39.0#subdirectory=src",
+    "commit": "a2c8d8482bd5fffc1c94e1a56831341d555ddc42",
+    "modules": 25,
+    "mismatched": 0,
+    "record": "installed.json"
+  }
+}

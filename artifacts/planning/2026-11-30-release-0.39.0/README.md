@@ -4,4 +4,4 @@
 
 ## Release State
 
-Release branch release/v0.39.0 at 8cb6208996286f23b1857ebcaf5e15e04b51979c is [PR #914](https://github.com/m2ux/prosiform/pull/914), awaiting the user's merge into main. No tag names 0.39.0 yet.
+[PR #914](https://github.com/m2ux/prosiform/pull/914) merged release/v0.39.0 (8cb6208996286f23b1857ebcaf5e15e04b51979c) into main as a2c8d8482bd5fffc1c94e1a56831341d555ddc42, whose tree is identical to the tested release head. Annotated contract/v0.39.0 and python/v0.39.0 name that merge; `make releases` held both on the merge before they were pushed, and merge CI passed. The global pf is installed from python/v0.39.0 and reports 0.39.0, with all 25 installed compiler modules byte-identical to the tag. [Completion](completion.json) and [installation](installed.json) record the evidence.
