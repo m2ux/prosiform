@@ -1,0 +1,23 @@
+{
+  "outcome": "released-and-installed",
+  "version": "0.38.0",
+  "pull_request": "https://github.com/m2ux/prosiform/pull/903",
+  "head": "832d1d7779be7e79ac4780c94e6b1b9c40c8e1c5",
+  "merge_commit": "0b3747946077cedfa195f2af6207c388122985bb",
+  "merge_tree_equals_tested_head": true,
+  "contract_tag": "contract/v0.38.0",
+  "python_tag": "python/v0.38.0",
+  "both_annotated_tags_published": true,
+  "tag_consistency": "passed on release merge before publication",
+  "merged_installed_wheel_smoke": "pass",
+  "merged_ci": "pass",
+  "installed_command": "/home/mike1/.local/bin/pf",
+  "installed_version": "pf 0.38.0 (prosiform-markdown)",
+  "installed_module_matches": 24,
+  "installed_vcs_revision": "0b3747946077cedfa195f2af6207c388122985bb",
+  "historical_baseline_preserved": true,
+  "release_branch_retained": "release/v0.38.0",
+  "board18": "synchronized; I20 AC8/AC9 verified and ticked",
+  "i02_compiler_gate": "satisfied; released compiler verified and ready for resumed F07 work",
+  "verified_at": "2026-11-30T06:35:55.868374+00:00"
+}

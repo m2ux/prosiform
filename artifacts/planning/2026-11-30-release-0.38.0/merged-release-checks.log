@@ -1,0 +1,22 @@
+uv run --project src --frozen python checks/releases.py
+Using CPython 3.13.16
+Creating virtual environment at: src/.venv
+   Building prosiform @ file:///home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/releases/v0.38.0-merged/src
+      Built prosiform @ file:///home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/releases/v0.38.0-merged/src
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 23 packages in 97ms
+ok   python/v0.38.0 — the build reports 0.38.0
+ok   python/v0.38.0 — implements contract/v0.38.0
+
+releases check: 2 statement(s) of the release tags naming HEAD, each held to the build
+python3 checks/smoke.py
+ok   wheel        prosiform-0.38.0-py3-none-any.whl
+ok   installed    /tmp/pf-smoke-jwm29610/environment
+ok   resolved     pf — /tmp/pf-smoke-jwm29610/environment/bin/pf, outside the repository
+ok   version      pf 0.38.0 (prosiform-markdown)
+ok   bundled      guide.md from /tmp/pf-smoke-jwm29610/sources, run from /tmp/pf-smoke-jwm29610/elsewhere
+ok   glossary     glossary.md, shipped
+
+smoke check: the installed command is named on the path, independent of the working directory, independent of this repository

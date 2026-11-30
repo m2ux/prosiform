@@ -1,0 +1,4 @@
+cf4a292ac29afcb905c9eb2e432171f9d1c3c296	refs/tags/contract/v0.38.0
+0b3747946077cedfa195f2af6207c388122985bb	refs/tags/contract/v0.38.0^{}
+62d936c161be32f150e5a72448f1cc3cfd5a47d9	refs/tags/python/v0.38.0
+0b3747946077cedfa195f2af6207c388122985bb	refs/tags/python/v0.38.0^{}

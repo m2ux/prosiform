@@ -25,3 +25,7 @@ I20 AC8 and AC9 are verified and ticked from the merged E02 profile/metadata evi
 ## Publication Boundary
 
 Only a passing release PR is merged. Annotated contract/v0.38.0 and python/v0.38.0 name that same merge on main. Before pushing tags, verify reported version, tag consistency, merge tree identity and current CI. After publication install the exact Python tag and verify its VCS commit and all installed module bytes. Native source-bound evidence remains attributed to its original revision; no new performance result is claimed.
+
+## Published Release
+
+[Completion](completion.json) confirms both annotated tags on main merge 0b3747946077cedfa195f2af6207c388122985bb. Its tree matches the tested release head. Merge CI, tag consistency and a fresh installed-wheel smoke pass; the global pf command reports 0.38.0 and every installed compiler module matches the tagged commit. The exact tagged installation satisfies the I02 compiler gate.
