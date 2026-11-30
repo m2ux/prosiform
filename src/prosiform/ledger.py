@@ -22,6 +22,7 @@ from ruamel.yaml.comments import CommentedMap, CommentedSeq
 from ruamel.yaml.scalarstring import DoubleQuotedScalarString
 
 from prosiform import PROFILE
+from prosiform.bundle import document_title, source_fragments
 from prosiform.closure import (
     Redirect,
     Reference,
@@ -40,9 +41,11 @@ from prosiform.limits import BUDGETS, NESTING, Limits
 from prosiform.metadata import DEFAULT, Conversion, InvalidMetadata, loaded
 from prosiform.profile import parse
 from prosiform.provenance import (
+    FILENAME_WRAPPER,
     Deferral,
     Generated,
     Located,
+    Placing,
     Preamble,
     Range,
     Record,
@@ -211,30 +214,49 @@ def parts(record: Record) -> list[Range]:
     return [one for one in record.parts if isinstance(one, Range)]
 
 
-def absorbed_title(
+def replaced_headings(
     one: "Bundled", writer: str, tokens: Sequence[Token], held: Sequence[Range]
-) -> Token | None:
-    """The writer's title region its file heading absorbed in this bundle, if any.
+) -> list[tuple[Token, frozenset[str] | None]]:
+    """Each selected heading of the writer the bundle emits generated structure for.
 
-    A bundle carrying the writer's own file group emits a generated
-    heading answering the writer itself; a level-one heading opening the
-    writer that no carried range holds is the title that heading absorbed.
+    Such a heading carries no range, and its links are read under the
+    selection it belongs to. The writer's `bundle.document_title` is one
+    where the file heading answers its fragment, as `bundle.file_group`
+    records an absorbed title. A composed copy's opening heading, which
+    the copy replaces, is the heading region standing before the copy's
+    first carried range.
     """
-    grouped = any(
-        isinstance(heading, Generated) and (writer, None) in heading.answers
-        for record in one.records
-        for heading in record.headings
-    )
-    first = next(iter(source_regions(tokens)), None)
-    if (
-        not grouped
-        or first is None
-        or first.type != HEADING_OPEN
-        or first.tag != "h1"
-        or any(first.map == list(part.lines) for part in held)
-    ):
-        return None
-    return first
+    found: list[tuple[Token, frozenset[str] | None]] = []
+    carried_maps = [list(part.lines) for part in held]
+    title = document_title(tokens)
+    if title is not None and title.map not in carried_maps:
+        fragment = (writer, source_fragments(tokens)[id(title)])
+        if any(
+            isinstance(heading, Generated)
+            and heading.kind == FILENAME_WRAPPER
+            and fragment in heading.answers
+            for record in one.records
+            for heading in record.headings
+        ):
+            found.append((title, None))
+    copies: dict[tuple[Placing, frozenset[str] | None], int] = {}
+    for part in held:
+        if part.composed:
+            key = (part.placing, part.selecting)
+            copies[key] = min(copies.get(key, part.lines[0]), part.lines[0])
+    for (_placing, selecting), start in copies.items():
+        before = [
+            region
+            for region in source_regions(tokens)
+            if region.map is not None and region.map[0] < start
+        ]
+        if (
+            before
+            and before[-1].type == HEADING_OPEN
+            and before[-1].map not in carried_maps
+        ):
+            found.append((before[-1], selecting))
+    return found
 
 
 def written_links(
@@ -248,9 +270,9 @@ def written_links(
     A link `closure.withholding` recognizes includes nothing; any other
     is resolved by `closure.inside` under the mapping its region's
     selection takes, as the bundle resolved it, and a link no document
-    answers includes none. A title the writer's file heading absorbs
-    carries no range and is read with its group, as `absorbed_title`
-    finds it. A link two copies carry is one link, including what each
+    answers includes none. A heading the bundle replaces with generated
+    structure is read too, as `replaced_headings` finds it. A link two
+    copies carry is one link, including what each
     copy resolves to, in the order the bundle carries them. Links stand
     in source order. A writer the bundle carries no region of writes
     none here.
@@ -265,10 +287,10 @@ def written_links(
         return []
     source = one.read[writer]
     tokens = parse(source.text, budget)
-    reading = [(region_of(tokens, part), part.selecting) for part in held_parts]
-    title = absorbed_title(one, writer, tokens, held_parts)
-    if title is not None:
-        reading.append((title, None))
+    reading = [
+        *((region_of(tokens, part), part.selecting) for part in held_parts),
+        *replaced_headings(one, writer, tokens, held_parts),
+    ]
     found: dict[Located, list[str]] = {}
     for region, selecting in reading:
         mapping = one.mapping().composed(writer, selecting).unrecorded()
