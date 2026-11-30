@@ -34,9 +34,9 @@ An author selects a profile once at the entry, and every dispatched bundle resol
 
 ## Delivery Checkpoint
 
-All six work items and all nine acceptance criteria are verified at 916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85. Task PRs #900 and #902 deliver the compiler and guide; the integration correction preserves captured configuration through same-source composition. W05 is delivered by engineering commit d171e6728e7e6973d2d11ef654a329d24f0fcf4d.
+Further review on 2026-11-30 at 916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85 reproduces two open findings: profile mapping can hide effective local choices or require ineffective ones, and run-layer union conflicts precede invalid selectors. AC4 is reopened. PR #901 is draft and E02 is In Progress; implementation changes await instruction.
 
-Both native profile consumers read the exact selected compiled child before writing and returning the expected integer. The initial two creations stopped before inference and remain recorded; the separately frozen follow-up used two creations and two inference turns. Independent review verifies all four creations, capability confinement, raw hashes, cumulative usage and credential cleanup. This bounded witness establishes consumption only. The epic remains open for the user's integration review and merge of PR #901.
+The six work items retain their delivered implementation and evidence. The original passing checks and native consumers remain attributed to their coverage. The [further review](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/further-review-2026-11-30/report.md) retains fresh CLI counterexamples, actual source/bundles and proposed correction scope.
 
 ## Work Breakdown
 
@@ -54,7 +54,7 @@ Both native profile consumers read the exact selected compiled child before writ
 - [x] **AC1.** The nested substitution form and entry-scope boundary are accepted from source and expected-result specimens before contract admission, as the scrutiny record shows.
 - [x] **AC2.** Metadata accepts the canonical nested substitution settings and refuses invalid shapes or scope values, as metadata tests and corpus fixtures show.
 - [x] **AC3.** Maintained sources use canonical substitution settings with their established document and trial outcomes preserved, as the source inventory, paired hashes and full repository checks show.
-- [x] **AC4.** Entry-owned configuration and trial mappings govern their bundle set under the declared path, fragment, precedence and reach rules, as the four-way binding and dispatch/deferral regression fixtures show.
+- [ ] **AC4.** Entry-owned configuration and trial mappings govern their bundle set under the declared path, fragment, precedence and reach rules, as the four-way binding and dispatch/deferral regression fixtures show.
 - [x] **AC5.** Invalid run or trial-stub activation or conflicting contributions publish no result and identify their declarations, as the negative scope matrix shows.
 - [x] **AC6.** The public contract and guide describe the emitted declaration, selection and field-specific binding behavior, as executable example, diagnostic and link checks show.
 - [x] **AC7.** Preset inspection identifies declared substitution scope without bundling, as listing fixtures show.

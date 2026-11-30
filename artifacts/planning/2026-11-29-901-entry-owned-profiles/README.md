@@ -8,10 +8,15 @@ This record explains and verifies the entry-owned profile configuration delivere
 
 The acceptance evidence distinguishes deterministic compiler checks, independent source review and the separately recorded native consumption witness. Initial failures and method limits remain visible alongside successful checks.
 
+## Current Review
+
+The 2026-11-30 further review records two open findings. PR #901 is draft, E02 is In Progress and AC4 is reopened. The implementation remains at 916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85.
+
 ## Artifacts
 
 | Artifact | What it holds |
 | --- | --- |
+| [Further review](further-review-2026-11-30/README.md) | Findings, source-bound probes and actual source/bundle specimens |
 | [agent-review.json](agent-review.json) | Independent exact-head source, criteria and native receipt review |
 | [architecture-overview.md](architecture-overview.md) | Measured structure, behavior and reading order for the review head |
 | [graph-contexts.json](graph-contexts.json) | Exact source-bound graph or integration evidence |

@@ -46,3 +46,5 @@ This gives production configuration an explicit run scope alongside document-loc
 - **R3.** [Architecture Overview](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/architecture-overview.md) — measured structure, ordered flows and reading order.
 - **R4.** [Agent Review](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/agent-review.json) — exact-head integration and acceptance review, including the corrected composition case.
 - **R5.** [Native Consumption Evidence](https://github.com/m2ux/prosiform/blob/d171e6728e7e6973d2d11ef654a329d24f0fcf4d/artifacts/planning/2026-11-29-894-i20-e02-w05-bounded-profile-consumption-evidence/README.md) — selected input reads, typed results, usage and retained setup failures.
+
+- **R6.** [Further Review](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/further-review-2026-11-30/report.md) — open choice-relevance and selector-order findings with actual source and bundle specimens.

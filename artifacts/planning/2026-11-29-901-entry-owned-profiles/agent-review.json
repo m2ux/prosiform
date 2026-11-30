@@ -18,5 +18,34 @@
         "evidence": "https://github.com/m2ux/prosiform/commit/916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85"
       }
     ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/901",
+    "head": "916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85",
+    "base": "dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/agent-review.json",
+    "reviewer": "Codex further integration review",
+    "reviewed_at": "2026-11-30T04:03:13.070981+00:00",
+    "scope": "Further review of the unchanged E02 integration: changed metadata, substitution, preset listing and CLI owners and their connected callers; source identity and existing source-bound verification; new same-source, deferred, fixed/picked, precedence, choice relevance and selector-order controls. Existing complete migration, graph and native-consumption evidence is reused from the prior review. No implementation edit, paid model context or full-suite repeat. No unrelated observation is excluded.",
+    "criteria": "AC4 is reopened: exact local choices can affect selected content while reported irrelevant, and ineffective rewritten choices can be required. AC1\u20133 and AC5\u20139 retain their prior verified evidence for the unchanged source. Request-before-union ordering also disagrees with the public selection contract.",
+    "validation": "Actual compiler source matches all 24 committed module files; both product checkouts are clean. Twenty-seven fresh CLI cases meet 22 expectations; five retained counterexamples establish F2/F3. Fixed local exact choice produces111111 while omission silently publishes810001 and a requested pick is refused. Fixed ineffective rewritten alternatives have byte-identical810001 bodies, while omission is refused. Run conflict precedes unknown selector; document control validates selector first. Exact-head existing GitHub CI succeeds. See further-review-2026-11-30/report.md, results.json, source-identity.json and actual case source/bundles. Native and full-suite evidence are attributed to their earlier source-bound records, not represented as fresh execution.",
+    "findings": [
+      {
+        "id": "F2",
+        "priority": "P2",
+        "description": "cli.routed compares entry-redirected identities against local substitution keys without respecting exact-key precedence and one-redirect semantics. It hides effective local choices and requires ineffective rewritten choices. Five focused relevance controls include four failure consequences and fixed-output witnesses.",
+        "severity": "blocking",
+        "disposition": "open",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/further-review-2026-11-30/report.md#1-local-choices-disagree-with-actual-substitution--f2-p2"
+      },
+      {
+        "id": "F3",
+        "priority": "P3",
+        "description": "cli.staked layers conflicting ordinary run mappings before validating an invalid selector, violating the documented request-before-union ordering; the document-scope control reports the selector first.",
+        "severity": "nonblocking",
+        "disposition": "open",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/further-review-2026-11-30/report.md#2-run-conflicts-precede-invalid-selectors--f3-p3"
+      }
+    ]
   }
 ]

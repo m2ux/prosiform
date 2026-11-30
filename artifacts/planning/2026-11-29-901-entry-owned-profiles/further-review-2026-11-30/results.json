@@ -1,0 +1,572 @@
+{
+  "root": "cases",
+  "results": [
+    {
+      "name": "self-include",
+      "passed": true,
+      "status": 0,
+      "expected_status": 0,
+      "diagnostics": [],
+      "bundle_hashes": {
+        "entry__root-fixture.bundles/entry__root-fixture.bundle.md": "22435a9d452ebe62713a7b3cd4a97777c07283d0faf770543d0a277673a17d14"
+      },
+      "path": "cases/self-include"
+    },
+    {
+      "name": "self-include-reject-production",
+      "passed": true,
+      "status": 2,
+      "expected_status": 2,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "'entry.md' selects 'production' off the run's entry",
+          "code": "E_INVALID_USAGE",
+          "reference": "entry.md#child",
+          "resolved": "entry.md",
+          "chain": [
+            "entry.md#root",
+            "entry.md#child"
+          ],
+          "remedy": "select the preset on the compilation entry",
+          "location": {
+            "file": "entry.md",
+            "line": 14,
+            "column": 1
+          },
+          "related": [
+            {
+              "file": "entry.md",
+              "line": 8,
+              "column": 12,
+              "message": "prosiform.production.subst is declared here"
+            }
+          ]
+        }
+      ],
+      "bundle_hashes": {},
+      "path": "cases/self-include-reject-production"
+    },
+    {
+      "name": "self-compose",
+      "passed": true,
+      "status": 0,
+      "expected_status": 0,
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "message": "the directive '\u21b3 Child' composes 'entry.md#child' in the document that writes it, so it places material that document already carries",
+          "code": "W_COMPOSE_SELF",
+          "reference": "entry.md#child",
+          "resolved": "entry.md#child",
+          "chain": [
+            "entry.md#root",
+            "entry.md#child"
+          ],
+          "remedy": "move the section to a document of its own, or link it without the composition mark",
+          "location": {
+            "file": "entry.md",
+            "line": 14,
+            "column": 1
+          }
+        }
+      ],
+      "bundle_hashes": {
+        "entry__root-fixture.bundles/entry__root-fixture.bundle.md": "89d81a8fa4e72288c250feb6799540fb656d7760d67b158121cdd8b20fb156ed"
+      },
+      "path": "cases/self-compose"
+    },
+    {
+      "name": "self-compose-reject-production",
+      "passed": true,
+      "status": 2,
+      "expected_status": 2,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "'entry.md' selects 'production' off the run's entry",
+          "code": "E_INVALID_USAGE",
+          "reference": "entry.md#child",
+          "resolved": "entry.md",
+          "chain": [
+            "entry.md#root",
+            "entry.md#child"
+          ],
+          "remedy": "select the preset on the compilation entry",
+          "location": {
+            "file": "entry.md",
+            "line": 14,
+            "column": 1
+          },
+          "related": [
+            {
+              "file": "entry.md",
+              "line": 8,
+              "column": 12,
+              "message": "prosiform.production.subst is declared here"
+            }
+          ]
+        }
+      ],
+      "bundle_hashes": {},
+      "path": "cases/self-compose-reject-production"
+    },
+    {
+      "name": "self-dispatch",
+      "passed": true,
+      "status": 0,
+      "expected_status": 0,
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "message": "the dispatch 'entry.md#child' names 'entry.md#child' in the document that writes it, so it hands a sub-agent material the dispatching session bundles itself",
+          "code": "W_DISPATCH_SELF",
+          "reference": "entry.md#child",
+          "resolved": "entry.md#child",
+          "chain": [
+            "entry.md#root",
+            "entry.md#child"
+          ],
+          "remedy": "move the procedure to a document of its own, or link it without the dispatch operator",
+          "location": {
+            "file": "entry.md",
+            "line": 14,
+            "column": 1
+          }
+        }
+      ],
+      "bundle_hashes": {
+        "entry__root-fixture.bundles/entry__child.bundle.md": "d117a8e907c1c8ff6992a3b1af952c1b4cc66562166db17011cc4ade3d43ce74",
+        "entry__root-fixture.bundles/entry__root-fixture.bundle.md": "4407b5ed4448e0b94cea1b89f25e52b8ad803630d851add942a6b1aec1512c40"
+      },
+      "path": "cases/self-dispatch"
+    },
+    {
+      "name": "self-dispatch-reject-production",
+      "passed": true,
+      "status": 2,
+      "expected_status": 2,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "'entry.md' selects 'production' off the run's entry",
+          "code": "E_INVALID_USAGE",
+          "reference": "entry.md#child",
+          "resolved": "entry.md",
+          "chain": [
+            "entry.md#root",
+            "entry.md#child"
+          ],
+          "remedy": "select the preset on the compilation entry",
+          "location": {
+            "file": "entry.md",
+            "line": 14,
+            "column": 1
+          },
+          "related": [
+            {
+              "file": "entry.md",
+              "line": 8,
+              "column": 12,
+              "message": "prosiform.production.subst is declared here"
+            }
+          ]
+        }
+      ],
+      "bundle_hashes": {},
+      "path": "cases/self-dispatch-reject-production"
+    },
+    {
+      "name": "same-source-fresh-defer",
+      "passed": true,
+      "status": 0,
+      "expected_status": 0,
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "message": "the subst key 'settings.md' of prosiform.fixture in 'entry.md' names no reference the run resolved where it is in force, so it substitutes nothing",
+          "code": "W_SUBST_UNUSED",
+          "source": "settings.md",
+          "remedy": "reference the setting in selected content, or drop the pair"
+        }
+      ],
+      "bundle_hashes": {
+        "entry__root-fixture.bundles/entry__root-fixture.bundle.md": "bdec3c225d7d1b3c1369a9a47b3d3f02ca53001becb027369e4e84c8f10dcd90"
+      },
+      "path": "cases/same-source-fresh-defer"
+    },
+    {
+      "name": "fresh-production-entry",
+      "passed": true,
+      "status": 0,
+      "expected_status": 0,
+      "diagnostics": [],
+      "bundle_hashes": {
+        "entry__child-production.bundles/entry__child-production.bundle.md": "68921c3a3550ac030fdcc8b89276afb0222bef5905b3e8c2a4cca5df1f817caa"
+      },
+      "path": "cases/fresh-production-entry"
+    },
+    {
+      "name": "defer-setting-fixed",
+      "passed": true,
+      "status": 0,
+      "expected_status": 0,
+      "diagnostics": [],
+      "bundle_hashes": {
+        "entry-fixture.bundles/entry-fixture.bundle.md": "ac43885b93198672dc99d202ec2cd8b729ebbc3de6d0bc7201ba796feb217b7d"
+      },
+      "path": "cases/defer-setting-fixed"
+    },
+    {
+      "name": "unused-run-setting-fixed",
+      "passed": true,
+      "status": 0,
+      "expected_status": 0,
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "message": "the subst key 'settings.md' of prosiform.fixture in 'entry.md' names no reference the run resolved where it is in force, so it substitutes nothing",
+          "code": "W_SUBST_UNUSED",
+          "source": "settings.md",
+          "remedy": "reference the setting in selected content, or drop the pair"
+        }
+      ],
+      "bundle_hashes": {
+        "entry-fixture.bundles/entry-fixture.bundle.md": "275ab9ba89060f9632dc807db23c2391fece95e25833d48478375ed8564851d5"
+      },
+      "path": "cases/unused-run-setting-fixed"
+    },
+    {
+      "name": "two-hop-dispatch-fixed",
+      "passed": true,
+      "status": 0,
+      "expected_status": 0,
+      "diagnostics": [],
+      "bundle_hashes": {
+        "entry-fixture.bundles/grandchild.bundle.md": "8ecc5baf9dca1e5e92f7634cc47536bc222887e6c7968d4e68ce058d61e1c80b",
+        "entry-fixture.bundles/child.bundle.md": "8a375afe8e910f35a2cfedde582cbe944a7a55388faf47ee41108c5575315dcb",
+        "entry-fixture.bundles/entry-fixture.bundle.md": "008d248a067c35b0ac106c91873250873a608e1b9c2f30e7bae6db298bb8e20c"
+      },
+      "path": "cases/two-hop-dispatch-fixed"
+    },
+    {
+      "name": "defer-setting-picked",
+      "passed": true,
+      "status": 0,
+      "expected_status": 0,
+      "diagnostics": [],
+      "bundle_hashes": {
+        "entry-fixture.bundles/entry-fixture.bundle.md": "ac43885b93198672dc99d202ec2cd8b729ebbc3de6d0bc7201ba796feb217b7d"
+      },
+      "path": "cases/defer-setting-picked"
+    },
+    {
+      "name": "unused-run-setting-picked",
+      "passed": true,
+      "status": 0,
+      "expected_status": 0,
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "message": "the subst key 'settings.md' of prosiform.fixture in 'entry.md' names no reference the run resolved where it is in force, so it substitutes nothing",
+          "code": "W_SUBST_UNUSED",
+          "source": "settings.md",
+          "remedy": "reference the setting in selected content, or drop the pair"
+        }
+      ],
+      "bundle_hashes": {
+        "entry-fixture.bundles/entry-fixture.bundle.md": "275ab9ba89060f9632dc807db23c2391fece95e25833d48478375ed8564851d5"
+      },
+      "path": "cases/unused-run-setting-picked"
+    },
+    {
+      "name": "two-hop-dispatch-picked",
+      "passed": true,
+      "status": 0,
+      "expected_status": 0,
+      "diagnostics": [],
+      "bundle_hashes": {
+        "entry-fixture.bundles/grandchild.bundle.md": "8ecc5baf9dca1e5e92f7634cc47536bc222887e6c7968d4e68ce058d61e1c80b",
+        "entry-fixture.bundles/child.bundle.md": "8a375afe8e910f35a2cfedde582cbe944a7a55388faf47ee41108c5575315dcb",
+        "entry-fixture.bundles/entry-fixture.bundle.md": "008d248a067c35b0ac106c91873250873a608e1b9c2f30e7bae6db298bb8e20c"
+      },
+      "path": "cases/two-hop-dispatch-picked"
+    },
+    {
+      "name": "nested-config-name-inert",
+      "passed": true,
+      "status": 0,
+      "expected_status": 0,
+      "diagnostics": [],
+      "bundle_hashes": {
+        "entry-fixture.bundles/entry-fixture.bundle.md": "915c2591a4398933902581ddac8d91b8458c6c69fd97f04d96978fc38df5083a"
+      },
+      "path": "cases/nested-config-name-inert"
+    },
+    {
+      "name": "nested-picked-config-refused",
+      "passed": true,
+      "status": 1,
+      "expected_status": 1,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "selector '?profile' names irrelevant group 'profile' (fixture: Fixture; production: Production)",
+          "code": "E_UNSUPPORTED_CONSTRUCT",
+          "reference": "child.md",
+          "resolved": "child.md",
+          "source": "entry.md:12",
+          "chain": [
+            "entry.md",
+            "child.md"
+          ],
+          "remedy": "Remove this request or select content this group affects.",
+          "location": {
+            "file": "entry.md",
+            "line": 12,
+            "column": 1
+          }
+        }
+      ],
+      "bundle_hashes": {},
+      "path": "cases/nested-picked-config-refused"
+    },
+    {
+      "name": "configuration-exact-over-trial-whole",
+      "passed": true,
+      "status": 0,
+      "expected_status": 0,
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "message": "the subst key 'settings.md' of prosiform.trial in 'entry.md' names no reference the run resolved where it is in force, so it substitutes nothing",
+          "code": "W_SUBST_UNUSED",
+          "source": "settings.md",
+          "remedy": "reference the setting in selected content, or drop the pair"
+        }
+      ],
+      "bundle_hashes": {
+        "entry-fixture+trial.bundles/entry-fixture+trial.bundle.md": "af30dc9168b7bda837bc33944068f06ddffd5e6aedc98767337167b71a24e550"
+      },
+      "path": "cases/configuration-exact-over-trial-whole"
+    },
+    {
+      "name": "exact-local-choice-missing",
+      "passed": false,
+      "status": 0,
+      "expected_status": 2,
+      "diagnostics": [],
+      "bundle_hashes": {
+        "entry-fixture.bundles/entry-fixture.bundle.md": "af30dc9168b7bda837bc33944068f06ddffd5e6aedc98767337167b71a24e550"
+      },
+      "path": "cases/exact-local-choice-missing"
+    },
+    {
+      "name": "exact-local-choice-requested",
+      "passed": false,
+      "status": 2,
+      "expected_status": 0,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "selector '?detail' names irrelevant group 'detail' (a: Local A; b: Local B)",
+          "code": "E_INVALID_USAGE",
+          "reference": "entry.md",
+          "resolved": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "remedy": "Remove this request or select content this group affects."
+        }
+      ],
+      "bundle_hashes": {},
+      "path": "cases/exact-local-choice-requested"
+    },
+    {
+      "name": "exact-local-choice-fixed",
+      "passed": true,
+      "status": 0,
+      "expected_status": 0,
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "message": "the subst key 'settings.md' of prosiform.fixture in 'entry.md' names no reference the run resolved where it is in force, so it substitutes nothing",
+          "code": "W_SUBST_UNUSED",
+          "source": "settings.md",
+          "remedy": "reference the setting in selected content, or drop the pair"
+        }
+      ],
+      "bundle_hashes": {
+        "entry-a+fixture.bundles/entry-a+fixture.bundle.md": "0647fc7032e9a11bbf7a60fa60782b21216d9f089e67a265c9c27351bcd8caa6"
+      },
+      "path": "cases/exact-local-choice-fixed"
+    },
+    {
+      "name": "selector-priority-document",
+      "passed": true,
+      "status": 2,
+      "expected_status": 2,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "unknown choice group 'missing' in selector '?missing'",
+          "code": "E_INVALID_USAGE",
+          "reference": "entry.md",
+          "resolved": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "remedy": "Name a declared relevant unfixed group with ? followed by its name."
+        }
+      ],
+      "bundle_hashes": {},
+      "path": "cases/selector-priority-document"
+    },
+    {
+      "name": "selector-priority-run",
+      "passed": false,
+      "status": 2,
+      "expected_status": 2,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.one.subst and prosiform.two.subst, both selected for 'entry.md', map 'settings.md' to 'fixture.md' and 'production.md'",
+          "code": "E_INVALID_USAGE",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "remedy": "map the reference to one substitute in the presets selected for one document",
+          "location": {
+            "file": "entry.md",
+            "line": 4,
+            "column": 33
+          },
+          "related": [
+            {
+              "file": "entry.md",
+              "line": 6,
+              "column": 33,
+              "message": "prosiform.two.subst maps 'settings.md' to 'production.md'"
+            }
+          ]
+        }
+      ],
+      "bundle_hashes": {},
+      "path": "cases/selector-priority-run"
+    },
+    {
+      "name": "rewritten-local-choice-fixed",
+      "passed": false,
+      "status": 2,
+      "expected_status": 0,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "missing alternative for group 'detail' (a: Local A; b: Local B)",
+          "code": "E_ALTERNATIVE_UNRESOLVED",
+          "reference": "entry.md",
+          "resolved": "entry.md",
+          "source": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "remedy": "Select one alternative for group 'detail' (a: Local A; b: Local B) in the title."
+        }
+      ],
+      "bundle_hashes": {},
+      "path": "cases/rewritten-local-choice-fixed"
+    },
+    {
+      "name": "rewritten-local-choice-fixed-a",
+      "passed": true,
+      "status": 0,
+      "expected_status": 0,
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "message": "the subst key 'fixture.md#board' of prosiform.a in 'entry.md' names no link its document writes, so it substitutes nothing",
+          "code": "W_SUBST_UNUSED",
+          "source": "fixture.md#board",
+          "remedy": "name an identity the declaring document links, or drop the pair"
+        }
+      ],
+      "bundle_hashes": {
+        "entry-a+fixture.bundles/entry-a+fixture.bundle.md": "af30dc9168b7bda837bc33944068f06ddffd5e6aedc98767337167b71a24e550"
+      },
+      "path": "cases/rewritten-local-choice-fixed-a"
+    },
+    {
+      "name": "rewritten-local-choice-fixed-b",
+      "passed": true,
+      "status": 0,
+      "expected_status": 0,
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "message": "the subst key 'fixture.md#board' of prosiform.b in 'entry.md' names no link its document writes, so it substitutes nothing",
+          "code": "W_SUBST_UNUSED",
+          "source": "fixture.md#board",
+          "remedy": "name an identity the declaring document links, or drop the pair"
+        }
+      ],
+      "bundle_hashes": {
+        "entry-b+fixture.bundles/entry-b+fixture.bundle.md": "af30dc9168b7bda837bc33944068f06ddffd5e6aedc98767337167b71a24e550"
+      },
+      "path": "cases/rewritten-local-choice-fixed-b"
+    },
+    {
+      "name": "rewritten-local-choice-picked",
+      "passed": false,
+      "status": 2,
+      "expected_status": 0,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "missing alternative for group 'detail' (a: Local A; b: Local B)",
+          "code": "E_ALTERNATIVE_UNRESOLVED",
+          "reference": "entry.md",
+          "resolved": "entry.md",
+          "source": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "remedy": "Select one alternative for group 'detail' (a: Local A; b: Local B) in the title."
+        }
+      ],
+      "bundle_hashes": {},
+      "path": "cases/rewritten-local-choice-picked"
+    },
+    {
+      "name": "local-choice-without-run-map",
+      "passed": true,
+      "status": 2,
+      "expected_status": 2,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "missing alternative for group 'profile' (fixture: Fixture; production: Production)\nmissing alternative for group 'detail' (a: Local A; b: Local B)",
+          "code": "E_ALTERNATIVE_UNRESOLVED",
+          "reference": "entry.md",
+          "resolved": "entry.md",
+          "source": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "remedy": "Select one alternative for group 'profile' (fixture: Fixture; production: Production) in the title.\nSelect one alternative for group 'detail' (a: Local A; b: Local B) in the title."
+        }
+      ],
+      "bundle_hashes": {},
+      "path": "cases/local-choice-without-run-map"
+    }
+  ],
+  "cases": 27,
+  "expectations_met": 22,
+  "expectations_failed": [
+    "exact-local-choice-missing",
+    "exact-local-choice-requested",
+    "selector-priority-run",
+    "rewritten-local-choice-fixed",
+    "rewritten-local-choice-picked"
+  ]
+}

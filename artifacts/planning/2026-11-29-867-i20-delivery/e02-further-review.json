@@ -1,0 +1,19 @@
+{
+  "reviewed_at": "2026-11-30T04:03:13.070981+00:00",
+  "head": "916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85",
+  "base": "dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f",
+  "pull_request": "https://github.com/m2ux/prosiform/pull/901",
+  "draft": true,
+  "epic_status": "In Progress",
+  "reopened_criteria": [
+    "AC4"
+  ],
+  "open_findings": [
+    "F2",
+    "F3"
+  ],
+  "implementation_changed": false,
+  "new_native_contexts": 0,
+  "fresh_cli_cases": 27,
+  "report": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/further-review-2026-11-30/report.md"
+}
