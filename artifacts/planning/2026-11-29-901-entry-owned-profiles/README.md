@@ -17,6 +17,7 @@ The 2026-11-30 further review records two open findings. PR #901 is draft, E02 i
 | Artifact | What it holds |
 | --- | --- |
 | [Review repairs](repair-2026-11-30/README.md) | Authorized F2/F3 correction scope and verification |
+| [Review repairs](repair-2026-11-30/README.md) | Authorized F2/F3 correction scope and verification |
 | [Further review](further-review-2026-11-30/README.md) | Findings, source-bound probes and actual source/bundle specimens |
 | [agent-review.json](agent-review.json) | Independent exact-head source, criteria and native receipt review |
 | [architecture-overview.md](architecture-overview.md) | Measured structure, behavior and reading order for the review head |
