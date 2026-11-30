@@ -25,7 +25,7 @@ import pytest
 from jsonschema import Draft202012Validator
 from ruamel.yaml import YAML
 
-from prosiform import cli
+from prosiform import cli, source
 from prosiform.ledger import DIGEST_FILE, LEDGER_FILE, Illegible, read
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -275,8 +275,8 @@ def test_a_ledger_refused_is_refused_before_any_other_file_is_opened(
     tmp_path: Path, case: str
 ) -> None:
     root = published(tmp_path)
-    for source in ("worker.md", "small.md", "beta.md"):
-        (root / source).unlink()
+    for name in ("worker.md", "small.md", "beta.md"):
+        (root / name).unlink()
     (root / BETA).unlink()
     shutil.copyfile(root / ALPHA, root / FOLDER / "worker-gamma+small.bundle.md")
     REFUSALS[case](root)
@@ -296,7 +296,7 @@ def test_a_source_reached_through_a_symbolic_link_is_refused_with_the_build_s_co
     status, [diagnostic], _out = verify(root)
     assert status == cli.INPUT_FAILURE
     assert (diagnostic["code"], diagnostic["source"]) == (
-        cli.SOURCE_SYMLINK,
+        source.SOURCE_SYMLINK,
         "worker.md",
     )
 
@@ -310,7 +310,7 @@ def test_an_absolute_source_path_is_refused_with_the_build_s_code(
     status, [diagnostic], _out = verify(root)
     assert status == cli.INPUT_FAILURE
     assert (diagnostic["code"], diagnostic["source"]) == (
-        cli.SOURCE_OUTSIDE_ROOT,
+        source.SOURCE_OUTSIDE_ROOT,
         outside,
     )
 
@@ -344,7 +344,7 @@ def test_a_path_no_file_system_can_name_is_an_input_failure(tmp_path: Path) -> N
     status, [diagnostic], _out = verify(root)
     assert status == cli.INPUT_FAILURE
     assert (diagnostic["code"], diagnostic["source"]) == (
-        cli.SOURCE_ACCESS,
+        source.SOURCE_ACCESS,
         "bad\0.md",
     )
 

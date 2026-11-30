@@ -240,7 +240,12 @@ from prosiform.source import (
     AMBIGUOUS_SOURCE_HEADING,
     CLOSERS,
     ENCODING,
+    INVALID_ENCODING,
     NESTED_SECTION_TARGET,
+    SOURCE_ACCESS,
+    SOURCE_OUTSIDE_ROOT,
+    SOURCE_SYMLINK,
+    TARGET_NOT_FOUND,
     UNTERMINATED_FRONTMATTER,
     Ambiguous,
     Capture,
@@ -249,6 +254,7 @@ from prosiform.source import (
     Source,
     Unterminated,
     Use,
+    capture_of,
     closes_head,
     content,
     declaration,
@@ -286,7 +292,6 @@ RUN_FOLDER_SUFFIX = ".bundles"
 CURRENT_FOLDER = "."
 
 ALTERNATIVE_UNRESOLVED = "E_ALTERNATIVE_UNRESOLVED"
-INVALID_ENCODING = "E_INVALID_ENCODING"
 GROUP_CONFLICT = "E_GROUP_CONFLICT"
 INVALID_USAGE = "E_INVALID_USAGE"
 LEDGER_MISMATCH = "E_LEDGER_MISMATCH"
@@ -295,11 +300,7 @@ LEVEL_ON_ENTRY = "E_LEVEL_ON_ENTRY"
 LEVEL_UNMAPPED = "E_LEVEL_UNMAPPED"
 PUBLICATION_FAILED = "E_PUBLICATION_FAILED"
 SOURCE_CHANGED = "E_SOURCE_CHANGED"
-SOURCE_ACCESS = "E_SOURCE_ACCESS"
-SOURCE_OUTSIDE_ROOT = "E_SOURCE_OUTSIDE_ROOT"
-SOURCE_SYMLINK = "E_SOURCE_SYMLINK"
 STUB_OFF_ENTRY = "E_STUB_OFF_ENTRY"
-TARGET_NOT_FOUND = "E_TARGET_NOT_FOUND"
 UNEXPECTED_INTERNAL_ERROR = "E_UNEXPECTED_INTERNAL_ERROR"
 UNSUPPORTED_ENTRY_SUFFIX = "E_UNSUPPORTED_ENTRY_SUFFIX"
 
@@ -1746,15 +1747,7 @@ def read_document(
     except Crossed as crossed:
         raise unindexable(crossed, name, chain) from crossed
     text = decoded_text(found, data)
-    captured = Capture(
-        observed[-1][0],
-        hashed(data),
-        chain,
-        found.walk or name,
-        tuple(observed[:-1]),
-        (observed[-1][1], observed[-1][2]),
-        len(data),
-    )
+    capture = capture_of(data, observed, chain, found.walk or name)
     with delimiting(found):
         source = content(
             text,
@@ -1764,7 +1757,7 @@ def read_document(
         )
         substs(source.conversion)
     stated_once(source.conversion, found)
-    return Opened(source, len(data), captured)
+    return Opened(source, len(data), capture)
 
 
 def read_declaration(root: Path, found: Reference, limits: Limits) -> Conversion:
