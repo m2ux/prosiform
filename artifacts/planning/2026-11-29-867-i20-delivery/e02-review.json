@@ -6,6 +6,9 @@
   "head_ref": "i20/e02/main",
   "base": "dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f",
   "base_ref": "main",
-  "phase": "E01 retrospective correction verified; ready user review and board In Review",
-  "open_findings": []
+  "phase": "user merged; epic completed and board Done",
+  "open_findings": [],
+  "state": "closed",
+  "merged": true,
+  "merge_commit": "58516ef1deba110d1f755fac482b42cddad787a4"
 }

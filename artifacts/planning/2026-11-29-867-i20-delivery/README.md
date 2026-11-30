@@ -61,6 +61,6 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 
 E01 is Done: PR #896 merges into main at dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f, and issue #870 is closed as completed. All ten E01 rows and thirteen criteria are verified. Its native evidence retains one approved four-context pair, independent actual-outcome review, cache accounting and the separate generic encrypted-target verdict.
 
-E02 has all findings fixed and all nine criteria verified at 770bea2b35360f69200f1a40e3eb6e433c63b93f. The repair supplies eight observing regressions, a current delta review and a byte bridge to the accepted native inputs. PR #901 is ready for the user, exact-head CI and current agent review pass, and E02 is confirmed In Review. The earlier further-review withdrawal remains historical.
+E02 is Done: PR #901 merges into main at 58516ef1deba110d1f755fac482b42cddad787a4; issue #894 is closed as completed. All six rows and nine criteria are verified, including the retrospective picked-profile correction at 80695c2fb7a5b6059ad3f6550153becc57e324a2. Current completion is recorded in e02-completion.json. Earlier ready/review snapshots retain their source attribution.
 
-E03 is Ready and assigned. W01 waits for the E02 W03 output on main; the current delivery survey verifies that output is absent at dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f. No unit is eligible. E04 remains Backlog under the confirmed priority order. Native classifier trials remain held.
+The E02 W03 producer output is present on main at 58516ef1deba110d1f755fac482b42cddad787a4. E03's earlier missing-output blocker is resolved; its next-unit survey is separate from this consumer-scoped continuation. No further I20 unit starts here. E04 retains its planned dependency order.
