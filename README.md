@@ -43,7 +43,7 @@ pf -v
 
 ### Substitution Metadata
 
-Prosiform 0.38.0 uses `subst: {scope: run, pairs: [...]}`; document scope may omit `scope`. List-shaped `subst` is refused. [Sources](docs/sources.md#frontmatter) owns the grammar. Use a pinned source revision and locked build when reproducing the [shared-profile example](docs/selection.md#shared-profile-binding).
+Prosiform 0.39.0 uses `subst: {scope: run, pairs: [...]}`; document scope may omit `scope`. List-shaped `subst` is refused. [Sources](docs/sources.md#frontmatter) owns the grammar. Use a pinned source revision and locked build when reproducing the [shared-profile example](docs/selection.md#shared-profile-binding).
 
 ## Usage
 
