@@ -1,0 +1,16 @@
+description = "Two documents whose presets import each other are refused with E_IMPORT_CYCLE: the chain starts at the identity it returns to, the import that identity declares is the location, and the run publishes nothing."
+
+clauses = ["Preset imports — One identity, one resolution"]
+
+[invocation]
+cwd = "source"
+arguments = ["cycle-a.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_IMPORT_CYCLE"
+chain = ["cycle-a.md first", "cycle-b.md second", "cycle-a.md first"]
+location = {file = "cycle-a.md", line = 9, column = 9}

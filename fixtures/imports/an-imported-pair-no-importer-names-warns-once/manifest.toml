@@ -1,0 +1,17 @@
+description = "Two documents import one preset holding two pairs: the pair one importer's link names routes it and raises nothing, and the pair no importer names raises W_SUBST_UNUSED once, naming its declaring document and preset."
+
+clauses = ["Preset imports — Unused imported pairs"]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/guide.bundle.md"]
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_SUBST_UNUSED"
+source = "notes.md"
+message_contains = ["prosiform.strict in 'shared/settings.md'"]

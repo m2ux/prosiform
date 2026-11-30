@@ -1,0 +1,19 @@
+description = "An entry importing its levels and a dispatched worker importing its substitution pair bundle byte for byte as their inline counterparts stating those settings in place: the imported pair routes the worker's link from its declaring document's folder, the imported level names the dispatch's model, no bundle carries the imported document's body, and the run warns of nothing."
+
+clauses = [
+  "Preset imports — An import names one preset",
+  "Preset imports — The target's settings alone",
+  "Preset imports — Imports flatten into the receiving preset",
+  "Preset imports — Lexical origins",
+  "Preset imports — The receiver owns scope",
+  "Preset imports — Reach follows the receiver",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md", "expected/worker.bundle.md"]
+diagnostics = []
