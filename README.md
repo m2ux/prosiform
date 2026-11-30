@@ -7,7 +7,7 @@
 A bundler for instruction sets written as linked Markdown. Give it a document or a section; it returns that content and the linked sources it reaches as validated bundles.
 
 ---
-**[Invocation](invocation.md)** • **[Architecture](docs/architecture.md)** • **[Glossary](docs/glossary.md)** • **[Fixtures](fixtures/README.md)** • **[Docs](docs/README.md)** • **[Engineering](https://github.com/users/m2ux/projects/18/views/4)** • **[Examples](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-10-22-work-planner-compact-diagram/work-planner-compact.review.md)**
+**[Invocation](invocation.md)** • **[Architecture](docs/architecture.md)** • **[Glossary](docs/glossary.md)** • **[Fixtures](fixtures/README.md)** • **[Docs](docs/README.md)** • **[Engineering](https://github.com/users/m2ux/projects/18/views/4)** • **[Examples](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-10-22-work-planner-compact-diagram/work-planner-compact.review.md)** • **[Bundles](docs/bundles.md)**
 
 ---
 
@@ -28,7 +28,7 @@ Leaving retrieval to the agent costs:
 
 ### How It Works
 
-One run turns `SKILL.md` and its linked procedure and rules into one bundle. [Bundles](docs/bundles.md) walks through the example.
+One run turns an entry file, typically linked from `SKILL.md` into one bundle.  walks through the example.
 
 ![A source tree and SKILL.md select Review Mode. Arrows trace its two Rules links to one Tests section. The bundle contains Work Planner, Review Mode and the test rules once, with every link pointing to its heading inside the bundle.](docs/images/run.svg)
 
@@ -43,4 +43,8 @@ pf -v
 
 ## Usage
 
-Sources declare `prosiform` in [YAML frontmatter](docs/sources.md#frontmatter). Run `pf` with no arguments for the agent guide. Each run writes a `.bundles` folder containing the entry's bundle and any dispatched bundles; [Invocation](invocation.md) covers options and output names.
+Run `pf` with no arguments for the agent guide.
+
+Markdown sources declare `prosiform` in [YAML frontmatter](docs/sources.md#frontmatter).
+
+A completed run writes a `.bundles` folder containing the entry Markdown bundle and any dispatched bundles.
