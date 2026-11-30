@@ -13,12 +13,13 @@ import pytest
 from test_cli import Run, invoke, written
 from test_import_capture import tree
 
+from prosiform import cli
 from prosiform.closure import resolve
 from prosiform.diagnostics import INVALID_USAGE
 from prosiform.imports import IMPORT_CYCLE, Resolver
 from prosiform.limits import FILE_BYTES, FILES, INPUT_BYTES, in_force
 from prosiform.metadata import INVALID_CONVERSION_METADATA, Conversion
-from prosiform.source import TARGET_NOT_FOUND, declaration
+from prosiform.source import TARGET_NOT_FOUND, Capture, declaration
 
 SUBST_UNUSED = "W_SUBST_UNUSED"
 PRESET_UNUSED = "W_PRESET_UNUSED"
@@ -409,7 +410,7 @@ def test_a_nested_import_and_a_direct_one_apart_are_refused(tmp_path: Path) -> N
             "# Entry\n\nRead [the rules](rules.md).\n",
         ),
     )
-    assert "'lenient-rules.md'" in diagnostic["message"]
+    assert "rules.md -> lenient-rules.md" in diagnostic["message"]
 
 
 def test_imported_levels_apart_refuse_on_a_preset_the_entry_does_not_put_in_force(
@@ -962,3 +963,153 @@ def test_a_resolver_reads_each_target_once(tmp_path: Path) -> None:
     assert resolve("base.md").path in imports.targets
     again = imports.flatten("entry.md", conversion, (), 0, ())
     assert again == imports.flatten("entry.md", again, (), 0, ())
+
+
+def test_an_import_target_changed_before_publication_refuses_the_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tree(tmp_path, "proposed")
+    held = cli.recheck
+
+    def changing(root: Path, captured: dict[str, Capture]) -> None:
+        settings = tmp_path / "shared/settings.md"
+        assert "shared/settings.md" in captured
+        settings.write_text(settings.read_text() + "\nChanged.\n")
+        held(root, captured)
+
+    monkeypatch.setattr(cli, "recheck", changing)
+    diagnostic = refusal(run(tmp_path, "entry.md"), 1, "E_SOURCE_CHANGED")
+    assert "shared/settings.md" in diagnostic["message"]
+
+
+# Review findings: walks, cache keys, deferred reads and usage
+
+
+@pytest.mark.parametrize("linked", [False, True])
+def test_a_second_walk_to_a_target_already_read_is_held_to_access(
+    tmp_path: Path, linked: bool
+) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": document(
+                "  default:\n"
+                "    imports:\n"
+                "      - {path: settings.md, preset: fast}\n"
+                "      - {path: folder/../settings.md, preset: fast}\n",
+                "# Entry\n\nBody.\n",
+            ),
+            "settings.md": document("  fast:\n    levels: {judgement: haiku}\n"),
+            "real/note.md": PLAIN + "# Note\n",
+        },
+    )
+    if linked:
+        (tmp_path / "folder").symlink_to("real")
+        refusal(run(tmp_path, "entry.md"), 1, "E_SOURCE_SYMLINK")
+    else:
+        refusal(run(tmp_path, "entry.md"), 1, TARGET_NOT_FOUND)
+        (tmp_path / "folder").mkdir()
+        one = run(tmp_path, "entry.md")
+        assert one.status == 0, one.stderr
+
+
+def test_two_receiving_presets_one_name_matches_flatten_apart(tmp_path: Path) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": PLAIN + '# Entry\n\nRead [the worker](worker.md "strict").\n',
+            "worker.md": document(
+                "  strict:\n    imports: [{path: settings.md, preset: one}]\n"
+                "  Strict:\n    imports: [{path: settings.md, preset: two}]\n",
+                "# Worker\n\nRead [the rules](rules.md).\n",
+            ),
+            "settings.md": document(
+                "  one:\n    subst: {pairs: [{rules.md: strict-rules.md}]}\n"
+                "  two:\n    subst: {pairs: [{rules.md: lenient-rules.md}]}\n"
+            ),
+            "rules.md": PLAIN + "# Rules\n\nThe ordinary rules.\n",
+            "strict-rules.md": PLAIN + "# Strict\n\nThe strict rules.\n",
+            "lenient-rules.md": PLAIN + "# Lenient\n\nThe lenient rules.\n",
+        },
+    )
+    imports = Resolver(tmp_path, in_force({}), lambda _document, _preset: None)
+    flat = imports.flatten("worker.md", declared(tmp_path, "worker.md"), (), 0, ())
+    assert [
+        (preset.name, [pair.substitute for pair in preset.substs])
+        for preset in flat.presets
+    ] == [("strict", ["strict-rules.md"]), ("Strict", ["lenient-rules.md"])]
+    refusal(run(tmp_path, "entry.md"), 2, INVALID_USAGE)
+
+
+def test_a_target_also_deferred_to_is_one_capture_counted_once(tmp_path: Path) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": document(
+                "  default:\n    imports: [{path: settings.md, preset: fast}]\n",
+                "# Entry\n\nLater, [\u00ac the settings](settings.md).\n",
+            ),
+            "settings.md": document(
+                "  fast:\n    levels: {judgement: haiku}\n", "# Settings\n\nBody.\n"
+            ),
+        },
+    )
+    limit = sum(
+        (tmp_path / name).stat().st_size for name in ("entry.md", "settings.md")
+    )
+    at_limit = run(tmp_path, "--budget", f"input-bytes={limit}", "entry.md")
+    assert at_limit.status == 0, at_limit.stderr
+    past = run(tmp_path, "--budget", f"input-bytes={limit - 1}", "entry.md")
+    assert codes(past) == [RESOURCE_LIMIT]
+
+
+def test_an_equal_declaration_one_importer_uses_raises_no_warning(
+    tmp_path: Path,
+) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": PLAIN + "# Entry\n\nRead [one](one.md) and [two](two.md).\n",
+            "one.md": document(
+                "  default:\n"
+                "    imports:\n"
+                "      - {path: a.md, preset: a}\n"
+                "      - {path: b.md, preset: b}\n",
+                "# One\n\nRead [the rules](rules.md).\n",
+            ),
+            "two.md": document(
+                "  default:\n    imports: [{path: b.md, preset: b}]\n",
+                "# Two\n\nNo link names the key.\n",
+            ),
+            "a.md": document(
+                "  a:\n    subst: {pairs: [{rules.md: strict-rules.md}]}\n"
+            ),
+            "b.md": document(
+                "  b:\n    subst: {pairs: [{rules.md: strict-rules.md}]}\n"
+            ),
+            "rules.md": PLAIN + "# Rules\n\nThe ordinary rules.\n",
+            "strict-rules.md": PLAIN + "# Strict\n\nThe strict rules.\n",
+        },
+    )
+    one = run(tmp_path, "entry.md")
+    assert one.status == 0, one.stderr
+    assert codes(one) == []
+
+
+def test_each_target_document_is_read_once_per_bundle(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    diamond(tmp_path)
+    import prosiform.imports as imports_module
+
+    reads: list[str] = []
+    held = imports_module.read
+
+    def counting(*arguments: Any) -> Any:
+        reads.append(arguments[1].path)
+        return held(*arguments)
+
+    monkeypatch.setattr(imports_module, "read", counting)
+    one = run(tmp_path, "entry.md")
+    assert one.status == 0, one.stderr
+    assert sorted(reads) == ["base.md", "left.md", "right.md"]

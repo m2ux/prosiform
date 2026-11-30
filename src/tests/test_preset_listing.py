@@ -121,3 +121,25 @@ def test_a_listing_refuses_an_import_as_a_run_does(tmp_path: Path) -> None:
     [refusal] = run.diagnostics()
     assert refusal["code"] == "E_TARGET_NOT_FOUND"
     assert refusal["location"] == {"file": "worker.md", "line": 5, "column": 9}
+
+
+def test_a_setting_stated_alike_locally_and_through_an_import_lists_each_declaration(
+    tmp_path: Path,
+) -> None:
+    tree(tmp_path, "proposed")
+    written(
+        tmp_path,
+        "worker.md",
+        "---\nprosiform:\n  default:\n"
+        "    subst: {pairs: [{shared/rules.md: strict-rules.md}]}\n"
+        "    imports: [{path: shared/settings.md, preset: strict}]\n---\n# Worker\n",
+    )
+    run = invoke("--presets", "worker.md", cwd=tmp_path)
+    assert run.status == 0, run.stderr
+    assert run.stdout == (
+        "worker.md\n\ndefault\n"
+        "  subst  document\n"
+        "  shared/rules.md -> strict-rules.md\n"
+        "  import  shared/settings.md strict\n"
+        "  rules.md -> strict-rules.md  shared/settings.md strict\n"
+    )

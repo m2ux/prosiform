@@ -1035,3 +1035,52 @@ def test_a_declaration_reached_along_two_chains_is_one_ledger_origin(
         {"document": "left.md", "preset": "left"},
         {"document": "right.md", "preset": "right"},
     ]
+
+
+def test_two_selected_receivers_importing_one_declaration_join_their_importers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = {
+        **IMPORTED,
+        "entry.md": IMPORTED["entry.md"].replace(
+            "(worker.md)", '(worker.md "tight, loose")'
+        ),
+        "worker.md": "---\nprosiform:\n  default:\n    level: judgement\n"
+        "  tight:\n    imports: [{path: settings.md, preset: strict}]\n"
+        "  loose:\n    imports: [{path: settings.md, preset: strict}]\n---\n"
+        "# Review Subject\n\nReview under the [rules](rules.md).\n",
+    }
+    ledger = imported_ledger(tmp_path, monkeypatch, files)
+    _entry, worker = ledger["bundles"]
+    [row] = worker["substitutions"]
+    assert "also" not in row
+    assert row["imports"] == [
+        {"document": "worker.md", "preset": "tight"},
+        {"document": "worker.md", "preset": "loose"},
+    ]
+
+
+def test_two_imports_stating_one_value_are_one_row_with_both_origins(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = {
+        **IMPORTED,
+        "worker.md": IMPORTED["worker.md"].replace(
+            "      - {path: settings.md, preset: strict}\n",
+            "      - {path: settings.md, preset: strict}\n"
+            "      - {path: other.md, preset: strict}\n",
+        ),
+        "other.md": "---\nprosiform:\n  strict:\n"
+        "    subst: {pairs: [{./rules.md: ./strict-rules.md}]}\n---\n# Other\n",
+    }
+    ledger = imported_ledger(tmp_path, monkeypatch, files)
+    _entry, worker = ledger["bundles"]
+    [row] = worker["substitutions"]
+    assert (row["declared"], row["preset"]) == ("other.md", "strict")
+    assert row["also"] == [
+        {
+            "declared": "settings.md",
+            "preset": "strict",
+            "imports": [{"document": "worker.md", "preset": "default"}],
+        }
+    ]
