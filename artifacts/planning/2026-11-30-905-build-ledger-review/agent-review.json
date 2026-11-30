@@ -18,5 +18,25 @@
         "evidence": "https://github.com/m2ux/prosiform/commit/9eb8e74137eb3305e84179505173c0b755d5a85d"
       }
     ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/905",
+    "head": "0aebef80899901a689e2463163d38cb71b9ca0f6",
+    "base": "0b3747946077cedfa195f2af6207c388122985bb",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-30-905-build-ledger-review/agent-review.json",
+    "reviewer": "Claude Opus 5.5 epic integration reviewer",
+    "reviewed_at": "2026-11-30T12:31:57Z",
+    "scope": "Fix-only review of the change from the previously reviewed head edc149f9c304e36e70100b895c8860e5424ffcf1 to 0aebef80899901a689e2463163d38cb71b9ca0f6, the merge of #910 (commit 137a1675b035c8a1749b01f3b290319854c0cdc5) into i20/e03/main, and the finding it closes. The delta is 7 files, 10 lines: every design link pinned at 8e5b00638cb88704adf6a640aec717fdaefda3c2 in README.md, invocation.md, docs/bundles.md, docs/glossary.md, docs/selection.md, docs/validation.md and example/build-ledger/README.md now reads 9eb8e74137eb3305e84179505173c0b755d5a85d; no 8e5b006 pin remains. Checked that 9eb8e74 differs from 8e5b006 in design.md only by the deferrals row, so every linked fragment (build-ledger, verification, presets, local-choice-groups, link-classification-and-resource-handling, exit-status-and-json-diagnostics, conformance-faults) resolves unchanged. Pins at other revisions (25b9048, c394f23) were not 8e5b006 and stay as they were. No code changed. No unrelated observation was excluded.",
+    "criteria": "AC1-AC8 keep the evidence of the edc149f record, since the delta changes no code, fixture or schema. AC6's public pages now link the design revision whose deferrals row states which links the ledger's published value reproduces byte for byte, closing F1 in the product docs.",
+    "validation": "make check at 137a1675b passed with PROSIFORM_BUILD set to the branch's locked build, outside sbx: lint, 2299 build tests, 1521 harness tests, corpus, links, invocation, conformance, independence and releases. #910 CI success at 137a1675b: https://github.com/m2ux/prosiform/actions/runs/46417839381/job/141844980668. #910 merged as a merge commit with verified head sha, producing 0aebef808. #905 metadata fetched fresh: head 0aebef808, base 0b3747946.",
+    "findings": [
+      {
+        "id": "F1",
+        "description": "The design's deferrals row overclaimed that a plain label's link in the ledger's published value is the bundle's own bytes, and the public pages pinned that wording. Corrected in the design at 9eb8e74 and the pages re-pinned to it by #910.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/pull/910"
+      }
+    ]
   }
 ]
