@@ -1,0 +1,15 @@
+description = "A deferred unknown selector is refused in its own context before conflicting run mappings."
+
+clauses = ["Local choice groups", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_UNSUPPORTED_CONSTRUCT"
+message_contains = ["missing"]

@@ -727,8 +727,10 @@ def _run_choices(root: Path, run: StatedRun) -> Resolution:
     names = run_names(reference)
     source = stubbed(opened.source, names)
     tokens = parse(source.text, limits.of(NESTING))
-    substitution = staked(UNSUBSTITUTED, reference, {reference.path: source}, tokens)
     mode: Mode = "entry" if run.picks else "defer"
+    substitution = staked(
+        UNSUBSTITUTED, reference, {reference.path: source}, tokens, mode=mode
+    )
     context = choice_context(
         root,
         source,

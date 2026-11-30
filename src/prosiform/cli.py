@@ -2794,18 +2794,29 @@ def staked(
     entry: Reference,
     read: Mapping[str, Source],
     tokens: Sequence[Token],
+    *,
+    mode: ChoiceMode = "entry",
 ) -> Substitution:
     """Bind the selected entry's trial and configuration maps once per run.
 
     An inherited mapping stays fixed across child builds. Entry selection
     resolves before the caller retains the captured mapping. `local_choices`
-    checks conflicting fixed alternatives before map contributions combine.
+    validates requests, picks and cardinality before a run-layer conflict is
+    reported. `mode` supplies the caller's selection context.
     """
     if substitution.entry is not None:
         return substitution
     conversion = read[entry.path].conversion
+    trial: dict[tuple[str, str | None], Governed] = {}
+    configuration: dict[tuple[str, str | None], Governed] = {}
+    conflict: PresetDisagreement | None = None
+    try:
+        trial = entry_pairs(entry, conversion, True)
+        configuration = entry_pairs(entry, conversion, False)
+    except PresetDisagreement as failure:
+        conflict = failure
     selected = picked(conversion, [entry])
-    if any(
+    if conflict is not None or any(
         sum(one.choice_group == group.name for one in selected) > 1
         for group in choice_groups(
             (one, one.choice_group) for one in conversion.presets
@@ -2818,19 +2829,15 @@ def staked(
             [entry],
             [entry],
             substitution=substitution,
-            mode="entry" if entry.entry_picks else "defer",
+            mode=mode,
             picks=entry.entry_picks,
         )
+    if conflict is not None:
+        raise conflict
     return substitution.stubbed(
         entry.path,
-        {
-            key: one.substitute
-            for key, one in entry_pairs(entry, conversion, True).items()
-        },
-        {
-            key: one.substitute
-            for key, one in entry_pairs(entry, conversion, False).items()
-        },
+        {key: one.substitute for key, one in trial.items()},
+        {key: one.substitute for key, one in configuration.items()},
     )
 
 
@@ -3361,7 +3368,11 @@ def traverse(
                 ),
             )
             later_map = staked(
-                Substitution(), later_entry, {one.path: source}, parsed[one.path]
+                Substitution(),
+                later_entry,
+                {one.path: source},
+                parsed[one.path],
+                mode="defer",
             )
             discovered_context = choice_context(
                 root,

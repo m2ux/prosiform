@@ -1,0 +1,15 @@
+description = "An unknown entry selector is refused before conflicting run mappings."
+
+clauses = ["Local choice groups", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Entry](entry.md \"one,two,?missing\")"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["missing"]
