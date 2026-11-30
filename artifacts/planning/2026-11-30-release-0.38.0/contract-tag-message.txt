@@ -1,0 +1,11 @@
+Prosiform contract v0.38.0
+
+Independent local choice groups and named/repeated picks; bounded dispatch
+choices; entry-owned run configuration and separate trial/document layers;
+canonical nested scope/pairs substitutions; local inline label routing.
+
+The current corpus has 914 fixtures, all passing. The published
+contract/v0.36.0 corpus has 710 fixtures: 582 pass and 128 fail against this
+build. Those compatibility failures are retained in the release record.
+List-shaped substitution metadata is refused; maintained valid sources use
+the nested form. Version 0.37.0 remains reserved as directed by the user.

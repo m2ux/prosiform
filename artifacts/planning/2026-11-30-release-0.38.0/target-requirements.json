@@ -1,0 +1,5 @@
+{
+  "default_branch": "main",
+  "required_approving_reviews": 1,
+  "merge_authority": "human reviewer"
+}

@@ -1,0 +1,20 @@
+{
+  "outcome": "human-handoff",
+  "pull_request": "https://github.com/m2ux/prosiform/pull/903",
+  "head": "832d1d7779be7e79ac4780c94e6b1b9c40c8e1c5",
+  "base": "58516ef1deba110d1f755fac482b42cddad787a4",
+  "base_ref": "main",
+  "draft": false,
+  "ci": "passed",
+  "required_approving_reviews": 1,
+  "reason": "Work Planner requires human ownership of a default-branch merge; actual main requires one approving review",
+  "tags": [
+    "contract/v0.38.0",
+    "python/v0.38.0"
+  ],
+  "tags_state": "awaiting the verified main release merge",
+  "installed_version": "0.37.0 at merged development source58516ef1; install0.38.0 after release tags publish",
+  "i02": "F07 delivery held before implementation until release installation",
+  "board18": "current; E02Done, E03Ready; I20AC8/AC9verified and ticked",
+  "verified_at": "2026-11-30T06:30:57.374479+00:00"
+}
