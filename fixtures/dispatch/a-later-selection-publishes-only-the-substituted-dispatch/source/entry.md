@@ -1,7 +1,7 @@
 ---
 prosiform:
   checks:
-    subst: [{old.md: new.md}]
+    subst: {pairs: [{old.md: new.md}]}
 ---
 # Guide
 

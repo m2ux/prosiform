@@ -1,7 +1,7 @@
 ---
 prosiform:
   default:
-    subst: [{review.md: draft-review.md}]
+    subst: {pairs: [{review.md: draft-review.md}]}
 ---
 # Stage
 

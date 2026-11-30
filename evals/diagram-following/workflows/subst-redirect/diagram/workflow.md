@@ -2,7 +2,8 @@
 prosiform:
   default:
     subst:
-      - {states/approve.md: ../alternates/approve.md}
+      pairs:
+        - {states/approve.md: ../alternates/approve.md}
 ---
 # Release
 

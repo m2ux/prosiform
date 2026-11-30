@@ -1,9 +1,9 @@
 ---
 prosiform:
   lift:
-    subst: [{action.md: lift.md}]
+    subst: {pairs: [{action.md: lift.md}]}
   strap:
-    subst: [{action.md: strap.md}]
+    subst: {pairs: [{action.md: strap.md}]}
 ---
 # Crew
 

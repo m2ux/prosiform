@@ -3,7 +3,8 @@ prosiform:
   default: {}
   waterfall:
     subst:
-      - {sdlc/ad-hoc.md: waterfall.md}
+      pairs:
+        - {sdlc/ad-hoc.md: waterfall.md}
 ---
 
 # Project Lifecycle

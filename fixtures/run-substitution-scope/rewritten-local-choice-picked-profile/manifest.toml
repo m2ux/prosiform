@@ -1,0 +1,12 @@
+description = "A picked run profile leaves a rewritten-only local key irrelevant."
+
+clauses = ["Local choice groups", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Entry](entry.md \"?profile\")", "--pick", "fixture"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry-fixture.bundle.md"]
+diagnostics = []

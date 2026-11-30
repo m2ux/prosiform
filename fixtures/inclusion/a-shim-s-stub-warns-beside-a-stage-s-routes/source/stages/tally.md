@@ -6,17 +6,21 @@ prosiform:
   prose:
     choice: The source is prose.
     subst:
-      - ../rules/kind.md: prose.md
+      pairs:
+        - ../rules/kind.md: prose.md
   code:
     choice: The source is code.
     subst:
-      - ../rules/kind.md: code.md
+      pairs:
+        - ../rules/kind.md: code.md
   strict:
     subst:
-      - ../rules/counting.md: strict.md
+      pairs:
+        - ../rules/counting.md: strict.md
   lenient:
     subst:
-      - ../rules/counting.md: lenient.md
+      pairs:
+        - ../rules/counting.md: lenient.md
 ---
 # Tally
 

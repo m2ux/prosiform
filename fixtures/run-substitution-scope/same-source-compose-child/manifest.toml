@@ -1,0 +1,15 @@
+description = "A same-source composed section consumes the captured entry profile without selecting it again."
+
+clauses = ["Presets — Stubs", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Root](entry.md#root \"fixture\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry__root-fixture.bundle.md"]
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_COMPOSE_SELF"

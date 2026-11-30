@@ -3,7 +3,7 @@ prosiform:
   checks: {}
   recorded:
     stub: Reads the recorded review in place of a live one.
-    subst: [{review.md: recorded-review.md}]
+    subst: {scope: run, pairs: [{review.md: recorded-review.md}]}
 ---
 # Stage
 

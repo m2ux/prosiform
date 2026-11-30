@@ -2,10 +2,12 @@
 prosiform:
   default:
     subst:
-      - {gate.md: ../alternates/gate.md}
+      pairs:
+        - {gate.md: ../alternates/gate.md}
   release:
     subst:
-      - {gate.md: ../alternates/release-gate.md}
+      pairs:
+        - {gate.md: ../alternates/release-gate.md}
 ---
 # Stage
 

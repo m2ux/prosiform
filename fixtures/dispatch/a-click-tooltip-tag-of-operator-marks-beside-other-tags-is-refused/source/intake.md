@@ -1,7 +1,7 @@
 ---
 prosiform:
   checks:
-    subst: [{form.md: stub.md}]
+    subst: {pairs: [{form.md: stub.md}]}
 ---
 # Intake
 

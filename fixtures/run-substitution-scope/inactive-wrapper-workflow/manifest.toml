@@ -1,0 +1,15 @@
+description = "inactive wrapper workflow"
+
+clauses = ["Conversion metadata — subst holds colon pairs", "Link classification and resource handling — The substitution mapping", "Presets — Stubs"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Entry](entry.md \"fixture\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/child.bundle.md", "expected/entry-fixture.bundle.md"]
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_PRESET_UNUSED"

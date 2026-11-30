@@ -1,5 +1,5 @@
 ---
-prosiform: {default: {subst: [{a.md: b.md}, {b.md: c.md}]}}
+prosiform: {default: {subst: {pairs: [{a.md: b.md}, {b.md: c.md}]}}}
 ---
 # Guide
 

@@ -1,9 +1,9 @@
 ---
 prosiform:
   checks:
-    subst: [{body.md: checked.md}]
+    subst: {pairs: [{body.md: checked.md}]}
   draft:
-    subst: [{body.md: drafted.md}]
+    subst: {pairs: [{body.md: drafted.md}]}
 ---
 # Task
 

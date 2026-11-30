@@ -16,11 +16,11 @@ exit_status = 1
 [[expected.diagnostics]]
 severity = "error"
 code = "E_INVALID_CONVERSION_METADATA"
-message_contains = ["prosiform.default.subst[0] side 'rules/' ends in a path separator"]
+message_contains = ["prosiform.default.subst.pairs[0] side 'rules/' ends in a path separator"]
 reference = "guide.md"
 chain = ["guide.md"]
 
 [expected.diagnostics.location]
 file = "guide.md"
 line = 4
-column = 13
+column = 21

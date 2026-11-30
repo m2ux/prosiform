@@ -1,0 +1,15 @@
+description = "An irrelevant selector is refused before counting picks under a picked run profile."
+
+clauses = ["Local choice groups", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Entry](entry.md \"?profile,?detail,?zzz\")", "--pick", "fixture", "--pick", "missing"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["irrelevant group", "detail"]

@@ -1,4 +1,4 @@
-description = "stage.md, which the entry dispatches, declares a stub, and a stub is declared by the run's entry alone, so the run fails with E_STUB_OFF_ENTRY and publishes nothing."
+description = "The entry explicitly selects the recorded stub on a dispatched stage. Off-entry activation fails with E_STUB_OFF_ENTRY and publishes nothing."
 
 clauses = [
   "Presets — Stubs",

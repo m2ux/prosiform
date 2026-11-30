@@ -1,0 +1,15 @@
+description = "A request for a rewritten-only local choice is refused as irrelevant."
+
+clauses = ["Local choice groups", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Entry](entry.md \"fixture,?detail\")", "--pick", "a"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["detail"]

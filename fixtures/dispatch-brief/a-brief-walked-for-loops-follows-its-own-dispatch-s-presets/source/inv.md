@@ -3,7 +3,7 @@ prosiform:
   default:
     brief: "#given"
   task:
-    subst: [{safe.md: loop.md}]
+    subst: {pairs: [{safe.md: loop.md}]}
 ---
 # Inv
 

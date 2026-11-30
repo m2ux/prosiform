@@ -1,9 +1,9 @@
 ---
 prosiform:
   first:
-    subst: [{body.md: first-body.md}]
+    subst: {pairs: [{body.md: first-body.md}]}
   second:
-    subst: [{body.md: second-body.md}]
+    subst: {pairs: [{body.md: second-body.md}]}
 ---
 # Stage
 

@@ -1,7 +1,7 @@
 ---
 prosiform:
   checks:
-    subst: [{format.md: stub.md}]
+    subst: {pairs: [{format.md: stub.md}]}
 ---
 # Read
 

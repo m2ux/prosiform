@@ -48,9 +48,9 @@ The block is one YAML 1.2 Core mapping. Malformed YAML, a root that is not a map
 | Key | Holds |
 | --- | --- |
 | `group` | one single-entry mapping of a group name, containing neither `:` nor `/`, to an integer from `1` to `6` |
-| `subst` | a list of single-entry mappings, each an original reference mapped to its substitute |
+| `subst` | a mapping with required ordered `pairs` and optional `scope`, either `document` (the default) or `run` |
 | `choice` | one nonempty string holding no line break, or a mapping of exactly `group` and `states`, making the preset an alternative |
-| `stub` | one non-empty string holding no line break, which makes the preset a stub, declared by the run's entry alone |
+| `stub` | one non-empty string holding no line break, which makes the named preset a trial stub |
 | `brief` | one fragment naming a heading of the declaring document, as `"#given"`, which a dispatch of the document carries into the bundle dispatching it |
 | `level` | one non-empty string holding no line break, the capability level the document's work needs, a word the workflow chooses |
 | `levels` | a mapping of each level to a model name, each a non-empty string holding no line break, which the run's entry puts in force as the run's level map |
@@ -61,9 +61,9 @@ The block is one YAML 1.2 Core mapping. Malformed YAML, a root that is not a map
 
 `group: {modes: 1}` joins the document to group `modes` at depth `1`, as [Hierarchy](hierarchy.md#groups) states; a link places the document under one group, and a consumer needing another placement selects another preset. A group name of hyphens, underscores and whitespace alone carries no word to head the group with, and fails the run with `E_INVALID_CONVERSION_METADATA`. A file whose presets in force name no group keeps a group of its own.
 
-`subst: [{rules.md: stub.md}]` pairs one reference with its substitute, and each side is read by the reference grammar a link is read by; [The substitution mapping](selection.md#the-substitution-mapping) states where each side resolves from and which links a pair redirects. YAML splits a plain key at a colon followed by a space, so a side holding one is quoted, as `{"rules.md#Step 1: Setup": stub.md}`.
+`subst: {pairs: [{rules.md: stub.md}]}` pairs one reference with its substitute. The mapping holds only `pairs` and optional `scope`; `pairs` is an ordered list of single-entry reference mappings and may be empty. `scope` is `document` when absent, or explicitly `document` or `run`. A list-shaped `subst`, unknown setting, wrong type or scope value fails with `E_INVALID_CONVERSION_METADATA`; duplicate YAML keys follow the frontmatter refusal. `default` uses document scope. A stub declaring substitution settings states run scope explicitly. [Selection](selection.md#the-substitution-mapping) owns activation, lexical paths, precedence and warnings. YAML splits a plain key at a colon followed by a space, so a side holding one is quoted, as `{"rules.md#Step 1: Setup": stub.md}`.
 
-A `group` value or `subst` entry that is not a single-entry mapping, a key that is not a string, a `group` depth outside `1` to `6`, a `subst` side that is empty or not a string, a side the reference grammar refuses, and a side ending in a path separator, which names a folder rather than one document or section, each fail the run with `E_INVALID_CONVERSION_METADATA` naming the entry. Within one preset, two `subst` keys normalising to one identity, a `subst` key and value normalising to one identity, a `subst` value naming no Markdown document, and a `subst` key naming a section alone, as `#Checks` does, each fail the run with `E_INVALID_USAGE` and exit status 2. Other top-level fields, `name` and `description` among them, are skill metadata and carry no conversion meaning.
+A `group` value or a `subst.pairs` entry that is not a single-entry mapping, a key that is not a string, a `group` depth outside `1` to `6`, a substitution side that is empty or not a string, a side the reference grammar refuses, and a side ending in a path separator each fail with `E_INVALID_CONVERSION_METADATA` at the entry. Duplicate normalized keys within one preset, a key naming its own value, a value naming no Markdown document, and a fragment-only key fail with `E_INVALID_USAGE`, exit 2. Other top-level fields are skill metadata and carry no conversion meaning.
 
 `Epic: {choice: Lists its tasks in a Work Breakdown table.}` makes `Epic` an [alternative](glossary.md#sources) in the document's unnamed local choice group. Its string is the [choice line](glossary.md#sources), stating when to pick it. A named group uses `Codex: {choice: {group: harness, states: Run Codex.}}`: `group` names the local exclusive set and `states` supplies its choice line. The preset's separate `group` setting controls layout, as [Hierarchy](hierarchy.md#groups) states. [Selection](selection.md#presets-in-force) counts each choice group independently.
 
@@ -71,11 +71,13 @@ A choice group name is a nonblank printable single-line string. Trim surrounding
 
 A choice mapping holds exactly `group` and `states`, both valid strings, and its choice line is nonempty and holds no line break. Alternative names are nonblank complete title tokens without a comma and unique after trimming and Unicode case folding across the document. Matched names keep their declared spelling. Malformed choices, a `choice` in `default`, a preset whose trimmed name begins with `?`, and a preset holding both `choice` and `stub` fail with `E_INVALID_CONVERSION_METADATA` at the declaration. Ordinary preset-name grammar retains its rules.
 
-`recorded: {stub: Reads the recorded review., subst: [{review.md: recorded-review.md}]}` makes `recorded` a [stub](glossary.md#sources), whose string states what it stands in for. A stub is a named preset declared by the run's entry alone; [Selection](selection.md#presets-in-force) states its scope. A malformed stub value or a `stub` in `default` fails with `E_INVALID_CONVERSION_METADATA`. The design's [Conversion metadata](https://github.com/m2ux/prosiform/blob/25b9048ed3bb710ee428c76492fa15ce772732c0/artifacts/planning/2026-10-17-prosiform-v1/design.md#conversion-metadata) section states each field in full.
+`recorded: {stub: Reads the recorded review., subst: {scope: run, pairs: [{review.md: recorded-review.md}]}}` declares a [stub](glossary.md#sources). A malformed stub line, a `stub` in `default`, or a stub with document-scoped substitution settings fails with `E_INVALID_CONVERSION_METADATA`. A stub without substitution settings retains its role. [Selection](selection.md#presets-in-force) owns entry selection and inactive declarations.
 
 Frontmatter counts toward the byte budgets and obeys the nesting budget independently of Markdown containers. It supplies no headings, links or rendered content.
 
 The [two-axis source example](../example/local-choice-groups/README.md) separates choice groups from layout and trial material. Its [harness/profile declaration](../example/local-choice-groups/harness-profiles/workflow.md) uses application-defined group names and explicit links to each alternative's document. These names inspect no skill entry and imply no inherited settings.
+
+The [shared-profile example](selection.md#shared-profile-binding) declares entry-owned run scope and shows which setting sections reach a dispatched child. [Preset inspection](../invocation.md#preset-listing) exposes declared scope before any selection or bundling.
 
 ## The profile
 

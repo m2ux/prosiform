@@ -23,7 +23,7 @@ resolved = "stand-ins/source.md"
 
 [expected.diagnostics.location]
 file = "stages/tally.md"
-line = 39
+line = 43
 column = 1
 
 [[expected.diagnostics]]

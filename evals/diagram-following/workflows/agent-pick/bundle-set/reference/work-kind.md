@@ -2,16 +2,16 @@
 prosiform:
   initiative:
     choice: States a goal across several releases.
-    subst: [{kind.md: charter.md}]
+    subst: {pairs: [{kind.md: charter.md}]}
   epic:
     choice: Delivers one feature in several pull requests.
-    subst: [{kind.md: breakdown.md}]
+    subst: {pairs: [{kind.md: breakdown.md}]}
   task:
     choice: Fits in one pull request.
-    subst: [{kind.md: change.md}]
+    subst: {pairs: [{kind.md: change.md}]}
   other:
     choice: Any other work.
-    subst: [{kind.md: hold.md}]
+    subst: {pairs: [{kind.md: hold.md}]}
 ---
 # Work Kind
 

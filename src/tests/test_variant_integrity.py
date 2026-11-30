@@ -18,8 +18,8 @@ def test_variant_substitutions_to_distinct_sections_route_each_pair(
         tmp_path,
         "task.md",
         "---\nprosiform:\n"
-        "  checks:\n    subst: [{rules.md: alternatives.md#checks}]\n"
-        "  draft:\n    subst: [{rules.md: alternatives.md#draft}]\n---\n"
+        "  checks:\n    subst: {pairs: [{rules.md: alternatives.md#checks}]}\n"
+        "  draft:\n    subst: {pairs: [{rules.md: alternatives.md#draft}]}\n---\n"
         "# Task\n\n[Rules](rules.md)\n",
     )
     written(
@@ -50,8 +50,8 @@ def test_a_pair_used_by_one_variant_routes_another_variants_pair_alike(
         tmp_path,
         "task.md",
         "---\nprosiform:\n"
-        "  checks:\n    subst: [{rules.md: checked.md}]\n"
-        "  draft:\n    subst: [{rules.md: drafted.md}]\n---\n"
+        "  checks:\n    subst: {pairs: [{rules.md: checked.md}]}\n"
+        "  draft:\n    subst: {pairs: [{rules.md: drafted.md}]}\n---\n"
         "# Task\n\n## Use\n\n[Rules](rules.md)\n\n## Quiet\n\nNo dependency.\n",
     )
     written(tmp_path, "checked.md", DECLARED + "# Checked\n")

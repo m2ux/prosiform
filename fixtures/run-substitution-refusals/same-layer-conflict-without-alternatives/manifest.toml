@@ -1,0 +1,15 @@
+description = "Two ordinary run configurations mapping one key to different substitutes fail with both declarations."
+
+clauses = ["Presets — Exactly one alternative", "Presets — Selected presets union"]
+
+[invocation]
+cwd = "source"
+arguments = ['[Entry](entry.md "first, second")']
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["prosiform.first.subst", "prosiform.second.subst", "fixture.md", "production.md"]

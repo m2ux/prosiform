@@ -13,6 +13,8 @@ def details(preset: Preset) -> list[str]:
     if preset.membership is not None:
         member = preset.membership
         lines.append(f"group  {member.group} -> {member.depth}")
+    if preset.subst_location is not None or preset.substs:
+        lines.append(f"subst  {preset.subst_scope}")
     lines.extend(f"{pair.original} -> {pair.substitute}" for pair in preset.substs)
     if preset.brief is not None:
         lines.append(f"brief  {preset.brief}")

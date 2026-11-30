@@ -1,0 +1,19 @@
+description = "trial over configuration"
+
+clauses = ["Conversion metadata — subst holds colon pairs", "Link classification and resource handling — The substitution mapping", "Presets — Stubs"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Entry](entry.md \"trial, production\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/child.bundle.md", "expected/entry-production+trial.bundle.md"]
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_SUBST_USED"
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_SUBST_UNUSED"
