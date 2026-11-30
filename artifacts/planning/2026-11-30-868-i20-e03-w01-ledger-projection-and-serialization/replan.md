@@ -38,13 +38,15 @@ Grow in layers. Each task ends with a ledger that serializes and validates; none
 
 W02 then depends on W05 instead of W01. Two-source dispatch rows, the duplicate-reference control and the scope facts move to W05; serialization, ordering, determinism, schema conformance and the missing-reference control stay with W01.
 
-## Open Decisions
+## Decisions
 
-- **The split.** Recommended: the two tasks above. Alternative: keep W01 whole with the wider Component list, accepting one large pull request across seven modules.
-- **Scope serialization.** Recommended: W05 retains declared and effective scope in its projection rows, and W02 admits the schema field when it reconciles the schema. Alternative: admit a scope field in the schema inside W05, ahead of W02.
+User decisions, 2026-11-30:
+
+- **The split.** The two tasks above.
+- **Scope serialization.** W05 retains declared and effective scope in its projection rows, and W02 admits the schema field when it reconciles the schema.
 
 ## Change List
 
-- Held — task creation, epic #868 row W05: add "Link and substitution rows" covering AC2, depending on W01.
-- Held — folded work, epic #868 row W01: narrow W01 to the serializer and the bundle core and widen its Component to `cli.py` and `closure.py`.
-- Held — folded work, epic #868 row W02: depend on W05 in place of W01.
+- Applied — task creation, epic #868 row W05: add "Link and substitution rows" covering AC2, depending on W01 ([w05.md](../2026-11-26-prosiform-preset-architecture/scoped-substitution/e03/w05.md)).
+- Applied — folded work, epic #868 row W01: narrow W01 to "Ledger serializer and bundle core" and widen its Component to `cli.py` and `closure.py` ([w01.md](w01.md)).
+- Applied — folded work, epic #868 row W02: depend on W05 in place of W01.
