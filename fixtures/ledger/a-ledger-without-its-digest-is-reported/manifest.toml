@@ -1,0 +1,18 @@
+description = "A ledger standing without its digest is reported, naming the missing digest, and not read."
+
+clauses = [
+  "Verification — The digest first",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--verify", "bundles/entry-recorded.bundles"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_LEDGER_MISMATCH"
+source = "bundles/entry-recorded.bundles/ledger.yaml.sha256"
+message_contains = ["nothing holds the ledger to the bytes that were written"]

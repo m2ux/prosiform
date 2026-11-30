@@ -1,0 +1,19 @@
+description = "A bundle edited after publication is reported by its path in the folder."
+
+clauses = [
+  "Verification — Bundles",
+  "Verification — Reports",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--verify", "bundles/entry-recorded.bundles"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_LEDGER_MISMATCH"
+source = "bundles/entry-recorded.bundles/worker-alpha+small.bundle.md"
+message_contains = ["the bundle 'worker-alpha+small.bundle.md' differs"]

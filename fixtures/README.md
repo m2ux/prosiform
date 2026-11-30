@@ -36,7 +36,7 @@ A family is a directory of fixtures sharing a subject. The design clauses each f
 | `hierarchy/` | The file-scoped hierarchy: titles, preambles and Setext conversion. |
 | `identity/` | The heading a document's path or title gives its file group. |
 | `inclusion/` | Declared targets, presets and `subst` pairs as a reference reaches them. |
-| `ledger/` | The ledger `--ledger` publishes with its digest beside the bundles, unchanged bundles beside it, a check run's ledger on standard output, a failing run's absent ledger, and the rows a ledger records. |
+| `ledger/` | The ledger `--ledger` publishes with its digest beside the bundles, unchanged bundles beside it, a check run's ledger on standard output, a failing run's absent ledger, the rows a ledger records, and verification of a published set against its ledger. |
 | `limits/` | Each resource budget at the boundary it fails on. |
 | `listing/` | A document's declared presets, independent choice groups and stubs without selection, traversal or publication. |
 | `literal-bracket/` | Bracketed text no definition resolves, kept as written. |
@@ -288,6 +288,8 @@ An error decides a failing run.
 | `E_INVALID_ENCODING` | Markdown and source-heading profile, Encoding — a source that is not valid UTF-8. |
 | `E_INVALID_FRONTMATTER` | Metadata failures — malformed or unsafe YAML or duplicate keys. |
 | `E_INVALID_USAGE` | CLI contract — a command line the contract's grammar does not admit. |
+| `E_LEDGER_MISMATCH` | Verification — a source or bundle whose bytes differ from the ledger or that is absent, a file the ledger does not name, a ledger differing from its digest or standing with none, and a ledger the build does not read. |
+| `E_LEDGER_NOT_FOUND` | Verification — a folder named for verification that holds no ledger, or a name that is no folder. |
 | `E_LEVEL_ON_ENTRY` | Link classification and resource handling, Dispatch models — a `level` in force for the run's entry. |
 | `E_LEVEL_UNMAPPED` | Link classification and resource handling, Dispatch models — a dispatch whose target's level the entry's level map names no model for. |
 | `E_NESTED_SECTION_TARGET` | Section extraction, Nested target — a fragment naming a container-nested heading. |
