@@ -1,0 +1,11 @@
+---
+prosiform:
+  fixture:
+    subst:
+      scope: run
+      pairs:
+        - shared/rules.md: strict-rules.md
+---
+# Run Review
+
+Run [⇉ Review Subject](worker.md).

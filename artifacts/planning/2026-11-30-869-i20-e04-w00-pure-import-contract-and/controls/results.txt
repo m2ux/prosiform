@@ -1,0 +1,120 @@
+pf 0.39.0 (prosiform-markdown)
+
+## inline
+$ pf entry.md
+exit status 0
+stderr: empty
+bundles:
+  0a0fe4afd0adc185da44dc809de2c6384dc247a988c7268276a92c75549744d6  ./entry.bundles/entry.bundle.md
+  22be3e89dc8c5865cd050b845c47d596cd228454a94276c135662c71da41bc19  ./entry.bundles/worker.bundle.md
+
+## proposed
+$ pf entry.md
+exit status 1
+stderr:
+  E_INVALID_CONVERSION_METADATA: unknown field prosiform.default.imports
+    reference: entry.md
+    chain: entry.md
+    location: entry.md:4:5
+bundles: none
+
+## run-scope/inline
+$ pf [Run](entry.md "fixture")
+exit status 0
+stderr: empty
+bundles:
+  8ef05d2e0ced88a18f3b74fb672e19730c519ac3c8d5c89ac0a7c9c6b32b8de7  ./entry-fixture.bundles/entry-fixture.bundle.md
+  22be3e89dc8c5865cd050b845c47d596cd228454a94276c135662c71da41bc19  ./entry-fixture.bundles/worker.bundle.md
+
+## run-scope/proposed
+$ pf [Run](entry.md "fixture")
+exit status 1
+stderr:
+  E_INVALID_CONVERSION_METADATA: unknown field prosiform.fixture.imports
+    reference: entry.md
+    chain: entry.md
+    location: entry.md:7:5
+bundles: none
+
+## stub/inline
+$ pf [Run](entry.md "recorded")
+exit status 0
+stderr:
+  W_SUBST_USED: the reference 'shared/rules.md' is redirected to the substitute 'shared/strict-rules.md', where it would have resolved to 'shared/rules.md'
+    resolved: shared/strict-rules.md
+    source: shared/rules.md
+    location: worker.md:6:1
+bundles:
+  8ef05d2e0ced88a18f3b74fb672e19730c519ac3c8d5c89ac0a7c9c6b32b8de7  ./entry-recorded.bundles/entry-recorded.bundle.md
+  22be3e89dc8c5865cd050b845c47d596cd228454a94276c135662c71da41bc19  ./entry-recorded.bundles/worker.bundle.md
+
+## stub/proposed
+$ pf [Run](entry.md "recorded")
+exit status 1
+stderr:
+  E_INVALID_CONVERSION_METADATA: unknown field prosiform.recorded.imports
+    reference: entry.md
+    chain: entry.md
+    location: entry.md:8:5
+bundles: none
+
+## refusals
+$ pf missing-source.md
+exit status 1
+stderr:
+  E_INVALID_CONVERSION_METADATA: unknown field prosiform.default.imports
+    reference: missing-source.md
+    chain: missing-source.md
+    location: missing-source.md:4:5
+bundles: none
+
+## refusals
+$ pf missing-preset.md
+exit status 1
+stderr:
+  E_INVALID_CONVERSION_METADATA: unknown field prosiform.default.imports
+    reference: missing-preset.md
+    chain: missing-preset.md
+    location: missing-preset.md:4:5
+bundles: none
+
+## refusals
+$ pf impure-target.md
+exit status 1
+stderr:
+  E_INVALID_CONVERSION_METADATA: unknown field prosiform.default.imports
+    reference: impure-target.md
+    chain: impure-target.md
+    location: impure-target.md:4:5
+bundles: none
+
+## refusals
+$ pf cycle-a.md
+exit status 1
+stderr:
+  E_INVALID_CONVERSION_METADATA: unknown field prosiform.default.imports
+    reference: cycle-a.md
+    chain: cycle-a.md
+    location: cycle-a.md:4:5
+bundles: none
+
+## refusals
+$ pf imported-conflict.md
+exit status 1
+stderr:
+  E_INVALID_CONVERSION_METADATA: unknown field prosiform.default.imports
+    reference: imported-conflict.md
+    chain: imported-conflict.md
+    location: imported-conflict.md:4:5
+bundles: none
+
+## refusals
+$ pf local-conflict.md
+exit status 1
+stderr:
+  E_INVALID_CONVERSION_METADATA: unknown field prosiform.default.imports
+    reference: local-conflict.md
+    chain: local-conflict.md
+    location: local-conflict.md:4:5
+bundles: none
+
