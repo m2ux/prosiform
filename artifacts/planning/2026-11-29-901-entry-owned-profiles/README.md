@@ -10,12 +10,13 @@ The acceptance evidence distinguishes deterministic compiler checks, independent
 
 ## Current Review
 
-The F2/F3 repair is verified at 770bea2b35360f69200f1a40e3eb6e433c63b93f. All nine criteria and required checks pass; the current review record closes all findings. PR #901 is ready for user review and E02 is confirmed In Review. The earlier further-review record retains the original failures at916ed6a.
+The E01 retrospective correction is verified at 80695c2fb7a5b6059ad3f6550153becc57e324a2. All nine criteria and required checks pass, including fixed/picked profile relevance. The current review record closes all findings; final ready and board readback are retained in the retrospective handoff. The earlier further-review and repair records preserve their original source identities.
 
 ## Artifacts
 
 | Artifact | What it holds |
 | --- | --- |
+| [E01 retrospective](e01-retrospective-2026-11-30/report.md) | Plan-to-changeset review, historical reproductions and picked-profile correction |
 | [Review repairs](repair-2026-11-30/README.md) | Authorized F2/F3 correction scope and verification |
 | [Further review](further-review-2026-11-30/README.md) | Findings, source-bound probes and actual source/bundle specimens |
 | [agent-review.json](agent-review.json) | Independent exact-head source, criteria and native receipt review |

@@ -1,0 +1,131 @@
+[
+  {
+    "title": "?profile,?mode",
+    "picks": [
+      "fixture",
+      "fast"
+    ],
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": "{\"severity\": \"warning\", \"message\": \"the preset 'ordinary' of 'entry.md' is selected by no reference the run bundled, so it governs nothing\", \"code\": \"W_PRESET_UNUSED\", \"source\": \"entry.md\", \"remedy\": \"name the preset in the reaching link's title, or drop the preset\"}\n"
+  },
+  {
+    "title": "?profile,?mode",
+    "picks": [
+      "fast",
+      "fixture"
+    ],
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": "{\"severity\": \"warning\", \"message\": \"the preset 'ordinary' of 'entry.md' is selected by no reference the run bundled, so it governs nothing\", \"code\": \"W_PRESET_UNUSED\", \"source\": \"entry.md\", \"remedy\": \"name the preset in the reaching link's title, or drop the preset\"}\n"
+  },
+  {
+    "title": "?PROFILE,?MODE",
+    "picks": [
+      "FIXTURE",
+      "FAST"
+    ],
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": "{\"severity\": \"warning\", \"message\": \"the preset 'ordinary' of 'entry.md' is selected by no reference the run bundled, so it governs nothing\", \"code\": \"W_PRESET_UNUSED\", \"source\": \"entry.md\", \"remedy\": \"name the preset in the reaching link's title, or drop the preset\"}\n"
+  },
+  {
+    "title": "?",
+    "picks": [
+      "fixture",
+      "fast"
+    ],
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": "{\"severity\": \"warning\", \"message\": \"the preset 'ordinary' of 'entry.md' is selected by no reference the run bundled, so it governs nothing\", \"code\": \"W_PRESET_UNUSED\", \"source\": \"entry.md\", \"remedy\": \"name the preset in the reaching link's title, or drop the preset\"}\n"
+  },
+  {
+    "title": "fixture,?",
+    "picks": [
+      "fast"
+    ],
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": "{\"severity\": \"warning\", \"message\": \"the preset 'ordinary' of 'entry.md' is selected by no reference the run bundled, so it governs nothing\", \"code\": \"W_PRESET_UNUSED\", \"source\": \"entry.md\", \"remedy\": \"name the preset in the reaching link's title, or drop the preset\"}\n"
+  },
+  {
+    "title": "?profile,fast",
+    "picks": [
+      "fixture"
+    ],
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": "{\"severity\": \"warning\", \"message\": \"the preset 'ordinary' of 'entry.md' is selected by no reference the run bundled, so it governs nothing\", \"code\": \"W_PRESET_UNUSED\", \"source\": \"entry.md\", \"remedy\": \"name the preset in the reaching link's title, or drop the preset\"}\n"
+  },
+  {
+    "title": "?profile,?mode",
+    "picks": [
+      "fixture"
+    ],
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": "{\"severity\": \"error\", \"message\": \"missing alternative for group 'mode' (fast: Fast mode; steady: Steady mode)\", \"code\": \"E_ALTERNATIVE_UNRESOLVED\", \"reference\": \"entry.md\", \"resolved\": \"entry.md\", \"source\": \"entry.md\", \"chain\": [\"entry.md\"], \"remedy\": \"Select one alternative for group 'mode' (fast: Fast mode; steady: Steady mode) with one --pick.\"}\n"
+  },
+  {
+    "title": "?profile,?mode",
+    "picks": [
+      "ordinary",
+      "fast"
+    ],
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": "{\"severity\": \"error\", \"message\": \"invalid pick 'ordinary': name one alternative of a requested group\", \"code\": \"E_INVALID_USAGE\", \"reference\": \"entry.md\", \"resolved\": \"entry.md\", \"chain\": [\"entry.md\"], \"remedy\": \"Give one --pick naming an alternative for each requested group only. Requested: group 'profile' (fixture: Fixture; production: Production); group 'mode' (fast: Fast mode; steady: Steady mode)\"}\n"
+  },
+  {
+    "title": "?mode",
+    "picks": [
+      "fixture",
+      "fast"
+    ],
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": "{\"severity\": \"error\", \"message\": \"invalid pick 'fixture': group 'profile' (fixture: Fixture; production: Production) is not requested\", \"code\": \"E_INVALID_USAGE\", \"reference\": \"entry.md\", \"resolved\": \"entry.md\", \"chain\": [\"entry.md\"], \"remedy\": \"Give one --pick naming an alternative for each requested group only. Requested: group 'mode' (fast: Fast mode; steady: Steady mode)\"}\n"
+  },
+  {
+    "title": "?profile,?mode",
+    "picks": [
+      "fixture",
+      "fixture",
+      "fast"
+    ],
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": "{\"severity\": \"error\", \"message\": \"duplicate pick 'fixture' for group 'profile' (fixture: Fixture; production: Production)\", \"code\": \"E_INVALID_USAGE\", \"reference\": \"entry.md\", \"resolved\": \"entry.md\", \"chain\": [\"entry.md\"], \"remedy\": \"Give one --pick naming an alternative for each requested group only. Requested: group 'profile' (fixture: Fixture; production: Production); group 'mode' (fast: Fast mode; steady: Steady mode)\"}\n"
+  },
+  {
+    "title": "?aaa,?profile,?mode",
+    "picks": [
+      "fixture",
+      "fast"
+    ],
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": "{\"severity\": \"error\", \"message\": \"unknown choice group 'aaa' in selector '?aaa'\", \"code\": \"E_INVALID_USAGE\", \"reference\": \"entry.md\", \"resolved\": \"entry.md\", \"chain\": [\"entry.md\"], \"remedy\": \"Name a declared relevant unfixed group with ? followed by its name. Available: group 'profile' (fixture: Fixture; production: Production); group 'detail' (a: Local A; b: Local B); group 'mode' (fast: Fast mode; steady: Steady mode)\"}\n"
+  },
+  {
+    "title": "fixture,?profile,?mode",
+    "picks": [
+      "fast"
+    ],
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": "{\"severity\": \"error\", \"message\": \"selector '?profile' names group 'profile' (fixture: Fixture; production: Production) fixed by fixture\", \"code\": \"E_INVALID_USAGE\", \"reference\": \"entry.md\", \"resolved\": \"entry.md\", \"chain\": [\"entry.md\"], \"remedy\": \"Remove the request or its fixed alternative.\"}\n"
+  }
+]

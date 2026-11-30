@@ -1,0 +1,421 @@
+......................................F................................. [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+.....................................................................FFF [ 39%]
+FFF......F..F........................................................... [ 49%]
+........................................................................ [ 58%]
+........................................................................ [ 68%]
+........................................................................ [ 78%]
+........................................................................ [ 88%]
+........................................................................ [ 98%]
+.............                                                            [100%]
+=================================== FAILURES ===================================
+_____ test_the_bridge_drives_native_stdio_and_sandboxed_pf_without_a_model _____
+
+tmp_path = PosixPath('/tmp/pytest-of-mike/pytest-121/test_the_bridge_drives_native_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74454005c8d0>
+
+    def test_the_bridge_drives_native_stdio_and_sandboxed_pf_without_a_model(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setenv("CODEX_HOME", str(tmp_path / "config"))
+        argv = Codex().argv(
+            [sys.executable, str(STUB_SERVER)],
+            "gpt-6.1-sol",
+            1000,
+            reasoning_effort="medium",
+        )
+        ran = subprocess.run(
+            argv,
+            input="Follow workflow.md.",
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        assert ran.returncode == 0, ran.stderr
+        assert "configuration-content-sentinel" not in ran.stdout + ran.stderr
+        transcript = tmp_path / "transcript.jsonl"
+        transcript.write_text(ran.stdout)
+        result = Codex().result(transcript)
+        assert result is not None and result["is_error"] is False, result
+        assert Codex().tokens(result) == 120
+        assert Codex().commands(transcript) == ("pf > guide.txt 2>&1",)
+        executed = next(
+            json.loads(line)
+            for line in ran.stdout.splitlines()
+            if json.loads(line).get("type") == "pf"
+        )
+        assert (executed["threadId"], executed["callId"]) == ("root", "pf-1")
+>       assert (tmp_path / "guide.txt").read_text() == GUIDE
+E       AssertionError: assert 'Following a ...combination\n' == 'Following a ...combination\n'
+E         
+E         Skipping 1828 identical leading characters in diff, use -v to show
+E         + gs leaves the pick to you, made with --pick.
+E         - gs leaves each unresolved relevant group to you;
+E         -      ?group names one local group. Give one --pick per requested group.
+E                On a ⇉ link it points at a sub-section listing one ⇉ line for each
+E                alternative beside its choice line: hand on the one bundle whose...
+E         
+E         ...Full output truncated (44 lines hidden), use '-vv' to show
+
+evals/diagram-following/test_codex_agent.py:681: AssertionError
+_ test_named_and_repeated_picks_match_actual_cli_selection[presets0-picks0-0-None] _
+
+choice_source = PosixPath('/tmp/pytest-of-mike/pytest-121/test_named_and_repeated_picks_0')
+presets = {'?component', '?test'}, picks = ('alpha', 'small'), status = 0
+code = None
+
+    @pytest.mark.parametrize(
+        "presets,picks,status,code",
+        [
+            ({"?component", "?test"}, ("alpha", "small"), 0, None),
+            ({"?component", "?test"}, ("small", "alpha"), 0, None),
+            ({"alpha", "?test"}, ("small",), 0, None),
+            ({"?", "?test"}, (" ALPHA ", "Small"), 0, None),
+            ({"alpha", "small"}, (), 0, None),
+            ({"?component", "?test"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
+            ({"?component", "?test"}, ("alpha", "alpha", "small"), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("alpha", "beta", "small"), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("alpha,small",), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("missing", "small"), 2, "E_INVALID_USAGE"),
+            ({"alpha", "?test"}, ("alpha", "small"), 2, "E_INVALID_USAGE"),
+            ({"alpha", "?missing"}, ("small",), 2, "E_INVALID_USAGE"),
+            ({"?component"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
+            (set(), ("alpha", "small"), 2, "E_INVALID_USAGE"),
+        ],
+    )
+    def test_named_and_repeated_picks_match_actual_cli_selection(
+        choice_source: Path,
+        presets: set[str],
+        picks: tuple[str, ...],
+        status: int,
+        code: str | None,
+    ) -> None:
+        requested = StatedRun(None, "target.md", frozenset(presets), picks)
+        ran = bundle_reference(choice_source, requested, choice_source / "out")
+>       assert ran.returncode == status, ran.stderr.decode()
+E       AssertionError: E_INVALID_USAGE: --pick is supplied more than once
+E           remedy: run pf -h for usage
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/home/mike1/.local/bin/pf', '[Entry](target.md "?component,?test")', '--pick', 'alpha', '--pic...eturncode=2, stdout=b'', stderr=b'E_INVALID_USAGE: --pick is supplied more than once\n  remedy: run pf -h for usage\n').returncode
+
+evals/diagram-following/test_score.py:1550: AssertionError
+_ test_named_and_repeated_picks_match_actual_cli_selection[presets1-picks1-0-None] _
+
+choice_source = PosixPath('/tmp/pytest-of-mike/pytest-121/test_named_and_repeated_picks_1')
+presets = {'?component', '?test'}, picks = ('small', 'alpha'), status = 0
+code = None
+
+    @pytest.mark.parametrize(
+        "presets,picks,status,code",
+        [
+            ({"?component", "?test"}, ("alpha", "small"), 0, None),
+            ({"?component", "?test"}, ("small", "alpha"), 0, None),
+            ({"alpha", "?test"}, ("small",), 0, None),
+            ({"?", "?test"}, (" ALPHA ", "Small"), 0, None),
+            ({"alpha", "small"}, (), 0, None),
+            ({"?component", "?test"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
+            ({"?component", "?test"}, ("alpha", "alpha", "small"), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("alpha", "beta", "small"), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("alpha,small",), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("missing", "small"), 2, "E_INVALID_USAGE"),
+            ({"alpha", "?test"}, ("alpha", "small"), 2, "E_INVALID_USAGE"),
+            ({"alpha", "?missing"}, ("small",), 2, "E_INVALID_USAGE"),
+            ({"?component"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
+            (set(), ("alpha", "small"), 2, "E_INVALID_USAGE"),
+        ],
+    )
+    def test_named_and_repeated_picks_match_actual_cli_selection(
+        choice_source: Path,
+        presets: set[str],
+        picks: tuple[str, ...],
+        status: int,
+        code: str | None,
+    ) -> None:
+        requested = StatedRun(None, "target.md", frozenset(presets), picks)
+        ran = bundle_reference(choice_source, requested, choice_source / "out")
+>       assert ran.returncode == status, ran.stderr.decode()
+E       AssertionError: E_INVALID_USAGE: --pick is supplied more than once
+E           remedy: run pf -h for usage
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/home/mike1/.local/bin/pf', '[Entry](target.md "?component,?test")', '--pick', 'small', '--pic...eturncode=2, stdout=b'', stderr=b'E_INVALID_USAGE: --pick is supplied more than once\n  remedy: run pf -h for usage\n').returncode
+
+evals/diagram-following/test_score.py:1550: AssertionError
+_ test_named_and_repeated_picks_match_actual_cli_selection[presets2-picks2-0-None] _
+
+choice_source = PosixPath('/tmp/pytest-of-mike/pytest-121/test_named_and_repeated_picks_2')
+presets = {'?test', 'alpha'}, picks = ('small',), status = 0, code = None
+
+    @pytest.mark.parametrize(
+        "presets,picks,status,code",
+        [
+            ({"?component", "?test"}, ("alpha", "small"), 0, None),
+            ({"?component", "?test"}, ("small", "alpha"), 0, None),
+            ({"alpha", "?test"}, ("small",), 0, None),
+            ({"?", "?test"}, (" ALPHA ", "Small"), 0, None),
+            ({"alpha", "small"}, (), 0, None),
+            ({"?component", "?test"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
+            ({"?component", "?test"}, ("alpha", "alpha", "small"), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("alpha", "beta", "small"), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("alpha,small",), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("missing", "small"), 2, "E_INVALID_USAGE"),
+            ({"alpha", "?test"}, ("alpha", "small"), 2, "E_INVALID_USAGE"),
+            ({"alpha", "?missing"}, ("small",), 2, "E_INVALID_USAGE"),
+            ({"?component"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
+            (set(), ("alpha", "small"), 2, "E_INVALID_USAGE"),
+        ],
+    )
+    def test_named_and_repeated_picks_match_actual_cli_selection(
+        choice_source: Path,
+        presets: set[str],
+        picks: tuple[str, ...],
+        status: int,
+        code: str | None,
+    ) -> None:
+        requested = StatedRun(None, "target.md", frozenset(presets), picks)
+        ran = bundle_reference(choice_source, requested, choice_source / "out")
+>       assert ran.returncode == status, ran.stderr.decode()
+E       AssertionError: E_INVALID_USAGE: --pick names the alternative for an entry whose title carries '?', and the entry '[Entry](target.md "?test,alpha")' carries none
+E           reference: [Entry](target.md "?test,alpha")
+E           remedy: run pf -h for usage
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/home/mike1/.local/bin/pf', '[Entry](target.md "?test,alpha")', '--pick', 'small', '-o', '/tmp...rget.md "?test,alpha")\' carries none\n  reference: [Entry](target.md "?test,alpha")\n  remedy: run pf -h for usage\n').returncode
+
+evals/diagram-following/test_score.py:1550: AssertionError
+_ test_named_and_repeated_picks_match_actual_cli_selection[presets3-picks3-0-None] _
+
+choice_source = PosixPath('/tmp/pytest-of-mike/pytest-121/test_named_and_repeated_picks_3')
+presets = {'?', '?test'}, picks = (' ALPHA ', 'Small'), status = 0, code = None
+
+    @pytest.mark.parametrize(
+        "presets,picks,status,code",
+        [
+            ({"?component", "?test"}, ("alpha", "small"), 0, None),
+            ({"?component", "?test"}, ("small", "alpha"), 0, None),
+            ({"alpha", "?test"}, ("small",), 0, None),
+            ({"?", "?test"}, (" ALPHA ", "Small"), 0, None),
+            ({"alpha", "small"}, (), 0, None),
+            ({"?component", "?test"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
+            ({"?component", "?test"}, ("alpha", "alpha", "small"), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("alpha", "beta", "small"), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("alpha,small",), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("missing", "small"), 2, "E_INVALID_USAGE"),
+            ({"alpha", "?test"}, ("alpha", "small"), 2, "E_INVALID_USAGE"),
+            ({"alpha", "?missing"}, ("small",), 2, "E_INVALID_USAGE"),
+            ({"?component"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
+            (set(), ("alpha", "small"), 2, "E_INVALID_USAGE"),
+        ],
+    )
+    def test_named_and_repeated_picks_match_actual_cli_selection(
+        choice_source: Path,
+        presets: set[str],
+        picks: tuple[str, ...],
+        status: int,
+        code: str | None,
+    ) -> None:
+        requested = StatedRun(None, "target.md", frozenset(presets), picks)
+        ran = bundle_reference(choice_source, requested, choice_source / "out")
+>       assert ran.returncode == status, ran.stderr.decode()
+E       AssertionError: E_INVALID_USAGE: --pick is supplied more than once
+E           remedy: run pf -h for usage
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/home/mike1/.local/bin/pf', '[Entry](target.md "?,?test")', '--pick', ' ALPHA ', '--pick', 'Sm...eturncode=2, stdout=b'', stderr=b'E_INVALID_USAGE: --pick is supplied more than once\n  remedy: run pf -h for usage\n').returncode
+
+evals/diagram-following/test_score.py:1550: AssertionError
+_ test_named_and_repeated_picks_match_actual_cli_selection[presets4-picks4-0-None] _
+
+choice_source = PosixPath('/tmp/pytest-of-mike/pytest-121/test_named_and_repeated_picks_4')
+presets = {'alpha', 'small'}, picks = (), status = 0, code = None
+
+    @pytest.mark.parametrize(
+        "presets,picks,status,code",
+        [
+            ({"?component", "?test"}, ("alpha", "small"), 0, None),
+            ({"?component", "?test"}, ("small", "alpha"), 0, None),
+            ({"alpha", "?test"}, ("small",), 0, None),
+            ({"?", "?test"}, (" ALPHA ", "Small"), 0, None),
+            ({"alpha", "small"}, (), 0, None),
+            ({"?component", "?test"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
+            ({"?component", "?test"}, ("alpha", "alpha", "small"), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("alpha", "beta", "small"), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("alpha,small",), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("missing", "small"), 2, "E_INVALID_USAGE"),
+            ({"alpha", "?test"}, ("alpha", "small"), 2, "E_INVALID_USAGE"),
+            ({"alpha", "?missing"}, ("small",), 2, "E_INVALID_USAGE"),
+            ({"?component"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
+            (set(), ("alpha", "small"), 2, "E_INVALID_USAGE"),
+        ],
+    )
+    def test_named_and_repeated_picks_match_actual_cli_selection(
+        choice_source: Path,
+        presets: set[str],
+        picks: tuple[str, ...],
+        status: int,
+        code: str | None,
+    ) -> None:
+        requested = StatedRun(None, "target.md", frozenset(presets), picks)
+        ran = bundle_reference(choice_source, requested, choice_source / "out")
+>       assert ran.returncode == status, ran.stderr.decode()
+E       AssertionError: E_INVALID_CONVERSION_METADATA: prosiform.alpha.choice must be a non-empty string holding no line break, since it is printed beside its alternative as one row
+E           reference: target.md
+E           chain: target.md
+E           location: target.md:5:13
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/mike1/.local/bin/pf', '[Entry](target.md "alpha,small")', '-o', '/tmp/pytest-of-mike/pyt...s printed beside its alternative as one row\n  reference: target.md\n  chain: target.md\n  location: target.md:5:13\n').returncode
+
+evals/diagram-following/test_score.py:1550: AssertionError
+_ test_named_and_repeated_picks_match_actual_cli_selection[presets5-picks5-2-E_ALTERNATIVE_UNRESOLVED] _
+
+choice_source = PosixPath('/tmp/pytest-of-mike/pytest-121/test_named_and_repeated_picks_5')
+presets = {'?component', '?test'}, picks = ('alpha',), status = 2
+code = 'E_ALTERNATIVE_UNRESOLVED'
+
+    @pytest.mark.parametrize(
+        "presets,picks,status,code",
+        [
+            ({"?component", "?test"}, ("alpha", "small"), 0, None),
+            ({"?component", "?test"}, ("small", "alpha"), 0, None),
+            ({"alpha", "?test"}, ("small",), 0, None),
+            ({"?", "?test"}, (" ALPHA ", "Small"), 0, None),
+            ({"alpha", "small"}, (), 0, None),
+            ({"?component", "?test"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
+            ({"?component", "?test"}, ("alpha", "alpha", "small"), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("alpha", "beta", "small"), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("alpha,small",), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("missing", "small"), 2, "E_INVALID_USAGE"),
+            ({"alpha", "?test"}, ("alpha", "small"), 2, "E_INVALID_USAGE"),
+            ({"alpha", "?missing"}, ("small",), 2, "E_INVALID_USAGE"),
+            ({"?component"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
+            (set(), ("alpha", "small"), 2, "E_INVALID_USAGE"),
+        ],
+    )
+    def test_named_and_repeated_picks_match_actual_cli_selection(
+        choice_source: Path,
+        presets: set[str],
+        picks: tuple[str, ...],
+        status: int,
+        code: str | None,
+    ) -> None:
+        requested = StatedRun(None, "target.md", frozenset(presets), picks)
+        ran = bundle_reference(choice_source, requested, choice_source / "out")
+        assert ran.returncode == status, ran.stderr.decode()
+        expected = StatedRun(None, "target.md", frozenset({"alpha", "small"}))
+        scenario = Scenario("two-groups", {}, (), runs=(expected,))
+        command = shlex.join(("pf", *requested.args))
+        assert bundles(scenario, (command,), (), root=choice_source) == (
+            None if status == 0 else Failure.MISSED_RUN
+        )
+        if status == 0:
+            assert effective_presets(choice_source, requested) == frozenset(
+                {"alpha", "small"}
+            )
+            assert (
+                choice_source
+                / "out"
+                / entry_bundle("target.md", frozenset({"alpha", "small"}))
+            ).is_file()
+        else:
+            assert code is not None
+>           assert code in ran.stderr.decode()
+E           assert 'E_ALTERNATIVE_UNRESOLVED' in 'E_INVALID_USAGE: --pick names the alternative for an entry whose title carries \'?\', and the entry \'[Entry](target....?component,?test")\' carries none\n  reference: [Entry](target.md "?component,?test")\n  remedy: run pf -h for usage\n'
+E            +  where 'E_INVALID_USAGE: --pick names the alternative for an entry whose title carries \'?\', and the entry \'[Entry](target....?component,?test")\' carries none\n  reference: [Entry](target.md "?component,?test")\n  remedy: run pf -h for usage\n' = <built-in method decode of bytes object at 0x74454005c140>()
+E            +    where <built-in method decode of bytes object at 0x74454005c140> = b'E_INVALID_USAGE: --pick names the alternative for an entry whose title carries \'?\', and the entry \'[Entry](target...?component,?test")\' carries none\n  reference: [Entry](target.md "?component,?test")\n  remedy: run pf -h for usage\n'.decode
+E            +      where b'E_INVALID_USAGE: --pick names the alternative for an entry whose title carries \'?\', and the entry \'[Entry](target...?component,?test")\' carries none\n  reference: [Entry](target.md "?component,?test")\n  remedy: run pf -h for usage\n' = CompletedProcess(args=['/home/mike1/.local/bin/pf', '[Entry](target.md "?component,?test")', '--pick', 'alpha', '-o', ...component,?test")\' carries none\n  reference: [Entry](target.md "?component,?test")\n  remedy: run pf -h for usage\n').stderr
+
+evals/diagram-following/test_score.py:1568: AssertionError
+_ test_named_and_repeated_picks_match_actual_cli_selection[presets12-picks12-2-E_ALTERNATIVE_UNRESOLVED] _
+
+choice_source = PosixPath('/tmp/pytest-of-mike/pytest-121/test_named_and_repeated_picks_12')
+presets = {'?component'}, picks = ('alpha',), status = 2
+code = 'E_ALTERNATIVE_UNRESOLVED'
+
+    @pytest.mark.parametrize(
+        "presets,picks,status,code",
+        [
+            ({"?component", "?test"}, ("alpha", "small"), 0, None),
+            ({"?component", "?test"}, ("small", "alpha"), 0, None),
+            ({"alpha", "?test"}, ("small",), 0, None),
+            ({"?", "?test"}, (" ALPHA ", "Small"), 0, None),
+            ({"alpha", "small"}, (), 0, None),
+            ({"?component", "?test"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
+            ({"?component", "?test"}, ("alpha", "alpha", "small"), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("alpha", "beta", "small"), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("alpha,small",), 2, "E_INVALID_USAGE"),
+            ({"?component", "?test"}, ("missing", "small"), 2, "E_INVALID_USAGE"),
+            ({"alpha", "?test"}, ("alpha", "small"), 2, "E_INVALID_USAGE"),
+            ({"alpha", "?missing"}, ("small",), 2, "E_INVALID_USAGE"),
+            ({"?component"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
+            (set(), ("alpha", "small"), 2, "E_INVALID_USAGE"),
+        ],
+    )
+    def test_named_and_repeated_picks_match_actual_cli_selection(
+        choice_source: Path,
+        presets: set[str],
+        picks: tuple[str, ...],
+        status: int,
+        code: str | None,
+    ) -> None:
+        requested = StatedRun(None, "target.md", frozenset(presets), picks)
+        ran = bundle_reference(choice_source, requested, choice_source / "out")
+        assert ran.returncode == status, ran.stderr.decode()
+        expected = StatedRun(None, "target.md", frozenset({"alpha", "small"}))
+        scenario = Scenario("two-groups", {}, (), runs=(expected,))
+        command = shlex.join(("pf", *requested.args))
+        assert bundles(scenario, (command,), (), root=choice_source) == (
+            None if status == 0 else Failure.MISSED_RUN
+        )
+        if status == 0:
+            assert effective_presets(choice_source, requested) == frozenset(
+                {"alpha", "small"}
+            )
+            assert (
+                choice_source
+                / "out"
+                / entry_bundle("target.md", frozenset({"alpha", "small"}))
+            ).is_file()
+        else:
+            assert code is not None
+>           assert code in ran.stderr.decode()
+E           assert 'E_ALTERNATIVE_UNRESOLVED' in 'E_INVALID_USAGE: --pick names the alternative for an entry whose title carries \'?\', and the entry \'[Entry](target.md "?component")\' carries none\n  reference: [Entry](target.md "?component")\n  remedy: run pf -h for usage\n'
+E            +  where 'E_INVALID_USAGE: --pick names the alternative for an entry whose title carries \'?\', and the entry \'[Entry](target.md "?component")\' carries none\n  reference: [Entry](target.md "?component")\n  remedy: run pf -h for usage\n' = <built-in method decode of bytes object at 0x7445400b2f30>()
+E            +    where <built-in method decode of bytes object at 0x7445400b2f30> = b'E_INVALID_USAGE: --pick names the alternative for an entry whose title carries \'?\', and the entry \'[Entry](target.md "?component")\' carries none\n  reference: [Entry](target.md "?component")\n  remedy: run pf -h for usage\n'.decode
+E            +      where b'E_INVALID_USAGE: --pick names the alternative for an entry whose title carries \'?\', and the entry \'[Entry](target.md "?component")\' carries none\n  reference: [Entry](target.md "?component")\n  remedy: run pf -h for usage\n' = CompletedProcess(args=['/home/mike1/.local/bin/pf', '[Entry](target.md "?component")', '--pick', 'alpha', '-o', '/tmp/...target.md "?component")\' carries none\n  reference: [Entry](target.md "?component")\n  remedy: run pf -h for usage\n').stderr
+
+evals/diagram-following/test_score.py:1568: AssertionError
+__________ test_a_valid_wrong_pick_satisfies_no_expected_selected_run __________
+
+choice_source = PosixPath('/tmp/pytest-of-mike/pytest-121/test_a_valid_wrong_pick_satisf0')
+
+    def test_a_valid_wrong_pick_satisfies_no_expected_selected_run(
+        choice_source: Path,
+    ) -> None:
+        requested = StatedRun(None, "target.md", frozenset({"alpha", "?test"}), ("large",))
+        ran = bundle_reference(choice_source, requested, choice_source / "out")
+>       assert ran.returncode == 0, ran.stderr.decode()
+E       AssertionError: E_INVALID_USAGE: --pick names the alternative for an entry whose title carries '?', and the entry '[Entry](target.md "?test,alpha")' carries none
+E           reference: [Entry](target.md "?test,alpha")
+E           remedy: run pf -h for usage
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/home/mike1/.local/bin/pf', '[Entry](target.md "?test,alpha")', '--pick', 'large', '-o', '/tmp...rget.md "?test,alpha")\' carries none\n  reference: [Entry](target.md "?test,alpha")\n  remedy: run pf -h for usage\n').returncode
+
+evals/diagram-following/test_score.py:1604: AssertionError
+=========================== short test summary info ============================
+FAILED evals/diagram-following/test_codex_agent.py::test_the_bridge_drives_native_stdio_and_sandboxed_pf_without_a_model
+FAILED evals/diagram-following/test_score.py::test_named_and_repeated_picks_match_actual_cli_selection[presets0-picks0-0-None]
+FAILED evals/diagram-following/test_score.py::test_named_and_repeated_picks_match_actual_cli_selection[presets1-picks1-0-None]
+FAILED evals/diagram-following/test_score.py::test_named_and_repeated_picks_match_actual_cli_selection[presets2-picks2-0-None]
+FAILED evals/diagram-following/test_score.py::test_named_and_repeated_picks_match_actual_cli_selection[presets3-picks3-0-None]
+FAILED evals/diagram-following/test_score.py::test_named_and_repeated_picks_match_actual_cli_selection[presets4-picks4-0-None]
+FAILED evals/diagram-following/test_score.py::test_named_and_repeated_picks_match_actual_cli_selection[presets5-picks5-2-E_ALTERNATIVE_UNRESOLVED]
+FAILED evals/diagram-following/test_score.py::test_named_and_repeated_picks_match_actual_cli_selection[presets12-picks12-2-E_ALTERNATIVE_UNRESOLVED]
+FAILED evals/diagram-following/test_score.py::test_a_valid_wrong_pick_satisfies_no_expected_selected_run
+9 failed, 724 passed in 30.86s
+sbx: exit 1; writable: /tmp /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e01-retrospective (name more with SBX_EXTRA_ROOTS=dir1:dir2)

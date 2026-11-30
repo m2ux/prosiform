@@ -81,5 +81,24 @@
         "evidence": "https://github.com/m2ux/prosiform/commit/770bea2b35360f69200f1a40e3eb6e433c63b93f"
       }
     ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/901",
+    "head": "80695c2fb7a5b6059ad3f6550153becc57e324a2",
+    "base": "dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/agent-review.json",
+    "reviewer": "Codex coordinator retrospective and repair-delta review",
+    "reviewed_at": "2026-11-30T05:48:19.813705+00:00",
+    "scope": "E01 plan and full delivered behavioral changeset reviewed retrospectively, with connected definitions/callers and accepted native evidence. Current E02 repair delta from 770bea2b to 80695c2fb7a5b6059ad3f6550153becc57e324a2 reviewed: entry map preparation, shared choice resolver projection, full request diagnostics, evaluation _run_choices and scorer, four corpus cases and two evaluation comparisons. Earlier full E02 integration and F1-F3 reviews retain their exact source attribution. Independent source review is not claimed for this coordinator pass. Current graph has 141 found contexts and 66 exact-ID processes/337 ordered steps. Purposeful E02 scope/grammar differences and retained native limitations are explicit; no speculative defect or unrelated arising issue is excluded.",
+    "criteria": "All E02 AC1-AC9 pass. AC4 includes fixed/picked run-profile equivalence under whole/exact local-key shadowing. E01 AC1-AC13 and all ten task rows are traced in e01-retrospective-2026-11-30/criteria.md; two inherited defects already have their fixes in E02. Historical completion is preserved.",
+    "validation": "2192 compiler tests, 1487 harness tests, 914 corpus fixtures, 906 deterministic evaluation tests, all required offline checks and 463-document online links pass. Four valid regressions fail before repair and pass afterward; 60 name cases, 12 projection cases and 27 retained probes pass. E01 replay: 822 corpus, 78 focused and 904 deterministic tests pass. All eight native input bundles match accepted source916ed6a; zero new native contexts. GitHub exact-head Checks succeeds; compiler bytes match committed source.",
+    "findings": [
+      {
+        "description": "Picked run profiles must affect entry-map relevance like equivalent fixed profile selections, preserving selector-before-pick diagnostics.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/80695c2fb7a5b6059ad3f6550153becc57e324a2"
+      }
+    ]
   }
 ]

@@ -1,0 +1,5 @@
+run-substitution-refusals/picked-run-profile-selector-before-invalid-pick: pass
+run-substitution-refusals/picked-run-profile-shadowed-request: pass
+run-substitution-scope/picked-run-exact-key-shadows-local-choice: pass
+run-substitution-scope/picked-run-whole-key-shadows-local-choice: pass
+corpus check: 4 fixture(s), 4 pass, 0 fail, 0 awaited, 0 unexpected pass

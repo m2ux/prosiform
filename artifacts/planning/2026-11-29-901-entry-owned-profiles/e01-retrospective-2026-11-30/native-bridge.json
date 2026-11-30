@@ -1,0 +1,58 @@
+{
+  "product_revision": "80695c2fb7a5b6059ad3f6550153becc57e324a2",
+  "native_reference_revision": "916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85",
+  "native_evidence_commit": "d171e6728e7e6973d2d11ef654a329d24f0fcf4d",
+  "four_combinations_equal": true,
+  "new_native_contexts": 0,
+  "scope": "Fresh compilation establishes byte identity with accepted native consumption inputs; earlier native receipts remain explicitly attributed to their original source.",
+  "cases": [
+    {
+      "harness": "codex",
+      "profile": "fixture",
+      "exit_status": 0,
+      "bundles": {
+        "child.bundle.md": "c5c66e3c9aafecb4ba5944e97b5c4af733cd7f9d40303e2e5d4ae511b4993d28",
+        "entry-codex+fixture.bundle.md": "607ba28bb76e90cd443bdc0961646eac029914fd2fa9a5cba48c66dd2cdef43c"
+      },
+      "matches_frozen_native_inputs": true,
+      "path": "/tmp/pf-e02-fix-native-bridge-dgozeygj/codex-fixture",
+      "stderr": ""
+    },
+    {
+      "harness": "codex",
+      "profile": "production",
+      "exit_status": 0,
+      "bundles": {
+        "child.bundle.md": "be80fcc8ca66a9a574ea8b26f88a6f960734543567d98a5e5838c71dcf877cef",
+        "entry-codex+production.bundle.md": "607ba28bb76e90cd443bdc0961646eac029914fd2fa9a5cba48c66dd2cdef43c"
+      },
+      "matches_frozen_native_inputs": true,
+      "path": "/tmp/pf-e02-fix-native-bridge-dgozeygj/codex-production",
+      "stderr": ""
+    },
+    {
+      "harness": "claude",
+      "profile": "fixture",
+      "exit_status": 0,
+      "bundles": {
+        "child.bundle.md": "668930cc22d117549cea869d2517b199dc51f7fe75c340ba06b615a0b1d515bd",
+        "entry-claude+fixture.bundle.md": "505cd22894efee55f6a1eb4f5793242cca8f68ec40a521f6b2c4feae69a7189c"
+      },
+      "matches_frozen_native_inputs": true,
+      "path": "/tmp/pf-e02-fix-native-bridge-dgozeygj/claude-fixture",
+      "stderr": ""
+    },
+    {
+      "harness": "claude",
+      "profile": "production",
+      "exit_status": 0,
+      "bundles": {
+        "child.bundle.md": "de8c4076c2387f965e5d3cc1d3591eee867fa7f7b945d9d963c8d657c870e462",
+        "entry-claude+production.bundle.md": "505cd22894efee55f6a1eb4f5793242cca8f68ec40a521f6b2c4feae69a7189c"
+      },
+      "matches_frozen_native_inputs": true,
+      "path": "/tmp/pf-e02-fix-native-bridge-dgozeygj/claude-production",
+      "stderr": ""
+    }
+  ]
+}

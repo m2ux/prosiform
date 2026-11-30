@@ -1,0 +1,836 @@
+[
+  {
+    "label": "name-0",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-0-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-%20A%20+C.bundles/workflow-%20A%20+C.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#a). Read [second](#c).\n\n# A\n\nA content.\n\n# C\n\nC content.\n"
+    }
+  },
+  {
+    "label": "name-2",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-2-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-B+D.bundles/workflow-B+D.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#b). Read [second](#d).\n\n# B\n\nB content.\n\n# D\n\nD content.\n"
+    }
+  },
+  {
+    "label": "name-4",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-4-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-%20A%20+C.bundles/workflow-%20A%20+C.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#a). Read [second](#c).\n\n# A\n\nA content.\n\n# C\n\nC content.\n"
+    }
+  },
+  {
+    "label": "name-6",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "selector '?harness/profile' names group 'harness/profile' ( A : Select  A ; B: Select B) fixed by  A ",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Remove the request or its fixed alternative."
+      }
+    ]
+  },
+  {
+    "label": "name-6-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "selector '?harness/profile' names group 'harness/profile' ( A : Select  A ; B: Select B) fixed by  A ",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Remove the request or its fixed alternative."
+      }
+    ],
+    "bundles": {}
+  },
+  {
+    "label": "name-8",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "duplicate pick 'D' for group 'profile' (C: Select C; D: Select D)",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Give one --pick naming an alternative for each requested group only. Requested: group 'harness/profile' ( A : Select  A ; B: Select B); group 'profile' (C: Select C; D: Select D)"
+      }
+    ]
+  },
+  {
+    "label": "name-8-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "duplicate pick 'D' for group 'profile' (C: Select C; D: Select D)",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Give one --pick naming an alternative for each requested group only. Requested: group 'harness/profile' ( A : Select  A ; B: Select B); group 'profile' (C: Select C; D: Select D)"
+      }
+    ],
+    "bundles": {}
+  },
+  {
+    "label": "name-10",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-10-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-%20A%20+C.bundles/workflow-%20A%20+C.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#a). Read [second](#c).\n\n# A\n\nA content.\n\n# C\n\nC content.\n"
+    }
+  },
+  {
+    "label": "name-12",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-12-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-B+D.bundles/workflow-B+D.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#b). Read [second](#d).\n\n# B\n\nB content.\n\n# D\n\nD content.\n"
+    }
+  },
+  {
+    "label": "name-14",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-14-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-%20A%20+C.bundles/workflow-%20A%20+C.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#a). Read [second](#c).\n\n# A\n\nA content.\n\n# C\n\nC content.\n"
+    }
+  },
+  {
+    "label": "name-16",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "selector '?harness#kind' names group 'harness#kind' ( A : Select  A ; B: Select B) fixed by  A ",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Remove the request or its fixed alternative."
+      }
+    ]
+  },
+  {
+    "label": "name-16-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "selector '?harness#kind' names group 'harness#kind' ( A : Select  A ; B: Select B) fixed by  A ",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Remove the request or its fixed alternative."
+      }
+    ],
+    "bundles": {}
+  },
+  {
+    "label": "name-18",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "duplicate pick 'D' for group 'profile' (C: Select C; D: Select D)",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Give one --pick naming an alternative for each requested group only. Requested: group 'harness#kind' ( A : Select  A ; B: Select B); group 'profile' (C: Select C; D: Select D)"
+      }
+    ]
+  },
+  {
+    "label": "name-18-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "duplicate pick 'D' for group 'profile' (C: Select C; D: Select D)",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Give one --pick naming an alternative for each requested group only. Requested: group 'harness#kind' ( A : Select  A ; B: Select B); group 'profile' (C: Select C; D: Select D)"
+      }
+    ],
+    "bundles": {}
+  },
+  {
+    "label": "name-20",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-20-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-%20A%20+C.bundles/workflow-%20A%20+C.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#a). Read [second](#c).\n\n# A\n\nA content.\n\n# C\n\nC content.\n"
+    }
+  },
+  {
+    "label": "name-22",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-22-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-B+D.bundles/workflow-B+D.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#b). Read [second](#d).\n\n# B\n\nB content.\n\n# D\n\nD content.\n"
+    }
+  },
+  {
+    "label": "name-24",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-24-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-%20A%20+C.bundles/workflow-%20A%20+C.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#a). Read [second](#c).\n\n# A\n\nA content.\n\n# C\n\nC content.\n"
+    }
+  },
+  {
+    "label": "name-26",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "selector '?harness:kind' names group 'harness:kind' ( A : Select  A ; B: Select B) fixed by  A ",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Remove the request or its fixed alternative."
+      }
+    ]
+  },
+  {
+    "label": "name-26-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "selector '?harness:kind' names group 'harness:kind' ( A : Select  A ; B: Select B) fixed by  A ",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Remove the request or its fixed alternative."
+      }
+    ],
+    "bundles": {}
+  },
+  {
+    "label": "name-28",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "duplicate pick 'D' for group 'profile' (C: Select C; D: Select D)",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Give one --pick naming an alternative for each requested group only. Requested: group 'harness:kind' ( A : Select  A ; B: Select B); group 'profile' (C: Select C; D: Select D)"
+      }
+    ]
+  },
+  {
+    "label": "name-28-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "duplicate pick 'D' for group 'profile' (C: Select C; D: Select D)",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Give one --pick naming an alternative for each requested group only. Requested: group 'harness:kind' ( A : Select  A ; B: Select B); group 'profile' (C: Select C; D: Select D)"
+      }
+    ],
+    "bundles": {}
+  },
+  {
+    "label": "name-30",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-30-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-%20A%20+C.bundles/workflow-%20A%20+C.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#a). Read [second](#c).\n\n# A\n\nA content.\n\n# C\n\nC content.\n"
+    }
+  },
+  {
+    "label": "name-32",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-32-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-B+D.bundles/workflow-B+D.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#b). Read [second](#d).\n\n# B\n\nB content.\n\n# D\n\nD content.\n"
+    }
+  },
+  {
+    "label": "name-34",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-34-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-%20A%20+C.bundles/workflow-%20A%20+C.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#a). Read [second](#c).\n\n# A\n\nA content.\n\n# C\n\nC content.\n"
+    }
+  },
+  {
+    "label": "name-36",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "selector '?harness\\\\kind' names group 'harness\\\\kind' ( A : Select  A ; B: Select B) fixed by  A ",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Remove the request or its fixed alternative."
+      }
+    ]
+  },
+  {
+    "label": "name-36-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "selector '?harness\\\\kind' names group 'harness\\\\kind' ( A : Select  A ; B: Select B) fixed by  A ",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Remove the request or its fixed alternative."
+      }
+    ],
+    "bundles": {}
+  },
+  {
+    "label": "name-38",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "duplicate pick 'D' for group 'profile' (C: Select C; D: Select D)",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Give one --pick naming an alternative for each requested group only. Requested: group 'harness\\\\kind' ( A : Select  A ; B: Select B); group 'profile' (C: Select C; D: Select D)"
+      }
+    ]
+  },
+  {
+    "label": "name-38-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "duplicate pick 'D' for group 'profile' (C: Select C; D: Select D)",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Give one --pick naming an alternative for each requested group only. Requested: group 'harness\\\\kind' ( A : Select  A ; B: Select B); group 'profile' (C: Select C; D: Select D)"
+      }
+    ],
+    "bundles": {}
+  },
+  {
+    "label": "name-40",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-40-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-%20A%20+C.bundles/workflow-%20A%20+C.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#a). Read [second](#c).\n\n# A\n\nA content.\n\n# C\n\nC content.\n"
+    }
+  },
+  {
+    "label": "name-42",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-42-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-B+D.bundles/workflow-B+D.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#b). Read [second](#d).\n\n# B\n\nB content.\n\n# D\n\nD content.\n"
+    }
+  },
+  {
+    "label": "name-44",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-44-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-%20A%20+C.bundles/workflow-%20A%20+C.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#a). Read [second](#c).\n\n# A\n\nA content.\n\n# C\n\nC content.\n"
+    }
+  },
+  {
+    "label": "name-46",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "selector '?test profile' names group 'test profile' ( A : Select  A ; B: Select B) fixed by  A ",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Remove the request or its fixed alternative."
+      }
+    ]
+  },
+  {
+    "label": "name-46-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "selector '?test profile' names group 'test profile' ( A : Select  A ; B: Select B) fixed by  A ",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Remove the request or its fixed alternative."
+      }
+    ],
+    "bundles": {}
+  },
+  {
+    "label": "name-48",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "duplicate pick 'D' for group 'profile' (C: Select C; D: Select D)",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Give one --pick naming an alternative for each requested group only. Requested: group 'test profile' ( A : Select  A ; B: Select B); group 'profile' (C: Select C; D: Select D)"
+      }
+    ]
+  },
+  {
+    "label": "name-48-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "duplicate pick 'D' for group 'profile' (C: Select C; D: Select D)",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Give one --pick naming an alternative for each requested group only. Requested: group 'test profile' ( A : Select  A ; B: Select B); group 'profile' (C: Select C; D: Select D)"
+      }
+    ],
+    "bundles": {}
+  },
+  {
+    "label": "name-50",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-50-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-%20A%20+C.bundles/workflow-%20A%20+C.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#a). Read [second](#c).\n\n# A\n\nA content.\n\n# C\n\nC content.\n"
+    }
+  },
+  {
+    "label": "name-52",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-52-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-B+D.bundles/workflow-B+D.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#b). Read [second](#d).\n\n# B\n\nB content.\n\n# D\n\nD content.\n"
+    }
+  },
+  {
+    "label": "name-54",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": []
+  },
+  {
+    "label": "name-54-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 0,
+    "actual": 0,
+    "diagnostics": [],
+    "bundles": {
+      "workflow-%20A%20+C.bundles/workflow-%20A%20+C.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Workflow](#workflow) next.\n\n# Workflow\n\nRead [first](#a). Read [second](#c).\n\n# A\n\nA content.\n\n# C\n\nC content.\n"
+    }
+  },
+  {
+    "label": "name-56",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "selector '?strasse' names group 'strasse' ( A : Select  A ; B: Select B) fixed by  A ",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Remove the request or its fixed alternative."
+      }
+    ]
+  },
+  {
+    "label": "name-56-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "selector '?strasse' names group 'strasse' ( A : Select  A ; B: Select B) fixed by  A ",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Remove the request or its fixed alternative."
+      }
+    ],
+    "bundles": {}
+  },
+  {
+    "label": "name-58",
+    "version": "e01-retrospective",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "duplicate pick 'D' for group 'profile' (C: Select C; D: Select D)",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Give one --pick naming an alternative for each requested group only. Requested: group 'strasse' ( A : Select  A ; B: Select B); group 'profile' (C: Select C; D: Select D)"
+      }
+    ]
+  },
+  {
+    "label": "name-58-e02-main",
+    "version": "e02/main",
+    "passed": true,
+    "expected": 2,
+    "actual": 2,
+    "diagnostics": [
+      {
+        "severity": "error",
+        "message": "duplicate pick 'D' for group 'profile' (C: Select C; D: Select D)",
+        "code": "E_INVALID_USAGE",
+        "reference": "workflow.md",
+        "resolved": "workflow.md",
+        "chain": [
+          "workflow.md"
+        ],
+        "remedy": "Give one --pick naming an alternative for each requested group only. Requested: group 'strasse' ( A : Select  A ; B: Select B); group 'profile' (C: Select C; D: Select D)"
+      }
+    ],
+    "bundles": {}
+  }
+]

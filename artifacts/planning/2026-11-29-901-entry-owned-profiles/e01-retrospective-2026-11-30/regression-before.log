@@ -1,0 +1,27 @@
+run-substitution-refusals/picked-run-profile-selector-before-invalid-pick: fail
+run-substitution-refusals/picked-run-profile-shadowed-request: fail
+run-substitution-scope/picked-run-exact-key-shadows-local-choice: fail
+run-substitution-scope/picked-run-whole-key-shadows-local-choice: fail
+run-substitution-refusals/picked-run-profile-selector-before-invalid-pick: output moved
+  expected.diagnostics: diagnostic 1's message does not carry 2 declared texts
+    'irrelevant group' is absent
+    'detail' is absent
+    produced "unknown choice group 'zzz' in selector '?zzz'"
+run-substitution-refusals/picked-run-profile-shadowed-request: output moved
+  expected.exit_status: expected 2, the run exited 0
+  expected.bundles: the run wrote entry-a+fixture.bundle.md, which the manifest declares no bundle for
+    156 bytes written, beginning b'# \xc2\xa7 Instructions\n\nRun `'
+  expected.diagnostics: the run emits 0 diagnostics where 1 diagnostic is expected
+    position 1: error E_INVALID_USAGE expected, the run emits none
+run-substitution-scope/picked-run-exact-key-shadows-local-choice: output moved
+  expected.exit_status: expected 0, the run exited 2
+  expected.bundles: the run wrote no entry-fixture.bundle.md
+  expected.diagnostics: the run emits 1 diagnostic where 0 diagnostics are expected
+    position 1: error E_ALTERNATIVE_UNRESOLVED produced, which no expectation declares
+run-substitution-scope/picked-run-whole-key-shadows-local-choice: output moved
+  expected.exit_status: expected 0, the run exited 2
+  expected.bundles: the run wrote no entry-fixture.bundle.md
+  expected.diagnostics: the run emits 1 diagnostic where 0 diagnostics are expected
+    position 1: error E_ALTERNATIVE_UNRESOLVED produced, which no expectation declares
+corpus check: 4 fixture(s), 0 pass, 4 fail, 0 awaited, 0 unexpected pass
+sbx: exit 1; writable: /tmp /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/main (name more with SBX_EXTRA_ROOTS=dir1:dir2)

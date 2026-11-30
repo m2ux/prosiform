@@ -52,7 +52,7 @@ flowchart LR
 
 ## Behaviour
 
-Four measured paths explain validation, entry capture, mapping use and inspection.
+Six measured paths explain validation, entry capture, local-choice projection, mapping use and inspection.
 
 ### Validate a Substitution Declaration
 
@@ -70,7 +70,7 @@ sequenceDiagram
 ```
 
 - **Validation boundary.**
-  [`_preset`](https://github.com/m2ux/prosiform/blob/770bea2b35360f69200f1a40e3eb6e433c63b93f/src/prosiform/metadata.py#L548) calls [`_substitution`](https://github.com/m2ux/prosiform/blob/770bea2b35360f69200f1a40e3eb6e433c63b93f/src/prosiform/metadata.py#L668); malformed shapes and unsupported scope values fail here.
+  [`_preset`](https://github.com/m2ux/prosiform/blob/80695c2fb7a5b6059ad3f6550153becc57e324a2/src/prosiform/metadata.py#L548) calls [`_substitution`](https://github.com/m2ux/prosiform/blob/80695c2fb7a5b6059ad3f6550153becc57e324a2/src/prosiform/metadata.py#L668); malformed shapes and unsupported scope values fail here.
 - **Maintained source grammar.**
   Maintained declarations and their expected outputs use the object shape, so the public examples exercise the same grammar as the compiler.
 
@@ -92,13 +92,31 @@ sequenceDiagram
 ```
 
 - **Entry ownership.**
-  [`staked`](https://github.com/m2ux/prosiform/blob/770bea2b35360f69200f1a40e3eb6e433c63b93f/src/prosiform/cli.py#L2792) captures the maps. Later references cannot activate run presets through cached documents or same-file section references.
+  [`staked`](https://github.com/m2ux/prosiform/blob/80695c2fb7a5b6059ad3f6550153becc57e324a2/src/prosiform/cli.py#L2834) captures the maps. Later references cannot activate run presets through cached documents or same-file section references.
 - **Selection before conflicts.**
   The entry validates selector requests, picks and cardinality before reporting a captured run-layer conflict. Fresh deferrals supply their own selection context.
 - **Separate layers.**
   Trial mappings and selected entry configuration are separate from writer-local mappings. At the same key, trial wins over configuration, which wins over local mapping; exact keys are considered before whole-document keys.
 - **Independent compilation.**
   A deferred workflow starts its own compilation configuration. A deferred setting link retains its selected concrete target.
+
+### Resolve Picked Run Bindings
+
+The entry map uses valid picks from each run-affecting choice group before local relevance is evaluated. A missing group does not hide another group’s binding.
+
+```mermaid
+---
+title: Sequence — Resolve Picked Run Bindings
+---
+sequenceDiagram
+    participant CLI as cli.py
+    participant Choices as choice_groups.py
+    CLI->>CLI: staked → prospective_run_entry
+    CLI->>Choices: resolve
+    Choices-->>CLI: valid projected group selection
+```
+
+The full local selection validates requests, picks and cardinality against that map. The projection supplies configuration context; it does not accept the compilation.
 
 ### Resolve and Account for a Mapping
 
@@ -120,9 +138,9 @@ sequenceDiagram
 ```
 
 - **Transport boundary.**
-  [`traverse`](https://github.com/m2ux/prosiform/blob/770bea2b35360f69200f1a40e3eb6e433c63b93f/src/prosiform/cli.py#L3012) supplies the effective state used by inclusion, composition, briefs and generated descendants.
+  [`traverse`](https://github.com/m2ux/prosiform/blob/80695c2fb7a5b6059ad3f6550153becc57e324a2/src/prosiform/cli.py#L3056) supplies the effective state used by inclusion, composition, briefs and generated descendants.
 - **Selection and provenance.**
-  [`redirect`](https://github.com/m2ux/prosiform/blob/770bea2b35360f69200f1a40e3eb6e433c63b93f/src/prosiform/closure.py#L352) resolves the target; [`record`](https://github.com/m2ux/prosiform/blob/770bea2b35360f69200f1a40e3eb6e433c63b93f/src/prosiform/closure.py#L216) preserves contributing declarations. Conflicting same-layer contributions refuse compilation; equal contributions retain their origins.
+  [`redirect`](https://github.com/m2ux/prosiform/blob/80695c2fb7a5b6059ad3f6550153becc57e324a2/src/prosiform/closure.py#L352) resolves the target; [`record`](https://github.com/m2ux/prosiform/blob/80695c2fb7a5b6059ad3f6550153becc57e324a2/src/prosiform/closure.py#L216) preserves contributing declarations. Conflicting same-layer contributions refuse compilation; equal contributions retain their origins.
 - **Local choice relevance.**
   Candidate alternatives use the shared lookup on authored links with isolated usage records. Exact local keys can establish relevance; a key reached only after the one permitted redirect cannot.
 - **Unused configuration.**
@@ -146,7 +164,7 @@ sequenceDiagram
 ```
 
 - **Inspection output.**
-  [`details`](https://github.com/m2ux/prosiform/blob/770bea2b35360f69200f1a40e3eb6e433c63b93f/src/prosiform/listing.py#L10) distinguishes document and run scope, including explicitly empty pairs.
+  [`details`](https://github.com/m2ux/prosiform/blob/80695c2fb7a5b6059ad3f6550153becc57e324a2/src/prosiform/listing.py#L10) distinguishes document and run scope, including explicitly empty pairs.
 - **Executable guide.**
   The public example separates harness and profile sources and links byte-checked parent and child bundles. Its command reproduces those paths without a custom output directory.
 
@@ -168,11 +186,11 @@ The pull request's [Changes](https://github.com/m2ux/prosiform/pull/901) lists t
 
 ## Reading Order
 
-1. **[metadata.py](https://github.com/m2ux/prosiform/blob/770bea2b35360f69200f1a40e3eb6e433c63b93f/src/prosiform/metadata.py#L668)** — the accepted declaration shape and scope validation.
-2. **[cli.py](https://github.com/m2ux/prosiform/blob/770bea2b35360f69200f1a40e3eb6e433c63b93f/src/prosiform/cli.py#L2775)** — entry selection, mapping capture and ownership guards.
-3. **[closure.py](https://github.com/m2ux/prosiform/blob/770bea2b35360f69200f1a40e3eb6e433c63b93f/src/prosiform/closure.py#L310)** — mapping precedence, resolution and recorded contributions.
-4. **[listing.py](https://github.com/m2ux/prosiform/blob/770bea2b35360f69200f1a40e3eb6e433c63b93f/src/prosiform/listing.py#L10)** — declaration-only inspection.
-5. **[README.md](https://github.com/m2ux/prosiform/blob/770bea2b35360f69200f1a40e3eb6e433c63b93f/README.md)** — the public profile example and reproducible bundle links.
+1. **[metadata.py](https://github.com/m2ux/prosiform/blob/80695c2fb7a5b6059ad3f6550153becc57e324a2/src/prosiform/metadata.py#L668)** — the accepted declaration shape and scope validation.
+2. **[cli.py](https://github.com/m2ux/prosiform/blob/80695c2fb7a5b6059ad3f6550153becc57e324a2/src/prosiform/cli.py#L2775)** — entry selection, mapping capture and ownership guards.
+3. **[closure.py](https://github.com/m2ux/prosiform/blob/80695c2fb7a5b6059ad3f6550153becc57e324a2/src/prosiform/closure.py#L310)** — mapping precedence, resolution and recorded contributions.
+4. **[listing.py](https://github.com/m2ux/prosiform/blob/80695c2fb7a5b6059ad3f6550153becc57e324a2/src/prosiform/listing.py#L10)** — declaration-only inspection.
+5. **[README.md](https://github.com/m2ux/prosiform/blob/80695c2fb7a5b6059ad3f6550153becc57e324a2/README.md)** — the public profile example and reproducible bundle links.
 
 ## Risks and Watch Points
 
@@ -181,7 +199,7 @@ The pull request's [Changes](https://github.com/m2ux/prosiform/pull/901) lists t
 - **Inspection side effects.**
   A listing must describe declarations without selecting them, opening missing targets or writing bundles; focused controls cover those conditions.
 - **Measurement limits.**
-  The fresh graph identified 139 changed symbols and 63 affected reported flows. All reported flows were retrieved in order, but graph process generation is capped and static calls can omit dynamic callers. These measurements support the diagrams, not a claim of exhaustive runtime coverage.
+  The fresh graph identified 141 changed symbols and 66 affected reported flows. All reported flows were retrieved in order, but graph process generation is capped and static calls can omit dynamic callers. These measurements support the diagrams, not a claim of exhaustive runtime coverage.
 
 ## References
 
@@ -190,3 +208,5 @@ The pull request's [Changes](https://github.com/m2ux/prosiform/pull/901) lists t
 - **R3.** [Bounded consumption trial](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-11-29-894-i20-e02-w05-bounded-profile-consumption-evidence) — frozen inputs, method and native observations.
 
 - **R4.** [Repair graph method](repair-2026-11-30/graph-method.md) — exact repaired-head measurements and discarded incomplete index results.
+
+- **R5.** [E01 retrospective](e01-retrospective-2026-11-30/report.md) — historical findings, picked-profile correction and current source-bound checks.

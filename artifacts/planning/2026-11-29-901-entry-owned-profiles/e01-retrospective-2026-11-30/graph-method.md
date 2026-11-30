@@ -1,0 +1,9 @@
+# Graph Measurement
+
+Full index-only rebuild of clean isolated PR #901 at 80695c2fb7a5b6059ad3f6550153becc57e324a2, compared with dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f, under GitNexus 1.6.12 alias prosiform-pr901-80695c-full. Source and index identity match; all 617 covered file contents match after measurement.
+
+The comparison identifies 777 changed files, 141 indexed changed symbols and 66 affected reported processes. Every context is found, and all 337 exact-ID ordered process steps match the declared counts. Six measured CALLS paths include staked → prospective_run_entry → choice_groups.resolve, alongside the four existing declaration, capture, substitution and listing paths. Five imports among the four changed compiler modules are independently retrieved. Initial traces using Function identifiers for two methods are retained as not-found attempts; exact Method identifiers return the accepted paths.
+
+The index reports 7,981 nodes, 20,310 edges, 300 clusters and 573 processes. Process generation drops 436 of 636 candidate entry points, skips 997 callees, cuts 46 walks by budget and three by depth; no generated process is dropped afterward. Four incoming contexts are lower bounds: load has six unresolved receiver sites, Redirects.__init__22, Conversion.carried one and _substitution.fields one. Counts are per context. The routed outgoing set omits its named call; candidate routing remains established by source inspection and actual regression runs, without inventing a graph edge.
+
+MCP envelopes omit a staleness block; the CLI source/index identity and covered-content check provide explicit freshness evidence. Trace API source rows are zero-based and overview links add one. Context rows already use editor lines. Graph measurements establish structure, not runtime exhaustiveness or model performance.

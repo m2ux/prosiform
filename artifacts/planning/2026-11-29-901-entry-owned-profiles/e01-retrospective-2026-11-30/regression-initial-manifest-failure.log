@@ -1,0 +1,22 @@
+run-substitution-refusals/picked-run-profile-selector-before-invalid-pick: fail
+run-substitution-refusals/picked-run-profile-shadowed-request: fail
+run-substitution-scope/picked-run-exact-key-shadows-local-choice: fail
+run-substitution-scope/picked-run-whole-key-shadows-local-choice: fail
+run-substitution-refusals/picked-run-profile-selector-before-invalid-pick: run failed in itself
+  manifest: the fixture is not one the schema describes
+    expected.bundles: [] should be non-empty
+run-substitution-refusals/picked-run-profile-shadowed-request: run failed in itself
+  manifest: the fixture is not one the schema describes
+    expected.bundles: [] should be non-empty
+run-substitution-scope/picked-run-exact-key-shadows-local-choice: output moved
+  expected.exit_status: expected 0, the run exited 2
+  expected.bundles: the run wrote no entry-fixture.bundle.md
+  expected.diagnostics: the run emits 1 diagnostic where 0 diagnostics are expected
+    position 1: error E_ALTERNATIVE_UNRESOLVED produced, which no expectation declares
+run-substitution-scope/picked-run-whole-key-shadows-local-choice: output moved
+  expected.exit_status: expected 0, the run exited 2
+  expected.bundles: the run wrote no entry-fixture.bundle.md
+  expected.diagnostics: the run emits 1 diagnostic where 0 diagnostics are expected
+    position 1: error E_ALTERNATIVE_UNRESOLVED produced, which no expectation declares
+corpus check: 4 fixture(s), 0 pass, 4 fail, 0 awaited, 0 unexpected pass
+sbx: exit 1; writable: /tmp /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/main (name more with SBX_EXTRA_ROOTS=dir1:dir2)

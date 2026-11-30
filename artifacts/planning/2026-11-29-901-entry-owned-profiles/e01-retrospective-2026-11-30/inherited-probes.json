@@ -1,0 +1,91 @@
+{
+  "root": "/tmp/pf-e01-retro-inherited-adnnegwg",
+  "cases": [
+    {
+      "version": "e01-retrospective",
+      "name": "exact-local-choice",
+      "status": 2,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "selector '?detail' names irrelevant group 'detail' (a: Local A; b: Local B)",
+          "code": "E_INVALID_USAGE",
+          "reference": "entry.md",
+          "resolved": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "remedy": "Remove this request or select content this group affects."
+        }
+      ],
+      "bundles": {}
+    },
+    {
+      "version": "e01-retrospective",
+      "name": "selector-before-trial-conflict",
+      "status": 2,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "prosiform.one.subst and prosiform.two.subst, both selected for 'entry.md', map 'settings.md' to 'fixture.md' and 'production.md'",
+          "code": "E_INVALID_USAGE",
+          "reference": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "remedy": "map the reference to one substitute in the presets selected for one document",
+          "location": {
+            "file": "entry.md",
+            "line": 5,
+            "column": 13
+          },
+          "related": [
+            {
+              "file": "entry.md",
+              "line": 8,
+              "column": 13,
+              "message": "prosiform.two.subst maps 'settings.md' to 'production.md'"
+            }
+          ]
+        }
+      ],
+      "bundles": {}
+    },
+    {
+      "version": "e02/main",
+      "name": "exact-local-choice",
+      "status": 0,
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "message": "the subst key 'settings.md' of prosiform.trial in 'entry.md' names no reference the run resolved where it is in force, so it substitutes nothing",
+          "code": "W_SUBST_UNUSED",
+          "source": "settings.md",
+          "remedy": "reference the setting in selected content, or drop the pair"
+        }
+      ],
+      "bundles": {
+        "entry-a+trial.bundles/entry-a+trial.bundle.md": "# § Instructions\n\nRun `pf`, then follow the guidance it prints. Follow [Entry](#entry) next.\n\n# Entry\n\nRead [board](#board).\n\n# a\n\n### Board\n\n111111\n"
+      }
+    },
+    {
+      "version": "e02/main",
+      "name": "selector-before-trial-conflict",
+      "status": 2,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "message": "unknown choice group 'missing' in selector '?missing'",
+          "code": "E_INVALID_USAGE",
+          "reference": "entry.md",
+          "resolved": "entry.md",
+          "chain": [
+            "entry.md"
+          ],
+          "remedy": "Name a declared relevant unfixed group with ? followed by its name."
+        }
+      ],
+      "bundles": {}
+    }
+  ]
+}

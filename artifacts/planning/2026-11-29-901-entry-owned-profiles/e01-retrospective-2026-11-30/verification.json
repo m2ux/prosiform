@@ -1,0 +1,24 @@
+{
+  "head": "80695c2fb7a5b6059ad3f6550153becc57e324a2",
+  "base": "dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f",
+  "reviewed_at": "2026-11-30T05:48:19.813705+00:00",
+  "e01_corpus": 822,
+  "e01_resolver_tests": 78,
+  "e01_deterministic_evaluation_tests": 904,
+  "e02_compiler_tests": 2192,
+  "e02_harness_tests": 1487,
+  "e02_corpus": 914,
+  "e02_deterministic_evaluation_tests": 906,
+  "additional_name_cases": 60,
+  "projection_cases": 12,
+  "retained_probe_cases": 27,
+  "regressions": {
+    "before": "4 fail at 770bea2b after valid manifest setup",
+    "after": "4 pass at 80695c2f"
+  },
+  "native_contexts_started": 0,
+  "native_inputs_equal": 8,
+  "all_required_checks_pass": true,
+  "links_documents": 463,
+  "unresolved_findings": []
+}
