@@ -16,6 +16,7 @@ from importlib.metadata import version
 from io import StringIO
 from typing import TYPE_CHECKING, Any
 
+from markdown_it.token import Token
 from ruamel.yaml import YAML
 from ruamel.yaml.comments import CommentedMap, CommentedSeq
 from ruamel.yaml.scalarstring import DoubleQuotedScalarString
@@ -38,8 +39,16 @@ from prosiform.dispatch import Dispatched, links_in, region_of
 from prosiform.limits import BUDGETS, NESTING, Limits
 from prosiform.metadata import DEFAULT, Conversion, InvalidMetadata, loaded
 from prosiform.profile import parse
-from prosiform.provenance import Deferral, Located, Preamble, Range, Record
-from prosiform.source import ENCODING, Capture, hashed
+from prosiform.provenance import (
+    Deferral,
+    Generated,
+    Located,
+    Preamble,
+    Range,
+    Record,
+)
+from prosiform.source import ENCODING, HEADING_OPEN, Capture, hashed
+from prosiform.source import regions as source_regions
 from prosiform.tags import names as tag_names
 from prosiform.tags import picks
 
@@ -202,6 +211,32 @@ def parts(record: Record) -> list[Range]:
     return [one for one in record.parts if isinstance(one, Range)]
 
 
+def absorbed_title(
+    one: "Bundled", writer: str, tokens: Sequence[Token], held: Sequence[Range]
+) -> Token | None:
+    """The writer's title region its file heading absorbed in this bundle, if any.
+
+    A bundle carrying the writer's own file group emits a generated
+    heading answering the writer itself; a level-one heading opening the
+    writer that no carried range holds is the title that heading absorbed.
+    """
+    grouped = any(
+        isinstance(heading, Generated) and (writer, None) in heading.answers
+        for record in one.records
+        for heading in record.headings
+    )
+    first = next(iter(source_regions(tokens)), None)
+    if (
+        not grouped
+        or first is None
+        or first.type != HEADING_OPEN
+        or first.tag != "h1"
+        or any(first.map == list(part.lines) for part in held)
+    ):
+        return None
+    return first
+
+
 def written_links(
     one: "Bundled", writer: str, budget: int
 ) -> list[tuple[Located, tuple[str, ...]]]:
@@ -213,27 +248,31 @@ def written_links(
     A link `closure.withholding` recognizes includes nothing; any other
     is resolved by `closure.inside` under the mapping its region's
     selection takes, as the bundle resolved it, and a link no document
-    answers includes none. A link two copies carry is one link,
-    including what each copy resolves to, in the order the bundle
-    carries them. Links stand in source order. A writer the bundle
-    carries no region of writes none here.
+    answers includes none. A title the writer's file heading absorbs
+    carries no range and is read with its group, as `absorbed_title`
+    finds it. A link two copies carry is one link, including what each
+    copy resolves to, in the order the bundle carries them. Links stand
+    in source order. A writer the bundle carries no region of writes
+    none here.
     """
-    regions = [
+    held_parts = [
         part
         for record in one.records
         for part in parts(record)
-        if not isinstance(part, Preamble)
+        if part.path == writer and not isinstance(part, Preamble)
     ]
-    if not any(part.path == writer for part in regions):
+    if not held_parts:
         return []
     source = one.read[writer]
     tokens = parse(source.text, budget)
+    reading = [(region_of(tokens, part), part.selecting) for part in held_parts]
+    title = absorbed_title(one, writer, tokens, held_parts)
+    if title is not None:
+        reading.append((title, None))
     found: dict[Located, list[str]] = {}
-    for part in regions:
-        if part.path != writer:
-            continue
-        mapping = one.mapping().composed(writer, part.selecting).unrecorded()
-        for written in links_in(writer, source, tokens, region_of(tokens, part)):
+    for region, selecting in reading:
+        mapping = one.mapping().composed(writer, selecting).unrecorded()
+        for written in links_in(writer, source, tokens, region):
             held = found.setdefault(written.at, [])
             if withholding(written.opening):
                 continue
