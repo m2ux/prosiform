@@ -13,6 +13,7 @@ A ledger records hashes, but until something reads them back a set whose sources
 | Artifact | What it holds |
 | --- | --- |
 | [w04.md](w04.md) | The planned work item, populated for this delivery |
+| [validation.md](validation.md) | Each test's result at the tested head, `make check`, the cross-family review and its triage, and the change list |
 
 ## Links
 
