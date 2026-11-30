@@ -1444,7 +1444,7 @@ def parser() -> Parser:
         action="count",
         default=0,
         help="write the run's ledger.yaml and its digest beside its bundles; "
-        "with -c, write the ledger to stdout",
+        "with -c, write the ledger to stdout; never beside -C, -v or -h",
     )
     grammar.add_argument(
         "--verify",
@@ -5589,6 +5589,20 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
         raise usage_failure(
             "--ledger names the ledger of a run bundling one entry, and this "
             "command line names no entry reference"
+        )
+    informational = [
+        name
+        for name, given in (
+            ("-C", options.codes),
+            ("-v", options.version),
+            ("-h", options.help),
+        )
+        if given
+    ]
+    if options.ledger and informational:
+        raise usage_failure(
+            f"--ledger names the ledger of a run bundling one entry, and "
+            f"{', '.join(informational)}, which bundles nothing, was given beside it"
         )
     if options.help:
         publish(grammar.format_help(), stdout)

@@ -23,7 +23,7 @@ Flags are case-sensitive.
 | `REF` | a link as a bundle publishes it, or document[#fragment]; paths from cwd |
 | `-o DIR` | folder the run's own folder of bundles is written into, made if absent, swapped in whole; default: the working directory |
 | `-c` | discover, bundle, validate; publish nothing; accepts -o |
-| `--ledger` | write the run's ledger.yaml and its digest beside its bundles; with -c, write the ledger to stdout |
+| `--ledger` | write the run's ledger.yaml and its digest beside its bundles; with -c, write the ledger to stdout; never beside -C, -v or -h |
 | `-d {text,json}` | stderr diagnostics; default text |
 | `--budget NAME=VALUE` | set the budget NAME to VALUE, a positive decimal integer, given once per budget; repeatable; the budgets, their defaults and what each counts are listed below |
 | `-C, --codes` | list this build's error and warning codes |

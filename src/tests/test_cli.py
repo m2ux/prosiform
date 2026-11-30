@@ -471,9 +471,14 @@ def test_long_options_are_invalid_usage(option: str) -> None:
         (("--ledger", "-C"), "names no entry reference"),
         (("--ledger", "-h"), "names no entry reference"),
         (("--ledger", "--presets", "guide.md"), "names no entry reference"),
+        (("--ledger", "-v", "guide.md"), "-v, which bundles nothing"),
+        (("--ledger", "-C", "guide.md"), "-C, which bundles nothing"),
+        (("--ledger", "-h", "guide.md"), "-h, which bundles nothing"),
+        (("-c", "--ledger", "-v", "guide.md"), "-v, which bundles nothing"),
+        (("--ledger", "-C", "-v", "-h", "guide.md"), "-C, -v, -h, which"),
     ],
 )
-def test_a_ledger_beside_no_entry_or_named_twice_is_invalid_usage(
+def test_a_ledger_beside_no_build_or_named_twice_is_invalid_usage(
     root: Path, arguments: tuple[str, ...], named: str
 ) -> None:
     run = invoke("-d", "json", *arguments, cwd=root)
