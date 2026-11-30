@@ -12,6 +12,7 @@ Readers need a small actual example of pure reuse, because the reading the form 
 
 | Artifact | What it holds |
 | --- | --- |
+| [w03.md](w03.md) | The W03 work item: the pages, the paired example, declared files and tests |
 
 ## Links
 
