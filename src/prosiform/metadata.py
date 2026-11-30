@@ -107,13 +107,15 @@ class Origin:
     preset importing the declaration on a chain from the receiving
     preset, as its document and name, in the order a walk of the
     receiving preset's imports first reaches it; it is empty where the
-    receiving preset states the setting itself. `stated` is the setting as
-    the declaration writes it, as `rules.md -> strict-rules.md`.
+    receiving preset states the setting itself. `setting` names the
+    setting as the declaration writes it, a pair's key or a level, and
+    `stated` the whole declaration, as `rules.md -> strict-rules.md`.
     """
 
     preset: str
     location: Location
     imports: tuple[tuple[str, str], ...] = ()
+    setting: str = ""
     stated: str = ""
 
     @property
@@ -818,7 +820,15 @@ def _preset(preset: str, mapping: _Node, location: Location) -> Preset:
         location,
         tuple(stated),
         tuple(
-            (Origin(preset, level.location, (), f"{level.value} -> {model.value}"),)
+            (
+                Origin(
+                    preset,
+                    level.location,
+                    (),
+                    level.value,
+                    f"{level.value} -> {model.value}",
+                ),
+            )
             for level, model in zip(
                 fields[LEVELS].children[::2],
                 fields[LEVELS].children[1::2],
@@ -1065,7 +1075,11 @@ def _subst(name: str, entry: _Node, preset: str) -> Subst:
         entry.location,
         (
             Origin(
-                preset, entry.location, (), f"{original.value} -> {substitute.value}"
+                preset,
+                entry.location,
+                (),
+                original.value,
+                f"{original.value} -> {substitute.value}",
             ),
         ),
     )

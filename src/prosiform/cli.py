@@ -5572,7 +5572,7 @@ def unused_pairs(bundles: Iterable[Bundled], mapping: Substitution) -> list[Diag
     return [
         Diagnostic(
             WARNING,
-            f"the subst key {serving.pair.original!r} of prosiform.{origin.preset} in "
+            f"the subst key {origin.setting!r} of prosiform.{origin.preset} in "
             f"{origin.document!r} names "
             + (
                 (
@@ -5585,7 +5585,7 @@ def unused_pairs(bundles: Iterable[Bundled], mapping: Substitution) -> list[Diag
             )
             + ", so it substitutes nothing",
             code=SUBST_UNUSED,
-            source=serving.pair.original,
+            source=origin.setting,
             remedy=(
                 "name an identity the declaring document links, or drop the pair"
                 if serving.scope == "document"

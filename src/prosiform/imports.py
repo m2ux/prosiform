@@ -479,7 +479,7 @@ class Resolver:
         return replace(
             conversion,
             presets=tuple(
-                self.preset(document, one, (), known, total, chain)
+                self.preset(document, one, known, total, chain)
                 if one.imports and resolving(one)
                 else one
                 for one in conversion.presets
@@ -523,80 +523,111 @@ class Resolver:
         self,
         document: str,
         preset: Preset,
-        steps: tuple[Step, ...],
         known: Collection[str],
         total: int,
         chain: tuple[str, ...],
     ) -> Preset:
         """One preset flattened: its own settings and those of each preset it imports.
 
-        A chain returning to an identity on it is refused with
-        `E_IMPORT_CYCLE`, starting at the identity it returns to.
+        The import graph is walked depth first on an explicit stack, so a
+        chain's length is bounded by the budgets alone. A chain returning
+        to an identity on it is refused with `E_IMPORT_CYCLE`, starting at
+        the identity it returns to.
         """
-        declared = (document, preset.selector, preset.location)
-        held = self.flattened.get(declared)
-        if held is not None:
-            return held
-        receiving = (document, preset.name)
-        pairs = list(stated_pairs(preset))
-        levels = list(stated_levels(preset))
-        imported: list[tuple[str, str]] = list(preset.imported)
-        through: list[Stated] = []
-        for entry in preset.imports:
-            path, named = self.target(document, entry, known, total, chain)
-            walked = (*steps, Step(document, preset, entry))
+        frames = [Frame(document, preset, ())]
+        while frames:
+            frame = frames[-1]
+            if frame.declared in self.flattened:
+                frames.pop()
+                continue
+            if len(frame.resolved) == len(frame.preset.imports):
+                self.flattened[frame.declared] = combined(frame)
+                frames.pop()
+                continue
+            entry = frame.preset.imports[len(frame.resolved)]
+            path, named = self.target(frame.document, entry, known, total, chain)
+            walked = (*frame.steps, Step(frame.document, frame.preset, entry))
             for at, step in enumerate(walked):
                 if step.identity == (path, named.selector):
                     raise cycle(walked[at:], path, named)
-            flat = self.preset(path, named, walked, known, total, chain)
-            for one in (*stated_pairs(flat), *stated_levels(flat)):
-                one = replace(
-                    one,
-                    origin=replace(
-                        one.origin, imports=(receiving, *one.origin.imports)
-                    ),
-                )
-                (pairs if one.pair is not None else levels).append(one)
-                through.append(one)
-            imported.extend(
-                one
-                for one in ((path, named.name), *flat.imported)
-                if one not in imported
+            child = Frame(path, named, walked)
+            flat = self.flattened.get(child.declared)
+            if flat is None:
+                frames.append(child)
+                continue
+            frame.resolved.append((path, named, flat))
+        return self.flattened[(document, preset.selector, preset.location)]
+
+
+@dataclass
+class Frame:
+    """One preset on the walk: its document, the chain reaching it, and each
+    import it holds that the walk has resolved, as the target's document,
+    named preset and flattened preset."""
+
+    document: str
+    preset: Preset
+    steps: tuple[Step, ...]
+    resolved: list[tuple[str, Preset, Preset]] = field(default_factory=list)
+
+    @property
+    def declared(self) -> tuple[str, str, Location | None]:
+        """The preset's document, normalized name and declaration."""
+        return (self.document, self.preset.selector, self.preset.location)
+
+
+def combined(frame: Frame) -> Preset:
+    """A preset whose imports are resolved, flattened with each of them.
+
+    Each imported setting's origins gain the receiving preset as their
+    first importer; a stub receiving imported pairs states run scope.
+    """
+    preset = frame.preset
+    receiving = (frame.document, preset.name)
+    pairs = list(stated_pairs(preset))
+    levels = list(stated_levels(preset))
+    imported: list[tuple[str, str]] = list(preset.imported)
+    through = False
+    for path, named, flat in frame.resolved:
+        for one in (*stated_pairs(flat), *stated_levels(flat)):
+            one = replace(
+                one,
+                origin=replace(one.origin, imports=(receiving, *one.origin.imports)),
             )
-        if (
-            preset.stub is not None
-            and preset.subst_scope != "run"
-            and any(one.pair is not None for one in through)
-        ):
-            first = preset.imports[0]
-            raise refusal(
-                INVALID_CONVERSION_METADATA,
-                f"prosiform.{preset.name} is a stub receiving imported subst pairs "
-                "without run scope, and a stub's substitution settings state "
-                "scope: run",
-                first,
-                f"state subst: {{scope: run, pairs: []}} in prosiform.{preset.name}",
-            )
-        merged_pairs = merged(pairs, f"prosiform.{preset.name}.{SUBST}")
-        merged_levels = merged(levels, f"prosiform.{preset.name}.{LEVELS}")
-        flat = replace(
-            preset,
-            substs=tuple(
-                replace(group[0].pair, origins=tuple(one.origin for one in group))
-                for group in merged_pairs
-                if group[0].pair is not None
-            ),
-            levels=tuple(
-                (str(group[0].value[0]), str(group[0].value[1]))
-                for group in merged_levels
-            ),
-            level_origins=tuple(
-                tuple(one.origin for one in group) for group in merged_levels
-            ),
-            imported=tuple(imported),
+            if one.pair is not None:
+                pairs.append(one)
+                through = True
+            else:
+                levels.append(one)
+        imported.extend(
+            one for one in ((path, named.name), *flat.imported) if one not in imported
         )
-        self.flattened[declared] = flat
-        return flat
+    if preset.stub is not None and preset.subst_scope != "run" and through:
+        raise refusal(
+            INVALID_CONVERSION_METADATA,
+            f"prosiform.{preset.name} is a stub receiving imported subst pairs "
+            "without run scope, and a stub's substitution settings state "
+            "scope: run",
+            preset.imports[0],
+            f"state subst: {{scope: run, pairs: []}} in prosiform.{preset.name}",
+        )
+    merged_pairs = merged(pairs, f"prosiform.{preset.name}.{SUBST}")
+    merged_levels = merged(levels, f"prosiform.{preset.name}.{LEVELS}")
+    return replace(
+        preset,
+        substs=tuple(
+            replace(group[0].pair, origins=tuple(one.origin for one in group))
+            for group in merged_pairs
+            if group[0].pair is not None
+        ),
+        levels=tuple(
+            (str(group[0].value[0]), str(group[0].value[1])) for group in merged_levels
+        ),
+        level_origins=tuple(
+            tuple(one.origin for one in group) for group in merged_levels
+        ),
+        imported=tuple(imported),
+    )
 
 
 def stated_pairs(preset: Preset) -> Iterator[Stated]:
