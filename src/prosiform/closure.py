@@ -24,7 +24,7 @@ from prosiform.marks import (
     SPACE,
     opened,
 )
-from prosiform.metadata import DEFAULT, Conversion, Origin, Preset, Subst
+from prosiform.metadata import DEFAULT, Conversion, Origin, Preset, Subst, coalesced
 from prosiform.profile import is_markdown
 from prosiform.source import ANCHOR, ENCODING, external
 from prosiform.tags import names as tag_names
@@ -740,10 +740,7 @@ def level_origins(tags: frozenset[str], conversion: Conversion) -> tuple[Mapped,
                 raise Levels(earlier, preset, level)
             stated.setdefault(level, preset)
             holding = held[level][1] if earlier is not None else ()
-            held[level] = (
-                model,
-                (*holding, *(one for one in origins if one not in holding)),
-            )
+            held[level] = (model, coalesced((*holding, *origins)))
     return tuple(
         Mapped(level, model, origins) for level, (model, origins) in held.items()
     )

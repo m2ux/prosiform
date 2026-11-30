@@ -210,6 +210,7 @@ from prosiform.metadata import (
     Conversion,
     InvalidMetadata,
     Membership,
+    Origin,
     Preset,
     Subst,
 )
@@ -1710,12 +1711,13 @@ def imported_pairs(preset: Preset, found: Reference) -> None:
     stated_once(held, found)
 
 
-def requested_presets(one: Reference) -> Callable[[Preset], bool]:
+def requested_presets(tags: frozenset[str]) -> Callable[[Preset], bool]:
     """The presets of a selector-bearing reference's target request validation reads.
 
-    They are `default`, each alternative and each preset its title names.
+    They are `default`, each alternative and each preset `tags` names: the
+    reference's title with the run names its later entry carries.
     """
-    named = tag_names(one.tags)
+    named = tag_names(tags)
     return lambda preset: (
         preset.name == DEFAULT or preset.choice is not None or preset.selector in named
     )
@@ -3327,13 +3329,14 @@ def traverse(
                 one.path, source.conversion, read.keys(), counted, one.chain, resolving
             )
         for path, target in imports.targets.items():
-            held = captured.setdefault(path, target.capture)
-            if (held.digest, held.file_identity) != (
-                target.capture.digest,
-                target.capture.file_identity,
-            ):
-                raise changed(path, "changed between two of the run's reads", one.chain)
+            capturing(replace(one, path=path), target.capture)
         return replace(source, conversion=conversion)
+
+    def capturing(one: Reference, capture: Capture) -> None:
+        """Record one read of a source, refusing a second read holding other bytes."""
+        held = captured.setdefault(one.path, capture)
+        if (held.digest, held.file_identity) != (capture.digest, capture.file_identity):
+            raise changed(one.path, "changed between two of the run's reads", one.chain)
 
     def load(one: Reference) -> None:
         """Read and parse one path, or reuse its `captured_entry` snapshot.
@@ -3358,7 +3361,7 @@ def traverse(
             opened = read_document(root, one, limits, before)
         if not (entry_owned and one is entry_reference):
             stub_off_entry(one, opened.source.conversion)
-        captured[one.path] = opened.capture
+        capturing(one, opened.capture)
         source = stubbed(
             flattened(one, opened.source, opened.capture, total + opened.size),
             run,
@@ -3612,11 +3615,16 @@ def traverse(
             read[one.path] = stubbed(
                 opened.source, run, entry_owned and one.path == entry
             )
-            captured[one.path] = opened.capture
+            capturing(one, opened.capture)
+            imports.seed(one.path, opened.source.conversion.presets, opened.capture)
             parsed[one.path] = tokens
         if picks(one.tags):
             read[one.path] = flattened(
-                one, read[one.path], captured[one.path], total, requested_presets(one)
+                one,
+                read[one.path],
+                captured[one.path],
+                total,
+                requested_presets(one.tags | read[one.path].conversion.carried()),
             )
         confirm(parsed[one.path], one)
         if validate_withheld and one.defers:
@@ -5539,11 +5547,14 @@ def unused_pairs(bundles: Iterable[Bundled], mapping: Substitution) -> list[Diag
         written.update(one.linked)
         for path, key, pair in one.in_force():
             held.setdefault((path, pair.preset, key), pair)
-    declarations: dict[tuple[Location, tuple[str, str | None]], Governed] = {}
+    declarations: dict[
+        tuple[Location, tuple[str, str | None]], tuple[Governed, Origin]
+    ] = {}
     used: set[tuple[Location, tuple[str, str | None]]] = set()
     for (path, _preset, key), serving in held.items():
-        declared = (serving.pair.origins[0].location, key)
-        declarations.setdefault(declared, serving)
+        stating = [((origin.location, key), origin) for origin in serving.pair.origins]
+        for declared, origin in stating:
+            declarations.setdefault(declared, (serving, origin))
         if (
             names(written.get(path, frozenset()), key)
             if serving.routing and serving.scope == "document"
@@ -5557,7 +5568,7 @@ def unused_pairs(bundles: Iterable[Bundled], mapping: Substitution) -> list[Diag
                 else "trial",
             )
         ):
-            used.add(declared)
+            used.update(declared for declared, _origin in stating)
     return [
         Diagnostic(
             WARNING,
@@ -5581,9 +5592,8 @@ def unused_pairs(bundles: Iterable[Bundled], mapping: Substitution) -> list[Diag
                 else "reference the setting in selected content, or drop the pair"
             ),
         )
-        for declared, serving in declarations.items()
+        for declared, (serving, origin) in declarations.items()
         if declared not in used
-        for origin in serving.pair.origins[:1]
     ]
 
 

@@ -38,7 +38,14 @@ from prosiform.closure import (
 )
 from prosiform.dispatch import Dispatched, links_in, region_of
 from prosiform.limits import BUDGETS, NESTING, Limits
-from prosiform.metadata import DEFAULT, Conversion, InvalidMetadata, Origin, loaded
+from prosiform.metadata import (
+    DEFAULT,
+    Conversion,
+    InvalidMetadata,
+    Origin,
+    coalesced,
+    loaded,
+)
 from prosiform.profile import parse
 from prosiform.provenance import (
     FILENAME_WRAPPER,
@@ -524,23 +531,16 @@ def substitutions(one: "Bundled", entry: "Bundled") -> list[Substituted]:
     for served in one.substitution.redirects.targets():
         _document, key = served.pair
         pair = serving(one, entry, served)
-        origins: list[Origin] = []
-        for _preset, held in pair.declarations or ((pair.preset, pair.pair),):
-            origins.extend(origin for origin in held.origins if origin not in origins)
         rows.append(
             Substituted(
                 reference(*key),
                 reference(pair.substitute.path, pair.substitute.fragment),
                 ROUTING if pair.routing else STAND_IN,
-                tuple(
-                    sorted(
-                        origins,
-                        key=lambda origin: (
-                            origin.document,
-                            origin.location.line,
-                            origin.location.column,
-                        ),
-                    )
+                coalesced(
+                    origin
+                    for _preset, held in pair.declarations
+                    or ((pair.preset, pair.pair),)
+                    for origin in held.origins
                 ),
                 DOCUMENT_SCOPE if served.layer == DOCUMENT_SCOPE else RUN_SCOPE,
             )

@@ -6,8 +6,8 @@ and the scalar readers own Core type resolution and equality.
 
 import re
 from bisect import bisect_right
-from collections.abc import Callable, Hashable
-from dataclasses import dataclass, field
+from collections.abc import Callable, Hashable, Iterable
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from typing import cast
 
@@ -107,17 +107,44 @@ class Origin:
     preset importing the declaration on a chain from the receiving
     preset, as its document and name, in the order a walk of the
     receiving preset's imports first reaches it; it is empty where the
-    receiving preset states the setting itself.
+    receiving preset states the setting itself. `stated` is the setting as
+    the declaration writes it, as `rules.md -> strict-rules.md`.
     """
 
     preset: str
     location: Location
     imports: tuple[tuple[str, str], ...] = ()
+    stated: str = ""
 
     @property
     def document(self) -> str:
         """The document declaring the setting."""
         return self.location.file
+
+
+def coalesced(origins: Iterable[Origin]) -> tuple[Origin, ...]:
+    """Declarations stating one value, each once, in path and declaration order.
+
+    A declaration reached along several chains is one, its importing
+    presets joined in the order they are first reached.
+    """
+    held: dict[Location, Origin] = {}
+    for origin in origins:
+        earlier = held.setdefault(origin.location, origin)
+        if earlier is not origin:
+            held[origin.location] = replace(
+                earlier,
+                imports=(
+                    *earlier.imports,
+                    *(one for one in origin.imports if one not in earlier.imports),
+                ),
+            )
+    return tuple(
+        sorted(
+            held.values(),
+            key=lambda one: (one.document, one.location.line, one.location.column),
+        )
+    )
 
 
 @dataclass(frozen=True)
@@ -791,7 +818,12 @@ def _preset(preset: str, mapping: _Node, location: Location) -> Preset:
         location,
         tuple(stated),
         tuple(
-            (Origin(preset, level.location),) for level in fields[LEVELS].children[::2]
+            (Origin(preset, level.location, (), f"{level.value} -> {model.value}"),)
+            for level, model in zip(
+                fields[LEVELS].children[::2],
+                fields[LEVELS].children[1::2],
+                strict=True,
+            )
         )
         if LEVELS in fields
         else (),
@@ -1031,5 +1063,9 @@ def _subst(name: str, entry: _Node, preset: str) -> Subst:
         original.value,
         substitute.value,
         entry.location,
-        (Origin(preset, entry.location),),
+        (
+            Origin(
+                preset, entry.location, (), f"{original.value} -> {substitute.value}"
+            ),
+        ),
     )

@@ -11,12 +11,14 @@ once, equal values coalescing and unequal ones refused. A refusal is
 declaration.
 """
 
+import os
 import posixpath
 from collections.abc import Callable, Collection, Hashable, Iterable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from prosiform.access import Absent, Symlinked, read_source
+from prosiform.access import Absent, Symlinked, opened, read_source
 from prosiform.closure import (
     OutsideRoot,
     Reference,
@@ -31,6 +33,7 @@ from prosiform.diagnostics import (
     ERROR,
     INVALID_USAGE,
     Diagnostic,
+    Location,
     RelatedLocation,
 )
 from prosiform.limits import (
@@ -222,34 +225,13 @@ def read(
     """
     observed: list[tuple[str, int, int]] = []
     walk = found.walk or found.path
-    try:
+    with reaching(entry):
         data = read_source(
             root,
             walk,
             limit=min(limits.of(FILE_BYTES), limits.of(INPUT_BYTES) - total),
             observed=observed,
         )
-    except Symlinked as linked:
-        raise refusal(
-            SOURCE_SYMLINK,
-            f"{written(entry)} reaches its target through {linked}, a symbolic link",
-            entry,
-            "name the document the symbolic link points at",
-        ) from linked
-    except Absent as absent:
-        raise refusal(
-            TARGET_NOT_FOUND,
-            f"{written(entry)} names no document",
-            entry,
-            "name a document that exists",
-        ) from absent
-    except OSError as error:
-        raise refusal(
-            SOURCE_ACCESS,
-            f"{written(entry)}: {error}",
-            entry,
-            "check source permissions",
-        ) from error
     try:
         limits.hold(FILE_BYTES, len(data))
         limits.hold(INPUT_BYTES, total + len(data))
@@ -293,6 +275,45 @@ def read(
             "declare the preset in the target's prosiform mapping",
         )
     return Target(settings.presets, capture_of(data, observed, chain, walk))
+
+
+@contextmanager
+def reaching(entry: Import) -> Iterator[None]:
+    """One walk to an import's target, its access refusals located at the entry."""
+    try:
+        yield
+    except Symlinked as linked:
+        raise refusal(
+            SOURCE_SYMLINK,
+            f"{written(entry)} reaches its target through {linked}, a symbolic link",
+            entry,
+            "name the document the symbolic link points at",
+        ) from linked
+    except Absent as absent:
+        raise refusal(
+            TARGET_NOT_FOUND,
+            f"{written(entry)} names no document",
+            entry,
+            "name a document that exists",
+        ) from absent
+    except OSError as error:
+        raise refusal(
+            SOURCE_ACCESS,
+            f"{written(entry)}: {error}",
+            entry,
+            "check source permissions",
+        ) from error
+
+
+def walked(root: Path, found: Reference, entry: Import) -> None:
+    """Hold another walk to a target already read to the access every source takes.
+
+    The walk is opened without reading, under the same no-follow refusals;
+    the target's bytes stay the ones its first read captured, which the
+    run rechecks before publication.
+    """
+    with reaching(entry):
+        os.close(opened(root, found.walk or found.path))
 
 
 def chosen(document: str, target: Target, entry: Import) -> Preset:
@@ -417,8 +438,11 @@ class Resolver:
     check: Callable[[str, Preset], None]
     targets: dict[str, Target] = field(default_factory=dict)
     sizes: dict[str, int] = field(default_factory=dict)
-    flattened: dict[tuple[str, str], Preset] = field(default_factory=dict)
+    flattened: dict[tuple[str, str, Location | None], Preset] = field(
+        default_factory=dict
+    )
     checked: set[tuple[str, str]] = field(default_factory=set)
+    walks: set[str] = field(default_factory=set)
 
     @property
     def size(self) -> int:
@@ -428,8 +452,12 @@ class Resolver:
     def seed(
         self, document: str, presets: tuple[Preset, ...], capture: Capture
     ) -> None:
-        """Record a document the traversal read as content, its presets as declared."""
+        """Record a document the traversal read as content, its presets as declared.
+
+        Its bytes count as content's from here on, not as a target's.
+        """
         self.targets.setdefault(document, Target(presets, capture))
+        self.walks.add(capture.walk)
         self.sizes.pop(document, None)
 
     def flatten(
@@ -482,6 +510,9 @@ class Resolver:
             held = read(self.root, found, entry, self.limits, total + self.size, chain)
             self.targets[found.path] = held
             self.sizes[found.path] = held.capture.size
+        elif (found.walk or found.path) not in self.walks:
+            walked(self.root, found, entry)
+        self.walks.add(found.walk or found.path)
         named = chosen(found.path, held, entry)
         if (found.path, named.selector) not in self.checked:
             self.check(found.path, named)
@@ -502,7 +533,8 @@ class Resolver:
         A chain returning to an identity on it is refused with
         `E_IMPORT_CYCLE`, starting at the identity it returns to.
         """
-        held = self.flattened.get((document, preset.selector))
+        declared = (document, preset.selector, preset.location)
+        held = self.flattened.get(declared)
         if held is not None:
             return held
         receiving = (document, preset.name)
@@ -563,7 +595,7 @@ class Resolver:
             ),
             imported=tuple(imported),
         )
-        self.flattened[(document, preset.selector)] = flat
+        self.flattened[declared] = flat
         return flat
 
 
@@ -575,9 +607,8 @@ def stated_pairs(preset: Preset) -> Iterator[Stated]:
     """
     for pair in preset.substs:
         value = (subst_identity(pair), identity(subst_reference(pair)))
-        shown = f"{pair.original!r} to {pair.substitute!r}"
         for origin in pair.origins:
-            yield Stated(value, shown, origin, pair)
+            yield Stated(value, origin.stated, origin, pair)
 
 
 def stated_levels(preset: Preset) -> Iterator[Stated]:
@@ -586,7 +617,7 @@ def stated_levels(preset: Preset) -> Iterator[Stated]:
         preset.levels, preset.level_origins, strict=True
     ):
         for origin in origins:
-            yield Stated((level, model), f"{level!r} to {model!r}", origin)
+            yield Stated((level, model), origin.stated, origin)
 
 
 def merged(stated: Iterable[Stated], field_name: str) -> list[list[Stated]]:
@@ -639,8 +670,8 @@ def conflict(field_name: str, first: Stated, later: Stated) -> Refused:
     return Refused(
         Diagnostic(
             ERROR,
-            f"{field_name} flattens {named_origin(first.origin)}, mapping "
-            f"{first.shown}, and {named_origin(later.origin)}, mapping "
+            f"{field_name} flattens {named_origin(first.origin)}, stating "
+            f"{first.shown}, and {named_origin(later.origin)}, stating "
             f"{later.shown}; a receiving preset does not override what it "
             "imports, so nothing says which holds",
             code=INVALID_USAGE,
@@ -651,7 +682,7 @@ def conflict(field_name: str, first: Stated, later: Stated) -> Refused:
                     at.file,
                     at.line,
                     at.column,
-                    f"{named_origin(later.origin)} maps {later.shown}",
+                    f"{named_origin(later.origin)} states {later.shown}",
                 ),
             ),
         )
