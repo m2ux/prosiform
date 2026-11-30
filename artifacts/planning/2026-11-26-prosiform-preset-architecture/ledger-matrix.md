@@ -42,19 +42,21 @@ The corpus fixtures state each run's expected ledger: the ledger pf writes, held
 | Serialization and publication refusal | `a-failing-run-publishes-no-ledger`; `src/tests/test_ledger_publication.py` for a ledger the run cannot serialize, a folder it cannot write, and the ledger or digest write failing once the bundles are staged | No bundle, ledger or digest published, and an earlier set left standing; exit 3 with `E_PUBLICATION_FAILED` where publication fails | Build ledger: Publication |
 | Unchanged Markdown bytes | `a-ledger-leaves-the-bundles-unchanged` | Bundle hashes equal to the frozen baseline | Build ledger: Unchanged bundles |
 | Links from two sources reaching one bundle | `links-from-two-sources-to-one-bundle-are-two-rows` | Two rows, one for each source writing the link | What the ledger records: `dispatches` |
-| An unchanged set | `an-unchanged-set-verifies` | Success | Stated by E03:W04 |
-| A source-changed set | `a-changed-source-is-reported` | The differing source path | Stated by E03:W04 |
-| A bundle-changed set | `a-changed-bundle-is-reported` | The differing bundle path | Stated by E03:W04 |
-| A ledgerless set | `a-set-without-a-ledger-is-refused` | Refusal | Stated by E03:W04 |
-| A missing bundle | `a-missing-bundle-is-reported` | The missing bundle | Stated by E03:W04 |
-| An unlisted bundle | `a-bundle-the-ledger-does-not-name-is-reported` | The unlisted bundle | Stated by E03:W04 |
-| A ledger the build cannot read | `a-ledger-this-build-cannot-read-is-refused` | Refusal naming the schema number | Stated by E03:W04 |
-| A ledger differing from its digest | `a-changed-ledger-is-reported` | The ledger reported | Stated by E03:W04 |
-| A ledger with no digest | `a-ledger-without-its-digest-is-reported` | The missing digest reported | Stated by E03:W04 |
+| An unchanged set | `an-unchanged-set-verifies` | Success | Verification: Exit status |
+| A source-changed set | `a-changed-source-is-reported` | The differing source path | Verification: Sources |
+| A bundle-changed set | `a-changed-bundle-is-reported` | The differing bundle path | Verification: Bundles |
+| A ledgerless set | `a-set-without-a-ledger-is-refused` | Refusal | Verification: Reports |
+| A missing bundle | `a-missing-bundle-is-reported` | The missing bundle | Verification: Bundles |
+| An unlisted bundle | `a-bundle-the-ledger-does-not-name-is-reported` | The unlisted bundle | Verification: Bundles |
+| A ledger the build cannot read | `a-ledger-this-build-cannot-read-is-refused` | Refusal naming the schema number | Verification: The ledger read |
+| A ledger differing from its digest | `a-changed-ledger-is-reported` | The ledger reported | Verification: The digest first |
+| A ledger with no digest | `a-ledger-without-its-digest-is-reported` | The missing digest reported | Verification: The digest first |
 
 ## Beyond The Corpus
 
 `src/tests/test_example_build_ledger.py` (E03:W03) runs the public `example/build-ledger` through the installed `pf` with `--ledger` and `-c --ledger`, and holds its ledgers to the schema and to the facts the example's README states.
+
+`src/tests/test_ledger_verify.py` (E03:W04) publishes the first fixture's tree, changes one file of the set for each case above, and holds each reported path to the file changed and each exit status to the contract. It also holds a ledger refused before any source or bundle is opened, a source reached through a symbolic link or leaving the working directory, a bundle that is a symbolic link, every difference reported in a diagnostic of its own, `--verify` beside any other option, the build's ledger reader and `fixtures/ledger.schema.json` to the same accept or refuse decision over every one-value change the schema decides, and the public example's published set verifying through the installed command.
 
 Cases the projection's own tests carry in `src/tests/test_ledger.py`, over real builds:
 

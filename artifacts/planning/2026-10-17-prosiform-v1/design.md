@@ -97,6 +97,7 @@ Expose `pf` as the sole executable, with case-sensitive operational flags and di
 ```text
 pf [OPTIONS] REF [--pick ALTERNATIVE]...
 pf --presets DOC
+pf --verify FOLDER
 pf
 ```
 
@@ -108,6 +109,7 @@ pf
 | `-o DIR` | The folder the run's own folder is written into, under its automatic name with the `.bundles` suffix, relative to the invocation working directory; the invocation working directory when absent. A folder that does not exist is made, with every parent it lacks, and one the run cannot make fails as Publication states. `-` names standard output, which carries no bundle, and is refused. A run folder holding any captured source is refused. |
 | `-c` | Discover, bundle, and validate without emitting or publishing the bundle. |
 | `--ledger` | Write the run's ledger, `ledger.yaml`, and its digest, `ledger.yaml.sha256`, into the run's folder beside its bundles, as [Build ledger](#build-ledger) states; beside `-c`, write the ledger to standard output. Given at most once, and only beside an entry. |
+| `--verify FOLDER` | Hold one published run folder to the ledger inside it and report each source or bundle that differs, publishing nothing, as [Verification](#verification) states. Given once, beside no other option but `-d`. |
 | `-d text\|json` | Default human-readable diagnostics, or JSON Lines on stderr. |
 | `--budget NAME=VALUE` | Set the resource budget `NAME` to `VALUE`, given once per budget; repeatable. The eight names, their defaults and their counting rules are stated at Resource limits. |
 | `-C`, `--codes` | Print every error and warning code the build can report, one per line, on standard output, and exit 0. |
@@ -118,7 +120,7 @@ pf
 
 An entry reference beginning with `-` is read as an option, so it is supplied after a `--` separator, as in `pf -o out -- -guide.md`. The separator ends the options and the one word after it is the entry.
 
-A command line the grammar above does not admit is refused with `E_INVALID_USAGE`: bundling without an entry, two entry references, a text holding a Markdown link that is not that one link alone, two `--pick` occurrences answering one group, `--pick` without an entry, two `--ledger` occurrences, `--ledger` without an entry, `--pick` beside an entry whose title or tooltip requests no open group, a plain path among them, an entry whose title or tooltip holds a tag stating operator marks, which names no preset and would reach the tooltips of the deferring diagram links the run publishes, an undeclared option, an invalid option value, a budget entry Resource limits refuses, an entry reference naming a fragment alone, whose diagnostic names `document#fragment` as the remedy, `-o -`, or a run folder holding any captured source. These failures exit 2. Informational invocations, including bare `pf`, require no entry. Root declarations are source input and follow the diagnostics below. Check mode applies the same invocation and destination validation and publishes nothing.
+A command line the grammar above does not admit is refused with `E_INVALID_USAGE`: bundling without an entry, two entry references, a text holding a Markdown link that is not that one link alone, two `--pick` occurrences answering one group, `--pick` without an entry, two `--ledger` occurrences, `--ledger` without an entry, two `--verify` occurrences, `--verify` beside an entry or any option but `-d`, `--pick` beside an entry whose title or tooltip requests no open group, a plain path among them, an entry whose title or tooltip holds a tag stating operator marks, which names no preset and would reach the tooltips of the deferring diagram links the run publishes, an undeclared option, an invalid option value, a budget entry Resource limits refuses, an entry reference naming a fragment alone, whose diagnostic names `document#fragment` as the remedy, `-o -`, or a run folder holding any captured source. These failures exit 2. Informational invocations, including bare `pf`, require no entry. Root declarations are source input and follow the diagnostics below. Check mode applies the same invocation and destination validation and publishes nothing.
 
 ### Preset listing
 
@@ -767,6 +769,17 @@ Links two sources write to one bundle are two rows, so each row names one writte
 - **Its own bytes:** The ledger records no hash of itself; `ledger.yaml.sha256` holds that one.
 - **What the run never captures:** A document a link names that declares nothing is probed, its frontmatter read and no further byte, so it has no row. A resource, a remote address and a substitution key the run redirected before reading are never opened, and have none.
 - **Secrets and permissions:** A preset holds none, so a ledger holds none.
+
+### Verification
+
+`--verify FOLDER` holds one published run folder to the ledger inside it. It reads a set the caller trusts to be the one published and states nothing about who wrote the ledger. It writes nothing, and standard output stays empty.
+
+- **The digest first:** `ledger.yaml.sha256` is read before the ledger, and the ledger's bytes are held to it: the file must be the line **The digest** states for those bytes. A ledger differing from its digest, or standing with none, is reported and not read.
+- **The ledger read:** The ledger is read under the rules [Frontmatter policy](#frontmatter-policy) reads by and held to the schema its `schema` key numbers, by the build's own reader, before any source or bundle is opened. A ledger that does not parse, states a schema number this build does not read, departs from that schema, or names one bundle or one source twice is refused.
+- **Sources:** Each source the ledger names is resolved from the working directory, as it was for the build, opened as a build opens a source, and its raw bytes hashed. A source path leaving the working directory is refused with `E_SOURCE_OUTSIDE_ROOT` and one reached through a symbolic link with `E_SOURCE_SYMLINK`, as a build refuses them.
+- **Bundles:** Each bundle the ledger names is read from the folder by its file name, as a regular file, and hashed. Every file the folder holds beside the ledger and its digest is compared with the ledger's bundle list, in both directions.
+- **Reports:** Every differing path is reported in a diagnostic of its own, naming that path from the working directory as `source`: the sources in the ledger's order, then its bundles in the ledger's order, then each file the ledger does not name, in name order. `E_LEDGER_MISMATCH` reports a source or bundle whose bytes differ or that is absent, a file the ledger does not name, a ledger differing from its digest or standing with none, and a ledger this build does not read. `E_LEDGER_NOT_FOUND` reports a folder holding no ledger, or a name that is no folder. `E_SOURCE_CHANGED` keeps its one meaning, a source that changed during a build.
+- **Exit status:** An unchanged set exits `0` with both streams empty. Any finding exits `1`. A command line naming `--verify` beside anything but `-d` is invalid usage and exits `2`.
 
 ## Validation scope
 
