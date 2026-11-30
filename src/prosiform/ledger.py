@@ -307,13 +307,14 @@ def ordered_sources(
     each in source order. A written link places what each bundle reading
     it places at it, in ledger bundle order, so one reference placing
     different sources in different bundles, as an alternative's pair
-    does, holds them together. A source no link reading places, should
-    a written link and its placing record part, follows in the order its
-    bundles carry or dispatch it. Each captured source no bundle carries
-    follows, in path order. `budget` is the run's nesting budget.
+    does, holds them together. Only a source some bundle carries lines of
+    stands here; one no link reading places, should a written link and
+    its placing record part, follows in the order the bundles carry it.
+    Each captured source no bundle carries follows, in path order.
+    `budget` is the run's nesting budget.
     """
     placings = [reached(one) for one in bundles]
-    placed: dict[str, str] = {bundles[0].selection.path: bundles[0].name}
+    placed = {bundles[0].selection.path}
     order = list(placed)
     for writer in order:
         links: dict[Located, list[tuple[int, tuple[str, ...]]]] = {}
@@ -325,17 +326,19 @@ def ordered_sources(
                 held = placings[index]
                 for path in held.sent.get(at) or held.rows.get(slot, ()):
                     if path not in placed:
-                        placed[path] = bundles[index].name
+                        placed.add(path)
                         order.append(path)
-    for one, held in zip(bundles, placings, strict=True):
-        for paths in [*held.rows.values(), *held.sent.values()]:
-            for path in paths:
-                placed.setdefault(path, one.name)
-    for path, owner in placed.items():
+    carrying: dict[str, str] = {}
+    for one in bundles:
+        for row, _lines, _slot in carried(one):
+            carrying.setdefault(row.source, one.name)
+    content = [path for path in order if path in carrying]
+    content += [path for path in carrying if path not in content]
+    for path in content:
         if path not in captured:
-            raise Unrecorded(path, owner)
-    rest = sorted(path for path in captured if path not in placed)
-    return [(path, CONTENT) for path in placed] + [(path, METADATA) for path in rest]
+            raise Unrecorded(path, carrying[path])
+    rest = sorted(path for path in captured if path not in content)
+    return [(path, CONTENT) for path in content] + [(path, METADATA) for path in rest]
 
 
 def text(value: str) -> DoubleQuotedScalarString:
