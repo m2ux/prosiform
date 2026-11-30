@@ -12,6 +12,8 @@ The ledger shipped in W02 with its contract held in the design; until the public
 
 | Artifact | What it holds |
 | --- | --- |
+| [w03.md](w03.md) | The planned work item, populated for this delivery |
+| [validation.md](validation.md) | Each test's result at the tested head, `make check`, the review, the folded ledger-matrix change and the change list |
 
 ## Links
 
