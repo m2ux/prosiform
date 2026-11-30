@@ -24,4 +24,5 @@ The ledger shipped in W02 with its contract held in the design; until the public
 | Planned work item | [w03.md](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e03/w03.md) |
 | W02 delivery | [Record](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-11-30-868-i20-e03-w02-cli-publication-and-check) |
 | Prior tasks | [#904](https://github.com/m2ux/prosiform/pull/904), [#906](https://github.com/m2ux/prosiform/pull/906), [#907](https://github.com/m2ux/prosiform/pull/907) |
+| Task pull request | [#908 Public ledger contract and executable example](https://github.com/m2ux/prosiform/pull/908) |
 | Epic review | [#905](https://github.com/m2ux/prosiform/pull/905) |
