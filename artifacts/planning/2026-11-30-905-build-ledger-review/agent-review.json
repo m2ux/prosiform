@@ -38,5 +38,184 @@
         "evidence": "https://github.com/m2ux/prosiform/pull/910"
       }
     ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/905",
+    "head": "0aebef80899901a689e2463163d38cb71b9ca0f6",
+    "base": "0b3747946077cedfa195f2af6207c388122985bb",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-30-905-build-ledger-review/agent-review.json",
+    "reviewer": "independent agent reviewer 2 (read-only)",
+    "reviewed_at": "2026-11-30T13:12:00Z",
+    "scope": "[inspected] (1) Epic issue m2ux/prosiform#868 Proposal and AC1-AC8 (2) Design 9eb8e74137eb3305e84179505173c0b755d5a85d: CLI contract and options table, Build ledger, What the ledger records, Outside the ledger, Verification (3) origin/engineering artifacts/planning/2026-11-26-prosiform-preset-architecture/ledger-contract.md (4) src/prosiform/ledger.py (whole file) (5) src/prosiform/cli.py diff: option grammar, execute, ledger_text, publication/publish_folder, publish_encoded, verify/verified/held_sources/held_bundles, compose/dispatched_links/published_deferrals/deferral, bundle_one (6) src/prosiform/closure.py diff (Redirects.bundled, level_origins), composition.py, provenance.py, metadata.py (_tree/_value/loaded) diffs (7) fixtures/ledger.schema.json against ledger.SHAPE (8) fixtures/ledger/* manifests and expected ledgers (9) checks/runner.py ledger comparison (10) README.md, invocation.md, docs/architecture.md, docs/bundles.md, docs/glossary.md, docs/selection.md, docs/validation.md, fixtures/README.md, example/build-ledger/ [rejected] (1) Two non-contiguous regions of one source carried under one preset set and group (e.g. a composed copy and a brief copy) merge into one content row whose lines span both: the design keys a content entry by source, presets and group and defines lines as first and last line carried. (2) read() detects a source named twice textually only ('./worker.md' beside 'worker.md' passes): only reachable by hand-editing a ledger and its digest. (3) pf --verify . names './ledger.yaml' rather than 'ledger.yaml' in source: cosmetic, the path still resolves from the working directory. (4) A source whose only carried bytes are an absorbed title gets use 'metadata' (carried() skips an empty line list): a title-only document is an empty-section edge case. (5) metadata._value builds a Python dict, so a ledger mapping with keys true and 1 would collapse: only reachable in a hand-written budgets mapping. (6) verify reads the digest, ledger, sources and bundles without a byte bound: inputs are the caller's own published set. (7) Fixture links-from-two-sources orders task.md before guide.md although guide.md's reference is written first: consistent with reading 'placement order' as the bundle's content order; the related dispatch-without-brief case is reported as a finding instead. [excluded] none",
+    "criteria": "[AC1] [evidence] ledger-contract.md on origin/engineering maps each feature to a field or an exclusion and lists frozen controls; fixtures/ledger.schema.json states every field; Outside the ledger clauses (runtime, warnings, line numbers) observed absent from every ledger produced. [holds] true [AC2] [evidence] Ran --ledger over 9 scratch trees (dispatch, brief, picks, choice groups with mixed-case names, run-scoped and stub pairs, also-coalesced levels and pairs, deferrals, deferred directives, diagram dispatch and deferral, parallel set, parent-segment entry); -c output byte-identical to the published ledger in every tree; test_ledger.py passes. Facts are deterministic, but a picking dispatch's level/model is misreported or crashes the run (findings 1 and 2). [holds] false [AC3] [evidence] cross.sh compared bundles with and without --ledger in 7 trees: bundles, diagnostics and folders identical apart from ledger files; fixture a-ledger-leaves-the-bundles-unchanged passes. Exception: finding 1, where --ledger changes the exit status from 0 to 4. [holds] false [AC4] [evidence] Failing run (output-bytes=10) writes no folder and leaves an earlier set with its ledger intact; read-only -o refuses with E_PUBLICATION_FAILED exit 3 and writes nothing; publish_folder stages ledger and digest with the bundles in one swap; make check passes. [holds] true [AC5] [evidence] -c --ledger writes the ledger to stdout byte-identical to the published one, publishes nothing; a failing check writes nothing to stdout; stdout to /dev/full gives E_PUBLICATION_FAILED exit 3. [holds] true [AC6] [evidence] invocation.md, docs/bundles.md, docs/validation.md, glossary, architecture and example/build-ledger README agree with the observed behaviour; ran the example's four commands, including the trial ledger diff the README describes; make invocation passes. [holds] true [AC7] [evidence] --verify reported a changed source, changed bundle, symlinked source (E_SOURCE_SYMLINK), symlinked bundle, absolute source path (E_SOURCE_OUTSIDE_ROOT), extra file and extra directory, each by its path in the stated order; missing folder and missing ledger give E_LEDGER_NOT_FOUND; unchanged sets exit 0 with empty streams; invalid combinations exit 2. [holds] true [AC8] [evidence] One dispatch row per written link (including parallel and diagram links), one brief row per dispatch naming a brief, one deferral row per deferring link and deferred directive, substitution rows with scope document/run and kinds routing/stand-in observed. A brief row's target drops the dispatched fragment (finding 4). [holds] true",
+    "validation": "(1) [command] make check PROSIFORM_BUILD=\"uv run --project <scratch clone>/src --frozen pf\" (scratch clone at head) [result] exit 0; 2299 + 1521 tests passed; corpus 929 fixtures held (2) [command] pf --ledger -o out entry.md; pf -c --ledger entry.md; pf --ledger -o out '[Review](entry.md \"trial\")'; pf --verify out/entry.bundles (example/build-ledger copy) [result] as README states; sha256sum -c passes; check ledger byte-identical (3) [command] cross.sh (publish with and without --ledger, -c --ledger, verify) over trees t1,t3,t4,t5,t6,t7,t8,t9 [result] bundles, diagnostics and check ledger identical except t1 (finding 1) (4) [command] t1: worker.md default level 'unmapped', alternatives alpha and beta level 'light'; pf --ledger -o xa entry.md vs pf -o xb entry.md [result] --ledger exit 4 E_UNEXPECTED_INTERNAL_ERROR KeyError('unmapped'); plain run exit 0 (5) [command] t1: alternatives with levels light/default, and both light; pf -c --ledger entry.md [result] dispatch row states level judgement, model big-model; bundle publishes small-model for the alternatives (6) [command] tampering: edited source, appended to bundle, extra file and directory, symlinked source and bundle, absolute and './' source paths with digest recomputed [result] each reported as the design states (7) [command] pf -c --ledger entry.md > /dev/full; pf --ledger -o <read-only dir>; --budget output-bytes=10 over earlier set [result] exit 3, exit 3 with nothing written, exit 1 with earlier set intact (8) [command] pf --ledger --ledger x; pf --ledger; pf --ledger -v; pf --verify a --verify b; pf --verify d -o x; pf --ledger -v entry.md [result] exit 2 for all but the last, which prints the version and exits 0",
+    "findings": [
+      {
+        "description": "A picking dispatch whose target's default level is not in the run's level map, while every alternative states a mapped level, crashes the run under --ledger with E_UNEXPECTED_INTERNAL_ERROR (exit 4). The same command without --ledger publishes and exits 0. ledger.dispatch computes the row's level from the link's own tags, without the alternatives, then looks it up in the run's level map. Expected: same bundles, diagnostics and exit status with --ledger as without it (Build ledger, Unchanged bundles; AC3), with the row's level and model those the alternatives share.",
+        "severity": "blocking",
+        "disposition": "open",
+        "file": "src/prosiform/ledger.py",
+        "line": 449,
+        "reproduction": "entry.md: frontmatter default.levels {judgement: big-model, light: small-model}; body 'Run [⇉ Check](worker.md \"?\").'. worker.md: default.level unmapped; alpha {choice: ..., level: light, subst pairs slot.md: a.md}; beta {choice: ..., level: light, subst pairs slot.md: b.md}; body 'Read the [component](slot.md).'; a.md and b.md declare prosiform: {}. 'pf -o xb entry.md' exits 0 and publishes both alternatives 'on small-model'; 'pf --ledger -o xa entry.md' and 'pf -c --ledger entry.md' exit 4: unexpected internal error: KeyError('unmapped'). Tree: scratchpad d18/review2/t1."
+      },
+      {
+        "description": "A picking dispatch's row records the level and model of the target's default level, not those its alternatives publish. Design (What the ledger records, dispatches): 'its row's level and model are those its alternatives share, absent where they differ'. The ledger misreports the model the build published on the dispatch lines.",
+        "severity": "blocking",
+        "disposition": "open",
+        "file": "src/prosiform/ledger.py",
+        "line": 449,
+        "reproduction": "Tree t1 with worker.md default.level judgement and alpha level light (beta none): 'pf -c --ledger entry.md' writes the dispatch row 'level: judgement, model: big-model'; the bundle publishes alpha 'on small-model' and beta 'on big-model'; expected: no level or model on the row. With both alpha and beta at level light: the row still says 'judgement'/'big-model' while both dispatch lines publish 'on small-model'; expected 'light'/'small-model'. The per-alternative bundle rows are correct."
+      },
+      {
+        "description": "Source order departs from the Order clause when a dispatch with no brief precedes a later included source. The clause orders sources as 'the entry, then each source at the first reference naming it, a dispatch's among them'. ordered_sources keys a dispatched target's slot from the dispatched bundle, which is processed after the whole entry bundle, so the target comes after every source the entry bundle carries.",
+        "severity": "nonblocking",
+        "disposition": "open",
+        "file": "src/prosiform/ledger.py",
+        "line": 243,
+        "reproduction": "entry.md body 'Read [first](a.md). Then run [⇉ Work](w.md). Then read [second](b.md).'; w.md links c.md; all declare prosiform: {}. 'pf -c --ledger entry.md' lists sources entry.md, a.md, b.md, w.md, c.md; the clause gives entry.md, a.md, w.md, b.md, c.md. Tree: scratchpad d18/review2/t2."
+      },
+      {
+        "description": "A brief row's target is the brief's document without the dispatched fragment, so it differs from the dispatch it belongs to when that dispatch names a section. The design states the brief row records 'the dispatched target'. Two section dispatches into one document carry brief rows that cannot be told apart by target.",
+        "severity": "nonblocking",
+        "disposition": "open",
+        "file": "src/prosiform/ledger.py",
+        "line": 428,
+        "reproduction": "entry.md body 'Run [⇉ Work](task.md#work).'; task.md default.brief '#brief' with sections Brief and Work. 'pf -c --ledger entry.md' writes briefs target 'task.md' beside dispatches target 'task.md#work'. Tree: scratchpad d18/review2/t9."
+      },
+      {
+        "description": "--ledger beside -v, -C or -h with an entry is accepted: the informational response is printed, exit 0, and no ledger is written. ledger-contract.md (Invocation) states '--ledger beside them is invalid usage'. The design's CLI clause lists only '--ledger without an entry', so the two contract texts disagree on this point.",
+        "severity": "nonblocking",
+        "disposition": "open",
+        "file": "src/prosiform/cli.py",
+        "line": 5588,
+        "reproduction": "'pf --ledger -v entry.md' prints 'pf 0.38.0 (prosiform-markdown)' and exits 0; 'pf --ledger -C entry.md' and 'pf --ledger -h entry.md' likewise exit 0. 'pf --ledger -v' (no entry) exits 2."
+      }
+    ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/905",
+    "head": "afc862faa5956f82fa18c719231cfd9cd9becdd6",
+    "base": "0b3747946077cedfa195f2af6207c388122985bb",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-30-905-build-ledger-review/agent-review.json",
+    "reviewer": "independent agent reviewer 2 (read-only), fix re-check",
+    "reviewed_at": "2026-11-30T13:40:00Z",
+    "scope": "[inspected] (1) Change 0aebef80899901a689e2463163d38cb71b9ca0f6..afc862faa5956f82fa18c719231cfd9cd9becdd6 (PR #911): src/prosiform/ledger.py (shared_level, briefs, written_links, placements, ordered_sources), src/prosiform/cli.py (informational options beside --ledger), new tests in src/tests/test_ledger.py and src/tests/test_cli.py, fixture fixtures/ledger/a-picking-dispatch-records-the-level-its-alternatives-share, doc repins to design d7e89248c882b6b424ad742063d0ae3e183cc3cc (2) Design diff 9eb8e74..d7e8924: --ledger never beside -C, -v or -h (options table and invalid-usage list) (3) The five findings of agent-review-2.json, re-run on a build of the new head (scratch clone repo2, since uv writes src/.venv) [rejected] (1) placements() calls list.index(sent.link.at) and would raise ValueError if a carried dispatch link were missing from its writer's re-read regions: no crash in trees covering composed sections, briefs, substituted writers, grouped sections, blockquotes, table cells and Mermaid dispatches (u1, u4, t3-t9, example). [excluded] none",
+    "criteria": "[AC1] [evidence] Unchanged by the fix; the design revision d7e8924 adds the informational-option rule. [holds] true [AC2] [evidence] Picking dispatch levels are now correct (t1, three variants). The ledger is deterministic and the check ledger is byte-identical in every tree. Source order is still off in one case (new finding N1, nonblocking). [holds] true [AC3] [evidence] cross2.sh over t1-t9, u1, u3, u4 and the example: bundles, diagnostics and exit status are identical with and without --ledger, including t1 with an unmapped default level (previously exit 4). [holds] true [AC4] [evidence] Publication path unchanged by the fix; make check at the new head. [holds] true [AC5] [evidence] -c --ledger is byte-identical to the published ledger in every tree re-run. [holds] true [AC6] [evidence] invocation.md, the -h text and docs agree with the -C/-v/-h refusal and pin d7e8924; the example still runs and verifies. [holds] true [AC7] [evidence] verify exit 0 on every unchanged set re-run; verification code unchanged by the fix. [holds] true [AC8] [evidence] Brief rows now name the dispatched target with its fragment (t9). [holds] true",
+    "validation": "(1) [command] git clone at afc862f into scratch repo2; uv run --project repo2/src --frozen pf -v [result] pf 0.38.0 (prosiform-markdown) (2) [command] t1 (worker default level unmapped, alpha and beta level light): cross2.sh entry.md [result] all three runs exit 0; bundles and diagnostics identical; dispatch row level light, model small-model; verify exit 0 (3) [command] t1 (default judgement, both light) and (alpha judgement, beta light): pf -c --ledger entry.md [result] row light/small-model; row with no level or model; matches the published dispatch lines (4) [command] t2: pf -c --ledger entry.md [result] sources entry.md, a.md, w.md, b.md, c.md (5) [command] t9: pf -c --ledger entry.md [result] briefs target task.md#work beside dispatch target task.md#work (6) [command] pf --ledger -v|-C|-h entry.md; pf --ledger -v; pf -v entry.md; pf --ledger -c entry.md [result] exit 2 E_INVALID_USAGE for the first three and the fourth; plain -v exits 0; ledger check exits 0 (7) [command] cross2.sh over t3, t4 (--pick claude), t5, t6, t7, t8, u1, u3, u4 and example/build-ledger [result] all exit 0; bundles and diagnostics identical with and without --ledger; check ledger identical; verify exit 0 (8) [command] make check with PROSIFORM_BUILD on repo2 [result] exit 0; 2318 + 1523 tests passed; corpus, conformance, independence and invocation checks passed",
+    "findings": [
+      {
+        "description": "Original finding 1: --ledger crashed a picking dispatch over an unmapped default level (exit 4 vs 0).",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "file": "src/prosiform/ledger.py",
+        "line": 493,
+        "reproduction": "t1 with default.level unmapped and both alternatives level light: --ledger, plain and -c --ledger all exit 0 with identical bundles and diagnostics.",
+        "evidence": "https://github.com/m2ux/prosiform/blob/afc862faa5956f82fa18c719231cfd9cd9becdd6/src/tests/test_ledger.py#L814"
+      },
+      {
+        "description": "Original finding 2: a picking dispatch row recorded the target's default level and model instead of those its alternatives share.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "file": "src/prosiform/ledger.py",
+        "line": 493,
+        "reproduction": "t1: both alternatives light gives the row light/small-model; alternatives at different levels give a row with no level or model.",
+        "evidence": "https://github.com/m2ux/prosiform/blob/afc862faa5956f82fa18c719231cfd9cd9becdd6/src/tests/test_ledger.py#L793"
+      },
+      {
+        "description": "Original finding 3: a dispatch target with no brief was ordered after every source the entry bundle carries.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "file": "src/prosiform/ledger.py",
+        "line": 257,
+        "reproduction": "t2 now lists entry.md, a.md, w.md, b.md, c.md.",
+        "evidence": "https://github.com/m2ux/prosiform/blob/afc862faa5956f82fa18c719231cfd9cd9becdd6/src/tests/test_ledger.py#L834"
+      },
+      {
+        "description": "Original finding 4: a brief row's target dropped the dispatched fragment.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "file": "src/prosiform/ledger.py",
+        "line": 486,
+        "reproduction": "t9 brief row target is task.md#work.",
+        "evidence": "https://github.com/m2ux/prosiform/blob/afc862faa5956f82fa18c719231cfd9cd9becdd6/src/tests/test_ledger.py#L884"
+      },
+      {
+        "description": "Original finding 5: --ledger beside -v, -C or -h with an entry was accepted.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "file": "src/prosiform/cli.py",
+        "line": 5602,
+        "reproduction": "pf --ledger -v|-C|-h entry.md now exit 2 E_INVALID_USAGE; the design d7e8924 states the rule.",
+        "evidence": "https://github.com/m2ux/prosiform/blob/afc862faa5956f82fa18c719231cfd9cd9becdd6/src/tests/test_cli.py#L481"
+      },
+      {
+        "description": "N1 (introduced by the new placement logic): a dispatch target is inserted directly after its writer, so a dispatch written by an included source goes ahead of a later reference the entry itself writes. That source's own included link still comes after it, so one writer's links are split around another source's reference. The Order clause reads each placed source's content in placement order (entry's references first, then the content of what they place). The result matches neither that reading nor bundle carry order (entry, r.md, d.md, z.md, q.md). Old head gave entry, r.md, z.md, q.md, d.md, which was also wrong.",
+        "severity": "nonblocking",
+        "disposition": "open",
+        "file": "src/prosiform/ledger.py",
+        "line": 285,
+        "reproduction": "entry.md body 'Read [r](r.md). Run [⇉ Q](q.md).'; r.md body 'Run [⇉ D](d.md) and read [z](z.md).'; q.md, d.md, z.md declare prosiform: {}. 'pf -c --ledger entry.md' lists sources entry.md, r.md, d.md, q.md, z.md; the clause gives entry.md, r.md, q.md, d.md, z.md. Tree: scratchpad d18/review2/u3. A larger instance is u1 (deep.md and helper.md ahead of q.md and t.md; z.md last)."
+      }
+    ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/905",
+    "head": "6c81d156794c6a03f5bb78380b11c3c6bd5e1d90",
+    "base": "0b3747946077cedfa195f2af6207c388122985bb",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-30-905-build-ledger-review/agent-review.json",
+    "reviewer": "independent agent reviewer 2 (read-only), fix re-check 3",
+    "reviewed_at": "2026-11-30T14:10:00Z",
+    "scope": "[inspected] (1) Change afc862faa5956f82fa18c719231cfd9cd9becdd6..6c81d156794c6a03f5bb78380b11c3c6bd5e1d90 (PR #912): src/prosiform/ledger.py (ordered_sources rewrite, written_links, replaced_headings, reached, carried), src/prosiform/cli.py (Bundled.mapping) (2) The 13 new or changed fixtures under fixtures/ledger/, including the changed expected ledger of links-from-two-sources-to-one-bundle-are-two-rows (3) Finding N1 of agent-review-2-fix.json (4) Design d7e89248c882b6b424ad742063d0ae3e183cc3cc, Build ledger — Order [rejected] (1) written_links parses each writer once per bundle and recomputes the bundle mapping per region: a cost only, with no effect on output. (2) A source no link reading places falls back to the order the bundles carry it: no tree built here (reference-style links with definitions outside the selected section, include cycles, Mermaid click links, grouped members, composed copies under routing presets, run-scoped pairs in dispatched bundles, picks) reached the fallback. [excluded] none",
+    "criteria": "[AC2] [evidence] Source order now follows the Order clause in every tree, by hand derivation: t1-t9, u1-u4, v1, v2 and the example. The check ledger is byte-identical to the published one throughout. [holds] true [AC3] [evidence] cross3.sh over 16 trees: bundles, diagnostics and exit status are identical with and without --ledger. [holds] true [AC5] [evidence] -c --ledger is byte-identical to the published ledger in every tree. [holds] true [AC7] [evidence] --verify exits 0 on every unchanged set. [holds] true",
+    "validation": "(1) [command] git clone at 6c81d15 into scratch repo3; uv run --project repo3/src --frozen pf -v [result] pf 0.38.0 (prosiform-markdown) (2) [command] runall.sh: cross3.sh over t1-t9, u1-u4 and example/build-ledger [result] every run exits 0; bundles, diagnostics and check ledger identical; verify exit 0 (3) [command] u3 (N1 repro): pf -c --ledger entry.md [result] sources entry.md, r.md, q.md, d.md, z.md (4) [command] u1 (composition, substitution-routed writer with a dispatch, brief carrying a dispatch, blockquote and table-cell dispatches) [result] entry, lib, real, boss, q, x, t, work, y, deep, z, helper: equal to a hand derivation of the Order clause (5) [command] v1 (reference-style link with its definition outside the selected section, include cycle c1<->c2): cross3.sh [result] identical runs; order entry, lib, b, c1, x, c2, d as the clause gives (6) [command] v2 (Mermaid click include and dispatch, grouped members, subst-routed link, composed copy under a routing preset): cross3.sh [result] identical runs; order entry, m1, beta, m2, real, k, pfast, p, j as the clause gives (the composed copy is carried first, so pfast precedes p) (7) [command] make check with PROSIFORM_BUILD on repo3 [result] exit 0; 2318 + 1549 tests passed; corpus, conformance, independence and invocation checks passed",
+    "findings": [
+      {
+        "description": "N1: a dispatch written by an included source was placed ahead of a later reference the entry itself writes.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "file": "src/prosiform/ledger.py",
+        "line": 344,
+        "reproduction": "u3 now lists entry.md, r.md, q.md, d.md, z.md, as the Order clause gives.",
+        "evidence": "https://github.com/m2ux/prosiform/blob/6c81d156794c6a03f5bb78380b11c3c6bd5e1d90/fixtures/ledger/a-dispatch-a-referenced-source-writes-follows-the-entry-s-own/manifest.toml"
+      },
+      {
+        "description": "Changed expected ledger of links-from-two-sources-to-one-bundle-are-two-rows: guide.md now stands before task.md. This is right under the Order clause: entry.md names guide.md#steps before it writes the dispatch to task.md. Recorded as a check, not a defect.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "file": "fixtures/ledger/links-from-two-sources-to-one-bundle-are-two-rows/expected/ledger.yaml",
+        "line": 27,
+        "reproduction": "source/entry.md body: 'Read [the steps](guide.md#steps), then [⇉ Review](task.md \"now\").'",
+        "evidence": "https://github.com/m2ux/prosiform/blob/6c81d156794c6a03f5bb78380b11c3c6bd5e1d90/fixtures/ledger/links-from-two-sources-to-one-bundle-are-two-rows/expected/ledger.yaml"
+      },
+      {
+        "description": "N2 (introduced by #912): TITLE_HOLDERS was inserted between DIGEST_FILE and its docstring. DIGEST_FILE now has no docstring, and TITLE_HOLDERS is followed by two string literals, the second describing the digest file. This is cosmetic, with no behaviour effect.",
+        "severity": "nonblocking",
+        "disposition": "open",
+        "file": "src/prosiform/ledger.py",
+        "line": 72,
+        "reproduction": "src/prosiform/ledger.py lines 70-74 at 6c81d15: 'DIGEST_FILE = ...', blank line, 'TITLE_HOLDERS = (...)', '\"\"\"The generated headings that absorb a document's title.\"\"\"', '\"\"\"The ledger digest's name within the run's folder.\"\"\"'."
+      }
+    ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/905",
+    "head": "90fc2ee309058729bb1ab732c2058d45be6d1b5e",
+    "base": "0b3747946077cedfa195f2af6207c388122985bb",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-30-905-build-ledger-review/agent-review.json",
+    "reviewer": "claude-opus-5-5 (coordinator)",
+    "reviewed_at": "2026-11-30T16:15:00Z",
+    "scope": "[change] 6c81d156794c6a03f5bb78380b11c3c6bd5e1d90..90fc2ee309058729bb1ab732c2058d45be6d1b5e (PR #913): src/prosiform/ledger.py, one docstring moved back under DIGEST_FILE; TITLE_HOLDERS keeps its own docstring. [findings_fixed] (1) N2 [inspected] git diff 6c81d15..90fc2ee (1 file, 1 insertion, 1 deletion) and the resulting module-level constants at 90fc2ee lines 68-76. [rejected] none [excluded] none",
+    "criteria": "[AC1-AC8] Unaffected: the change moves a docstring and alters no executable statement; criteria evidence stands as recorded at 6c81d15.",
+    "validation": "(1) [command] git diff --stat 6c81d15 90fc2ee [result] src/prosiform/ledger.py | 2 +- (2) [command] git show 90fc2ee:src/prosiform/ledger.py (lines 68-76) [result] DIGEST_FILE and TITLE_HOLDERS each followed by their own docstring",
+    "findings": [
+      {
+        "description": "N2: TITLE_HOLDERS inserted between DIGEST_FILE and its docstring left DIGEST_FILE undocumented and two string literals after TITLE_HOLDERS.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "file": "src/prosiform/ledger.py",
+        "line": 72,
+        "evidence": "https://github.com/m2ux/prosiform/pull/913"
+      }
+    ]
   }
 ]
