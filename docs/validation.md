@@ -73,11 +73,11 @@ Diagnostics go to standard error. `-d json` emits one JSON object per line, and 
 
 ## What a run refuses
 
-Each check below ends the run before anything is written, under the code it names. The fixture corpus's [catalogues](../fixtures/README.md#the-catalogues) state the [design](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) clause behind each code.
+Each check below ends the run before anything is written, under the code it names. The fixture corpus's [catalogues](../fixtures/README.md#the-catalogues) state the [design](https://github.com/m2ux/prosiform/blob/aaf5317a5014739da27617ee4e9775f9bcba3a16/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) clause behind each code.
 
 | Check | Code | Exit |
 | --- | --- | --- |
-| A command line the grammar does not admit, an invalid entry selector or pick, a preset disagreement, a `subst` rule within one preset, or explicit off-entry run-configuration activation | `E_INVALID_USAGE` | `2` |
+| A command line the grammar does not admit, an invalid entry selector or pick, a preset disagreement, a `subst` rule within one preset, two values for one level or key in a preset flattened with its imports, or explicit off-entry run-configuration activation | `E_INVALID_USAGE` | `2` |
 | Several alternatives in one local group, a relevant group missing its member or requested entry pick, a dispatch leaving several groups open, or a brief depending on its open group | `E_ALTERNATIVE_UNRESOLVED` | `2` |
 | An entry outside the profile's suffixes | `E_UNSUPPORTED_ENTRY_SUFFIX` | `1` |
 | An entry written as an absolute or drive path, or with a scheme or authority | `E_SOURCE_OUTSIDE_ROOT` | `1` |
@@ -85,12 +85,12 @@ Each check below ends the run before anything is written, under the code it name
 | A source that cannot be opened or read | `E_SOURCE_ACCESS` | `1` |
 | A source that is not UTF-8 | `E_INVALID_ENCODING` | `1` |
 | Frontmatter that is not one safe YAML mapping, or has no closer | `E_INVALID_FRONTMATTER`, `E_UNTERMINATED_FRONTMATTER` | `1` |
-| A `prosiform` declaration outside its grammar, malformed choice group or choice mapping, colliding alternative names, a reserved preset name beginning with `?`, or invalid `stub`, `level` or `levels` | `E_INVALID_CONVERSION_METADATA` | `1` |
+| A `prosiform` declaration outside its grammar, malformed choice group or choice mapping, colliding alternative names, a reserved preset name beginning with `?`, invalid `stub`, `level` or `levels`, a malformed `imports` list or entry, an import naming an impure preset or one two declarations match, or a stub receiving imported pairs without run scope | `E_INVALID_CONVERSION_METADATA` | `1` |
 | A dispatch whose target's [level](dispatch.md#models) the entry's level map names no model for | `E_LEVEL_UNMAPPED` | `1` |
 | A `level` in force for the run's entry | `E_LEVEL_ON_ENTRY` | `1` |
 | Explicit selection of a `stub` off the compilation entry, also on a cached source | `E_STUB_OFF_ENTRY` | `1` |
 | Two depths for one group | `E_GROUP_CONFLICT` | `1` |
-| A target, a fragment's heading, or the prosiform declaration a preset listing requires, that does not exist | `E_TARGET_NOT_FOUND` | `1` |
+| A target, a fragment's heading, the prosiform declaration a preset listing requires, or an import's document or named preset, that does not exist | `E_TARGET_NOT_FOUND` | `1` |
 | A fragment naming a heading two headings share, or one inside a container | `E_AMBIGUOUS_SOURCE_HEADING`, `E_NESTED_SECTION_TARGET` | `1` |
 | Raw HTML in selected content, outside a [command block](sources.md#the-profile) | `E_RAW_HTML` | `1` |
 | A construct the profile does not support, an invalid source selector, an operator or directive refused, a composition cycle | `E_UNSUPPORTED_CONSTRUCT` | `1` |
@@ -98,6 +98,7 @@ Each check below ends the run before anything is written, under the code it name
 | A heading beyond H6 | `E_HEADING_DEPTH_OVERFLOW` | `1` |
 | Distinct dispatch selections using one heading, or an authored child heading equal to a composed destination section | `E_HEADING_COLLISION` | `1` |
 | A chain of dispatches returning to a bundle already on it | `E_DISPATCH_CYCLE` | `1` |
+| A chain of preset imports returning to a preset already on it | `E_IMPORT_CYCLE` | `1` |
 | A budget crossed, or a numeric scalar beyond its ceiling | `E_RESOURCE_LIMIT` | `1` |
 | A boundary that absorbs one region into another | `E_UNSAFE_BUNDLE_BOUNDARY` | `1` |
 | A source that changed before publication | `E_SOURCE_CHANGED` | `1` |

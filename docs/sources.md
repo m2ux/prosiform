@@ -54,6 +54,7 @@ The block is one YAML 1.2 Core mapping. Malformed YAML, a root that is not a map
 | `brief` | one fragment naming a heading of the declaring document, as `"#given"`, which a dispatch of the document carries into the bundle dispatching it |
 | `level` | one non-empty string holding no line break, the capability level the document's work needs, a word the workflow chooses |
 | `levels` | a mapping of each level to a model name, each a non-empty string holding no line break, which the run's entry puts in force as the run's level map |
+| `imports` | a list of entries, each a mapping of exactly `path` and `preset`, each a non-empty string holding no line break, naming one preset whose `levels` and `subst` pairs flatten into this one |
 
 `brief: "#given"` names the section a dispatch selecting the preset carries as its [brief](dispatch.md#briefs): bundled into the dispatching bundle as a `↳` composition of it is, in a sub-section lifted from the dispatch around the dispatch line, its lead content above the line and its child sections beneath it, so the dispatching agent reads it before it hands the bundle on. A value that is not such a fragment, `other.md#given` among them, fails the run with `E_INVALID_CONVERSION_METADATA` naming the field, and a fragment naming a heading the document lacks fails the dispatch carrying it with `E_TARGET_NOT_FOUND`.
 

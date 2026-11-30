@@ -1,5 +1,10 @@
 """The human-readable layout of decoded declaration listings."""
 
+from pathlib import Path
+
+from test_cli import invoke, written
+from test_import_capture import tree
+
 from prosiform.diagnostics import Location
 from prosiform.listing import render
 from prosiform.metadata import Conversion, Membership, Preset, Subst
@@ -71,3 +76,70 @@ def test_the_unnamed_group_has_a_role_heading_and_no_invented_identifier() -> No
 
 def test_an_implicit_default_has_no_empty_role_sections() -> None:
     assert render("empty.md", Conversion(declared=True)) == "empty.md\n\ndefault\n"
+
+
+def test_a_listing_names_each_import_and_the_settings_held_through_it(
+    tmp_path: Path,
+) -> None:
+    tree(tmp_path, "proposed")
+    written(
+        tmp_path,
+        "worker.md",
+        "---\nprosiform:\n  default:\n    level: judgement\n"
+        "    subst: {pairs: [{subject.md: shared/rules.md}]}\n"
+        "    imports:\n"
+        "      - {path: shared/settings.md, preset: strict}\n"
+        "      - {path: shared/settings.md, preset: models}\n---\n# Worker\n",
+    )
+    before = sorted(path.name for path in tmp_path.iterdir())
+    run = invoke("--presets", "worker.md", cwd=tmp_path)
+    assert run.status == 0, run.stderr
+    assert run.stderr == ""
+    assert run.stdout == (
+        "worker.md\n\ndefault\n"
+        "  subst  document\n"
+        "  subject.md -> shared/rules.md\n"
+        "  level  judgement\n"
+        "  import  shared/settings.md strict\n"
+        "  import  shared/settings.md models\n"
+        "  levels  judgement -> gpt-6.1-sol  shared/settings.md models\n"
+        "  rules.md -> strict-rules.md  shared/settings.md strict\n"
+    )
+    assert sorted(path.name for path in tmp_path.iterdir()) == before
+
+
+def test_a_listing_refuses_an_import_as_a_run_does(tmp_path: Path) -> None:
+    written(
+        tmp_path,
+        "worker.md",
+        "---\nprosiform:\n  default:\n    imports:\n"
+        "      - {path: absent.md, preset: strict}\n---\n# Worker\n",
+    )
+    run = invoke("-d", "json", "--presets", "worker.md", cwd=tmp_path)
+    assert run.status == 1
+    assert run.stdout == ""
+    [refusal] = run.diagnostics()
+    assert refusal["code"] == "E_TARGET_NOT_FOUND"
+    assert refusal["location"] == {"file": "worker.md", "line": 5, "column": 9}
+
+
+def test_a_setting_stated_alike_locally_and_through_an_import_lists_each_declaration(
+    tmp_path: Path,
+) -> None:
+    tree(tmp_path, "proposed")
+    written(
+        tmp_path,
+        "worker.md",
+        "---\nprosiform:\n  default:\n"
+        "    subst: {pairs: [{shared/rules.md: strict-rules.md}]}\n"
+        "    imports: [{path: shared/settings.md, preset: strict}]\n---\n# Worker\n",
+    )
+    run = invoke("--presets", "worker.md", cwd=tmp_path)
+    assert run.status == 0, run.stderr
+    assert run.stdout == (
+        "worker.md\n\ndefault\n"
+        "  subst  document\n"
+        "  shared/rules.md -> strict-rules.md\n"
+        "  import  shared/settings.md strict\n"
+        "  rules.md -> strict-rules.md  shared/settings.md strict\n"
+    )

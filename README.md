@@ -1,7 +1,7 @@
 # <img src="docs/images/prosiform-mark.svg" alt="" height="32"> Prosiform
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Profile: prosiform-markdown](https://img.shields.io/badge/profile-prosiform--markdown-blue.svg)](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md)
+[![Profile: prosiform-markdown](https://img.shields.io/badge/profile-prosiform--markdown-blue.svg)](https://github.com/m2ux/prosiform/blob/aaf5317a5014739da27617ee4e9775f9bcba3a16/artifacts/planning/2026-10-17-prosiform-v1/design.md)
 [![CommonMark](https://img.shields.io/badge/CommonMark-based-lightgrey.svg)](https://commonmark.org/)
 
 A bundler for instruction sets written as linked Markdown. Give it a document or a section; it returns that content and the linked sources it reaches as validated bundles.
@@ -43,7 +43,7 @@ pf -v
 
 ### Substitution Metadata
 
-Prosiform 0.39.0 uses `subst: {scope: run, pairs: [...]}`; document scope may omit `scope`. List-shaped `subst` is refused. [Sources](docs/sources.md#frontmatter) owns the grammar. Use a pinned source revision and locked build when reproducing the [shared-profile example](docs/selection.md#shared-profile-binding).
+Prosiform 0.39.0 uses `subst: {scope: run, pairs: [...]}`; document scope may omit `scope`. List-shaped `subst` is refused. A preset's `imports` list, each entry as `{path: shared/settings.md, preset: strict}`, flattens another preset's `levels` and `subst` pairs into it, as [Invocation](invocation.md#conversion-metadata) states. [Sources](docs/sources.md#frontmatter) owns the grammar. Use a pinned source revision and locked build when reproducing the [shared-profile example](docs/selection.md#shared-profile-binding).
 
 ## Usage
 

@@ -1,0 +1,16 @@
+description = "Two imports of one receiving preset mapping one key to two substitutes are refused with E_INVALID_USAGE at the first declaration in path and declaration order, and the run publishes nothing."
+
+clauses = ["Preset imports — Equal values coalesce, unequal ones refuse"]
+
+[invocation]
+cwd = "source"
+arguments = ["imported-conflict.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["rules.md -> strict-rules.md", "rules.md -> lenient-rules.md"]
+location = {file = "settings.md", line = 9, column = 11}

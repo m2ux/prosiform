@@ -8,7 +8,7 @@ Each page covers one part of a run, and they read in the order a run happens.
 
 | Page | Answers |
 | --- | --- |
-| [Contract design](https://github.com/m2ux/prosiform/blob/25b9048ed3bb710ee428c76492fa15ce772732c0/artifacts/planning/2026-10-17-prosiform-v1/design.md) | The pinned contract implemented by this build, covering link entries, explicit link-title preset selection and alternatives |
+| [Contract design](https://github.com/m2ux/prosiform/blob/aaf5317a5014739da27617ee4e9775f9bcba3a16/artifacts/planning/2026-10-17-prosiform-v1/design.md) | The pinned contract implemented by this build, covering link entries, explicit link-title preset selection and alternatives |
 | [Architecture](architecture.md) | The whole run, and where each of the pages below fits |
 | [Sources](sources.md) | What a source is, how its declaration and presets select it, and what confines a run |
 | [References](references.md) | Which links are dependencies, which are text, and what an operator states |
