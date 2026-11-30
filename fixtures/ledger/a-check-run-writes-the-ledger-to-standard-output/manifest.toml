@@ -1,0 +1,27 @@
+description = "A check run asked for its ledger writes to standard output the ledger the same command line without -c publishes, and writes no bundle, no ledger and no digest."
+
+clauses = [
+  "Build ledger — Check mode",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["-c", "--ledger", "-o", "bundles", "[Run](entry.md \"recorded\")"]
+
+[expected]
+exit_status = 0
+
+[expected.ledger]
+file = "expected/ledger.yaml"
+to = "stdout"
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_SUBST_USED"
+resolved = "recorded-review.md"
+source = "review.md"
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_PRESET_UNUSED"
+source = "worker.md"

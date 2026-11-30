@@ -43,6 +43,7 @@ from runner import (
     BUNDLE_SUFFIX,
     DIAGNOSTICS,
     EXIT_STATUS,
+    LEDGER,
     RUN_FOLDER_SUFFIX,
     STDOUT_TEXT,
     BuildNotConfigured,
@@ -56,7 +57,8 @@ class Drift(Enum):
     """The categories a moved output falls in, each holding its report label.
 
     `STATUS` holds a run whose exit status differs from the manifest's;
-    `STREAMS` one whose diagnostics or standard output differ; `LAYOUT` one
+    `STREAMS` one whose diagnostics, standard output or ledger differ, a
+    ledger recording every bundle's hash so no bundle moves alone; `LAYOUT` one
     writing another number of bundles than the manifest declares, or
     writing them outside one folder of its own; `NAMES` one writing the
     declared number of bundles under another name. The last four hold a run
@@ -113,7 +115,7 @@ def classify(result: Result, fixture: Path) -> Drift:
     named = {one.expectation for one in result.differences}
     if EXIT_STATUS in named:
         return Drift.STATUS
-    if named & {DIAGNOSTICS, STDOUT_TEXT}:
+    if named & {DIAGNOSTICS, STDOUT_TEXT, LEDGER}:
         return Drift.STREAMS
     declared = read(fixture / MANIFEST_NAME)["expected"].get("bundles", [])
     expected = {Path(path).name: (fixture / path).read_bytes() for path in declared}
