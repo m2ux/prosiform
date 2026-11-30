@@ -1,0 +1,14 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/903",
+    "head": "832d1d7779be7e79ac4780c94e6b1b9c40c8e1c5",
+    "base": "58516ef1deba110d1f755fac482b42cddad787a4",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-30-release-0.38.0/agent-review.json",
+    "reviewer": "Codex coordinator source and release review",
+    "reviewed_at": "2026-11-30T06:28:46.588522+00:00",
+    "scope": "Complete three-file release diff against main58516ef1: package version, locked editable-package version and README metadata grammar/reproduction guidance. Connected version reader, release checker, installed-wheel smoke, existing versioning policy and prior source-bound E01/E02/F43 reviews inspected. All24 compiler modules equal reviewed main bytes. Earlier local0.37 preparation retained without publication; user explicitly allocates0.38.0. No independent review context or fresh model trial claimed.",
+    "criteria": "Release metadata agrees on0.38.0; current contract checks pass; old-corpus incompatibilities are retained as failures; paired tags must name the eventual main merge and pass make releases before publication. Board18 status/readiness is current and verified I20AC8/AC9 are ticked.",
+    "validation": "2192 compiler tests,1487 harness tests,914 corpus fixtures,906 deterministic evaluation tests, all required offline checks and463-document online links pass. Old published corpus:582 pass/128 fail of710; explicitly not a passing compatibility claim. Release source has no changed compiler-owner bytes. Installed-wheel smoke reports0.38.0. Tag/merge/install readbacks are separate final release gates.",
+    "findings": []
+  }
+]
