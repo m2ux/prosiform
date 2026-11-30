@@ -236,54 +236,63 @@ def origin(path: str, line: int | None) -> str:
 def written_links(
     one: "Bundled", writer: str, budget: int
 ) -> list[tuple[Located, tuple[str, ...]]]:
-    """Each link one writer's carried regions write, with its slot, in bundle order.
+    """Each link one writer's carried regions write, with its slot, in source order.
 
-    The writer's regions are read in the order the bundle carries them,
-    each by `dispatch.links_in`, under the nesting budget the run read
-    them by. A link's slot is its origin and destination, as `carried`
-    names a placing reference's.
+    Each region the bundle carries of the writer is read by
+    `dispatch.links_in`, under the nesting budget the run read it by; a
+    link two copies carry is one link. A link's slot is its origin and
+    destination, as `carried` names a placing reference's. A writer the
+    bundle carries no region of writes none here.
     """
+    regions = [part for record in one.records for part in parts(record)]
+    if not any(part.path == writer for part in regions):
+        return []
     source = one.read[writer]
     tokens = parse(source.text, budget)
-    return [
-        (written.at, (origin(writer, written.line), written.destination))
-        for record in one.records
-        for part in parts(record)
-        if part.path == writer
-        for written in links_in(writer, source, tokens, region_of(tokens, part))
-    ]
+    found: dict[Located, tuple[str, ...]] = {}
+    for part in regions:
+        if part.path != writer:
+            continue
+        for written in links_in(writer, source, tokens, region_of(tokens, part)):
+            found.setdefault(
+                written.at, (origin(writer, written.line), written.destination)
+            )
+    return sorted(found.items())
 
 
-def placements(one: "Bundled", budget: int) -> list[tuple[tuple[str, ...], str]]:
-    """Each source one bundle places, with the slot placing it, in placement order.
+@dataclass(frozen=True)
+class Reached:
+    """What one bundle's written links place: `rows` the carried sources each
+    slot names, the slot `carried` gives a content entry and that of every
+    reference naming its source, and `sent` the targets each dispatching
+    link reaches, each in the order the bundle carries or dispatches them."""
 
-    A content entry stands at the slot `carried` names. A dispatch's
-    target stands at its dispatching link: after the last source a link
-    its writer writes before it places, or after its writer where no
-    such link places one. Copies of one link reaching different targets,
-    as a section composed under presets routing it apart does, hold
-    those targets at its slot in dispatch order.
-    """
-    placed = [(slot, row.source) for row, _lines, slot in carried(one)]
-    links: dict[str, list[tuple[Located, tuple[str, ...]]]] = {}
-    for sent in one.dispatches:
-        writer = sent.link.at[0]
-        if writer not in links:
-            links[writer] = written_links(one, writer, budget)
-        written = links[writer]
-        ahead = [at for at, _slot in written].index(sent.link.at)
-        own = written[ahead][1]
-        before = {slot for _at, slot in written[:ahead]} | {own}
-        at = max(
-            (
-                index
-                for index, (slot, path) in enumerate(placed)
-                if slot in before or path == writer
-            ),
-            default=len(placed) - 1,
-        )
-        placed.insert(at + 1, (own, sent.link.reference.path))
-    return placed
+    rows: Mapping[tuple[str, ...], tuple[str, ...]]
+    sent: Mapping[Located, tuple[str, ...]]
+
+
+def reached(one: "Bundled") -> Reached:
+    """The sources one bundle's placing references and dispatches reach."""
+    rows: dict[tuple[str, ...], list[str]] = {}
+    for row, _lines, slot in carried(one):
+        named = [
+            (each.origin, each.original)
+            for each in one.references.get(row.source, ())
+            if each.origin is not None and not each.defers
+        ]
+        for key in [slot, *named]:
+            held = rows.setdefault(key, [])
+            if row.source not in held:
+                held.append(row.source)
+    sent: dict[Located, list[str]] = {}
+    for each in one.dispatches:
+        held = sent.setdefault(each.link.at, [])
+        if each.link.reference.path not in held:
+            held.append(each.link.reference.path)
+    return Reached(
+        {slot: tuple(held) for slot, held in rows.items()},
+        {at: tuple(held) for at, held in sent.items()},
+    )
 
 
 def ordered_sources(
@@ -292,28 +301,39 @@ def ordered_sources(
     """Each captured source with its use, in the ledger's order.
 
     Each source a bundle carries stands first, in placement order across
-    the run: bundles in ledger order, each bundle's sources in the order
-    `placements` gives, a source standing at the first written reference
-    placing it, a dispatch's among them. One written reference placing
+    the run: the entry, then each source at the first reference naming
+    it, a dispatch's among them, reading the content every bundle
+    carries of each placed source in the order the sources were placed,
+    each in source order. A written link places what each bundle reading
+    it places at it, in ledger bundle order, so one reference placing
     different sources in different bundles, as an alternative's pair
-    does, holds them together in bundle order. Each captured source no
-    bundle carries follows, in path order. `budget` is the run's nesting
-    budget.
+    does, holds them together. A source no link reading places, should
+    a written link and its placing record part, follows in the order its
+    bundles carry or dispatch it. Each captured source no bundle carries
+    follows, in path order. `budget` is the run's nesting budget.
     """
-    slots: dict[tuple[str, ...], list[str]] = {}
-    owners: dict[str, str] = {}
-    for one in bundles:
-        for slot, path in placements(one, budget):
-            held = slots.setdefault(slot, [])
-            if path not in held:
-                held.append(path)
-            owners.setdefault(path, one.name)
-    placed: list[str] = []
-    for held in slots.values():
-        placed.extend(path for path in held if path not in placed)
-    for path in placed:
+    placings = [reached(one) for one in bundles]
+    placed: dict[str, str] = {bundles[0].selection.path: bundles[0].name}
+    order = list(placed)
+    for writer in order:
+        links: dict[Located, list[tuple[int, tuple[str, ...]]]] = {}
+        for index, one in enumerate(bundles):
+            for at, slot in written_links(one, writer, budget):
+                links.setdefault(at, []).append((index, slot))
+        for at in sorted(links):
+            for index, slot in links[at]:
+                held = placings[index]
+                for path in held.sent.get(at) or held.rows.get(slot, ()):
+                    if path not in placed:
+                        placed[path] = bundles[index].name
+                        order.append(path)
+    for one, held in zip(bundles, placings, strict=True):
+        for paths in [*held.rows.values(), *held.sent.values()]:
+            for path in paths:
+                placed.setdefault(path, one.name)
+    for path, owner in placed.items():
         if path not in captured:
-            raise Unrecorded(path, owners[path])
+            raise Unrecorded(path, owner)
     rest = sorted(path for path in captured if path not in placed)
     return [(path, CONTENT) for path in placed] + [(path, METADATA) for path in rest]
 

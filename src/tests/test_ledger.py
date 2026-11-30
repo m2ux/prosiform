@@ -846,6 +846,84 @@ def test_sources_stand_where_the_references_naming_them_are_written(
     ]
 
 
+def plain_source(title: str, body: str) -> str:
+    """One source declaring nothing, under its title, holding one paragraph."""
+    return f"---\nprosiform: {{}}\n---\n# {title}\n\n{body}\n"
+
+
+READ_IN_TURN = {
+    "entry.md": plain_source("Entry", "Read [r](r.md). Run [⇉ Q](q.md)."),
+    "r.md": plain_source("R", "Run [⇉ D](d.md) and read [z](z.md)."),
+    "q.md": plain_source("Q", "Body q."),
+    "d.md": plain_source("D", "Body d."),
+    "z.md": plain_source("Z", "Body z."),
+}
+"""A dispatch an included source writes, after a dispatch the entry writes."""
+
+READ_IN_TURN_WIDELY = {
+    "entry.md": (
+        "---\nprosiform:\n  default:\n    subst:\n      pairs:\n"
+        "        - slot.md: real.md\n---\n# Entry\n\n"
+        "Compose [↳ Steps](lib.md#steps). Read [slot](slot.md). "
+        "Hand to [⇉ Boss](boss.md).\n\n> Quote [⇉ Q](q.md) here.\n\n"
+        "| a | b |\n| --- | --- |\n| [x](x.md) | [⇉ T](t.md) |\n"
+    ),
+    "lib.md": plain_source(
+        "Lib", "## Steps\n\nRead [x](x.md) then [⇉ Work](work.md) then [y](y.md)."
+    ),
+    "real.md": plain_source("Real", "Real [⇉ Deep](deep.md) and [z](z.md)."),
+    "boss.md": (
+        '---\nprosiform:\n  default:\n    brief: "#given"\n---\n# Boss\n\n'
+        "## Given\n\nBefore, read [y](y.md) and dispatch [⇉ Helper](helper.md).\n\n"
+        "## Do\n\nDo.\n"
+    ),
+    **{
+        f"{name}.md": plain_source(name.title(), f"Body {name}.")
+        for name in ("q", "t", "x", "y", "z", "work", "deep", "helper")
+    },
+}
+"""A composed section, a routed reference, a brief, a quote and a table cell,
+each writing references and dispatches the run reads in turn."""
+
+
+@pytest.mark.parametrize(
+    ("files", "order"),
+    [
+        (READ_IN_TURN, ["entry", "r", "q", "d", "z"]),
+        (
+            READ_IN_TURN_WIDELY,
+            [
+                "entry",
+                "lib",
+                "real",
+                "boss",
+                "q",
+                "x",
+                "t",
+                "work",
+                "y",
+                "deep",
+                "z",
+                "helper",
+            ],
+        ),
+    ],
+    ids=["included-dispatch", "every-writer"],
+)
+def test_sources_stand_in_the_order_the_run_reads_each_placed_source(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    files: Mapping[str, str],
+    order: list[str],
+) -> None:
+    root = written(tmp_path, files)
+    built = build(root, monkeypatch, "entry.md")
+    assert built.status == cli.SUCCESS, built.stderr
+    assert [one["path"] for one in plain(built.ledger())["sources"]] == [
+        f"{name}.md" for name in order
+    ]
+
+
 ROUTED_COPIES = {
     "entry.md": (
         "---\nprosiform: {}\n---\n# Entry\n\n"
