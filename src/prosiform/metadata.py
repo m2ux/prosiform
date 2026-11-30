@@ -6,7 +6,7 @@ and the scalar readers own Core type resolution and equality.
 
 import re
 from bisect import bisect_right
-from collections.abc import Hashable
+from collections.abc import Callable, Hashable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import cast
@@ -322,46 +322,15 @@ def _finite_float(value: str) -> tuple[str, int]:
     return (("-" if negative else "") + significant, power)
 
 
-def decode(
-    raw: bytes,
-    *,
-    file: str,
-    span: tuple[int, int] | None,
-    max_bytes: int,
-    max_depth: int,
-) -> Conversion:
-    """Decode a recognized payload's half-open byte span, without delimiters.
+def _tree(text: str, at: Callable[[int], Location], max_depth: int) -> _Node | None:
+    """One YAML text parsed under the frontmatter's rules, or None where it is empty.
 
-    None means absent frontmatter. The caller supplies captured bytes and budgets.
-    The raw limit includes body and BOM and is checked before UTF-8 decoding.
-
-    Parse one YAML 1.2 mapping with an iterative collection stack bounded
+    Parse one YAML 1.2 document with an iterative collection stack bounded
     by max_depth. Aliases, custom tags and merge keys are refused. Interned
     tag-aware identities detect duplicate keys, including collection keys.
-    A prosiform mapping is decoded through `_preset`; `_scalar` owns scalar
-    validation and canonical equality.
+    `_scalar` owns scalar validation and canonical equality. `at` locates
+    an offset into `text`.
     """
-    if len(raw) > max_bytes:
-        raise _fail(
-            RESOURCE_LIMIT,
-            f"{FILE_BYTES.name} raw source bytes {len(raw)} exceed limit "
-            f"{max_bytes}; reduce source bytes or raise --budget {FILE_BYTES.name}",
-            Location(file, 1, 1),
-        )
-    if span is None:
-        return Conversion()
-    start, end = span
-    if not 0 <= start <= end <= len(raw):
-        raise ValueError("frontmatter span must be within captured source bytes")
-    prefix = raw[:start].decode("utf-8")
-    text = raw[start:end].decode("utf-8")
-    starts = [0] + [match.end() for match in re.finditer("\n", prefix + text)]
-
-    def at(index: int) -> Location:
-        offset = len(prefix) + index
-        line = bisect_right(starts, offset)
-        return Location(file, line, offset - starts[line - 1] + 1)
-
     stack: list[_Node] = []
     root: _Node | None = None
     identities: dict[tuple[str, Hashable], int] = {}
@@ -456,6 +425,47 @@ def decode(
         ) from error
     except YAMLError as error:
         raise _fail(INVALID_FRONTMATTER, "invalid YAML", at(0)) from error
+    return root
+
+
+def decode(
+    raw: bytes,
+    *,
+    file: str,
+    span: tuple[int, int] | None,
+    max_bytes: int,
+    max_depth: int,
+) -> Conversion:
+    """Decode a recognized payload's half-open byte span, without delimiters.
+
+    None means absent frontmatter. The caller supplies captured bytes and budgets.
+    The raw limit includes body and BOM and is checked before UTF-8 decoding.
+
+    `_tree` parses the payload under the frontmatter's rules. A prosiform
+    mapping is decoded through `_preset`.
+    """
+    if len(raw) > max_bytes:
+        raise _fail(
+            RESOURCE_LIMIT,
+            f"{FILE_BYTES.name} raw source bytes {len(raw)} exceed limit "
+            f"{max_bytes}; reduce source bytes or raise --budget {FILE_BYTES.name}",
+            Location(file, 1, 1),
+        )
+    if span is None:
+        return Conversion()
+    start, end = span
+    if not 0 <= start <= end <= len(raw):
+        raise ValueError("frontmatter span must be within captured source bytes")
+    prefix = raw[:start].decode("utf-8")
+    text = raw[start:end].decode("utf-8")
+    starts = [0] + [match.end() for match in re.finditer("\n", prefix + text)]
+
+    def at(index: int) -> Location:
+        offset = len(prefix) + index
+        line = bisect_right(starts, offset)
+        return Location(file, line, offset - starts[line - 1] + 1)
+
+    root = _tree(text, at, max_depth)
     if root is None:
         return Conversion()
     if root.kind != "map":
@@ -534,6 +544,43 @@ def decode(
             alternatives[identity] = key.location
         presets.append(preset)
     return Conversion(declared=True, presets=tuple(presets))
+
+
+def _value(node: _Node) -> object:
+    """One parsed node as plain data: a dict, a list, a string, an integer,
+    a boolean, None or a float."""
+    if node.kind == "map":
+        return {
+            _value(key): _value(value)
+            for key, value in zip(node.children[::2], node.children[1::2], strict=True)
+        }
+    if node.kind == "seq":
+        return [_value(child) for child in node.children]
+    if node.kind == "null":
+        return None
+    if node.kind == "bool":
+        return node.value.lower() == "true"
+    if node.kind == "int":
+        return int(_decimal_integer(node.value))
+    if node.kind == "float":
+        return float(node.value.lower().replace(".inf", "inf").replace(".nan", "nan"))
+    return node.value
+
+
+def loaded(text: str, *, file: str, max_depth: int) -> object:
+    """One YAML text read under the frontmatter's rules, as plain data.
+
+    `_tree` owns the rules; a refusal raises `InvalidMetadata` located in
+    `file`. An empty text is None.
+    """
+    starts = [0] + [match.end() for match in re.finditer("\n", text)]
+
+    def at(index: int) -> Location:
+        line = bisect_right(starts, index)
+        return Location(file, line, index - starts[line - 1] + 1)
+
+    root = _tree(text, at, max_depth)
+    return None if root is None else _value(root)
 
 
 def _refused_root(name: str, location: Location) -> InvalidMetadata:
