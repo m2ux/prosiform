@@ -51,3 +51,7 @@ Result: passed.
 - **Effective scope equals declared scope in 0.38.0.** A writer's presets put document-scoped pairs in force and the entry's run layers hold run-scoped ones, while an off-entry run declaration stays inactive, so no served pair reaches with a scope other than the one declared. The projection keeps both, as the design asks; W02 decides whether the schema states both or one.
 - **A reconstructed `published` value.** A `¬` link's published value is built from its text, rebased destination and gained title, and equals the bundle's bytes for a plain label. A label carrying inline markup, or a diagram deferral, is published in another spelling; W02 reconciles the contract's `published` clause with the form it admits.
 - **A brief row per dispatch.** Each dispatch carrying a brief is a row, so two links sharing one lifted brief section give two rows for one carried copy. The contract states one row per carried brief; W02 reconciles it.
+
+## Change List
+
+- No plan change was applied or held. The three findings above stay with W02, whose work item already reconciles the schema and the staged contract.
