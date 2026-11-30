@@ -1,0 +1,20 @@
+{
+  "pull_request": "https://github.com/m2ux/prosiform/pull/901",
+  "head": "916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85",
+  "base": "dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f",
+  "draft": true,
+  "epic_status": "In Progress",
+  "reopened_criterion": "AC4",
+  "open_findings": [
+    "F2",
+    "F3"
+  ],
+  "review_publication_bytes_match": true,
+  "live_bodies_match": true,
+  "handoff_gate": {
+    "expected": "blocked by open findings",
+    "exit_status": 1,
+    "stdout": "unresolved agent review finding\n",
+    "stderr": ""
+  }
+}

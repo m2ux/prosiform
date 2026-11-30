@@ -12,6 +12,7 @@ The source is unchanged. The record retains both expected and observed outcomes,
 
 | Artifact | What it holds |
 | --- | --- |
+| [verification.json](verification.json) | Confirmed publication bytes, live status, reopened AC4 and blocked handoff gate |
 | [cases/configuration-exact-over-trial-whole/entry-fixture+trial.bundles/entry-fixture+trial.bundle.md](cases/configuration-exact-over-trial-whole/entry-fixture+trial.bundles/entry-fixture+trial.bundle.md) | Source, actual output or receipt for a named CLI case |
 | [cases/configuration-exact-over-trial-whole/entry.md](cases/configuration-exact-over-trial-whole/entry.md) | Source, actual output or receipt for a named CLI case |
 | [cases/configuration-exact-over-trial-whole/fixture.md](cases/configuration-exact-over-trial-whole/fixture.md) | Source, actual output or receipt for a named CLI case |
