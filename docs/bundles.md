@@ -58,7 +58,7 @@ A backslash ending a line is a hard line break, so the lines keep the breaks the
 
 ## Publication
 
-The run folder is written whole beside the earlier one and renamed onto it. An earlier set standing there is renamed aside first and removed once the new folder stands, so a reader sees one run's set or the one before it, never a mixture.
+The run folder is written whole beside the earlier one and renamed onto it. An earlier set standing there is renamed aside first and removed once the new folder stands, so a reader sees one run's set or the one before it, never a mixture. Under `--ledger` the run's `ledger.yaml` and `ledger.yaml.sha256` are written into that folder with the bundles, so the folder that stands holds all of them or the run publishes nothing.
 
 Nothing else in the output folder is touched, not even an author's folder named like the entry. A symbolic link standing at the run folder's path is replaced as the link it is, and whatever it names is left as it was. Anything else at that path, a regular file among them, is material no run wrote: the run refuses it with `E_PUBLICATION_FAILED`, under `-c` as without it, and leaves it where it stands.
 
@@ -76,7 +76,7 @@ flowchart LR
 
 ## The output folder
 
-`-o DIR` names the folder the run's own folder is written into, made with any absent parents if it is absent. The working directory is the default. `-o -` is refused: standard output carries no bundle, only the guide, an informational response, or nothing.
+`-o DIR` names the folder the run's own folder is written into, made with any absent parents if it is absent. The working directory is the default. `-o -` is refused: standard output carries no bundle, only the guide, an informational response, a check run's ledger, or nothing.
 
 A run folder holding any source the run reads is refused, so a run can never write over its own input.
 

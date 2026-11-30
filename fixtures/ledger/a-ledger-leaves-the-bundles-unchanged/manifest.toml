@@ -1,0 +1,26 @@
+description = "A run asked for its ledger writes the same bundles, diagnostics and exit status as the run without it, the bundles of the fixed-dispatch control, and adds only its ledger and digest."
+
+clauses = [
+  "Build ledger — Unchanged bundles",
+  "What the ledger records — levels",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "-o", "bundles", "entry.md"]
+
+[expected]
+exit_status = 0
+bundles = [
+  "expected/entry.bundle.md",
+  "expected/worker-alpha+small.bundle.md",
+]
+
+[expected.ledger]
+file = "expected/ledger.yaml"
+to = "folder"
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_PRESET_UNUSED"
+source = "worker.md"

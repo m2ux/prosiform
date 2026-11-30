@@ -15,13 +15,14 @@ pf
 ## Options
 
 Flags are case-sensitive.
-`pf -h` and these tables agree; `make invocation` verifies them. The profile is `prosiform-markdown`, which `-v` reports beside the version. A conformance run's fault is not an option: the run reads it from its environment, as the design's [Conformance faults](https://github.com/m2ux/prosiform/blob/f3d10cafb79ae9c6baf0b08232653ef7a5269c96/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section states.
+`pf -h` and these tables agree; `make invocation` verifies them. The profile is `prosiform-markdown`, which `-v` reports beside the version. A conformance run's fault is not an option: the run reads it from its environment, as the design's [Conformance faults](https://github.com/m2ux/prosiform/blob/cce5c1dfdb6e73bb9045aa41c34a3acd1fbb5fe2/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section states.
 
 | Option | Effect |
 | --- | --- |
 | `REF` | a link as a bundle publishes it, or document[#fragment]; paths from cwd |
 | `-o DIR` | folder the run's own folder of bundles is written into, made if absent, swapped in whole; default: the working directory |
 | `-c` | discover, bundle, validate; publish nothing; accepts -o |
+| `--ledger` | write the run's ledger.yaml and its digest beside its bundles; with -c, write the ledger to stdout |
 | `-d {text,json}` | stderr diagnostics; default text |
 | `--budget NAME=VALUE` | set the budget NAME to VALUE, a positive decimal integer, given once per budget; repeatable; the budgets, their defaults and what each counts are listed below |
 | `-C, --codes` | list this build's error and warning codes |
@@ -95,7 +96,7 @@ Matching presets layer over `default` in declaration order and govern the destin
 
 A preset holding `stub` binds trial material. [Selection](docs/selection.md#presets-in-force) states entry-owned activation and inactive nested declarations; [Sources](docs/sources.md#frontmatter) states the canonical substitution settings.
 
-A preset holding `choice` is an alternative. A string supplies its choice line in the document's unnamed group; a mapping holds exactly `group` and `states`, naming a local group and its choice line. The preset's separate `group` setting retains its layout meaning. Exactly one alternative is selected in each relevant choice group, while ordinary presets stay additive and stubs keep their entry scope. A document-local group is relevant where its alternatives route selected links or place an included document; layout places no composed copy. Entry run-configuration groups follow the configuration rule in Selection. Several members in any group, or none in a relevant unrequested group, fail with `E_ALTERNATIVE_UNRESOLVED` and exit `2`. Requests and picks are validated before cardinality, and cardinality before preset-union conflicts. A deferral can preserve several open requests; a picking dispatch leaves exactly one group open and retains every fixed alternative. Its brief may use fixed alternatives and ordinary presets, and must be independent of the open group. An alternative no reference picked raises no `W_PRESET_UNUSED`. [Selection](docs/selection.md#presets-in-force) and the design's [Local choice groups](https://github.com/m2ux/prosiform/blob/f3d10cafb79ae9c6baf0b08232653ef7a5269c96/artifacts/planning/2026-10-17-prosiform-v1/design.md#local-choice-groups) section state the rules.
+A preset holding `choice` is an alternative. A string supplies its choice line in the document's unnamed group; a mapping holds exactly `group` and `states`, naming a local group and its choice line. The preset's separate `group` setting retains its layout meaning. Exactly one alternative is selected in each relevant choice group, while ordinary presets stay additive and stubs keep their entry scope. A document-local group is relevant where its alternatives route selected links or place an included document; layout places no composed copy. Entry run-configuration groups follow the configuration rule in Selection. Several members in any group, or none in a relevant unrequested group, fail with `E_ALTERNATIVE_UNRESOLVED` and exit `2`. Requests and picks are validated before cardinality, and cardinality before preset-union conflicts. A deferral can preserve several open requests; a picking dispatch leaves exactly one group open and retains every fixed alternative. Its brief may use fixed alternatives and ordinary presets, and must be independent of the open group. An alternative no reference picked raises no `W_PRESET_UNUSED`. [Selection](docs/selection.md#presets-in-force) and the design's [Local choice groups](https://github.com/m2ux/prosiform/blob/cce5c1dfdb6e73bb9045aa41c34a3acd1fbb5fe2/artifacts/planning/2026-10-17-prosiform-v1/design.md#local-choice-groups) section state the rules.
 
 ```yaml
 ---
@@ -134,7 +135,7 @@ The bundle is arranged in file headings and groups, composed sections stand bene
 
 ## Output
 
-A run publishes its bundles into a folder of its own, named for its entry with the `.bundles` suffix, under the folder `-o DIR` names, made if absent, or under the working directory when `-o` is absent. The folder is swapped in whole, so a reader sees one run's set or the one before it. Standard output carries no bundle: the guide and the help, version, code-listing and preset-listing responses use it. `-o -`, which names standard output, and a run folder holding a source the run read are each invalid usage.
+A run publishes its bundles into a folder of its own, named for its entry with the `.bundles` suffix, under the folder `-o DIR` names, made if absent, or under the working directory when `-o` is absent. The folder is swapped in whole, so a reader sees one run's set or the one before it. `--ledger` adds the run's `ledger.yaml` and its digest, `ledger.yaml.sha256`, to that folder in the same swap, and leaves the bundles' bytes as they are without it. Standard output carries no bundle: the guide and the help, version, code-listing and preset-listing responses use it, and so does the ledger of a check run given `--ledger`, which publishes nothing. `-o -`, which names standard output, and a run folder holding a source the run read are each invalid usage.
 
 File and directory names use hyphens rather than underscores. A path separator is written as `_` in the derived name, so a hyphen keeps a directory boundary visible in the filename.
 

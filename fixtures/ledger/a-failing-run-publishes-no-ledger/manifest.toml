@@ -1,0 +1,18 @@
+description = "A run asked for its ledger that fails publishes no bundle, no ledger and no digest, and makes no run folder."
+
+clauses = [
+  "Build ledger — Publication",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "-o", "bundles", "entry.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_ALTERNATIVE_UNRESOLVED"
+reference = "worker.md"
+chain = ["entry.md", "worker.md"]

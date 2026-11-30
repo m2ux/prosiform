@@ -354,7 +354,8 @@
                 "substitute",
                 "kind",
                 "declared",
-                "preset"
+                "preset",
+                "scope"
               ],
               "additionalProperties": false,
               "properties": {
@@ -379,6 +380,13 @@
                 "preset": {
                   "type": "string",
                   "minLength": 1
+                },
+                "scope": {
+                  "enum": [
+                    "document",
+                    "run"
+                  ],
+                  "description": "The scope the pair served at, which is the scope its presets declare: document for a writer's own presets, run for the entry's run-scoped and stub pairs."
                 },
                 "imports": {
                   "type": "array",

@@ -61,7 +61,7 @@ flowchart TD
 
 ## Failure
 
-A failing run writes no bundle and publishes nothing. A run validates every bundle it produces before it writes any, so a failure in one writes none.
+A failing run writes no bundle and publishes nothing. A run validates every bundle it produces before it writes any, so a failure in one writes none. A run given `--ledger` publishes its ledger and digest in the swap that publishes its bundles, so a failing run writes neither, and a ledger the run cannot project or write fails it with `E_PUBLICATION_FAILED`, leaving any earlier set where it stands.
 
 Each diagnostic carries a stable code, the source location or reference it concerns, the identity that reference resolved to where there is one, the chain of references that reached it, and a remedy where one can be stated accurately.
 
@@ -73,7 +73,7 @@ Diagnostics go to standard error. `-d json` emits one JSON object per line, and 
 
 ## What a run refuses
 
-Each check below ends the run before anything is written, under the code it names. The fixture corpus's [catalogues](../fixtures/README.md#the-catalogues) state the [design](https://github.com/m2ux/prosiform/blob/f3d10cafb79ae9c6baf0b08232653ef7a5269c96/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) clause behind each code.
+Each check below ends the run before anything is written, under the code it names. The fixture corpus's [catalogues](../fixtures/README.md#the-catalogues) state the [design](https://github.com/m2ux/prosiform/blob/cce5c1dfdb6e73bb9045aa41c34a3acd1fbb5fe2/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) clause behind each code.
 
 | Check | Code | Exit |
 | --- | --- | --- |
@@ -122,6 +122,6 @@ One scalar of either notation therefore carries at most 65,536 characters, and a
 
 ## The corpus
 
-The corpus under [`fixtures/`](../fixtures/README.md) is the behavioural contract. Each fixture declares a source tree, an invocation and an expected result, and names no language, package or module, so it binds any implementation rather than describing one.
+The corpus under [`fixtures/`](../fixtures/README.md) is the behavioural contract. Each fixture declares a source tree, an invocation and an expected result, and names no language, package or module, so it binds any implementation rather than describing one. A fixture asking for a ledger declares the ledger its run writes, and the runner holds it to the [ledger schema](../fixtures/ledger.schema.json) published beside the corpus.
 
 A fixture may declare behaviour a build does not yet meet, marking it `awaiting` the work that delivers it. The corpus stays green, and the change that delivers the work fails until the marker goes.

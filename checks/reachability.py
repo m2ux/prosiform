@@ -32,14 +32,6 @@ EXTERNAL_CALLERS = {
     "prosiform.profile.Watched.skipToken": (
         "markdown-it's inline parser calls it while skipping a token"
     ),
-    "prosiform.ledger.project": (
-        "the ledger option's publication, which no command line reaches yet; "
-        "src/tests/test_ledger.py holds it to real builds"
-    ),
-    "prosiform.ledger.serialize": (
-        "the ledger option's publication, which no command line reaches yet; "
-        "src/tests/test_ledger.py holds it to real builds"
-    ),
 }
 """Each definition a caller outside the package reaches that no declaration
 states, keyed by its qualified name, with what reaches it."""

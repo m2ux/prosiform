@@ -2,8 +2,9 @@
 
 `project` reads the bundles a run built, the sources it captured and its
 invocation, and returns the ledger as data; `serialize` writes that data
-as the ledger's YAML text. Neither reads rendered Markdown: every value
-comes from the capture and provenance records `cli.Bundled` retains.
+as the ledger's YAML text, and `digest` the checksum line published
+beside it. Neither reads rendered Markdown: every value comes from the
+capture and provenance records `cli.Bundled` retains.
 """
 
 from collections.abc import Mapping, Sequence
@@ -42,6 +43,12 @@ SCHEMA = 1
 """The schema number this build writes."""
 
 TOOL = "pf"
+
+LEDGER_FILE = "ledger.yaml"
+"""The ledger's name within the run's folder."""
+
+DIGEST_FILE = f"{LEDGER_FILE}.sha256"
+"""The ledger digest's name within the run's folder."""
 
 ENTRY = "entry"
 DISPATCHED = "dispatched"
@@ -84,10 +91,11 @@ class Substituted:
     `key` and `substitute` are written as references. `kind` is `routing`
     for a route and `stand-in` for a trial stub's pair. `declared` names
     the document declaring the pair, and `presets` each of its presets
-    stating it, the first its origin. `declared_scope` is the scope those
-    presets declare; `effective_scope` the reach it served with:
-    `document` for the pairs a writer's own presets put in force, `run`
-    for the entry's configuration and trial pairs.
+    stating it, the first its origin. `scope` is the reach it served
+    with: `document` for the pairs a writer's own presets put in force,
+    `run` for the entry's configuration and trial pairs. A pair serves
+    only at the scope its presets declare, so `scope` is its declared
+    scope as well.
     """
 
     key: str
@@ -95,8 +103,7 @@ class Substituted:
     kind: str
     declared: str
     presets: tuple[str, ...]
-    declared_scope: str
-    effective_scope: str
+    scope: str
 
 
 @dataclass(frozen=True)
@@ -366,7 +373,6 @@ def substitutions(one: "Bundled", entry: "Bundled") -> list[Substituted]:
                 ROUTING if pair.routing else STAND_IN,
                 document,
                 presets,
-                pair.scope,
                 DOCUMENT_SCOPE if served.layer == DOCUMENT_SCOPE else RUN_SCOPE,
             )
         )
@@ -382,6 +388,7 @@ def substitution(row: Substituted) -> CommentedMap:
         ("kind", text(row.kind)),
         ("declared", text(row.declared)),
         ("preset", text(first)),
+        ("scope", text(row.scope)),
     )
     if further:
         written["also"] = CommentedSeq(
@@ -404,7 +411,10 @@ def briefs(one: "Bundled") -> CommentedSeq:
     """The brief each of one bundle's dispatches carries, in dispatch order.
 
     `closure.briefing` names the section a dispatch's target gives it as
-    its brief; a dispatch whose target names none carries none.
+    its brief; a dispatch whose target names none carries none. A row
+    names the brief a dispatch carries, so two dispatches sharing one
+    lifted copy are two rows; each copy the bundle carries is a content
+    row of its own.
     """
     rows = CommentedSeq()
     for sent in one.dispatches:
@@ -617,3 +627,12 @@ def serialize(ledger: CommentedMap) -> str:
     out = StringIO()
     writer.dump(ledger, out)
     return out.getvalue()
+
+
+def digest(ledger: str) -> str:
+    """The ledger's digest line, in the format `sha256sum` writes.
+
+    The ledger's SHA-256 in lowercase hexadecimal, two spaces, the
+    ledger's file name and a line feed.
+    """
+    return f"{hashed(ledger.encode(ENCODING))}  {LEDGER_FILE}\n"

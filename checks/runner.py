@@ -57,12 +57,22 @@ output must contain, so what identifies the outcome is compared and the
 wording around it is left to the build. A declaration absent compares
 nothing.
 
+A run asked for its ledger writes it into its folder beside its bundles,
+with its digest, or to standard output under `-c`; `expected.ledger`
+names the expected ledger and which. The ledger is held to the ledger
+schema and compared as data, its build's version set aside as the
+version response's is, and located by the first path where it differs.
+The digest is compared as the one line the standard checksum tool writes
+for the ledger's bytes. A ledger the manifest declares none for is a file
+no bundle names, or standard output the manifest declares empty.
+
 A result's `state` is one of three: the run met its manifest, its output
 moved, or the run failed in itself, as `Result.state` decides. Only a
 moved output is drift, so a caller that restates a fixture from its run
 reads the state rather than whether the fixture passed.
 """
 
+import hashlib
 import json
 import os
 import shlex
@@ -81,9 +91,12 @@ from manifests import (
     MANIFEST_NAME,
     errors,
     identity,
+    ledger_errors,
     missing_files,
     read,
 )
+from ruamel.yaml import YAML
+from ruamel.yaml.error import YAMLError
 
 BUILD = "PROSIFORM_BUILD"
 BUILD_TIMEOUT = "PROSIFORM_BUILD_TIMEOUT"
@@ -98,6 +111,11 @@ BUNDLES = "expected.bundles"
 BUNDLE_SUFFIX = ".bundle.md"
 RUN_FOLDER_SUFFIX = ".bundles"
 STDOUT_TEXT = "expected.stdout_contains"
+LEDGER = "expected.ledger"
+LEDGER_FILE = "ledger.yaml"
+DIGEST_FILE = "ledger.yaml.sha256"
+LEDGER_FILES = (LEDGER_FILE, DIGEST_FILE)
+TO_STDOUT = "stdout"
 DIAGNOSTICS = "expected.diagnostics"
 IN_ITSELF = frozenset({MANIFEST, INVOCATION})
 INTERNAL_ERROR_STATUS = 4
@@ -399,6 +417,119 @@ def compare_bundles(
     return differences
 
 
+def ledger_data(data: bytes) -> Any:
+    """One ledger's bytes read as data."""
+    return YAML(typ="safe", pure=True).load(data.decode("utf-8"))
+
+
+def versionless(ledger: Any) -> Any:
+    """One ledger's data with its build's version set aside."""
+    if isinstance(ledger, dict) and isinstance(ledger.get("build"), dict):
+        return {**ledger, "build": {**ledger["build"], "version": None}}
+    return ledger
+
+
+def divergence(expected: Any, produced: Any, path: str = "") -> str | None:
+    """The first path where two ledgers' data differ, with both values."""
+    if isinstance(expected, dict) and isinstance(produced, dict):
+        for key in [*expected, *(one for one in produced if one not in expected)]:
+            if key not in produced:
+                return f"{path}{key}: expected {expected[key]!r}, the run writes none"
+            if key not in expected:
+                return f"{path}{key}: the run writes {produced[key]!r}, none expected"
+            found = divergence(expected[key], produced[key], f"{path}{key}.")
+            if found is not None:
+                return found
+        return None
+    if isinstance(expected, list) and isinstance(produced, list):
+        for index, (want, got) in enumerate(zip(expected, produced, strict=False)):
+            found = divergence(want, got, f"{path}{index}.")
+            if found is not None:
+                return found
+        if len(expected) != len(produced):
+            return (
+                f"{path.rstrip('.') or '(root)'}: {len(expected)} entries expected, "
+                f"{len(produced)} written"
+            )
+        return None
+    if expected == produced:
+        return None
+    where = path.rstrip(".") or "(root)"
+    return f"{where}: expected {expected!r}, written {produced!r}"
+
+
+def compare_ledger(fixture: Path, declared: str, produced: bytes) -> list[Difference]:
+    """The ledger a run wrote against the one the manifest declares, as data."""
+    try:
+        written = ledger_data(produced)
+    except (UnicodeDecodeError, YAMLError) as unreadable:
+        return [
+            Difference(
+                LEDGER,
+                "the ledger the run writes is not YAML",
+                (str(unreadable), f"produced {excerpt(produced)}"),
+            )
+        ]
+    differences = []
+    invalid = ledger_errors(written)
+    if invalid:
+        summary = "the ledger departs from the ledger schema"
+        differences.append(Difference(LEDGER, summary, tuple(invalid)))
+    found = divergence(
+        versionless(ledger_data((fixture / declared).read_bytes())),
+        versionless(written),
+    )
+    if found is not None:
+        differences.append(Difference(LEDGER, "the ledger differs", (found,)))
+    return differences
+
+
+def compare_digest(ledger: bytes, produced: bytes) -> list[Difference]:
+    """The digest a run wrote against the checksum line for its ledger's bytes."""
+    expected = f"{hashlib.sha256(ledger).hexdigest()}  {LEDGER_FILE}\n".encode()
+    if produced == expected:
+        return []
+    return [
+        Difference(
+            LEDGER,
+            f"{DIGEST_FILE} is not the checksum line for {LEDGER_FILE}",
+            (f"expected {render(expected)}", f"produced {render(produced)}"),
+        )
+    ]
+
+
+def compare_published_ledger(
+    fixture: Path,
+    declared: str,
+    written: Sequence[Written],
+    bundles: Sequence[Written],
+) -> list[Difference]:
+    """The ledger and digest a run wrote into the folder holding its bundles."""
+    held = {one.name: one.data for one in written}
+    differences = [
+        Difference(LEDGER, f"the run wrote no {name} into its folder")
+        for name in (LEDGER_FILE, DIGEST_FILE)
+        if name not in held
+    ]
+    folders = {one.folder for one in bundles}
+    for one in written:
+        if [other.name for other in written].count(one.name) > 1:
+            differences.append(Difference(LEDGER, f"the run wrote {one.name} twice"))
+        elif folders and one.folder not in folders:
+            differences.append(
+                Difference(
+                    LEDGER,
+                    f"the run wrote {one.name} into {one.folder}, which holds "
+                    f"none of its bundles",
+                )
+            )
+    if LEDGER_FILE in held:
+        differences.extend(compare_ledger(fixture, declared, held[LEDGER_FILE]))
+        if DIGEST_FILE in held:
+            differences.extend(compare_digest(held[LEDGER_FILE], held[DIGEST_FILE]))
+    return differences
+
+
 def parse_diagnostics(stderr: bytes) -> tuple[list[dict[str, Any]], list[str]]:
     """The JSON objects standard error carries, and every line that is not one."""
     parsed: list[dict[str, Any]] = []
@@ -642,11 +773,30 @@ def run_fixture(fixture: Path, corpus: Path = CORPUS) -> Result:
         finally:
             written = collected(entries(*held) - before)
 
+        ledger = expected.get("ledger")
+        published = ledger is not None and ledger["to"] != TO_STDOUT
+        beside = [
+            one
+            for one in written
+            if published and one.folder is not None and one.name in LEDGER_FILES
+        ]
+        bundles = [one for one in written if one not in beside]
         differences = [
             *failed_in_itself(expected["exit_status"], completed.returncode),
             *compare_exit_status(expected["exit_status"], completed.returncode),
-            *compare_bundles(fixture, expected.get("bundles", []), written),
-            *compare_stdout(expected.get("stdout_contains", []), completed.stdout),
+            *compare_bundles(fixture, expected.get("bundles", []), bundles),
+            *(
+                compare_published_ledger(fixture, ledger["file"], beside, bundles)
+                if published
+                else []
+            ),
+            *(
+                compare_ledger(fixture, ledger["file"], completed.stdout)
+                if ledger is not None and not published
+                else compare_stdout(
+                    expected.get("stdout_contains", []), completed.stdout
+                )
+            ),
             *compare_diagnostics(expected["diagnostics"], completed.stderr),
         ]
     return Result(

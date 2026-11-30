@@ -1,0 +1,20 @@
+description = "A run asked for its ledger publishes beside it the digest line the standard checksum tool writes, and the ledger names the pick and the alternative in force with its choice group."
+
+clauses = [
+  "Build ledger — The digest",
+  "What the ledger records — invocation",
+  "What the ledger records — content",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "-o", "bundles", "[Pick](entry.md \"?\")", "--pick", "beta"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry-beta.bundle.md"]
+diagnostics = []
+
+[expected.ledger]
+file = "expected/ledger.yaml"
+to = "folder"
