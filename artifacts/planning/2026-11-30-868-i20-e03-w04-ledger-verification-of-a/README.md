@@ -23,4 +23,5 @@ A ledger records hashes, but until something reads them back a set whose sources
 | Initiative | [I20 Preset Configuration](https://github.com/m2ux/prosiform/issues/867) |
 | Planned work item | [w04.md](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-26-prosiform-preset-architecture/scoped-substitution/e03/w04.md) |
 | Prior tasks | [#904](https://github.com/m2ux/prosiform/pull/904), [#906](https://github.com/m2ux/prosiform/pull/906), [#907](https://github.com/m2ux/prosiform/pull/907), [#908](https://github.com/m2ux/prosiform/pull/908) |
+| Task pull request | [#909 Verify a published bundle set against its ledger](https://github.com/m2ux/prosiform/pull/909) |
 | Epic review | [#905](https://github.com/m2ux/prosiform/pull/905) |
