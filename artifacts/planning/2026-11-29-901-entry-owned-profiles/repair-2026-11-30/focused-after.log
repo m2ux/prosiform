@@ -1,0 +1,9 @@
+run-substitution-refusals/deferred-selector-before-run-conflict: pass
+run-substitution-refusals/local-exact-choice-required: pass
+run-substitution-refusals/pick-before-run-conflict: pass
+run-substitution-refusals/rewritten-local-choice-request: pass
+run-substitution-refusals/selector-before-run-conflict: pass
+run-substitution-scope/local-exact-choice-request: pass
+run-substitution-scope/rewritten-local-choice-picked-profile: pass
+run-substitution-scope/rewritten-local-choice-unused: pass
+corpus check: 8 fixture(s), 8 pass, 0 fail, 0 awaited, 0 unexpected pass

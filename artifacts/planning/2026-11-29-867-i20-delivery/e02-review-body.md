@@ -37,6 +37,13 @@ This gives production configuration an explicit run scope alongside document-loc
 - **State the binding rules.**
   The governing contract and maintained rule descriptions identify scope, ownership, matching and the separate configuration and trial layers.
 
+### Choice Resolution
+
+- **Use effective precedence.**
+  Local choice relevance uses the shared substitution lookup on authored links, with isolated candidate records.
+- **Validate selection before conflicts.**
+  Entry and deferred requests retain their own selector, pick and cardinality diagnostics before run-layer union conflicts.
+
 ## References
 
 - **R1.** [Entry-owned scoped substitution](https://github.com/m2ux/prosiform/pull/900) — Canonical metadata, maintained inputs, transport, activation guards and observing checks.
@@ -47,4 +54,6 @@ This gives production configuration an explicit run scope alongside document-loc
 - **R4.** [Agent Review](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/agent-review.json) — exact-head integration and acceptance review, including the corrected composition case.
 - **R5.** [Native Consumption Evidence](https://github.com/m2ux/prosiform/blob/d171e6728e7e6973d2d11ef654a329d24f0fcf4d/artifacts/planning/2026-11-29-894-i20-e02-w05-bounded-profile-consumption-evidence/README.md) — selected input reads, typed results, usage and retained setup failures.
 
-- **R6.** [Further Review](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/further-review-2026-11-30/report.md) — open choice-relevance and selector-order findings with actual source and bundle specimens.
+- **R6.** [Further Review](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/further-review-2026-11-30/report.md) — retained choice-relevance and selector-order counterexamples with actual source and bundle specimens.
+
+- **R7.** [Review Repairs](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/repair-2026-11-30/result.md) — fixes, observing regressions, final checks and byte-identical native-input bridge.

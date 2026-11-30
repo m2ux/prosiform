@@ -1,0 +1,14 @@
+run-substitution-refusals/deferred-selector-before-run-conflict: pass
+run-substitution-refusals/local-exact-choice-required: pass
+run-substitution-refusals/pick-before-run-conflict: fail
+run-substitution-refusals/rewritten-local-choice-request: pass
+run-substitution-refusals/selector-before-run-conflict: pass
+run-substitution-scope/local-exact-choice-request: pass
+run-substitution-scope/rewritten-local-choice-picked-profile: pass
+run-substitution-scope/rewritten-local-choice-unused: pass
+run-substitution-refusals/pick-before-run-conflict: output moved
+  expected.diagnostics: diagnostic 1's message does not carry 1 declared text
+    'unavailable' is absent
+    produced '--pick names the alternative for an entry whose title carries \'?\', and the entry \'[Entry](entry.md "one,two")\' carries none'
+corpus check: 8 fixture(s), 7 pass, 1 fail, 0 awaited, 0 unexpected pass
+sbx: exit 1; writable: /tmp /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/main (name more with SBX_EXTRA_ROOTS=dir1:dir2)

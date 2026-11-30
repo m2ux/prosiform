@@ -1,0 +1,49 @@
+run-substitution-refusals/deferred-selector-before-run-conflict: fail
+run-substitution-refusals/local-exact-choice-required: fail
+run-substitution-refusals/pick-before-run-conflict: fail
+run-substitution-refusals/rewritten-local-choice-request: fail
+run-substitution-refusals/selector-before-run-conflict: fail
+run-substitution-scope/local-exact-choice-request: fail
+run-substitution-scope/rewritten-local-choice-picked-profile: fail
+run-substitution-scope/rewritten-local-choice-unused: fail
+run-substitution-refusals/deferred-selector-before-run-conflict: output moved
+  expected.exit_status: expected 1, the run exited 2
+  expected.diagnostics: the run emits 1 diagnostic where 1 diagnostic is expected
+    position 1: error E_UNSUPPORTED_CONSTRUCT expected, error E_INVALID_USAGE produced
+run-substitution-refusals/local-exact-choice-required: output moved
+  expected.exit_status: expected 2, the run exited 0
+  expected.bundles: the run wrote entry-fixture.bundle.md, which the manifest declares no bundle for
+    156 bytes written, beginning b'# \xc2\xa7 Instructions\n\nRun `'
+  expected.diagnostics: the run emits 0 diagnostics where 1 diagnostic is expected
+    position 1: error E_ALTERNATIVE_UNRESOLVED expected, the run emits none
+run-substitution-refusals/pick-before-run-conflict: output moved
+  expected.diagnostics: diagnostic 1's message does not carry 1 declared text
+    'unavailable' is absent
+    produced "prosiform.one.subst and prosiform.two.subst, both selected for 'entry.md', map 'settings.md' to 'fixture.md' and 'production.md'"
+run-substitution-refusals/rewritten-local-choice-request: output moved
+  expected.exit_status: expected 2, the run exited 0
+  expected.bundles: the run wrote entry-a+fixture.bundle.md, which the manifest declares no bundle for
+    156 bytes written, beginning b'# \xc2\xa7 Instructions\n\nRun `'
+  expected.diagnostics: the run emits 1 diagnostic where 1 diagnostic is expected
+    position 1: error E_INVALID_USAGE expected, warning W_SUBST_UNUSED produced
+run-substitution-refusals/selector-before-run-conflict: output moved
+  expected.diagnostics: diagnostic 1's message does not carry 1 declared text
+    'missing' is absent
+    produced "prosiform.one.subst and prosiform.two.subst, both selected for 'entry.md', map 'settings.md' to 'fixture.md' and 'production.md'"
+run-substitution-scope/local-exact-choice-request: output moved
+  expected.exit_status: expected 0, the run exited 2
+  expected.bundles: the run wrote no entry-a+fixture.bundle.md
+  expected.diagnostics: the run emits 1 diagnostic where 1 diagnostic is expected
+    position 1: warning W_SUBST_UNUSED expected, error E_INVALID_USAGE produced
+run-substitution-scope/rewritten-local-choice-picked-profile: output moved
+  expected.exit_status: expected 0, the run exited 2
+  expected.bundles: the run wrote no entry-fixture.bundle.md
+  expected.diagnostics: the run emits 1 diagnostic where 0 diagnostics are expected
+    position 1: error E_ALTERNATIVE_UNRESOLVED produced, which no expectation declares
+run-substitution-scope/rewritten-local-choice-unused: output moved
+  expected.exit_status: expected 0, the run exited 2
+  expected.bundles: the run wrote no entry-fixture.bundle.md
+  expected.diagnostics: the run emits 1 diagnostic where 0 diagnostics are expected
+    position 1: error E_ALTERNATIVE_UNRESOLVED produced, which no expectation declares
+corpus check: 8 fixture(s), 0 pass, 8 fail, 0 awaited, 0 unexpected pass
+sbx: exit 1; writable: /tmp /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/main (name more with SBX_EXTRA_ROOTS=dir1:dir2)

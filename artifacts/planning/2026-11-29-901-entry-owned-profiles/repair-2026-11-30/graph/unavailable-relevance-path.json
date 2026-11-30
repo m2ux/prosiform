@@ -1,0 +1,20 @@
+{
+  "status": "no_path",
+  "from": {
+    "name": "local_choices",
+    "filePath": "src/prosiform/cli.py",
+    "startLine": 997
+  },
+  "to": {
+    "name": "record",
+    "filePath": "src/prosiform/closure.py",
+    "startLine": 215
+  },
+  "furthest": {
+    "name": "value_end",
+    "filePath": "src/prosiform/source.py",
+    "startLine": 1224,
+    "depth": 9
+  },
+  "suggestion": "No directed path found. The call chain likely breaks at dynamic dispatch, reflection, or an external API boundary. Try gitnexus context <symbol> to see both symbols' connections, or check if an interface/abstraction bridges them."
+}

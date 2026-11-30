@@ -47,5 +47,39 @@
         "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/further-review-2026-11-30/report.md#2-run-conflicts-precede-invalid-selectors--f3-p3"
       }
     ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/901",
+    "head": "770bea2b35360f69200f1a40e3eb6e433c63b93f",
+    "base": "dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-29-901-entry-owned-profiles/agent-review.json",
+    "reviewer": "Codex repair-delta review",
+    "reviewed_at": "2026-11-30T05:25:02.561467+00:00",
+    "scope": "Complete 48-path correction delta from reviewed head916ed6a to recorded head770bea2, after the earlier complete integration/further reviews. Inspected routed/local_choices/resolved/governing/copies and shared named/inside/Substitution.redirect/Redirects owners, staked/entry_pairs/layer and conflict handling, traverse fresh deferrals, choice_context, the evaluation _run_choices caller, all eight complete regression source/manifest trees and three independently retained successful control snapshots. Existing complete integration source/migration/native evidence is reused with explicit attribution. No excluded unrelated product observation and no new model execution. Incomplete incremental graph measurements are discarded and replaced by a full verified index.",
+    "criteria": "AC1\u20133 and AC5\u20139 retain the accepted unchanged-source evidence, supplemented by the complete required check sequence and byte-identical four-way native-input bridge. AC4 is verified again: actual lookup specificity determines local choice relevance; ineffective rewritten choices remain irrelevant; selected document mappings retain priority rules, isolated candidate records preserve unused warnings and current output constraints. Selector, pick and deferred request precedence is proved by message-matching corpus fixtures. All nine criteria have current verification.",
+    "validation": "Eight new CLI regressions fail on the original reviewed compiler and pass on the repair, with no expected snapshot taken from a failing case. All27 fresh review probes pass; their sources match retained originals. 2192 build,1483 harness,910 corpus and904 deterministic eval tests pass; all required guards and463-document online link check pass.24 module byte identities, clean committed source and exact-head GitHub Checks are verified. Fresh compilation of all4 frozen harness/profile pairs matches all8 accepted bundle hashes, so prior source916ed native receipts are explicitly reused for identical consumer bytes; no fresh native or performance claim. Published repair/result.md and its linked source, bundles and logs provide reproduction. F1 remains fixed; F2/F3 are rechecked at this head. No unresolved finding remains.",
+    "findings": [
+      {
+        "id": "F1",
+        "description": "Same-source composition retains captured configuration without reopening run choice; original regression remains passing.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85"
+      },
+      {
+        "id": "F2",
+        "description": "Local choice relevance uses shared effective lookup against authored references with isolated candidate usage; exact and rewritten-only counterexamples and their requests pass.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/4f41e2bd6610b59f00f4c972c4d8b1199aee8d94"
+      },
+      {
+        "id": "F3",
+        "description": "Entry selectors and picks, and deferred selector requests in their own role, are validated before a retained run-map conflict is reported.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/770bea2b35360f69200f1a40e3eb6e433c63b93f"
+      }
+    ]
   }
 ]

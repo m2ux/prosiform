@@ -60,6 +60,6 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 
 E01 is Done: PR #896 merges into main at dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f, and issue #870 is closed as completed. All ten E01 rows and thirteen criteria are verified. Its native evidence retains one approved four-context pair, independent actual-outcome review, cache accounting and the separate generic encrypted-target verdict.
 
-E02 is In Progress after the 2026-11-30 further review. PR #901 is draft; F2 and F3 remain open and AC4 is reopened. The implementation and original source-bound evidence remain at 916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85. The [further review](../2026-11-29-901-entry-owned-profiles/further-review-2026-11-30/report.md) carries reproductions and correction scope. The earlier ready handoff is historical.
+E02 has all findings fixed and all nine criteria verified at 770bea2b35360f69200f1a40e3eb6e433c63b93f. The repair supplies eight observing regressions, a current delta review and a byte bridge to the accepted native inputs. PR #901 publication and review handoff are being synchronized; the earlier further-review withdrawal remains historical.
 
 E03 is Ready and assigned. W01 waits for the E02 W03 output on main; the current delivery survey verifies that output is absent at dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f. No unit is eligible. E04 remains Backlog under the confirmed priority order. Native classifier trials remain held.

@@ -1,0 +1,30 @@
+uv run --project src --frozen ruff check --config src/pyproject.toml src/prosiform src/tests checks evals
+All checks passed!
+uv run --project src --frozen ruff format --check --config src/pyproject.toml src/prosiform src/tests checks evals
+unformatted: File would be reformatted
+    --> src/prosiform/cli.py:976:24
+     |
+975  |     written = tuple(
+     -         use.destination
+     -         for use in uses(tokens, read_regions)
+     -         if not use.resource
+976  +         use.destination for use in uses(tokens, read_regions) if not use.resource
+977  |     )
+--------------------------------------------------------------------------------
+2838 |         entry.path,
+     -         {
+     -             key: one.substitute
+     -             for key, one in trial.items()
+     -         },
+     -         {
+     -             key: one.substitute
+     -             for key, one in configuration.items()
+     -         },
+2839 +         {key: one.substitute for key, one in trial.items()},
+2840 +         {key: one.substitute for key, one in configuration.items()},
+2841 |     )
+     |
+
+1 file would be reformatted, 526 files already formatted
+make: *** [Makefile:139: format-check] Error 1
+sbx: exit 2; writable: /tmp /home/mike1/projects/dev/ghsa-classifier/.worktrees/prosiform/i20/e02/main (name more with SBX_EXTRA_ROOTS=dir1:dir2)

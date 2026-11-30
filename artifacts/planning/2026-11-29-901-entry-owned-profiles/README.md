@@ -10,13 +10,12 @@ The acceptance evidence distinguishes deterministic compiler checks, independent
 
 ## Current Review
 
-The 2026-11-30 further review records two open findings. PR #901 is draft, E02 is In Progress and AC4 is reopened. The implementation remains at 916ed6a55300d1cf7c2f1cde6e18a8508b0b5f85.
+The F2/F3 repair is verified at 770bea2b35360f69200f1a40e3eb6e433c63b93f. All nine criteria and required checks pass; the current review record closes all findings. PR #901 is being prepared for the user handoff. The earlier further-review record retains the original failures at916ed6a.
 
 ## Artifacts
 
 | Artifact | What it holds |
 | --- | --- |
-| [Review repairs](repair-2026-11-30/README.md) | Authorized F2/F3 correction scope and verification |
 | [Review repairs](repair-2026-11-30/README.md) | Authorized F2/F3 correction scope and verification |
 | [Further review](further-review-2026-11-30/README.md) | Findings, source-bound probes and actual source/bundle specimens |
 | [agent-review.json](agent-review.json) | Independent exact-head source, criteria and native receipt review |

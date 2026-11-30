@@ -1,0 +1,4 @@
+{
+  "markdown": "| caller | dependency | confidence |\n| --- | --- | --- |\n| src/prosiform/listing.py | src/prosiform/metadata.py | 1 |\n| src/prosiform/closure.py | src/prosiform/metadata.py | 1 |\n| src/prosiform/cli.py | src/prosiform/closure.py | 1 |\n| src/prosiform/cli.py | src/prosiform/listing.py | 1 |\n| src/prosiform/cli.py | src/prosiform/metadata.py | 1 |",
+  "row_count": 5
+}
