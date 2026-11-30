@@ -193,6 +193,7 @@ The build in `src/prosiform` carries a run through the modules below beside the 
 | `provenance` | Records the source range or generated heading each part of the candidate came from. |
 | `pruning` | Omits empty generated wrappers while retaining authored and addressed structure. |
 | `candidate` | Reparses the candidate and holds it to its provenance before anything is published. |
+| `ledger` | Projects a build's capture and provenance records into its ledger and writes the ledger as YAML. |
 | `limits` | Declares the eight budgets and counts each against its boundary. |
 | `diagnostics` | Writes the diagnostic stream as text or JSON. |
 

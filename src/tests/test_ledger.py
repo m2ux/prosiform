@@ -1,0 +1,449 @@
+"""Hold the ledger projection and its serialization to real builds.
+
+Each build runs the command in process over a source tree written here,
+observing the bundles it builds, and projects their records. A value is
+held to the file it records: a hash to the bytes on disk, a line span to
+the source lines the published bundle carries, an origin to the preset
+declaring it.
+"""
+
+import hashlib
+import json
+from collections.abc import Iterator, Mapping
+from contextlib import chdir
+from dataclasses import dataclass, replace
+from io import StringIO
+from pathlib import Path
+from typing import Any
+
+import pytest
+from jsonschema import Draft202012Validator
+from ruamel.yaml import YAML
+from ruamel.yaml.comments import CommentedMap, CommentedSeq
+from ruamel.yaml.scalarstring import DoubleQuotedScalarString
+
+from prosiform import cli
+from prosiform.ledger import Invocation, Unrecorded, project, reference, serialize
+from prosiform.limits import BUDGETS
+from prosiform.source import Capture
+
+SCHEMA = Path(__file__).resolve().parents[2] / "fixtures" / "ledger.schema.json"
+
+BUILD = cli.bundle_one
+
+RUN = {
+    "entry.md": (
+        "---\nprosiform:\n  default:\n    levels:\n      judgement: gpt-6.1-sol\n"
+        "  recorded:\n    stub: Reads the recorded review.\n    subst:\n"
+        "      scope: run\n      pairs:\n        - review.md: recorded-review.md\n"
+        "---\n# Run Check\n\n"
+        'Run [⇉ Check Component](worker.md "?, small"), then hand on '
+        "[¬ Review](review.md).\n"
+    ),
+    "worker.md": (
+        "---\nprosiform:\n  default:\n    level: judgement\n"
+        "  alpha:\n    choice: The requested component is alpha.\n"
+        "    subst:\n      pairs:\n        - component.md: alpha.md\n"
+        "  beta:\n    choice: The requested component is beta.\n"
+        "    subst:\n      pairs:\n        - component.md: beta.md\n"
+        "  small:\n    subst:\n      pairs:\n        - test.md: small.md\n"
+        "  large:\n    subst:\n      pairs:\n        - test.md: large.md\n"
+        "---\n# Check Component\n\n"
+        "Read the [component](component.md) and apply the [test](test.md), "
+        "then answer with their names.\n"
+    ),
+    "alpha.md": "---\nprosiform: {}\n---\n# Alpha Component\n\nThe alpha component.\n",
+    "beta.md": "---\nprosiform: {}\n---\n# Beta Component\n\nThe beta component.\n",
+    "small.md": "---\nprosiform: {}\n---\n# Small Test\n\nThe small test.\n",
+    "large.md": "---\nprosiform: {}\n---\n# Large Test\n\nThe large test.\n",
+    "component.md": "# Component\n\nThe component the run names.\n",
+    "test.md": "# Test\n\nThe test the run names.\n",
+    "review.md": "# Review\n\nReview the work.\n",
+    "recorded-review.md": (
+        "---\nprosiform: {}\n---\n# Recorded Review\n\nRead the recorded review.\n"
+    ),
+}
+RUN_ENTRY = '[Run](entry.md "recorded")'
+
+RUN_BUNDLES = {
+    "entry-recorded.bundle.md": (
+        "7efad29ccef236ff49fd54785710d9617a329337440ddea8be1fb9ac37966822"
+    ),
+    "worker-alpha+small.bundle.md": (
+        "33d3c874d0d8e93b281c2cf5b76a34326d6f82fb5295f7fb50def3d5619ecb6d"
+    ),
+    "worker-beta+small.bundle.md": (
+        "4c0feb2da7f4c780bb87651d969ff0d3a58647a1562c21307fc67844542936d5"
+    ),
+}
+"""The bundle hashes the W00 frozen run control records for these sources."""
+
+GROUPED = {
+    "entry.md": (
+        "---\nprosiform:\n  default:\n    levels:\n      judgement: model-a\n"
+        "  fast:\n    levels:\n      judgement: model-a\n      quick: model-b\n"
+        "  off:\n    levels:\n      quick: model-b\n"
+        "---\n# Entry\n\n"
+        "Read [the first rule](rules.md#first-rule) and [the notes](notes.md).\n"
+    ),
+    "rules.md": (
+        "---\nprosiform:\n  default:\n    group: {checks: 2}\n---\n# Rules\n\n"
+        "## First Rule\n\nHold the first rule.\n\n"
+        "## Second Rule\n\nHold the second rule.\n"
+    ),
+    "notes.md": (
+        "---\nprosiform:\n  default:\n    group: {checks: 2}\n---\n# Notes\n\n"
+        "Keep notes.\n"
+    ),
+}
+GROUPED_ENTRY = '[Run](entry.md "fast, off")'
+
+PICKED = {
+    "entry.md": (
+        "---\nprosiform:\n"
+        "  alpha:\n    choice: {group: Harness, states: Alpha holds.}\n"
+        "    subst: {pairs: [{tool.md: alpha.md}]}\n"
+        "  beta:\n    choice: {group: Harness, states: Beta holds.}\n"
+        "    subst: {pairs: [{tool.md: beta.md}]}\n"
+        "---\n# Pick\n\nUse [the tool](tool.md).\n"
+    ),
+    "tool.md": "# Tool\n\nAny tool.\n",
+    "alpha.md": "---\nprosiform: {}\n---\n# Alpha\n\nThe alpha tool.\n",
+    "beta.md": "---\nprosiform: {}\n---\n# Beta\n\nThe beta tool.\n",
+}
+PICKED_ARGUMENTS = ('[Pick](entry.md "?")', "--pick", "beta")
+
+
+@dataclass(frozen=True)
+class Built:
+    """One build's status, observed bundles, captures, invocation and output."""
+
+    status: int
+    stderr: str
+    invocation: Invocation
+    bundles: list[cli.Bundled]
+    captured: dict[str, Capture]
+    published: dict[str, bytes]
+
+    def ledger(self) -> CommentedMap:
+        return project(self.invocation, self.bundles, self.captured)
+
+
+def written(root: Path, files: Mapping[str, str]) -> Path:
+    for name, text in files.items():
+        (root / name).write_text(text, encoding="utf-8")
+    return root
+
+
+def build(root: Path, monkeypatch: pytest.MonkeyPatch, *arguments: str) -> Built:
+    """Run the command over `root`, observing each bundle it builds."""
+    observed: list[cli.Bundled] = []
+
+    def observing(*held: Any, **named: Any) -> cli.Bundled:
+        one = BUILD(*held, **named)
+        observed.append(one)
+        return one
+
+    monkeypatch.setattr(cli, "bundle_one", observing)
+    command = ["-o", "bundles", *arguments]
+    stderr = StringIO()
+    with chdir(root):
+        status = cli.main(command, StringIO(), stderr)
+    options = cli.parser().parse_args(command)
+    published = {
+        path.name: path.read_bytes()
+        for path in sorted((root / "bundles").glob("*.bundles/*.bundle.md"))
+    }
+    return Built(
+        status,
+        stderr.getvalue(),
+        Invocation(options.entry, tuple(options.pick or ()), cli.budgets(options)),
+        observed,
+        cli.captured_once(one.captured for one in observed),
+        published,
+    )
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def plain(value: Any) -> Any:
+    """The ledger as plain data, for comparison and schema validation."""
+    return json.loads(json.dumps(value))
+
+
+def test_a_run_projects_each_source_and_bundle_from_its_records(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = written(tmp_path, RUN)
+    built = build(root, monkeypatch, RUN_ENTRY)
+    assert built.status == cli.SUCCESS, built.stderr
+    ledger = plain(built.ledger())
+
+    assert ledger["schema"] == 1
+    assert ledger["build"]["tool"] == "pf"
+    assert ledger["invocation"] == {
+        "entry": RUN_ENTRY,
+        "picks": [],
+        "budgets": {budget.name: budget.default for budget in BUDGETS},
+    }
+    assert ledger["levels"] == [
+        {
+            "name": "judgement",
+            "model": "gpt-6.1-sol",
+            "declared": "entry.md",
+            "preset": "default",
+        }
+    ]
+    assert ledger["stubs"] == [
+        {
+            "name": "recorded",
+            "states": "Reads the recorded review.",
+            "declared": "entry.md",
+        }
+    ]
+    assert [(one["path"], one["use"]) for one in ledger["sources"]] == [
+        ("entry.md", "content"),
+        ("worker.md", "content"),
+        ("alpha.md", "content"),
+        ("beta.md", "content"),
+        ("small.md", "content"),
+        ("recorded-review.md", "metadata"),
+    ]
+    for one in ledger["sources"]:
+        assert one["sha256"] == sha256((root / one["path"]).read_bytes())
+
+    assert {one["file"]: one["sha256"] for one in ledger["bundles"]} == RUN_BUNDLES
+    assert [one["file"] for one in ledger["bundles"]] == list(RUN_BUNDLES)
+    for one in ledger["bundles"]:
+        assert one["sha256"] == sha256(built.published[one["file"]])
+    entry, alpha, beta = ledger["bundles"]
+    assert (entry["role"], entry["document"], entry["selected"]) == (
+        "entry",
+        "entry.md",
+        ["recorded"],
+    )
+    assert "level" not in entry
+    assert entry["content"] == [
+        {"source": "entry.md", "lines": [13, 15], "presets": ["default", "recorded"]}
+    ]
+    for one, picked, component in (
+        (alpha, "alpha", "alpha.md"),
+        (beta, "beta", "beta.md"),
+    ):
+        assert one["role"] == "dispatched"
+        assert one["document"] == "worker.md"
+        assert one["selected"] == [picked, "small"]
+        assert (one["level"], one["model"]) == ("judgement", "gpt-6.1-sol")
+        assert one["content"] == [
+            {
+                "source": "worker.md",
+                "lines": [24, 26],
+                "presets": ["default", picked, "small"],
+                "choices": [{"alternative": picked}],
+            },
+            {"source": component, "lines": [6, 6], "presets": ["default"]},
+            {"source": "small.md", "lines": [6, 6], "presets": ["default"]},
+        ]
+
+
+def carried_lines(root: Path, row: Mapping[str, Any]) -> Iterator[str]:
+    first, last = row["lines"]
+    held = (root / row["source"]).read_text(encoding="utf-8").splitlines()
+    yield from (held[first - 1], held[last - 1])
+
+
+@pytest.mark.parametrize(
+    ("files", "arguments"),
+    [(RUN, (RUN_ENTRY,)), (GROUPED, (GROUPED_ENTRY,)), (PICKED, PICKED_ARGUMENTS)],
+)
+def test_each_content_span_names_lines_its_bundle_carries(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    files: Mapping[str, str],
+    arguments: tuple[str, ...],
+) -> None:
+    root = written(tmp_path, files)
+    built = build(root, monkeypatch, *arguments)
+    assert built.status == cli.SUCCESS, built.stderr
+    for one in plain(built.ledger())["bundles"]:
+        text = built.published[one["file"]].decode("utf-8")
+        for row in one["content"]:
+            for line in carried_lines(root, row):
+                # A bundle rewrites links, so the prose before a line's
+                # first link is what it carries verbatim.
+                prose = line.lstrip("#").split("[")[0].strip()
+                assert prose
+                assert prose in text
+
+
+def test_a_grouped_fragment_records_its_span_group_budget_and_level_origins(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = written(tmp_path, GROUPED)
+    built = build(root, monkeypatch, GROUPED_ENTRY, "--budget", "depth=4")
+    assert built.status == cli.SUCCESS, built.stderr
+    ledger = plain(built.ledger())
+
+    assert ledger["invocation"]["budgets"]["depth"] == 4
+    assert list(ledger["invocation"]["budgets"]) == [one.name for one in BUDGETS]
+    assert ledger["levels"] == [
+        {
+            "name": "judgement",
+            "model": "model-a",
+            "declared": "entry.md",
+            "preset": "fast",
+        },
+        {
+            "name": "quick",
+            "model": "model-b",
+            "declared": "entry.md",
+            "preset": "fast",
+            "also": [{"declared": "entry.md", "preset": "off"}],
+        },
+    ]
+    (entry,) = ledger["bundles"]
+    assert entry["selected"] == ["fast", "off"]
+    checks = {"name": "checks", "depth": 2}
+    assert entry["content"] == [
+        {
+            "source": "entry.md",
+            "lines": [14, 16],
+            "presets": ["default", "fast", "off"],
+        },
+        {
+            "source": "notes.md",
+            "lines": [8, 8],
+            "presets": ["default"],
+            "group": checks,
+        },
+        {
+            "source": "rules.md",
+            "lines": [8, 10],
+            "presets": ["default"],
+            "group": checks,
+        },
+    ]
+    assert "stubs" not in ledger
+
+
+def test_a_picked_entry_records_its_pick_and_the_alternative_in_force(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = written(tmp_path, PICKED)
+    built = build(root, monkeypatch, *PICKED_ARGUMENTS)
+    assert built.status == cli.SUCCESS, built.stderr
+    ledger = plain(built.ledger())
+    assert ledger["invocation"]["picks"] == ["beta"]
+    assert ledger["invocation"]["entry"] == PICKED_ARGUMENTS[0]
+    (entry,) = ledger["bundles"]
+    assert entry["selected"] == ["beta"]
+    assert entry["content"][0]["choices"] == [
+        {"group": "harness", "alternative": "beta"}
+    ]
+    assert [one["path"] for one in ledger["sources"]] == ["entry.md", "beta.md"]
+    assert "levels" not in ledger
+
+
+@pytest.mark.parametrize(
+    ("files", "arguments"),
+    [(RUN, (RUN_ENTRY,)), (GROUPED, (GROUPED_ENTRY,)), (PICKED, PICKED_ARGUMENTS)],
+)
+def test_each_ledger_reads_back_and_validates_against_the_schema(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    files: Mapping[str, str],
+    arguments: tuple[str, ...],
+) -> None:
+    root = written(tmp_path, files)
+    built = build(root, monkeypatch, *arguments)
+    assert built.status == cli.SUCCESS, built.stderr
+    ledger = built.ledger()
+    read = YAML(typ="safe", pure=True).load(serialize(ledger))
+    assert read == plain(ledger)
+    schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+    Draft202012Validator(schema).validate(read)
+
+
+def test_one_build_writes_the_same_ledger_bytes_twice(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = written(tmp_path, RUN)
+    first = build(root, monkeypatch, RUN_ENTRY)
+    second = build(root, monkeypatch, RUN_ENTRY)
+    assert first.status == second.status == cli.SUCCESS
+    written_once = serialize(first.ledger())
+    assert serialize(second.ledger()) == written_once
+    reordered = dict(reversed(list(first.captured.items())))
+    assert serialize(project(first.invocation, first.bundles, reordered)) == (
+        written_once
+    )
+
+
+def schema_keys(schema: Mapping[str, Any]) -> list[str]:
+    return list(schema.get("properties", {}))
+
+
+def held_in_order(
+    value: Any, schema: Mapping[str, Any], seen: list[str], where: str = ""
+) -> None:
+    """Each mapping's keys in the schema's order, and each string double-quoted."""
+    if isinstance(value, CommentedMap):
+        order = schema_keys(schema)
+        if order:
+            keys = list(value)
+            assert keys == [key for key in order if key in value], where
+        for key, held in value.items():
+            inner = schema.get("properties", {}).get(key) or schema.get(
+                "additionalProperties", {}
+            )
+            held_in_order(held, inner if isinstance(inner, dict) else {}, seen, key)
+    elif isinstance(value, CommentedSeq):
+        for held in value:
+            held_in_order(held, schema.get("items", {}), seen, where)
+    elif isinstance(value, str):
+        assert isinstance(value, DoubleQuotedScalarString), where
+        seen.append(value)
+    else:
+        assert isinstance(value, int), where
+
+
+def test_keys_follow_the_schema_and_every_string_is_double_quoted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = written(tmp_path, GROUPED)
+    built = build(root, monkeypatch, GROUPED_ENTRY)
+    assert built.status == cli.SUCCESS, built.stderr
+    ledger = built.ledger()
+    seen: list[str] = []
+    held_in_order(ledger, json.loads(SCHEMA.read_text(encoding="utf-8")), seen)
+    assert "off" in seen
+    text = serialize(ledger)
+    assert 'selected: ["fast", "off"]' in text
+    assert '\n  - name: "judgement"\n' in text
+    read = YAML(typ="safe", pure=True).load(text)
+    assert read["bundles"][0]["selected"] == ["fast", "off"]
+
+
+def test_a_carried_source_the_run_never_captured_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = written(tmp_path, RUN)
+    built = build(root, monkeypatch, RUN_ENTRY)
+    assert built.status == cli.SUCCESS, built.stderr
+    missing = {path: one for path, one in built.captured.items() if path != "beta.md"}
+    with pytest.raises(Unrecorded) as refused:
+        project(built.invocation, built.bundles, missing)
+    assert (refused.value.path, refused.value.bundle) == (
+        "beta.md",
+        "worker-beta+small.bundle.md",
+    )
+    alone = [replace(built.bundles[0], captured={})]
+    with pytest.raises(Unrecorded):
+        project(built.invocation, alone, {})
+
+
+def test_a_reference_percent_encodes_what_its_grammar_splits_on() -> None:
+    assert reference("odd#name%.md") == "odd%23name%25.md"
+    assert reference("odd#name.md", "first-rule") == "odd%23name.md#first-rule"
