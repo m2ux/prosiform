@@ -217,16 +217,16 @@ sequenceDiagram
 
 ## Reading Order
 
-1. **[src/prosiform/cli.py — execute](https://github.com/m2ux/prosiform/blob/0aebef80899901a689e2463163d38cb71b9ca0f6/src/prosiform/cli.py#L5576-L5697)** — where `--verify` branches off and `--ledger` is projected and published.
-2. **[src/prosiform/cli.py — ledger_text](https://github.com/m2ux/prosiform/blob/0aebef80899901a689e2463163d38cb71b9ca0f6/src/prosiform/cli.py#L5699-L5723)** — the one call into the projection and its failure.
-3. **[src/prosiform/ledger.py — project](https://github.com/m2ux/prosiform/blob/0aebef80899901a689e2463163d38cb71b9ca0f6/src/prosiform/ledger.py#L557-L615)** — the ledger's shape, then `bundle`, `carried` and `substitutions` above it.
-4. **[src/prosiform/cli.py — Bundled and bundle_one](https://github.com/m2ux/prosiform/blob/0aebef80899901a689e2463163d38cb71b9ca0f6/src/prosiform/cli.py#L5139-L5212)** — the records the projection reads.
-5. **[src/prosiform/cli.py — published_deferrals](https://github.com/m2ux/prosiform/blob/0aebef80899901a689e2463163d38cb71b9ca0f6/src/prosiform/cli.py#L2664-L2748)** — how deferral rows are read from emitted groups.
-6. **[src/prosiform/closure.py — Redirects](https://github.com/m2ux/prosiform/blob/0aebef80899901a689e2463163d38cb71b9ca0f6/src/prosiform/closure.py#L209-L271)** — per-bundle substitution records feeding the run's.
-7. **[src/prosiform/cli.py — publication and publish_folder](https://github.com/m2ux/prosiform/blob/0aebef80899901a689e2463163d38cb71b9ca0f6/src/prosiform/cli.py#L4871-L5077)** — the shared swap.
-8. **[src/prosiform/cli.py — verify to held_bundles](https://github.com/m2ux/prosiform/blob/0aebef80899901a689e2463163d38cb71b9ca0f6/src/prosiform/cli.py#L5755-L6002)** — verification.
-9. **[src/prosiform/ledger.py — SHAPE and read](https://github.com/m2ux/prosiform/blob/0aebef80899901a689e2463163d38cb71b9ca0f6/src/prosiform/ledger.py#L816-L954)** — the reader verification trusts.
-10. **[checks/runner.py — compare_ledger](https://github.com/m2ux/prosiform/blob/0aebef80899901a689e2463163d38cb71b9ca0f6/checks/runner.py#L461-L530)** — how the corpus holds a fixture's ledger.
+1. **[src/prosiform/cli.py — execute](https://github.com/m2ux/prosiform/blob/90fc2ee309058729bb1ab732c2058d45be6d1b5e/src/prosiform/cli.py#L5580-L5715)** — where `--verify` branches off and `--ledger` is projected and published.
+2. **[src/prosiform/cli.py — ledger_text](https://github.com/m2ux/prosiform/blob/90fc2ee309058729bb1ab732c2058d45be6d1b5e/src/prosiform/cli.py#L5717-L5742)** — the one call into the projection and its failure.
+3. **[src/prosiform/ledger.py — project](https://github.com/m2ux/prosiform/blob/90fc2ee309058729bb1ab732c2058d45be6d1b5e/src/prosiform/ledger.py#L706-L766)** — the ledger's shape, then `bundle`, `carried` and `substitutions` above it.
+4. **[src/prosiform/cli.py — Bundled and bundle_one](https://github.com/m2ux/prosiform/blob/90fc2ee309058729bb1ab732c2058d45be6d1b5e/src/prosiform/cli.py#L5139-L5216)** — the records the projection reads.
+5. **[src/prosiform/cli.py — published_deferrals](https://github.com/m2ux/prosiform/blob/90fc2ee309058729bb1ab732c2058d45be6d1b5e/src/prosiform/cli.py#L2664-L2748)** — how deferral rows are read from emitted groups.
+6. **[src/prosiform/closure.py — Redirects](https://github.com/m2ux/prosiform/blob/90fc2ee309058729bb1ab732c2058d45be6d1b5e/src/prosiform/closure.py#L209-L271)** — per-bundle substitution records feeding the run's.
+7. **[src/prosiform/cli.py — publication and publish_folder](https://github.com/m2ux/prosiform/blob/90fc2ee309058729bb1ab732c2058d45be6d1b5e/src/prosiform/cli.py#L4871-L5077)** — the shared swap.
+8. **[src/prosiform/cli.py — verify to held_bundles](https://github.com/m2ux/prosiform/blob/90fc2ee309058729bb1ab732c2058d45be6d1b5e/src/prosiform/cli.py#L5773-L6020)** — verification.
+9. **[src/prosiform/ledger.py — SHAPE and read](https://github.com/m2ux/prosiform/blob/90fc2ee309058729bb1ab732c2058d45be6d1b5e/src/prosiform/ledger.py#L967-L1105)** — the reader verification trusts.
+10. **[checks/runner.py — compare_ledger](https://github.com/m2ux/prosiform/blob/90fc2ee309058729bb1ab732c2058d45be6d1b5e/checks/runner.py#L461-L530)** — how the corpus holds a fixture's ledger.
 
 ## Risks and Watch Points
 
