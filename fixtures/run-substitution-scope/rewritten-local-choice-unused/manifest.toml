@@ -1,0 +1,12 @@
+description = "A local key reached only after the run mapping needs no choice."
+
+clauses = ["Local choice groups", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Entry](entry.md \"fixture\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry-fixture.bundle.md"]
+diagnostics = []

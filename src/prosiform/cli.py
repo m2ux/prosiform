@@ -938,12 +938,12 @@ def routed(
     independently of consumed links, including an empty no-override profile.
     Off-entry relevance considers document-scoped alternatives alone.
     A document-local group matters through layout where `grouped` is true,
-    or a selected link naming a pair's key. `selection` owns the selected
+    or an alternative serving a selected link. `selection` owns the selected
     regions and `preambled` decides whether to add the introduction.
-    `names` and `subst_identity` own link-key matching. The supplied
+    `subst_identity` owns declaration keys. The supplied
     `alternatives` narrow the query to one group; an absent value queries
-    them all. The entry's captured layers redirect the selected identities
-    queried for local relevance; `Substitution.redirect` owns lookup.
+    them all. Candidate lookup uses `Substitution.redirect` with an isolated
+    record; a document-layer contribution establishes local relevance.
     """
     alternatives = conversion.alternatives if alternatives is None else alternatives
     entry_scope = conversion.run_entry and grouped
@@ -972,22 +972,27 @@ def routed(
         entries,
     ):
         read_regions += introduction.regions
-    entry_map = Substitution(
-        entry=substitution.entry,
-        stubs=substitution.stubs,
-        configuration=substitution.configuration,
+    written = tuple(
+        use.destination for use in uses(tokens, read_regions) if not use.resource
     )
-    written = frozenset(
-        (found.path, found.fragment)
-        for use in uses(tokens, read_regions)
-        if not use.resource
-        and (found := named(path, use.destination, entry_map)) is not None
-    )
-    return any(
-        names(written, subst_identity(pair.original, path))
-        for one in alternatives
-        for pair in one.substs
-    )
+    for one in alternatives:
+        candidate = Substitution(
+            entry=substitution.entry,
+            stubs=substitution.stubs,
+            configuration=substitution.configuration,
+            writer=path,
+            documents={
+                path: {
+                    subst_identity(pair.original, path): subst_reference(pair, path)
+                    for pair in one.substs
+                }
+            },
+        )
+        for destination in written:
+            named(path, destination, candidate)
+        if any(record.layer == "document" for record in candidate.redirects.targets()):
+            return True
+    return False
 
 
 def local_choices(
