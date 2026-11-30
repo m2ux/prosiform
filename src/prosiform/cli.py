@@ -16,7 +16,7 @@ import sys
 import uuid
 from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from importlib.metadata import version
 from pathlib import Path
 from typing import IO, Any, NoReturn
@@ -204,7 +204,7 @@ from prosiform.profile import (
     parse,
     refusals,
 )
-from prosiform.provenance import Contributing, Range
+from prosiform.provenance import Contributing, Range, Record
 from prosiform.pruning import Removed, prune
 from prosiform.rewrite import Definition, definitions
 from prosiform.source import (
@@ -4391,8 +4391,8 @@ def compose(
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
     folder: BundleFolder = WORKING_FOLDER,
-) -> tuple[str, list[Diagnostic], list[Hop], list[Diagnostic]]:
-    """The validated bundle, heading warnings and published dispatch hops.
+) -> tuple[str, list[Diagnostic], list[Hop], list[Diagnostic], tuple[Group, ...]]:
+    """The validated bundle, heading warnings, published dispatch hops and groups.
 
     `placement` orders sources and `assembled` builds their groups.
     Construction runs twice: the first pass discovers emitted headings,
@@ -4411,7 +4411,8 @@ def compose(
     Published hops and self-composition warnings are read from
     `emitted_regions`, using `dispatches` and `composing_itself`.
     `empty_sections` and `coincident` supply heading warnings. `folder`
-    is the publication context passed to the builders.
+    is the publication context passed to the builders. The groups are
+    the ones the bundle text is assembled from, with their provenance.
     """
     chains = reaching(contributing(found))
     selected, placers = placement(
@@ -4566,6 +4567,7 @@ def compose(
         + coincident(groups, selected, joins, read, parsed, declarations, substitution),
         list(hops.values()),
         list(itself.values()),
+        tuple(groups),
     )
 
 
@@ -4933,7 +4935,12 @@ class Bundled:
     authored target identities by source. `models` is the run's level
     map and `substitution` its reference mapping. `choices` holds its local
     `ChoiceScope` records. `run_pairs` retains entry-layer declaration evidence
-    independently of each document and copy's governing pairs.
+    independently of each document and copy's governing pairs. `records`
+    holds the provenance of each group the text is assembled from, `read`
+    each source the bundle read under the run's level map, and `entry` the
+    reference the bundle was built for, its tags resolved. `references`
+    holds each document's references in `contributing` order, and
+    `placed` the ones `included` places in its group.
     """
 
     text: str
@@ -4953,6 +4960,11 @@ class Bundled:
     substitution: Substitution = UNSUBSTITUTED
     choices: tuple[ChoiceScope, ...] = ()
     run_pairs: tuple[tuple[tuple[str, str | None], Governed], ...] = ()
+    records: tuple[Record, ...] = ()
+    read: Mapping[str, Source] = field(default_factory=dict)
+    entry: Reference | None = None
+    references: Mapping[str, tuple[Reference, ...]] = field(default_factory=dict)
+    placed: Mapping[str, tuple[Reference, ...]] = field(default_factory=dict)
 
     def in_force(self) -> Iterator[tuple[str, tuple[str, str | None], Governed]]:
         """Each pair in force for a document, its group's then its copies', by path."""
@@ -5044,7 +5056,7 @@ def bundle_one(
 
     pairs = governing(read, parsed, contributing(found), requested, substitution)
     copied = copies(read, contributing(found))
-    bundled, coinciding, hops, itself = compose(
+    bundled, coinciding, hops, itself, composed = compose(
         read,
         parsed,
         defined,
@@ -5125,6 +5137,14 @@ def bundle_one(
         )
         if entry is None
         else (),
+        tuple(one.record for one in composed),
+        read,
+        requested[0],
+        {path: tuple(held) for path, held in contributing(found).items()},
+        {
+            path: tuple(included(held, parsed, read))
+            for path, held in contributing(found).items()
+        },
     )
 
 

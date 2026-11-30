@@ -688,16 +688,27 @@ def level_of(tags: frozenset[str], conversion: Conversion) -> str | None:
     return conversion.default.level
 
 
-def level_map(
-    tags: frozenset[str], conversion: Conversion
-) -> tuple[tuple[str, str], ...]:
+@dataclass(frozen=True)
+class Mapped:
+    """One level of a level map: its `name`, its `model`, and `presets`, the
+    names of the presets whose declarations hold it, in declaration order."""
+
+    name: str
+    model: str
+    presets: tuple[str, ...]
+
+
+def level_origins(tags: frozenset[str], conversion: Conversion) -> tuple[Mapped, ...]:
     """The level map a run entering a document with `tags` resolves every dispatch by.
 
     Each named preset the tags select layers its `levels` over
     `default`'s, level by level, and two selected presets giving one
-    level different models raise `Levels`.
+    level different models raise `Levels`. A level a selected preset
+    states is held by each selected preset stating it, and `default`'s
+    declaration holds none of it; a level no selected preset states is
+    held by `default`.
     """
-    held = dict(conversion.default.levels)
+    held = {level: (model, (DEFAULT,)) for level, model in conversion.default.levels}
     stated: dict[str, Preset] = {}
     for preset in matching_presets(conversion, tags):
         for level, model in preset.levels:
@@ -705,8 +716,18 @@ def level_map(
             if earlier is not None and dict(earlier.levels)[level] != model:
                 raise Levels(earlier, preset, level)
             stated.setdefault(level, preset)
-            held[level] = model
-    return tuple(held.items())
+            holding = held[level][1] if earlier is not None else ()
+            held[level] = (model, (*holding, preset.name))
+    return tuple(
+        Mapped(level, model, presets) for level, (model, presets) in held.items()
+    )
+
+
+def level_map(
+    tags: frozenset[str], conversion: Conversion
+) -> tuple[tuple[str, str], ...]:
+    """Each level and model of the map `level_origins` resolves."""
+    return tuple((one.name, one.model) for one in level_origins(tags, conversion))
 
 
 def model_of(target: Reference, conversion: Conversion) -> str | None:
