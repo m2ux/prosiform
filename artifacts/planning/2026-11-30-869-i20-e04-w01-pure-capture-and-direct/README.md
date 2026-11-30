@@ -12,6 +12,7 @@ Role integration and nested substitutions (W02) build on this captured declarati
 
 | Artifact | What it holds |
 | --- | --- |
+| [w01.md](w01.md) | The W01 work item: the capture service's design, declared files and tests |
 
 ## Links
 
