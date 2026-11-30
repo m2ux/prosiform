@@ -74,6 +74,7 @@ Each case of the [deterministic matrix](specimen-matrix.md#deterministic-matrix)
 | A plain deferral to a target whose import is missing | `test_preset_imports.py` | W02 | Exit 0: the deferral resolves no import | — |
 | The later run whose entry is that deferred target | `test_preset_imports.py` | W02 | Refused: that run resolves the import | `E_TARGET_NOT_FOUND`, 1 |
 | A `?group` deferral whose target's group is relevant through an imported pair | `test_preset_imports.py` | W02 | The request validates; with the import missing, refused | `E_TARGET_NOT_FOUND`, 1 |
+| A `?group` deferral whose target's resolved imports map one level apart | `test_preset_imports.py` | W02 | Refused: the flattened preset is validated, though its levels publish nothing in this run | `E_INVALID_USAGE`, 2 |
 | An alternative whose imported pair routes selected content | `test_preset_imports.py` | W02 | The group is relevant | `E_ALTERNATIVE_UNRESOLVED`, 2, where unpicked |
 | **Warnings and budgets** | | | | |
 | An imported pair no importer names | `an-imported-pair-no-importer-names-warns-once` | W02 | One warning | `W_SUBST_UNUSED`, 0 |

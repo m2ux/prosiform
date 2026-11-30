@@ -77,7 +77,7 @@ Every pair of declarations that can give one level or one key a value. *Flattene
 | A dispatched target's presets | That bundle's links | Inert: the map is the entry's | Reach follows the receiver |
 | A composed copy's or brief's presets | That copy's links | Inert | Reach follows the receiver |
 | A deferred target's presets, plain deferral | Unresolved in this run; the later run resolves them | Unresolved | Reach follows the receiver |
-| A deferred target's presets, deferral carrying `?` or `?group` | Resolved as metadata where request validation reads them, every import refusal applying | Unresolved | Reach follows the receiver |
+| A deferred target's presets, deferral carrying `?` or `?group` | Resolved as metadata where request validation reads them, every import refusal applying | Flattened and validated, a conflict refusing; no model published in this run | Reach follows the receiver |
 
 ## Diagnostic Codes
 

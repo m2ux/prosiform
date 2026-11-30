@@ -23,7 +23,7 @@ The proposed metadata is refused today in every role, while each equivalent inli
 | Each point of the specimen README's "What The Form Needs", "What To Scrutinise" and "Settled At Scrutiny" | Stated in [Preset imports](../2026-10-17-prosiform-v1/design.md#preset-imports) and mapped in [import-contract.md](../2026-11-26-prosiform-preset-architecture/import-contract.md) |
 | Each refusal in `refusals/diagnostics.txt` | Its code and exit status in the contract's Diagnostic Codes; each difference listed under Departures From The Specimen Set |
 | The plan's import decisions in `decisions.md` and `design.md` "Pure Imports", and the scoped-substitution "Later Integrations" | Stated; the receiver owns `subst.scope`, and a target stating `scope` is impure |
-| The matrix against `specimen-matrix.md`'s Imports line | Every case carried by a fixture W02 declares or a test module W01, W02 or W03 declares: 7 fixtures, 59 cases |
+| The matrix against `specimen-matrix.md`'s Imports line | Every case carried by a fixture W02 declares or a test module W01, W02 or W03 declares: 7 fixtures, 60 cases |
 | Diagnostic codes | One new code, `E_IMPORT_CYCLE`; every other import refusal reports an existing code |
 | Bundler source | Unchanged; no agent called beyond the review below |
 
@@ -43,11 +43,23 @@ Codex CLI 0.172.0, `codex exec -s read-only`, over the design diff, the contract
 | F8. The cycle's location departed from the specimen's | Medium | Fixed: the returned-to identity's import is `location` and each later import `related`, matching the specimen and `E_DISPATCH_CYCLE`; exact coordinates in the matrix |
 | F9. Missing rows: two-selected and two-reference conflicts, layer precedence, later deferral activation, cached off-entry refusal, byte budgets; the origin fixture could not separate the key and substitute bases | Medium | Fixed: each row added, and a key declared in another folder than its document |
 
+### Second Pass
+
+Codex, `codex exec -s read-only`, over the change from the first pass's contract to `6b6370b0e`, checking F1–F9 and any defect the fixes introduce. Verdict: ACCEPT WITH FINDINGS. F1–F9 each RESOLVED.
+
+| Finding | Severity | Disposition |
+| --- | --- | --- |
+| N1. A `?group` deferral's target applies every import refusal, yet the contract's Scope And Reach called its imported levels "Unresolved", leaving conflicting levels with two outcomes | Medium | Fixed: those presets are flattened and validated, conflicting levels refusing with `E_INVALID_USAGE`, exit 2, and their levels publish no model in this run; matrix row added |
+
+### Third Pass
+
+Codex, `codex exec -s read-only`, over the N1 fix. Verdict: ACCEPT. N1 RESOLVED; no new finding.
+
 ## Plan Changes
 
 | Change | State |
 | --- | --- |
-| Epic #869 row W00 links its delivering commit `6b6370b0e` | Applied |
+| Epic #869 row W00 links its final delivering commit, the one recording the third review pass | Applied |
 | AC1 tick and the W00 Done cell | Held for the coordinator's criterion verification |
 
 No issue arose from this delivery.
