@@ -10,6 +10,7 @@ dispatch class by one record built to fail that check and no earlier one.
 
 import json
 import shlex
+import shutil
 from dataclasses import replace
 from pathlib import Path
 
@@ -1517,6 +1518,28 @@ def choice_source(tmp_path: Path) -> Path:
             f"---\nprosiform: {{}}\n---\n# {name.title()}\n\n{name} selected.\n"
         )
     return tmp_path
+
+
+@pytest.mark.parametrize("key", ["whole", "exact"])
+def test_picked_run_profile_relevance_matches_the_cli(tmp_path: Path, key: str) -> None:
+    fixture = (
+        Path(__file__).resolve().parents[2]
+        / "fixtures"
+        / "run-substitution-scope"
+        / f"picked-run-{key}-key-shadows-local-choice"
+        / "source"
+    )
+    source = tmp_path / "source"
+    shutil.copytree(fixture, source)
+    picked = StatedRun(None, "entry.md", frozenset({"?profile"}), ("fixture",))
+    fixed = StatedRun(None, "entry.md", frozenset({"fixture"}))
+    made = bundle_reference(source, picked, tmp_path / "out")
+    assert made.returncode == 0, made.stderr.decode()
+    assert effective_presets(source, picked) == effective_presets(source, fixed)
+    expected = Scenario("picked-profile", {}, (), runs=(fixed,))
+    assert (
+        bundles(expected, (shlex.join(("pf", *picked.args)),), (), root=source) is None
+    )
 
 
 @pytest.mark.parametrize(

@@ -2789,6 +2789,48 @@ def entry_pairs(
     return pairs
 
 
+def prospective_run_entry(entry: Reference, conversion: Conversion) -> Reference:
+    """Bind valid picks within each run-affecting group for entry-map discovery.
+
+    Each such group is relevant at the entry independently of its consumed
+    links. `choice_groups.resolve` validates its projected requests and picks;
+    a refused projection contributes no name. The complete selection still
+    resolves against the resulting map in `local_choices`, which owns all
+    selector, pick and cardinality diagnostics. Independent projections keep
+    a missing group from hiding another group's selected run binding.
+    """
+    if not entry.entry_picks:
+        return entry
+    tags = entry.tags
+    for axis in choice_groups((one, one.choice_group) for one in conversion.presets):
+        if not any(one.subst_scope == "run" for one in axis.alternatives):
+            continue
+        alternatives = frozenset(
+            one.name.strip().casefold() for one in axis.alternatives
+        )
+        selectors = frozenset(
+            tag
+            for tag in entry.tags
+            if tag == "?" or (axis.name is not None and tag == "?" + axis.name)
+        )
+        try:
+            resolution = resolve_choices(
+                tuple((one, axis.name) for one in axis.alternatives),
+                tag_names(entry.tags) | selectors,
+                frozenset({axis.name}),
+                target=entry.path,
+                picks=tuple(
+                    value
+                    for value in entry.entry_picks
+                    if value.strip().casefold() in alternatives
+                ),
+            )
+        except UnresolvedChoice:
+            continue
+        tags |= frozenset(one.name.strip().casefold() for one in resolution.presets)
+    return replace(entry, tags=tags)
+
+
 def staked(
     substitution: Substitution,
     entry: Reference,
@@ -2800,9 +2842,10 @@ def staked(
     """Bind the selected entry's trial and configuration maps once per run.
 
     An inherited mapping stays fixed across child builds. Entry selection
-    resolves before the caller retains the captured mapping. `local_choices`
-    validates requests, picks and cardinality before a run-layer conflict is
-    reported. `mode` supplies the caller's selection context.
+    resolves before the caller retains the captured mapping.
+    `prospective_run_entry` supplies picked run bindings for relevance.
+    `local_choices` validates requests, picks and cardinality before a
+    run-layer conflict is reported. `mode` supplies the caller's selection context.
     """
     if substitution.entry is not None:
         return substitution
@@ -2811,8 +2854,9 @@ def staked(
     configuration: dict[tuple[str, str | None], Governed] = {}
     conflict: PresetDisagreement | None = None
     try:
-        trial = entry_pairs(entry, conversion, True)
-        configuration = entry_pairs(entry, conversion, False)
+        candidate = prospective_run_entry(entry, conversion)
+        trial = entry_pairs(candidate, conversion, True)
+        configuration = entry_pairs(candidate, conversion, False)
     except PresetDisagreement as failure:
         conflict = failure
     selected = picked(conversion, [entry])
