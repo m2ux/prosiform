@@ -1,0 +1,212 @@
+"""Run the preset-imports example through the command line and hold its claims.
+
+Each case runs the installed `pf` command as a process over a copy of
+`example/preset-imports/`, with the command lines its README gives. The
+imported run and the inline run write the same complete set of bundles, byte
+for byte; the imported run's ledger holds to the published schema and traces
+each imported setting to the declaration the README names; the listing names
+each import and the origin of each setting held through it; and the copy,
+edited to name an undeclared preset or to give the target a role, is
+refused before anything is published.
+"""
+
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+from jsonschema import Draft202012Validator
+from ruamel.yaml import YAML
+
+ROOT = Path(__file__).resolve().parents[2]
+EXAMPLE = ROOT / "example" / "preset-imports"
+SCHEMA = ROOT / "fixtures" / "ledger.schema.json"
+
+PF = Path(sys.executable).parent / "pf"
+"""The command the build installs, run as a caller runs it."""
+
+ENTRY = "entry.md"
+BUNDLES = ["entry.bundle.md", "worker.bundle.md"]
+LEDGER_FILES = {"ledger.yaml", "ledger.yaml.sha256"}
+
+
+def example_copy(tmp_path: Path) -> Path:
+    """A copy of the example, its README aside, to run in."""
+    copy = tmp_path / "preset-imports"
+    shutil.copytree(EXAMPLE, copy, ignore=shutil.ignore_patterns("README.md"))
+    return copy
+
+
+def pf(cwd: Path, *arguments: str) -> subprocess.CompletedProcess[bytes]:
+    """The command run from `cwd` with JSON diagnostics."""
+    return subprocess.run(
+        [str(PF), "-d", "json", *arguments],
+        cwd=cwd,
+        capture_output=True,
+        check=False,
+    )
+
+
+def diagnostics(result: subprocess.CompletedProcess[bytes]) -> list[dict[str, Any]]:
+    """The diagnostics a run reported, in order."""
+    return [json.loads(line) for line in result.stderr.decode().splitlines() if line]
+
+
+def files(folder: Path) -> dict[str, bytes]:
+    """Every file beneath `folder`, by its path from it."""
+    if not folder.exists():
+        return {}
+    return {
+        path.relative_to(folder).as_posix(): path.read_bytes()
+        for path in sorted(folder.rglob("*"))
+        if path.is_file()
+    }
+
+
+def loaded(ledger: bytes) -> dict[str, Any]:
+    """A ledger's bytes read as data."""
+    data: dict[str, Any] = YAML(typ="safe").load(ledger.decode())
+    return data
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def runs(tmp_path: Path) -> tuple[Path, dict[str, bytes], dict[str, bytes]]:
+    """The copy, and the run folders the imported and inline runs write."""
+    root = example_copy(tmp_path)
+    imported = pf(root, "--ledger", "-o", "out", ENTRY)
+    inline = pf(root / "inline", "-o", "../out-inline", ENTRY)
+    for result in (imported, inline):
+        assert result.returncode == 0, result.stderr.decode()
+        assert diagnostics(result) == []
+    return (
+        root,
+        files(root / "out" / "entry.bundles"),
+        files(root / "out-inline" / "entry.bundles"),
+    )
+
+
+def test_the_command_the_build_installs_is_present() -> None:
+    assert PF.is_file(), f"no pf beside {sys.executable}"
+
+
+def test_the_imported_and_inline_runs_write_the_same_bundles(tmp_path: Path) -> None:
+    root, imported, inline = runs(tmp_path)
+    assert sorted(inline) == BUNDLES
+    assert sorted(imported) == sorted([*BUNDLES, *LEDGER_FILES])
+    assert {path: imported[path] for path in BUNDLES} == inline
+    assert set(files(root / "out")) == {f"entry.bundles/{path}" for path in imported}
+    assert set(files(root / "out-inline")) == {
+        f"entry.bundles/{path}" for path in inline
+    }
+
+
+def test_the_bundles_read_as_the_readme_states(tmp_path: Path) -> None:
+    _root, imported, _inline = runs(tmp_path)
+    entry = imported["entry.bundle.md"].decode()
+    worker = imported["worker.bundle.md"].decode()
+    assert "[⇉ Review the Change](worker.bundle.md) on opus" in entry
+    assert "[review rules](#strict-review-rules)" in worker
+    assert "# Strict Review Rules" in worker
+    assert "# Shared Settings" not in entry + worker
+
+
+def test_the_imported_ledger_traces_each_setting_to_its_declaration(
+    tmp_path: Path,
+) -> None:
+    root, imported, _inline = runs(tmp_path)
+    ledger = loaded(imported["ledger.yaml"])
+    schema = json.loads(SCHEMA.read_text())
+    assert list(Draft202012Validator(schema).iter_errors(ledger)) == []
+
+    assert ledger["levels"] == [
+        {
+            "name": "judgement",
+            "model": "opus",
+            "declared": "settings.md",
+            "preset": "models",
+            "imports": [{"document": ENTRY, "preset": "default"}],
+        }
+    ]
+    assert ledger["sources"] == [
+        {"path": path, "sha256": sha256((root / path).read_bytes()), "use": use}
+        for path, use in [
+            ("entry.md", "content"),
+            ("worker.md", "content"),
+            ("subject.md", "content"),
+            ("strict-rules.md", "content"),
+            ("settings.md", "metadata"),
+        ]
+    ]
+    entry, worker = ledger["bundles"]
+    for bundle in (entry, worker):
+        assert bundle["sha256"] == sha256(imported[bundle["file"]])
+    assert "substitutions" not in entry
+    assert worker["substitutions"] == [
+        {
+            "key": "rules.md",
+            "substitute": "strict-rules.md",
+            "kind": "routing",
+            "declared": "settings.md",
+            "preset": "strict",
+            "scope": "document",
+            "imports": [{"document": "worker.md", "preset": "default"}],
+        }
+    ]
+
+
+def test_the_listing_names_each_import_and_its_origin(tmp_path: Path) -> None:
+    root = example_copy(tmp_path)
+    before = files(root)
+    result = pf(root, "--presets", "worker.md")
+    assert result.returncode == 0, result.stderr.decode()
+    assert result.stdout.decode().splitlines() == [
+        "worker.md",
+        "",
+        "default",
+        "  level  judgement",
+        "  import  settings.md strict",
+        "  subst  document",
+        "  rules.md -> strict-rules.md  settings.md strict",
+    ]
+    assert files(root) == before
+
+
+def refused(root: Path) -> dict[str, Any]:
+    """The one diagnostic a run of the copy refuses with, nothing published."""
+    result = pf(root, "-o", "out", ENTRY)
+    assert result.returncode == 1, result.stderr.decode()
+    assert files(root / "out") == {}
+    [diagnostic] = diagnostics(result)
+    return diagnostic
+
+
+def test_an_import_naming_an_undeclared_preset_is_refused(tmp_path: Path) -> None:
+    root = example_copy(tmp_path)
+    worker = root / "worker.md"
+    worker.write_text(
+        worker.read_text().replace("preset: strict", "preset: lenient", 1)
+    )
+    diagnostic = refused(root)
+    assert diagnostic["code"] == "E_TARGET_NOT_FOUND"
+    assert "'models', 'strict'" in diagnostic["message"]
+    assert diagnostic["location"]["file"] == "worker.md"
+
+
+def test_an_import_of_a_preset_stating_a_role_is_refused(tmp_path: Path) -> None:
+    root = example_copy(tmp_path)
+    settings = root / "settings.md"
+    settings.write_text(
+        settings.read_text().replace(
+            "  strict:\n", "  strict:\n    level: judgement\n", 1
+        )
+    )
+    diagnostic = refused(root)
+    assert diagnostic["code"] == "E_INVALID_CONVERSION_METADATA"
+    assert "prosiform.strict.level" in diagnostic["message"]
+    assert diagnostic["location"]["file"] == "worker.md"
