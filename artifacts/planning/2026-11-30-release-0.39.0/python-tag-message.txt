@@ -1,0 +1,11 @@
+Prosiform Python build v0.39.0
+
+Implements contract/v0.39.0 under profile prosiform-markdown.
+Package metadata and locked package version report 0.39.0.
+
+Validation: 2318 compiler tests, 1549 harness tests, 943 corpus fixtures,
+906 deterministic evaluation tests, lock consistency, lint, formatting,
+types, reachability, installed-package smoke, layout, tables, vocabulary,
+invocation, conformance, independence and 467-document link validation pass.
+The release-tag checker verifies both tags on the main release merge before
+publication. No fresh model contexts or performance result are claimed.

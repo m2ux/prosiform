@@ -1,0 +1,107 @@
+{
+  "head": "8cb6208996286f23b1857ebcaf5e15e04b51979c",
+  "base": "c772dadbf209e118f7657b78b3c4fb9867b44cb0",
+  "files": [
+    {
+      "path": "src/prosiform/__init__.py",
+      "sha256": "baf371533409bb23fb4de79ab2f3c22d8b546bc79de63c87afb7fe1937b55896"
+    },
+    {
+      "path": "src/prosiform/access.py",
+      "sha256": "ec2b8230a3b7ce07c59b016f93291643f3884e9a64ede086af67e83174ebbc44"
+    },
+    {
+      "path": "src/prosiform/bundle.py",
+      "sha256": "12a14f0d5d3419880ea6906dd96879a0b3bec64af7264b3f354a8dee5c4d9f31"
+    },
+    {
+      "path": "src/prosiform/candidate.py",
+      "sha256": "2b85950933fca92f80c9d22ddbcbf79fe979b4b56fbebe1413282f448971d572"
+    },
+    {
+      "path": "src/prosiform/choice_groups.py",
+      "sha256": "3ee225dc9a1a5060b16d0c3c306004c7577611509c8b2b02a4516aaa330a7d36"
+    },
+    {
+      "path": "src/prosiform/cli.py",
+      "sha256": "ce9d921e6320b805bd82b85a5006309d6818bd9ffdb35ac63d817d96c659af29"
+    },
+    {
+      "path": "src/prosiform/closure.py",
+      "sha256": "a2dcc980c7882f6e831e0cf9aac0e451a900fc4338871ee8b2494ef0e4c2e537"
+    },
+    {
+      "path": "src/prosiform/composition.py",
+      "sha256": "b3b7c7c44e7e35c30eb4549d49777d1c2183e2e0847a582f82a639b00cbe71ad"
+    },
+    {
+      "path": "src/prosiform/diagnostics.py",
+      "sha256": "c83d57db8facdf4d4c81ff693153edaabfeaa784f89df6a71fade1fc4e1bc340"
+    },
+    {
+      "path": "src/prosiform/dispatch.py",
+      "sha256": "6f3608cb4c450dabf0393f0970461b4cb82a7897a82f599d16153cd3a2042f1c"
+    },
+    {
+      "path": "src/prosiform/entry.py",
+      "sha256": "958ba38faa4af2a097da07175327fd267cb3b7aa94a8d714727ba67f282cb497"
+    },
+    {
+      "path": "src/prosiform/grouping.py",
+      "sha256": "131ef88d81bd22273ad4b3dafaf8f254dad9370911c481201bb63022ccb3a8b3"
+    },
+    {
+      "path": "src/prosiform/heading.py",
+      "sha256": "c8ab1a93d5641faeda9a4bffab80187691ae96bb739ebed246324ff65f38bc46"
+    },
+    {
+      "path": "src/prosiform/ledger.py",
+      "sha256": "6238214791bd1e6cf0d26f033ba560343b352ed7d0f009f357887bfd42235450"
+    },
+    {
+      "path": "src/prosiform/limits.py",
+      "sha256": "8376c8c624cf674605dc40dcb9fde5f9c8c5a0d52b91453b8348770a1d9ab1b2"
+    },
+    {
+      "path": "src/prosiform/listing.py",
+      "sha256": "043d8594e14b5d06b5ed25384f654fd9512be3ec4fea05e1b8ddbb06ccc358dc"
+    },
+    {
+      "path": "src/prosiform/marks.py",
+      "sha256": "41cc73ada9362cb7a5b4f271a45e3cb700190058c72e92b644db0ddadfd00dd8"
+    },
+    {
+      "path": "src/prosiform/metadata.py",
+      "sha256": "9c351fba729dda408208e0b57770e9638d107d7d57853d3c3754569225e3c781"
+    },
+    {
+      "path": "src/prosiform/preamble.py",
+      "sha256": "de3249b4adbf160553f0ce0205f5a0ead52bc3a6b44ad2d2e499b886586e80eb"
+    },
+    {
+      "path": "src/prosiform/profile.py",
+      "sha256": "b57ce33645c2d040161c3e03f2fd8680bcb53189cc60368b3c6e7ffbd71a521f"
+    },
+    {
+      "path": "src/prosiform/provenance.py",
+      "sha256": "bc71afa6fcf2b2d3a99628f23a2ead8d292d637278264e9d195fab4f6b6a3aab"
+    },
+    {
+      "path": "src/prosiform/pruning.py",
+      "sha256": "6d0167f8d356274fea64b81748b0b403ca82b64ed7a25f3c63326c6ab0a67463"
+    },
+    {
+      "path": "src/prosiform/rewrite.py",
+      "sha256": "e1c314b2e8d109bff3235ddc53f0d248ff81afe097f402108ec458eea0abd19e"
+    },
+    {
+      "path": "src/prosiform/source.py",
+      "sha256": "fea02e5a78b7f1b541b24dcab5ba898032e4fbf78c0f4669d7795a41291debfd"
+    },
+    {
+      "path": "src/prosiform/tags.py",
+      "sha256": "2d447354edaa21c9c87f8a3ba0d843301d57596f15e048df515fc3ef7c502c51"
+    }
+  ],
+  "compiler_owner_bytes_equal": true
+}

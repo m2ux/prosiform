@@ -1,0 +1,14 @@
+[
+  {
+    "pull_request": "pending",
+    "head": "8cb6208996286f23b1857ebcaf5e15e04b51979c",
+    "base": "c772dadbf209e118f7657b78b3c4fb9867b44cb0",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-30-release-0.39.0/agent-review.json",
+    "reviewer": "Claude release agent review",
+    "reviewed_at": "2026-11-30T16:20:42Z",
+    "scope": "Complete three-file release diff against main c772dadb: package version in src/pyproject.toml, the locked editable prosiform entry in src/uv.lock, and the README substitution-metadata note naming the shipped version. Searched README, docs and src for remaining 0.38.0 mentions outside fixtures and planning records; none remain. All 25 compiler modules equal main bytes. No independent review context or fresh model trial claimed.",
+    "criteria": "Package, lock and README agree on 0.39.0; no tag or release branch on origin carries 0.39.0; current contract checks pass at the release head; the contract/v0.38.0 corpus result is recorded; paired tags must name the eventual main merge and pass make releases before publication.",
+    "validation": "2318 compiler tests, 1549 harness tests, 943 corpus fixtures, 906 deterministic evaluation tests, all make check targets and 467-document online links pass. contract/v0.38.0 corpus: 914 pass, 0 fail of 914. Installed-wheel smoke reports 0.39.0. Release source has no changed compiler-owner bytes.",
+    "findings": []
+  }
+]

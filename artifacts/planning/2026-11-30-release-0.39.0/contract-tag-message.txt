@@ -1,0 +1,11 @@
+Prosiform contract v0.39.0
+
+Build ledgers: --ledger publishes a deterministic record of what a run read,
+selected and wrote, with its digest, in the same swap as the bundles; a
+check run writes the ledger to standard output and publishes nothing;
+pf --verify FOLDER holds a published set to its ledger. The ledger is held
+to a published JSON Schema and the corpus states each fixture's ledger.
+
+The current corpus has 943 fixtures, all passing. The published
+contract/v0.38.0 corpus has 914 fixtures: 914 pass and 0 fail against this
+build.
