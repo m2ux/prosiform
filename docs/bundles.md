@@ -74,6 +74,20 @@ flowchart LR
 
 *Figure 2. The Swap In Order, and What Each Refusal Leaves Behind.*
 
+## The ledger
+
+A run given [`--ledger`](../invocation.md#options) also publishes its ledger: what the build read, selected and wrote, so a later reader can hold the sources and the bundles to it. The ledger is projected from the run's own records and is never read by a run, so the bundles, diagnostics and exit status are the same with the option and without it. The design's [Build ledger](https://github.com/m2ux/prosiform/blob/cce5c1dfdb6e73bb9045aa41c34a3acd1fbb5fe2/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger) section states every field and its order, and the [ledger schema](../fixtures/ledger.schema.json), numbered `1` by the ledger's `schema` key, admits each field it writes.
+
+- **`ledger.yaml`** is YAML, each string double-quoted. It names the build and its version, the entry and each `--pick` as written and every budget in force, and the run's level map with the document and preset declaring each level.
+- **Sources:** each source the run opened, with the SHA-256 of its raw bytes and its use: `content` where a bundle carries its bytes, `metadata` where the run read only its declaration, as it does a deferred target's.
+- **Bundles:** each bundle the run wrote, with its SHA-256, its role, `entry` or `dispatched`, the document and presets it bundles, and a dispatched bundle's level and model. Under each bundle stand the source lines it carries and the presets they were carried under, each `subst` pair it used, one row for each dispatch and deferral it writes, and one for each dispatch carrying a brief.
+- **`ledger.yaml.sha256`** is the ledger's own SHA-256 in the line `sha256sum` writes, so `sha256sum -c ledger.yaml.sha256` checks it from the run folder. It sits beside the ledger, so it reports a ledger changed by accident; a caller guarding against deliberate change keeps the line somewhere else.
+- **Check mode:** `-c --ledger` writes to standard output the ledger the same command line without `-c` publishes, byte for byte, and publishes nothing.
+
+A ledger records the build alone. Its model is the name the build published on a dispatch, not the model, provider or effort a sub-agent ran on; delivery, and whether the work was done well, are the agent harness's evidence. Warnings stay on standard error, and no row names the line a setting is declared on. A ledger states facts and no policy: what a reader accepts of them is the reader's to decide.
+
+The [build-ledger example](../example/build-ledger/README.md) is a small dispatching run whose ledger a test holds to the schema and to the files the run writes.
+
 ## The output folder
 
 `-o DIR` names the folder the run's own folder is written into, made with any absent parents if it is absent. The working directory is the default. `-o -` is refused: standard output carries no bundle, only the guide, an informational response, a check run's ledger, or nothing.
