@@ -8,7 +8,7 @@ A preset can hold settings another document declares by importing them. This exa
 - [entry.md](entry.md) imports `models` into its `default` preset and dispatches [Review the Change](worker.md). The run's level map is the entry's, so the import reaches the run because the entry makes it.
 - [worker.md](worker.md) states its own `level` and imports `strict`. Its link to the [review rules](rules.md) stays authored; the imported pair routes it to the [strict rules](strict-rules.md). The pair's key resolves from the folder of `settings.md`, which declares it, so it names this folder's `rules.md` wherever an importer sits.
 - [inline/entry.md](inline/entry.md) and [inline/worker.md](inline/worker.md) state the same settings in place. The inline worker writes its pair as `../rules.md: strict-rules.md`, since a key resolves from the folder of the document declaring it and a substitute from the key's folder.
-- [subject.md](subject.md), [rules.md](rules.md) and [strict-rules.md](strict-rules.md) are the plain documents both read.
+- [subject.md](subject.md) and [strict-rules.md](strict-rules.md) are the plain documents both runs bundle. [rules.md](rules.md) is the document the worker's link names; the pair routes that link before the run reads it.
 
 The worker keeps every role: its `level`, its rule link and the text a reader holds it to are its own. `strict` could state no `level`, `group`, `choice`, `stub`, `brief` or `subst` scope, since those belong to the receiving preset.
 
