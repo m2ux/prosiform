@@ -89,10 +89,12 @@ from prosiform.closure import (
     briefing,
     bundle_selection,
     bundled_pick,
+    carried_names,
     components,
     conflicting,
     contradicting,
     deferred,
+    deferred_title,
     deferring_dispatch,
     directive,
     gapped,
@@ -104,6 +106,7 @@ from prosiform.closure import (
     model_of,
     named,
     operators,
+    rebased,
     resolve,
     withholding,
     withholding_target,
@@ -136,11 +139,15 @@ from prosiform.dispatch import (
     DISPATCH_CYCLE,
     HEADING_COLLISION,
     Anchors,
+    Dispatched,
     Hop,
+    Link,
     Refused,
+    Written,
     analysed,
     anchors,
     cycle,
+    links_in,
     region_of,
     selfward,
     subsections,
@@ -204,7 +211,16 @@ from prosiform.profile import (
     parse,
     refusals,
 )
-from prosiform.provenance import Contributing, Range, Record
+from prosiform.provenance import (
+    Contributing,
+    Deferral,
+    Instruction,
+    Located,
+    Range,
+    Record,
+    Served,
+    Target,
+)
 from prosiform.pruning import Removed, prune
 from prosiform.rewrite import Definition, definitions
 from prosiform.source import (
@@ -241,6 +257,7 @@ from prosiform.source import (
 )
 from prosiform.tags import PICK, picks
 from prosiform.tags import names as tag_names
+from prosiform.tags import read as read_tags
 
 NAME = "pf"
 
@@ -2557,6 +2574,25 @@ def dispatches(
 ) -> Iterator[Hop]:
     """Dispatch hops in the selected regions, with source locations and routes.
 
+    `dispatched_links` supplies each occurrence and `hop_of` its hop.
+    """
+    for link in dispatched_links(
+        path, source, tokens, chosen, chain, declarations, substitution
+    ):
+        yield hop_of(link, path, chain)
+
+
+def dispatched_links(
+    path: str,
+    source: Source,
+    tokens: Sequence[Token],
+    chosen: Selection | None,
+    chain: Sequence[str],
+    declarations: Declarations = DECLARING,
+    substitution: Substitution = UNSUBSTITUTED,
+) -> Iterator[Link]:
+    """Dispatched links in the selected regions, in source order.
+
     `dispatch.written_in` supplies recognized dispatch occurrences. A
     recognized dispatch with empty text is refused at its occurrence.
     `source.Click` owns diagram-link text and title interpretation.
@@ -2577,14 +2613,97 @@ def dispatches(
                     source=location(path, link.location.line),
                     chain=(*chain, link.written),
                 )
-            yield Hop(
-                replace(
-                    link.reference,
-                    origin=location(path, link.location.line),
-                    chain=(*chain, identity(link.reference)),
-                ),
-                link.location,
-            )
+            yield link
+
+
+def hop_of(link: Link, path: str, chain: Sequence[str]) -> Hop:
+    """The hop one dispatched link `path` writes takes, its chain extended."""
+    return Hop(
+        replace(
+            link.reference,
+            origin=location(path, link.location.line),
+            chain=(*chain, identity(link.reference)),
+        ),
+        link.location,
+    )
+
+
+def deferral(
+    path: str,
+    one: Written,
+    declarations: Declarations,
+    substitution: Substitution,
+    conversions: Mapping[str, Conversion],
+    folder: BundleFolder,
+) -> Deferral | None:
+    """The deferral one written link publishes, or none where it defers nothing.
+
+    A link carrying the deferral mark and no composition mark defers its
+    target; a deferred directive's link is the activation
+    `composition.Composing.activation` records. `closure.withholding_target`
+    resolves the target, `closure.carried_names` supplies the run's names
+    its title gains, `closure.deferred_title` the title and
+    `closure.rebased` the published path.
+    """
+    if not deferred(one.opening) or directive(one.opening):
+        return None
+    found = withholding_target(
+        path,
+        one.destination,
+        one.opening,
+        declarations,
+        substitution,
+        tags=read_tags(one.title),
+    )
+    if found is None:
+        return None
+    names = carried_names(found, conversions)
+    title = deferred_title(one.title, names)
+    suffix = "" if title is None else f' "{title}"'
+    return Deferral(
+        one.at,
+        (found.path, found.fragment),
+        names,
+        f"[{one.text}]({rebased(found, one.destination, folder)}{suffix})",
+    )
+
+
+def published_deferrals(
+    groups: Sequence[Group],
+    read: Mapping[str, Source],
+    parsed: Mapping[str, Sequence[Token]],
+    declarations: Declarations,
+    substitution: Substitution,
+    folder: BundleFolder,
+) -> tuple[Deferral, ...]:
+    """Each deferring link the published groups carry, once, in emission order.
+
+    A carried region's links are read by `dispatch.links_in` under the
+    mapping its selection takes, recording nothing, and classified by
+    `deferral`; an activation block carries its own `Deferral`. A link
+    carried twice under one target is one deferral.
+    """
+    conversions = {path: source.conversion for path, source in read.items()}
+    found: dict[tuple[Located, Target], Deferral] = {}
+    for one in groups:
+        for part in one.record.parts:
+            if isinstance(part, Instruction) and part.deferral is not None:
+                found.setdefault(
+                    (part.deferral.at, part.deferral.target), part.deferral
+                )
+            if not isinstance(part, Range):
+                continue
+            reading = substitution.composed(part.path, part.selecting).unrecorded()
+            tokens = parsed[part.path]
+            for written in links_in(
+                part.path, read[part.path], tokens, region_of(tokens, part)
+            ):
+                held = deferral(
+                    part.path, written, declarations, reading, conversions, folder
+                )
+                if held is not None:
+                    found.setdefault((held.at, held.target), held)
+    return tuple(found.values())
 
 
 def briefed(hop: Hop, conversion: Conversion) -> Reference | None:
@@ -4391,8 +4510,15 @@ def compose(
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
     folder: BundleFolder = WORKING_FOLDER,
-) -> tuple[str, list[Diagnostic], list[Hop], list[Diagnostic], tuple[Group, ...]]:
-    """The validated bundle, heading warnings, published dispatch hops and groups.
+) -> tuple[
+    str,
+    list[Diagnostic],
+    list[tuple[Link, Hop]],
+    list[Diagnostic],
+    tuple[Group, ...],
+    tuple[Deferral, ...],
+]:
+    """The validated bundle, warnings, published dispatches, groups and deferrals.
 
     `placement` orders sources and `assembled` builds their groups.
     Construction runs twice: the first pass discovers emitted headings,
@@ -4408,11 +4534,13 @@ def compose(
     translating boundary refusals to input failures. Dispatch placement
     and heading collisions use `dispatch`'s located refusals.
 
-    Published hops and self-composition warnings are read from
-    `emitted_regions`, using `dispatches` and `composing_itself`.
+    Published dispatches and self-composition warnings are read from
+    `emitted_regions`, using `dispatched_links` and `composing_itself`:
+    each written link once for each target it reaches, with its hop.
     `empty_sections` and `coincident` supply heading warnings. `folder`
     is the publication context passed to the builders. The groups are
-    the ones the bundle text is assembled from, with their provenance.
+    the ones the bundle text is assembled from, with their provenance,
+    and `published_deferrals` reads the deferrals they publish.
     """
     chains = reaching(contributing(found))
     selected, placers = placement(
@@ -4546,17 +4674,17 @@ def compose(
     except Unsafe as boundary:
         reached = chains.get(boundary.path or "", ())
         raise unsafe(boundary, reached) from boundary
-    hops: dict[tuple[str, frozenset[str]], Hop] = {}
+    links: dict[tuple[Located, Served], tuple[Link, Hop]] = {}
     itself: dict[tuple[Location | None, str | None], Diagnostic] = {}
     for part, region in emitted_regions(groups, parsed):
         path = part.path
         chosen = Selection((region,))
         chain = chains.get(path, ())
         reading = substitution.composed(path, part.selecting)
-        for hop in dispatches(
+        for link in dispatched_links(
             path, read[path], parsed[path], chosen, chain, declarations, reading
         ):
-            hops.setdefault((hop.name, hop.target.tags), hop)
+            links.setdefault((link.at, link.served), (link, hop_of(link, path, chain)))
         for warning in composing_itself(
             path, read[path], parsed[path], chosen, chain, reading
         ):
@@ -4565,9 +4693,10 @@ def compose(
         bundled,
         empty_sections(removed, read, parsed, chains)
         + coincident(groups, selected, joins, read, parsed, declarations, substitution),
-        list(hops.values()),
+        list(links.values()),
         list(itself.values()),
         tuple(groups),
+        published_deferrals(groups, read, parsed, declarations, substitution, folder),
     )
 
 
@@ -4940,7 +5069,11 @@ class Bundled:
     each source the bundle read under the run's level map, and `entry` the
     reference the bundle was built for, its tags resolved. `references`
     holds each document's references in `contributing` order, and
-    `placed` the ones `included` places in its group.
+    `placed` the ones `included` places in its group. `dispatches` holds
+    each dispatched link the bundle carries, once for each target it
+    reaches, and `deferrals` each deferring link it publishes, both in
+    emission order. `substitution` records the substitutions this bundle
+    performed.
     """
 
     text: str
@@ -4965,6 +5098,8 @@ class Bundled:
     entry: Reference | None = None
     references: Mapping[str, tuple[Reference, ...]] = field(default_factory=dict)
     placed: Mapping[str, tuple[Reference, ...]] = field(default_factory=dict)
+    dispatches: tuple[Dispatched, ...] = ()
+    deferrals: tuple[Deferral, ...] = ()
 
     def in_force(self) -> Iterator[tuple[str, tuple[str, str | None], Governed]]:
         """Each pair in force for a document, its group's then its copies', by path."""
@@ -5013,7 +5148,10 @@ def bundle_one(
     `closure.bundle_selection` identifies dispatched selections;
     `closure.alternatives_of` expands a picking dispatch. `unselected`,
     `governing`, `copies` and `linked` supply evidence for run warnings.
+    `Substitution.bundled` records this bundle's substitutions apart from
+    the run's record, which receives each of them too.
     """
+    substitution = substitution.bundled()
     limits = budgets(options)
     declarations = Declarations(lambda found: probe(root, found, limits))
     declared_entries(requested, declarations)
@@ -5056,7 +5194,7 @@ def bundle_one(
 
     pairs = governing(read, parsed, contributing(found), requested, substitution)
     copied = copies(read, contributing(found))
-    bundled, coinciding, hops, itself, composed = compose(
+    bundled, coinciding, carried, itself, composed, deferring = compose(
         read,
         parsed,
         defined,
@@ -5070,13 +5208,15 @@ def bundle_one(
     )
     dispatching: dict[BundleSelection, Hop] = {}
     own: list[Hop] = []
-    for hop in hops:
+    sent: list[Dispatched] = []
+    for link, hop in carried:
         conversion = replace(read[hop.target.path].conversion, run_entry=False)
         targets = (
             [one for one, _alternative in alternatives_of(hop.target, conversion)]
             if picks(hop.target.tags)
             else [hop.target]
         )
+        sent.append(Dispatched(link, tuple(dispatched_file(one) for one in targets)))
         for target in targets:
             selection = bundle_selection(target, conversion)
             if selection in dispatching:
@@ -5145,6 +5285,8 @@ def bundle_one(
             path: tuple(included(held, parsed, read))
             for path, held in contributing(found).items()
         },
+        tuple(sent),
+        deferring,
     )
 
 

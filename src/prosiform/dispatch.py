@@ -6,7 +6,7 @@ to assigned fragments. Link operations use `closure`, and diagram
 links use `source.Click`.
 """
 
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from urllib.parse import quote
 
@@ -333,7 +333,10 @@ def selfward(hop: Hop) -> Diagnostic:
 
 @dataclass(frozen=True)
 class Link:
-    """One dispatched link a region writes: its target, text and position."""
+    """One dispatched link a region writes: its target, text and position.
+
+    `title` holds the link's title as written, absent where it has none.
+    """
 
     reference: Reference
     text: str
@@ -342,6 +345,7 @@ class Link:
     parallel: bool
     opening: str
     at: Located
+    title: str | None
 
     @property
     def target(self) -> Target:
@@ -357,6 +361,18 @@ class Link:
     def picking(self) -> bool:
         """Whether `closure.picking` selects alternatives for this link."""
         return picking(self.opening, self.reference.tags)
+
+
+@dataclass(frozen=True)
+class Dispatched:
+    """One dispatched link a bundle carries and the bundle files it reaches.
+
+    `files` names the bundle of the link's target, or of each alternative
+    of a picking dispatch in declaration order.
+    """
+
+    link: Link
+    files: tuple[str, ...]
 
 
 Briefer = Callable[
@@ -411,41 +427,43 @@ def element_text(click: Click) -> str:
     return " ".join(unmarked(click.opening).split()) or click.node
 
 
-def written_in(
-    path: str,
-    source: Source,
-    tokens: Sequence[Token],
-    region: Token,
-    declarations: Declarations = DECLARING,
-    substitution: Substitution = UNSUBSTITUTED,
-) -> list[Link]:
-    """Collect dispatched links in one region, in source order.
+@dataclass(frozen=True)
+class Written:
+    """One link a region writes, before its operation is classified.
+
+    `destination`, `opening` and `title` are as written, `title` absent
+    where the link has none; `text` is what a reader reads, its operator
+    removed; `line` is the source line and `at` the link's identity.
+    """
+
+    destination: str
+    opening: str
+    title: str | None
+    text: str
+    line: int | None
+    at: Located
+
+
+def links_in(
+    path: str, source: Source, tokens: Sequence[Token], region: Token
+) -> Iterator[Written]:
+    """Every link one region writes, in source order.
 
     Diagram uses follow `source.Click` and `element_text`; Markdown text
     uses `link_text` and `closure.unmarked`, with whitespace runs joined
-    by one space. `dispatched_link` owns target classification.
+    by one space.
     """
-    found: list[Link] = []
     for block in within(tokens, [region]):
         if block.type == FENCE:
-            found.extend(
-                link
-                for click in clicks(block)
-                if (
-                    link := dispatched_link(
-                        path,
-                        click.destination,
-                        click.opening,
-                        click.title,
-                        element_text(click),
-                        source.line(click.line),
-                        declarations,
-                        substitution,
-                        click_at(path, click),
-                    )
+            for click in clicks(block):
+                yield Written(
+                    click.destination,
+                    click.opening,
+                    click.title,
+                    element_text(click),
+                    source.line(click.line),
+                    click_at(path, click),
                 )
-                is not None
-            )
             continue
         if block.type != INLINE:
             continue
@@ -458,20 +476,47 @@ def written_in(
             here = position
             position += 1
             title = child.attrGet("title")
-            link = dispatched_link(
-                path,
+            yield Written(
                 str(child.attrGet("href") or ""),
                 opening_text(children, at),
                 None if title is None else str(title),
                 " ".join(unmarked(link_text(children, at)).split()),
                 line,
-                declarations,
-                substitution,
                 link_at(path, block, start, here),
             )
-            if link is not None:
-                found.append(link)
-    return found
+
+
+def written_in(
+    path: str,
+    source: Source,
+    tokens: Sequence[Token],
+    region: Token,
+    declarations: Declarations = DECLARING,
+    substitution: Substitution = UNSUBSTITUTED,
+) -> list[Link]:
+    """Collect dispatched links in one region, in source order.
+
+    `links_in` reads the region's links and `dispatched_link` owns target
+    classification.
+    """
+    return [
+        link
+        for one in links_in(path, source, tokens, region)
+        if (
+            link := dispatched_link(
+                path,
+                one.destination,
+                one.opening,
+                one.title,
+                one.text,
+                one.line,
+                declarations,
+                substitution,
+                one.at,
+            )
+        )
+        is not None
+    ]
 
 
 def dispatched_link(
@@ -511,6 +556,7 @@ def dispatched_link(
         parallel(opening),
         opening,
         at,
+        title,
     )
 
 

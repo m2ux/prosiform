@@ -153,16 +153,34 @@ class Range:
 
 
 @dataclass(frozen=True)
+class Deferral:
+    """One deferring link a bundle publishes.
+
+    `at` identifies the written link and so its source, `target` the
+    document and section it defers, `carries` the run's names its title
+    gains, and `published` the link as the bundle publishes it.
+    """
+
+    at: Located
+    target: Target
+    carries: tuple[str, ...]
+    published: str
+
+
+@dataclass(frozen=True)
 class Instruction:
     """Generated block data with no source range.
 
     `text` holds the block; `listed` identifies a dispatch-list entry.
-    `activates` holds a deferred composition target and tags when present.
+    `activates` holds a deferred composition target and tags, and
+    `deferral` the deferring link the block publishes; each is absent on
+    a block that activates nothing.
     """
 
     text: str
     listed: bool = False
     activates: tuple[Target, frozenset[str]] | None = None
+    deferral: Deferral | None = None
 
     @property
     def kind(self) -> str:
