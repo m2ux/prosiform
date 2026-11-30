@@ -76,7 +76,7 @@ flowchart LR
 
 ## The ledger
 
-A run given [`--ledger`](../invocation.md#options) also publishes its ledger: what the build read, selected and wrote, so a later reader can hold the sources and the bundles to it. The ledger is projected from the run's own records and is never read by a run, so the bundles, diagnostics and exit status are the same with the option and without it. The design's [Build ledger](https://github.com/m2ux/prosiform/blob/31c2bb8da58d875e7c78d7848cffc3142167dbee/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger) section states every field and its order, and the [ledger schema](../fixtures/ledger.schema.json), numbered `1` by the ledger's `schema` key, admits each field it writes.
+A run given [`--ledger`](../invocation.md#options) also publishes its ledger: what the build read, selected and wrote, so a later reader can hold the sources and the bundles to it. The ledger is projected from the run's own records and is never read by a run, so the bundles, diagnostics and exit status are the same with the option and without it. The design's [Build ledger](https://github.com/m2ux/prosiform/blob/8e5b00638cb88704adf6a640aec717fdaefda3c2/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger) section states every field and its order, and the [ledger schema](../fixtures/ledger.schema.json), numbered `1` by the ledger's `schema` key, admits each field it writes.
 
 - **`ledger.yaml`** is YAML, each string double-quoted. It names the build and its version, the entry and each `--pick` as written and every budget in force, and the run's level map with the document and preset declaring each level.
 - **Sources:** each source the run opened, with the SHA-256 of its raw bytes and its use: `content` where a bundle carries its bytes, `metadata` where the run read only its declaration, as it does a deferred target's.
@@ -90,11 +90,11 @@ The [build-ledger example](../example/build-ledger/README.md) is a small dispatc
 
 ### Verifying a published set
 
-`pf --verify FOLDER` holds one published run folder to the ledger inside it, as the design's [Verification](https://github.com/m2ux/prosiform/blob/31c2bb8da58d875e7c78d7848cffc3142167dbee/artifacts/planning/2026-10-17-prosiform-v1/design.md#verification) section states, and writes nothing.
+`pf --verify FOLDER` holds one published run folder to the ledger inside it, as the design's [Verification](https://github.com/m2ux/prosiform/blob/8e5b00638cb88704adf6a640aec717fdaefda3c2/artifacts/planning/2026-10-17-prosiform-v1/design.md#verification) section states, and writes nothing.
 
 - **The digest first.** The ledger's bytes are held to `ledger.yaml.sha256` before the ledger is read; a ledger that differs from it, or stands without it, is reported and not read.
 - **The ledger.** The ledger is read under the rules frontmatter is read by and held to schema `1` before any source or bundle is opened. One that does not parse, states another schema, departs from it, or names one bundle or source twice is refused.
-- **Sources.** Each source is opened from the working directory as a build opens one, and its bytes hashed. A source path leaving the working directory or reached through a symbolic link is refused with the build's own code.
+- **Sources.** Each source is opened from the working directory as a build opens one, and its bytes hashed. A path with parent segments is walked as the build walked it; an absolute path, or one reached through a symbolic link, is refused with the build's own code.
 - **Bundles.** Each bundle is read from the folder as a regular file, and the folder's files are compared with the ledger's list in both directions.
 - **Reports.** Each differing path is a diagnostic of its own, naming the path from the working directory. An unchanged set exits `0` with both streams empty, and any finding exits `1`: `E_LEDGER_MISMATCH` for a source, bundle or ledger that differs or is absent, `E_LEDGER_NOT_FOUND` for a folder holding no ledger.
 

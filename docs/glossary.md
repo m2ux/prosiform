@@ -1,6 +1,6 @@
 # Glossary
 
-Every term the contract uses, defined once. A term defined here means this and nothing else in the [design](https://github.com/m2ux/prosiform/blob/31c2bb8da58d875e7c78d7848cffc3142167dbee/artifacts/planning/2026-10-17-prosiform-v1/design.md), the acceptance criteria, the fixture corpus and the tool's own diagnostics. The design italicises a term where it first uses it, and the vocabulary check holds this file to defining each one.
+Every term the contract uses, defined once. A term defined here means this and nothing else in the [design](https://github.com/m2ux/prosiform/blob/8e5b00638cb88704adf6a640aec717fdaefda3c2/artifacts/planning/2026-10-17-prosiform-v1/design.md), the acceptance criteria, the fixture corpus and the tool's own diagnostics. The design italicises a term where it first uses it, and the vocabulary check holds this file to defining each one.
 
 The tool is `prosiform`. It bundles; what it produces is a bundle.
 

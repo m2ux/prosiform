@@ -73,7 +73,7 @@ Diagnostics go to standard error. `-d json` emits one JSON object per line, and 
 
 ## What a run refuses
 
-Each check below ends the run before anything is written, under the code it names. The fixture corpus's [catalogues](../fixtures/README.md#the-catalogues) state the [design](https://github.com/m2ux/prosiform/blob/31c2bb8da58d875e7c78d7848cffc3142167dbee/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) clause behind each code.
+Each check below ends the run before anything is written, under the code it names. The fixture corpus's [catalogues](../fixtures/README.md#the-catalogues) state the [design](https://github.com/m2ux/prosiform/blob/8e5b00638cb88704adf6a640aec717fdaefda3c2/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) clause behind each code.
 
 | Check | Code | Exit |
 | --- | --- | --- |
@@ -116,9 +116,9 @@ For `E_STUB_OFF_ENTRY`, select the trial stub on the initial entry reference and
 | --- | --- | --- |
 | `--verify` given twice, or beside an entry or any option but `-d` | `E_INVALID_USAGE` | `2` |
 | A folder holding no `ledger.yaml`, or a name that is no folder | `E_LEDGER_NOT_FOUND` | `1` |
-| A ledger differing from its digest, or standing without one; a ledger that does not parse, states another schema, departs from it, or names one bundle or source twice | `E_LEDGER_MISMATCH` | `1` |
+| A digest that is not the one line `sha256sum` writes for the ledger; a ledger differing from its digest, or standing without one; a ledger that does not parse, states another schema, departs from it, or names one bundle or source twice | `E_LEDGER_MISMATCH` | `1` |
 | A source or bundle whose bytes differ from the ledger's, one the ledger names that is absent, or a file in the folder the ledger does not name | `E_LEDGER_MISMATCH` | `1` |
-| A source path leaving the working directory | `E_SOURCE_OUTSIDE_ROOT` | `1` |
+| An absolute source path | `E_SOURCE_OUTSIDE_ROOT` | `1` |
 | A source reached through a symbolic link | `E_SOURCE_SYMLINK` | `1` |
 | A source that cannot be opened or read | `E_SOURCE_ACCESS` | `1` |
 
