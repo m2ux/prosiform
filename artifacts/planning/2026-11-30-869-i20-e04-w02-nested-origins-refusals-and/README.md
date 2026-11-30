@@ -12,6 +12,9 @@ This is the point at which authors can use imports, so every refusal the contrac
 
 | Artifact | What it holds |
 | --- | --- |
+| [w02.md](w02.md) | The W02 work item: the resolver's design, declared files and tests |
+| [validation.md](validation.md) | Each fixture and test observing AC3, AC4 and AC6, the matrix rows it carries and the full check at the tested head |
+| [review.md](review.md) | The cross-family review passes, the own review and the change list |
 
 ## Links
 
