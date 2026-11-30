@@ -12,6 +12,7 @@ A ledger records hashes, but until something reads them back a set whose sources
 
 | Artifact | What it holds |
 | --- | --- |
+| [w04.md](w04.md) | The planned work item, populated for this delivery |
 
 ## Links
 
