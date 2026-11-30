@@ -1,0 +1,76 @@
+schema: 1
+build:
+  tool: "pf"
+  version: "0.38.0"
+  profile: "prosiform-markdown"
+invocation:
+  entry: "entry.md"
+  picks: []
+  budgets:
+    files: 256
+    file-bytes: 1048576
+    input-bytes: 16777216
+    output-bytes: 262144
+    targets: 4096
+    links: 32768
+    nesting: 64
+    depth: 8
+sources:
+  - path: "entry.md"
+    sha256: "cbd1fececa416bf56668adb0cac845d4aa91e2d05678e2141d9e2ea18b477fce"
+    use: "content"
+  - path: "r.md"
+    sha256: "7dd579b9788baaead70963ff76e5f2db2ad3f3eeaeaf34a1d12cda9a1fe2eee7"
+    use: "content"
+  - path: "q.md"
+    sha256: "5ac2ddaea2376de0d8f8b1c83f387677f34fdf4e805bc17dd69cc824cc74358a"
+    use: "content"
+  - path: "d.md"
+    sha256: "ad21342bf964435b2f51bdc9fa446e94718f3da93fd389f5c2c5eb9a7efe69fa"
+    use: "content"
+  - path: "z.md"
+    sha256: "657bcf55710241de7981741bf1013c870fa9e3066f23a4c4c575fe5de7feb0da"
+    use: "content"
+bundles:
+  - file: "entry.bundle.md"
+    sha256: "13277054a46fbef8cda71cc90f0add834e542abb2f8ef254ab7371fde1818aeb"
+    role: "entry"
+    document: "entry.md"
+    selected: []
+    content:
+      - source: "entry.md"
+        lines: [4, 6]
+        presets: ["default"]
+      - source: "r.md"
+        lines: [6, 6]
+        presets: ["default"]
+      - source: "z.md"
+        lines: [6, 6]
+        presets: ["default"]
+    dispatches:
+      - target: "q.md"
+        source: "entry.md"
+        title: ""
+        bundle: "q.bundle.md"
+      - target: "d.md"
+        source: "r.md"
+        title: ""
+        bundle: "d.bundle.md"
+  - file: "q.bundle.md"
+    sha256: "5dc2699ec5f9e26dda7b7478c02c46468225cf13eac47bdcf84b30bfa44ca306"
+    role: "dispatched"
+    document: "q.md"
+    selected: []
+    content:
+      - source: "q.md"
+        lines: [4, 6]
+        presets: ["default"]
+  - file: "d.bundle.md"
+    sha256: "4d61e5e64bfde867662b442cd927d65a0ba60f58af009e68bcb5d7ee01f8c32b"
+    role: "dispatched"
+    document: "d.md"
+    selected: []
+    content:
+      - source: "d.md"
+        lines: [4, 6]
+        presets: ["default"]
