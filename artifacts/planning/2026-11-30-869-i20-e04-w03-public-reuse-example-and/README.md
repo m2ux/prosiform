@@ -13,6 +13,8 @@ Readers need a small actual example of pure reuse, because the reading the form 
 | Artifact | What it holds |
 | --- | --- |
 | [w03.md](w03.md) | The W03 work item: the pages, the paired example, declared files and tests |
+| [validation.md](validation.md) | The paired runs' bundle hashes, each test observing AC5 and the full check at the tested head |
+| [review.md](review.md) | The cross-family review passes, the own review and the change list |
 
 ## Links
 
