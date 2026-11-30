@@ -11,13 +11,14 @@ cd example/build-ledger
 pf --ledger -o out entry.md
 pf -c --ledger entry.md
 pf --ledger -o out '[Review](entry.md "trial")'
+pf --verify out/entry.bundles
 ```
 
-The first run writes `out/entry.bundles/` holding `entry.bundle.md`, `worker.bundle.md`, `ledger.yaml` and `ledger.yaml.sha256`. It warns that the `trial` preset governs nothing, as no reference selects it; the warning stays on standard error, and the ledger records none. The second run writes the same ledger to standard output and publishes nothing. The third selects `trial`, which maps `judgement` to `haiku`, and publishes `entry-trial.bundles/`.
+The first run writes `out/entry.bundles/` holding `entry.bundle.md`, `worker.bundle.md`, `ledger.yaml` and `ledger.yaml.sha256`. It warns that the `trial` preset governs nothing, as no reference selects it; the warning stays on standard error, and the ledger records none. The second run writes the same ledger to standard output and publishes nothing. The third selects `trial`, which maps `judgement` to `haiku`, and publishes `entry-trial.bundles/`. The fourth holds the first run's folder to its ledger: it writes nothing and exits `0` while the sources and bundles are the bytes the ledger records, and reports each path that differs once one is edited.
 
 ## What the Ledger States
 
-[Invocation](../../invocation.md) states the option, and the design's [Build ledger](https://github.com/m2ux/prosiform/blob/cce5c1dfdb6e73bb9045aa41c34a3acd1fbb5fe2/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger) section states every field; the [ledger schema](../../fixtures/ledger.schema.json) holds them. For the first run, the ledger states:
+[Invocation](../../invocation.md) states the option, and the design's [Build ledger](https://github.com/m2ux/prosiform/blob/31c2bb8da58d875e7c78d7848cffc3142167dbee/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger) section states every field; the [ledger schema](../../fixtures/ledger.schema.json) holds them. For the first run, the ledger states:
 
 - **Sources:** `entry.md`, `worker.md` and `rules.md`, each with the SHA-256 of its bytes and the use `content`, since a bundle carries bytes of each.
 - **Bundles:** `entry.bundle.md` with the role `entry`, and `worker.bundle.md` with the role `dispatched`, the level `judgement` and the model `opus`. Each `sha256` is the hash of the file published beside the ledger.
