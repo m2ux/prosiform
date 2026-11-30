@@ -1113,3 +1113,62 @@ def test_each_target_document_is_read_once_per_bundle(
     one = run(tmp_path, "entry.md")
     assert one.status == 0, one.stderr
     assert sorted(reads) == ["base.md", "left.md", "right.md"]
+
+
+def test_a_long_acyclic_chain_within_one_file_flattens_within_the_budgets(
+    tmp_path: Path,
+) -> None:
+    length = 2000
+    presets = "".join(
+        f"  p{at}:\n    imports: [{{path: entry.md, preset: p{at + 1}}}]\n"
+        for at in range(length)
+    )
+    sources(
+        tmp_path,
+        {
+            "entry.md": document(
+                "  default:\n    imports: [{path: entry.md, preset: p0}]\n"
+                + presets
+                + f"  p{length}:\n"
+                + "    subst: {pairs: [{rules.md: strict-rules.md}]}\n",
+                "# Entry\n\nRead [the rules](rules.md).\n",
+            ),
+            "rules.md": PLAIN + "# Rules\n\nThe ordinary rules.\n",
+            "strict-rules.md": PLAIN + "# Strict\n\nThe strict rules.\n",
+        },
+    )
+    one = run(tmp_path, "entry.md")
+    assert one.status == 0, one.stderr
+    assert "The strict rules." in one.bundle
+
+
+def test_each_equal_declaration_warns_with_its_own_spelling_of_the_key(
+    tmp_path: Path,
+) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": document(
+                "  default:\n"
+                "    imports:\n"
+                "      - {path: a.md, preset: a}\n"
+                "      - {path: sub/b.md, preset: b}\n",
+                "# Entry\n\nNo link names the key.\n",
+            ),
+            "a.md": document(
+                "  a:\n    subst: {pairs: [{rules.md: strict-rules.md}]}\n"
+            ),
+            "sub/b.md": document(
+                "  b:\n    subst: {pairs: [{../rules.md: strict-rules.md}]}\n"
+            ),
+            "rules.md": PLAIN + "# Rules\n\nThe ordinary rules.\n",
+            "strict-rules.md": PLAIN + "# Strict\n\nThe strict rules.\n",
+        },
+    )
+    one = run(tmp_path, "entry.md")
+    assert one.status == 0, one.stderr
+    assert [(warning["code"], warning["source"]) for warning in one.diagnostics()] == [
+        (SUBST_UNUSED, "rules.md"),
+        (SUBST_UNUSED, "../rules.md"),
+    ]
+    assert "prosiform.b in 'sub/b.md'" in one.diagnostics()[1]["message"]
