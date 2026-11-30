@@ -1,0 +1,21 @@
+description = "A source two sources name under sections of one title stands where the run first reads a reference naming it, ahead of a source the first writer names after it."
+
+clauses = [
+  "Build ledger — Order",
+  "What the ledger records — sources",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "-o", "bundles", "entry.md"]
+
+[expected]
+exit_status = 0
+bundles = [
+  "expected/entry.bundle.md",
+]
+diagnostics = []
+
+[expected.ledger]
+file = "expected/ledger.yaml"
+to = "folder"

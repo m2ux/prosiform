@@ -24,9 +24,11 @@ from prosiform import PROFILE
 from prosiform.closure import (
     Redirect,
     Reference,
+    Unresolvable,
     alternatives_of,
     briefing,
     identity,
+    inside,
     level_of,
     level_origins,
     matching_presets,
@@ -148,26 +150,6 @@ def group_tags(placed: Sequence[Reference]) -> frozenset[str]:
     return frozenset().union(*(one.tags for one in placed))
 
 
-def placing(one: "Bundled", part: Range) -> Reference | None:
-    """The reference that placed one region in the bundle.
-
-    A region of a document's own group is placed by the first reference
-    `included` places; a composed copy by the first composing reference
-    carrying its tags.
-    """
-    if part.selecting is None:
-        held = one.placed.get(part.path, ())
-        return held[0] if held else None
-    return next(
-        (
-            each
-            for each in one.references.get(part.path, ())
-            if each.composes and each.tags == part.selecting
-        ),
-        None,
-    )
-
-
 @dataclass(frozen=True)
 class Row:
     """One content entry's identity: its source, presets, group and choices."""
@@ -178,17 +160,15 @@ class Row:
     choices: tuple[tuple[str | None, str], ...]
 
 
-def carried(one: "Bundled") -> list[tuple[Row, tuple[int, int], tuple[str, ...]]]:
-    """Each content entry of one bundle, its physical lines and its placement slot.
+def carried(one: "Bundled") -> list[tuple[Row, tuple[int, int]]]:
+    """Each content entry of one bundle and its physical lines.
 
     An entry is one source carried under one set of presets and one
     group; its lines run from the first to the last physical source
     line any of its regions carries, frontmatter lines counted. Entries
-    stand in the order the bundle first carries each. The slot names
-    the written reference that placed the entry, for `ordered_sources`.
+    stand in the order the bundle first carries each.
     """
     found: dict[Row, tuple[int, int]] = {}
-    slots: dict[Row, tuple[str, ...]] = {}
     for record in one.records:
         group = None if record.merged is None else (record.path, record.merged)
         for part in parts(record):
@@ -213,14 +193,7 @@ def carried(one: "Bundled") -> list[tuple[Row, tuple[int, int], tuple[str, ...]]
                 continue
             low, high = found.get(row, (lines[0], lines[-1]))
             found[row] = (min(low, lines[0]), max(high, lines[-1]))
-            if row not in slots:
-                by = placing(one, part)
-                slots[row] = (
-                    ("", one.name, part.path)
-                    if by is None or by.origin is None
-                    else (by.origin, by.original)
-                )
-    return [(row, lines, slots[row]) for row, lines in found.items()]
+    return list(found.items())
 
 
 def parts(record: Record) -> list[Range]:
@@ -228,69 +201,60 @@ def parts(record: Record) -> list[Range]:
     return [one for one in record.parts if isinstance(one, Range)]
 
 
-def origin(path: str, line: int | None) -> str:
-    """A written reference's origin, as `closure.Reference.origin` names it."""
-    return path if line is None else f"{path}:{line}"
-
-
 def written_links(
     one: "Bundled", writer: str, budget: int
-) -> list[tuple[Located, tuple[str, ...]]]:
-    """Each link one writer's carried regions write, with its slot, in source order.
+) -> list[tuple[Located, str | None]]:
+    """Each link one writer's carried regions write, with the document it names.
 
     Each region the bundle carries of the writer is read by
-    `dispatch.links_in`, under the nesting budget the run read it by; a
-    link two copies carry is one link. A link's slot is its origin and
-    destination, as `carried` names a placing reference's. A writer the
-    bundle carries no region of writes none here.
+    `dispatch.links_in`, under the nesting budget the run read it by,
+    and each link resolved by `closure.inside` under the mapping that
+    region's selection takes, as the bundle resolved it; a link no
+    document answers names none. A link two copies carry is one link,
+    named as its first copy names it. Links stand in source order. A
+    writer the bundle carries no region of writes none here.
     """
     regions = [part for record in one.records for part in parts(record)]
     if not any(part.path == writer for part in regions):
         return []
     source = one.read[writer]
     tokens = parse(source.text, budget)
-    found: dict[Located, tuple[str, ...]] = {}
+    found: dict[Located, str | None] = {}
     for part in regions:
         if part.path != writer:
             continue
+        mapping = one.mapping().composed(writer, part.selecting).unrecorded()
         for written in links_in(writer, source, tokens, region_of(tokens, part)):
-            found.setdefault(
-                written.at, (origin(writer, written.line), written.destination)
-            )
+            if written.at in found:
+                continue
+            try:
+                named = inside(writer, written.destination, mapping)
+            except Unresolvable:
+                found[written.at] = None
+                continue
+            found[written.at] = None if named.external else named.path
     return sorted(found.items())
 
 
 @dataclass(frozen=True)
 class Reached:
-    """What one bundle's written links place: `rows` the carried sources each
-    slot names, the slot `carried` gives a content entry and that of every
-    reference naming its source, and `sent` the targets each dispatching
-    link reaches, each in the order the bundle carries or dispatches them."""
+    """What one bundle's written links reach: `carries` the sources it
+    carries lines of, and `sent` the targets each dispatching link reaches,
+    in the order the bundle dispatches them."""
 
-    rows: Mapping[tuple[str, ...], tuple[str, ...]]
+    carries: frozenset[str]
     sent: Mapping[Located, tuple[str, ...]]
 
 
 def reached(one: "Bundled") -> Reached:
-    """The sources one bundle's placing references and dispatches reach."""
-    rows: dict[tuple[str, ...], list[str]] = {}
-    for row, _lines, slot in carried(one):
-        named = [
-            (each.origin, each.original)
-            for each in one.references.get(row.source, ())
-            if each.origin is not None and not each.defers
-        ]
-        for key in [slot, *named]:
-            held = rows.setdefault(key, [])
-            if row.source not in held:
-                held.append(row.source)
+    """The sources one bundle carries and the targets its dispatches reach."""
     sent: dict[Located, list[str]] = {}
     for each in one.dispatches:
         held = sent.setdefault(each.link.at, [])
         if each.link.reference.path not in held:
             held.append(each.link.reference.path)
     return Reached(
-        {slot: tuple(held) for slot, held in rows.items()},
+        frozenset(row.source for row, _lines in carried(one)),
         {at: tuple(held) for at, held in sent.items()},
     )
 
@@ -304,33 +268,35 @@ def ordered_sources(
     the run: the entry, then each source at the first reference naming
     it, a dispatch's among them, reading the content every bundle
     carries of each placed source in the order the sources were placed,
-    each in source order. A written link places what each bundle reading
-    it places at it, in ledger bundle order, so one reference placing
+    each in source order. A written link places, in each bundle reading
+    it in ledger bundle order, the targets it dispatches to there or
+    the source it names that the bundle carries, so one reference naming
     different sources in different bundles, as an alternative's pair
-    does, holds them together. Only a source some bundle carries lines of
-    stands here; one no link reading places, should a written link and
-    its placing record part, follows in the order the bundles carry it.
-    Each captured source no bundle carries follows, in path order.
-    `budget` is the run's nesting budget.
+    does, holds them together. Only a source some bundle carries lines
+    of stands here; one no link reading places follows in the order the
+    bundles carry it. Each captured source no bundle carries follows, in
+    path order. `budget` is the run's nesting budget.
     """
-    placings = [reached(one) for one in bundles]
+    held = [reached(one) for one in bundles]
     placed = {bundles[0].selection.path}
     order = list(placed)
     for writer in order:
-        links: dict[Located, list[tuple[int, tuple[str, ...]]]] = {}
+        links: dict[Located, list[tuple[int, str | None]]] = {}
         for index, one in enumerate(bundles):
-            for at, slot in written_links(one, writer, budget):
-                links.setdefault(at, []).append((index, slot))
+            for at, named in written_links(one, writer, budget):
+                links.setdefault(at, []).append((index, named))
         for at in sorted(links):
-            for index, slot in links[at]:
-                held = placings[index]
-                for path in held.sent.get(at) or held.rows.get(slot, ()):
-                    if path not in placed:
+            for index, named in links[at]:
+                sent = held[index].sent.get(at)
+                if sent is None:
+                    sent = (named,) if named in held[index].carries else ()
+                for path in sent:
+                    if path is not None and path not in placed:
                         placed.add(path)
                         order.append(path)
     carrying: dict[str, str] = {}
     for one in bundles:
-        for row, _lines, _slot in carried(one):
+        for row, _lines in carried(one):
             carrying.setdefault(row.source, one.name)
     content = [path for path in order if path in carrying]
     content += [path for path in carrying if path not in content]
@@ -617,9 +583,7 @@ def bundle(one: "Bundled", role: str, first: "Bundled") -> CommentedMap:
     if level is not None:
         written["level"] = text(level)
         written["model"] = text(dict(one.models)[level])
-    written["content"] = CommentedSeq(
-        entry(row, lines) for row, lines, _ in carried(one)
-    )
+    written["content"] = CommentedSeq(entry(row, lines) for row, lines in carried(one))
     used = substitutions(one, first)
     if used:
         written["substitutions"] = CommentedSeq(substitution(row) for row in used)

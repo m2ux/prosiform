@@ -5184,6 +5184,10 @@ class Bundled:
     dispatches: tuple[Dispatched, ...] = ()
     deferrals: tuple[Deferral, ...] = ()
 
+    def mapping(self) -> Substitution:
+        """The mapping the bundle's links resolved by, as `governed` makes it."""
+        return governed(self.substitution, self.pairs, self.copied)
+
     def in_force(self) -> Iterator[tuple[str, tuple[str, str | None], Governed]]:
         """Each pair in force for a document, its group's then its copies', by path."""
         if self.substitution.entry is not None:
