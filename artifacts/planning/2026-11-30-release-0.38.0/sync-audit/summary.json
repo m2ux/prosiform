@@ -1,0 +1,98 @@
+[
+  {
+    "issue": 869,
+    "title": "[I20:E04] Preset Imports: Pure Settings Retain Their Scope and Origins",
+    "exit": 0,
+    "report": "#869 epic (open)\n  source: config/branches at bb615ddcc050b7fa12ac7ee83fcc093fa567fb78 in /home/mike1/projects/dev/md-composer/.project/main/.git\n  closable: no (undelivered W00, W01, W02, W03, unticked AC1, AC2, AC3, AC4, AC5, AC6)\n"
+  },
+  {
+    "issue": 868,
+    "title": "[I20:E03] Build Ledger: Each Bundle Identifies Its Effective Sources and Selections",
+    "exit": 0,
+    "report": "#868 epic (open)\n  source: config/branches at bb615ddcc050b7fa12ac7ee83fcc093fa567fb78 in /home/mike1/projects/dev/md-composer/.project/main/.git\n  closable: no (undelivered W01, W02, W03, W04, unticked AC2, AC3, AC4, AC5, AC6, AC7)\n"
+  },
+  {
+    "issue": 867,
+    "title": "[I20] Preset Configuration: Effective Builds, Pure Reuse and Independent Local Choices",
+    "exit": 0,
+    "report": "#867 initiative (open)\n  ready to verify: AC8 (E02)\n  ready to verify: AC9 (E02)\n  closable: no (undelivered E03, E04, unticked AC1, AC2, AC3, AC4, AC5, AC6, AC7, AC8, AC9)\n"
+  },
+  {
+    "issue": 771,
+    "title": "[I16:E03] Field Scale: Work Planner Compiled Against Its Plain Revision",
+    "exit": 0,
+    "report": "#771 epic (open)\n  source: config/branches at bb615ddcc050b7fa12ac7ee83fcc093fa567fb78 in /home/mike1/projects/dev/md-composer/.project/main/.git\n  closable: no (undelivered W01, W02, W03, W04, W05, W06, unticked AC1, AC2, AC3, AC4, AC5, AC6, AC7)\n"
+  },
+  {
+    "issue": 767,
+    "title": "[I18:E00] Guide Evals: Each Reader Behaviour Measured Before the Guide States It",
+    "exit": 0,
+    "report": "#767 epic (open)\n  source: config/branches at bb615ddcc050b7fa12ac7ee83fcc093fa567fb78 in /home/mike1/projects/dev/md-composer/.project/main/.git\n  closable: no (undelivered W01, W02, W03, W04, W05, unticked AC1, AC2, AC3, AC4, AC5)\n"
+  },
+  {
+    "issue": 768,
+    "title": "[I18] Guide Reader Behaviour: The Guide States What an Eval Shows Readers Need",
+    "exit": 0,
+    "report": "#768 initiative (open)\n  closable: no (undelivered E00, unticked AC1, AC2)\n"
+  },
+  {
+    "issue": 737,
+    "title": "[I16:E02] Real-Use Baseline: One Measured Run Replaces the Bare-Prompt Records",
+    "exit": 0,
+    "report": "#737 epic (open)\n  source: config/branches at bb615ddcc050b7fa12ac7ee83fcc093fa567fb78 in /home/mike1/projects/dev/md-composer/.project/main/.git\n  closable: no (undelivered W01, W02, W03, W04, W05, unticked AC1, AC2, AC3, AC4, AC5)\n"
+  },
+  {
+    "issue": 736,
+    "title": "[I16:E01] Skill Variants: Each Comparison Drawn Between Skills of One Workflow",
+    "exit": 0,
+    "report": "#736 epic (open)\n  source: config/branches at bb615ddcc050b7fa12ac7ee83fcc093fa567fb78 in /home/mike1/projects/dev/md-composer/.project/main/.git\n  closable: no (undelivered W01, W02, W03, W04, W05, W06, unticked AC1, AC2, AC3, AC4, AC5, AC6)\n"
+  },
+  {
+    "issue": 735,
+    "title": "[I16:E00] Skill Entry: A Session Starts From a Skill Its CLI Discovers",
+    "exit": 0,
+    "report": "#735 epic (open)\n  source: config/branches at bb615ddcc050b7fa12ac7ee83fcc093fa567fb78 in /home/mike1/projects/dev/md-composer/.project/main/.git\n  closable: no (undelivered W01, W02, W03, W04, unticked AC1, AC2, AC3, AC4, AC5, AC6)\n"
+  },
+  {
+    "issue": 734,
+    "title": "[I16] Real-Use Eval: Every Session Starts From a Discovered Skill",
+    "exit": 0,
+    "report": "#734 initiative (open)\n  closable: no (undelivered E00, E01, E02, E03, unticked AC1, AC2, AC3, AC4, AC5, AC6, AC7)\n"
+  },
+  {
+    "issue": 531,
+    "title": "[I12:E04] Flow and Concurrency: Diagrams, Sub-Agents and Stages",
+    "exit": 0,
+    "report": "#531 epic (open)\n  source: config/branches at bb615ddcc050b7fa12ac7ee83fcc093fa567fb78 in /home/mike1/projects/dev/md-composer/.project/main/.git\n  closable: no (undelivered W01, W02, W03, W04, W05, W06, unticked AC1, AC2, AC3, AC4, AC5, AC6)\n"
+  },
+  {
+    "issue": 530,
+    "title": "[I12:E03] Composition and Reuse: Sections Combined Without Copies",
+    "exit": 0,
+    "report": "#530 epic (open)\n  source: config/branches at bb615ddcc050b7fa12ac7ee83fcc093fa567fb78 in /home/mike1/projects/dev/md-composer/.project/main/.git\n  closable: no (undelivered W01, W02, W03, W04, W05, unticked AC1, AC2, AC3, AC4, AC5)\n"
+  },
+  {
+    "issue": 529,
+    "title": "[I12:E02] Polymorphism and Substitution: One Procedure, Many Bindings",
+    "exit": 0,
+    "report": "#529 epic (open)\n  source: config/branches at bb615ddcc050b7fa12ac7ee83fcc093fa567fb78 in /home/mike1/projects/dev/md-composer/.project/main/.git\n  closable: no (undelivered W01, W02, W03, W04, W05, W06, W07, W08, W09, unticked AC1, AC2, AC3, AC4, AC5, AC6, AC7, AC8, AC9)\n"
+  },
+  {
+    "issue": 528,
+    "title": "[I12:E01] Structure and Contracts: Patterns That Give a Skill Its Shape",
+    "exit": 0,
+    "report": "#528 epic (open)\n  source: config/branches at bb615ddcc050b7fa12ac7ee83fcc093fa567fb78 in /home/mike1/projects/dev/md-composer/.project/main/.git\n  closable: no (undelivered W01, W02, W03, W04, W05, W06, unticked AC1, AC2, AC3, AC4, AC5, AC6)\n"
+  },
+  {
+    "issue": 527,
+    "title": "[I12:E00] Catalogue Foundation: The Template, Its Checks and the SOLID Index",
+    "exit": 0,
+    "report": "#527 epic (open)\n  source: config/branches at bb615ddcc050b7fa12ac7ee83fcc093fa567fb78 in /home/mike1/projects/dev/md-composer/.project/main/.git\n  closable: no (undelivered W01, W02, W03, W04, W05, unticked AC1, AC2, AC3, AC4, AC5, AC6, AC7, AC8)\n"
+  },
+  {
+    "issue": 526,
+    "title": "[I12] Design Patterns: Programming Paradigms Realised in Linked Markdown",
+    "exit": 0,
+    "report": "#526 initiative (open)\n  closable: no (undelivered E00, E01, E02, E03, E04, unticked AC1, AC2, AC3, AC4, AC5, AC6, AC7)\n"
+  }
+]

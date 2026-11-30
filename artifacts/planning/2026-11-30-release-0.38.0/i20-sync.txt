@@ -1,0 +1,6 @@
+#867 initiative (open)
+  ready to verify: AC8 (E02)
+  ready to verify: AC9 (E02)
+  ticked: AC8
+  ticked: AC9
+  closable: no (undelivered E03, E04, unticked AC1, AC2, AC3, AC4, AC5, AC6, AC7)

@@ -2,7 +2,7 @@
 
 User request: synchronize board18 and release before I02 resumes. I02 F07 is held at its published plan; no implementation or tests started.
 
-**Component:** main:README.md. Set src/pyproject.toml and src/uv.lock to0.38.0;0.37.0 is already used and remains intact. Release branch release/v0.38.0 starts at main58516ef1deba110d1f755fac482b42cddad787a4 in an isolated worktree. Preserve divergent/dirty main checkouts and historical compilers.
+**Component:** main:README.md, main:src/pyproject.toml, main:src/uv.lock. Set src/pyproject.toml and src/uv.lock to0.38.0;0.37.0 is already used and remains intact. Release branch release/v0.38.0 starts at main58516ef1deba110d1f755fac482b42cddad787a4 in an isolated worktree. Preserve divergent/dirty main checkouts and historical compilers.
 
 ## Procedure
 

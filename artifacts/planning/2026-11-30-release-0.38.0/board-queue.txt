@@ -1,0 +1,6 @@
+users/m2ux/projectsV2/18: Status field 428166189
+  next #867 [I20] Preset Configuration: Effective Builds, Pure Reuse and Independent Local Choices: E03
+  rank #526 [I12] Design Patterns: Programming Paradigms Realised in Linked Markdown: E00, E01, E02, E03, E04
+  rank #734 [I16] Real-Use Eval: Every Session Starts From a Discovered Skill: E00, E01, E02, E03
+  rank #768 [I18] Guide Reader Behaviour: The Guide States What an Eval Shows Readers Need: E00
+  current: 72, to do: 0 (the queue is current)

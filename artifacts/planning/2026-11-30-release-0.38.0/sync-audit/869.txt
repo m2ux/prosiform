@@ -1,0 +1,3 @@
+#869 epic (open)
+  source: config/branches at bb615ddcc050b7fa12ac7ee83fcc093fa567fb78 in /home/mike1/projects/dev/md-composer/.project/main/.git
+  closable: no (undelivered W00, W01, W02, W03, unticked AC1, AC2, AC3, AC4, AC5, AC6)
