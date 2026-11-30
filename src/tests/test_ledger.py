@@ -174,6 +174,55 @@ DEFERRING = {
 DEFERRING_ENTRY = "entry.md"
 
 
+def levelled(default: str, alpha: str | None, beta: str | None) -> dict[str, str]:
+    """A picking dispatch's tree: the worker's default level and each alternative's."""
+
+    def stated(level: str | None) -> str:
+        return "" if level is None else f"    level: {level}\n"
+
+    return {
+        "entry.md": (
+            "---\nprosiform:\n  default:\n    levels:\n"
+            "      judgement: big-model\n      light: small-model\n"
+            '---\n# Run\n\nRun [⇉ Check](worker.md "?").\n'
+        ),
+        "worker.md": (
+            f"---\nprosiform:\n  default:\n    level: {default}\n"
+            f"  alpha:\n    choice: The component is alpha.\n{stated(alpha)}"
+            "    subst:\n      pairs:\n        - slot.md: a.md\n"
+            f"  beta:\n    choice: The component is beta.\n{stated(beta)}"
+            "    subst:\n      pairs:\n        - slot.md: b.md\n"
+            "---\n# Check\n\nRead the [component](slot.md).\n"
+        ),
+        "a.md": "---\nprosiform: {}\n---\n# A\n\nAlpha.\n",
+        "b.md": "---\nprosiform: {}\n---\n# B\n\nBeta.\n",
+    }
+
+
+UNMAPPED_DEFAULT = levelled("unmapped", "light", "light")
+"""A picking dispatch whose document's default level the run maps no model
+for, each alternative stating a level it does map."""
+
+PLACED = {
+    "entry.md": (
+        "---\nprosiform: {}\n---\n# Run\n\n"
+        "Read [first](a.md). Then run [⇉ Work](w.md). Then read [second](b.md).\n"
+    ),
+    "a.md": "---\nprosiform: {}\n---\n# A\n\nAlpha.\n",
+    "b.md": "---\nprosiform: {}\n---\n# B\n\nBeta.\n",
+    "c.md": "---\nprosiform: {}\n---\n# C\n\nGamma.\n",
+    "w.md": "---\nprosiform: {}\n---\n# W\n\nUse [c](c.md).\n",
+}
+
+SECTION_BRIEF = {
+    "entry.md": "---\nprosiform: {}\n---\n# Entry\n\nRun [⇉ Work](task.md#work).\n",
+    "task.md": (
+        '---\nprosiform:\n  default:\n    brief: "#brief"\n---\n# Task\n\n'
+        "## Brief\n\nHold.\n\n## Work\n\nWork.\n"
+    ),
+}
+
+
 @dataclass(frozen=True)
 class Built:
     """One build's status, observed bundles, captures, invocation and output."""
@@ -606,6 +655,9 @@ TREES = [
     (TWO_SOURCES, (TWO_SOURCES_ENTRY,)),
     (SCOPED, (SCOPED_ENTRY,)),
     (DEFERRING, (DEFERRING_ENTRY,)),
+    (UNMAPPED_DEFAULT, ("entry.md",)),
+    (PLACED, ("entry.md",)),
+    (SECTION_BRIEF, ("entry.md",)),
 ]
 """Every tree this module builds, with the command line building it."""
 
@@ -713,3 +765,93 @@ def test_a_carried_source_the_run_never_captured_is_refused(
 def test_a_reference_percent_encodes_what_its_grammar_splits_on() -> None:
     assert reference("odd#name%.md") == "odd%23name%25.md"
     assert reference("odd#name.md", "first-rule") == "odd%23name.md#first-rule"
+
+
+def invoked(root: Path, *arguments: str) -> tuple[int, str, str]:
+    """One command line over `root`: its status, standard output and stderr."""
+    stdout, stderr = StringIO(), StringIO()
+    with chdir(root):
+        status = cli.main(list(arguments), stdout, stderr)
+    return status, stdout.getvalue(), stderr.getvalue()
+
+
+def published_in(folder: Path) -> dict[str, bytes]:
+    """Each file a run folder holds, by name."""
+    return {path.name: path.read_bytes() for path in sorted(folder.iterdir())}
+
+
+@pytest.mark.parametrize(
+    ("levels", "shared"),
+    [
+        (("unmapped", "light", "light"), ("light", "small-model")),
+        (("judgement", "light", None), None),
+        (("judgement", "light", "light"), ("light", "small-model")),
+        (("judgement", None, None), ("judgement", "big-model")),
+    ],
+    ids=["unmapped-default", "differing", "shared", "default"],
+)
+def test_a_picking_dispatch_writes_the_level_its_alternatives_share(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    levels: tuple[str, str | None, str | None],
+    shared: tuple[str, str] | None,
+) -> None:
+    root = written(tmp_path, levelled(*levels))
+    built = build(root, monkeypatch, "entry.md")
+    assert built.status == cli.SUCCESS, built.stderr
+    entry, *alternatives = plain(built.ledger())["bundles"]
+    (row,) = entry["dispatches"]
+    written_level = (row["level"], row["model"]) if "level" in row else None
+    assert written_level == shared
+    assert ("model" in row) == ("level" in row)
+    text = built.published[entry["file"]].decode("utf-8")
+    for one in alternatives:
+        assert f"]({one['file']}) on {one['model']} " in text
+    if shared is not None:
+        assert all((one["level"], one["model"]) == shared for one in alternatives)
+
+
+def test_a_ledger_leaves_a_run_over_an_unmapped_default_level_unchanged(
+    tmp_path: Path,
+) -> None:
+    root = written(tmp_path, UNMAPPED_DEFAULT)
+    without = invoked(root, "-o", "plain", "entry.md")
+    ledgered = invoked(root, "--ledger", "-o", "ledgered", "entry.md")
+    assert without[0] == cli.SUCCESS, without[2]
+    assert ledgered == without
+    held = published_in(root / "ledgered" / "entry.bundles")
+    ledger = held.pop("ledger.yaml")
+    held.pop("ledger.yaml.sha256")
+    assert held == published_in(root / "plain" / "entry.bundles")
+
+    checked = invoked(root, "-c", "entry.md")
+    checked_ledger = invoked(root, "-c", "--ledger", "entry.md")
+    assert checked[0] == checked_ledger[0] == cli.SUCCESS
+    assert checked_ledger[2] == checked[2]
+    assert checked_ledger[1].encode("utf-8") == ledger
+
+
+def test_sources_stand_where_the_references_naming_them_are_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = written(tmp_path, PLACED)
+    built = build(root, monkeypatch, "entry.md")
+    assert built.status == cli.SUCCESS, built.stderr
+    assert [one["path"] for one in plain(built.ledger())["sources"]] == [
+        "entry.md",
+        "a.md",
+        "w.md",
+        "b.md",
+        "c.md",
+    ]
+
+
+def test_a_brief_row_names_the_dispatched_section(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = written(tmp_path, SECTION_BRIEF)
+    built = build(root, monkeypatch, "entry.md")
+    assert built.status == cli.SUCCESS, built.stderr
+    entry, _work = plain(built.ledger())["bundles"]
+    assert entry["briefs"] == [{"target": "task.md#work", "section": "brief"}]
+    assert entry["briefs"][0]["target"] == entry["dispatches"][0]["target"]
