@@ -31,7 +31,7 @@ Every term the contract uses has one meaning, defined once in the [glossary](glo
 
 ## Source
 
-The run's raw material is Markdown files on disk. Each one it opens is a [**source**](sources.md), read once and held as bytes, so what was checked is what is published. Its **frontmatter** declares `prosiform` when the document is one a bundle carries, and a link is followed only to a document that declares — which is how a mode in one directory can carry a rules file in the directory above, and why the frontmatter itself never reaches the bundle.
+The run's raw material is Markdown files on disk. Each one it opens is a [**source**](sources.md), read once and held as bytes, so what was checked is what is published. Its **frontmatter** declares `prosiform` when the document is one a bundle carries, and a link is followed only to a document that declares — which is how a mode in one directory can carry a rules file in the directory above, and why the frontmatter itself never reaches the bundle. A preset may [import](sources.md#imports) the levels and substitution pairs another preset declares: the run reads that target's frontmatter alone, under the same capture, and flattens what it names into the receiving preset as the source is read, so every later part of the run reads one set of settings and no target's body reaches a bundle through an import.
 
 ```mermaid
 flowchart LR

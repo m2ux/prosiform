@@ -31,6 +31,7 @@ The tool is `prosiform`. It bundles; what it produces is a bundle.
 | **level map** | The `levels` the presets the run's entry puts in force state, each level mapped to a model name. Every dispatch the run bundles resolves its target's level against it, in every bundle, as [Dispatch](dispatch.md#models) states. |
 | **choice line** | The nonempty one-line statement an alternative carries in a string `choice` or its mapping's `states`, explaining when to pick it. [Sources](sources.md#frontmatter) states its declaration. |
 | **pick** | The member selected for one local choice group by its complete alternative name in a reference title or one entry `--pick`. [Selection](selection.md#presets-in-force) states its local scope and count. |
+| **import** | An entry of a preset's `imports` list naming one preset of a document by `path` and `preset`, whose `levels` and `subst` pairs flatten into the receiving preset holding the entry. The named preset holds settings alone; the receiving preset keeps its scope and every role, and no body travels through an import. [Sources](sources.md#imports) states the grammar and [Selection](selection.md#imported-settings) its effect. |
 | **routing pair** | A `subst.pairs` entry in a preset other than a stub, supplying document routing or entry run configuration under [the substitution mapping](selection.md#the-substitution-mapping). |
 
 The [two-axis example](../example/local-choice-groups/README.md) shows independent alternatives beside an additive ordinary preset and a separate entry stub.
