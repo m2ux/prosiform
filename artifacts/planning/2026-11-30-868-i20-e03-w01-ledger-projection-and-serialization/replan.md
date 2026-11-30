@@ -51,3 +51,5 @@ User decisions, 2026-11-30:
 - Applied — folded work, epic #868 row W01: narrow W01 to "Ledger serializer and bundle core" and widen its Component to `cli.py` and `closure.py` ([w01.md](w01.md)).
 - Applied — folded work, epic #868 row W02: depend on W05 in place of W01.
 - Applied — folded work, epic #868 AC2: narrowed to sources, content selections, levels and invocation facts (W01); new AC8 carries dispatch rows, briefs, deferrals and scoped substitutions (W05).
+- Applied — folded work, epic #868 row W01: the delivery ships the W00 schema as `fixtures/ledger.schema.json` for its schema test, states the projection's reachability reason in `checks/reachability.py` and lists `ledger` in `docs/architecture.md` ([w01.md](w01.md)).
+- Applied — folded work, epic #868 row W02: wiring the option removes the projection's reachability reason ([w02.md](../2026-11-26-prosiform-preset-architecture/scoped-substitution/e03/w02.md)).
