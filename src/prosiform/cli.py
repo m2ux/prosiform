@@ -109,6 +109,8 @@ from prosiform.closure import (
     operators,
     rebased,
     resolve,
+    subst_identity,
+    subst_reference,
     withholding,
     withholding_target,
 )
@@ -128,6 +130,7 @@ from prosiform.composition import (
 from prosiform.diagnostics import (
     ERROR,
     FORMATS,
+    INVALID_USAGE,
     TEXT,
     WARNING,
     Diagnostic,
@@ -156,6 +159,9 @@ from prosiform.dispatch import (
 )
 from prosiform.entry import NotOneLink, published
 from prosiform.grouping import member_headings, merged, prepared
+from prosiform.imports import CODES as IMPORT_CODES
+from prosiform.imports import Refused as ImportRefused
+from prosiform.imports import Resolver
 from prosiform.ledger import (
     DIGEST_FILE,
     LEDGER_FILE,
@@ -293,7 +299,6 @@ CURRENT_FOLDER = "."
 
 ALTERNATIVE_UNRESOLVED = "E_ALTERNATIVE_UNRESOLVED"
 GROUP_CONFLICT = "E_GROUP_CONFLICT"
-INVALID_USAGE = "E_INVALID_USAGE"
 LEDGER_MISMATCH = "E_LEDGER_MISMATCH"
 LEDGER_NOT_FOUND = "E_LEDGER_NOT_FOUND"
 LEVEL_ON_ENTRY = "E_LEVEL_ON_ENTRY"
@@ -351,6 +356,7 @@ CODES = tuple(
             *BUNDLE_CODES,
             *CANDIDATE_CODES,
             *DISPATCH_CODES,
+            *IMPORT_CODES,
             *LIMITS_CODES,
             *PROFILE_CODES,
             *SOURCE_CODES,
@@ -693,17 +699,6 @@ def substs(conversion: Conversion) -> None:
                     )
 
 
-def subst_identity(text: str, document: str) -> tuple[str, str | None]:
-    """The document and section one `subst` key names, read from its document.
-
-    A key resolves from the declaring document's directory, as every
-    reference the document writes does, so one declaration reads the
-    same wherever the run starts.
-    """
-    found = resolve(text, posixpath.dirname(document))
-    return (found.path or document, found.fragment)
-
-
 def preset_refusal(
     message: str,
     remedy: str,
@@ -748,7 +743,8 @@ def stated_once(conversion: Conversion, found: Reference) -> None:
     substitute naming no Markdown document is refused the same way,
     because the reference it redirects could only be published as text.
     Identities are read as `subst_identity` and `subst_reference` read
-    them, the reference that opened the declaring document being `found`.
+    them, from the document declaring each pair; `found` is the reference
+    a refusal reports.
     """
     for preset in conversion.presets:
         keys: dict[tuple[str, str | None], int] = {}
@@ -762,8 +758,8 @@ def stated_once(conversion: Conversion, found: Reference) -> None:
                     found,
                     pair.location,
                 )
-            key = subst_identity(pair.original, found.path)
-            substitute = subst_reference(pair, found.path)
+            key = subst_identity(pair)
+            substitute = subst_reference(pair)
             if not is_markdown(substitute.path):
                 raise preset_refusal(
                     f"{entry} maps {pair.original!r} to {pair.substitute!r}, which "
@@ -797,15 +793,13 @@ def stated_once(conversion: Conversion, found: Reference) -> None:
             keys[key] = at
 
 
-def agreed(
-    conversion: Conversion, tags: frozenset[str], reference: Reference, document: str
-) -> None:
+def agreed(conversion: Conversion, tags: frozenset[str], reference: Reference) -> None:
     """Hold the selected presets to agreeing about every shared setting.
 
     For the presets `closure.matching_presets` selects, different group
     pairs or substitutes for one key are invalid usage naming both
     declarations. `subst_identity` and `subst_reference` own identity
-    resolution; `document` names the declaring document.
+    resolution, each from the document declaring the pair.
     """
     stated: Membership | None = None
     substitutes: dict[tuple[str, str, tuple[str, str | None]], tuple[str, Subst]] = {}
@@ -833,7 +827,7 @@ def agreed(
             )
             raise PresetDisagreement(failure.status, failure.diagnostic)
         for pair in preset.substs:
-            key = subst_identity(pair.original, document)
+            key = subst_identity(pair)
             named_first, first_pair = substitutes.setdefault(
                 (
                     preset.subst_scope,
@@ -842,9 +836,7 @@ def agreed(
                 ),
                 (preset.name, pair),
             )
-            if identity(subst_reference(first_pair, document)) != identity(
-                subst_reference(pair, document)
-            ):
+            if identity(subst_reference(first_pair)) != identity(subst_reference(pair)):
                 failure = preset_refusal(
                     f"prosiform.{named_first}.{SUBST} and "
                     f"prosiform.{preset.name}.{SUBST}, both {selected}, map "
@@ -878,26 +870,6 @@ class Governed:
     routing: bool = False
     scope: str = "document"
     declarations: tuple[tuple[str, Subst], ...] = ()
-
-
-def subst_reference(pair: Subst, document: str) -> Reference:
-    """One `subst` substitute as the reference the run reads.
-
-    It resolves as a link written in its key's document resolves: from
-    that document's directory, a section alone naming a section of that
-    document, and opened through the walk from that directory. The key
-    resolves from the declaring document, `document`, as
-    `subst_identity` states, and its walk is the one the declaring
-    document's link to it takes.
-    """
-    key = resolve(pair.original, posixpath.dirname(document))
-    walk = posixpath.join(posixpath.dirname(document), key.walk or key.path)
-    found = resolve(pair.substitute, posixpath.dirname(key.path))
-    if not components(pair.substitute).path:
-        return replace(found, path=key.path, walk=walk)
-    return replace(
-        found, walk=posixpath.join(posixpath.dirname(walk), found.walk or found.path)
-    )
 
 
 def picked(
@@ -1018,8 +990,7 @@ def routed(
             writer=path,
             documents={
                 path: {
-                    subst_identity(pair.original, path): subst_reference(pair, path)
-                    for pair in one.substs
+                    subst_identity(pair): subst_reference(pair) for pair in one.substs
                 }
             },
         )
@@ -1247,7 +1218,7 @@ def governing(
                     substitution,
                 )
             try:
-                agreed(conversion, reference.tags, reference, path)
+                agreed(conversion, reference.tags, reference)
             except Failure:
                 scope = (
                     [
@@ -1270,11 +1241,11 @@ def governing(
                     substitution,
                 )
                 raise
-        standing = defaults(conversion, path)
+        standing = defaults(conversion)
         above: dict[tuple[str, str | None], Governed] = {}
         for reference in including:
             for preset in matching_presets(conversion, reference.tags):
-                clash = layer(above, preset, path)
+                clash = layer(above, preset)
                 if clash is not None:
                     local_choices(
                         path,
@@ -1291,13 +1262,11 @@ def governing(
     return table
 
 
-def defaults(
-    conversion: Conversion, path: str
-) -> dict[tuple[str, str | None], Governed]:
+def defaults(conversion: Conversion) -> dict[tuple[str, str | None], Governed]:
     """The `subst` pairs a document's `default` puts in force wherever it bundles."""
     return {
-        subst_identity(pair.original, path): Governed(
-            DEFAULT, pair, subst_reference(pair, path), routing=True
+        subst_identity(pair): Governed(
+            DEFAULT, pair, subst_reference(pair), routing=True
         )
         for pair in conversion.default.substs
     }
@@ -1306,7 +1275,6 @@ def defaults(
 def layer(
     above: dict[tuple[str, str | None], Governed],
     preset: Preset,
-    path: str,
     scope: str = "document",
 ) -> tuple[Governed, Governed] | None:
     """Layer one selected preset's substitution pairs into `above`.
@@ -1323,12 +1291,12 @@ def layer(
         one = Governed(
             preset.name,
             pair,
-            subst_reference(pair, path),
+            subst_reference(pair),
             preset.stub is None,
             scope,
             ((preset.name, pair),),
         )
-        key = subst_identity(pair.original, path)
+        key = subst_identity(pair)
         first = above.setdefault(key, one)
         if identity(first.substitute) != identity(one.substitute):
             return first, one
@@ -1380,10 +1348,10 @@ def copies(
             copy = (path, reference.tags)
             if not reference.composes or copy in table:
                 continue
-            standing = defaults(conversion, path)
+            standing = defaults(conversion)
             above: dict[tuple[str, str | None], Governed] = {}
             for preset in matching_presets(conversion, reference.tags):
-                layer(above, preset, path)
+                layer(above, preset)
             pairs = {**standing, **above}
             if pairs:
                 table[copy] = pairs
@@ -1711,6 +1679,48 @@ def delimiting(found: Reference) -> Iterator[None]:
         ) from unclosed
 
 
+@contextmanager
+def importing(found: Reference) -> Iterator[None]:
+    """One document's import resolution, its refusals reported along its chain.
+
+    A conflict is invalid usage, exit 2; every other import refusal is an
+    input failure.
+    """
+    try:
+        yield
+    except ImportRefused as refused:
+        diagnostic = refused.diagnostic
+        raise Failure(
+            USAGE_FAILURE if diagnostic.code == INVALID_USAGE else INPUT_FAILURE,
+            replace(diagnostic, chain=diagnostic.chain or found.chain or None),
+        ) from refused
+
+
+def imported_pairs(preset: Preset, found: Reference) -> None:
+    """Hold an imported preset's `subst` pairs to the rules a document's own meet.
+
+    `substs` owns reference syntax and `stated_once` each pair's rule;
+    `found` is the reference reaching the importing document.
+    """
+    held = Conversion(declared=True, presets=(preset,))
+    try:
+        substs(held)
+    except InvalidMetadata as invalid:
+        raise ImportRefused(invalid.diagnostic) from invalid
+    stated_once(held, found)
+
+
+def requested_presets(one: Reference) -> Callable[[Preset], bool]:
+    """The presets of a selector-bearing reference's target request validation reads.
+
+    They are `default`, each alternative and each preset its title names.
+    """
+    named = tag_names(one.tags)
+    return lambda preset: (
+        preset.name == DEFAULT or preset.choice is not None or preset.selector in named
+    )
+
+
 def read_document(
     root: Path, found: Reference, limits: Limits, total: int = 0
 ) -> Opened:
@@ -1808,7 +1818,9 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
 
     Listing accepts no fragment, published link, positional entry or entry
     pick. `entry` owns path normalization and confinement; `read_declaration`
-    supplies the decoded settings, and `listing.render` owns their text.
+    supplies the decoded settings, `imports.Resolver` flattens each preset's
+    imports from their targets' frontmatter, and `listing.render` owns their
+    text.
     """
     if len(options.presets) != 1:
         raise usage_failure("--presets names exactly one document; give it once")
@@ -1832,8 +1844,9 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
             chain=found.chain,
         )
     limits = budgets(options)
+    root = Path.cwd().resolve()
     with reading(found):
-        settings = read_declaration(Path.cwd().resolve(), found, limits)
+        settings = read_declaration(root, found, limits)
     if not settings.declared:
         raise input_failure(
             f"{document!r} declares no prosiform mapping, so it has no presets to list",
@@ -1842,6 +1855,11 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
             reference=document,
             chain=found.chain,
         )
+    imports = Resolver(
+        root, limits, lambda _document, preset: imported_pairs(preset, found)
+    )
+    with importing(found):
+        settings = imports.flatten(found.path, settings, (found.path,), 0, found.chain)
     try:
         text = preset_listing(found.path, settings, limits)
     except Crossed as crossed:
@@ -2937,7 +2955,7 @@ def entry_pairs(
     pairs: dict[tuple[str, str | None], Governed] = {}
     for preset in matching_presets(conversion, run_names(entry)):
         if preset.subst_scope == "run" and (preset.stub is not None) == trial:
-            clash = layer(pairs, preset, entry.path, "run")
+            clash = layer(pairs, preset, "run")
             if clash is not None:
                 raise disagreeing(*clash, entry.path, entry)
     return pairs
@@ -3277,12 +3295,52 @@ def traverse(
     inherited_mapping = substitution.entry is not None
     entry = substitution.entry or requested[0].path
     entry_reference = requested[0]
+    imports = Resolver(
+        root, limits, lambda _document, preset: imported_pairs(preset, entry_reference)
+    )
+
+    def opening(one: Reference) -> int:
+        """Hold `files` for one more source, returning the bytes read before it.
+
+        A document read earlier for its presets alone counts once, as the
+        source it now is.
+        """
+        limits.hold(FILES, len({*read, *imports.targets, one.path}))
+        return total + imports.size - imports.sizes.get(one.path, 0)
+
+    def flattened(
+        one: Reference,
+        source: Source,
+        capture: Capture,
+        counted: int,
+        resolving: Callable[[Preset], bool] = lambda _preset: True,
+    ) -> Source:
+        """One read source with the imports of each preset `resolving` admits flattened.
+
+        `counted` is the bytes read as content, this source among them.
+        Each target the imports read joins the traversal's captures, a
+        target captured twice with different bytes refusing the run.
+        """
+        imports.seed(one.path, source.conversion.presets, capture)
+        with importing(one):
+            conversion = imports.flatten(
+                one.path, source.conversion, read.keys(), counted, one.chain, resolving
+            )
+        for path, target in imports.targets.items():
+            held = captured.setdefault(path, target.capture)
+            if (held.digest, held.file_identity) != (
+                target.capture.digest,
+                target.capture.file_identity,
+            ):
+                raise changed(path, "changed between two of the run's reads", one.chain)
+        return replace(source, conversion=conversion)
 
     def load(one: Reference) -> None:
         """Read and parse one path, or reuse its `captured_entry` snapshot.
 
         Snapshot reuse verifies the current access path's identity and counts
-        the captured bytes under this traversal's own budgets.
+        the captured bytes under this traversal's own budgets. Every preset
+        of the source is flattened with its imports.
         """
         nonlocal total
         verify_cached(root, one, captured)
@@ -3290,17 +3348,22 @@ def traverse(
             if not (entry_owned and one is entry_reference):
                 stub_off_entry(one, read[one.path].conversion)
             return
-        limits.hold(FILES, len(read) + 1)
+        before = opening(one)
         if captured_entry is not None and one.path == captured_entry[0]:
             opened = captured_entry[1]
             verify_cached(root, one, {one.path: opened.capture})
             limits.hold(FILE_BYTES, opened.size)
-            limits.hold(INPUT_BYTES, total + opened.size)
+            limits.hold(INPUT_BYTES, before + opened.size)
         else:
-            opened = read_document(root, one, limits, total)
+            opened = read_document(root, one, limits, before)
         if not (entry_owned and one is entry_reference):
             stub_off_entry(one, opened.source.conversion)
-        source = stubbed(opened.source, run, entry_owned and one.path == entry)
+        captured[one.path] = opened.capture
+        source = stubbed(
+            flattened(one, opened.source, opened.capture, total + opened.size),
+            run,
+            entry_owned and one.path == entry,
+        )
         environment: dict[str, Any] = {}
         try:
             tokens = parse(source.text, limits.of(NESTING), environment)
@@ -3311,7 +3374,6 @@ def traverse(
             raise declined(suppressed, one.path, source, one.chain) from suppressed
         total += opened.size
         read[one.path] = source
-        captured[one.path] = opened.capture
         parsed[one.path] = tokens
         defined[one.path] = definitions(
             environment.get(REFERENCES, {}), lines(source.text)
@@ -3536,8 +3598,7 @@ def traverse(
         frontier = [*discovered, *reselecting]
     for one in postponed.values():
         if one.path not in read:
-            limits.hold(FILES, len(read) + 1)
-            opened = read_document(root, one, limits, total)
+            opened = read_document(root, one, limits, opening(one))
             try:
                 tokens = parse(opened.source.text, limits.of(NESTING), {})
                 limits.hold(NESTING, nesting(tokens))
@@ -3553,6 +3614,10 @@ def traverse(
             )
             captured[one.path] = opened.capture
             parsed[one.path] = tokens
+        if picks(one.tags):
+            read[one.path] = flattened(
+                one, read[one.path], captured[one.path], total, requested_presets(one)
+            )
         confirm(parsed[one.path], one)
         if validate_withheld and one.defers:
             source = read[one.path]
@@ -3726,9 +3791,16 @@ def unselected(
     """Ordinary named presets absent from the references' selections.
 
     `closure.matching_presets` owns matching. Default, alternative and
-    stub presets are excluded, and names retain declaration order.
-    Only documents with references appear.
+    stub presets are excluded, as is a preset an import names, which
+    counts as selected. Names retain declaration order. Only documents
+    with references appear.
     """
+    imported = {
+        one
+        for source in read.values()
+        for preset in source.conversion.presets
+        for one in preset.imported
+    }
     left: dict[str, tuple[str, ...]] = {}
     for path, references in selected.items():
         conversion = read[path].conversion
@@ -3736,7 +3808,7 @@ def unselected(
             preset.name
             for reference in references
             for preset in matching_presets(conversion, reference.tags)
-        }
+        } | {name for document, name in imported if document == path}
         left[path] = tuple(
             preset.name
             for preset in conversion.presets
@@ -3764,7 +3836,7 @@ def joined(
         conversion = read[path].conversion
         held: dict[Membership, None] = {}
         for reference in references:
-            agreed(conversion, reference.tags, reference, path)
+            agreed(conversion, reference.tags, reference)
             one = pair(conversion, reference.tags)
             if one is not None:
                 held[one] = None
@@ -5454,11 +5526,12 @@ def unused_pairs(bundles: Iterable[Bundled], mapping: Substitution) -> list[Diag
     that layer's declared substitute. Document-local routing is unused where
     no link its document writes names its key, including links outside selected
     content. `Redirects.served` supplies layer-specific use. Equal contributions
-    retain each declaration. The warning
-    carries the key as its author wrote it as `source`, names the
-    declaring document and preset in its message, and carries no
-    location: bundle by bundle, each bundle's documents by path, and each
-    document's pairs in the order its presets are read.
+    retain each declaration. An imported pair is one declaration however
+    many documents import it, used where any of them uses it, so it warns
+    at most once. The warning carries the key as its author wrote it as
+    `source`, names the declaring document and preset in its message, and
+    carries no location: bundle by bundle, each bundle's documents by
+    path, and each document's pairs in the order its presets are read.
     """
     held: dict[tuple[str, str, tuple[str, str | None]], Governed] = {}
     written: dict[str, frozenset[tuple[str, str | None]]] = {}
@@ -5466,39 +5539,51 @@ def unused_pairs(bundles: Iterable[Bundled], mapping: Substitution) -> list[Diag
         written.update(one.linked)
         for path, key, pair in one.in_force():
             held.setdefault((path, pair.preset, key), pair)
+    declarations: dict[tuple[Location, tuple[str, str | None]], Governed] = {}
+    used: set[tuple[Location, tuple[str, str | None]]] = set()
+    for (path, _preset, key), serving in held.items():
+        declared = (serving.pair.origins[0].location, key)
+        declarations.setdefault(declared, serving)
+        if (
+            names(written.get(path, frozenset()), key)
+            if serving.routing and serving.scope == "document"
+            else mapping.redirects.served(
+                (path, key),
+                serving.substitute,
+                "document"
+                if serving.scope == "document"
+                else "configuration"
+                if serving.routing
+                else "trial",
+            )
+        ):
+            used.add(declared)
     return [
         Diagnostic(
             WARNING,
-            f"the subst key {one.pair.original!r} of prosiform.{one.preset} in "
-            f"{path!r} names "
+            f"the subst key {serving.pair.original!r} of prosiform.{origin.preset} in "
+            f"{origin.document!r} names "
             + (
-                "no link its document writes"
-                if one.routing and one.scope == "document"
+                (
+                    "no link a document importing it writes"
+                    if origin.imports
+                    else "no link its document writes"
+                )
+                if serving.routing and serving.scope == "document"
                 else "no reference the run resolved where it is in force"
             )
             + ", so it substitutes nothing",
             code=SUBST_UNUSED,
-            source=one.pair.original,
+            source=serving.pair.original,
             remedy=(
                 "name an identity the declaring document links, or drop the pair"
-                if one.scope == "document"
+                if serving.scope == "document"
                 else "reference the setting in selected content, or drop the pair"
             ),
         )
-        for (path, _preset, key), one in held.items()
-        if not (
-            names(written.get(path, frozenset()), key)
-            if one.routing and one.scope == "document"
-            else mapping.redirects.served(
-                (path, key),
-                one.substitute,
-                "document"
-                if one.scope == "document"
-                else "configuration"
-                if one.routing
-                else "trial",
-            )
-        )
+        for declared, serving in declarations.items()
+        if declared not in used
+        for origin in serving.pair.origins[:1]
     ]
 
 
