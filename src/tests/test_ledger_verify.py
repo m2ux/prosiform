@@ -257,8 +257,15 @@ REFUSALS: dict[str, Callable[[Path], object]] = {
     ),
     "does not parse": lambda root: rewritten(root, lambda text: text + "schema: 1\n"),
     "is not UTF-8": undecodable,
+    "keys a mapping by a collection": lambda root: rewritten(
+        root, lambda text: text + "? [x]\n: 1\n"
+    ),
     "differs from its digest": lambda root: appended(root / LEDGER),
     "has no digest": lambda root: (root / DIGEST).unlink(),
+    "has a digest naming another file": lambda root: (root / DIGEST).write_text(
+        (root / DIGEST).read_text("utf-8").replace(LEDGER_FILE, "other.yaml"),
+        encoding="utf-8",
+    ),
 }
 """Each ledger refused or reported before any source or bundle is read."""
 
@@ -294,7 +301,7 @@ def test_a_source_reached_through_a_symbolic_link_is_refused_with_the_build_s_co
     )
 
 
-def test_a_source_path_leaving_the_working_directory_is_refused_with_the_build_s_code(
+def test_an_absolute_source_path_is_refused_with_the_build_s_code(
     tmp_path: Path,
 ) -> None:
     root = published(tmp_path)
@@ -306,6 +313,52 @@ def test_a_source_path_leaving_the_working_directory_is_refused_with_the_build_s
         cli.SOURCE_OUTSIDE_ROOT,
         outside,
     )
+
+
+def test_a_source_above_the_working_directory_verifies_as_the_build_read_it(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "doc.md").write_text(
+        "---\nprosiform: {}\n---\n# Up\n\nText.\n", encoding="utf-8"
+    )
+    root = tmp_path / "inner"
+    root.mkdir()
+    status, _out, err = run(root, "--ledger", "-o", "out", "../doc.md")
+    assert status == cli.SUCCESS, err
+    [folder] = (root / "out").iterdir()
+    named = f"out/{folder.name}"
+    assert run(root, "--verify", named) == (cli.SUCCESS, "", "")
+    appended(tmp_path / "doc.md")
+    status, _out, err = run(root, "--verify", named)
+    assert status == cli.INPUT_FAILURE
+    [diagnostic] = reports(err)
+    assert (diagnostic["code"], diagnostic["source"]) == (
+        cli.LEDGER_MISMATCH,
+        "../doc.md",
+    )
+
+
+def test_a_path_no_file_system_can_name_is_an_input_failure(tmp_path: Path) -> None:
+    root = published(tmp_path)
+    rewritten(root, lambda text: text.replace('path: "small.md"', 'path: "bad\\0.md"'))
+    status, [diagnostic], _out = verify(root)
+    assert status == cli.INPUT_FAILURE
+    assert (diagnostic["code"], diagnostic["source"]) == (
+        cli.SOURCE_ACCESS,
+        "bad\0.md",
+    )
+
+
+def test_the_digest_is_read_before_the_ledger(tmp_path: Path) -> None:
+    root = published(tmp_path)
+    (root / DIGEST).unlink()
+    (root / LEDGER).chmod(0)
+    try:
+        status, [diagnostic], _out = verify(root)
+    finally:
+        (root / LEDGER).chmod(0o644)
+    assert status == cli.INPUT_FAILURE
+    assert (diagnostic["code"], diagnostic["source"]) == (cli.LEDGER_MISMATCH, DIGEST)
 
 
 def test_a_bundle_that_is_a_symbolic_link_is_reported(tmp_path: Path) -> None:
@@ -425,6 +478,7 @@ def variants(value: Any, schema: dict[str, Any]) -> Iterator[Callable[[Any], Any
     yield lambda _old: None
     if "const" in schema:
         yield lambda _old: 2
+        yield lambda _old: 1.0
     if "enum" in schema:
         yield lambda _old: "other"
     if schema.get("type") == "string":
@@ -434,6 +488,7 @@ def variants(value: Any, schema: dict[str, Any]) -> Iterator[Callable[[Any], Any
     if schema.get("type") == "integer":
         yield lambda _old: 0
         yield lambda _old: 1.5
+        yield lambda _old: 4.0
         yield lambda _old: "1"
     if schema.get("type") == "object":
         for key in schema.get("required", []):

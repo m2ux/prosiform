@@ -660,6 +660,17 @@ def kind_fault(value: Any, at: str, wanted: type, noun: str) -> str | None:
     return f"{at} is not {noun}"
 
 
+def numeric(value: Any) -> bool:
+    """Whether a value is a number, which a boolean never is."""
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
+def integral(value: Any) -> bool:
+    """Whether a value is an integer as JSON Schema counts one: any number
+    with no fractional part, `1.0` among them."""
+    return numeric(value) and (not isinstance(value, float) or value.is_integer())
+
+
 @dataclass(frozen=True)
 class Text(Shape):
     """A string, at least `least` characters long, matching `pattern` where given.
@@ -683,25 +694,31 @@ class Text(Shape):
 
 @dataclass(frozen=True)
 class Whole(Shape):
-    """An integer no less than `least`."""
+    """An integer, as `integral` counts one, no less than `least`."""
 
     least: int
 
     def fault(self, value: Any, at: str) -> str | None:
-        wrong = kind_fault(value, at, int, "an integer")
-        if wrong is not None:
-            return wrong
+        if not integral(value):
+            return f"{at} is not an integer"
         return f"{at} is less than {self.least}" if value < self.least else None
 
 
 @dataclass(frozen=True)
 class Exactly(Shape):
-    """One value and no other, of its own type."""
+    """One value and no other: a number of equal value, or a string equal to it.
+
+    A number equals another of equal value whatever its notation, as
+    JSON Schema's `const` decides, and a boolean is never a number.
+    """
 
     value: Any
 
     def fault(self, value: Any, at: str) -> str | None:
-        if type(value) is type(self.value) and value == self.value:
+        alike = (
+            numeric(value) if numeric(self.value) else type(value) is type(self.value)
+        )
+        if alike and value == self.value:
             return None
         return f"{at} is not {self.value!r}"
 

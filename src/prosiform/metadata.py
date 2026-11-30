@@ -548,12 +548,19 @@ def decode(
 
 def _value(node: _Node) -> object:
     """One parsed node as plain data: a dict, a list, a string, an integer,
-    a boolean, None or a float."""
+    a boolean, None or a float.
+
+    Plain data keys a mapping by scalars alone, so a collection used as a
+    key is refused as invalid frontmatter.
+    """
     if node.kind == "map":
-        return {
-            _value(key): _value(value)
-            for key, value in zip(node.children[::2], node.children[1::2], strict=True)
-        }
+        pairs = list(zip(node.children[::2], node.children[1::2], strict=True))
+        for key, _ in pairs:
+            if key.kind in ("map", "seq"):
+                raise _fail(
+                    INVALID_FRONTMATTER, "a mapping key must be a scalar", key.location
+                )
+        return {_value(key): _value(value) for key, value in pairs}
     if node.kind == "seq":
         return [_value(child) for child in node.children]
     if node.kind == "null":

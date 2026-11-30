@@ -5726,6 +5726,8 @@ def ledger_text(
 REBUILD = "rebuild the bundle set"
 RESTORE = "rebuild the bundle set, or restore the source the ledger records"
 REQUEST = "rebuild the bundle set with --ledger"
+DIGEST_LINE = re.compile(rb"([0-9a-f]{64})  ledger\.yaml\n")
+"""The one line `ledger.digest` writes, its hash captured."""
 
 
 def mismatch(message: str, path: str, remedy: str = REBUILD) -> Diagnostic:
@@ -5790,8 +5792,9 @@ def verify(options: argparse.Namespace, reporter: Reporter) -> int:
 def verified(root: Path, folder: str) -> list[Diagnostic]:
     """Each way the run folder `folder` names differs from the ledger inside it.
 
-    The digest is read first and the ledger's bytes held to it; a ledger
-    that differs from its digest, or stands with none, is not read.
+    The digest is read first, held to the one line `ledger.digest` writes,
+    and the ledger's bytes held to it; a ledger that differs from its
+    digest, or stands with none, is not read.
     `ledger.read` then holds the ledger to its schema before any other
     file is opened. `held_sources` and `held_bundles` compare the rest.
     Each path is named from the working directory `root`.
@@ -5807,6 +5810,47 @@ def verified(root: Path, folder: str) -> list[Diagnostic]:
                 code=LEDGER_NOT_FOUND,
                 source=named,
                 remedy="name the folder a run published its bundles into",
+            )
+        ]
+    digest_path = posixpath.join(named, DIGEST_FILE)
+    try:
+        line = read_source(at, DIGEST_FILE)
+    except Absent:
+        if not (at / LEDGER_FILE).exists():
+            return [
+                Diagnostic(
+                    ERROR,
+                    f"the folder {named!r} holds no {LEDGER_FILE}, so nothing "
+                    f"records what it was built from",
+                    code=LEDGER_NOT_FOUND,
+                    source=ledger_path,
+                    remedy=REQUEST,
+                )
+            ]
+        return [
+            mismatch(
+                f"the folder {named!r} holds a ledger and no {DIGEST_FILE}, so "
+                f"nothing holds the ledger to the bytes that were written",
+                digest_path,
+                REQUEST,
+            )
+        ]
+    except (Unreadable, OSError) as refused:
+        return [
+            mismatch(
+                f"the digest {digest_path!r} cannot be read as a regular file: "
+                f"{refused}",
+                digest_path,
+            )
+        ]
+    recorded = DIGEST_LINE.fullmatch(line)
+    if recorded is None:
+        return [
+            mismatch(
+                f"the digest {digest_path!r} is not the one line sha256sum writes "
+                f"for {LEDGER_FILE}",
+                digest_path,
+                REQUEST,
             )
         ]
     try:
@@ -5830,32 +5874,11 @@ def verified(root: Path, folder: str) -> list[Diagnostic]:
                 ledger_path,
             )
         ]
-    digest_path = posixpath.join(named, DIGEST_FILE)
-    try:
-        line = read_source(at, DIGEST_FILE)
-    except Absent:
-        return [
-            mismatch(
-                f"the folder {named!r} holds a ledger and no {DIGEST_FILE}, so "
-                f"nothing holds the ledger to the bytes that were written",
-                digest_path,
-                REQUEST,
-            )
-        ]
-    except (Unreadable, OSError) as refused:
-        return [
-            mismatch(
-                f"the digest {digest_path!r} cannot be read as a regular file: "
-                f"{refused}",
-                digest_path,
-            )
-        ]
     if line != digest(data).encode(ENCODING):
         return [
             mismatch(
                 f"the ledger {ledger_path!r} differs from the digest written with "
-                f"it: the digest holds {line[:64].decode(ENCODING, 'replace')!r}, "
-                f"the ledger hashes to {hashed(data)}",
+                f"it: recorded {recorded[1].decode(ENCODING)}, found {hashed(data)}",
                 ledger_path,
             )
         ]
@@ -5884,9 +5907,10 @@ def held_sources(root: Path, rows: Sequence[Mapping[str, Any]]) -> list[Diagnost
     """Each source the ledger names whose bytes differ, in the ledger's order.
 
     A source is read from the working directory `root` as the build reads
-    one, through `access.read_source`: a path leaving the working
-    directory or reaching its file through a symbolic link is refused
-    with the build's own code.
+    one, through `access.read_source`, walking any parent segments as the
+    build walked them: an absolute path or one reaching its file through a
+    symbolic link is refused with the build's own code, and a path no file
+    system can name is refused as an access fault.
     """
     found: list[Diagnostic] = []
     for row in rows:
@@ -5897,8 +5921,8 @@ def held_sources(root: Path, rows: Sequence[Mapping[str, Any]]) -> list[Diagnost
             found.append(
                 Diagnostic(
                     ERROR,
-                    f"the source {path!r} the ledger records leaves the working "
-                    f"directory",
+                    f"the source {path!r} the ledger records is an absolute path, "
+                    f"which the working directory cannot contain",
                     code=SOURCE_OUTSIDE_ROOT,
                     source=path,
                     remedy="verify the set from the working directory it was built in",
@@ -5924,11 +5948,11 @@ def held_sources(root: Path, rows: Sequence[Mapping[str, Any]]) -> list[Diagnost
                     RESTORE,
                 )
             )
-        except OSError as error:
+        except (OSError, ValueError) as error:
             found.append(
                 Diagnostic(
                     ERROR,
-                    str(error),
+                    f"the source {path!r} cannot be read: {error}",
                     code=SOURCE_ACCESS,
                     source=path,
                     remedy="check source permissions",
@@ -5956,7 +5980,7 @@ def held_bundles(
         path = posixpath.join(named, file)
         try:
             data = read_source(at, file)
-        except (Unreadable, OSError):
+        except (Unreadable, OSError, ValueError):
             found.append(
                 mismatch(
                     f"the bundle {file!r} is not in the folder the ledger records "
