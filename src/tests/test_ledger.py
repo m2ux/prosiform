@@ -23,7 +23,16 @@ from ruamel.yaml.comments import CommentedMap, CommentedSeq
 from ruamel.yaml.scalarstring import DoubleQuotedScalarString
 
 from prosiform import cli
-from prosiform.ledger import Invocation, Unrecorded, project, reference, serialize
+from prosiform.ledger import (
+    Invocation,
+    Substituted,
+    Undeclared,
+    Unrecorded,
+    project,
+    reference,
+    serialize,
+    substitutions,
+)
 from prosiform.limits import BUDGETS
 from prosiform.source import Capture
 
@@ -113,6 +122,57 @@ PICKED = {
 }
 PICKED_ARGUMENTS = ('[Pick](entry.md "?")', "--pick", "beta")
 
+TWO_SOURCES = {
+    "entry.md": (
+        "---\nprosiform:\n  default:\n    levels:\n      judgement: model-a\n"
+        "---\n# Entry\n\n"
+        'Read [the steps](guide.md#steps), then [⇉ Review](task.md "now").\n'
+    ),
+    "guide.md": (
+        "---\nprosiform:\n  default:\n    group: {checks: 2}\n---\n# Guide\n\n"
+        "## Steps\n\nFollow the steps, then [⇉ Review](task.md).\n\n"
+        "## Other\n\nUnrelated.\n"
+    ),
+    "task.md": (
+        "---\nprosiform:\n  default:\n    level: judgement\n    brief: '#brief'\n"
+        "---\n# Task\n\n## Brief\n\nHold the brief.\n\n## Work\n\nDo the work.\n"
+    ),
+}
+TWO_SOURCES_ENTRY = "entry.md"
+
+SCOPED = {
+    "entry.md": (
+        "---\nprosiform:\n"
+        "  default:\n    subst: {pairs: [{notes.md: local.md}]}\n"
+        "  shared:\n    subst: {scope: run, pairs: [{tool.md: fixture.md}]}\n"
+        "---\n# Entry\n\n"
+        "Use [the tool](tool.md), read [the notes](notes.md) and "
+        "[the notes again](notes.md), then [⇉ Work](worker.md).\n"
+    ),
+    "worker.md": "---\nprosiform: {}\n---\n# Work\n\nUse [the tool](tool.md).\n",
+    "tool.md": "# Tool\n\nAny tool.\n",
+    "notes.md": "# Notes\n\nAny notes.\n",
+    "fixture.md": "---\nprosiform: {}\n---\n# Fixture\n\nThe fixture tool.\n",
+    "local.md": "---\nprosiform: {}\n---\n# Local\n\nThe local notes.\n",
+}
+SCOPED_ENTRY = '[Run](entry.md "shared")'
+
+DEFERRING = {
+    "entry.md": (
+        "---\nprosiform: {}\n---\n# Entry\n\n"
+        "Read [the guide](guide.md), then hand on [¬ Review](review.md).\n\n"
+        "[¬↳ Later](later.md#steps)\n"
+    ),
+    "guide.md": (
+        "---\nprosiform: {}\n---\n# Guide\n\n"
+        'Afterwards hand on [¬ Audit](audit.md "deep").\n'
+    ),
+    "review.md": "---\nprosiform: {}\n---\n# Review\n\nReview the work.\n",
+    "audit.md": ("---\nprosiform:\n  deep: {}\n---\n# Audit\n\nAudit the work.\n"),
+    "later.md": "---\nprosiform: {}\n---\n# Later\n\n## Steps\n\nLater steps.\n",
+}
+DEFERRING_ENTRY = "entry.md"
+
 
 @dataclass(frozen=True)
 class Built:
@@ -130,6 +190,7 @@ class Built:
 
 
 def written(root: Path, files: Mapping[str, str]) -> Path:
+    root.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (root / name).write_text(text, encoding="utf-8")
     return root
@@ -346,10 +407,213 @@ def test_a_picked_entry_records_its_pick_and_the_alternative_in_force(
     assert "levels" not in ledger
 
 
-@pytest.mark.parametrize(
-    ("files", "arguments"),
-    [(RUN, (RUN_ENTRY,)), (GROUPED, (GROUPED_ENTRY,)), (PICKED, PICKED_ARGUMENTS)],
-)
+def test_links_from_two_sources_to_one_bundle_are_two_rows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = written(tmp_path, TWO_SOURCES)
+    built = build(root, monkeypatch, TWO_SOURCES_ENTRY)
+    assert built.status == cli.SUCCESS, built.stderr
+    entry, task = plain(built.ledger())["bundles"]
+    assert task["file"] in built.published
+    assert entry["dispatches"] == [
+        {
+            "target": "task.md",
+            "source": source,
+            "title": title,
+            "level": "judgement",
+            "model": "model-a",
+            "bundle": task["file"],
+        }
+        for source, title in (("entry.md", "now"), ("guide.md", ""))
+    ]
+    assert entry["briefs"] == [{"target": "task.md", "section": "brief"}] * 2
+    brief = (root / "task.md").read_text(encoding="utf-8").splitlines()
+    regions = [row for row in entry["content"] if row["source"] == "task.md"]
+    assert len(regions) == 2
+    for row in regions:
+        first, last = row["lines"]
+        assert brief[first - 1 : last] == ["Hold the brief."]
+    assert "substitutions" not in entry
+    assert "deferrals" not in entry
+
+
+def test_brief_and_deferral_rows_are_held_to_their_sources(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = written(tmp_path / "briefs", TWO_SOURCES)
+    built = build(root, monkeypatch, TWO_SOURCES_ENTRY)
+    entry = plain(built.ledger())["bundles"][0]
+    for row, sent in zip(entry["briefs"], entry["dispatches"], strict=True):
+        assert row["target"] == sent["target"]
+        held = (root / row["target"]).read_text(encoding="utf-8")
+        assert f"brief: '#{row['section']}'" in held
+        assert f"\n## {row['section'].title()}\n" in held
+
+    root = written(tmp_path / "deferrals", DEFERRING)
+    built = build(root, monkeypatch, DEFERRING_ENTRY)
+    assert built.status == cli.SUCCESS, built.stderr
+    (entry,) = plain(built.ledger())["bundles"]
+    assert entry["deferrals"] == [
+        {
+            "target": "review.md",
+            "source": "entry.md",
+            "carries": [],
+            "published": "[Review](../../review.md)",
+        },
+        {
+            "target": "later.md#steps",
+            "source": "entry.md",
+            "carries": [],
+            "published": "[↳ Steps](../../later.md#steps)",
+        },
+        {
+            "target": "audit.md",
+            "source": "guide.md",
+            "carries": [],
+            "published": '[Audit](../../audit.md "deep")',
+        },
+    ]
+    text = built.published[entry["file"]].decode("utf-8")
+    for row in entry["deferrals"]:
+        assert row["published"] in text
+        written_link = (root / row["source"]).read_text(encoding="utf-8")
+        assert f"({row['target']}" in written_link
+    assert "dispatches" not in entry
+
+    root = written(tmp_path / "run", RUN)
+    built = build(root, monkeypatch, RUN_ENTRY)
+    entry = plain(built.ledger())["bundles"][0]
+    assert entry["deferrals"] == [
+        {
+            "target": "recorded-review.md",
+            "source": "entry.md",
+            "carries": ["recorded"],
+            "published": '[Review](../../recorded-review.md "recorded")',
+        }
+    ]
+    assert entry["deferrals"][0]["published"] in built.published[entry["file"]].decode(
+        "utf-8"
+    )
+    assert entry["dispatches"] == [
+        {
+            "target": "worker.md",
+            "source": "entry.md",
+            "title": "?, small",
+            "level": "judgement",
+            "model": "gpt-6.1-sol",
+            "choices": [
+                {
+                    "alternative": picked,
+                    "states": f"The requested component is {picked}.",
+                    "bundle": f"worker-{picked}+small.bundle.md",
+                }
+                for picked in ("alpha", "beta")
+            ],
+        }
+    ]
+
+
+def test_each_bundle_records_the_substitutions_it_used_with_their_scope(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = written(tmp_path, SCOPED)
+    built = build(root, monkeypatch, SCOPED_ENTRY)
+    assert built.status == cli.SUCCESS, built.stderr
+    first, worker = built.bundles
+    tool = Substituted(
+        "tool.md", "fixture.md", "routing", "entry.md", ("shared",), "run", "run"
+    )
+    notes = Substituted(
+        "notes.md",
+        "local.md",
+        "routing",
+        "entry.md",
+        ("default",),
+        "document",
+        "document",
+    )
+    assert substitutions(first, first) == [tool, notes]
+    assert substitutions(worker, first) == [tool]
+    entry, dispatched = plain(built.ledger())["bundles"]
+    assert entry["substitutions"] == [
+        {
+            "key": one.key,
+            "substitute": one.substitute,
+            "kind": one.kind,
+            "declared": one.declared,
+            "preset": one.presets[0],
+        }
+        for one in (tool, notes)
+    ]
+    assert dispatched["substitutions"] == entry["substitutions"][:1]
+
+    root = written(tmp_path / "run", RUN)
+    built = build(root, monkeypatch, RUN_ENTRY)
+    first, alpha, beta = built.bundles
+    assert substitutions(first, first) == [
+        Substituted(
+            "review.md",
+            "recorded-review.md",
+            "stand-in",
+            "entry.md",
+            ("recorded",),
+            "run",
+            "run",
+        )
+    ]
+    small = Substituted(
+        "test.md",
+        "small.md",
+        "routing",
+        "worker.md",
+        ("small",),
+        "document",
+        "document",
+    )
+    for one, picked in ((alpha, "alpha"), (beta, "beta")):
+        assert substitutions(one, first) == [
+            Substituted(
+                "component.md",
+                f"{picked}.md",
+                "routing",
+                "worker.md",
+                (picked,),
+                "document",
+                "document",
+            ),
+            small,
+        ]
+
+
+def test_a_pair_two_references_use_is_one_row_and_an_unheld_pair_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = written(tmp_path, SCOPED)
+    built = build(root, monkeypatch, SCOPED_ENTRY)
+    assert built.status == cli.SUCCESS, built.stderr
+    first, worker = built.bundles
+    used = [one.key for one in substitutions(first, first)]
+    assert used.count("notes.md") == 1
+    assert "notes.md" not in [one.key for one in substitutions(worker, first)]
+    unheld = replace(first, pairs={})
+    with pytest.raises(Undeclared) as refused:
+        substitutions(unheld, first)
+    assert refused.value.bundle == first.name
+    assert refused.value.served.pair == ("entry.md", ("notes.md", None))
+
+
+TREES = [
+    (RUN, (RUN_ENTRY,)),
+    (GROUPED, (GROUPED_ENTRY,)),
+    (PICKED, PICKED_ARGUMENTS),
+    (TWO_SOURCES, (TWO_SOURCES_ENTRY,)),
+    (SCOPED, (SCOPED_ENTRY,)),
+    (DEFERRING, (DEFERRING_ENTRY,)),
+]
+"""Every tree this module builds, with the command line building it."""
+
+
+@pytest.mark.parametrize(("files", "arguments"), TREES)
 def test_each_ledger_reads_back_and_validates_against_the_schema(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -364,14 +628,19 @@ def test_each_ledger_reads_back_and_validates_against_the_schema(
     assert read == plain(ledger)
     schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
     Draft202012Validator(schema).validate(read)
+    held_in_order(ledger, schema, [])
 
 
+@pytest.mark.parametrize(("files", "arguments"), TREES)
 def test_one_build_writes_the_same_ledger_bytes_twice(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    files: Mapping[str, str],
+    arguments: tuple[str, ...],
 ) -> None:
-    root = written(tmp_path, RUN)
-    first = build(root, monkeypatch, RUN_ENTRY)
-    second = build(root, monkeypatch, RUN_ENTRY)
+    root = written(tmp_path, files)
+    first = build(root, monkeypatch, *arguments)
+    second = build(root, monkeypatch, *arguments)
     assert first.status == second.status == cli.SUCCESS
     written_once = serialize(first.ledger())
     assert serialize(second.ledger()) == written_once

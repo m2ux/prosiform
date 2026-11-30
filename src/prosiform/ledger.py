@@ -7,7 +7,7 @@ comes from the capture and provenance records `cli.Bundled` retains.
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from importlib.metadata import version
 from io import StringIO
 from typing import TYPE_CHECKING, Any
@@ -17,14 +17,26 @@ from ruamel.yaml.comments import CommentedMap, CommentedSeq
 from ruamel.yaml.scalarstring import DoubleQuotedScalarString
 
 from prosiform import PROFILE
-from prosiform.closure import Reference, level_of, level_origins, matching_presets
+from prosiform.closure import (
+    Redirect,
+    Reference,
+    alternatives_of,
+    briefing,
+    identity,
+    level_of,
+    level_origins,
+    matching_presets,
+)
+from prosiform.dispatch import Dispatched
 from prosiform.limits import BUDGETS, Limits
 from prosiform.metadata import DEFAULT, Conversion
-from prosiform.provenance import Range, Record
+from prosiform.provenance import Deferral, Range, Record
 from prosiform.source import ENCODING, Capture, hashed
+from prosiform.tags import names as tag_names
+from prosiform.tags import picks
 
 if TYPE_CHECKING:
-    from prosiform.cli import Bundled
+    from prosiform.cli import Bundled, Governed
 
 SCHEMA = 1
 """The schema number this build writes."""
@@ -35,6 +47,10 @@ ENTRY = "entry"
 DISPATCHED = "dispatched"
 CONTENT = "content"
 METADATA = "metadata"
+ROUTING = "routing"
+STAND_IN = "stand-in"
+DOCUMENT_SCOPE = "document"
+RUN_SCOPE = "run"
 
 
 class Unrecorded(Exception):
@@ -47,6 +63,40 @@ class Unrecorded(Exception):
         )
         self.path = path
         self.bundle = bundle
+
+
+class Undeclared(Exception):
+    """A bundle served a substitution no pair in force for it declares."""
+
+    def __init__(self, served: Redirect, bundle: str) -> None:
+        super().__init__(
+            f"the bundle {bundle!r} redirected {served.would!r} to "
+            f"{served.resolved!r}, which no pair in force for it declares"
+        )
+        self.served = served
+        self.bundle = bundle
+
+
+@dataclass(frozen=True)
+class Substituted:
+    """One pair a bundle's references used, with its origins and scope.
+
+    `key` and `substitute` are written as references. `kind` is `routing`
+    for a route and `stand-in` for a trial stub's pair. `declared` names
+    the document declaring the pair, and `presets` each of its presets
+    stating it, the first its origin. `declared_scope` is the scope those
+    presets declare; `effective_scope` the reach it served with:
+    `document` for the pairs a writer's own presets put in force, `run`
+    for the entry's configuration and trial pairs.
+    """
+
+    key: str
+    substitute: str
+    kind: str
+    declared: str
+    presets: tuple[str, ...]
+    declared_scope: str
+    effective_scope: str
 
 
 @dataclass(frozen=True)
@@ -263,11 +313,171 @@ def stubs(entry: "Bundled") -> CommentedSeq:
     )
 
 
-def bundle(one: "Bundled", role: str) -> CommentedMap:
-    """One bundle's file, hash, role, selection, level and content entries.
+def serving(one: "Bundled", entry: "Bundled", served: Redirect) -> "Governed":
+    """The pair in force that served one substitution a bundle performed.
+
+    A writer's own pair is in force for its group or one of its composed
+    copies in this bundle; the entry's configuration and trial pairs are
+    the run's, held by the entry's bundle. A served substitution no pair
+    declares raises `Undeclared`.
+    """
+    document, key = served.pair
+    if served.layer == DOCUMENT_SCOPE:
+        held = [
+            one.pairs.get(document, {}).get(key),
+            *(
+                pairs.get(key)
+                for (path, _tags), pairs in one.copied.items()
+                if path == document
+            ),
+        ]
+    else:
+        trial = served.layer == "trial"
+        held = [
+            pair
+            for named, pair in entry.run_pairs
+            if named == key and pair.routing != trial
+        ]
+    for pair in held:
+        if pair is not None and identity(pair.substitute) == served.declared:
+            return pair
+    raise Undeclared(served, one.name)
+
+
+def substitutions(one: "Bundled", entry: "Bundled") -> list[Substituted]:
+    """Each pair one bundle's references used, in the order it first used each.
+
+    The bundle's own record, `cli.Bundled.substitution`, holds what it
+    served, so a pair two bundles use is a row of each, and a pair two
+    references of one bundle use is one row. `serving` finds the pair in
+    force; equal declarations it coalesced stand as further presets.
+    """
+    rows: list[Substituted] = []
+    for served in one.substitution.redirects.targets():
+        document, key = served.pair
+        pair = serving(one, entry, served)
+        presets = tuple(preset for preset, _declared in pair.declarations) or (
+            pair.preset,
+        )
+        rows.append(
+            Substituted(
+                reference(*key),
+                reference(pair.substitute.path, pair.substitute.fragment),
+                ROUTING if pair.routing else STAND_IN,
+                document,
+                presets,
+                pair.scope,
+                DOCUMENT_SCOPE if served.layer == DOCUMENT_SCOPE else RUN_SCOPE,
+            )
+        )
+    return rows
+
+
+def substitution(row: Substituted) -> CommentedMap:
+    """One substitution row; each further preset stating it stands under `also`."""
+    first, *further = row.presets
+    written = mapping(
+        ("key", text(row.key)),
+        ("substitute", text(row.substitute)),
+        ("kind", text(row.kind)),
+        ("declared", text(row.declared)),
+        ("preset", text(first)),
+    )
+    if further:
+        written["also"] = CommentedSeq(
+            mapping(("declared", text(row.declared)), ("preset", text(preset)))
+            for preset in further
+        )
+    return written
+
+
+def dispatching(one: "Bundled", sent: Dispatched) -> Conversion:
+    """The conversion a dispatch reads its target's presets from.
+
+    A dispatched bundle is entered afresh, so the target's own run
+    configuration is not in force for it.
+    """
+    return replace(one.read[sent.link.reference.path].conversion, run_entry=False)
+
+
+def briefs(one: "Bundled") -> CommentedSeq:
+    """The brief each of one bundle's dispatches carries, in dispatch order.
+
+    `closure.briefing` names the section a dispatch's target gives it as
+    its brief; a dispatch whose target names none carries none.
+    """
+    rows = CommentedSeq()
+    for sent in one.dispatches:
+        brief = briefing(sent.link.reference, dispatching(one, sent))
+        if brief is not None and brief.fragment is not None:
+            rows.append(
+                mapping(
+                    ("target", text(reference(brief.path))),
+                    ("section", text(brief.fragment)),
+                )
+            )
+    return rows
+
+
+def dispatch(one: "Bundled", sent: Dispatched) -> CommentedMap:
+    """One dispatching link: its target, writer, title, level and bundles.
+
+    A link with no title writes an empty one. A picking dispatch names
+    each alternative and the bundle it reaches under `choices`; any other
+    names its one bundle.
+    """
+    link = sent.link
+    conversion = dispatching(one, sent)
+    written = mapping(
+        ("target", text(reference(link.reference.path, link.reference.fragment))),
+        ("source", text(link.at[0])),
+        ("title", text(link.title or "")),
+    )
+    level = level_of(tag_names(link.reference.tags), conversion)
+    if level is not None:
+        written["level"] = text(level)
+        written["model"] = text(dict(one.models)[level])
+    if not picks(link.reference.tags):
+        (file,) = sent.files
+        written["bundle"] = text(file)
+        return written
+    written["choices"] = CommentedSeq(
+        mapping(
+            *(
+                (("group", text(alternative.choice_group)),)
+                if alternative.choice_group is not None
+                else ()
+            ),
+            ("alternative", text(alternative.name)),
+            ("states", text(alternative.choice or "")),
+            ("bundle", text(file)),
+        )
+        for (_target, alternative), file in zip(
+            alternatives_of(link.reference, conversion), sent.files, strict=True
+        )
+    )
+    return written
+
+
+def deferral(row: Deferral) -> CommentedMap:
+    """One deferring link: its target, writer, carried names and published link."""
+    return mapping(
+        ("target", text(reference(*row.target))),
+        ("source", text(row.at[0])),
+        ("carries", flow([text(name) for name in row.carries])),
+        ("published", text(row.published)),
+    )
+
+
+def bundle(one: "Bundled", role: str, first: "Bundled") -> CommentedMap:
+    """One bundle's file, hash, role, selection, level and rows.
 
     A dispatched bundle whose document has a level records it and the
-    model the run's level map names for it.
+    model the run's level map names for it. Its content entries follow,
+    then the substitutions it performed, the briefs it carries, the
+    dispatches it writes and the deferrals it publishes, each list absent
+    where it has none. `first` is the run's entry bundle, which holds the
+    run's configuration and trial pairs.
     """
     assert one.entry is not None
     conversion = one.read[one.entry.path].conversion
@@ -294,6 +504,18 @@ def bundle(one: "Bundled", role: str) -> CommentedMap:
     written["content"] = CommentedSeq(
         entry(row, lines) for row, lines, _ in carried(one)
     )
+    used = substitutions(one, first)
+    if used:
+        written["substitutions"] = CommentedSeq(substitution(row) for row in used)
+    carrying = briefs(one)
+    if carrying:
+        written["briefs"] = carrying
+    if one.dispatches:
+        written["dispatches"] = CommentedSeq(
+            dispatch(one, sent) for sent in one.dispatches
+        )
+    if one.deferrals:
+        written["deferrals"] = CommentedSeq(deferral(row) for row in one.deferrals)
     return written
 
 
@@ -375,7 +597,7 @@ def project(
         for path, use in ordered_sources(bundles, captured)
     )
     ledger["bundles"] = CommentedSeq(
-        bundle(one, ENTRY if one is first else DISPATCHED) for one in bundles
+        bundle(one, ENTRY if one is first else DISPATCHED, first) for one in bundles
     )
     return ledger
 

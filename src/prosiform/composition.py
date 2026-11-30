@@ -51,6 +51,7 @@ from prosiform.provenance import (
     Ancestor,
     Carried,
     Contributing,
+    Deferral,
     Dispatching,
     Emitted,
     Generated,
@@ -362,7 +363,8 @@ class Composing:
         The target's title labels it with the composition mark.
         `closure.rebased` supplies its path, `closure.carried_names` its run
         names, and `closure.deferred_title` its title. Escape that title for
-        a quoted Markdown attribute and record the activated selection.
+        a quoted Markdown attribute and record the activated selection and
+        the deferral the link publishes.
         """
         names = carried_names(one.target, self.conversions)
         link_title = deferred_title(one.link_title, names)
@@ -381,13 +383,12 @@ class Composing:
             f"({rebased(one.target, one.written, self.folder)}{suffix})"
         )
         self.emit(text, generated=True)
+        target = (one.target.path, one.target.fragment)
         self.parts.append(
             Instruction(
                 text,
-                activates=(
-                    (one.target.path, one.target.fragment),
-                    one.target.tags | frozenset(names),
-                ),
+                activates=(target, one.target.tags | frozenset(names)),
+                deferral=Deferral(one.at, target, names, text),
             )
         )
 
