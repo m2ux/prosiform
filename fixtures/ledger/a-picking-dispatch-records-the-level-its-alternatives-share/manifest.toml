@@ -1,0 +1,26 @@
+description = "A picking dispatch's row records the level and model its alternatives share and none where they differ, each alternative's bundle its own, so a document default no alternative publishes at, the run's level map naming no model for it, neither enters the row nor fails the run."
+
+clauses = [
+  "What the ledger records — dispatches",
+  "What the ledger records — bundles",
+  "Build ledger — Unchanged bundles",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "-o", "bundles", "entry.md"]
+
+[expected]
+exit_status = 0
+bundles = [
+  "expected/entry.bundle.md",
+  "expected/worker-alpha.bundle.md",
+  "expected/worker-beta.bundle.md",
+  "expected/review-alpha.bundle.md",
+  "expected/review-beta.bundle.md",
+]
+diagnostics = []
+
+[expected.ledger]
+file = "expected/ledger.yaml"
+to = "folder"

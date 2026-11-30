@@ -31,10 +31,11 @@ from prosiform.closure import (
     level_origins,
     matching_presets,
 )
-from prosiform.dispatch import Dispatched
+from prosiform.dispatch import Dispatched, links_in, region_of
 from prosiform.limits import BUDGETS, NESTING, Limits
 from prosiform.metadata import DEFAULT, Conversion, InvalidMetadata, loaded
-from prosiform.provenance import Deferral, Range, Record
+from prosiform.profile import parse
+from prosiform.provenance import Deferral, Located, Range, Record
 from prosiform.source import ENCODING, Capture, hashed
 from prosiform.tags import names as tag_names
 from prosiform.tags import picks
@@ -227,36 +228,92 @@ def parts(record: Record) -> list[Range]:
     return [one for one in record.parts if isinstance(one, Range)]
 
 
+def origin(path: str, line: int | None) -> str:
+    """A written reference's origin, as `closure.Reference.origin` names it."""
+    return path if line is None else f"{path}:{line}"
+
+
+def written_links(
+    one: "Bundled", writer: str, budget: int
+) -> list[tuple[Located, tuple[str, ...]]]:
+    """Each link one writer's carried regions write, with its slot, in bundle order.
+
+    The writer's regions are read in the order the bundle carries them,
+    each by `dispatch.links_in`, under the nesting budget the run read
+    them by. A link's slot is its origin and destination, as `carried`
+    names a placing reference's.
+    """
+    source = one.read[writer]
+    tokens = parse(source.text, budget)
+    return [
+        (written.at, (origin(writer, written.line), written.destination))
+        for record in one.records
+        for part in parts(record)
+        if part.path == writer
+        for written in links_in(writer, source, tokens, region_of(tokens, part))
+    ]
+
+
+def placements(one: "Bundled", budget: int) -> list[tuple[tuple[str, ...], str]]:
+    """Each source one bundle places, with the slot placing it, in placement order.
+
+    A content entry stands at the slot `carried` names. A dispatch's
+    target stands at its dispatching link: after the last source a link
+    its writer writes before it places, or after its writer where no
+    such link places one. Copies of one link reaching different targets,
+    as a section composed under presets routing it apart does, hold
+    those targets at its slot in dispatch order.
+    """
+    placed = [(slot, row.source) for row, _lines, slot in carried(one)]
+    links: dict[str, list[tuple[Located, tuple[str, ...]]]] = {}
+    for sent in one.dispatches:
+        writer = sent.link.at[0]
+        if writer not in links:
+            links[writer] = written_links(one, writer, budget)
+        written = links[writer]
+        ahead = [at for at, _slot in written].index(sent.link.at)
+        own = written[ahead][1]
+        before = {slot for _at, slot in written[:ahead]} | {own}
+        at = max(
+            (
+                index
+                for index, (slot, path) in enumerate(placed)
+                if slot in before or path == writer
+            ),
+            default=len(placed) - 1,
+        )
+        placed.insert(at + 1, (own, sent.link.reference.path))
+    return placed
+
+
 def ordered_sources(
-    bundles: Sequence["Bundled"], captured: Mapping[str, Capture]
+    bundles: Sequence["Bundled"], captured: Mapping[str, Capture], budget: int
 ) -> list[tuple[str, str]]:
     """Each captured source with its use, in the ledger's order.
 
     Each source a bundle carries stands first, in placement order across
-    the run: bundles in ledger order, each bundle's entries in the order
-    it carries them, a source standing at the first written reference
-    placing it. One written reference placing different sources in
-    different bundles, as an alternative's pair does, holds them together
-    in bundle order. Each captured source no bundle carries follows, in
-    path order.
+    the run: bundles in ledger order, each bundle's sources in the order
+    `placements` gives, a source standing at the first written reference
+    placing it, a dispatch's among them. One written reference placing
+    different sources in different bundles, as an alternative's pair
+    does, holds them together in bundle order. Each captured source no
+    bundle carries follows, in path order. `budget` is the run's nesting
+    budget.
     """
     slots: dict[tuple[str, ...], list[str]] = {}
+    owners: dict[str, str] = {}
     for one in bundles:
-        for row, _lines, slot in carried(one):
+        for slot, path in placements(one, budget):
             held = slots.setdefault(slot, [])
-            if row.source not in held:
-                held.append(row.source)
+            if path not in held:
+                held.append(path)
+            owners.setdefault(path, one.name)
     placed: list[str] = []
     for held in slots.values():
         placed.extend(path for path in held if path not in placed)
     for path in placed:
         if path not in captured:
-            owner = next(
-                one.name
-                for one in bundles
-                if any(row.source == path for row, _l, _s in carried(one))
-            )
-            raise Unrecorded(path, owner)
+            raise Unrecorded(path, owners[path])
     rest = sorted(path for path in captured if path not in placed)
     return [(path, CONTENT) for path in placed] + [(path, METADATA) for path in rest]
 
@@ -421,23 +478,46 @@ def briefs(one: "Bundled") -> CommentedSeq:
     """
     rows = CommentedSeq()
     for sent in one.dispatches:
-        brief = briefing(sent.link.reference, dispatching(one, sent))
+        target = sent.link.reference
+        brief = briefing(target, dispatching(one, sent))
         if brief is not None and brief.fragment is not None:
             rows.append(
                 mapping(
-                    ("target", text(reference(brief.path))),
+                    ("target", text(reference(target.path, target.fragment))),
                     ("section", text(brief.fragment)),
                 )
             )
     return rows
 
 
+def shared_level(one: "Bundled", sent: Dispatched) -> str | None:
+    """The level every bundle one dispatch reaches is published at, if one.
+
+    A picking dispatch reaches one bundle for each alternative, each
+    entered under that alternative's selection; any other reaches one
+    bundle under its own. Bundles at different levels, or a bundle at
+    none, share none.
+    """
+    conversion = dispatching(one, sent)
+    reached = (
+        [
+            each
+            for each, _alternative in alternatives_of(sent.link.reference, conversion)
+        ]
+        if picks(sent.link.reference.tags)
+        else [sent.link.reference]
+    )
+    found = {level_of(tag_names(each.tags), conversion) for each in reached}
+    return found.pop() if len(found) == 1 else None
+
+
 def dispatch(one: "Bundled", sent: Dispatched) -> CommentedMap:
     """One dispatching link: its target, writer, title, level and bundles.
 
-    A link with no title writes an empty one. A picking dispatch names
-    each alternative and the bundle it reaches under `choices`; any other
-    names its one bundle.
+    A link with no title writes an empty one. The level and model are
+    those `shared_level` finds, absent where it finds none. A picking
+    dispatch names each alternative and the bundle it reaches under
+    `choices`; any other names its one bundle.
     """
     link = sent.link
     conversion = dispatching(one, sent)
@@ -446,7 +526,7 @@ def dispatch(one: "Bundled", sent: Dispatched) -> CommentedMap:
         ("source", text(link.at[0])),
         ("title", text(link.title or "")),
     )
-    level = level_of(tag_names(link.reference.tags), conversion)
+    level = shared_level(one, sent)
     if level is not None:
         written["level"] = text(level)
         written["model"] = text(dict(one.models)[level])
@@ -607,7 +687,9 @@ def project(
             ("sha256", text(captured[path].digest)),
             ("use", text(use)),
         )
-        for path, use in ordered_sources(bundles, captured)
+        for path, use in ordered_sources(
+            bundles, captured, invocation.limits.of(NESTING)
+        )
     )
     ledger["bundles"] = CommentedSeq(
         bundle(one, ENTRY if one is first else DISPATCHED, first) for one in bundles
