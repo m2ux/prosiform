@@ -32,6 +32,7 @@ from prosiform.closure import (
     level_of,
     level_origins,
     matching_presets,
+    withholding,
 )
 from prosiform.dispatch import Dispatched, links_in, region_of
 from prosiform.limits import BUDGETS, NESTING, Limits
@@ -203,37 +204,40 @@ def parts(record: Record) -> list[Range]:
 
 def written_links(
     one: "Bundled", writer: str, budget: int
-) -> list[tuple[Located, str | None]]:
-    """Each link one writer's carried regions write, with the document it names.
+) -> list[tuple[Located, tuple[str, ...]]]:
+    """Each link one writer's carried regions write, with the documents it includes.
 
     Each region the bundle carries of the writer is read by
-    `dispatch.links_in`, under the nesting budget the run read it by,
-    and each link resolved by `closure.inside` under the mapping that
-    region's selection takes, as the bundle resolved it; a link no
-    document answers names none. A link two copies carry is one link,
-    named as its first copy names it. Links stand in source order. A
-    writer the bundle carries no region of writes none here.
+    `dispatch.links_in`, under the nesting budget the run read it by.
+    A link `closure.withholding` recognizes includes nothing; any other
+    is resolved by `closure.inside` under the mapping its region's
+    selection takes, as the bundle resolved it, and a link no document
+    answers includes none. A link two copies carry is one link,
+    including what each copy resolves to, in the order the bundle
+    carries them. Links stand in source order. A writer the bundle
+    carries no region of writes none here.
     """
     regions = [part for record in one.records for part in parts(record)]
     if not any(part.path == writer for part in regions):
         return []
     source = one.read[writer]
     tokens = parse(source.text, budget)
-    found: dict[Located, str | None] = {}
+    found: dict[Located, list[str]] = {}
     for part in regions:
         if part.path != writer:
             continue
         mapping = one.mapping().composed(writer, part.selecting).unrecorded()
         for written in links_in(writer, source, tokens, region_of(tokens, part)):
-            if written.at in found:
+            held = found.setdefault(written.at, [])
+            if withholding(written.opening):
                 continue
             try:
                 named = inside(writer, written.destination, mapping)
             except Unresolvable:
-                found[written.at] = None
                 continue
-            found[written.at] = None if named.external else named.path
-    return sorted(found.items())
+            if not named.external and named.path not in held:
+                held.append(named.path)
+    return sorted((at, tuple(held)) for at, held in found.items())
 
 
 @dataclass(frozen=True)
@@ -270,7 +274,7 @@ def ordered_sources(
     carries of each placed source in the order the sources were placed,
     each in source order. A written link places, in each bundle reading
     it in ledger bundle order, the targets it dispatches to there or
-    the source it names that the bundle carries, so one reference naming
+    the sources it includes that the bundle carries, so one reference naming
     different sources in different bundles, as an alternative's pair
     does, holds them together. Only a source some bundle carries lines
     of stands here; one no link reading places follows in the order the
@@ -281,7 +285,7 @@ def ordered_sources(
     placed = {bundles[0].selection.path}
     order = list(placed)
     for writer in order:
-        links: dict[Located, list[tuple[int, str | None]]] = {}
+        links: dict[Located, list[tuple[int, tuple[str, ...]]]] = {}
         for index, one in enumerate(bundles):
             for at, named in written_links(one, writer, budget):
                 links.setdefault(at, []).append((index, named))
@@ -289,9 +293,9 @@ def ordered_sources(
             for index, named in links[at]:
                 sent = held[index].sent.get(at)
                 if sent is None:
-                    sent = (named,) if named in held[index].carries else ()
+                    sent = tuple(path for path in named if path in held[index].carries)
                 for path in sent:
-                    if path is not None and path not in placed:
+                    if path not in placed:
                         placed.add(path)
                         order.append(path)
     carrying: dict[str, str] = {}

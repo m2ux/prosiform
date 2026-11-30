@@ -1,0 +1,21 @@
+description = "Two composed copies routing one link to different documents place both at that link, in the order the bundle carries the copies, before what the next link names."
+
+clauses = [
+  "Build ledger — Order",
+  "What the ledger records — sources",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "-o", "bundles", "guide.md"]
+
+[expected]
+exit_status = 0
+bundles = [
+  "expected/guide.bundle.md",
+]
+diagnostics = []
+
+[expected.ledger]
+file = "expected/ledger.yaml"
+to = "folder"
