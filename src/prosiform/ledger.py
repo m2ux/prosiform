@@ -68,10 +68,10 @@ LEDGER_FILE = "ledger.yaml"
 """The ledger's name within the run's folder."""
 
 DIGEST_FILE = f"{LEDGER_FILE}.sha256"
+"""The ledger digest's name within the run's folder."""
 
 TITLE_HOLDERS = (FILENAME_WRAPPER, MEMBER_OVERVIEW)
 """The generated headings that absorb a document's title."""
-"""The ledger digest's name within the run's folder."""
 
 ENTRY = "entry"
 DISPATCHED = "dispatched"
