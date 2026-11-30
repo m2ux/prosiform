@@ -59,6 +59,8 @@ The user adds named ?group requests to E01. [Plan and task ownership](named-sele
 | [initiative-body.md](initiative-body.md) | Initiative criteria and epic links |
 | [ledger-contract.md](ledger-contract.md) | Each 0.36.0 feature and schema field mapped to a ledger field or an exclusion, and the frozen controls |
 | [ledger-matrix.md](ledger-matrix.md) | Each ledger matrix case and the fixture that carries it |
+| [import-contract.md](import-contract.md) | Each import clause, conflict pair, origin, scope and code mapped to the specimen set and the pf 0.39.0 frozen controls |
+| [import-matrix.md](import-matrix.md) | Each import matrix case with its expected outcome, code and the fixture that carries it |
 | [publication.json](publication.json) | Published identities, priorities and lanes |
 | [scope.md](scope.md) | Confirmed goal clauses and excluded work |
 | [specimen-matrix.md](specimen-matrix.md) | Executed controls, specimen sets and the deterministic matrix |

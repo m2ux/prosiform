@@ -12,6 +12,11 @@ Every later task of the Preset Imports epic implements against this contract, so
 
 | Artifact | What it holds |
 | --- | --- |
+| [w00.md](w00.md) | Work item for W00 |
+| [review.md](review.md) | Frozen-control results, validation and each cross-family review finding with its disposition |
+| [controls/](controls/) | The frozen control trees, their runner [run.sh](controls/run.sh) and the pf 0.39.0 [results](controls/results.txt) |
+| [Import contract](../2026-11-26-prosiform-preset-architecture/import-contract.md) | Coverage of each import clause, conflict pair, origin, scope and code |
+| [Import matrix](../2026-11-26-prosiform-preset-architecture/import-matrix.md) | Each import fixture case with its expected outcome and code |
 
 ## Links
 
