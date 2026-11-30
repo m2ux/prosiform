@@ -42,6 +42,9 @@ LEVEL = "level"
 LEVELS = "levels"
 FIELDS = (GROUP, SUBST, CHOICE, STUB, BRIEF, LEVEL, LEVELS)
 """Preset field names recognized by `_preset`."""
+SCOPE = "scope"
+SUBST_SCOPE = f"{SUBST}.{SCOPE}"
+"""The name a preset's `fields` gives a `subst` stating its scope."""
 DEFAULT = "default"
 """The name read by `Conversion.default`."""
 ROOT = "root"
@@ -119,6 +122,9 @@ class Preset:
     line and `brief` a section fragment. `level` holds a capability
     level and `levels` the declared level-to-model pairs in order.
     `stub_location` locates a trial declaration independently of its pairs.
+    `location` locates the preset's key, and `fields` each field it states
+    in declaration order, `SUBST_SCOPE` among them where its `subst`
+    states a scope; neither takes part in equality.
     """
 
     name: str
@@ -133,6 +139,33 @@ class Preset:
     subst_scope: str = "document"
     subst_location: Location | None = None
     stub_location: Location | None = None
+    location: Location | None = field(default=None, compare=False)
+    fields: tuple[tuple[str, Location], ...] = field(default=(), compare=False)
+
+    @property
+    def selector(self) -> str:
+        """The complete name a normalized title token selects this preset by.
+
+        An alternative's name is trimmed and case-folded, as its title
+        token is; any other preset's is case-folded.
+        """
+        return (
+            self.name.strip().casefold()
+            if self.choice is not None
+            else self.name.casefold()
+        )
+
+
+@dataclass(frozen=True)
+class Import:
+    """One import entry as written: the target's `path` and the named `preset`.
+
+    `location` locates the entry.
+    """
+
+    path: str
+    preset: str
+    location: Location
 
 
 @dataclass(frozen=True)
@@ -174,13 +207,7 @@ class Conversion:
         because publishing it would select a preset the current reference
         did not select. `cli.entry_pairs` owns run-layer selection.
         """
-        declared = {
-            preset.name.strip().casefold()
-            if preset.choice is not None
-            else preset.name.casefold()
-            for preset in self.presets
-            if preset.stub is None
-        }
+        declared = {preset.selector for preset in self.presets if preset.stub is None}
         return frozenset(name for name in names(self.run) if name not in declared)
 
 
@@ -523,7 +550,7 @@ def decode(
                 f"preset holding its settings{remedy}",
                 value.location,
             )
-        preset = _preset(key.value, value)
+        preset = _preset(key.value, value, key.location)
         if preset.choice is not None:
             identity = preset.name.strip().casefold()
             if not identity or "," in preset.name:
@@ -599,9 +626,13 @@ def _refused_root(name: str, location: Location) -> InvalidMetadata:
     )
 
 
-def _preset(preset: str, mapping: _Node) -> Preset:
-    """One preset's settings, each field checked where it is written."""
+def _preset(preset: str, mapping: _Node, location: Location) -> Preset:
+    """One preset's settings, each field checked where it is written.
+
+    `location` locates the preset's key.
+    """
     fields: dict[str, _Node] = {}
+    stated: list[tuple[str, Location]] = []
     for key, value in zip(mapping.children[::2], mapping.children[1::2], strict=True):
         if key.kind != "str":
             raise _fail(
@@ -672,15 +703,18 @@ def _preset(preset: str, mapping: _Node) -> Preset:
                 key.location,
             )
         fields[key.value] = value
+        stated.append((key.value, key.location))
     named = f"prosiform.{preset}."
     choice = (
         _choice(named + CHOICE, fields[CHOICE]) if CHOICE in fields else (None, None)
     )
-    scope, held = (
+    scope, held, scoped = (
         _substitution(named + SUBST, fields[SUBST])
         if SUBST in fields
-        else ("document", [])
+        else ("document", [], None)
     )
+    if scoped is not None:
+        stated.append((SUBST_SCOPE, scoped))
     if SUBST in fields and (
         (preset.casefold() == DEFAULT and scope == "run")
         or (STUB in fields and scope != "run")
@@ -716,36 +750,41 @@ def _preset(preset: str, mapping: _Node) -> Preset:
         scope,
         fields[SUBST].location if SUBST in fields else None,
         fields[STUB].location if STUB in fields else None,
+        location,
+        tuple(stated),
     )
 
 
-def _substitution(name: str, node: _Node) -> tuple[str, list[_Node]]:
+def _substitution(name: str, node: _Node) -> tuple[str, list[_Node], Location | None]:
     """Read required ordered pairs and optional document or run scope.
 
     The value is a mapping containing only pairs and scope. Pairs is a list;
-    scope defaults to document. `_subst` validates each pair and the YAML
-    reader rejects duplicate keys.
+    scope defaults to document. The third value locates a stated scope's
+    key, and is None where none is stated. `_subst` validates each pair
+    and the YAML reader rejects duplicate keys.
     """
     if node.kind != "map":
         raise _fail(
             INVALID_CONVERSION_METADATA, f"{name} must be a mapping", node.location
         )
     fields: dict[str, _Node] = {}
+    keys: dict[str, Location] = {}
     for key, value in zip(node.children[::2], node.children[1::2], strict=True):
-        if key.kind != "str" or key.value not in {"pairs", "scope"}:
+        if key.kind != "str" or key.value not in {"pairs", SCOPE}:
             raise _fail(
                 INVALID_CONVERSION_METADATA,
                 f"{name} holds only pairs and scope",
                 key.location,
             )
         fields[key.value] = value
+        keys[key.value] = key.location
     if "pairs" not in fields or fields["pairs"].kind != "seq":
         raise _fail(
             INVALID_CONVERSION_METADATA,
             f"{name}.pairs must be a list",
             fields.get("pairs", node).location,
         )
-    scope = fields.get("scope")
+    scope = fields.get(SCOPE)
     if scope is not None and (
         scope.kind != "str" or scope.value not in {"document", "run"}
     ):
@@ -754,7 +793,11 @@ def _substitution(name: str, node: _Node) -> tuple[str, list[_Node]]:
             f"{name}.scope must be document or run",
             scope.location,
         )
-    return "document" if scope is None else scope.value, fields["pairs"].children
+    return (
+        "document" if scope is None else scope.value,
+        fields["pairs"].children,
+        keys.get(SCOPE),
+    )
 
 
 def _choice(name: str, node: _Node) -> tuple[str | None, str]:

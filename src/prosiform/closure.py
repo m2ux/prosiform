@@ -132,12 +132,7 @@ def matching_presets(
         for preset in conversion.presets
         if preset.name.casefold() != DEFAULT
         and (
-            (
-                preset.name.strip().casefold()
-                if preset.choice is not None
-                else preset.name.casefold()
-            )
-            in tags
+            preset.selector in tags
             or (
                 conversion.run_entry
                 and preset.stub is not None
