@@ -25,4 +25,5 @@ It is the first point an operator can request a ledger, so it also reconciles wh
 | W01 findings | [validation.md](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-30-868-i20-e03-w01-ledger-projection-and-serialization/validation.md) |
 | W05 findings | [validation.md](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-11-30-868-i20-e03-w05-link-and-substitution-rows/validation.md) |
 | Prior tasks | [#904](https://github.com/m2ux/prosiform/pull/904), [#906](https://github.com/m2ux/prosiform/pull/906) |
+| Task pull request | [#907 Build ledger publication and check mode](https://github.com/m2ux/prosiform/pull/907) |
 | Epic review | [#905](https://github.com/m2ux/prosiform/pull/905) |
