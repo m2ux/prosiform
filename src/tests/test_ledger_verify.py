@@ -26,6 +26,7 @@ from jsonschema import Draft202012Validator
 from ruamel.yaml import YAML
 
 from prosiform import cli, source
+from prosiform.diagnostics import INVALID_USAGE
 from prosiform.ledger import DIGEST_FILE, LEDGER_FILE, Illegible, read
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -401,7 +402,7 @@ def test_verify_beside_any_other_option_is_invalid_usage(
     status, out, err = run(root, "--verify", FOLDER, *beside)
     assert status == cli.USAGE_FAILURE
     [diagnostic] = reports(err)
-    assert diagnostic["code"] == cli.INVALID_USAGE
+    assert diagnostic["code"] == INVALID_USAGE
     assert out == ""
 
 

@@ -3,9 +3,9 @@
 The trees restate the frozen W00 controls of the import contract: the
 `proposed` tree, whose entry imports `models` and whose worker imports
 `strict` from `shared/settings.md`, and the `inline` tree stating those
-settings in place. The released build refuses `imports` metadata, so the
-capture service is held here directly, against the files a run reads, and
-each refusal against the code and location the contract names.
+settings in place. The capture service is held here directly, against the
+files a run reads, and each refusal against the code and location the
+contract names.
 """
 
 from pathlib import Path
@@ -162,16 +162,6 @@ def test_captured_levels_are_the_levels_the_inline_control_builds_with(
     one = entry("shared/settings.md", "models")
     imported = capture(proposed, "entry.md", one, LIMITS)
     assert imported.preset.levels == stated.source.conversion.default.levels
-
-
-def test_the_released_build_still_refuses_imports_metadata(tmp_path: Path) -> None:
-    tree(tmp_path, "proposed")
-    run = invoke("-d", "json", "entry.md", cwd=tmp_path)
-    assert run.status == 1
-    assert run.bundle == ""
-    [refusal] = run.diagnostics()
-    assert refusal["code"] == INVALID_CONVERSION_METADATA
-    assert refusal["message"] == "unknown field prosiform.default.imports"
 
 
 def test_a_capture_carries_no_body_and_no_other_preset(tmp_path: Path) -> None:

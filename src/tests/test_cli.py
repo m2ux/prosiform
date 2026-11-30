@@ -66,7 +66,6 @@ from prosiform.cli import (
     GUIDE,
     INPUT_FAILURE,
     INTERNAL_ERROR,
-    INVALID_USAGE,
     LEDGER_MISMATCH,
     LEDGER_NOT_FOUND,
     LEVEL_ON_ENTRY,
@@ -98,7 +97,7 @@ from prosiform.cli import (
     recheck,
 )
 from prosiform.closure import BundleSelection, Probed, resolve
-from prosiform.diagnostics import WARNING, Diagnostic, Location, Reporter
+from prosiform.diagnostics import INVALID_USAGE, WARNING, Diagnostic, Location, Reporter
 from prosiform.dispatch import CODES as DISPATCH_CODES
 from prosiform.dispatch import (
     DISPATCH_CYCLE,
@@ -106,6 +105,7 @@ from prosiform.dispatch import (
     DISPATCH_SELF,
     TOGETHER,  # noqa: F401 - re-exported for tests that assert the set heading
 )
+from prosiform.imports import CODES as IMPORT_CODES
 from prosiform.limits import (
     BUDGETS,
     FILE_BYTES,
@@ -418,6 +418,7 @@ def test_the_codes_reported_are_the_codes_the_build_declares() -> None:
         BUNDLE_CODES,
         CANDIDATE_CODES,
         DISPATCH_CODES,
+        IMPORT_CODES,
         LIMITS_CODES,
         PROFILE_CODES,
         SOURCE_CODES,

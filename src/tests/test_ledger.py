@@ -25,7 +25,6 @@ from ruamel.yaml.scalarstring import DoubleQuotedScalarString
 from prosiform import cli
 from prosiform.ledger import (
     Invocation,
-    Substituted,
     Undeclared,
     Unrecorded,
     project,
@@ -562,6 +561,20 @@ def test_brief_and_deferral_rows_are_held_to_their_sources(
     ]
 
 
+def used(one: cli.Bundled, first: cli.Bundled) -> list[tuple[Any, ...]]:
+    """Each substitution row of a bundle, its origins as their documents and presets."""
+    return [
+        (
+            row.key,
+            row.substitute,
+            row.kind,
+            tuple((origin.document, origin.preset) for origin in row.origins),
+            row.scope,
+        )
+        for row in substitutions(one, first)
+    ]
+
+
 def test_each_bundle_records_the_substitutions_it_used_with_their_scope(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -569,62 +582,50 @@ def test_each_bundle_records_the_substitutions_it_used_with_their_scope(
     built = build(root, monkeypatch, SCOPED_ENTRY)
     assert built.status == cli.SUCCESS, built.stderr
     first, worker = built.bundles
-    tool = Substituted(
-        "tool.md", "fixture.md", "routing", "entry.md", ("shared",), "run"
-    )
-    notes = Substituted(
+    tool = ("tool.md", "fixture.md", "routing", (("entry.md", "shared"),), "run")
+    notes = (
         "notes.md",
         "local.md",
         "routing",
-        "entry.md",
-        ("default",),
+        (("entry.md", "default"),),
         "document",
     )
-    assert substitutions(first, first) == [tool, notes]
-    assert substitutions(worker, first) == [tool]
+    assert used(first, first) == [tool, notes]
+    assert used(worker, first) == [tool]
     entry, dispatched = plain(built.ledger())["bundles"]
     assert entry["substitutions"] == [
         {
-            "key": one.key,
-            "substitute": one.substitute,
-            "kind": one.kind,
-            "declared": one.declared,
-            "preset": one.presets[0],
-            "scope": one.scope,
+            "key": key,
+            "substitute": substitute,
+            "kind": kind,
+            "declared": origins[0][0],
+            "preset": origins[0][1],
+            "scope": scope,
         }
-        for one in (tool, notes)
+        for key, substitute, kind, origins, scope in (tool, notes)
     ]
     assert dispatched["substitutions"] == entry["substitutions"][:1]
 
     root = written(tmp_path / "run", RUN)
     built = build(root, monkeypatch, RUN_ENTRY)
     first, alpha, beta = built.bundles
-    assert substitutions(first, first) == [
-        Substituted(
+    assert used(first, first) == [
+        (
             "review.md",
             "recorded-review.md",
             "stand-in",
-            "entry.md",
-            ("recorded",),
+            (("entry.md", "recorded"),),
             "run",
         )
     ]
-    small = Substituted(
-        "test.md",
-        "small.md",
-        "routing",
-        "worker.md",
-        ("small",),
-        "document",
-    )
+    small = ("test.md", "small.md", "routing", (("worker.md", "small"),), "document")
     for one, picked in ((alpha, "alpha"), (beta, "beta")):
-        assert substitutions(one, first) == [
-            Substituted(
+        assert used(one, first) == [
+            (
                 "component.md",
                 f"{picked}.md",
                 "routing",
-                "worker.md",
-                (picked,),
+                (("worker.md", picked),),
                 "document",
             ),
             small,
@@ -648,7 +649,25 @@ def test_a_pair_two_references_use_is_one_row_and_an_unheld_pair_is_refused(
     assert refused.value.served.pair == ("entry.md", ("notes.md", None))
 
 
+IMPORTED = {
+    "entry.md": "---\nprosiform:\n  default:\n    imports:\n"
+    "      - {path: settings.md, preset: models}\n---\n"
+    "# Run Review\n\nRun [⇉ Review Subject](worker.md).\n",
+    "worker.md": "---\nprosiform:\n  default:\n    level: judgement\n    imports:\n"
+    "      - {path: settings.md, preset: strict}\n---\n"
+    "# Review Subject\n\nReview the [subject](subject.md) under the "
+    "[rules](rules.md).\n",
+    "settings.md": "---\nprosiform:\n  models:\n    levels: {judgement: gpt-6.1-sol}\n"
+    "  strict:\n    subst: {pairs: [{rules.md: strict-rules.md}]}\n---\n"
+    "# Shared Settings\n\nSettings other documents import.\n",
+    "subject.md": "---\nprosiform: {}\n---\n# Subject\n\nThe subject under review.\n",
+    "rules.md": "---\nprosiform: {}\n---\n# Rules\n\nThe ordinary rules.\n",
+    "strict-rules.md": "---\nprosiform: {}\n---\n# Strict Rules\n\nThe strict rules.\n",
+}
+"""The frozen import control, flat: the entry imports levels, its worker a pair."""
+
 TREES = [
+    (IMPORTED, ("entry.md",)),
     (RUN, (RUN_ENTRY,)),
     (GROUPED, (GROUPED_ENTRY,)),
     (PICKED, PICKED_ARGUMENTS),
@@ -890,3 +909,129 @@ def test_a_brief_row_names_the_dispatched_section(
     entry, _work = plain(built.ledger())["bundles"]
     assert entry["briefs"] == [{"target": "task.md#work", "section": "brief"}]
     assert entry["briefs"][0]["target"] == entry["dispatches"][0]["target"]
+
+
+# Imported settings and the declarations contributing them
+
+
+def imported_ledger(
+    root: Path, monkeypatch: pytest.MonkeyPatch, files: Mapping[str, str]
+) -> dict[str, Any]:
+    """The ledger of one import tree's run, held to the shipped schema."""
+    built = build(written(root, files), monkeypatch, "entry.md")
+    assert built.status == cli.SUCCESS, built.stderr
+    ledger: dict[str, Any] = plain(built.ledger())
+    schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+    Draft202012Validator(schema).validate(ledger)
+    held_in_order(built.ledger(), schema, [])
+    return ledger
+
+
+def test_an_imported_level_is_traced_to_the_declaration_contributing_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ledger = imported_ledger(tmp_path, monkeypatch, IMPORTED)
+    assert ledger["levels"] == [
+        {
+            "name": "judgement",
+            "model": "gpt-6.1-sol",
+            "declared": "settings.md",
+            "preset": "models",
+            "imports": [{"document": "entry.md", "preset": "default"}],
+        }
+    ]
+
+
+def test_an_imported_pair_is_traced_to_the_declaration_contributing_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ledger = imported_ledger(tmp_path, monkeypatch, IMPORTED)
+    _entry, worker = ledger["bundles"]
+    assert worker["substitutions"] == [
+        {
+            "key": "rules.md",
+            "substitute": "strict-rules.md",
+            "kind": "routing",
+            "declared": "settings.md",
+            "preset": "strict",
+            "scope": "document",
+            "imports": [{"document": "worker.md", "preset": "default"}],
+        }
+    ]
+
+
+def test_a_target_read_for_its_presets_alone_is_a_metadata_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ledger = imported_ledger(tmp_path, monkeypatch, IMPORTED)
+    uses = {row["path"]: row["use"] for row in ledger["sources"]}
+    assert uses["settings.md"] == "metadata"
+    assert uses["worker.md"] == uses["entry.md"] == "content"
+    assert ledger["sources"][-1]["path"] == "settings.md"
+
+
+def test_a_target_a_bundle_also_carries_is_a_content_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = {
+        **IMPORTED,
+        "worker.md": IMPORTED["worker.md"].replace(
+            "[rules](rules.md).\n", "[rules](rules.md) and [settings](settings.md).\n"
+        ),
+    }
+    ledger = imported_ledger(tmp_path, monkeypatch, files)
+    uses = {row["path"]: row["use"] for row in ledger["sources"]}
+    assert uses["settings.md"] == "content"
+
+
+def test_an_equal_local_and_imported_pair_is_one_row_ordered_by_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = {
+        **IMPORTED,
+        "worker.md": IMPORTED["worker.md"].replace(
+            "    level: judgement\n",
+            "    level: judgement\n    subst: {pairs: [{rules.md: strict-rules.md}]}\n",
+        ),
+    }
+    ledger = imported_ledger(tmp_path, monkeypatch, files)
+    _entry, worker = ledger["bundles"]
+    assert worker["substitutions"] == [
+        {
+            "key": "rules.md",
+            "substitute": "strict-rules.md",
+            "kind": "routing",
+            "declared": "settings.md",
+            "preset": "strict",
+            "scope": "document",
+            "imports": [{"document": "worker.md", "preset": "default"}],
+            "also": [{"declared": "worker.md", "preset": "default"}],
+        }
+    ]
+
+
+def test_a_declaration_reached_along_two_chains_is_one_ledger_origin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = {
+        **IMPORTED,
+        "worker.md": IMPORTED["worker.md"].replace(
+            "      - {path: settings.md, preset: strict}\n",
+            "      - {path: left.md, preset: left}\n"
+            "      - {path: right.md, preset: right}\n",
+        ),
+        "left.md": "---\nprosiform:\n  left:\n    imports:\n"
+        "      - {path: settings.md, preset: strict}\n---\n# Left\n",
+        "right.md": "---\nprosiform:\n  right:\n    imports:\n"
+        "      - {path: settings.md, preset: strict}\n---\n# Right\n",
+    }
+    ledger = imported_ledger(tmp_path, monkeypatch, files)
+    _entry, worker = ledger["bundles"]
+    [row] = worker["substitutions"]
+    assert "also" not in row
+    assert (row["declared"], row["preset"]) == ("settings.md", "strict")
+    assert row["imports"] == [
+        {"document": "worker.md", "preset": "default"},
+        {"document": "left.md", "preset": "left"},
+        {"document": "right.md", "preset": "right"},
+    ]
