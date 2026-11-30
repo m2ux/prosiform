@@ -39,7 +39,8 @@ Each case of the [deterministic matrix](specimen-matrix.md#deterministic-matrix)
 | The named preset alone | `test_import_capture.py` | W01 | The target's `default` and other presets absent from the capture | — |
 | No body | `an-imported-preset-bundles-as-its-inline-control` | W02 | No bundle carries `# Shared Settings` | — |
 | A name matching two declarations, `strict` and `Strict` | `test_import_capture.py` | W01 | Refused, both declarations `related` | `E_INVALID_CONVERSION_METADATA`, 1 |
-| A malformed list, entry, `path` or `preset` | `test_import_capture.py` | W01 | Refused at the entry | `E_INVALID_CONVERSION_METADATA`, 1 |
+| A malformed list or entry, or a `path` or `preset` that is no non-empty string holding no line break | `test_preset_imports.py` | W02 | Refused at the entry | `E_INVALID_CONVERSION_METADATA`, 1 |
+| A `path` carrying a scheme, authority, query or fragment, ending in a folder or naming no Markdown document | `test_import_capture.py` | W01 | Refused at the entry | `E_INVALID_CONVERSION_METADATA`, 1 |
 | An absolute path | `test_import_capture.py` | W01 | Refused | `E_SOURCE_OUTSIDE_ROOT`, 1 |
 | A symbolic-link target | `test_import_capture.py` | W01 | Refused | `E_SOURCE_SYMLINK`, 1 |
 | A target changed before publication | `test_import_capture.py` | W01 | Refused | `E_SOURCE_CHANGED`, 1 |

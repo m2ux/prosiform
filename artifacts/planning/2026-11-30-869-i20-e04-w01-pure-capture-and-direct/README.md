@@ -13,6 +13,8 @@ Role integration and nested substitutions (W02) build on this captured declarati
 | Artifact | What it holds |
 | --- | --- |
 | [w01.md](w01.md) | The W01 work item: the capture service's design, declared files and tests |
+| [validation.md](validation.md) | Each test observing AC2, the matrix rows it carries and the full check at the tested head |
+| [review.md](review.md) | The cross-family review passes, the own review and the change list |
 
 ## Links
 
