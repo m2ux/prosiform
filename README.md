@@ -41,9 +41,9 @@ pip install ./src
 pf -v
 ```
 
-### Current Source Metadata
+### Substitution Metadata
 
-The unreleased source uses the breaking nested `subst: {scope: run, pairs: [...]}` form; document scope may omit `scope`. Maintained declarations use this shape, and list-shaped `subst` is refused. [Sources](docs/sources.md#frontmatter) owns the grammar. A `0.37.0` version string alone does not identify this source or establish a released feature; use the source revision and locked build when reproducing the [shared-profile example](docs/selection.md#shared-profile-binding).
+Prosiform 0.38.0 uses `subst: {scope: run, pairs: [...]}`; document scope may omit `scope`. List-shaped `subst` is refused. [Sources](docs/sources.md#frontmatter) owns the grammar. Use a pinned source revision and locked build when reproducing the [shared-profile example](docs/selection.md#shared-profile-binding).
 
 ## Usage
 
