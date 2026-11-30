@@ -16,27 +16,43 @@ from importlib.metadata import version
 from io import StringIO
 from typing import TYPE_CHECKING, Any
 
+from markdown_it.token import Token
 from ruamel.yaml import YAML
 from ruamel.yaml.comments import CommentedMap, CommentedSeq
 from ruamel.yaml.scalarstring import DoubleQuotedScalarString
 
 from prosiform import PROFILE
+from prosiform.bundle import document_title, source_fragments
 from prosiform.closure import (
     Redirect,
     Reference,
+    Unresolvable,
     alternatives_of,
     briefing,
     identity,
+    inside,
     level_of,
     level_origins,
     matching_presets,
+    withholding,
 )
 from prosiform.dispatch import Dispatched, links_in, region_of
 from prosiform.limits import BUDGETS, NESTING, Limits
 from prosiform.metadata import DEFAULT, Conversion, InvalidMetadata, loaded
 from prosiform.profile import parse
-from prosiform.provenance import Deferral, Located, Range, Record
-from prosiform.source import ENCODING, Capture, hashed
+from prosiform.provenance import (
+    FILENAME_WRAPPER,
+    MEMBER_OVERVIEW,
+    Deferral,
+    Generated,
+    Located,
+    Placing,
+    Preamble,
+    Range,
+    Record,
+)
+from prosiform.source import ENCODING, HEADING_OPEN, Capture, hashed
+from prosiform.source import regions as source_regions
 from prosiform.tags import names as tag_names
 from prosiform.tags import picks
 
@@ -52,6 +68,9 @@ LEDGER_FILE = "ledger.yaml"
 """The ledger's name within the run's folder."""
 
 DIGEST_FILE = f"{LEDGER_FILE}.sha256"
+
+TITLE_HOLDERS = (FILENAME_WRAPPER, MEMBER_OVERVIEW)
+"""The generated headings that absorb a document's title."""
 """The ledger digest's name within the run's folder."""
 
 ENTRY = "entry"
@@ -148,26 +167,6 @@ def group_tags(placed: Sequence[Reference]) -> frozenset[str]:
     return frozenset().union(*(one.tags for one in placed))
 
 
-def placing(one: "Bundled", part: Range) -> Reference | None:
-    """The reference that placed one region in the bundle.
-
-    A region of a document's own group is placed by the first reference
-    `included` places; a composed copy by the first composing reference
-    carrying its tags.
-    """
-    if part.selecting is None:
-        held = one.placed.get(part.path, ())
-        return held[0] if held else None
-    return next(
-        (
-            each
-            for each in one.references.get(part.path, ())
-            if each.composes and each.tags == part.selecting
-        ),
-        None,
-    )
-
-
 @dataclass(frozen=True)
 class Row:
     """One content entry's identity: its source, presets, group and choices."""
@@ -178,17 +177,15 @@ class Row:
     choices: tuple[tuple[str | None, str], ...]
 
 
-def carried(one: "Bundled") -> list[tuple[Row, tuple[int, int], tuple[str, ...]]]:
-    """Each content entry of one bundle, its physical lines and its placement slot.
+def carried(one: "Bundled") -> list[tuple[Row, tuple[int, int]]]:
+    """Each content entry of one bundle and its physical lines.
 
     An entry is one source carried under one set of presets and one
     group; its lines run from the first to the last physical source
     line any of its regions carries, frontmatter lines counted. Entries
-    stand in the order the bundle first carries each. The slot names
-    the written reference that placed the entry, for `ordered_sources`.
+    stand in the order the bundle first carries each.
     """
     found: dict[Row, tuple[int, int]] = {}
-    slots: dict[Row, tuple[str, ...]] = {}
     for record in one.records:
         group = None if record.merged is None else (record.path, record.merged)
         for part in parts(record):
@@ -213,14 +210,7 @@ def carried(one: "Bundled") -> list[tuple[Row, tuple[int, int], tuple[str, ...]]
                 continue
             low, high = found.get(row, (lines[0], lines[-1]))
             found[row] = (min(low, lines[0]), max(high, lines[-1]))
-            if row not in slots:
-                by = placing(one, part)
-                slots[row] = (
-                    ("", one.name, part.path)
-                    if by is None or by.origin is None
-                    else (by.origin, by.original)
-                )
-    return [(row, lines, slots[row]) for row, lines in found.items()]
+    return list(found.items())
 
 
 def parts(record: Record) -> list[Range]:
@@ -228,62 +218,127 @@ def parts(record: Record) -> list[Range]:
     return [one for one in record.parts if isinstance(one, Range)]
 
 
-def origin(path: str, line: int | None) -> str:
-    """A written reference's origin, as `closure.Reference.origin` names it."""
-    return path if line is None else f"{path}:{line}"
+def replaced_headings(
+    one: "Bundled", writer: str, tokens: Sequence[Token], held: Sequence[Range]
+) -> list[tuple[Token, frozenset[str] | None]]:
+    """Each selected heading of the writer the bundle emits generated structure for.
+
+    Such a heading carries no range, and its links are read under the
+    selection it belongs to. The writer's `bundle.document_title` is one
+    where a heading `TITLE_HOLDERS` names answers its fragment, as
+    `bundle.file_group` and `grouping.overview` record an absorbed title.
+    A composed copy's opening heading, which the copy replaces, is the
+    heading region standing before that copy's first carried range and
+    carried by no range of that copy.
+    """
+    found: list[tuple[Token, frozenset[str] | None]] = []
+    copies: dict[tuple[Placing, frozenset[str] | None], list[list[int]]] = {}
+    for part in held:
+        copies.setdefault((part.placing, part.selecting), []).append(list(part.lines))
+    title = document_title(tokens)
+    own = [
+        lines
+        for (placing, _tags), held_lines in copies.items()
+        if not placing
+        for lines in held_lines
+    ]
+    if title is not None and title.map not in own:
+        fragment = (writer, source_fragments(tokens)[id(title)])
+        if any(
+            isinstance(heading, Generated)
+            and heading.kind in TITLE_HOLDERS
+            and fragment in heading.answers
+            for record in one.records
+            for heading in (*record.headings, *record.parts)
+        ):
+            found.append((title, None))
+    for (placing, selecting), carried_lines in copies.items():
+        if not placing:
+            continue
+        start = min(lines[0] for lines in carried_lines)
+        before = [
+            region
+            for region in source_regions(tokens)
+            if region.map is not None and region.map[0] < start
+        ]
+        if (
+            before
+            and before[-1].type == HEADING_OPEN
+            and before[-1].map not in carried_lines
+        ):
+            found.append((before[-1], selecting))
+    return found
 
 
 def written_links(
     one: "Bundled", writer: str, budget: int
 ) -> list[tuple[Located, tuple[str, ...]]]:
-    """Each link one writer's carried regions write, with its slot, in bundle order.
+    """Each link one writer's carried regions write, with the documents it includes.
 
-    The writer's regions are read in the order the bundle carries them,
-    each by `dispatch.links_in`, under the nesting budget the run read
-    them by. A link's slot is its origin and destination, as `carried`
-    names a placing reference's.
+    Each region the bundle carries of the writer, a `provenance.Preamble`
+    aside since a preamble is context its links reach nothing from, is
+    read by `dispatch.links_in`, under the nesting budget the run read it by.
+    A link `closure.withholding` recognizes includes nothing; any other
+    is resolved by `closure.inside` under the mapping its region's
+    selection takes, as the bundle resolved it, and a link no document
+    answers includes none. A heading the bundle replaces with generated
+    structure is read too, as `replaced_headings` finds it. A link two
+    copies carry is one link, including what each
+    copy resolves to, in the order the bundle carries them. Links stand
+    in source order. A writer the bundle carries no region of writes
+    none here.
     """
-    source = one.read[writer]
-    tokens = parse(source.text, budget)
-    return [
-        (written.at, (origin(writer, written.line), written.destination))
+    held_parts = [
+        part
         for record in one.records
         for part in parts(record)
-        if part.path == writer
-        for written in links_in(writer, source, tokens, region_of(tokens, part))
+        if part.path == writer and not isinstance(part, Preamble)
     ]
+    if not held_parts:
+        return []
+    source = one.read[writer]
+    tokens = parse(source.text, budget)
+    reading = [
+        *((region_of(tokens, part), part.selecting) for part in held_parts),
+        *replaced_headings(one, writer, tokens, held_parts),
+    ]
+    found: dict[Located, list[str]] = {}
+    for region, selecting in reading:
+        mapping = one.mapping().composed(writer, selecting).unrecorded()
+        for written in links_in(writer, source, tokens, region):
+            held = found.setdefault(written.at, [])
+            if withholding(written.opening):
+                continue
+            try:
+                named = inside(writer, written.destination, mapping)
+            except Unresolvable:
+                continue
+            if not named.external and named.path not in held:
+                held.append(named.path)
+    return sorted((at, tuple(held)) for at, held in found.items())
 
 
-def placements(one: "Bundled", budget: int) -> list[tuple[tuple[str, ...], str]]:
-    """Each source one bundle places, with the slot placing it, in placement order.
+@dataclass(frozen=True)
+class Reached:
+    """What one bundle's written links reach: `carries` the sources it
+    carries lines of, and `sent` the targets each dispatching link reaches,
+    in the order the bundle dispatches them."""
 
-    A content entry stands at the slot `carried` names. A dispatch's
-    target stands at its dispatching link: after the last source a link
-    its writer writes before it places, or after its writer where no
-    such link places one. Copies of one link reaching different targets,
-    as a section composed under presets routing it apart does, hold
-    those targets at its slot in dispatch order.
-    """
-    placed = [(slot, row.source) for row, _lines, slot in carried(one)]
-    links: dict[str, list[tuple[Located, tuple[str, ...]]]] = {}
-    for sent in one.dispatches:
-        writer = sent.link.at[0]
-        if writer not in links:
-            links[writer] = written_links(one, writer, budget)
-        written = links[writer]
-        ahead = [at for at, _slot in written].index(sent.link.at)
-        own = written[ahead][1]
-        before = {slot for _at, slot in written[:ahead]} | {own}
-        at = max(
-            (
-                index
-                for index, (slot, path) in enumerate(placed)
-                if slot in before or path == writer
-            ),
-            default=len(placed) - 1,
-        )
-        placed.insert(at + 1, (own, sent.link.reference.path))
-    return placed
+    carries: frozenset[str]
+    sent: Mapping[Located, tuple[str, ...]]
+
+
+def reached(one: "Bundled") -> Reached:
+    """The sources one bundle carries and the targets its dispatches reach."""
+    sent: dict[Located, list[str]] = {}
+    for each in one.dispatches:
+        held = sent.setdefault(each.link.at, [])
+        if each.link.reference.path not in held:
+            held.append(each.link.reference.path)
+    return Reached(
+        frozenset(row.source for row, _lines in carried(one)),
+        {at: tuple(held) for at, held in sent.items()},
+    )
 
 
 def ordered_sources(
@@ -292,30 +347,46 @@ def ordered_sources(
     """Each captured source with its use, in the ledger's order.
 
     Each source a bundle carries stands first, in placement order across
-    the run: bundles in ledger order, each bundle's sources in the order
-    `placements` gives, a source standing at the first written reference
-    placing it, a dispatch's among them. One written reference placing
+    the run: the entry, then each source at the first reference naming
+    it, a dispatch's among them, reading the content every bundle
+    carries of each placed source in the order the sources were placed,
+    each in source order. A written link places, in each bundle reading
+    it in ledger bundle order, the targets it dispatches to there or
+    the sources it includes that the bundle carries, so one reference naming
     different sources in different bundles, as an alternative's pair
-    does, holds them together in bundle order. Each captured source no
-    bundle carries follows, in path order. `budget` is the run's nesting
-    budget.
+    does, holds them together. Only a source some bundle carries lines
+    of stands here; one no link reading places follows in the order the
+    bundles carry it. Each captured source no bundle carries follows, in
+    path order. `budget` is the run's nesting budget.
     """
-    slots: dict[tuple[str, ...], list[str]] = {}
-    owners: dict[str, str] = {}
+    held = [reached(one) for one in bundles]
+    placed = {bundles[0].selection.path}
+    order = list(placed)
+    for writer in order:
+        links: dict[Located, list[tuple[int, tuple[str, ...]]]] = {}
+        for index, one in enumerate(bundles):
+            for at, named in written_links(one, writer, budget):
+                links.setdefault(at, []).append((index, named))
+        for at in sorted(links):
+            for index, named in links[at]:
+                sent = held[index].sent.get(at)
+                if sent is None:
+                    sent = tuple(path for path in named if path in held[index].carries)
+                for path in sent:
+                    if path not in placed:
+                        placed.add(path)
+                        order.append(path)
+    carrying: dict[str, str] = {}
     for one in bundles:
-        for slot, path in placements(one, budget):
-            held = slots.setdefault(slot, [])
-            if path not in held:
-                held.append(path)
-            owners.setdefault(path, one.name)
-    placed: list[str] = []
-    for held in slots.values():
-        placed.extend(path for path in held if path not in placed)
-    for path in placed:
+        for row, _lines in carried(one):
+            carrying.setdefault(row.source, one.name)
+    content = [path for path in order if path in carrying]
+    content += [path for path in carrying if path not in content]
+    for path in content:
         if path not in captured:
-            raise Unrecorded(path, owners[path])
-    rest = sorted(path for path in captured if path not in placed)
-    return [(path, CONTENT) for path in placed] + [(path, METADATA) for path in rest]
+            raise Unrecorded(path, carrying[path])
+    rest = sorted(path for path in captured if path not in content)
+    return [(path, CONTENT) for path in content] + [(path, METADATA) for path in rest]
 
 
 def text(value: str) -> DoubleQuotedScalarString:
@@ -594,9 +665,7 @@ def bundle(one: "Bundled", role: str, first: "Bundled") -> CommentedMap:
     if level is not None:
         written["level"] = text(level)
         written["model"] = text(dict(one.models)[level])
-    written["content"] = CommentedSeq(
-        entry(row, lines) for row, lines, _ in carried(one)
-    )
+    written["content"] = CommentedSeq(entry(row, lines) for row, lines in carried(one))
     used = substitutions(one, first)
     if used:
         written["substitutions"] = CommentedSeq(substitution(row) for row in used)

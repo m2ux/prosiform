@@ -1,0 +1,28 @@
+schema: 1
+build:
+  tool: "pf"
+  version: "0.38.0"
+  profile: "prosiform-markdown"
+invocation:
+  entry: "entry.md"
+  picks: []
+  budgets:
+    files: 256
+    file-bytes: 1048576
+    input-bytes: 16777216
+    output-bytes: 262144
+    targets: 4096
+    links: 32768
+    nesting: 64
+    depth: 8
+sources:
+  - path: "entry.md"
+    sha256: "fba5f8b4103311a2540a68a9f1bd846411b90873752d9beea2900682e6e0683f"
+    use: "metadata"
+bundles:
+  - file: "entry.bundle.md"
+    sha256: "907709c0743a6565cdf4e552a210b966f1be65a2867d4a93a5e174bb170e52f7"
+    role: "entry"
+    document: "entry.md"
+    selected: []
+    content: []

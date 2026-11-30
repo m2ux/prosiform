@@ -1,0 +1,23 @@
+description = "A dispatch written by a source the entry references places its target after a dispatch the entry writes, since the run reads the entry's references before that source's."
+
+clauses = [
+  "Build ledger — Order",
+  "What the ledger records — sources",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "-o", "bundles", "entry.md"]
+
+[expected]
+exit_status = 0
+bundles = [
+  "expected/d.bundle.md",
+  "expected/entry.bundle.md",
+  "expected/q.bundle.md",
+]
+diagnostics = []
+
+[expected.ledger]
+file = "expected/ledger.yaml"
+to = "folder"

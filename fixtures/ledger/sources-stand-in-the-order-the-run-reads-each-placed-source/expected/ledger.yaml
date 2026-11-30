@@ -1,0 +1,179 @@
+schema: 1
+build:
+  tool: "pf"
+  version: "0.38.0"
+  profile: "prosiform-markdown"
+invocation:
+  entry: "entry.md"
+  picks: []
+  budgets:
+    files: 256
+    file-bytes: 1048576
+    input-bytes: 16777216
+    output-bytes: 262144
+    targets: 4096
+    links: 32768
+    nesting: 64
+    depth: 8
+sources:
+  - path: "entry.md"
+    sha256: "7e7a38234faf32c105cd76c83ad5a5f1b191f15576247b47f02b53022eb81945"
+    use: "content"
+  - path: "lib.md"
+    sha256: "83f109af9fd1095964b416b587664203fcc3a7e67f89e79218f0907e9f83aa2c"
+    use: "content"
+  - path: "real.md"
+    sha256: "d68b01c12d8efee17360e5d3c4d323a5fe3f36bbb51d944b3d6102a268af4bde"
+    use: "content"
+  - path: "boss.md"
+    sha256: "b7b7aef3db8e88180d9d86c58b71ca4d62cfd02dcf8fb998c1b80b80dd81a2e6"
+    use: "content"
+  - path: "q.md"
+    sha256: "5ac2ddaea2376de0d8f8b1c83f387677f34fdf4e805bc17dd69cc824cc74358a"
+    use: "content"
+  - path: "x.md"
+    sha256: "17b009455bc3980a95bfac94fcf395ae61e6683cea06aa21855fd5ffed71087d"
+    use: "content"
+  - path: "t.md"
+    sha256: "3a1141f089a1f88da303c0b24e9e3e68dad316742f019e8bbb230772db81bbff"
+    use: "content"
+  - path: "work.md"
+    sha256: "1916fea885a2e62aaa947ce1a4a3f5dc3cf5f215fe10cb92bba8b4624ee45f59"
+    use: "content"
+  - path: "y.md"
+    sha256: "9b3a742faf4ee417dd10cc0ca359c85ebef8c656f914c3e42c57af7f7cd251cd"
+    use: "content"
+  - path: "deep.md"
+    sha256: "6c3289481ea65c48802538f79f2ce55d8a991eee5fcedf2040c0a536aadc9302"
+    use: "content"
+  - path: "z.md"
+    sha256: "657bcf55710241de7981741bf1013c870fa9e3066f23a4c4c575fe5de7feb0da"
+    use: "content"
+  - path: "helper.md"
+    sha256: "b7cd36f4e1beb5a2a3aad1cf330d85cb6fa2dfdfaf600f5c4580d7c38a0e9e08"
+    use: "content"
+bundles:
+  - file: "entry.bundle.md"
+    sha256: "532857d545555139b72986a6e7ffe679131d0aadcf80a9871bcd38b5e164efef"
+    role: "entry"
+    document: "entry.md"
+    selected: []
+    content:
+      - source: "entry.md"
+        lines: [8, 16]
+        presets: ["default"]
+      - source: "lib.md"
+        lines: [8, 8]
+        presets: ["default"]
+      - source: "boss.md"
+        lines: [10, 10]
+        presets: ["default"]
+      - source: "x.md"
+        lines: [6, 6]
+        presets: ["default"]
+      - source: "y.md"
+        lines: [6, 6]
+        presets: ["default"]
+      - source: "real.md"
+        lines: [6, 6]
+        presets: ["default"]
+      - source: "z.md"
+        lines: [6, 6]
+        presets: ["default"]
+    substitutions:
+      - key: "slot.md"
+        substitute: "real.md"
+        kind: "routing"
+        declared: "entry.md"
+        preset: "default"
+        scope: "document"
+    briefs:
+      - target: "boss.md"
+        section: "given"
+    dispatches:
+      - target: "boss.md"
+        source: "entry.md"
+        title: ""
+        bundle: "boss.bundle.md"
+      - target: "q.md"
+        source: "entry.md"
+        title: ""
+        bundle: "q.bundle.md"
+      - target: "t.md"
+        source: "entry.md"
+        title: ""
+        bundle: "t.bundle.md"
+      - target: "work.md"
+        source: "lib.md"
+        title: ""
+        bundle: "work.bundle.md"
+      - target: "helper.md"
+        source: "boss.md"
+        title: ""
+        bundle: "helper.bundle.md"
+      - target: "deep.md"
+        source: "real.md"
+        title: ""
+        bundle: "deep.bundle.md"
+  - file: "boss.bundle.md"
+    sha256: "1c3d811d5ba7f26103dc575bbbc947675be745c6d93f21d153f1925f9d6c3c9c"
+    role: "dispatched"
+    document: "boss.md"
+    selected: []
+    content:
+      - source: "boss.md"
+        lines: [6, 14]
+        presets: ["default"]
+      - source: "y.md"
+        lines: [6, 6]
+        presets: ["default"]
+    dispatches:
+      - target: "helper.md"
+        source: "boss.md"
+        title: ""
+        bundle: "helper.bundle.md"
+  - file: "q.bundle.md"
+    sha256: "5dc2699ec5f9e26dda7b7478c02c46468225cf13eac47bdcf84b30bfa44ca306"
+    role: "dispatched"
+    document: "q.md"
+    selected: []
+    content:
+      - source: "q.md"
+        lines: [4, 6]
+        presets: ["default"]
+  - file: "t.bundle.md"
+    sha256: "b30aa72c54d30f64509f5797e2a0d704ba4da23aca23ea50b4c93251300c8375"
+    role: "dispatched"
+    document: "t.md"
+    selected: []
+    content:
+      - source: "t.md"
+        lines: [4, 6]
+        presets: ["default"]
+  - file: "work.bundle.md"
+    sha256: "40792d874ce5d09b3d3ccb2678077f6f5f0964ce05ea9f74e3791704940c9af2"
+    role: "dispatched"
+    document: "work.md"
+    selected: []
+    content:
+      - source: "work.md"
+        lines: [4, 6]
+        presets: ["default"]
+  - file: "helper.bundle.md"
+    sha256: "4559e7ed141329c4c2a61abb4c285418c4eaf27794f178265d1522d3d38d27b3"
+    role: "dispatched"
+    document: "helper.md"
+    selected: []
+    content:
+      - source: "helper.md"
+        lines: [4, 6]
+        presets: ["default"]
+  - file: "deep.bundle.md"
+    sha256: "5762c4f5906d7f2a2fc88d68611bbe9423256e61bf0c7f930258d43fb96b8d6d"
+    role: "dispatched"
+    document: "deep.md"
+    selected: []
+    content:
+      - source: "deep.md"
+        lines: [4, 6]
+        presets: ["default"]

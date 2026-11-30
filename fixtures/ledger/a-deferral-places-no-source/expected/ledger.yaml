@@ -1,0 +1,48 @@
+schema: 1
+build:
+  tool: "pf"
+  version: "0.38.0"
+  profile: "prosiform-markdown"
+invocation:
+  entry: "guide.md"
+  picks: []
+  budgets:
+    files: 256
+    file-bytes: 1048576
+    input-bytes: 16777216
+    output-bytes: 262144
+    targets: 4096
+    links: 32768
+    nesting: 64
+    depth: 8
+sources:
+  - path: "guide.md"
+    sha256: "84eb3c12518dcfa221ee68ec3290c140721b9487a2b164c77a3f59f4579094a7"
+    use: "content"
+  - path: "house.md"
+    sha256: "0872e01a3d9e365fa5d54c35467203a7735d720fcd2d6d12c79c47e076237293"
+    use: "content"
+  - path: "rules.md"
+    sha256: "8e5275345f55cbc23d00a71b4bccdf839ebc54586fde6330138a7936cdbd2cd5"
+    use: "content"
+bundles:
+  - file: "guide.bundle.md"
+    sha256: "2d6e2f6c34a25cb890d34ccd027ae4c12b66d7cfd277d189813e395a34481a73"
+    role: "entry"
+    document: "guide.md"
+    selected: []
+    content:
+      - source: "guide.md"
+        lines: [4, 7]
+        presets: ["default"]
+      - source: "house.md"
+        lines: [6, 6]
+        presets: ["default"]
+      - source: "rules.md"
+        lines: [6, 6]
+        presets: ["default"]
+    deferrals:
+      - target: "rules.md"
+        source: "guide.md"
+        carries: []
+        published: "[the shared rules](../../rules.md)"

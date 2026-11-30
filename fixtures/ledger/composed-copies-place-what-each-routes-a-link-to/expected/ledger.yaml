@@ -1,0 +1,99 @@
+schema: 1
+build:
+  tool: "pf"
+  version: "0.38.0"
+  profile: "prosiform-markdown"
+invocation:
+  entry: "guide.md"
+  picks: []
+  budgets:
+    files: 256
+    file-bytes: 1048576
+    input-bytes: 16777216
+    output-bytes: 262144
+    targets: 4096
+    links: 32768
+    nesting: 64
+    depth: 8
+sources:
+  - path: "guide.md"
+    sha256: "0a21c4da154f0f5f9d8424141a862d64669017101d192ee6985c59d213526e6d"
+    use: "content"
+  - path: "workflow.md"
+    sha256: "654377d1e0f8eaf0566dbb5be9c1db9a482b7c4fae20db37bc48e26d66c6928d"
+    use: "content"
+  - path: "codex.md"
+    sha256: "073cf78eb84fc9bddd14072c2dcc9da107babf07ff7a441a679c22618d75cdad"
+    use: "content"
+  - path: "claude.md"
+    sha256: "df57abbd196603fdd259a08707ecbf8990d8e051b583b03400d0963e8ecb5647"
+    use: "content"
+  - path: "fixture.md"
+    sha256: "8e6fed8bfecdd8285e7db750f24295f3881b6f2644357512bb838936b7fdc356"
+    use: "content"
+  - path: "production.md"
+    sha256: "1da90fb6dcbf51d0e05a791a2e105705119a604fe8d9b835f1f2f3a6fcf854f3"
+    use: "content"
+bundles:
+  - file: "guide.bundle.md"
+    sha256: "77c2e726ab81a05bd3fdfa40a9507b6880b86b20f3552982ca3de0ee1f39cd4a"
+    role: "entry"
+    document: "guide.md"
+    selected: []
+    content:
+      - source: "guide.md"
+        lines: [4, 12]
+        presets: ["default"]
+      - source: "workflow.md"
+        lines: [20, 22]
+        presets: ["default", "Codex", "Fixture"]
+        choices:
+          - group: "harness"
+            alternative: "Codex"
+          - group: "profile"
+            alternative: "Fixture"
+      - source: "workflow.md"
+        lines: [20, 22]
+        presets: ["default", "Claude", "Production"]
+        choices:
+          - group: "harness"
+            alternative: "Claude"
+          - group: "profile"
+            alternative: "Production"
+      - source: "codex.md"
+        lines: [6, 6]
+        presets: ["default"]
+      - source: "fixture.md"
+        lines: [6, 6]
+        presets: ["default"]
+      - source: "claude.md"
+        lines: [6, 6]
+        presets: ["default"]
+      - source: "production.md"
+        lines: [6, 6]
+        presets: ["default"]
+    substitutions:
+      - key: "harness.md"
+        substitute: "codex.md"
+        kind: "routing"
+        declared: "workflow.md"
+        preset: "Codex"
+        scope: "document"
+      - key: "profile.md"
+        substitute: "fixture.md"
+        kind: "routing"
+        declared: "workflow.md"
+        preset: "Fixture"
+        scope: "document"
+      - key: "harness.md"
+        substitute: "claude.md"
+        kind: "routing"
+        declared: "workflow.md"
+        preset: "Claude"
+        scope: "document"
+      - key: "profile.md"
+        substitute: "production.md"
+        kind: "routing"
+        declared: "workflow.md"
+        preset: "Production"
+        scope: "document"
