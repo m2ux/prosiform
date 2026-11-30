@@ -176,7 +176,7 @@ The build in `src/prosiform` carries a run through the modules below beside the 
 | `access` | Reads a source, or its frontmatter alone, through a rooted, no-follow directory walk, never past the budget it is given. |
 | `source` | Holds one source: removes its byte-order mark and frontmatter, indexes its headings and their slugs, and lists its regions and the links it uses. |
 | `metadata` | Decodes a frontmatter block's YAML into conversion settings: presets, `group` pairs and `subst` pairs. |
-| `imports` | Captures the one pure preset an import entry names from its target's frontmatter, with the document declaring it and the capture the run rechecks before publication. |
+| `imports` | Captures the one pure preset an import entry names from its target's frontmatter, and flattens each receiving preset's imports into it: each target read once, each identity resolved once, equal values coalescing with every origin and unequal ones or a cycle refused. |
 | `listing` | Renders decoded presets, local choice groups and stubs as a human-readable declaration listing. |
 | `choice_groups` | Resolves local alternative cardinality, selector requests and entry picks before selected presets are combined. |
 | `entry` | Reads the command-line entry: a published Markdown link, `click` line or class diagram `link` line, through the readers that read an authored link, or a plain path. |
