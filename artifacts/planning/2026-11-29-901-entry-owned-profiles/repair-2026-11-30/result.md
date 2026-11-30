@@ -28,7 +28,7 @@ The three successful regression snapshots retain bytes from independent successf
 - All 904 deterministic evaluation tests pass in 124.50 seconds. This runs no model context.
 - Lock, lint, formatting, types, reachability, installed-wheel smoke, layout, tables, vocabulary, invocation, conformance, independence and release checks pass. Online links resolve across 463 documents.
 - All 27 fresh further-review probes pass. Their source files match the original retained inputs; earlier failed observations remain unchanged.
-- All 24 imported compiler module files match the committed source objects; the product checkout is clean and exact-head GitHub Checks succeeds.
+- All 24 compiler module files match the committed source objects; the product checkout is clean and exact-head GitHub Checks succeeds.
 - The complete 48-path repair delta is reviewed: both changed code owners and their callers, all eight source/manifest cases and three retained snapshots. Entry/cached/same-source ownership, trial/configuration separation, lexical fragments, unused warnings and deferred contexts remain covered.
 
 ## Native Evidence Attribution

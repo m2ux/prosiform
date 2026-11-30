@@ -1,0 +1,32 @@
+{
+  "verified_at": "2026-11-30T05:28:13.953158+00:00",
+  "pull_request": "https://github.com/m2ux/prosiform/pull/901",
+  "head": "770bea2b35360f69200f1a40e3eb6e433c63b93f",
+  "base": "dd5a4817683f3f639d5dd4d9943218b1a4ed0b6f",
+  "draft": false,
+  "epic_status": "In Review",
+  "all_nine_criteria_verified": true,
+  "all_six_rows_delivered": true,
+  "open_findings": [],
+  "fixed_findings": [
+    "F1",
+    "F2",
+    "F3"
+  ],
+  "product_commits": [
+    "4f41e2bd6610b59f00f4c972c4d8b1199aee8d94",
+    "770bea2b35360f69200f1a40e3eb6e433c63b93f"
+  ],
+  "exact_head_ci": "success",
+  "agent_review_gate": "current agent review: no unresolved findings",
+  "new_regressions": 8,
+  "new_regressions_failed_on_original": 8,
+  "corpus_passed": 910,
+  "build_tests_passed": 2192,
+  "harness_tests_passed": 1483,
+  "deterministic_eval_checks_passed": 904,
+  "fresh_review_probes_passed": 27,
+  "new_native_contexts": 0,
+  "four_frozen_pairings_recompiled_byte_equal": true,
+  "user_merge_boundary": "PR901 remains open for the user to review and merge."
+}

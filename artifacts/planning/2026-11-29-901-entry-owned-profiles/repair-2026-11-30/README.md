@@ -12,6 +12,7 @@ This record retains the repair scope, red/green regression evidence, complete ch
 
 | Artifact | What it holds |
 | --- | --- |
+| [verification.json](verification.json) | Confirmed exact-head ready review, In Review board status and passing gates |
 | [eval-harness.log](eval-harness.log) | Source-bound repair method, actual source/bundle or verification evidence |
 | [existing-ci.json](existing-ci.json) | Source-bound repair method, actual source/bundle or verification evidence |
 | [fixture-preparation-failure.log](fixture-preparation-failure.log) | Source-bound repair method, actual source/bundle or verification evidence |

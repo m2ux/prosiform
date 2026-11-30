@@ -10,7 +10,7 @@ The acceptance evidence distinguishes deterministic compiler checks, independent
 
 ## Current Review
 
-The F2/F3 repair is verified at 770bea2b35360f69200f1a40e3eb6e433c63b93f. All nine criteria and required checks pass; the current review record closes all findings. PR #901 is being prepared for the user handoff. The earlier further-review record retains the original failures at916ed6a.
+The F2/F3 repair is verified at 770bea2b35360f69200f1a40e3eb6e433c63b93f. All nine criteria and required checks pass; the current review record closes all findings. PR #901 is ready for user review and E02 is confirmed In Review. The earlier further-review record retains the original failures at916ed6a.
 
 ## Artifacts
 
