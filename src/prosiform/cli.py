@@ -27,6 +27,7 @@ from markdown_it.token import Token
 from prosiform import PROFILE
 from prosiform.access import (
     Absent,
+    Outside,
     Symlinked,
     Unreadable,
     directory,
@@ -158,6 +159,7 @@ from prosiform.grouping import member_headings, merged, prepared
 from prosiform.ledger import (
     DIGEST_FILE,
     LEDGER_FILE,
+    Illegible,
     Invocation,
     Undeclared,
     Unrecorded,
@@ -165,6 +167,7 @@ from prosiform.ledger import (
     project,
     serialize,
 )
+from prosiform.ledger import read as read_ledger
 from prosiform.limits import (
     BUDGETS,
     EXPANSION_DEPTH,
@@ -286,6 +289,8 @@ ALTERNATIVE_UNRESOLVED = "E_ALTERNATIVE_UNRESOLVED"
 INVALID_ENCODING = "E_INVALID_ENCODING"
 GROUP_CONFLICT = "E_GROUP_CONFLICT"
 INVALID_USAGE = "E_INVALID_USAGE"
+LEDGER_MISMATCH = "E_LEDGER_MISMATCH"
+LEDGER_NOT_FOUND = "E_LEDGER_NOT_FOUND"
 LEVEL_ON_ENTRY = "E_LEVEL_ON_ENTRY"
 LEVEL_UNMAPPED = "E_LEVEL_UNMAPPED"
 PUBLICATION_FAILED = "E_PUBLICATION_FAILED"
@@ -321,6 +326,8 @@ CODES = tuple(
             INVALID_ENCODING,
             GROUP_CONFLICT,
             INVALID_USAGE,
+            LEDGER_MISMATCH,
+            LEDGER_NOT_FOUND,
             LEVEL_ON_ENTRY,
             LEVEL_UNMAPPED,
             PUBLICATION_FAILED,
@@ -1408,7 +1415,8 @@ def parser() -> Parser:
         prog=NAME,
         add_help=False,
         allow_abbrev=False,
-        usage=f"{NAME} [OPTIONS] REF [--pick ALTERNATIVE]...",
+        usage=f"{NAME} [OPTIONS] REF [--pick ALTERNATIVE]...\n"
+        f"       {NAME} --verify FOLDER",
         description=(
             "Bundle the local Markdown closure of one entry reference, "
             "and of each target they dispatch, into validated bundles. Run with "
@@ -1421,7 +1429,6 @@ def parser() -> Parser:
         "-o",
         dest="output",
         metavar="DIR",
-        default=CURRENT_FOLDER,
         help="folder the run's own folder of bundles is written into, made if absent, "
         "swapped in whole; default: the working directory",
     )
@@ -1438,6 +1445,14 @@ def parser() -> Parser:
         default=0,
         help="write the run's ledger.yaml and its digest beside its bundles; "
         "with -c, write the ledger to stdout",
+    )
+    grammar.add_argument(
+        "--verify",
+        dest="verify",
+        metavar="FOLDER",
+        action="append",
+        help="hold one published run folder to its ledger and report each "
+        "source or bundle that differs; publish nothing",
     )
     grammar.add_argument(
         "-d",
@@ -5110,6 +5125,11 @@ def bundle_file(selection: BundleSelection) -> str:
     return selection_name(selection) + BUNDLE_SUFFIX
 
 
+def output_folder(options: argparse.Namespace) -> Path:
+    """The folder -o names, resolved; the working directory where it names none."""
+    return Path(options.output or CURRENT_FOLDER).resolve()
+
+
 def run_folder(output: Path, entry: BundleSelection) -> Path:
     """The run's output path, using its entry's `selection_name` and bundle suffix."""
     return output / (selection_name(entry) + RUN_FOLDER_SUFFIX)
@@ -5240,9 +5260,7 @@ def bundle_one(
     selected = bundle_selection(requested[0], read[requested[0].path].conversion)
     name = bundle_file(selected)
     named = {name: selected}
-    written = run_folder(
-        Path(options.output).resolve(), selected if entry is None else entry
-    )
+    written = run_folder(output_folder(options), selected if entry is None else entry)
     folder = BundleFolder(root.as_posix(), written.as_posix())
 
     def dispatched_file(reference: Reference) -> str:
@@ -5563,6 +5581,8 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
     grammar = parser()
     options = grammar.parse_args(list(arguments))
 
+    if options.verify is not None:
+        return verify(options, reporter)
     if options.ledger > 1:
         raise usage_failure("--ledger is given at most once")
     if options.ledger and options.entry is None:
@@ -5605,7 +5625,7 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
     root = Path.cwd().resolve()
     requested = entered(requested)
 
-    output = Path(options.output).resolve()
+    output = output_folder(options)
     run = run_names(requested[0])
     first = bundle_one(root, requested, options, mapping, run)
     run = run | frozenset(name.strip().casefold() for name in first.selection.presets)
@@ -5669,7 +5689,7 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
         ],
         ()
         if ledger is None or options.check
-        else ((LEDGER_FILE, ledger), (DIGEST_FILE, digest(ledger))),
+        else ((LEDGER_FILE, ledger), (DIGEST_FILE, digest(ledger.encode(ENCODING)))),
     )
     if ledger is not None and options.check:
         publish_encoded(ledger, stdout)
@@ -5701,6 +5721,285 @@ def ledger_text(
                 code=PUBLICATION_FAILED,
             ),
         ) from unwritable
+
+
+REBUILD = "rebuild the bundle set"
+RESTORE = "rebuild the bundle set, or restore the source the ledger records"
+REQUEST = "rebuild the bundle set with --ledger"
+DIGEST_LINE = re.compile(rb"([0-9a-f]{64})  ledger\.yaml\n")
+"""The one line `ledger.digest` writes, its hash captured."""
+
+
+def mismatch(message: str, path: str, remedy: str = REBUILD) -> Diagnostic:
+    """One way a published set differs from its ledger, naming the path it concerns."""
+    return Diagnostic(ERROR, message, code=LEDGER_MISMATCH, source=path, remedy=remedy)
+
+
+def differing(
+    what: str, named: str, path: str, recorded: str, data: bytes, remedy: str
+) -> list[Diagnostic]:
+    """A file whose bytes hash to other than the ledger records, or nothing."""
+    found = hashed(data)
+    if found == recorded:
+        return []
+    return [
+        mismatch(
+            f"the {what} {named!r} differs from the bytes the ledger records: "
+            f"recorded {recorded}, found {found}",
+            path,
+            remedy,
+        )
+    ]
+
+
+def verify(options: argparse.Namespace, reporter: Reporter) -> int:
+    """Hold one published run folder to its ledger, reporting each difference.
+
+    `--verify` names one folder and nothing else, so any option but `-d`
+    beside it is invalid usage. `verified` owns the comparison; each
+    finding is a diagnostic of its own, and any finding returns the
+    input-failure status.
+    """
+    beside = [
+        name
+        for name, given in (
+            ("an entry reference", options.entry is not None),
+            ("--pick", bool(options.pick)),
+            ("--ledger", bool(options.ledger)),
+            ("-c", options.check),
+            ("-o", options.output is not None),
+            ("--budget", bool(options.budgets)),
+            ("--presets", options.presets is not None),
+            ("-C", options.codes),
+            ("-v", options.version),
+            ("-h", options.help),
+        )
+        if given
+    ]
+    if len(options.verify) > 1:
+        raise usage_failure("--verify names one published folder; give it once")
+    if beside:
+        raise usage_failure(
+            f"--verify names one published folder, and {', '.join(beside)} "
+            f"was given beside it"
+        )
+    found = verified(Path.cwd().resolve(), options.verify[0])
+    for one in found:
+        reporter.emit(one)
+    return INPUT_FAILURE if found else SUCCESS
+
+
+def verified(root: Path, folder: str) -> list[Diagnostic]:
+    """Each way the run folder `folder` names differs from the ledger inside it.
+
+    The digest is read first, held to the one line `ledger.digest` writes,
+    and the ledger's bytes held to it; a ledger that differs from its
+    digest, or stands with none, is not read.
+    `ledger.read` then holds the ledger to its schema before any other
+    file is opened. `held_sources` and `held_bundles` compare the rest.
+    Each path is named from the working directory `root`.
+    """
+    named = os.path.normpath(folder)
+    at = root / named
+    ledger_path = posixpath.join(named, LEDGER_FILE)
+    if not at.is_dir():
+        return [
+            Diagnostic(
+                ERROR,
+                f"{named!r} names no folder, so no ledger records a set there",
+                code=LEDGER_NOT_FOUND,
+                source=named,
+                remedy="name the folder a run published its bundles into",
+            )
+        ]
+    digest_path = posixpath.join(named, DIGEST_FILE)
+    try:
+        line = read_source(at, DIGEST_FILE)
+    except Absent:
+        if not (at / LEDGER_FILE).exists():
+            return [
+                Diagnostic(
+                    ERROR,
+                    f"the folder {named!r} holds no {LEDGER_FILE}, so nothing "
+                    f"records what it was built from",
+                    code=LEDGER_NOT_FOUND,
+                    source=ledger_path,
+                    remedy=REQUEST,
+                )
+            ]
+        return [
+            mismatch(
+                f"the folder {named!r} holds a ledger and no {DIGEST_FILE}, so "
+                f"nothing holds the ledger to the bytes that were written",
+                digest_path,
+                REQUEST,
+            )
+        ]
+    except (Unreadable, OSError) as refused:
+        return [
+            mismatch(
+                f"the digest {digest_path!r} cannot be read as a regular file: "
+                f"{refused}",
+                digest_path,
+            )
+        ]
+    recorded = DIGEST_LINE.fullmatch(line)
+    if recorded is None:
+        return [
+            mismatch(
+                f"the digest {digest_path!r} is not the one line sha256sum writes "
+                f"for {LEDGER_FILE}",
+                digest_path,
+                REQUEST,
+            )
+        ]
+    try:
+        data = read_source(at, LEDGER_FILE)
+    except Absent:
+        return [
+            Diagnostic(
+                ERROR,
+                f"the folder {named!r} holds no {LEDGER_FILE}, so nothing records "
+                f"what it was built from",
+                code=LEDGER_NOT_FOUND,
+                source=ledger_path,
+                remedy=REQUEST,
+            )
+        ]
+    except (Unreadable, OSError) as refused:
+        return [
+            mismatch(
+                f"the ledger {ledger_path!r} cannot be read as a regular file: "
+                f"{refused}",
+                ledger_path,
+            )
+        ]
+    if line != digest(data).encode(ENCODING):
+        return [
+            mismatch(
+                f"the ledger {ledger_path!r} differs from the digest written with "
+                f"it: recorded {recorded[1].decode(ENCODING)}, found {hashed(data)}",
+                ledger_path,
+            )
+        ]
+    try:
+        ledger = read_ledger(decode(data))
+    except (UnicodeDecodeError, Illegible) as illegible:
+        reason = (
+            f"is not {ENCODING.upper()}"
+            if isinstance(illegible, UnicodeDecodeError)
+            else str(illegible)
+        )
+        return [
+            mismatch(
+                f"the ledger {ledger_path!r} {reason}",
+                ledger_path,
+                "verify the set with the build that wrote it, or rebuild it",
+            )
+        ]
+    return [
+        *held_sources(root, ledger["sources"]),
+        *held_bundles(at, named, ledger["bundles"]),
+    ]
+
+
+def held_sources(root: Path, rows: Sequence[Mapping[str, Any]]) -> list[Diagnostic]:
+    """Each source the ledger names whose bytes differ, in the ledger's order.
+
+    A source is read from the working directory `root` as the build reads
+    one, through `access.read_source`, walking any parent segments as the
+    build walked them: an absolute path or one reaching its file through a
+    symbolic link is refused with the build's own code, and a path no file
+    system can name is refused as an access fault.
+    """
+    found: list[Diagnostic] = []
+    for row in rows:
+        path, recorded = row["path"], row["sha256"]
+        try:
+            data = read_source(root, path)
+        except Outside:
+            found.append(
+                Diagnostic(
+                    ERROR,
+                    f"the source {path!r} the ledger records is an absolute path, "
+                    f"which the working directory cannot contain",
+                    code=SOURCE_OUTSIDE_ROOT,
+                    source=path,
+                    remedy="verify the set from the working directory it was built in",
+                )
+            )
+        except Symlinked as linked:
+            found.append(
+                Diagnostic(
+                    ERROR,
+                    f"the source {path!r} the ledger records is reached through "
+                    f"{linked}, a symbolic link",
+                    code=SOURCE_SYMLINK,
+                    source=path,
+                    remedy=RESTORE,
+                )
+            )
+        except Absent:
+            found.append(
+                mismatch(
+                    f"the source {path!r} is not where the ledger records it: "
+                    f"recorded {recorded}",
+                    path,
+                    RESTORE,
+                )
+            )
+        except (OSError, ValueError) as error:
+            found.append(
+                Diagnostic(
+                    ERROR,
+                    f"the source {path!r} cannot be read: {error}",
+                    code=SOURCE_ACCESS,
+                    source=path,
+                    remedy="check source permissions",
+                )
+            )
+        else:
+            found.extend(differing("source", path, path, recorded, data, RESTORE))
+    return found
+
+
+def held_bundles(
+    at: Path, named: str, rows: Sequence[Mapping[str, Any]]
+) -> list[Diagnostic]:
+    """The folder's bundles against the ledger's list, in both directions.
+
+    Each bundle the ledger names is read from the folder `at` as a regular
+    file, in the ledger's order; then each file the folder holds that the
+    ledger names neither as a bundle nor as itself or its digest, in name
+    order. `named` is the folder as the working directory names it.
+    """
+    found: list[Diagnostic] = []
+    listed = {row["file"] for row in rows}
+    for row in rows:
+        file, recorded = row["file"], row["sha256"]
+        path = posixpath.join(named, file)
+        try:
+            data = read_source(at, file)
+        except (Unreadable, OSError, ValueError):
+            found.append(
+                mismatch(
+                    f"the bundle {file!r} is not in the folder the ledger records "
+                    f"it in, as a regular file: recorded {recorded}",
+                    path,
+                )
+            )
+        else:
+            found.extend(differing("bundle", file, path, recorded, data, REBUILD))
+    for name in sorted(os.listdir(at)):
+        if name not in listed and name not in (LEDGER_FILE, DIGEST_FILE):
+            found.append(
+                mismatch(
+                    f"the file {name!r} is in the folder and the ledger records no "
+                    f"bundle of that name",
+                    posixpath.join(named, name),
+                )
+            )
+    return found
 
 
 def main(

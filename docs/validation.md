@@ -73,7 +73,7 @@ Diagnostics go to standard error. `-d json` emits one JSON object per line, and 
 
 ## What a run refuses
 
-Each check below ends the run before anything is written, under the code it names. The fixture corpus's [catalogues](../fixtures/README.md#the-catalogues) state the [design](https://github.com/m2ux/prosiform/blob/cce5c1dfdb6e73bb9045aa41c34a3acd1fbb5fe2/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) clause behind each code.
+Each check below ends the run before anything is written, under the code it names. The fixture corpus's [catalogues](../fixtures/README.md#the-catalogues) state the [design](https://github.com/m2ux/prosiform/blob/8e5b00638cb88704adf6a640aec717fdaefda3c2/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) clause behind each code.
 
 | Check | Code | Exit |
 | --- | --- | --- |
@@ -107,6 +107,20 @@ Each check below ends the run before anything is written, under the code it name
 A run that publishes may warn: `W_COINCIDENT_HEADING`, `W_COMPOSE_SELF`, `W_DISPATCH_DEPTH`, `W_DISPATCH_SELF`, `W_EARLIER_SET_RETAINED`, `W_EMPTY_SECTION`, `W_PRESET_UNUSED`, `W_RESOURCE_PORTABILITY`, `W_SUBST_UNUSED` and `W_SUBST_USED`, each stating the condition the catalogue names. `W_SUBST_USED` names a stub's pair alone, since every other pair routes, as [the substitution mapping](selection.md#the-substitution-mapping) states.
 
 For `E_STUB_OFF_ENTRY`, select the trial stub on the initial entry reference and let bundled or dispatched sources consume that map. A bundled source's declaration can remain inactive; remove the explicit nested selection, rather than deleting the declaration. [Presets in force](selection.md#presets-in-force) owns this boundary. The [off-entry refusal fixture](../fixtures/run-substitution-refusals/same-source-dispatch-stub/manifest.toml) observes exit `1` and no publication; the [inactive-wrapper fixture](../fixtures/run-substitution-scope/inactive-wrapper-workflow/manifest.toml) observes the valid wrapper arrangement.
+
+## What verification reports
+
+`pf --verify FOLDER` holds a published run folder to its ledger and writes nothing, as [Bundles](bundles.md#verifying-a-published-set) states. Each finding is a diagnostic of its own naming the path it concerns, and any finding exits `1`; an unchanged set exits `0` with both streams empty.
+
+| Finding | Code | Exit |
+| --- | --- | --- |
+| `--verify` given twice, or beside an entry or any option but `-d` | `E_INVALID_USAGE` | `2` |
+| A folder holding no `ledger.yaml`, or a name that is no folder | `E_LEDGER_NOT_FOUND` | `1` |
+| A digest that is not the one line `sha256sum` writes for the ledger; a ledger differing from its digest, or standing without one; a ledger that does not parse, states another schema, departs from it, or names one bundle or source twice | `E_LEDGER_MISMATCH` | `1` |
+| A source or bundle whose bytes differ from the ledger's, one the ledger names that is absent, or a file in the folder the ledger does not name | `E_LEDGER_MISMATCH` | `1` |
+| An absolute source path | `E_SOURCE_OUTSIDE_ROOT` | `1` |
+| A source reached through a symbolic link | `E_SOURCE_SYMLINK` | `1` |
+| A source that cannot be opened or read | `E_SOURCE_ACCESS` | `1` |
 
 ## Budgets
 

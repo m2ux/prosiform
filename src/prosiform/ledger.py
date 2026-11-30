@@ -1,12 +1,15 @@
-"""Project one build's captured records into its ledger, and serialize it.
+"""Project one build's captured records into its ledger, serialize it, and read it.
 
 `project` reads the bundles a run built, the sources it captured and its
 invocation, and returns the ledger as data; `serialize` writes that data
 as the ledger's YAML text, and `digest` the checksum line published
 beside it. Neither reads rendered Markdown: every value comes from the
-capture and provenance records `cli.Bundled` retains.
+capture and provenance records `cli.Bundled` retains. `read` takes a
+published ledger's text back as data, held to the schema this build
+writes.
 """
 
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from importlib.metadata import version
@@ -29,8 +32,8 @@ from prosiform.closure import (
     matching_presets,
 )
 from prosiform.dispatch import Dispatched
-from prosiform.limits import BUDGETS, Limits
-from prosiform.metadata import DEFAULT, Conversion
+from prosiform.limits import BUDGETS, NESTING, Limits
+from prosiform.metadata import DEFAULT, Conversion, InvalidMetadata, loaded
 from prosiform.provenance import Deferral, Range, Record
 from prosiform.source import ENCODING, Capture, hashed
 from prosiform.tags import names as tag_names
@@ -629,10 +632,323 @@ def serialize(ledger: CommentedMap) -> str:
     return out.getvalue()
 
 
-def digest(ledger: str) -> str:
-    """The ledger's digest line, in the format `sha256sum` writes.
+def digest(ledger: bytes) -> str:
+    """The digest line of the ledger's bytes, in the format `sha256sum` writes.
 
     The ledger's SHA-256 in lowercase hexadecimal, two spaces, the
     ledger's file name and a line feed.
     """
-    return f"{hashed(ledger.encode(ENCODING))}  {LEDGER_FILE}\n"
+    return f"{hashed(ledger)}  {LEDGER_FILE}\n"
+
+
+class Illegible(Exception):
+    """A ledger this build does not read; the message states why."""
+
+
+class Shape:
+    """What one value of a ledger must be, as the ledger schema states it."""
+
+    def fault(self, value: Any, at: str) -> str | None:
+        """Where and how `value`, standing at `at`, departs from the shape."""
+        raise NotImplementedError
+
+
+def kind_fault(value: Any, at: str, wanted: type, noun: str) -> str | None:
+    """A value that is not of the wanted type; a boolean is never an integer."""
+    if isinstance(value, wanted) and not (wanted is int and isinstance(value, bool)):
+        return None
+    return f"{at} is not {noun}"
+
+
+def numeric(value: Any) -> bool:
+    """Whether a value is a number, which a boolean never is."""
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
+def integral(value: Any) -> bool:
+    """Whether a value is an integer as JSON Schema counts one: any number
+    with no fractional part, `1.0` among them."""
+    return numeric(value) and (not isinstance(value, float) or value.is_integer())
+
+
+@dataclass(frozen=True)
+class Text(Shape):
+    """A string, at least `least` characters long, matching `pattern` where given.
+
+    The pattern is searched for, as a JSON Schema `pattern` is.
+    """
+
+    least: int = 1
+    pattern: str | None = None
+
+    def fault(self, value: Any, at: str) -> str | None:
+        wrong = kind_fault(value, at, str, "a string")
+        if wrong is not None:
+            return wrong
+        if len(value) < self.least:
+            return f"{at} is empty"
+        if self.pattern is not None and re.search(self.pattern, value) is None:
+            return f"{at} does not match {self.pattern}"
+        return None
+
+
+@dataclass(frozen=True)
+class Whole(Shape):
+    """An integer, as `integral` counts one, no less than `least`."""
+
+    least: int
+
+    def fault(self, value: Any, at: str) -> str | None:
+        if not integral(value):
+            return f"{at} is not an integer"
+        return f"{at} is less than {self.least}" if value < self.least else None
+
+
+@dataclass(frozen=True)
+class Exactly(Shape):
+    """One value and no other: a number of equal value, or a string equal to it.
+
+    A number equals another of equal value whatever its notation, as
+    JSON Schema's `const` decides, and a boolean is never a number.
+    """
+
+    value: Any
+
+    def fault(self, value: Any, at: str) -> str | None:
+        alike = (
+            numeric(value) if numeric(self.value) else type(value) is type(self.value)
+        )
+        if alike and value == self.value:
+            return None
+        return f"{at} is not {self.value!r}"
+
+
+@dataclass(frozen=True)
+class OneOf(Shape):
+    """One of the named strings."""
+
+    values: tuple[str, ...]
+
+    def fault(self, value: Any, at: str) -> str | None:
+        if isinstance(value, str) and value in self.values:
+            return None
+        return f"{at} is none of {', '.join(self.values)}"
+
+
+@dataclass(frozen=True)
+class Items(Shape):
+    """A list of values of one shape, holding `least` to `most` of them."""
+
+    of: Shape
+    least: int = 0
+    most: int | None = None
+
+    def fault(self, value: Any, at: str) -> str | None:
+        wrong = kind_fault(value, at, list, "a list")
+        if wrong is not None:
+            return wrong
+        if len(value) < self.least or (
+            self.most is not None and len(value) > self.most
+        ):
+            return f"{at} holds {len(value)} items"
+        return next(
+            (
+                found
+                for index, item in enumerate(value)
+                if (found := self.of.fault(item, f"{at}[{index}]")) is not None
+            ),
+            None,
+        )
+
+
+@dataclass(frozen=True)
+class Each(Shape):
+    """A mapping whose every value is of one shape, under any key."""
+
+    of: Shape
+
+    def fault(self, value: Any, at: str) -> str | None:
+        wrong = kind_fault(value, at, dict, "a mapping")
+        if wrong is not None:
+            return wrong
+        return next(
+            (
+                found
+                for key, item in value.items()
+                if (found := self.of.fault(item, f"{at}.{key}")) is not None
+            ),
+            None,
+        )
+
+
+@dataclass(frozen=True)
+class Fields(Shape):
+    """A mapping holding each `required` key, any `optional` one, and no other."""
+
+    required: Mapping[str, Shape]
+    optional: Mapping[str, Shape] | None = None
+
+    def fault(self, value: Any, at: str) -> str | None:
+        wrong = kind_fault(value, at, dict, "a mapping")
+        if wrong is not None:
+            return wrong
+        allowed = {**self.required, **(self.optional or {})}
+        for key in self.required:
+            if key not in value:
+                return f"{at} has no {key}"
+        for key, item in value.items():
+            shape = allowed.get(key) if isinstance(key, str) else None
+            if shape is None:
+                return f"{at} holds {key!r}, which the schema does not state"
+            found = shape.fault(item, f"{at}.{key}")
+            if found is not None:
+                return found
+        return None
+
+
+NAME = Text()
+HASH = Text(pattern="^[0-9a-f]{64}$")
+BUNDLE_FILE = Text(pattern="^[^/]+\\.bundle\\.md$")
+NAMES = Items(NAME)
+IMPORTS = Items(Fields({"document": NAME, "preset": NAME}))
+ALSO = Items(Fields({"declared": NAME, "preset": NAME}, {"imports": IMPORTS}))
+
+SHAPE = Fields(
+    {
+        "schema": Exactly(SCHEMA),
+        "build": Fields({"tool": Exactly(TOOL), "version": NAME, "profile": NAME}),
+        "invocation": Fields(
+            {"entry": NAME, "picks": NAMES, "budgets": Each(Whole(1))}
+        ),
+        "sources": Items(
+            Fields({"path": NAME, "sha256": HASH, "use": OneOf((CONTENT, METADATA))}),
+            least=1,
+        ),
+        "bundles": Items(
+            Fields(
+                {
+                    "file": BUNDLE_FILE,
+                    "sha256": HASH,
+                    "role": OneOf((ENTRY, DISPATCHED)),
+                    "document": NAME,
+                    "selected": NAMES,
+                    "content": Items(
+                        Fields(
+                            {
+                                "source": NAME,
+                                "lines": Items(Whole(1), least=2, most=2),
+                                "presets": Items(NAME, least=1),
+                            },
+                            {
+                                "group": Fields({"name": NAME, "depth": Whole(1)}),
+                                "choices": Items(
+                                    Fields({"alternative": NAME}, {"group": NAME})
+                                ),
+                            },
+                        )
+                    ),
+                },
+                {
+                    "level": NAME,
+                    "model": NAME,
+                    "substitutions": Items(
+                        Fields(
+                            {
+                                "key": NAME,
+                                "substitute": NAME,
+                                "kind": OneOf((ROUTING, STAND_IN)),
+                                "declared": NAME,
+                                "preset": NAME,
+                                "scope": OneOf((DOCUMENT_SCOPE, RUN_SCOPE)),
+                            },
+                            {"imports": IMPORTS, "also": ALSO},
+                        )
+                    ),
+                    "briefs": Items(Fields({"target": NAME, "section": NAME})),
+                    "dispatches": Items(
+                        Fields(
+                            {"target": NAME, "source": NAME, "title": Text(least=0)},
+                            {
+                                "level": NAME,
+                                "model": NAME,
+                                "bundle": BUNDLE_FILE,
+                                "choices": Items(
+                                    Fields(
+                                        {
+                                            "alternative": NAME,
+                                            "states": NAME,
+                                            "bundle": BUNDLE_FILE,
+                                        },
+                                        {"group": NAME},
+                                    )
+                                ),
+                            },
+                        )
+                    ),
+                    "deferrals": Items(
+                        Fields(
+                            {
+                                "target": NAME,
+                                "source": NAME,
+                                "carries": NAMES,
+                                "published": NAME,
+                            }
+                        )
+                    ),
+                },
+            ),
+            least=1,
+        ),
+    },
+    {
+        "levels": Items(
+            Fields(
+                {"name": NAME, "model": NAME, "declared": NAME, "preset": NAME},
+                {"imports": IMPORTS, "also": ALSO},
+            )
+        ),
+        "stubs": Items(Fields({"name": NAME, "states": NAME, "declared": NAME})),
+    },
+)
+"""Schema `1`, the ledger schema published beside the corpus, as this build reads it."""
+
+
+def twice(rows: Sequence[Mapping[str, Any]], key: str) -> str | None:
+    """The first value of `key` two rows hold, if any does."""
+    seen: set[str] = set()
+    for row in rows:
+        if row[key] in seen:
+            return str(row[key])
+        seen.add(row[key])
+    return None
+
+
+def read(text: str) -> dict[str, Any]:
+    """One ledger's text as data, held to schema `1`.
+
+    The text is read under the rules a source's frontmatter is read by,
+    as `metadata.loaded` applies them, within the default nesting budget.
+    A ledger stating another schema number, departing from `SHAPE`, or
+    naming one bundle file or one source path twice raises `Illegible`.
+    """
+    try:
+        data = loaded(text, file=LEDGER_FILE, max_depth=NESTING.default)
+    except InvalidMetadata as invalid:
+        raise Illegible(
+            f"is not YAML the frontmatter's rules admit: {invalid}"
+        ) from invalid
+    if isinstance(data, dict) and "schema" in data and data["schema"] != SCHEMA:
+        raise Illegible(
+            f"states schema {data['schema']!r}, and this build reads schema {SCHEMA}"
+        )
+    found = SHAPE.fault(data, "the ledger")
+    if found is not None:
+        raise Illegible(f"departs from schema {SCHEMA}: {found}")
+    assert isinstance(data, dict)
+    bundle_named = twice(data["bundles"], "file")
+    if bundle_named is not None:
+        raise Illegible(f"names the bundle {bundle_named!r} twice")
+    source_named = twice(data["sources"], "path")
+    if source_named is not None:
+        raise Illegible(f"names the source {source_named!r} twice")
+    return data

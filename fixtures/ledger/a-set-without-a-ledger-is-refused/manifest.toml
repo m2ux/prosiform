@@ -1,0 +1,18 @@
+description = "A run folder published without a ledger is refused, as nothing records what it was built from."
+
+clauses = [
+  "Verification — Reports",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--verify", "bundles/entry-recorded.bundles"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_LEDGER_NOT_FOUND"
+source = "bundles/entry-recorded.bundles/ledger.yaml"
+message_contains = ["holds no ledger.yaml"]
