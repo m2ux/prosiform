@@ -12,6 +12,8 @@ It is the first point an operator can request a ledger, so it also reconciles wh
 
 | Artifact | What it holds |
 | --- | --- |
+| [w02.md](w02.md) | The planned work item, populated for this delivery |
+| [validation.md](validation.md) | Each test's result at the tested head, `make check`, the cross-family review, each reconciled finding and the change list |
 
 ## Links
 
