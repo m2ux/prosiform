@@ -12,6 +12,8 @@ These facts are dropped before the ledger can read them today: dispatch hops are
 
 | Artifact | What it holds |
 | --- | --- |
+| [w05.md](w05.md) | The task's scope, design, declared files, review and checks |
+| [validation.md](validation.md) | Each test's result at the tested head, `make check`, and the findings W02 reconciles |
 
 ## Links
 
