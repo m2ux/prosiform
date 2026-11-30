@@ -45,3 +45,5 @@ Over `1e8538e0d`. Verdict: ACCEPT. A and B correct; the first pass's fixes intac
 | W02 work item's Component line adds the files the work also changed: `diagnostics.py`, four existing test modules, `docs/sources.md`, `docs/architecture.md`, the pinned product documents, `fixtures/README.md` and `fixtures/manifest.schema.json` | Folded work | Applied |
 | Epic #869 row W02 links the delivering pull request | — | Applied by Sync Epic |
 | AC3, AC4, AC6 ticks and W02 Done | — | Held for the coordinator |
+| Arising issue [#918](https://github.com/m2ux/prosiform/issues/918): the stated order of declaration and fragment refusals (finding F8, predating this unit) | Arising issue | Applied |
+| Placement of #918 on a board or initiative (Hoist Mode) | — | Held for the coordinator |
