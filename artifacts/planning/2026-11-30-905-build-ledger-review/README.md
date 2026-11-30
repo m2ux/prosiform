@@ -15,6 +15,7 @@ The architecture overview follows the exact integration head and the measured mo
 | [architecture-overview.md](architecture-overview.md) | Measured structure, the publish and verify flows, and the reading order for the review head |
 | [agent-review.json](agent-review.json) | The exact-head integration review record: scope, criteria, validation and findings |
 | [fix-2/validation.md](fix-2/validation.md) | Each second-review finding's fix, its test and result, for fix pull request #911 |
+| [fix-3/validation.md](fix-3/validation.md) | The re-review's source-order fix, its fixtures and results, for fix pull request #912 |
 
 ## Links
 
