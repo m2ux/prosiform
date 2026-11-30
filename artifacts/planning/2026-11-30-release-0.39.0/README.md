@@ -4,4 +4,4 @@
 
 ## Release State
 
-Release branch release/v0.39.0 at 8cb6208996286f23b1857ebcaf5e15e04b51979c awaits the user's merge into main. No tag names 0.39.0 yet.
+Release branch release/v0.39.0 at 8cb6208996286f23b1857ebcaf5e15e04b51979c is [PR #914](https://github.com/m2ux/prosiform/pull/914), awaiting the user's merge into main. No tag names 0.39.0 yet.
