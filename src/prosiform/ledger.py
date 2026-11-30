@@ -42,6 +42,7 @@ from prosiform.metadata import DEFAULT, Conversion, InvalidMetadata, loaded
 from prosiform.profile import parse
 from prosiform.provenance import (
     FILENAME_WRAPPER,
+    MEMBER_OVERVIEW,
     Deferral,
     Generated,
     Located,
@@ -67,6 +68,9 @@ LEDGER_FILE = "ledger.yaml"
 """The ledger's name within the run's folder."""
 
 DIGEST_FILE = f"{LEDGER_FILE}.sha256"
+
+TITLE_HOLDERS = (FILENAME_WRAPPER, MEMBER_OVERVIEW)
+"""The generated headings that absorb a document's title."""
 """The ledger digest's name within the run's folder."""
 
 ENTRY = "entry"
@@ -221,30 +225,37 @@ def replaced_headings(
 
     Such a heading carries no range, and its links are read under the
     selection it belongs to. The writer's `bundle.document_title` is one
-    where the file heading answers its fragment, as `bundle.file_group`
-    records an absorbed title. A composed copy's opening heading, which
-    the copy replaces, is the heading region standing before the copy's
-    first carried range.
+    where a heading `TITLE_HOLDERS` names answers its fragment, as
+    `bundle.file_group` and `grouping.overview` record an absorbed title.
+    A composed copy's opening heading, which the copy replaces, is the
+    heading region standing before that copy's first carried range and
+    carried by no range of that copy.
     """
     found: list[tuple[Token, frozenset[str] | None]] = []
-    carried_maps = [list(part.lines) for part in held]
+    copies: dict[tuple[Placing, frozenset[str] | None], list[list[int]]] = {}
+    for part in held:
+        copies.setdefault((part.placing, part.selecting), []).append(list(part.lines))
     title = document_title(tokens)
-    if title is not None and title.map not in carried_maps:
+    own = [
+        lines
+        for (placing, _tags), held_lines in copies.items()
+        if not placing
+        for lines in held_lines
+    ]
+    if title is not None and title.map not in own:
         fragment = (writer, source_fragments(tokens)[id(title)])
         if any(
             isinstance(heading, Generated)
-            and heading.kind == FILENAME_WRAPPER
+            and heading.kind in TITLE_HOLDERS
             and fragment in heading.answers
             for record in one.records
-            for heading in record.headings
+            for heading in (*record.headings, *record.parts)
         ):
             found.append((title, None))
-    copies: dict[tuple[Placing, frozenset[str] | None], int] = {}
-    for part in held:
-        if part.composed:
-            key = (part.placing, part.selecting)
-            copies[key] = min(copies.get(key, part.lines[0]), part.lines[0])
-    for (_placing, selecting), start in copies.items():
+    for (placing, selecting), carried_lines in copies.items():
+        if not placing:
+            continue
+        start = min(lines[0] for lines in carried_lines)
         before = [
             region
             for region in source_regions(tokens)
@@ -253,7 +264,7 @@ def replaced_headings(
         if (
             before
             and before[-1].type == HEADING_OPEN
-            and before[-1].map not in carried_maps
+            and before[-1].map not in carried_lines
         ):
             found.append((before[-1], selecting))
     return found
