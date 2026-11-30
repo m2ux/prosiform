@@ -38,7 +38,7 @@ from prosiform.dispatch import Dispatched, links_in, region_of
 from prosiform.limits import BUDGETS, NESTING, Limits
 from prosiform.metadata import DEFAULT, Conversion, InvalidMetadata, loaded
 from prosiform.profile import parse
-from prosiform.provenance import Deferral, Located, Range, Record
+from prosiform.provenance import Deferral, Located, Preamble, Range, Record
 from prosiform.source import ENCODING, Capture, hashed
 from prosiform.tags import names as tag_names
 from prosiform.tags import picks
@@ -207,8 +207,9 @@ def written_links(
 ) -> list[tuple[Located, tuple[str, ...]]]:
     """Each link one writer's carried regions write, with the documents it includes.
 
-    Each region the bundle carries of the writer is read by
-    `dispatch.links_in`, under the nesting budget the run read it by.
+    Each region the bundle carries of the writer, a `provenance.Preamble`
+    aside since a preamble is context its links reach nothing from, is
+    read by `dispatch.links_in`, under the nesting budget the run read it by.
     A link `closure.withholding` recognizes includes nothing; any other
     is resolved by `closure.inside` under the mapping its region's
     selection takes, as the bundle resolved it, and a link no document
@@ -217,7 +218,12 @@ def written_links(
     carries them. Links stand in source order. A writer the bundle
     carries no region of writes none here.
     """
-    regions = [part for record in one.records for part in parts(record)]
+    regions = [
+        part
+        for record in one.records
+        for part in parts(record)
+        if not isinstance(part, Preamble)
+    ]
     if not any(part.path == writer for part in regions):
         return []
     source = one.read[writer]
