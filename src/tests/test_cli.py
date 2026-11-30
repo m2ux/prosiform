@@ -275,6 +275,7 @@ def test_the_help_response_shows_usage_defaults_and_exit_statuses() -> None:
     assert run.status == SUCCESS
     assert run.stdout.startswith("usage: pf [OPTIONS] REF [--pick ALTERNATIVE]")
     assert "default text" in run.stdout
+    assert "--ledger" in run.stdout
     assert "exit statuses:" in run.stdout
     for status in ("0", "1", "2", "3", "4"):
         assert f"\n  {status}  " in run.stdout
@@ -455,6 +456,29 @@ def test_long_options_are_invalid_usage(option: str) -> None:
     assert run.status == USAGE_FAILURE
     assert INVALID_USAGE in run.stderr
     assert run.bundle == ""
+
+
+@pytest.mark.parametrize(
+    ("arguments", "named"),
+    [
+        (("--ledger", "--ledger", "guide.md"), "at most once"),
+        (("--ledger",), "names no entry reference"),
+        (("--ledger", "-v"), "names no entry reference"),
+        (("--ledger", "-C"), "names no entry reference"),
+        (("--ledger", "-h"), "names no entry reference"),
+        (("--ledger", "--presets", "guide.md"), "names no entry reference"),
+    ],
+)
+def test_a_ledger_beside_no_entry_or_named_twice_is_invalid_usage(
+    root: Path, arguments: tuple[str, ...], named: str
+) -> None:
+    run = invoke("-d", "json", *arguments, cwd=root)
+    assert run.status == USAGE_FAILURE
+    [diagnostic] = run.diagnostics()
+    assert diagnostic["code"] == INVALID_USAGE
+    assert named in diagnostic["message"]
+    assert run.stdout == ""
+    assert run.bundles == {}
 
 
 @pytest.mark.parametrize("budget", BUDGETS, ids=lambda budget: budget.name)

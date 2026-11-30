@@ -521,7 +521,7 @@ def test_each_bundle_records_the_substitutions_it_used_with_their_scope(
     assert built.status == cli.SUCCESS, built.stderr
     first, worker = built.bundles
     tool = Substituted(
-        "tool.md", "fixture.md", "routing", "entry.md", ("shared",), "run", "run"
+        "tool.md", "fixture.md", "routing", "entry.md", ("shared",), "run"
     )
     notes = Substituted(
         "notes.md",
@@ -529,7 +529,6 @@ def test_each_bundle_records_the_substitutions_it_used_with_their_scope(
         "routing",
         "entry.md",
         ("default",),
-        "document",
         "document",
     )
     assert substitutions(first, first) == [tool, notes]
@@ -542,6 +541,7 @@ def test_each_bundle_records_the_substitutions_it_used_with_their_scope(
             "kind": one.kind,
             "declared": one.declared,
             "preset": one.presets[0],
+            "scope": one.scope,
         }
         for one in (tool, notes)
     ]
@@ -558,7 +558,6 @@ def test_each_bundle_records_the_substitutions_it_used_with_their_scope(
             "entry.md",
             ("recorded",),
             "run",
-            "run",
         )
     ]
     small = Substituted(
@@ -567,7 +566,6 @@ def test_each_bundle_records_the_substitutions_it_used_with_their_scope(
         "routing",
         "worker.md",
         ("small",),
-        "document",
         "document",
     )
     for one, picked in ((alpha, "alpha"), (beta, "beta")):
@@ -578,7 +576,6 @@ def test_each_bundle_records_the_substitutions_it_used_with_their_scope(
                 "routing",
                 "worker.md",
                 (picked,),
-                "document",
                 "document",
             ),
             small,

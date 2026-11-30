@@ -158,7 +158,8 @@ class Deferral:
 
     `at` identifies the written link and so its source, `target` the
     document and section it defers, `carries` the run's names its title
-    gains, and `published` the link as the bundle publishes it.
+    gains, and `published` the link written as a Markdown link: its
+    label's text, the destination and title the bundle publishes.
     """
 
     at: Located

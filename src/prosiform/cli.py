@@ -155,6 +155,16 @@ from prosiform.dispatch import (
 )
 from prosiform.entry import NotOneLink, published
 from prosiform.grouping import member_headings, merged, prepared
+from prosiform.ledger import (
+    DIGEST_FILE,
+    LEDGER_FILE,
+    Invocation,
+    Undeclared,
+    Unrecorded,
+    digest,
+    project,
+    serialize,
+)
 from prosiform.limits import (
     BUDGETS,
     EXPANSION_DEPTH,
@@ -1422,6 +1432,14 @@ def parser() -> Parser:
         help="discover, bundle, validate; publish nothing; accepts -o",
     )
     grammar.add_argument(
+        "--ledger",
+        dest="ledger",
+        action="count",
+        default=0,
+        help="write the run's ledger.yaml and its digest beside its bundles; "
+        "with -c, write the ledger to stdout",
+    )
+    grammar.add_argument(
         "-d",
         dest="diagnostics",
         choices=FORMATS,
@@ -2643,7 +2661,10 @@ def deferral(
     `composition.Composing.activation` records. `closure.withholding_target`
     resolves the target, `closure.carried_names` supplies the run's names
     its title gains, `closure.deferred_title` the title and
-    `closure.rebased` the published path.
+    `closure.rebased` the published path. The link is written in one
+    Markdown form: the label's text with each backslash and bracket
+    escaped, the rebased destination, and the title double-quoted with
+    each backslash and quote escaped, so the link reads back as one link.
     """
     if not deferred(one.opening) or directive(one.opening):
         return None
@@ -2659,13 +2680,19 @@ def deferral(
         return None
     names = carried_names(found, conversions)
     title = deferred_title(one.title, names)
-    suffix = "" if title is None else f' "{title}"'
+    suffix = "" if title is None else f' "{escaped_text(title, chr(34))}"'
+    label = escaped_text(one.text, "[]")
     return Deferral(
         one.at,
         (found.path, found.fragment),
         names,
-        f"[{one.text}]({rebased(found, one.destination, folder)}{suffix})",
+        f"[{label}]({rebased(found, one.destination, folder)}{suffix})",
     )
+
+
+def escaped_text(text: str, special: str) -> str:
+    """Text with each backslash and each character of `special` backslash-escaped."""
+    return "".join(f"\\{one}" if one == "\\" or one in special else one for one in text)
 
 
 def published_deferrals(
@@ -4776,16 +4803,44 @@ def publish(text: str, stream: IO[str]) -> None:
         stream.write(text)
         stream.flush()
     except OSError as refused:
-        if stream is sys.stdout:
-            sys.stdout = open(os.devnull, "w")
-        raise Failure(
-            PUBLICATION_FAILURE,
-            Diagnostic(
-                ERROR,
-                f"standard output refused the response: {refused}",
-                code=PUBLICATION_FAILED,
-            ),
-        ) from refused
+        raise refused_output(stream, refused) from refused
+
+
+def publish_encoded(text: str, stream: IO[str]) -> None:
+    """Write one response to standard output as its UTF-8 bytes.
+
+    A stream over a binary buffer takes the bytes whatever its own
+    encoding and newline translation, so the response is the same bytes
+    a file holding it carries. A stream without one takes the text.
+    """
+    buffer = getattr(stream, "buffer", None)
+    if buffer is None:
+        publish(text, stream)
+        return
+    try:
+        stream.flush()
+        buffer.write(text.encode(ENCODING))
+        buffer.flush()
+    except OSError as refused:
+        raise refused_output(stream, refused) from refused
+
+
+def refused_output(stream: IO[str], refused: OSError) -> Failure:
+    """Standard output refusing a response, as a publication failure.
+
+    The refusing stream is replaced by the null device, so the run's
+    exit does not write to it again.
+    """
+    if stream is sys.stdout:
+        sys.stdout = open(os.devnull, "w")
+    return Failure(
+        PUBLICATION_FAILURE,
+        Diagnostic(
+            ERROR,
+            f"standard output refused the response: {refused}",
+            code=PUBLICATION_FAILED,
+        ),
+    )
 
 
 @dataclass(frozen=True)
@@ -4806,6 +4861,7 @@ def publication(
     check: bool,
     retained: bool = False,
     notices: Sequence[Diagnostic] = (),
+    beside: Sequence[tuple[str, str]] = (),
 ) -> None:
     """Validate the publication set, emit its warnings and optionally write it.
 
@@ -4816,8 +4872,9 @@ def publication(
 
     Bundle warnings are emitted in bundle order, followed by `notices`.
     When `check` is true, validation and warnings complete without
-    writing bundle files; otherwise the set and `retained` request are
-    passed to `publish_folder`.
+    writing bundle files; otherwise the set, each `beside` file as its
+    name and text, and the `retained` request are passed to
+    `publish_folder`, so the folder that stands holds them all.
     """
     for one in bundles:
         try:
@@ -4856,7 +4913,12 @@ def publication(
     for notice in notices:
         reporter.emit(notice)
     if not check:
-        publish_folder(bundles, folder, reporter, retained)
+        publish_folder(
+            [*((one.name, one.text) for one in bundles), *beside],
+            folder,
+            reporter,
+            retained,
+        )
 
 
 def occupied(folder: Path) -> str | None:
@@ -4930,11 +4992,12 @@ def sibling(folder: Path, role: str) -> Path:
 
 
 def publish_folder(
-    bundles: Sequence[Bundle], folder: Path, reporter: Reporter, retained: bool
+    files: Sequence[tuple[str, str]], folder: Path, reporter: Reporter, retained: bool
 ) -> None:
     """Publish a staged bundle folder, preserving the earlier set on failure.
 
-    Bundles are written into a fresh sibling folder. The existing run
+    Each file, a name and its text, is written into a fresh sibling
+    folder. The existing run
     path is renamed aside, then the staged folder is renamed into
     place; a reader sees a complete set or, between renames, no path.
     Symbolic links are renamed and removed without following them.
@@ -4952,12 +5015,12 @@ def publish_folder(
     except OSError as refused:
         raise refusal(folder, refused) from refused
     try:
-        for one in bundles:
-            with (staged / one.name).open("x", encoding=ENCODING, newline="") as file:
-                file.write(one.text)
+        for name, text in files:
+            with (staged / name).open("x", encoding=ENCODING, newline="") as file:
+                file.write(text)
     except OSError as refused:
         shutil.rmtree(staged, ignore_errors=True)
-        raise refusal(staged / one.name, refused) from refused
+        raise refusal(staged / name, refused) from refused
     if retained and not (folder.exists() or folder.is_symlink()):
         folder.mkdir()
     aside = None
@@ -5500,6 +5563,13 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
     grammar = parser()
     options = grammar.parse_args(list(arguments))
 
+    if options.ledger > 1:
+        raise usage_failure("--ledger is given at most once")
+    if options.ledger and options.entry is None:
+        raise usage_failure(
+            "--ledger names the ledger of a run bundling one entry, and this "
+            "command line names no entry reference"
+        )
     if options.help:
         publish(grammar.format_help(), stdout)
         return SUCCESS
@@ -5580,6 +5650,11 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
             for selected, one in built.items()
         ),
     ]
+    ledger = (
+        ledger_text(options, [first, *built.values()], captured, folder)
+        if options.ledger
+        else None
+    )
     publication(
         bundles,
         folder,
@@ -5592,8 +5667,40 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
             *unused_pairs((first, *built.values()), mapping),
             *unused_presets((first, *built.values())),
         ],
+        ()
+        if ledger is None or options.check
+        else ((LEDGER_FILE, ledger), (DIGEST_FILE, digest(ledger))),
     )
+    if ledger is not None and options.check:
+        publish_encoded(ledger, stdout)
     return SUCCESS
+
+
+def ledger_text(
+    options: argparse.Namespace,
+    bundles: Sequence[Bundled],
+    captured: Mapping[str, Capture],
+    folder: Path,
+) -> str:
+    """The run's ledger, projected from its bundles and captures and serialized.
+
+    A record the projection cannot write fails the run as a ledger it
+    cannot publish, naming the ledger's path in the run's folder, before
+    anything is written.
+    """
+    invocation = Invocation(options.entry, tuple(options.pick), budgets(options))
+    try:
+        return serialize(project(invocation, bundles, captured))
+    except (Unrecorded, Undeclared) as unwritable:
+        raise Failure(
+            PUBLICATION_FAILURE,
+            Diagnostic(
+                ERROR,
+                f"the ledger {str(folder / LEDGER_FILE)!r} cannot be written: "
+                f"{unwritable}",
+                code=PUBLICATION_FAILED,
+            ),
+        ) from unwritable
 
 
 def main(
