@@ -260,15 +260,20 @@ def placements(one: "Bundled", budget: int) -> list[tuple[tuple[str, ...], str]]
     A content entry stands at the slot `carried` names. A dispatch's
     target stands at its dispatching link: after the last source a link
     its writer writes before it places, or after its writer where no
-    such link places one.
+    such link places one. Copies of one link reaching different targets,
+    as a section composed under presets routing it apart does, hold
+    those targets at its slot in dispatch order.
     """
     placed = [(slot, row.source) for row, _lines, slot in carried(one)]
     links: dict[str, list[tuple[Located, tuple[str, ...]]]] = {}
     for sent in one.dispatches:
         writer = sent.link.at[0]
-        written = links.setdefault(writer, written_links(one, writer, budget))
+        if writer not in links:
+            links[writer] = written_links(one, writer, budget)
+        written = links[writer]
         ahead = [at for at, _slot in written].index(sent.link.at)
-        before = {slot for _at, slot in written[:ahead]}
+        own = written[ahead][1]
+        before = {slot for _at, slot in written[:ahead]} | {own}
         at = max(
             (
                 index
@@ -277,7 +282,7 @@ def placements(one: "Bundled", budget: int) -> list[tuple[tuple[str, ...], str]]
             ),
             default=len(placed) - 1,
         )
-        placed.insert(at + 1, (written[ahead][1], sent.link.reference.path))
+        placed.insert(at + 1, (own, sent.link.reference.path))
     return placed
 
 

@@ -846,6 +846,41 @@ def test_sources_stand_where_the_references_naming_them_are_written(
     ]
 
 
+ROUTED_COPIES = {
+    "entry.md": (
+        "---\nprosiform: {}\n---\n# Entry\n\n"
+        '[↳ Steps](lib.md#steps "a")\n\n[↳ Steps](lib.md#steps "b")\n'
+    ),
+    "lib.md": (
+        "---\nprosiform:\n  a:\n    subst:\n      pairs:\n        - w.md: x.md\n"
+        "  b:\n    subst:\n      pairs:\n        - w.md: y.md\n"
+        "---\n# Lib\n\n## Steps\n\nRun [⇉ Work](w.md).\n"
+    ),
+    "w.md": "# W\n\nAny.\n",
+    "x.md": "---\nprosiform: {}\n---\n# X\n\nDo x.\n",
+    "y.md": "---\nprosiform: {}\n---\n# Y\n\nDo y.\n",
+}
+
+
+def test_copies_of_one_dispatch_routed_apart_keep_their_targets_in_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = written(tmp_path, ROUTED_COPIES)
+    built = build(root, monkeypatch, "entry.md")
+    assert built.status == cli.SUCCESS, built.stderr
+    ledger = plain(built.ledger())
+    assert [one["path"] for one in ledger["sources"]] == [
+        "entry.md",
+        "lib.md",
+        "x.md",
+        "y.md",
+    ]
+    assert [one["target"] for one in ledger["bundles"][0]["dispatches"]] == [
+        "x.md",
+        "y.md",
+    ]
+
+
 def test_a_brief_row_names_the_dispatched_section(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
