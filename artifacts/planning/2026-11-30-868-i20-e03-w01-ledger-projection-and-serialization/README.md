@@ -12,6 +12,8 @@ The ledger is the Build Ledger epic's foundation. Command-line publication, chec
 
 | Artifact | What it holds |
 | --- | --- |
+| [w01.md](w01.md) | The planned work item, populated for this delivery |
+| [replan.md](replan.md) | The sixty-minute checkpoint's evidence, the proposed smaller plan, its open decisions and the change list |
 
 ## Links
 
