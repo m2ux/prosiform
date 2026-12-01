@@ -1,0 +1,79 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/916",
+    "head": "c1d778b766ff0172680f211d72123fb2a1aa0ad2",
+    "base": "8197ef117a8c54d24ba4ba8d006c637e332366b8",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-01-916-preset-imports-review/agent-review.json",
+    "reviewer": "independent reviewer agent (Claude Opus 5.5)",
+    "reviewed_at": "2026-12-01",
+    "scope": "Reviewed: full diff 8197ef1...c1d778b (77 files): src/prosiform/imports.py, metadata.py, closure.py, cli.py, ledger.py, listing.py, source.py, diagnostics.py; tests test_preset_imports.py, test_import_capture.py, test_ledger.py, test_preset_listing.py, test_example_preset_imports.py; fixtures/imports/, fixtures/listing/; README.md, invocation.md, docs/sources.md, docs/selection.md, docs/validation.md, docs/glossary.md, example/preset-imports/. Contract: design.md at aaf5317 (Preset imports, Preset listing, Metadata failures, Build ledger), import-contract.md and import-matrix.md on origin/engineering; epic #869 AC1-AC6. Excluded: nothing pre-existing found that bears on this change. Rejected as speculative or by design: (1) an unselected preset of a linked document with a missing import refuses the run (design: imports flatten into every receiving preset before any rule reads them, and a preset not in force is still flattened); (2) cycle and one-identity checks key on canonical path, not device/inode, so a hard-linked copy is a different identity (no realistic run); (3) a leading-space preset name such as ' Strict' is not trimmed for ordinary presets, so it does not collide with 'strict' (same as title-tag selection of ordinary presets, pre-existing semantics); (4) an equal local and imported pair that is unused warns once per declaration (design: each declaring pair warns at most once).",
+    "criteria": "AC1 met: design.md at aaf5317 carries Preset imports, metadata failures, listing and ledger clauses; import-contract.md and import-matrix.md fix fields, selection, conflicts, cycles and controls. AC2 met: capture returns only the exact normalized preset; probes confirmed refusals for missing document, undeclared preset, undeclared default, non-declaring document, absolute path, symlinked folder, fragment/non-Markdown path and impure subst.scope, each at the import entry with the contract code. AC3 met: key-relative origins from nested folders bundle byte-equal to the inline control; self, two-step and three-step cycles report E_IMPORT_CYCLE with the contract chain/location/related; imported-vs-local, imported-vs-imported and nested-vs-direct conflicts exit 2 with first-in-path-order location; run-scoped entry alternatives, stubs (stand-in, W_SUBST_USED), picking dispatches and ?group deferrals behave per contract; off-entry run-scoped receiver exits 2. AC4 met: ledger rows carry declared/preset/imports and also, a diamond lists one origin with importers in first-reached order, metadata-only targets are use metadata and bundled ones content; -c --ledger equals the published ledger; --verify passes and reports E_LEDGER_MISMATCH when the metadata target changes; make check passes. AC5 met: example/preset-imports bundles byte-equal to inline/ with and without --ledger, no warnings. AC6 met with a nonblocking deviation: --presets lists imports and origins without writing anything, but reads targets whole rather than frontmatter alone (finding 2).",
+    "validation": "Built a scratch clone at c1d778b (uv, src/.venv). make check with PROSIFORM_BUILD='uv run --project <clone>/src --frozen pf' passed (pytest 2435 passed, 1558 passed; corpus, conformance, independence, releases ok). Probe scripts probe1.py-probe7.py under review4/ build trees under review4/trees/ and run pf: example equivalence and ledger/verify; cycles; diamond; equal and conflicting values; refusals; budgets files/file-bytes/input-bytes at and one past the limit in a run, a dispatched bundle and a listing; picks and selected-over-default levels; unused warnings and stderr equality with and without --ledger; mixed metadata/content use across bundles; ?group and plain deferrals; key-relative nested folders; picking dispatch; stubs; run-scoped entry alternatives; invalid imported pairs. Outputs in review4/p1.out-p7.out.",
+    "findings": [
+      {
+        "description": "W_PRESET_UNUSED is raised for an imported preset when its declaring document is bundled as content only in a bundle other than the one whose preset imports it. unselected() credits imports only from presets read in the same bundle, and unused_presets() intersects per-bundle leftovers only over bundles carrying the document, so the importing bundle's credit never reaches it. The contract says the named preset counts as selected and raises no W_PRESET_UNUSED; invocation.md says a preset 'no import names' does not warn. The plain-selection baseline (s.md selected by title in the entry bundle, linked plainly in a dispatched bundle) correctly does not warn, and the reverse layout (worker imports, entry links) does not warn either, so the outcome depends on bundle layout.",
+        "severity": "nonblocking",
+        "disposition": "open",
+        "file": "src/prosiform/cli.py",
+        "line": 3806,
+        "reproduction": "Tree review4/trees/unused-import: s.md = prosiform strict: subst pairs [rules.md: strict.md], body '# S'; entry.md default imports [{path: s.md, preset: strict}], body 'Read [rules](rules.md). Run [⇉ work](w.md).'; w.md = prosiform {} body 'See [settings](s.md).'; rules.md, strict.md plain. 'pf -c entry.md' exits 0 with 'W_PRESET_UNUSED: the preset 'strict' of 's.md' is selected by no reference the run bundled'. Expected: no warning (strict is imported and routes the entry's link)."
+      },
+      {
+        "description": "pf --presets reads each import target whole through imports.read (read_source up to file-bytes, then decode of the whole file) and counts its full size toward file-bytes and input-bytes, while the listed document is read by its frontmatter head alone, whose bytes do not count toward input-bytes. The design's Preset listing clause says the listing reads each import target's frontmatter as it reads the document's, under the same budgets. Consequence: a target whose body exceeds file-bytes (or holds invalid UTF-8 in its body) refuses the listing of an importer, while 'pf --presets' on the target itself succeeds; docs/selection.md also states the listing reads 'each target's frontmatter'.",
+        "severity": "nonblocking",
+        "disposition": "open",
+        "file": "src/prosiform/imports.py",
+        "line": 229,
+        "reproduction": "Tree review4/trees/budgets: s.md (574 bytes; 500-byte body) declares p: subst pairs [rules.md: strict.md]; entry.md default imports s.md p. 'pf --budget file-bytes=573 --presets s.md' exits 0, but 'pf --budget file-bytes=573 --presets entry.md' exits 1 with E_RESOURCE_LIMIT 'the import of p from s.md: ... 574 raw bytes in one source'. Likewise '--budget input-bytes=573 --presets entry.md' exits 1 although the listed document's own bytes are not counted. Expected: the target's frontmatter read as the document's is, both listings succeed."
+      },
+      {
+        "description": "A refusal of an imported preset's subst pair (non-Markdown substitute, or a key mapped twice) is reported with the bundle's entry reference as 'reference' and 'chain' instead of the chain reaching the importing document: traverse binds Resolver.check to imported_pairs(preset, entry_reference). The location (the pair in the target) is right, but the chain omits the importing document, unlike every other import refusal (e.g. a missing target reports chain top2.md -> mid2.md).",
+        "severity": "nonblocking",
+        "disposition": "open",
+        "file": "src/prosiform/cli.py",
+        "line": 3301,
+        "reproduction": "Tree review4/trees/bad-pair: top.md = prosiform {} 'Read [mid](mid.md).'; mid.md default imports [{path: sub/s.md, preset: p}]; sub/s.md p: subst pairs [rules.md: rules.txt]. 'pf -d json -c top.md' exits 2 with reference 'top.md', chain ['top.md'], location sub/s.md:4:21. Expected chain ['top.md', 'mid.md'] and reference naming the import, as the E_TARGET_NOT_FOUND refusal for mid2.md importing sub/nope.md does (chain ['top2.md', 'mid2.md'])."
+      }
+    ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/916",
+    "head": "65fb519b93949013193ba8565fdfc14c8b018a31",
+    "base": "8197ef117a8c54d24ba4ba8d006c637e332366b8",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-01-916-preset-imports-review/agent-review.json",
+    "reviewer": "independent reviewer agent (Claude Opus 5.5)",
+    "reviewed_at": "2026-12-01",
+    "scope": "Re-review of the fix change c1d778b..65fb519 (PR #921 merged into i20/e04/main): src/prosiform/cli.py (unused_presets run-wide import credit; imported_pairs raising import refusals with the target as reference along the importer's chain; Resolver construction), src/prosiform/imports.py (Resolver.reader, read_frontmatter via access.read_head, shared declared decoder, Target.size, reference on target metadata refusals), src/tests/test_preset_imports.py, docs/sources.md, six new fixtures under fixtures/imports/ and fixtures/listing/. Design unchanged at aaf5317. Held item judged rejected (speculative): when a listed document imports one of its own presets, pf --presets reads its frontmatter twice (once as the listed document, once as an import target, since the listing Resolver is not seeded with it), so an edit landing between the two reads could mix two versions in the listing text. Rejected because the listing publishes nothing and the design gives it no capture, hash or recheck obligation (Source consistency binds publication); the same non-atomic view already exists for any listing reading several documents (an edit to a separate target between its read and the document's read mixes versions identically), so self-import adds no new invariant breach; and it needs a concurrent writer inside a sub-millisecond window on an informational command a caller can rerun. Also rejected: a preset imported only by a preset that is itself unselected is credited as selected and does not warn (the contract says the named preset counts as selected; the unselected importer warns).",
+    "criteria": "AC1-AC6 remain met at 65fb519. Finding 1 (cross-bundle W_PRESET_UNUSED) closed: the importing and carrying bundles may differ and the import is still credited, while an unimported preset beside it still warns. Finding 2 (listing read targets whole) closed: --presets reads targets by frontmatter, file-bytes bounds the head and input-bytes is not consumed, matching the design's Preset listing clause; bundling still reads and counts targets whole. Finding 3 (imported-pair refusal chain) closed: the chain runs through the importing document and the reference names the import's target path. No new defect found.",
+    "validation": "Fresh scratch clone at 65fb519 (review4/clone2); make check with PROSIFORM_BUILD='uv run --project <clone2>/src --frozen pf' passed. Re-ran probe1-probe7 against the new build (review4/fix1/p1-p7.out) and diffed against the c1d778b outputs: the only differences are the three intended fixes (listing file-bytes/input-bytes now pass; the spurious W_PRESET_UNUSED for 'strict' gone in mixed-use and unused-import; imported-pair refusals name the target as reference). Bundles, ledgers (byte-equal hashes), --verify, -c --ledger, cycles, conflicts, refusals, run budgets and warnings are unchanged. New probe8 (review4/fix1/p8.out): stderr equal with and without --ledger where a genuinely unused preset still warns; imported-pair refusals through a link (chain top.md -> mid.md), a dispatch plus nested import (chain top2.md -> w2.md), target metadata and pair-syntax refusals, each with exit status unchanged (2 for usage rules, 1 for metadata) and location at the target value; listing of a 2074-byte target under file-bytes=2073 and input-bytes=1 succeeds while the run still refuses at file-bytes; listing with files=1 still refuses an import; a target whose body is invalid UTF-8 lists (head only) and refuses in a run (E_INVALID_ENCODING); an unterminated target frontmatter refuses the listing with E_UNTERMINATED_FRONTMATTER at the import entry; a self-importing document lists under files=1 and file-bytes=200.",
+    "findings": [
+      {
+        "description": "W_PRESET_UNUSED was raised for an imported preset whose document a different bundle carries. unused_presets now credits every preset any read source imports, run-wide.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "file": "src/prosiform/cli.py",
+        "line": 5479,
+        "reproduction": "review4/trees/unused-import re-run at 65fb519 (review4/fix1/trees/unused-import): 'pf -c entry.md' exits 0 with no warning; review4/fix1/trees/unused-mixed still warns for the unimported 'lax'.",
+        "evidence": "https://github.com/m2ux/prosiform/pull/921 ; https://github.com/m2ux/prosiform/blob/65fb519b93949013193ba8565fdfc14c8b018a31/fixtures/imports/an-imported-preset-another-bundle-carries-is-not-unused/manifest.toml"
+      },
+      {
+        "description": "pf --presets read import targets whole and counted them toward file-bytes and input-bytes. The listing now reads them with read_frontmatter (access.read_head), as the listed document is read.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "file": "src/prosiform/imports.py",
+        "line": 259,
+        "reproduction": "review4/fix1/trees/budgets: 'pf --budget file-bytes=573 --presets entry.md' and '--budget input-bytes=573 --presets entry.md' both exit 0; 'pf --budget file-bytes=573 -c entry.md' still counts the whole target in a run.",
+        "evidence": "https://github.com/m2ux/prosiform/pull/921 ; https://github.com/m2ux/prosiform/blob/65fb519b93949013193ba8565fdfc14c8b018a31/fixtures/listing/a-listing-reads-import-targets-by-frontmatter/manifest.toml"
+      },
+      {
+        "description": "Refusals of an imported preset's subst pairs reported the bundle entry as reference and chain. They are now import refusals reported along the importing document's chain, naming the target.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "file": "src/prosiform/cli.py",
+        "line": 1701,
+        "reproduction": "review4/fix1/trees/chains: 'pf -d json -c top.md' exits 2 with reference 'sub/s.md', chain ['top.md', 'mid.md'], location sub/s.md:4:21.",
+        "evidence": "https://github.com/m2ux/prosiform/pull/921 ; https://github.com/m2ux/prosiform/blob/65fb519b93949013193ba8565fdfc14c8b018a31/fixtures/imports/an-imported-pair-refusal-follows-its-importer-s-chain/manifest.toml"
+      }
+    ]
+  }
+]
