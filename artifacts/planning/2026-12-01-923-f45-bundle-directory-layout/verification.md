@@ -25,3 +25,9 @@ The same fixture produces the entry bundle below. The published link to `../shar
 ## Evaluation Harness
 
 Ran all **906 automated evaluation harness tests** with the packaged candidate, all passing. These tests exercise collection, placement and scoring of bundle sets with stubbed agents. The run validates the harness and its path handling.
+
+## CI Follow-up
+
+- [Initial run](https://github.com/m2ux/prosiform/actions/runs/46632484811) passed the corpus and failed when the installed-wheel smoke test looked for a flat output filename.
+- [Intermediate run](https://github.com/m2ux/prosiform/actions/runs/46634058166) identified the stale path in the smoke-test fixture. Local verification also found an invocation check for the superseded naming guidance.
+- Commit `f9a9fec70baabdf700900c25d75d61a580e5a7d6` contains all corrections. Full local `make check` passed, including 2,318 compiler tests, 1,551 check-harness tests, 944 fixtures and the installed-wheel smoke test. [GitHub Actions passed on the same head](https://github.com/m2ux/prosiform/actions/runs/46634390572).
