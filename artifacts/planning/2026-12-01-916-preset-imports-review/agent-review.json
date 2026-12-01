@@ -75,5 +75,26 @@
         "evidence": "https://github.com/m2ux/prosiform/pull/921 ; https://github.com/m2ux/prosiform/blob/65fb519b93949013193ba8565fdfc14c8b018a31/fixtures/imports/an-imported-pair-refusal-follows-its-importer-s-chain/manifest.toml"
       }
     ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/916",
+    "head": "59fd36dd5023b77576307401410557a14cce629d",
+    "base": "8197ef117a8c54d24ba4ba8d006c637e332366b8",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-01-916-preset-imports-review/agent-review.json",
+    "reviewer": "claude-opus-5-5 (coordinator)",
+    "reviewed_at": "2026-12-01T12:00:00Z",
+    "scope": "[change] 65fb519b93949013193ba8565fdfc14c8b018a31..59fd36dd5023b77576307401410557a14cce629d (PR #922): src/prosiform/imports.py capture docstring and docs/architecture.md Source paragraph; no executable statement changed. [finding fixed] H1, found at hand-off. [inspected] the two-file diff; every remaining 'frontmatter alone' statement in src/prosiform, docs and invocation.md, each describing the preset listing or the access module's head read, which match the code. [rejected] none. [excluded] none.",
+    "criteria": "[AC1-AC6] Unaffected: the change alters prose only; criteria evidence stands as recorded at 65fb519.",
+    "validation": "(1) git diff 65fb519..59fd36d: docs/architecture.md 2 lines, src/prosiform/imports.py 6 lines, docstring and prose only. (2) ruff check and ruff format --check on imports.py pass. (3) CI Checks success at the PR head 3e0059fdb26bd5f8f4ce98a1ff5c75cdaaa040d5: https://github.com/m2ux/prosiform/actions/runs/46621607081/job/142552497216",
+    "findings": [
+      {
+        "description": "H1: imports.capture's docstring and docs/architecture.md said a run reads an import target's frontmatter alone; a bundling run reads, hashes and counts the whole target, and only the preset listing reads frontmatter alone.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "file": "src/prosiform/imports.py",
+        "line": 167,
+        "evidence": "https://github.com/m2ux/prosiform/pull/922"
+      }
+    ]
   }
 ]

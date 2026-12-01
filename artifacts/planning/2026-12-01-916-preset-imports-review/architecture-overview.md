@@ -8,7 +8,7 @@ A preset may now name other documents' presets under `imports`, and their `level
 
 ## Structure
 
-The run's traversal reads each source, then asks `imports.Resolver` to flatten every preset holding imports. The resolver reads each **target** (the document an import entry names) through rooted no-follow access, picks the one **pure** preset the entry names (one stating only `levels`, `imports` and `subst` pairs), and walks nested imports depth first. Pair resolution in `closure` and the frontmatter decoder in `metadata` serve imported settings as they serve a document's own. The preset listing builds its own resolver that reads targets by frontmatter alone. Each flattened setting carries its **origins**, the declaring document and preset plus the presets importing it, which the ledger writes out.
+The run's traversal reads each source, then asks `imports.Resolver` to flatten every preset holding imports. The resolver reads each **target** (the document an import entry names) whole through rooted no-follow access, capturing it as the run captures every source, picks the one **pure** preset the entry names (one stating only `levels`, `imports` and `subst` pairs), and walks nested imports depth first. Pair resolution in `closure` and the frontmatter decoder in `metadata` serve imported settings as they serve a document's own. The preset listing builds its own resolver that reads targets by frontmatter alone. Each flattened setting carries its **origins**, the declaring document and preset plus the presets importing it, which the ledger writes out.
 
 ```mermaid
 ---
@@ -195,20 +195,20 @@ sequenceDiagram
 
 ## Reading Order
 
-1. **[src/prosiform/metadata.py](https://github.com/m2ux/prosiform/blob/65fb519b93949013193ba8565fdfc14c8b018a31/src/prosiform/metadata.py#L102-L232)** — `Origin`, `Preset` and `Import`, the shapes every later file passes around.
-2. **[src/prosiform/imports.py](https://github.com/m2ux/prosiform/blob/65fb519b93949013193ba8565fdfc14c8b018a31/src/prosiform/imports.py#L487-L628)** — `Resolver`, the single place imports flatten.
-3. **[src/prosiform/imports.py](https://github.com/m2ux/prosiform/blob/65fb519b93949013193ba8565fdfc14c8b018a31/src/prosiform/imports.py#L223-L445)** — the two readers, the decoder and the name and purity checks the resolver calls.
-4. **[src/prosiform/imports.py](https://github.com/m2ux/prosiform/blob/65fb519b93949013193ba8565fdfc14c8b018a31/src/prosiform/imports.py#L648-L816)** — `combined`, `merged` and the conflict and cycle refusals.
-5. **[src/prosiform/cli.py](https://github.com/m2ux/prosiform/blob/65fb519b93949013193ba8565fdfc14c8b018a31/src/prosiform/cli.py#L3305-L3337)** — the traversal's resolver and `flattened`.
-6. **[src/prosiform/cli.py](https://github.com/m2ux/prosiform/blob/65fb519b93949013193ba8565fdfc14c8b018a31/src/prosiform/cli.py#L1684-L1880)** — `importing`, `imported_pairs` and `list_presets`.
-7. **[src/prosiform/cli.py](https://github.com/m2ux/prosiform/blob/65fb519b93949013193ba8565fdfc14c8b018a31/src/prosiform/cli.py#L5479-L5515)** — `unused_presets` and its run-wide import credit.
-8. **[src/prosiform/ledger.py](https://github.com/m2ux/prosiform/blob/65fb519b93949013193ba8565fdfc14c8b018a31/src/prosiform/ledger.py#L415-L448)** — how origins become ledger rows.
-9. **[example/preset-imports/README.md](https://github.com/m2ux/prosiform/blob/65fb519b93949013193ba8565fdfc14c8b018a31/example/preset-imports/README.md)** — the public example and its inline control.
+1. **[src/prosiform/metadata.py](https://github.com/m2ux/prosiform/blob/59fd36dd5023b77576307401410557a14cce629d/src/prosiform/metadata.py#L102-L232)** — `Origin`, `Preset` and `Import`, the shapes every later file passes around.
+2. **[src/prosiform/imports.py](https://github.com/m2ux/prosiform/blob/59fd36dd5023b77576307401410557a14cce629d/src/prosiform/imports.py#L489-L630)** — `Resolver`, the single place imports flatten.
+3. **[src/prosiform/imports.py](https://github.com/m2ux/prosiform/blob/59fd36dd5023b77576307401410557a14cce629d/src/prosiform/imports.py#L225-L447)** — the two readers, the decoder and the name and purity checks the resolver calls.
+4. **[src/prosiform/imports.py](https://github.com/m2ux/prosiform/blob/59fd36dd5023b77576307401410557a14cce629d/src/prosiform/imports.py#L650-L818)** — `combined`, `merged` and the conflict and cycle refusals.
+5. **[src/prosiform/cli.py](https://github.com/m2ux/prosiform/blob/59fd36dd5023b77576307401410557a14cce629d/src/prosiform/cli.py#L3305-L3337)** — the traversal's resolver and `flattened`.
+6. **[src/prosiform/cli.py](https://github.com/m2ux/prosiform/blob/59fd36dd5023b77576307401410557a14cce629d/src/prosiform/cli.py#L1684-L1880)** — `importing`, `imported_pairs` and `list_presets`.
+7. **[src/prosiform/cli.py](https://github.com/m2ux/prosiform/blob/59fd36dd5023b77576307401410557a14cce629d/src/prosiform/cli.py#L5479-L5515)** — `unused_presets` and its run-wide import credit.
+8. **[src/prosiform/ledger.py](https://github.com/m2ux/prosiform/blob/59fd36dd5023b77576307401410557a14cce629d/src/prosiform/ledger.py#L415-L448)** — how origins become ledger rows.
+9. **[example/preset-imports/README.md](https://github.com/m2ux/prosiform/blob/59fd36dd5023b77576307401410557a14cce629d/example/preset-imports/README.md)** — the public example and its inline control.
 
 ## Risks and Watch Points
 
 - **Two readers, two budgets.**
-  A run counts a target whole toward `file-bytes` and `input-bytes`; a listing reads its head alone. A target whose body breaks a budget or its encoding lists but refuses in a run, by design ([listing fixture](https://github.com/m2ux/prosiform/blob/65fb519b93949013193ba8565fdfc14c8b018a31/fixtures/listing/a-listing-reads-import-targets-by-frontmatter/manifest.toml)).
+  A run counts a target whole toward `file-bytes` and `input-bytes`; a listing reads its head alone. A target whose body breaks a budget or its encoding lists but refuses in a run, by design ([listing fixture](https://github.com/m2ux/prosiform/blob/59fd36dd5023b77576307401410557a14cce629d/fixtures/listing/a-listing-reads-import-targets-by-frontmatter/manifest.toml)).
 - **Identity is the canonical path.**
   Cycle and once-only checks key on the normalized path and selector, so a hard-linked copy is a separate identity.
 - **Every preset of a read source flattens.**
