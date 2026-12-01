@@ -1,0 +1,12 @@
+description = "A listing reads an import target's frontmatter as it reads the listed document's: a target whose whole size crosses the listing's file-bytes budget lists its imported setting with its origin, and no frontmatter read counts toward input-bytes."
+
+clauses = ["Preset listing — Imports with origins"]
+
+[invocation]
+cwd = "source"
+arguments = ["--presets", "entry.md", "--budget", "file-bytes=200", "--budget", "input-bytes=1"]
+
+[expected]
+exit_status = 0
+stdout_contains = ["entry.md\n\ndefault\n  import  settings.md strict\n  subst  document\n  rules.md -> strict-rules.md  settings.md strict\n"]
+diagnostics = []

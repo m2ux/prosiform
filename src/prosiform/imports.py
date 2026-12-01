@@ -3,12 +3,15 @@
 `capture` resolves an import entry from its declaring document's
 directory, reads the target through `access.read_source` within the byte
 budgets, and returns the named declaration with the document declaring it
-and the capture the run rechecks before publication. `Resolver` flattens
-a receiving preset: its own `levels` and `subst` pairs together with
-those of every preset it imports, transitively, each identity resolved
-once, equal values coalescing and unequal ones refused. A refusal is
-`Refused`, located at the import entry or, for a conflict, at the first
-declaration.
+and the capture the run rechecks before publication; `read_frontmatter`
+reads a listed document's target by its frontmatter alone. `Resolver`
+flattens a receiving preset: its own `levels` and `subst` pairs together
+with those of every preset it imports, transitively, each identity
+resolved once, equal values coalescing and unequal ones refused. A
+refusal is `Refused`: `refusal` locates it at the import entry,
+`conflict` at the first declaration, and `declared` and the resolver's
+`check` at the value in the target, naming the import's target as its
+reference.
 """
 
 import os
@@ -18,7 +21,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from prosiform.access import Absent, Symlinked, opened, read_source
+from prosiform.access import Absent, Symlinked, opened, read_head, read_source
 from prosiform.closure import (
     OutsideRoot,
     Reference,
@@ -74,6 +77,7 @@ from prosiform.source import (
     Capture,
     Unterminated,
     capture_of,
+    closes_head,
     declaration,
     decode,
 )
@@ -99,10 +103,15 @@ class Refused(Exception):
 
 @dataclass(frozen=True)
 class Target:
-    """One document an import reads: its declared `presets` and its `capture`."""
+    """One document an import reads: its declared `presets` and its `capture`.
+
+    `size` is the bytes read for its presets alone that count toward
+    `input-bytes`.
+    """
 
     presets: tuple[Preset, ...]
     capture: Capture
+    size: int
 
 
 @dataclass(frozen=True)
@@ -221,7 +230,8 @@ def read(
 ) -> Target:
     """Read the whole target and decode its frontmatter, within the byte budgets.
 
-    A target declaring no `prosiform` names no preset to import.
+    Its bytes count toward `input-bytes` with the `total` read before it;
+    `declared` owns the decode.
     """
     observed: list[tuple[str, int, int]] = []
     walk = found.walk or found.path
@@ -239,6 +249,57 @@ def read(
         raise refusal(
             RESOURCE_LIMIT, f"{written(entry)}: {crossed}", entry, crossed.remedy
         ) from crossed
+    return Target(
+        declared(found, entry, data, limits),
+        capture_of(data, observed, chain, walk),
+        len(data),
+    )
+
+
+def read_frontmatter(
+    root: Path,
+    found: Reference,
+    entry: Import,
+    limits: Limits,
+    _total: int,
+    chain: tuple[str, ...],
+) -> Target:
+    """Read the target's frontmatter alone, as a declaration probe reads a document's.
+
+    `access.read_head` stops at `source.closes_head`, within `file-bytes`;
+    the head counts toward no `input-bytes` total. `declared` owns the
+    decode.
+    """
+    observed: list[tuple[str, int, int]] = []
+    walk = found.walk or found.path
+    with reaching(entry):
+        data = read_head(
+            root,
+            walk,
+            limit=limits.of(FILE_BYTES),
+            ended=closes_head,
+            observed=observed,
+        )
+    try:
+        limits.hold(FILE_BYTES, len(data))
+    except Crossed as crossed:
+        raise refusal(
+            RESOURCE_LIMIT, f"{written(entry)}: {crossed}", entry, crossed.remedy
+        ) from crossed
+    return Target(
+        declared(found, entry, data, limits),
+        capture_of(data, observed, chain, walk),
+        0,
+    )
+
+
+def declared(
+    found: Reference, entry: Import, data: bytes, limits: Limits
+) -> tuple[Preset, ...]:
+    """The presets the target's bytes declare in their frontmatter.
+
+    A target declaring no `prosiform` names no preset to import.
+    """
     try:
         text = decode(data)
     except UnicodeDecodeError as undecodable:
@@ -257,7 +318,7 @@ def read(
             max_depth=limits.of(NESTING),
         )
     except InvalidMetadata as invalid:
-        raise Refused(invalid.diagnostic) from invalid
+        raise Refused(replace(invalid.diagnostic, reference=entry.path)) from invalid
     except Unterminated as unclosed:
         raise refusal(
             UNTERMINATED_FRONTMATTER,
@@ -274,7 +335,7 @@ def read(
             entry,
             "declare the preset in the target's prosiform mapping",
         )
-    return Target(settings.presets, capture_of(data, observed, chain, walk))
+    return settings.presets
 
 
 @contextmanager
@@ -427,15 +488,21 @@ class Resolver:
     """One traversal's imports: each target read once, each identity flattened once.
 
     `check` validates the `subst` pairs of each preset an import selects,
-    as the run validates a document's own; its document is the first
-    argument. `seed` records a document the traversal read as content, so
-    an import of one of its presets reads it no second time. `sizes`
-    holds the bytes of each document read for its presets alone.
+    as the run validates a document's own; its first argument is the
+    target the import entry names. `reader` reads a target: `read`,
+    whole, for a traversal bundling content, or `read_frontmatter`, its
+    frontmatter alone, for a listing. `seed` records a document the
+    traversal read as content, so an import of one of its presets reads
+    it no second time. `sizes` holds the bytes of each document read for
+    its presets alone that count toward `input-bytes`.
     """
 
     root: Path
     limits: Limits
-    check: Callable[[str, Preset], None]
+    check: Callable[[Reference, Preset], None]
+    reader: Callable[
+        [Path, Reference, Import, Limits, int, tuple[str, ...]], Target
+    ] = read
     targets: dict[str, Target] = field(default_factory=dict)
     sizes: dict[str, int] = field(default_factory=dict)
     flattened: dict[tuple[str, str, Location | None], Preset] = field(
@@ -456,7 +523,7 @@ class Resolver:
 
         Its bytes count as content's from here on, not as a target's.
         """
-        self.targets.setdefault(document, Target(presets, capture))
+        self.targets.setdefault(document, Target(presets, capture, 0))
         self.walks.add(capture.walk)
         self.sizes.pop(document, None)
 
@@ -507,15 +574,17 @@ class Resolver:
                     entry,
                     crossed.remedy,
                 ) from crossed
-            held = read(self.root, found, entry, self.limits, total + self.size, chain)
+            held = self.reader(
+                self.root, found, entry, self.limits, total + self.size, chain
+            )
             self.targets[found.path] = held
-            self.sizes[found.path] = held.capture.size
+            self.sizes[found.path] = held.size
         elif (found.walk or found.path) not in self.walks:
             walked(self.root, found, entry)
         self.walks.add(found.walk or found.path)
         named = chosen(found.path, held, entry)
         if (found.path, named.selector) not in self.checked:
-            self.check(found.path, named)
+            self.check(found, named)
             self.checked.add((found.path, named.selector))
         return found.path, named
 

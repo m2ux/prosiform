@@ -161,7 +161,7 @@ from prosiform.entry import NotOneLink, published
 from prosiform.grouping import member_headings, merged, prepared
 from prosiform.imports import CODES as IMPORT_CODES
 from prosiform.imports import Refused as ImportRefused
-from prosiform.imports import Resolver
+from prosiform.imports import Resolver, read_frontmatter
 from prosiform.ledger import (
     DIGEST_FILE,
     LEDGER_FILE,
@@ -1684,7 +1684,8 @@ def delimiting(found: Reference) -> Iterator[None]:
 def importing(found: Reference) -> Iterator[None]:
     """One document's import resolution, its refusals reported along its chain.
 
-    A conflict is invalid usage, exit 2; every other import refusal is an
+    A refusal coded `E_INVALID_USAGE`, a conflict or a rule an imported
+    pair states against itself, exits 2; every other import refusal is an
     input failure.
     """
     try:
@@ -1697,18 +1698,24 @@ def importing(found: Reference) -> Iterator[None]:
         ) from refused
 
 
-def imported_pairs(preset: Preset, found: Reference) -> None:
+def imported_pairs(found: Reference, preset: Preset) -> None:
     """Hold an imported preset's `subst` pairs to the rules a document's own meet.
 
     `substs` owns reference syntax and `stated_once` each pair's rule;
-    `found` is the reference reaching the importing document.
+    `found` is the target the import entry names, which a refusal reports
+    as its reference. Each refusal is an import refusal, so `importing`
+    reports it along the chain reaching the importing document.
     """
     held = Conversion(declared=True, presets=(preset,))
     try:
         substs(held)
+        stated_once(held, found)
     except InvalidMetadata as invalid:
-        raise ImportRefused(invalid.diagnostic) from invalid
-    stated_once(held, found)
+        raise ImportRefused(
+            replace(invalid.diagnostic, reference=found.original)
+        ) from invalid
+    except Failure as failure:
+        raise ImportRefused(failure.diagnostic) from failure
 
 
 def requested_presets(tags: frozenset[str]) -> Callable[[Preset], bool]:
@@ -1821,8 +1828,8 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
     Listing accepts no fragment, published link, positional entry or entry
     pick. `entry` owns path normalization and confinement; `read_declaration`
     supplies the decoded settings, `imports.Resolver` flattens each preset's
-    imports from their targets' frontmatter, and `listing.render` owns their
-    text.
+    imports from their targets' frontmatter, read by `imports.read_frontmatter` as
+    the document's is, and `listing.render` owns their text.
     """
     if len(options.presets) != 1:
         raise usage_failure("--presets names exactly one document; give it once")
@@ -1857,9 +1864,7 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
             reference=document,
             chain=found.chain,
         )
-    imports = Resolver(
-        root, limits, lambda _document, preset: imported_pairs(preset, found)
-    )
+    imports = Resolver(root, limits, imported_pairs, read_frontmatter)
     with importing(found):
         settings = imports.flatten(found.path, settings, (found.path,), 0, found.chain)
     try:
@@ -3297,9 +3302,7 @@ def traverse(
     inherited_mapping = substitution.entry is not None
     entry = substitution.entry or requested[0].path
     entry_reference = requested[0]
-    imports = Resolver(
-        root, limits, lambda _document, preset: imported_pairs(preset, entry_reference)
-    )
+    imports = Resolver(root, limits, imported_pairs)
 
     def opening(one: Reference) -> int:
         """Hold `files` for one more source, returning the bytes read before it.
@@ -3799,16 +3802,10 @@ def unselected(
     """Ordinary named presets absent from the references' selections.
 
     `closure.matching_presets` owns matching. Default, alternative and
-    stub presets are excluded, as is a preset an import names, which
-    counts as selected. Names retain declaration order. Only documents
-    with references appear.
+    stub presets are excluded; `unused_presets` credits the presets
+    imports name across the run. Names retain declaration order. Only
+    documents with references appear.
     """
-    imported = {
-        one
-        for source in read.values()
-        for preset in source.conversion.presets
-        for one in preset.imported
-    }
     left: dict[str, tuple[str, ...]] = {}
     for path, references in selected.items():
         conversion = read[path].conversion
@@ -3816,7 +3813,7 @@ def unselected(
             preset.name
             for reference in references
             for preset in matching_presets(conversion, reference.tags)
-        } | {name for document, name in imported if document == path}
+        }
         left[path] = tuple(
             preset.name
             for preset in conversion.presets
@@ -5484,16 +5481,25 @@ def unused_presets(bundles: Iterable[Bundled]) -> list[Diagnostic]:
 
     A preset one bundle leaves unselected and another selects governed
     content the run published, so a preset is unused only where every
-    bundle carrying its document left it unselected. The warning states
-    a fact about the document rather than about one reference, so it
-    carries the document as `source` and no location, in path order and
-    then in the order the document declares its presets.
+    bundle carrying its document left it unselected. A preset an import
+    of any source the run read names counts as selected, whichever
+    bundle carries its document. The warning states a fact about the
+    document rather than about one reference, so it carries the document
+    as `source` and no location, in path order and then in the order the
+    document declares its presets.
     """
     left: dict[str, tuple[str, ...]] = {}
+    imported: set[tuple[str, str]] = set()
     for one in bundles:
         for path, names in one.unselected.items():
             earlier = left.get(path, names)
             left[path] = tuple(name for name in earlier if name in names)
+        imported.update(
+            named
+            for source in one.read.values()
+            for preset in source.conversion.presets
+            for named in preset.imported
+        )
     return [
         Diagnostic(
             WARNING,
@@ -5505,6 +5511,7 @@ def unused_presets(bundles: Iterable[Bundled]) -> list[Diagnostic]:
         )
         for path in sorted(left)
         for name in left[path]
+        if (path, name) not in imported
     ]
 
 

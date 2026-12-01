@@ -1,0 +1,18 @@
+description = "An imported preset mapping one key twice is refused as invalid usage at its later pair in the target, its reference the import's target and its chain the one reaching the importing document, as every import refusal reports, and the run publishes nothing."
+
+clauses = ["Preset imports — Failures"]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+reference = "shared/settings.md"
+chain = ["guide.md", "review.md"]
+message_contains = ["prosiform.strict.subst.pairs[0]"]
+location = {file = "shared/settings.md", line = 7, column = 11}
