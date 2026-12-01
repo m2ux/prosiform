@@ -1,0 +1,12 @@
+description = "An entry imports a preset whose document only a dispatched bundle carries, as content its link reaches plainly: the imported pair routes the entry's link, the preset counts as selected across the run, and the run warns of nothing."
+
+clauses = ["Preset imports — The target's settings alone"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md", "expected/worker.bundle.md"]
+diagnostics = []

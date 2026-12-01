@@ -3799,16 +3799,10 @@ def unselected(
     """Ordinary named presets absent from the references' selections.
 
     `closure.matching_presets` owns matching. Default, alternative and
-    stub presets are excluded, as is a preset an import names, which
-    counts as selected. Names retain declaration order. Only documents
-    with references appear.
+    stub presets are excluded; `unused_presets` credits the presets
+    imports name across the run. Names retain declaration order. Only
+    documents with references appear.
     """
-    imported = {
-        one
-        for source in read.values()
-        for preset in source.conversion.presets
-        for one in preset.imported
-    }
     left: dict[str, tuple[str, ...]] = {}
     for path, references in selected.items():
         conversion = read[path].conversion
@@ -3816,7 +3810,7 @@ def unselected(
             preset.name
             for reference in references
             for preset in matching_presets(conversion, reference.tags)
-        } | {name for document, name in imported if document == path}
+        }
         left[path] = tuple(
             preset.name
             for preset in conversion.presets
@@ -5484,16 +5478,25 @@ def unused_presets(bundles: Iterable[Bundled]) -> list[Diagnostic]:
 
     A preset one bundle leaves unselected and another selects governed
     content the run published, so a preset is unused only where every
-    bundle carrying its document left it unselected. The warning states
-    a fact about the document rather than about one reference, so it
-    carries the document as `source` and no location, in path order and
-    then in the order the document declares its presets.
+    bundle carrying its document left it unselected. A preset an import
+    of any source the run read names counts as selected, whichever
+    bundle carries its document. The warning states a fact about the
+    document rather than about one reference, so it carries the document
+    as `source` and no location, in path order and then in the order the
+    document declares its presets.
     """
     left: dict[str, tuple[str, ...]] = {}
+    imported: set[tuple[str, str]] = set()
     for one in bundles:
         for path, names in one.unselected.items():
             earlier = left.get(path, names)
             left[path] = tuple(name for name in earlier if name in names)
+        imported.update(
+            named
+            for source in one.read.values()
+            for preset in source.conversion.presets
+            for named in preset.imported
+        )
     return [
         Diagnostic(
             WARNING,
@@ -5505,6 +5508,7 @@ def unused_presets(bundles: Iterable[Bundled]) -> list[Diagnostic]:
         )
         for path in sorted(left)
         for name in left[path]
+        if (path, name) not in imported
     ]
 
 

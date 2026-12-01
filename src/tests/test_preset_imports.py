@@ -1172,3 +1172,32 @@ def test_each_equal_declaration_warns_with_its_own_spelling_of_the_key(
         (SUBST_UNUSED, "../rules.md"),
     ]
     assert "prosiform.b in 'sub/b.md'" in one.diagnostics()[1]["message"]
+
+
+def test_a_preset_imported_in_one_bundle_is_not_unused_where_another_carries_it(
+    tmp_path: Path,
+) -> None:
+    """The entry bundle imports the preset; only the dispatched bundle
+    carries its document as content, linked plainly."""
+    sources(
+        tmp_path,
+        {
+            "entry.md": document(
+                "  default:\n    imports: [{path: settings.md, preset: strict}]\n",
+                "# Entry\n\nRead [the rules](rules.md). Run [⇉ work](worker.md).\n",
+            ),
+            "settings.md": document(
+                "  strict:\n    subst: {pairs: [{rules.md: strict-rules.md}]}\n",
+                "# Settings\n\nThe settings page.\n",
+            ),
+            "worker.md": PLAIN + "# Worker\n\nSee [settings](settings.md).\n",
+            "rules.md": PLAIN + "# Rules\n\nThe ordinary rules.\n",
+            "strict-rules.md": PLAIN + "# Strict\n\nThe strict rules.\n",
+        },
+    )
+    one = run(tmp_path, "entry.md")
+    assert one.status == 0, one.stderr
+    assert "The strict rules." in one.bundle
+    assert "The settings page." not in one.bundle
+    assert any("The settings page." in text for text in one.bundles.values())
+    assert codes(one) == []
