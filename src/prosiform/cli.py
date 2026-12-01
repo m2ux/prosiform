@@ -1684,7 +1684,8 @@ def delimiting(found: Reference) -> Iterator[None]:
 def importing(found: Reference) -> Iterator[None]:
     """One document's import resolution, its refusals reported along its chain.
 
-    A conflict is invalid usage, exit 2; every other import refusal is an
+    A refusal coded `E_INVALID_USAGE`, a conflict or a rule an imported
+    pair states against itself, exits 2; every other import refusal is an
     input failure.
     """
     try:

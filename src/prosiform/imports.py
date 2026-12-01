@@ -3,13 +3,15 @@
 `capture` resolves an import entry from its declaring document's
 directory, reads the target through `access.read_source` within the byte
 budgets, and returns the named declaration with the document declaring it
-and the capture the run rechecks before publication; `read_frontmatter` reads
-a listed document's target by its frontmatter alone. `Resolver` flattens
-a receiving preset: its own `levels` and `subst` pairs together with
-those of every preset it imports, transitively, each identity resolved
-once, equal values coalescing and unequal ones refused. A refusal is
-`Refused`, located at the import entry or, for a conflict, at the first
-declaration.
+and the capture the run rechecks before publication; `read_frontmatter`
+reads a listed document's target by its frontmatter alone. `Resolver`
+flattens a receiving preset: its own `levels` and `subst` pairs together
+with those of every preset it imports, transitively, each identity
+resolved once, equal values coalescing and unequal ones refused. A
+refusal is `Refused`: `refusal` locates it at the import entry,
+`conflict` at the first declaration, and `declared` and the resolver's
+`check` at the value in the target, naming the import's target as its
+reference.
 """
 
 import os
