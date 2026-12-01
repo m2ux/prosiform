@@ -1,10 +1,10 @@
-description = "A listing reads an import target's frontmatter as it reads the listed document's: a target whose whole size crosses the file-bytes and input-bytes budgets the listing holds lists its imported setting with its origin, as a listing of the target itself does."
+description = "A listing reads an import target's frontmatter as it reads the listed document's: a target whose whole size crosses the listing's file-bytes budget lists its imported setting with its origin, and no frontmatter read counts toward input-bytes."
 
 clauses = ["Preset listing — Imports with origins"]
 
 [invocation]
 cwd = "source"
-arguments = ["--presets", "entry.md", "--budget", "file-bytes=200", "--budget", "input-bytes=200"]
+arguments = ["--presets", "entry.md", "--budget", "file-bytes=200", "--budget", "input-bytes=1"]
 
 [expected]
 exit_status = 0

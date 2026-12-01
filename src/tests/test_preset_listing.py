@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-import pytest
 from test_cli import invoke, written
 from test_import_capture import tree
 
@@ -143,35 +142,4 @@ def test_a_setting_stated_alike_locally_and_through_an_import_lists_each_declara
         "  shared/rules.md -> strict-rules.md\n"
         "  import  shared/settings.md strict\n"
         "  rules.md -> strict-rules.md  shared/settings.md strict\n"
-    )
-
-
-@pytest.mark.parametrize("budget", ["file-bytes", "input-bytes"])
-def test_a_listing_reads_each_import_target_by_its_frontmatter_alone(
-    tmp_path: Path, budget: str
-) -> None:
-    """A budget below the target's whole size lists the importer as it lists
-    the target: neither listing reads a body or counts one."""
-    written(
-        tmp_path,
-        "settings.md",
-        "---\nprosiform:\n  p:\n    subst: {pairs: [{rules.md: strict.md}]}\n---\n"
-        "# Settings\n\n" + "x" * 500 + "\n",
-    )
-    written(
-        tmp_path,
-        "entry.md",
-        "---\nprosiform:\n  default:\n"
-        "    imports: [{path: settings.md, preset: p}]\n---\n# Entry\n",
-    )
-    limit = f"{budget}={(tmp_path / 'settings.md').stat().st_size - 1}"
-    target = invoke("--budget", limit, "--presets", "settings.md", cwd=tmp_path)
-    assert target.status == 0, target.stderr
-    listed = invoke("--budget", limit, "--presets", "entry.md", cwd=tmp_path)
-    assert listed.status == 0, listed.stderr
-    assert listed.stdout == (
-        "entry.md\n\ndefault\n"
-        "  import  settings.md p\n"
-        "  subst  document\n"
-        "  rules.md -> strict.md  settings.md p\n"
     )
