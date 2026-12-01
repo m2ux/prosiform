@@ -1,0 +1,17 @@
+description = "An imported subst pair naming no Markdown substitute is refused as invalid usage at the pair in its target, its reference the import's target and its chain the one reaching the importing document, as every import refusal reports, and the run publishes nothing."
+
+clauses = ["Preset imports — Failures"]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+reference = "shared/settings.md"
+chain = ["guide.md", "review.md"]
+location = {file = "shared/settings.md", line = 6, column = 11}

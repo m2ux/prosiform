@@ -1697,18 +1697,24 @@ def importing(found: Reference) -> Iterator[None]:
         ) from refused
 
 
-def imported_pairs(preset: Preset, found: Reference) -> None:
+def imported_pairs(found: Reference, preset: Preset) -> None:
     """Hold an imported preset's `subst` pairs to the rules a document's own meet.
 
     `substs` owns reference syntax and `stated_once` each pair's rule;
-    `found` is the reference reaching the importing document.
+    `found` is the target the import entry names, which a refusal reports
+    as its reference. Each refusal is an import refusal, so `importing`
+    reports it along the chain reaching the importing document.
     """
     held = Conversion(declared=True, presets=(preset,))
     try:
         substs(held)
+        stated_once(held, found)
     except InvalidMetadata as invalid:
-        raise ImportRefused(invalid.diagnostic) from invalid
-    stated_once(held, found)
+        raise ImportRefused(
+            replace(invalid.diagnostic, reference=found.original)
+        ) from invalid
+    except Failure as failure:
+        raise ImportRefused(failure.diagnostic) from failure
 
 
 def requested_presets(tags: frozenset[str]) -> Callable[[Preset], bool]:
@@ -1857,12 +1863,7 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
             reference=document,
             chain=found.chain,
         )
-    imports = Resolver(
-        root,
-        limits,
-        lambda _document, preset: imported_pairs(preset, found),
-        read_frontmatter,
-    )
+    imports = Resolver(root, limits, imported_pairs, read_frontmatter)
     with importing(found):
         settings = imports.flatten(found.path, settings, (found.path,), 0, found.chain)
     try:
@@ -3300,9 +3301,7 @@ def traverse(
     inherited_mapping = substitution.entry is not None
     entry = substitution.entry or requested[0].path
     entry_reference = requested[0]
-    imports = Resolver(
-        root, limits, lambda _document, preset: imported_pairs(preset, entry_reference)
-    )
+    imports = Resolver(root, limits, imported_pairs)
 
     def opening(one: Reference) -> int:
         """Hold `files` for one more source, returning the bytes read before it.

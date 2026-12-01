@@ -1201,3 +1201,30 @@ def test_a_preset_imported_in_one_bundle_is_not_unused_where_another_carries_it(
     assert "The settings page." not in one.bundle
     assert any("The settings page." in text for text in one.bundles.values())
     assert codes(one) == []
+
+
+@pytest.mark.parametrize(
+    "pairs",
+    [
+        "[{rules.md: rules.txt}]",
+        "[{rules.md: strict-rules.md}, {./rules.md: other.md}]",
+    ],
+)
+def test_an_imported_pair_refusal_names_the_import_along_its_chain(
+    tmp_path: Path, pairs: str
+) -> None:
+    sources(
+        tmp_path,
+        {
+            "top.md": PLAIN + "# Top\n\nRead [middle](mid.md).\n",
+            "mid.md": document(
+                "  default:\n    imports: [{path: sub/settings.md, preset: p}]\n",
+                "# Middle\n\nBody.\n",
+            ),
+            "sub/settings.md": document(f"  p:\n    subst: {{pairs: {pairs}}}\n"),
+        },
+    )
+    diagnostic = refusal(run(tmp_path, "top.md"), 2, INVALID_USAGE)
+    assert diagnostic["reference"] == "sub/settings.md"
+    assert diagnostic["chain"] == ["top.md", "mid.md"]
+    assert at(diagnostic)[0] == "sub/settings.md"

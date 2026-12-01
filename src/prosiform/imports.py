@@ -486,18 +486,18 @@ class Resolver:
     """One traversal's imports: each target read once, each identity flattened once.
 
     `check` validates the `subst` pairs of each preset an import selects,
-    as the run validates a document's own; its document is the first
-    argument. `reader` reads a target: `read`, whole,
-    for a traversal bundling content, or `read_frontmatter`, its
-    frontmatter alone, for a listing. `seed` records a document the traversal read as
-    content, so an import of one of its presets reads it no second time.
-    `sizes` holds the bytes of each document read for its presets alone
-    that count toward `input-bytes`.
+    as the run validates a document's own; its first argument is the
+    target the import entry names. `reader` reads a target: `read`,
+    whole, for a traversal bundling content, or `read_frontmatter`, its
+    frontmatter alone, for a listing. `seed` records a document the
+    traversal read as content, so an import of one of its presets reads
+    it no second time. `sizes` holds the bytes of each document read for
+    its presets alone that count toward `input-bytes`.
     """
 
     root: Path
     limits: Limits
-    check: Callable[[str, Preset], None]
+    check: Callable[[Reference, Preset], None]
     reader: Callable[
         [Path, Reference, Import, Limits, int, tuple[str, ...]], Target
     ] = read
@@ -582,7 +582,7 @@ class Resolver:
         self.walks.add(found.walk or found.path)
         named = chosen(found.path, held, entry)
         if (found.path, named.selector) not in self.checked:
-            self.check(found.path, named)
+            self.check(found, named)
             self.checked.add((found.path, named.selector))
         return found.path, named
 
