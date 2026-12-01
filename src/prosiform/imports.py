@@ -164,9 +164,11 @@ def capture(
     total: int = 0,
     chain: tuple[str, ...] = (),
 ) -> Imported:
-    """Capture the preset `entry` names, from its target's frontmatter alone.
+    """Capture the preset `entry` names, reading its whole target.
 
-    `located` owns the path, `read` the bounded read within `file-bytes`
+    The preset comes from the target's frontmatter; the target's bytes are
+    read whole and counted, so a bundling run holds them to its budgets
+    and recheck. `located` owns the path, `read` the bounded read within `file-bytes`
     and, with the `total` bytes the caller has already read,
     `input-bytes`. `selected` owns the name match and `pure` the field
     check. Every refusal raises `Refused`.
