@@ -15,5 +15,5 @@ arguments = ["rules/agents.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/rules_agents.bundle.md"]
+bundles = ["expected/rules/agents.bundle.md"]
 diagnostics = []

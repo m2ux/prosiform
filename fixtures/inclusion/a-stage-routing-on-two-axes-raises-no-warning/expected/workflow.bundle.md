@@ -12,8 +12,8 @@ Count one source's lines under each counting rule.
 
 ## Tally Strictly
 
-[⇉ Tally Strictly](stages_tally-prose%2Bstrict.bundle.md) on haiku — The source is prose.
-[⇉ Tally Strictly](stages_tally-code%2Bstrict.bundle.md) on haiku — The source is code.
+[⇉ Tally Strictly](stages/tally-prose%2Bstrict.bundle.md) on haiku — The source is prose.
+[⇉ Tally Strictly](stages/tally-code%2Bstrict.bundle.md) on haiku — The source is code.
 
 ### Given
 
@@ -25,8 +25,8 @@ Count one source's lines under each counting rule.
 
 ## Tally Leniently
 
-[⇉ Tally Leniently](stages_tally-lenient%2Bprose.bundle.md) on haiku — The source is prose.
-[⇉ Tally Leniently](stages_tally-code%2Blenient.bundle.md) on haiku — The source is code.
+[⇉ Tally Leniently](stages/tally-lenient%2Bprose.bundle.md) on haiku — The source is prose.
+[⇉ Tally Leniently](stages/tally-code%2Blenient.bundle.md) on haiku — The source is code.
 
 ### Given
 

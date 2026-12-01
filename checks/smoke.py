@@ -188,14 +188,15 @@ def link(entry: str, title: str) -> str:
 
 
 def derived(entry: str) -> str:
-    """The name a run gives one entry's folder and bundle, from its path.
-
-    The entry's separators are written as underscores, so an entry above
-    the working directory keeps its parent segments as filename text. The
-    run's folder carries the name and the run folder suffix, and its bundle
-    the name and the bundle suffix.
-    """
+    """The run folder's stem, with entry path separators written as underscores."""
     return str(Path(entry).with_suffix("")).replace(os.sep, "_")
+
+
+def bundle_path(entry: str, qualifier: str = "") -> Path:
+    """The file expected within the run folder, including its source directories."""
+    path = Path(entry)
+    parents = ("%2E%2E" if part == ".." else part for part in path.parent.parts)
+    return Path(*parents, f"{path.stem}{qualifier}.bundle.md")
 
 
 def run_folder(name: str) -> str:
@@ -218,13 +219,15 @@ def bundles(environment: Path, elsewhere: Path, sources: Path) -> None:
     if reported(run, f"{COMMAND} -o {folder} {entry}"):
         raise Failed("standard output carries text, and a run writes its bundle")
     named = run_folder(derived(entry))
-    name = f"{derived(entry)}.bundle.md"
+    name = bundle_path(entry)
+    run_folder_path = folder / named
     held = sorted(path.name for path in folder.iterdir())
-    written = sorted(path.name for path in (folder / named).glob("*")) if held else []
-    if held != [named] or written != [name]:
+    written = {path.relative_to(run_folder_path) for path in run_folder_path.rglob("*")}
+    layout = {name, *name.parents} - {Path(".")}
+    if held != [named] or written != layout:
         raise Failed(
-            f"the output folder holds {held} and {written}, where the run writes "
-            f"{named}/{name}"
+            f"the output folder holds {held} and {sorted(written)}, "
+            f"where the run writes {named}/{name}"
         )
     produced = (folder / named / name).read_text()
     shutil.rmtree(folder / named)
@@ -244,16 +247,17 @@ def publishes(environment: Path, elsewhere: Path, sources: Path) -> None:
     """
     entry = os.path.relpath(sources / ENTRY, elsewhere)
     name = derived(entry)
-    for reference, published, expected in (
-        (entry, name, BUNDLE),
-        (entry + "#guide", f"{name}__guide", BUNDLE),
+    for reference, qualifier in (
+        (entry, ""),
+        (entry + "#guide", "__guide"),
     ):
         run = invoke(environment, elsewhere, reference)
         succeeded(run, reference)
-        destination = elsewhere / run_folder(published) / f"{published}.bundle.md"
-        if run.stdout or destination.read_text() != expected:
+        published = elsewhere / run_folder(name + qualifier)
+        destination = published / bundle_path(entry, qualifier)
+        if run.stdout or destination.read_text() != BUNDLE:
             raise Failed("derived output differs from the installed bundle")
-        shutil.rmtree(elsewhere / run_folder(published))
+        shutil.rmtree(published)
     run = invoke(environment, elsewhere, "-c", entry)
     succeeded(run, "check mode")
     if list(elsewhere.iterdir()) or run.stdout:
@@ -280,7 +284,7 @@ def publishes(environment: Path, elsewhere: Path, sources: Path) -> None:
     folder.mkdir()
     run = invoke(environment, elsewhere, "-o", "out", entry)
     succeeded(run, "-o out")
-    if run.stdout or not (folder / run_folder(name) / f"{name}.bundle.md").is_file():
+    if run.stdout or not (folder / run_folder(name) / bundle_path(entry)).is_file():
         raise Failed("the folder -o names does not hold the run's folder")
     shutil.rmtree(folder)
     run = invoke(environment, elsewhere, "-o", "missing", entry)
@@ -311,8 +315,8 @@ def selects_presets(environment: Path, elsewhere: Path, sources: Path) -> None:
     entry = os.path.relpath(target, elsewhere)
     run = invoke(environment, elsewhere, link(entry, " CHECKS,unknown,,checks "))
     reported(run, "installed preset selection")
-    named = derived(entry) + ("-checks")
-    destination = elsewhere / run_folder(named) / f"{named}.bundle.md"
+    named = derived(entry) + "-checks"
+    destination = elsewhere / run_folder(named) / bundle_path(entry, "-checks")
     if "# Reviews\n\n## Selected" not in destination.read_text():
         raise Failed("the installed preset selection places no Reviews group")
     shutil.rmtree(elsewhere / run_folder(named))

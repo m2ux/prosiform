@@ -33,8 +33,9 @@ def answering(
             named = smoke.derived(arguments[-1])
             folder = Path(arguments[arguments.index("-o") + 1])
             folder = folder / smoke.run_folder(named)
-            folder.mkdir()
-            (folder / f"{named}.bundle.md").write_text(bundle)
+            destination = folder / "%2E%2E" / f"{Path(arguments[-1]).stem}.bundle.md"
+            destination.parent.mkdir(parents=True)
+            destination.write_text(bundle)
         return response
 
     monkeypatch.setattr(smoke, "invoke", invoke)

@@ -211,14 +211,17 @@ def bundle_faults(workflow: Workflow, form: str, output: Path) -> list[str]:
     carried = set(BUNDLED_HEADING.findall((output / workflow.entry_bundle).read_text()))
     for state in sorted(workflow.diagram.states - carried):
         faults.append(f"the {form} bundle carries no section for {state}")
+    run_folder = output / workflow.entry_bundle.parts[0]
     published = {
-        path.name.split("__")[0]
+        path.relative_to(run_folder)
+        .with_name(path.name.removesuffix(".bundle.md").split("__", 1)[0])
+        .as_posix()
         for path in bundled_written
         if path != output / workflow.entry_bundle
     }
     if form in MARKED_FORMS:
         targets = {
-            target.partition("#")[0].replace("/", "_")
+            target.partition("#")[0]
             for section in workflow.sections[form].values()
             for _, targets in dispatched(
                 section.body, section.path.parent, workflow.form(form), form
@@ -1475,7 +1478,7 @@ def test_a_first_hop_bundle_runs_pf_first_and_its_line_states_its_action(
     workflow = next(item for item in CORPUS if item.name == "subagent-first-run")
     first = next(item for item in workflow.scenarios if item.name == "first-hop-run")
     bundled_entry(workflow, tmp_path)
-    opened = tmp_path / "workflow.bundles" / "hop_ledger__balance.bundle.md"
+    opened = tmp_path / "workflow.bundles/hop/ledger__balance.bundle.md"
     ledger = rooted(opened.read_text(), opened.parent, workflow.form(BUNDLE_SET_FORM))
     assert opens_with_run_pf(ledger)
     assert [(link.label, link.destination) for link in inline_lines(ledger)] == [

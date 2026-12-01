@@ -13,8 +13,8 @@ arguments = ["guide.md"]
 exit_status = 0
 bundles = [
   "expected/guide.bundle.md",
-  "expected/stages_decide-deep.bundle.md",
-  "expected/stages_gather.bundle.md",
-  "expected/stages_plain.bundle.md",
+  "expected/stages/decide-deep.bundle.md",
+  "expected/stages/gather.bundle.md",
+  "expected/stages/plain.bundle.md",
 ]
 diagnostics = []

@@ -61,8 +61,10 @@ SKILL = (
 
 
 def run_bundle(folder: Path, name: str) -> Path:
-    """The entry bundle a run named so writes under one output folder."""
-    return folder / f"{name}.bundles" / f"{name}.bundle.md"
+    """The entry bundle for a linked mode."""
+    prefix = "skills/pf-bootstrap-specimen/modes"
+    run = f"{prefix.replace('/', '_')}_{name}.bundles"
+    return folder / run / prefix / f"{name}.bundle.md"
 
 
 def document(body: str, *, group: str | None = None, depth: Any = None) -> str:
@@ -379,7 +381,7 @@ class Stack:
             shutil.copyfile(bundle, produced)
         elif result.returncode == 0 and "-o" in arguments:
             folder = Path(arguments[arguments.index("-o") + 1])
-            written = sorted(folder.glob("*/*.bundle.md"))
+            written = sorted(folder.rglob("*.bundle.md"))
             if len(written) == 1:
                 shutil.copyfile(written[0], produced)
         if produced.exists():
@@ -449,11 +451,11 @@ class Stack:
         assert result.returncode == 0, result.stderr
         assert result.stdout == ""
         [run] = sorted(folder.iterdir())
-        written = sorted(run.iterdir())
-        assert [one.name for one in written] == [
+        [written] = sorted(run.rglob("*.bundle.md"))
+        assert "_".join(written.relative_to(run).parts) == (
             f"{run.name.removesuffix('.bundles')}.bundle.md"
-        ], written
-        output = written[0].read_text(encoding="utf-8")
+        )
+        output = written.read_text(encoding="utf-8")
         assert "WRONG_ROOT_MARKER" not in output
         assert "Linked Instruction Bootstrap" not in output
         assert "prosiform:" not in output
@@ -643,14 +645,12 @@ def test_a_named_folder_and_the_working_directory_carry_one_bundle(
     """A named folder and the working directory carry one bundle under one name."""
     target = stack.entry("Assemble")
     expected = stack.bundled(target)
-    derived = run_bundle(stack.cwd, "skills_pf-bootstrap-specimen_modes_assemble")
+    derived = run_bundle(stack.cwd, "assemble")
     published = stack.invoke(target, bundle=derived)
     assert published.returncode == 0, published.stderr
     assert published.stdout == ""
     assert derived.read_text(encoding="utf-8") == expected
-    fragment = run_bundle(
-        stack.cwd, "skills_pf-bootstrap-specimen_modes_assemble__steps"
-    )
+    fragment = run_bundle(stack.cwd, "assemble__steps")
     selected = stack.invoke(stack.entry("Assemble", "steps"), bundle=fragment)
     assert selected.returncode == 0, selected.stderr
     assert "ENTRY_INTRO" not in fragment.read_text(encoding="utf-8")
@@ -663,7 +663,7 @@ def test_repeated_target_is_included_once(stack: Stack) -> None:
     output = stack.bundled(target)
     assert output.count("DEFAULTS_MARKER") == 1
     assert output.count("RUN_LEAF_MARKER") == 1
-    derived = run_bundle(stack.cwd, "skills_pf-bootstrap-specimen_modes_defaults")
+    derived = run_bundle(stack.cwd, "defaults")
     result = stack.invoke(target, bundle=derived)
     assert result.returncode == 0, result.stderr
     assert result.stdout == ""
@@ -755,8 +755,8 @@ def test_rewritten_destinations_are_stable(stack: Stack) -> None:
     assert "[Leaf](#leaf)" in first
     assert "[Tail](#tail)" in first
     assert "libraries/alpha/rules.md" not in first
-    derived = run_bundle(stack.cwd, "skills_pf-bootstrap-specimen_modes_assemble")
-    derived.parent.mkdir()
+    derived = run_bundle(stack.cwd, "assemble")
+    derived.parent.mkdir(parents=True)
     derived.write_text("STALE\n", encoding="utf-8")
     result = stack.invoke(target, bundle=derived)
     assert result.returncode == 0, result.stderr
@@ -773,8 +773,8 @@ def test_depth_conflict_preserves_existing_output(stack: Stack) -> None:
             depth=3,
         ),
     )
-    destination = run_bundle(stack.cwd, "skills_pf-bootstrap-specimen_modes_defaults")
-    destination.parent.mkdir()
+    destination = run_bundle(stack.cwd, "defaults")
+    destination.parent.mkdir(parents=True)
     destination.write_text("PRESERVE_ME\n", encoding="utf-8")
     result = stack.invoke(stack.entry("Defaults"))
     assert result.returncode == 1, result.stderr
@@ -792,8 +792,8 @@ def test_depth_conflict_preserves_existing_output(stack: Stack) -> None:
 def test_invalid_metadata_publishes_nothing(stack: Stack, depth: Any) -> None:
     """A depth the schema refuses leaves the existing output untouched."""
     stack.write("run/tail.md", document("# Tail\n", group="leaves", depth=depth))
-    destination = run_bundle(stack.cwd, "skills_pf-bootstrap-specimen_modes_defaults")
-    destination.parent.mkdir()
+    destination = run_bundle(stack.cwd, "defaults")
+    destination.parent.mkdir(parents=True)
     destination.write_text("PRESERVE_ME\n", encoding="utf-8")
     result = stack.invoke(stack.entry("Defaults"))
     assert result.returncode == 1, result.stderr

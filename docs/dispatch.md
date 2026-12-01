@@ -8,7 +8,7 @@ Sending it anyway would pad the bundle with instructions nobody is about to foll
 
 One step of a procedure carries the mark. The run opens three files, and publishes two bundles: the entry's, which links the second, and the second on its own.
 
-![The three source files on the left — modes/review.md, rules.md and protocols/publish.md — and on the right the two bundles the run wrote. modes_review.bundle.md opens with the run-pf line, then Review Mode with its procedure, the dispatch link to protocols_publish.bundle.md, and the Tests section of rules.md. protocols_publish.bundle.md opens with the run-pf line, then holds Publish alone.](images/dispatch.svg)
+![The three source files on the left — modes/review.md, rules.md and protocols/publish.md — and on the right the two bundles the run wrote. modes/review.bundle.md opens with the run-pf line, then Review Mode with its procedure, the dispatch link to ../protocols/publish.bundle.md, and the Tests section of rules.md. ../protocols/publish.bundle.md opens with the run-pf line, then holds Publish alone.](images/dispatch.svg)
 
 *Every panel is the build's own output: the left column is what the run read, the right what it wrote.*
 
@@ -48,8 +48,8 @@ flowchart TD
   Section["## Plan Mode"] --> Own["its own content"]
   Section --> D2["### ⫽ Dispatch Set"]
   Section --> Child["### child sections"]
-  D2 --> B2["modes_review.bundle.md"]
-  D2 --> B3["modes_audit.bundle.md"]
+  D2 --> B2["modes/review.bundle.md"]
+  D2 --> B3["modes/audit.bundle.md"]
 ```
 
 *Figure 1. A Set's Sub-Section Sits Between a Section's Own Content and Its Child Sections.*

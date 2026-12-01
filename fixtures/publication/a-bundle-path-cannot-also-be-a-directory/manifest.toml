@@ -1,0 +1,17 @@
+description = "A bundle path also needed as a directory for another bundle is refused before publication."
+
+clauses = [
+  "Validation and failure contract — Publication",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 3
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_PUBLICATION_FAILED"
+message_contains = ["a.md", "a.bundle.md/b.md", "output path 'a.bundle.md'"]

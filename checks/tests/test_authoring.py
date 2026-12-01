@@ -40,15 +40,14 @@ INSTRUCTIONS = (
     (SOURCES, "An entry reference resolves from it, and every path a diagnostic names"),
     (GUIDE, "`-o DIR`"),
     (GUIDE, "a section written as `document#fragment`"),
-    (BUNDLES, "A section adds `__` and the fragment."),
+    (BUNDLES, "A section adds `__` and the fragment before that suffix."),
     (
         BUNDLES,
         "A selection carries the effective named presets its destination declares.",
     ),
-    (BUNDLES, "File and directory names use hyphens rather than underscores."),
+    (BUNDLES, "its parent directories mirror the source directories"),
 )
 
-HYPHENS = "hyphens rather than underscores"
 FENCE = re.compile(r"```bash\n(.*?)```", re.DOTALL)
 TAKES_VALUE = frozenset({"-o", "-d", "--budget", "--pick"})
 SWITCH = frozenset({"-c", "-C", "-v", "-h"})
@@ -119,10 +118,6 @@ def test_the_authoring_statements_are_stated_where_they_are_owned() -> None:
     assert missing == []
 
 
-def test_the_invocation_guide_recommends_hyphens_rather_than_underscores() -> None:
-    assert HYPHENS in GUIDE.read_text(encoding="utf-8")
-
-
 def test_worked_commands_name_files_this_repository_holds() -> None:
     checked = 0
     for document in SURFACES:
@@ -149,7 +144,7 @@ def test_worked_commands_bundle_from_their_documented_directory(
         assert bundle_main(argv, stdout, stderr) == 0, stderr.getvalue()
         assert stdout.getvalue() == ""
         if "-c" not in argv:
-            assert list(copied.glob("*.bundles/*.bundle.md"))
+            assert list(copied.glob("*.bundles/**/*.bundle.md"))
 
 
 @pytest.mark.parametrize(

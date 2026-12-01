@@ -10,7 +10,6 @@ from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import PurePosixPath
 from typing import Any
-from urllib.parse import quote
 
 from markdown_it.common.normalize_url import normalizeLink
 from markdown_it.token import Token
@@ -51,6 +50,7 @@ from prosiform.closure import (
     unmarked,
     withholding_target,
 )
+from prosiform.dispatch import file_destination
 from prosiform.metadata import Conversion
 from prosiform.profile import HTML_INLINE, REFERENCES, command_block, parse
 from prosiform.provenance import (
@@ -1259,7 +1259,7 @@ def dispatches(
                         f"in {path!r} carries the pick token and points at the "
                         f"file {destination!r}",
                     )
-                expected = quote(bundle_file(reference), safe="")
+                expected = file_destination(bundle_file(reference))
                 if destination != expected:
                     raise Invalid(
                         TARGET_INTEGRITY,
@@ -1355,7 +1355,7 @@ def parallel_sets(
                 ]
             )
             expected.setdefault(destination, set()).update(
-                quote(bundle_file(one), safe="") for one in listed
+                file_destination(bundle_file(one)) for one in listed
             )
     for destination, files in expected.items():
         found, members = own(openings[destination.removeprefix(ANCHOR)])

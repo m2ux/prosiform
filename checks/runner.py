@@ -350,8 +350,18 @@ def collected(created: set[Path]) -> list[Written]:
     folders = {path for path in created if path.is_dir() and not path.is_symlink()}
     written = []
     for path in sorted(created - folders):
-        owned = path.parent.name if path.parent in folders else None
-        written.append(Written(owned, path.name, path.read_bytes()))
+        owned = next(
+            (
+                parent
+                for parent in reversed(path.parents)
+                if parent in folders and parent.name.endswith(RUN_FOLDER_SUFFIX)
+            ),
+            path.parent if path.parent in folders else None,
+        )
+        name = path.name if owned is None else path.relative_to(owned).as_posix()
+        written.append(
+            Written(None if owned is None else owned.name, name, path.read_bytes())
+        )
         path.unlink()
     for folder in sorted(folders, key=lambda one: len(one.parts), reverse=True):
         folder.rmdir()
@@ -367,7 +377,10 @@ def compare_bundles(
     wrote its bundles into, and that folder is named for one of them with
     the `.bundles` suffix.
     """
-    expected = {Path(path).name: (fixture / path).read_bytes() for path in declared}
+    expected = {
+        path.removeprefix("expected/"): (fixture / path).read_bytes()
+        for path in declared
+    }
     produced: dict[str, bytes] = {}
     differences = []
     folders = sorted({one.folder for one in written if one.folder is not None})
@@ -379,7 +392,13 @@ def compare_bundles(
         )
     for folder in folders:
         named = folder.removesuffix(RUN_FOLDER_SUFFIX)
-        if expected and (named == folder or f"{named}{BUNDLE_SUFFIX}" not in expected):
+        entry_names = {
+            "_".join(".." if part == "%2E%2E" else part for part in name.split("/"))
+            for name in expected
+        }
+        if expected and (
+            named == folder or f"{named}{BUNDLE_SUFFIX}" not in entry_names
+        ):
             differences.append(
                 Difference(
                     BUNDLES,

@@ -118,7 +118,10 @@ def classify(result: Result, fixture: Path) -> Drift:
     if named & {DIAGNOSTICS, STDOUT_TEXT, LEDGER}:
         return Drift.STREAMS
     declared = read(fixture / MANIFEST_NAME)["expected"].get("bundles", [])
-    expected = {Path(path).name: (fixture / path).read_bytes() for path in declared}
+    expected = {
+        path.removeprefix("expected/"): (fixture / path).read_bytes()
+        for path in declared
+    }
     folders = {one.folder for one in result.written}
     if len(result.written) != len(expected) or None in folders or len(folders) > 1:
         return Drift.LAYOUT

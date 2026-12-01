@@ -8,5 +8,5 @@ arguments = ["../outside.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/.._outside.bundle.md"]
+bundles = ["expected/%2E%2E/outside.bundle.md"]
 diagnostics = []
