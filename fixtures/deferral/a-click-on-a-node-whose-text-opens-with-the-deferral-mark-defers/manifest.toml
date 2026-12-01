@@ -12,5 +12,5 @@ arguments = ["topic/guide.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/topic_guide.bundle.md"]
+bundles = ["expected/topic/guide.bundle.md"]
 diagnostics = []

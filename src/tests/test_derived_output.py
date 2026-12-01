@@ -42,8 +42,10 @@ def test_file_and_section_names_follow_the_working_directory_path(
     written(tmp_path, name, declared("# Run\n\n## Part\n\nSelected.\n"))
     run = invoke(tmp_path, name + fragment)
     output = "Skill_modes_Run_it" + ("__part" if fragment else "")
+    entry = "Run_it" + ("__part" if fragment else "") + ".bundle.md"
     assert run.status == 0 and run.stdout == ""
-    assert "Selected." in bundle(tmp_path, output).read_text()
+    published = tmp_path / f"{output}.bundles" / "Skill/modes" / entry
+    assert "Selected." in published.read_text()
 
 
 @pytest.mark.parametrize(
@@ -61,7 +63,7 @@ def test_equivalent_selections_share_one_derived_destination(
     run = runs[-1]
     assert all(one.status == 0 for one in runs)
     assert run.status == 0 and run.stdout == ""
-    assert len(list(tmp_path.glob("dir_a*.bundles/dir_a*.bundle.md"))) == 1
+    assert len(list(tmp_path.glob("dir_a*.bundles/dir/a*.bundle.md"))) == 1
 
 
 @pytest.mark.parametrize(
@@ -93,12 +95,12 @@ def test_repeated_entry_groups_publish_nothing(
     assert list(tmp_path.glob("*/*.bundle.md")) == []
 
 
-def test_a_parent_relative_entry_s_name_is_filename_text(tmp_path: Path) -> None:
+def test_a_parent_relative_entry_stays_inside_the_run_folder(tmp_path: Path) -> None:
     written(tmp_path, "entries/a.md", DECLARED + "# A\n")
     (tmp_path / "work").mkdir()
     run = invoke(tmp_path / "work", "../entries/a.md")
     assert run.status == 0
-    assert bundle(tmp_path / "work", ".._entries_a").is_file()
+    assert (tmp_path / "work/.._entries_a.bundles/%2E%2E/entries/a.bundle.md").is_file()
 
 
 def test_a_section_entry_s_name_and_check_mode(tmp_path: Path) -> None:
@@ -106,7 +108,8 @@ def test_a_section_entry_s_name_and_check_mode(tmp_path: Path) -> None:
     assert invoke(tmp_path, "-c", "dir/a.md#part").status == 0
     assert not (tmp_path / "dir_a__part.bundles").exists()
     assert invoke(tmp_path, "dir/a.md#part").status == 0
-    assert "Content." in bundle(tmp_path, "dir_a__part").read_text()
+    published = tmp_path / "dir_a__part.bundles/dir/a__part.bundle.md"
+    assert "Content." in published.read_text()
 
 
 @pytest.mark.parametrize("deferred", [False, True])
@@ -255,15 +258,17 @@ def test_a_run_folder_name_the_filesystem_accepts_publishes(tmp_path: Path) -> N
 def test_two_targets_deriving_one_name_are_refused_naming_both(
     tmp_path: Path, check: bool
 ) -> None:
-    written(tmp_path, "e.md", DECLARED + "# E\n\n1. [⇉ x](a/b.md)\n2. [⇉ y](a_b.md)\n")
+    written(
+        tmp_path, "e.md", DECLARED + "# E\n\n1. [⇉ x](a/b.md)\n2. [⇉ y](a/b.markdown)\n"
+    )
     written(tmp_path, "a/b.md", declared("# B\n"))
-    written(tmp_path, "a_b.md", declared("# B too\n"))
+    written(tmp_path, "a/b.markdown", declared("# B too\n"))
     run = invoke(tmp_path, "-d", "json", *(["-c"] if check else []), "e.md")
     assert run.status == 3 and run.stdout == ""
     [refused] = run.diagnostics()
     assert refused["code"] == cli.PUBLICATION_FAILED
-    assert "'a/b.md'" in refused["message"] and "'a_b.md'" in refused["message"]
-    assert "a_b.bundle.md" in refused["message"]
+    assert "'a/b.md'" in refused["message"] and "'a/b.markdown'" in refused["message"]
+    assert "a/b.bundle.md" in refused["message"]
     assert not (tmp_path / "e.bundles").exists()
 
 

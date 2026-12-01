@@ -12,5 +12,5 @@ arguments = ["modes/review.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/modes_review.bundle.md"]
+bundles = ["expected/modes/review.bundle.md"]
 diagnostics = []

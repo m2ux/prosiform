@@ -8,5 +8,5 @@ arguments = ["[Workflow](workflow.md \"Fixture, codex, CODEX, unknown, default,,
 
 [expected]
 exit_status = 0
-bundles = ["expected/components_direct-alpha+small.bundle.md", "expected/components_direct-alpha+large.bundle.md", "expected/components_direct-beta+small.bundle.md", "expected/components_direct-beta+large.bundle.md", "expected/workflow-Codex+Fixture.bundle.md"]
+bundles = ["expected/components/direct-alpha+large.bundle.md", "expected/components/direct-alpha+small.bundle.md", "expected/components/direct-beta+large.bundle.md", "expected/components/direct-beta+small.bundle.md", "expected/workflow-Codex+Fixture.bundle.md"]
 diagnostics = []

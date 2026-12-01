@@ -14,5 +14,5 @@ arguments = ["guides/alpha/notes.md#findings"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/guides_alpha_notes__findings.bundle.md"]
+bundles = ["expected/guides/alpha/notes__findings.bundle.md"]
 diagnostics = []

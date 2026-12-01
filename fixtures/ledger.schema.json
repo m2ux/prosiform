@@ -237,8 +237,8 @@
         "properties": {
           "file": {
             "type": "string",
-            "pattern": "^[^/]+\\.bundle\\.md$",
-            "description": "A bundle of the run's own folder, named without a folder."
+            "pattern": "^(?:(?!\\.{1,2}/)[^/]+/)*[^/]+\\.bundle\\.md$",
+            "description": "A bundle path relative to the run folder."
           },
           "sha256": {
             "type": "string",
@@ -509,8 +509,8 @@
                 },
                 "bundle": {
                   "type": "string",
-                  "pattern": "^[^/]+\\.bundle\\.md$",
-                  "description": "A bundle of the run's own folder, named without a folder."
+                  "pattern": "^(?:(?!\\.{1,2}/)[^/]+/)*[^/]+\\.bundle\\.md$",
+                  "description": "A bundle path relative to the run folder."
                 },
                 "choices": {
                   "type": "array",
@@ -537,8 +537,8 @@
                       },
                       "bundle": {
                         "type": "string",
-                        "pattern": "^[^/]+\\.bundle\\.md$",
-                        "description": "A bundle of the run's own folder, named without a folder."
+                        "pattern": "^(?:(?!\\.{1,2}/)[^/]+/)*[^/]+\\.bundle\\.md$",
+                        "description": "A bundle path relative to the run folder."
                       }
                     }
                   }

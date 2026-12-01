@@ -108,7 +108,7 @@ def test_deferred_target_is_bundle_relative_and_uri_escaped(tmp_path: Path) -> N
     written(tmp_path, "library/b %#?.md", declared("# B\n\nHidden.\n"))
     run = invoke("entry/a.md", cwd=tmp_path)
     assert run.status == 0
-    assert f"[Later]({FROM_BUNDLE}library/b%20%25%23%3F.md)" in run.bundle
+    assert f"[Later](../{FROM_BUNDLE}library/b%20%25%23%3F.md)" in run.bundle
     assert "Hidden." not in run.bundle
 
 

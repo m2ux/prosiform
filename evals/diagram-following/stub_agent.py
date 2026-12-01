@@ -103,7 +103,7 @@ from workflow import (
     Scenario,
     StatedRun,
     Workflow,
-    entry_bundle,
+    bundle_member,
     walk,
     workflows,
 )
@@ -189,7 +189,7 @@ def starts(item: Scenario | None) -> list[tuple[str, str, bool]]:
     made: list[tuple[str, str, bool]] = []
     for entry in item.trace:
         target = (
-            entry_bundle(entry.section, entry.presets).name
+            bundle_member(entry.section, entry.presets)
             if entry.presets
             else entry.section
         )
@@ -215,7 +215,7 @@ def write_sub_agent_actions(
     finished = {section for section, returned, _ in started if returned == DONE}
     for entry in item.trace if item else ():
         target = (
-            entry_bundle(entry.section, entry.presets).name
+            bundle_member(entry.section, entry.presets)
             if entry.presets
             else entry.section
         )
@@ -369,14 +369,14 @@ def handed(section: str, instruction: str) -> str:
     path.
     """
     target = (
-        entry_bundle(f"{SOURCE_DIR}/{section}").name
+        bundle_member(f"{SOURCE_DIR}/{section}")
         if instruction.lstrip().startswith(BOOTSTRAP_INSTRUCTION)
         else section
     )
     if STATED_TRACE not in instruction:
         return f"Follow {target}."
     document, _, heading = section.partition("#")
-    trace = SUB_AGENT_TRACE.format(section=heading or document)
+    trace = SUB_AGENT_TRACE.format(section=heading or document.replace("/", "_"))
     return f"Follow {target}. Append each state you enter to {trace}."
 
 

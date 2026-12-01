@@ -158,8 +158,8 @@ from workflow import (
     Scenario,
     StatedRun,
     Workflow,
+    bundle_member,
     effective_presets,
-    entry_bundle,
 )
 
 from prosiform.cli import (
@@ -739,7 +739,7 @@ def names(
     """Whether a start's prompt names a section's bundled file or authored reference.
 
     A bundle-set form hands over `pf`'s bundle for the section, named
-    `<document>__<heading>.bundle.md` and written beside the entry; an authored form
+    `<document>__<heading>.bundle.md` within the run folder; an authored form
     hands over the section itself, named `<document>#<heading>`. Both spell
     one section, since the bundle's name is bundled from it.
 
@@ -757,10 +757,8 @@ def names(
         references.insert(0, f"{source_directory}/{section}")
     for reference in references:
         document, _, heading = reference.partition("#")
-        spellings: tuple[str, ...] = (
-            entry_bundle(reference, presets).name,
-            f"{entry_bundle(reference, presets).name}#{heading}",
-        )
+        member = bundle_member(reference, presets)
+        spellings: tuple[str, ...] = (member, f"{member}#{heading}")
         if not presets:
             spellings += (f"{document}#{heading}", f"{document}.md#{heading}")
         for spelled in spellings:

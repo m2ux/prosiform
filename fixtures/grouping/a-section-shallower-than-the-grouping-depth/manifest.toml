@@ -14,5 +14,5 @@ arguments = ["parts/one.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/parts_one.bundle.md"]
+bundles = ["expected/parts/one.bundle.md"]
 diagnostics = []

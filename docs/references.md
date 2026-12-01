@@ -65,7 +65,7 @@ An operator withholds what the link would otherwise add: the target contributes 
 
 A mark on its own changes nothing but the link's own text. Placing one on the same link turns it into a dispatch, and the run publishes a second bundle rather than carrying the rules file:
 
-![modes/review.md, rules.md and protocols/publish.md on the left. On the right, two bundles: the entry's, with a dispatch link to protocols_publish.bundle.md, and that bundle on its own holding Publish.](images/dispatch.svg)
+![modes/review.md, rules.md and protocols/publish.md on the left. On the right, two bundles: the entry's, with a dispatch link to ../protocols/publish.bundle.md, and that bundle on its own holding Publish.](images/dispatch.svg)
 
 *The link keeps its mark and points at the bundle to follow, and `publish.md` contributes no content to the bundle that linked it.*
 

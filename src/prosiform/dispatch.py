@@ -561,8 +561,8 @@ def dispatched_link(
 
 
 def file_destination(bundle_file: str) -> str:
-    """The destination a link takes to one bundle file beside the bundle."""
-    return quote(bundle_file, safe="")
+    """The URI-escaped relative path to a dispatched bundle."""
+    return quote(bundle_file, safe="/")
 
 
 def listing(entries: Sequence[tuple[str, str, str | None]]) -> str:

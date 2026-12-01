@@ -16,5 +16,5 @@ arguments = ["artifacts/architecture-overview.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/artifacts_architecture-overview.bundle.md"]
+bundles = ["expected/artifacts/architecture-overview.bundle.md"]
 diagnostics = []
