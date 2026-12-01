@@ -12,5 +12,5 @@ arguments = ["notes/rules.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/notes_rules.bundle.md"]
+bundles = ["expected/notes/rules.bundle.md"]
 diagnostics = []

@@ -11,5 +11,5 @@ arguments = ["topic/guide.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/shared_my rules__run.bundle.md", "expected/shared_rules__every-rule.bundle.md", "expected/topic_guide.bundle.md"]
+bundles = ["expected/shared/my rules__run.bundle.md", "expected/shared/rules__every-rule.bundle.md", "expected/topic/guide.bundle.md"]
 diagnostics = []

@@ -143,8 +143,6 @@ The bundle is arranged in file headings and groups, composed sections stand bene
 
 A run publishes its bundles into a folder of its own, named for its entry with the `.bundles` suffix, under the folder `-o DIR` names, made if absent, or under the working directory when `-o` is absent. The folder is swapped in whole, so a reader sees one run's set or the one before it. `--ledger` adds the run's `ledger.yaml` and its digest, `ledger.yaml.sha256`, to that folder in the same swap, and leaves the bundles' bytes as they are without it. Standard output carries no bundle: the guide and the help, version, code-listing and preset-listing responses use it, and so does the ledger of a check run given `--ledger`, which publishes nothing. `-o -`, which names standard output, and a run folder holding a source the run read are each invalid usage.
 
-File and directory names use hyphens rather than underscores. A path separator is written as `_` in the derived name, so a hyphen keeps a directory boundary visible in the filename.
-
 [Bundles](docs/bundles.md) states the derived names, publication and delivery in full.
 
 ## Diagnostics

@@ -14,5 +14,5 @@ arguments = ["templates/integration-review.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/templates_integration-review.bundle.md"]
+bundles = ["expected/templates/integration-review.bundle.md"]
 diagnostics = []

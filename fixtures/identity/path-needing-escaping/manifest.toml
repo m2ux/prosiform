@@ -11,5 +11,5 @@ arguments = ["notes/%5Bdraft%5D%28page.md%29.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/notes_[draft](page.md).bundle.md"]
+bundles = ["expected/notes/[draft](page.md).bundle.md"]
 diagnostics = []

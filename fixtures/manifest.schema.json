@@ -275,9 +275,9 @@
       }
     },
     "bundlePath": {
-      "description": "A bundle the fixture expects, held under expected/ and named as the run names it in its folder: each selection's name, the names joined with + when a run has several entries, then .bundle.md.",
+      "description": "A bundle the fixture expects, held under expected/ at the run-relative path the compiler writes.",
       "type": "string",
-      "pattern": "^expected/[^/\\\\]+\\.bundle\\.md$"
+      "pattern": "^expected/(?:(?!\\.{1,2}/)[^/\\\\]+/)*[^/\\\\]+\\.bundle\\.md$"
     },
     "ledgerPath": {
       "description": "The ledger the fixture expects, held under expected/.",

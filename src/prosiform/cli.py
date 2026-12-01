@@ -4986,9 +4986,19 @@ def publication(
                 ),
             ) from error
     longest = os.pathconf(folder.parent, "PC_NAME_MAX")
-    for one, name in [(bundles[0], folder.name), *((one, one.name) for one in bundles)]:
-        if len(os.fsencode(name)) > longest:
-            raise overlong(one, name, longest)
+    for one, path_parts in [
+        (bundles[0], (folder.name,)),
+        *((one, Path(one.name).parts) for one in bundles),
+    ]:
+        for component in path_parts:
+            if len(os.fsencode(component)) > longest:
+                raise overlong(one, component, longest)
+    for one in bundles:
+        for parent in Path(one.name).parents:
+            if (parent_bundle := named.get(parent.as_posix())) is not None:
+                raise colliding(
+                    parent.as_posix(), parent_bundle.selection, one.selection
+                )
     held = occupied(folder)
     if held is not None:
         raise occupied_failure(folder, held)
@@ -5054,13 +5064,13 @@ def overlong(one: Bundle, name: str, longest: int) -> Failure:
 
 
 def colliding(name: str, earlier: str, later: str) -> Failure:
-    """Two bundles of one run whose selections derive one file name."""
+    """Two bundles that require the same output path."""
     return Failure(
         PUBLICATION_FAILURE,
         Diagnostic(
             ERROR,
             f"the bundles of {earlier!r} and {later!r} both "
-            f"derive the name {name!r}, so one would overwrite the other",
+            f"require the output path {name!r}",
             code=PUBLICATION_FAILED,
             remedy="rename one of the two sources so their derived names differ",
         ),
@@ -5101,7 +5111,9 @@ def publish_folder(
         raise refusal(folder, refused) from refused
     try:
         for name, text in files:
-            with (staged / name).open("x", encoding=ENCODING, newline="") as file:
+            destination = staged / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with destination.open("x", encoding=ENCODING, newline="") as file:
                 file.write(text)
     except OSError as refused:
         shutil.rmtree(staged, ignore_errors=True)
@@ -5191,8 +5203,16 @@ def selection_name(selection: BundleSelection) -> str:
 
 
 def bundle_file(selection: BundleSelection) -> str:
-    """The `selection_name` of one effective selection with the bundle suffix."""
-    return selection_name(selection) + BUNDLE_SUFFIX
+    """The run-relative output path with the source's directories.
+
+    An upward directory segment is written as literal %2E%2E to keep
+    every published file inside the run folder. The basename follows
+    `selection_name` for fragments and presets.
+    """
+    path = Path(selection.path)
+    parents = ("%2E%2E" if part == ".." else part for part in path.parent.parts)
+    name = selection_name(replace(selection, path=path.name)) + BUNDLE_SUFFIX
+    return "/".join((*parents, name))
 
 
 def output_folder(options: argparse.Namespace) -> Path:
@@ -5335,7 +5355,7 @@ def bundle_one(
     name = bundle_file(selected)
     named = {name: selected}
     written = run_folder(output_folder(options), selected if entry is None else entry)
-    folder = BundleFolder(root.as_posix(), written.as_posix())
+    folder = BundleFolder(root.as_posix(), (written / name).parent.as_posix())
 
     def dispatched_file(reference: Reference) -> str:
         effective = bundle_selection(
@@ -5347,6 +5367,11 @@ def bundle_one(
             raise colliding(file, selection_text(earlier), selection_text(effective))
         return file
 
+    def dispatched_relative(reference: Reference) -> str:
+        return posixpath.relpath(
+            dispatched_file(reference), posixpath.dirname(name) or "."
+        )
+
     pairs = governing(read, parsed, contributing(found), requested, substitution)
     copied = copies(read, contributing(found))
     bundled, coinciding, carried, itself, composed, deferring = compose(
@@ -5356,7 +5381,7 @@ def bundle_one(
         requested,
         found,
         limits,
-        dispatched_file,
+        dispatched_relative,
         declarations,
         governed(substitution, pairs, copied),
         folder,
@@ -6103,8 +6128,12 @@ def held_bundles(
             )
         else:
             found.extend(differing("bundle", file, path, recorded, data, REBUILD))
-    for name in sorted(os.listdir(at)):
-        if name not in listed and name not in (LEDGER_FILE, DIGEST_FILE):
+    allowed = listed | {LEDGER_FILE, DIGEST_FILE}
+    directories = {parent for file in listed for parent in Path(file).parents}
+    for item in sorted(at.rglob("*")):
+        relative = item.relative_to(at)
+        name = relative.as_posix()
+        if name not in allowed and relative not in directories:
             found.append(
                 mismatch(
                     f"the file {name!r} is in the folder and the ledger records no "

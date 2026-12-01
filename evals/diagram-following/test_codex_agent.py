@@ -729,13 +729,12 @@ def test_a_bootstrap_bundle_runs_pf_from_the_skill_directory(
         text=True,
         timeout=10,
     )
-    [bundle] = (tmp_path / "build").rglob("sources_workflow.bundle.md")
+    bundle = tmp_path / "build" / entry_bundle(f"{SOURCE_DIR}/workflow.md")
     assert "flowchart" in bundle.read_text(), ran.stdout + ran.stderr
     for due in workflow.scenarios[0].trace:
         target = bundle.parent / entry_bundle(f"{SOURCE_DIR}/{due.section}").name
         assert target.is_file()
-        assert names(f"Follow {target.name}", due.section, SOURCE_DIR)
-        assert not names(f"Follow {target.name}", due.section)
+        assert names(f"Follow {SOURCE_DIR}/{target.name}", due.section, SOURCE_DIR)
     executed = next(
         json.loads(line)
         for line in ran.stdout.splitlines()

@@ -34,7 +34,7 @@ Five things are compared:
   A bare command prints the guide, a failed run publishes nothing,
   reading the sources is unsupported,
   the supported environment is POSIX, support rests on no-follow access,
-  and file and directory names use hyphens rather than underscores.
+  and the invocation guide links to the bundle layout.
   These are prose rather than a surface the command exposes, so each is
   held to the sentence that states it; the check keeps the statement
   from being dropped, and the review that lands it is what holds it true.
@@ -93,8 +93,8 @@ STATEMENTS = (
         "rests on rooted, no-follow source access",
     ),
     (
-        "hyphens rather than underscores in source paths",
-        "File and directory names use hyphens rather than underscores",
+        "the bundle layout is linked",
+        "[Bundles](docs/bundles.md)",
     ),
 )
 

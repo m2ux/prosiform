@@ -41,6 +41,7 @@ from workflow import (
     Scenario,
     StatedRun,
     Workflow,
+    bundle_member,
     bundle_reference,
     effective_presets,
     entry_bundle,
@@ -64,7 +65,7 @@ def starts_of(item: Scenario) -> list[Start]:
     made: list[Start] = []
     for entry in item.trace:
         target = (
-            entry_bundle(entry.section, entry.presets).name
+            bundle_member(entry.section, entry.presets)
             if entry.presets
             else entry.section
         )
@@ -825,8 +826,8 @@ def test_a_start_names_its_file_or_authored_section_exactly() -> None:
 
 def test_a_bundle_of_a_document_in_a_folder_names_its_section() -> None:
     """`pf` writes each `/` of a dispatched document's path as `_` in its bundle."""
-    assert names("Dispatch ask_enquiry__pose.bundle.md", "ask/enquiry#pose") is True
-    assert names("Dispatch ask_probe__probe.bundle.md", "ask/enquiry#pose") is False
+    assert names("Dispatch ask/enquiry__pose.bundle.md", "ask/enquiry#pose") is True
+    assert names("Dispatch other/enquiry__pose.bundle.md", "ask/enquiry#pose") is False
 
 
 @pytest.mark.parametrize(
@@ -1457,11 +1458,11 @@ def test_dispatch_workflow_requires_both_selected_bundles(
     item = workflow.scenarios[0]
     starts = starts_of(item)
     if selection == "omitted":
-        starts[1] = replace(starts[1], target="reference_crew__work.bundle.md")
+        starts[1] = replace(starts[1], target="reference/crew__work.bundle.md")
     elif selection == "wrong":
         starts[1] = replace(
             starts[1],
-            target=entry_bundle("reference/crew#work", frozenset({"wrong"})).name,
+            target=bundle_member("reference/crew#work", frozenset({"wrong"})),
         )
     elif selection == "repeated":
         starts[1] = replace(starts[1], target=starts[0].target)

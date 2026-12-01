@@ -13,5 +13,5 @@ arguments = ["stages/check.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/stages_check.bundle.md"]
+bundles = ["expected/stages/check.bundle.md"]
 diagnostics = []

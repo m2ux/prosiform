@@ -7,11 +7,11 @@ Run `pf`, then follow the guidance it prints. Follow [Guide](#guide) next.
 ```mermaid
 flowchart LR
   G["⇉ Gather"] --> D["⇉ Decide"] --> P["⇉ Plain"]
-  click G "stages_gather.bundle.md"
+  click G "stages/gather.bundle.md"
   %% G on haiku
-  click D "stages_decide-deep.bundle.md" "deep"
+  click D "stages/decide-deep.bundle.md" "deep"
   %% D on opus
-  click P "stages_plain.bundle.md"
+  click P "stages/plain.bundle.md"
 ```
 
 - Nested:
@@ -19,6 +19,6 @@ flowchart LR
   ```mermaid
   flowchart LR
     X["⇉ Gather"]
-    click X "stages_gather.bundle.md"
+    click X "stages/gather.bundle.md"
     %% X on haiku
   ```

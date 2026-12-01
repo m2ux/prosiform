@@ -1087,6 +1087,11 @@ def entry_bundle(entry: str, presets: frozenset[str] = frozenset()) -> Path:
     return Path(selection_name(selection) + RUN_FOLDER_SUFFIX, bundle_file(selection))
 
 
+def bundle_member(entry: str, presets: frozenset[str] = frozenset()) -> str:
+    """The bundle's relative path inside a run folder."""
+    return "/".join(entry_bundle(entry, presets).parts[1:])
+
+
 def read_entry(path: Path) -> str:
     """The reference a workflow's `scenarios.toml` names its forms' entry by."""
     with path.open("rb") as handle:
@@ -1319,10 +1324,9 @@ def bundle_reference(
 def bundled(output: Path) -> list[Path]:
     """Every bundle a form's run wrote under `output`, in name order.
 
-    A run writes one folder of its own, so every bundle sits in the one
-    folder under `output`.
+    Each bundle keeps its source directories inside the run folder.
     """
-    return sorted(output.glob("*.bundles/*.bundle.md"))
+    return sorted(output.glob("*.bundles/**/*.bundle.md"))
 
 
 def stray(workflow: Workflow, stderr: bytes) -> str:

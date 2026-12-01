@@ -15,5 +15,5 @@ arguments = ["artifacts/repository-labels.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/artifacts_repository-labels.bundle.md"]
+bundles = ["expected/artifacts/repository-labels.bundle.md"]
 diagnostics = []

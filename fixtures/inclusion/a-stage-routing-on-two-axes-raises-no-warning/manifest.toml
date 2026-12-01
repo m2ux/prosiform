@@ -12,5 +12,5 @@ arguments = ["workflow.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/stages_tally-code+strict.bundle.md", "expected/stages_tally-lenient+prose.bundle.md", "expected/stages_tally-code+lenient.bundle.md", "expected/stages_tally-prose+strict.bundle.md", "expected/workflow.bundle.md"]
+bundles = ["expected/stages/tally-code+lenient.bundle.md", "expected/stages/tally-code+strict.bundle.md", "expected/stages/tally-lenient+prose.bundle.md", "expected/stages/tally-prose+strict.bundle.md", "expected/workflow.bundle.md"]
 diagnostics = []

@@ -1030,7 +1030,7 @@ def test_a_preset_pair_reads_the_same_from_any_working_directory(
     assert invoke(tmp_path / "modes", "plan.md")[0] == 0
     assert invoke(tmp_path, "modes/plan.md")[0] == 0
     from_modes = tmp_path / "modes" / "out" / "plan.bundles" / "plan.bundle.md"
-    from_root = tmp_path / "out" / "modes_plan.bundles" / "modes_plan.bundle.md"
+    from_root = tmp_path / "out" / "modes_plan.bundles" / "modes/plan.bundle.md"
     assert from_root.read_text() == from_modes.read_text()
     assert "# Stand-in" in from_root.read_text()
     assert "# Rules" not in from_root.read_text()

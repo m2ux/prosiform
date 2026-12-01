@@ -992,7 +992,7 @@ class Fields(Shape):
 
 NAME = Text()
 HASH = Text(pattern="^[0-9a-f]{64}$")
-BUNDLE_FILE = Text(pattern="^[^/]+\\.bundle\\.md$")
+BUNDLE_FILE = Text(pattern=r"^(?:(?!\.{1,2}/)[^/]+/)*[^/]+\.bundle\.md$")
 NAMES = Items(NAME)
 IMPORTS = Items(Fields({"document": NAME, "preset": NAME}))
 ALSO = Items(Fields({"declared": NAME, "preset": NAME}, {"imports": IMPORTS}))
