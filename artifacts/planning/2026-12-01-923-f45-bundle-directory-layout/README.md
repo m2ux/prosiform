@@ -20,4 +20,5 @@ The directory layout makes bundles easier to find and keeps source paths disting
 | Resource | URL |
 | --- | --- |
 | Hot-fix | [F45 #923](https://github.com/m2ux/prosiform/issues/923) |
+| Pull request | [#924](https://github.com/m2ux/prosiform/pull/924) |
 | Tested change | [Commit `00101e96e`](https://github.com/m2ux/prosiform/commit/00101e96e747a7b6bc0bc4d690eeeca8d0c4697d) |
