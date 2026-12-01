@@ -161,7 +161,7 @@ from prosiform.entry import NotOneLink, published
 from prosiform.grouping import member_headings, merged, prepared
 from prosiform.imports import CODES as IMPORT_CODES
 from prosiform.imports import Refused as ImportRefused
-from prosiform.imports import Resolver
+from prosiform.imports import Resolver, read_frontmatter
 from prosiform.ledger import (
     DIGEST_FILE,
     LEDGER_FILE,
@@ -1821,8 +1821,8 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
     Listing accepts no fragment, published link, positional entry or entry
     pick. `entry` owns path normalization and confinement; `read_declaration`
     supplies the decoded settings, `imports.Resolver` flattens each preset's
-    imports from their targets' frontmatter, and `listing.render` owns their
-    text.
+    imports from their targets' frontmatter, read by `imports.read_frontmatter` as
+    the document's is, and `listing.render` owns their text.
     """
     if len(options.presets) != 1:
         raise usage_failure("--presets names exactly one document; give it once")
@@ -1858,7 +1858,10 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
             chain=found.chain,
         )
     imports = Resolver(
-        root, limits, lambda _document, preset: imported_pairs(preset, found)
+        root,
+        limits,
+        lambda _document, preset: imported_pairs(preset, found),
+        read_frontmatter,
     )
     with importing(found):
         settings = imports.flatten(found.path, settings, (found.path,), 0, found.chain)

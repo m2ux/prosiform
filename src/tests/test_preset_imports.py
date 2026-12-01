@@ -1101,15 +1101,15 @@ def test_each_target_document_is_read_once_per_bundle(
 ) -> None:
     diamond(tmp_path)
     import prosiform.imports as imports_module
+    from prosiform.access import read_source
 
     reads: list[str] = []
-    held = imports_module.read
 
-    def counting(*arguments: Any) -> Any:
-        reads.append(arguments[1].path)
-        return held(*arguments)
+    def counting(*arguments: Any, **named: Any) -> Any:
+        reads.append(arguments[1])
+        return read_source(*arguments, **named)
 
-    monkeypatch.setattr(imports_module, "read", counting)
+    monkeypatch.setattr(imports_module, "read_source", counting)
     one = run(tmp_path, "entry.md")
     assert one.status == 0, one.stderr
     assert sorted(reads) == ["base.md", "left.md", "right.md"]
