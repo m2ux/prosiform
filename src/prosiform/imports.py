@@ -316,7 +316,7 @@ def declared(
             max_depth=limits.of(NESTING),
         )
     except InvalidMetadata as invalid:
-        raise Refused(invalid.diagnostic) from invalid
+        raise Refused(replace(invalid.diagnostic, reference=entry.path)) from invalid
     except Unterminated as unclosed:
         raise refusal(
             UNTERMINATED_FRONTMATTER,
