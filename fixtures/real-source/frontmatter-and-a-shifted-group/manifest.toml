@@ -20,5 +20,5 @@ arguments = ["gitnexus-impact-analysis/SKILL.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/gitnexus-impact-analysis_SKILL.bundle.md"]
+bundles = ["expected/gitnexus-impact-analysis/SKILL.bundle.md"]
 diagnostics = []

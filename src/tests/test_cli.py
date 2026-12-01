@@ -193,8 +193,17 @@ def published(folder: Path) -> tuple[str, dict[str, str]]:
     if not written:
         return "", {}
     [run] = written
-    bundles = {one.name: one.read_bytes().decode() for one in sorted(run.iterdir())}
-    return bundles[f"{run.name.removesuffix('.bundles')}.bundle.md"], bundles
+    bundles = {
+        one.relative_to(run).as_posix(): one.read_bytes().decode()
+        for one in sorted(run.rglob("*.bundle.md"))
+    }
+    [entry] = [
+        name
+        for name in bundles
+        if "_".join(".." if part == "%2E%2E" else part for part in name.split("/"))
+        == f"{run.name.removesuffix('.bundles')}.bundle.md"
+    ]
+    return bundles[entry], bundles
 
 
 def linked(root: Path, *references: str) -> str:
@@ -2358,11 +2367,21 @@ def test_a_set_whose_member_fails_validation_writes_no_bundle(tmp_path: Path) ->
     assert err.getvalue() == ""
 
 
-def test_a_set_whose_member_cannot_be_written_writes_no_bundle(tmp_path: Path) -> None:
+def test_a_set_whose_member_cannot_be_written_writes_no_bundle(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     bundles = bundle_set("# One\n", "# Two\n", "# Three\n")
     bundles[2] = Bundle("# Three\n", "absent/member2.bundle.md", [], "member2.md")
     (tmp_path / "run").mkdir()
     (tmp_path / "run" / "earlier.bundle.md").write_text("earlier bytes\n")
+    original = Path.open
+
+    def refuse(self: Path, *args: Any, **kwargs: Any) -> Any:
+        if self.name == "member2.bundle.md":
+            raise PermissionError("publication refused")
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", refuse)
     with pytest.raises(Failure) as refused:
         publication(
             bundles, tmp_path / "run", outputs(1024), Reporter(StringIO()), False
@@ -3719,7 +3738,7 @@ def test_a_deferring_click_points_at_its_target_s_path(root: Path) -> None:
     flow(root, "Review[¬ Review]", 'click Review "review.md"', name="topic/guide.md")
     run = invoke("topic/guide.md", cwd=root)
     assert run.status == SUCCESS, run.stderr
-    assert f'    click Review "{FROM_BUNDLE}topic/review.md"\n' in run.bundle
+    assert f'    click Review "../{FROM_BUNDLE}topic/review.md"\n' in run.bundle
     assert "# Review" not in run.bundle
 
 

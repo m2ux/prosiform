@@ -11,5 +11,5 @@ arguments = ["notes/bare.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/notes_bare.bundle.md"]
+bundles = ["expected/notes/bare.bundle.md"]
 diagnostics = []

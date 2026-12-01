@@ -29,7 +29,7 @@ import sys
 import tomllib
 from collections.abc import Sequence
 from dataclasses import dataclass
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Any
 
 from corpus import run_all
@@ -68,14 +68,16 @@ def restated_bundles(
     as many bundles as `declared`, as every category in `WRITABLE` does.
     """
     produced = {one.name: one.data for one in written}
-    unclaimed = iter(sorted(produced.keys() - {Path(path).name for path in declared}))
+    unclaimed = iter(
+        sorted(produced.keys() - {path.removeprefix("expected/") for path in declared})
+    )
     paths = [
         path
-        if Path(path).name in produced
-        else (PurePosixPath(path).parent / next(unclaimed)).as_posix()
+        if path.removeprefix("expected/") in produced
+        else "expected/" + next(unclaimed)
         for path in declared
     ]
-    return {path: produced[PurePosixPath(path).name] for path in paths}
+    return {path: produced[path.removeprefix("expected/")] for path in paths}
 
 
 def string_spans(text: str, opening: int) -> list[tuple[int, int]]:
@@ -180,7 +182,9 @@ def restate(fixture: Path, written: Sequence[Written], write: bool) -> None:
         if path not in bundles:
             (fixture / path).unlink()
     for path, data in bundles.items():
-        (fixture / path).write_bytes(data)
+        output = fixture / path
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_bytes(data)
     if edited != text:
         manifest_path.write_bytes(edited.encode("utf-8"))
 

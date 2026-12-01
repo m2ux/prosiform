@@ -13,7 +13,7 @@ Run `pf`, then follow the guidance it prints. Follow [Harness And Profile](#harn
 
 ### Codex Fixture
 
-[⇉ Codex Fixture](harness-profiles_workflow-codex%2Bfixture.bundle.md)
+[⇉ Codex Fixture](workflow-codex%2Bfixture.bundle.md)
 
 #### Given
 
@@ -29,7 +29,7 @@ Run `pf`, then follow the guidance it prints. Follow [Harness And Profile](#harn
 
 ### Codex Production
 
-[⇉ Codex Production](harness-profiles_workflow-codex%2Bproduction.bundle.md)
+[⇉ Codex Production](workflow-codex%2Bproduction.bundle.md)
 
 #### Given
 
@@ -45,7 +45,7 @@ Run `pf`, then follow the guidance it prints. Follow [Harness And Profile](#harn
 
 ### Claude Fixture
 
-[⇉ Claude Fixture](harness-profiles_workflow-claude%2Bfixture.bundle.md)
+[⇉ Claude Fixture](workflow-claude%2Bfixture.bundle.md)
 
 #### Given
 
@@ -61,7 +61,7 @@ Run `pf`, then follow the guidance it prints. Follow [Harness And Profile](#harn
 
 ### Claude Production
 
-[⇉ Claude Production](harness-profiles_workflow-claude%2Bproduction.bundle.md)
+[⇉ Claude Production](workflow-claude%2Bproduction.bundle.md)
 
 #### Given
 
@@ -81,8 +81,8 @@ Run `pf`, then follow the guidance it prints. Follow [Harness And Profile](#harn
 
 ### Codex Profile
 
-[⇉ Codex Profile](harness-profiles_workflow-codex%2Bfixture.bundle.md) — The requested inputs are fixtures.
-[⇉ Codex Profile](harness-profiles_workflow-codex%2Bproduction.bundle.md) — The requested inputs are production inputs.
+[⇉ Codex Profile](workflow-codex%2Bfixture.bundle.md) — The requested inputs are fixtures.
+[⇉ Codex Profile](workflow-codex%2Bproduction.bundle.md) — The requested inputs are production inputs.
 
 #### Given
 
@@ -102,8 +102,8 @@ Run `pf`, then follow the guidance it prints. Follow [Harness And Profile](#harn
 
 ### Fixture Harness
 
-[⇉ Fixture Harness](harness-profiles_workflow-codex%2Bfixture.bundle.md) — The requested harness is Codex.
-[⇉ Fixture Harness](harness-profiles_workflow-claude%2Bfixture.bundle.md) — The requested harness is Claude Code.
+[⇉ Fixture Harness](workflow-codex%2Bfixture.bundle.md) — The requested harness is Codex.
+[⇉ Fixture Harness](workflow-claude%2Bfixture.bundle.md) — The requested harness is Claude Code.
 
 #### Given
 
@@ -119,4 +119,4 @@ Run `pf`, then follow the guidance it prints. Follow [Harness And Profile](#harn
 
 ## Later Entry
 
-[Select Run Context](../harness-profiles/workflow.md "?harness, ?profile")
+[Select Run Context](../../harness-profiles/workflow.md "?harness, ?profile")

@@ -8,13 +8,13 @@ Use [the harness](#harness).
 
 Use [the profile](#profile).
 
-[⇉ Alpha Small](components_direct-alpha%2Bsmall.bundle.md "alpha, small").
+[⇉ Alpha Small](components/direct-alpha%2Bsmall.bundle.md "alpha, small").
 
-[⇉ Alpha Large](components_direct-alpha%2Blarge.bundle.md "alpha, large").
+[⇉ Alpha Large](components/direct-alpha%2Blarge.bundle.md "alpha, large").
 
-[⇉ Beta Small](components_direct-beta%2Bsmall.bundle.md "beta, small").
+[⇉ Beta Small](components/direct-beta%2Bsmall.bundle.md "beta, small").
 
-[⇉ Beta Large](components_direct-beta%2Blarge.bundle.md "beta, large").
+[⇉ Beta Large](components/direct-beta%2Blarge.bundle.md "beta, large").
 
 # Harness
 

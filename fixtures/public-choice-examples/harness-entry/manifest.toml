@@ -8,5 +8,5 @@ arguments = ["harness-profiles/entry.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/harness-profiles_entry.bundle.md", "expected/harness-profiles_workflow-claude+fixture.bundle.md", "expected/harness-profiles_workflow-claude+production.bundle.md", "expected/harness-profiles_workflow-codex+fixture.bundle.md", "expected/harness-profiles_workflow-codex+production.bundle.md"]
+bundles = ["expected/harness-profiles/entry.bundle.md", "expected/harness-profiles/workflow-claude+fixture.bundle.md", "expected/harness-profiles/workflow-claude+production.bundle.md", "expected/harness-profiles/workflow-codex+fixture.bundle.md", "expected/harness-profiles/workflow-codex+production.bundle.md"]
 diagnostics = []

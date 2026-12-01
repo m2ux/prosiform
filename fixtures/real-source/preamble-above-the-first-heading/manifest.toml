@@ -15,5 +15,5 @@ arguments = ["references/design-flow.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/references_design-flow.bundle.md"]
+bundles = ["expected/references/design-flow.bundle.md"]
 diagnostics = []

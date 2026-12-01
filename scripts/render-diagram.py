@@ -233,7 +233,7 @@ def main():
     import io
     from unittest.mock import patch
 
-    from prosiform import cli
+    from prosiform import cli, ledger
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -317,14 +317,15 @@ def main():
         contextlib.chdir(root),
         patch.object(cli, "read_source", side_effect=record),
     ):
-        status = cli.main(["-o", folder, *arguments], stdout=stdout, stderr=stderr)
-        written = sorted(Path(folder).glob("*/*.bundle.md"))
-        entry = [
-            one
-            for one in written
-            if one.parent.name.removesuffix(".bundles") + ".bundle.md" == one.name
-        ]
-        body = entry[0].read_bytes().decode() if entry else ""
+        status = cli.main(
+            ["-o", folder, "--ledger", *arguments], stdout=stdout, stderr=stderr
+        )
+        body = ""
+        if status == 0:
+            [record] = Path(folder).glob(f"*.bundles/{ledger.LEDGER_FILE}")
+            bundles = ledger.read(record.read_text(encoding="utf-8"))["bundles"]
+            [entry] = [row["file"] for row in bundles if row["role"] == ledger.ENTRY]
+            body = (record.parent / entry).read_text(encoding="utf-8")
     diagnostics = stderr.getvalue()
     inputs = {
         path: data.decode("utf-8", errors="replace")

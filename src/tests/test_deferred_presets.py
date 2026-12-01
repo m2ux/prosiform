@@ -70,10 +70,10 @@ def test_the_published_deferred_command_matches_immediate_selected_content(
 
     deferred = invoke("-o", "out", "modes/guide.md", cwd=tmp_path)
     assert deferred.status == 0, deferred.stderr
-    folder = tmp_path / "out" / "modes_guide.bundles"
-    bundle = (folder / "modes_guide.bundle.md").read_text()
+    folder = tmp_path / "out" / "modes_guide.bundles" / "modes"
+    bundle = (folder / "guide.bundle.md").read_text()
     assert "payload." not in bundle
-    expected_destination = f"{FROM_BUNDLE}library/task%20notes.md#{quote(fragment)}"
+    expected_destination = f"../{FROM_BUNDLE}library/task%20notes.md#{quote(fragment)}"
     tokens = parse(bundle)
     [published] = [
         token
@@ -83,7 +83,7 @@ def test_the_published_deferred_command_matches_immediate_selected_content(
     ]
     assert published.attrGet("title") == (title or None)
     [written_link] = re.findall(
-        r'\[[^\]]*\]\(\.\./\.\./library/task%20notes\.md#[^)\s]*(?: "[^"]*")?\)',
+        r'\[[^\]]*\]\(\.\./\.\./\.\./library/task%20notes\.md#[^)\s]*(?: "[^"]*")?\)',
         bundle,
     )
     command = shlex.join(["pf", written_link])

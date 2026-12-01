@@ -222,6 +222,7 @@ def test_a_location_that_is_no_source_coordinate_fails(
     "name",
     [
         "guide.bundle.md",
+        "nested/guide.bundle.md",
         "notes_rules+guide__run.bundle.md",
         "My Note.bundle.md",
         "notes_[draft](page.md).bundle.md",
@@ -239,7 +240,8 @@ def test_a_bundle_named_as_the_run_names_it_validates(name: str) -> None:
         "expected/stdout.md",
         "guide.bundle.md",
         "source/guide.bundle.md",
-        "expected/nested/guide.bundle.md",
+        "expected/nested/../guide.bundle.md",
+        "expected/nested/./guide.bundle.md",
     ],
 )
 def test_a_bundle_path_outside_the_expected_bundles_fails(path: str) -> None:

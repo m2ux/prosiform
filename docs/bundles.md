@@ -15,35 +15,29 @@ Three files show what a run does. `SKILL.md` links a procedure; the procedure li
 ```mermaid
 flowchart TD
   Run["pf modes/plan-mode.md"] --> Folder["modes_plan-mode.bundles/"]
-  Folder --> Entry["modes_plan-mode.bundle.md"]
-  Folder --> Disp["modes_sync-mode.bundle.md"]
+  Folder --> Entry["modes/plan-mode.bundle.md"]
+  Folder --> Disp["modes/sync-mode.bundle.md"]
 ```
 
 *Figure 1. One Run Folder Holds the Entry's Bundle and Each Dispatched Target's.*
 
 ## Derived names
 
-A selection's name is its path relative to the working directory, without the Markdown suffix, with each separator written as `_`. A section adds `__` and the fragment.
+A bundle follows its source's path relative to the working directory. Inside the run folder, its parent directories mirror the source directories, and its basename takes the `.bundle.md` suffix. A section adds `__` and the fragment before that suffix. A source path segment of `..` becomes a literal `%2E%2E` directory inside the run folder.
 
 A selection carries the effective named presets its destination declares. A nonempty set appends `-` and the distinct matched names, preserving declaration spelling, sorted by Unicode code point and joined with `+`. Each name is UTF-8 percent-encoded except ASCII letters, digits, `-`, `.`, `_` and `~`, so a literal plus or slash within a name cannot become a separator. For example, selecting `codex` gives `workflow-codex.bundle.md`; selecting `recorded` and `codex` gives `workflow-codex+recorded.bundle.md`. Unknown names, tag order, case and repetition do not change that effective set. An empty set adds no qualifier. Links URL-encode the resulting filename. Two distinct selections producing the same name fail before publication.
 
-The entry name with `.bundles` appended names the run folder; with `.bundle.md` appended it names the entry bundle. Each dispatched selection uses its own name inside that same folder.
+The run folder uses its entry's derived name with path separators written as `_` and `.bundles` appended. Links between bundles use the relative path from the bundle containing the link.
 
 The example is a real run of a small skill: one mode that dispatches one protocol. Each panel's header is the file's path, so the bundle panels show the folder each one was written into.
 
-![modes/review.md, rules.md and protocols/publish.md on the left. On the right, two panels titled modes_review.bundles/modes_review.bundle.md and modes_review.bundles/protocols_publish.bundle.md.](images/dispatch.svg)
+![modes/review.md, rules.md and protocols/publish.md on the left. On the right, two panels titled modes_review.bundles/modes/review.bundle.md and modes_review.bundles/protocols/publish.bundle.md.](images/dispatch.svg)
 
-*The entry names the folder. The dispatched target sits beside it under its own selection's name, with its own preset qualifier where selected.*
-
-Each dispatched target's bundle sits in the same folder under its own selection's name.
+*The run folder holds the entry and its dispatched target under their respective source directories.*
 
 The [shared-profile example](selection.md#shared-profile-binding) publishes `entry-codex+production.bundle.md` beside `child.bundle.md`. The child's filename describes its own selection; the entry's profile identity belongs to the run folder and root name. [The substitution mapping](selection.md#the-substitution-mapping) governs its setting links.
 
-Directories and group names never rename an output. Parent segments above the working directory are kept as filename text, never joined into the output path.
-
-File and directory names use hyphens rather than underscores. A path separator is written as `_` in that derived name, and an underscore in the source path is written as `_` there too, so a hyphen keeps a directory boundary visible in the filename. A source path that contains an underscore remains valid and bundles.
-
-Two bundles of one run that derive one name are refused with `E_PUBLICATION_FAILED`, naming both selections, before any bundle is written: an entry `a/b.md` dispatching `a_b.md` is one such run. So is a run folder or bundle name longer than the output folder's filesystem allows, naming the selection it derives from.
+Two selections that derive the same output path fail with `E_PUBLICATION_FAILED`. For example, `a/b.md` and `a/b.markdown` both derive `a/b.bundle.md`. A file that would occupy another bundle's parent directory also fails. Each path component must fit the output filesystem's name limit.
 
 ## Command blocks
 

@@ -13,5 +13,5 @@ arguments = ["modes/plan.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/modes_plan.bundle.md"]
+bundles = ["expected/modes/plan.bundle.md"]
 diagnostics = []

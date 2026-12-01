@@ -404,7 +404,7 @@ def observable(
 
 
 def bundles_of(workflow: Workflow, form: str) -> dict[str, bytes]:
-    """One bundled form's bundle set, each bundle by the name `pf` gave it.
+    """One bundled form's bundle set, by each file's path within the run folder.
 
     The set is bundled into a copy of the form's sources, as a session's
     workspace lays it out, so a deferred line names its target from the
@@ -426,7 +426,10 @@ def bundles_of(workflow: Workflow, form: str) -> dict[str, bytes]:
         written = bundled(output)
         if not written:
             raise CorpusError(f"{workflow.name}: pf bundled the {form} form to no file")
-        return {path.name: path.read_bytes() for path in written}
+        return {
+            Path(*path.relative_to(output).parts[1:]).as_posix(): path.read_bytes()
+            for path in written
+        }
 
 
 def prepare(
@@ -440,9 +443,7 @@ def prepare(
     """Lay out a workspace with one form's material, a scenario's inputs and answers.
 
     A bundled form's entry bundle is the document the instruction names, and
-    every other bundle in its set is written beside it under the name `pf`
-    gave it, since a dispatching bundle names the bundles it hands to
-    sub-agents by that name.
+    bundles keep their directory layout so dispatch links resolve.
 
     A workspace of one of `SOURCE_SETS` is what a `pf` run over the form's
     sources leaves: the sources as they stand, as `SOURCE_FORMS` states, and
@@ -453,14 +454,19 @@ def prepare(
     """
     if form in SOURCE_SETS:
         shutil.copytree(workflow.form(FORMS[form]), workspace, dirs_exist_ok=True)
-        folder = workspace / workflow.entry_bundle.parent
-        folder.mkdir()
+        folder = workspace / workflow.entry_bundle.parts[0]
         for name, content in sets[(workflow.name, form)].items():
-            (folder / name).write_bytes(content)
+            written = folder / name
+            written.parent.mkdir(parents=True, exist_ok=True)
+            written.write_bytes(content)
     elif form in BUNDLED:
+        entry = Path(*workflow.entry_bundle.parts[1:]).as_posix()
         for name, content in sets[(workflow.name, form)].items():
-            written = ENTRY if name == workflow.entry_bundle.name else name
-            (workspace / written).write_bytes(content)
+            written = workspace / (
+                entry_named(workflow, form) if name == entry else name
+            )
+            written.parent.mkdir(parents=True, exist_ok=True)
+            written.write_bytes(content)
     elif form == BOOTSTRAP_SET:
         placed = workspace / skill_home / workflow.name
         placed.mkdir(parents=True)
@@ -666,10 +672,13 @@ def entry_named(workflow: Workflow, form: str) -> str:
     """The document a session's instruction names.
 
     A session of one of `SOURCE_SETS` reads the entry's bundle where `pf`
-    wrote it, beside the sources it was bundled from; every other form's
-    entry is `workflow.md`.
+    wrote it. A bundled form uses `workflow.md` in the entry's directory.
     """
-    return workflow.entry_bundle.as_posix() if form in SOURCE_SETS else ENTRY
+    if form in SOURCE_SETS:
+        return workflow.entry_bundle.as_posix()
+    if form in BUNDLED:
+        return Path(*workflow.entry_bundle.parts[1:]).with_name(ENTRY).as_posix()
+    return ENTRY
 
 
 def errored(workflow: Workflow, scenario: Scenario) -> Verdict:

@@ -8,5 +8,5 @@ arguments = ["[Run](harness-profiles/workflow.md \"codex, fixture\")"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/harness-profiles_workflow-codex+fixture.bundle.md"]
+bundles = ["expected/harness-profiles/workflow-codex+fixture.bundle.md"]
 diagnostics = []
