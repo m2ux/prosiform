@@ -1,0 +1,21 @@
+description = "A listing reads an import target's frontmatter as it reads the listed document's: a target whose frontmatter crosses the file-bytes budget is reported as a listed document crossing it is, the target as reference and source and the chain running through the listed document to it, and nothing is listed."
+
+clauses = [
+  "Preset listing — Imports with origins",
+  "Resource limits — file-bytes",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--presets", "entry.md", "--budget", "file-bytes=100"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_RESOURCE_LIMIT"
+message_contains = ["file-bytes"]
+reference = "shared/settings.md"
+source = "shared/settings.md"
+chain = ["entry.md", "shared/settings.md"]

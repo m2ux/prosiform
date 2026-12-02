@@ -1,0 +1,21 @@
+description = "An import target whose bytes carry a linked document's bundle past the input-bytes budget is reported as any source crossing it is: the target as reference and source, the chain running through the linked importer to it, and the run publishes nothing."
+
+clauses = [
+  "Preset imports — The target's settings alone",
+  "Resource limits — input-bytes",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--budget", "input-bytes=361", "entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_RESOURCE_LIMIT"
+message_contains = ["input-bytes"]
+reference = "shared/settings.md"
+source = "shared/settings.md"
+chain = ["entry.md", "worker.md", "shared/settings.md"]
