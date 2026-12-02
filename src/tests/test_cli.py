@@ -2999,16 +2999,6 @@ def test_a_source_byte_budget_is_an_indexing_failure_too(root: Path) -> None:
     assert "cannot be safely indexed" in reported["message"]
 
 
-def test_a_run_wide_budget_names_no_single_source(root: Path) -> None:
-    chained(root)
-    run = invoke("-d", "json", "--budget", "files=2", "alpha.md", cwd=root)
-    assert run.status == INPUT_FAILURE
-    reported = run.diagnostics()[0]
-    assert reported["code"] == RESOURCE_LIMIT
-    assert "source" not in reported
-    assert "cannot be safely indexed" not in reported["message"]
-
-
 def scoped(root: Path) -> None:
     """A document whose unselected section carries every defect at once."""
     written(

@@ -3312,9 +3312,13 @@ def traverse(
         """Hold `files` for one more source, returning the bytes read before it.
 
         A document read earlier for its presets alone counts once, as the
-        source it now is.
+        source it now is. A crossing is reported against the source, as
+        `unindexable` reports every source crossing a budget.
         """
-        limits.hold(FILES, len({*read, *imports.targets, one.path}))
+        try:
+            limits.hold(FILES, len({*read, *imports.targets, one.path}))
+        except Crossed as crossed:
+            raise unindexable(crossed, one.path, one.chain) from crossed
         return total + imports.size - imports.sizes.get(one.path, 0)
 
     def flattened(
@@ -3362,8 +3366,11 @@ def traverse(
         if captured_entry is not None and one.path == captured_entry[0]:
             opened = captured_entry[1]
             verify_cached(root, one, {one.path: opened.capture})
-            limits.hold(FILE_BYTES, opened.size)
-            limits.hold(INPUT_BYTES, before + opened.size)
+            try:
+                limits.hold(FILE_BYTES, opened.size)
+                limits.hold(INPUT_BYTES, before + opened.size)
+            except Crossed as crossed:
+                raise unindexable(crossed, one.path, one.chain) from crossed
         else:
             opened = read_document(root, one, limits, before)
         if not (entry_owned and one is entry_reference):
