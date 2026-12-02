@@ -21,6 +21,7 @@ Fix pull request #921 corrects all three against the design at [`aaf5317`](https
 | [architecture-overview.md](architecture-overview.md) | Measured structure, the run and listing flows, and the reading order for the review head |
 | [agent-review.json](agent-review.json) | The integration review record and its three re-reviews, the last authoritative for the head |
 | [fix-1/validation.md](fix-1/validation.md) | Each finding's fix, the fixtures that hold it and their results, for fix pull request #921 |
+| [fix-3/validation.md](fix-3/validation.md) | The import-target budget diagnostic fix from the further review, its fixtures, sweep and results, for fix pull request #926 |
 
 ## Links
 
@@ -28,5 +29,5 @@ Fix pull request #921 corrects all three against the design at [`aaf5317`](https
 | --- | --- |
 | Epic | https://github.com/m2ux/prosiform/issues/869 |
 | Review pull request | https://github.com/m2ux/prosiform/pull/916 |
-| Fix pull requests | https://github.com/m2ux/prosiform/pull/921, https://github.com/m2ux/prosiform/pull/922 |
+| Fix pull requests | https://github.com/m2ux/prosiform/pull/921, https://github.com/m2ux/prosiform/pull/922, https://github.com/m2ux/prosiform/pull/926 |
 | Main merge | https://github.com/m2ux/prosiform/pull/925 |
