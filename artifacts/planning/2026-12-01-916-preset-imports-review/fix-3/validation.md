@@ -1,8 +1,8 @@
 # Review Fix Validation — Import Target Budgets
 
-> Fix pull request [#926](https://github.com/m2ux/prosiform/pull/926) into `i20/e04/main`, cut from `12cfbedee18764106766014566fb7d750422f2f4`; tested head `c79b03ba7eca9b4ec6e89cec73abe3da5b2a77fe`.
+> Fix pull request [#926](https://github.com/m2ux/prosiform/pull/926) into `i20/e04/main`, cut from `12cfbedee18764106766014566fb7d750422f2f4`; tested head `07d8654b1ae12b04a946a698766cd03bc3382510`.
 
-This record covers the fix for finding 2 of the further review of [#916](https://github.com/m2ux/prosiform/pull/916): the diagnostic shape of a budget an import target crosses. The [import contract](../../2026-11-26-prosiform-preset-architecture/import-contract.md#diagnostic-codes) reports `Budget crossed by a target` as for any source, and the design at [`aaf5317`](https://github.com/m2ux/prosiform/blob/aaf5317a5014739da27617ee4e9775f9bcba3a16/artifacts/planning/2026-10-17-prosiform-v1/design.md#preset-imports) counts a target toward `files`, `file-bytes` and `input-bytes` as every source is counted. The design is unchanged.
+This record covers the fix for finding 2 of the further review of [#916](https://github.com/m2ux/prosiform/pull/916): the diagnostic shape of a budget an import target crosses. It also covers the user's follow-on decision for [every source crossing `files`](#every-source-crossing-files). The [import contract](../../2026-11-26-prosiform-preset-architecture/import-contract.md#diagnostic-codes) reports `Budget crossed by a target` as for any source, and the design at [`aaf5317`](https://github.com/m2ux/prosiform/blob/aaf5317a5014739da27617ee4e9775f9bcba3a16/artifacts/planning/2026-10-17-prosiform-v1/design.md#preset-imports) counts a target toward `files`, `file-bytes` and `input-bytes` as every source is counted. The design is unchanged.
 
 ## Finding
 
@@ -76,6 +76,44 @@ Every corpus fixture ran against both `12cfbed` and the fix, each with and witho
 
 No existing fixture's expected bundles, diagnostics or ledger change, and neither does the example's.
 
+## Every Source Crossing Files
+
+After the import fix landed at `c79b03b`, the user's decision was that ordinary sources get the same detail. Up to that point, a linked, dispatched or composed source crossing `files` was reported bare: `the run reached N distinct source documents opened, ...`, with no reference, source or chain. Now `opening` in `cli.traverse` reports the crossing through `cli.unindexable`. That is the one report path for every source, imports included. The captured-entry branch's `file-bytes` and `input-bytes` holds report the same way. The bare form is retired for every source budget. `crossing` still reports the run-level budgets: `targets`, `links`, `depth` and `output-bytes`.
+
+Defer-mode choice discovery swallows a non-local `Failure` exactly as it swallowed a `Crossed`. Every other mode re-raises both. So the crossing's place in control flow is unchanged.
+
+`pf -c --budget files=2 entry.md` in a copy of `example/preset-imports`:
+
+```text
+At c79b03b:
+E_RESOURCE_LIMIT: the run reached 3 distinct source documents opened, which crosses the files budget of 2
+  remedy: restructure the sources, or raise --budget files
+
+At the tested head:
+E_RESOURCE_LIMIT: the source 'worker.md' cannot be safely indexed: the run reached 3 distinct source documents opened, which crosses the files budget of 2
+  reference: worker.md
+  source: worker.md
+  chain: entry.md → worker.md
+  remedy: restructure the sources, or raise --budget files
+```
+
+A dispatched bundle's chain starts at that bundle's own entry, as it does for every other diagnostic of that bundle. A section reference's chain element carries its fragment.
+
+| Fixture | Change | Why |
+| --- | --- | --- |
+| `fixtures/limits/a-file-count-budget-crossed` | Declares the message, `reference`/`source` `gamma.md` and chain `alpha.md`, `beta.md`, `gamma.md` | Its linked source's diagnostic changes shape |
+| `fixtures/dispatch/a-dispatched-target-crossing-the-file-budget` | Declares the message, `reference`/`source` `record.md` and chain `plan.md`, `record.md` | Its dispatched bundle's diagnostic changes shape |
+| `fixtures/limits/a-named-budget-bounds-the-run` | Declares `reference`/`source` `step.md` and chain `guide.md`, `step.md` | Its diagnostic changes shape; its message figures stay |
+| `fixtures/composition/a-composed-source-crossing-the-file-budget-is-reported-as-a-source` | New | A composed source crossing `files`; chain `guide.md`, `read.md#inputs` |
+
+All four fail at `c79b03b` (triage: `streams`) and pass at the tested head. The import fixtures pass at both.
+
+In `src/tests/test_cli.py`, `test_a_run_wide_budget_names_no_single_source` pinned the bare form and is removed. `test_a_source_crossing_the_file_budget_carries_no_location` holds the one field a manifest cannot declare absent. No document stated the bare form.
+
+The sweep from `c79b03b` to the tested head, with and without `--ledger` over all 962 fixtures, changed only the four fixtures above, plus `publication/an-earlier-set-the-run-cannot-remove-warns`, which differs only in its random folder name. The with-and-without `--ledger` differences are the same invocation-driven set as before.
+
+A note on triage evidence: a corpus triage that names the build as `uv run --project <other> pf`, launched from inside another `uv run`, makes the inner `uv` warn on stderr about `VIRTUAL_ENV`. Every fixture then reads as `streams`. Each triage in this record names the build's own `.venv/bin/pf` instead. The 12cfbed results for the import fixtures were rechecked that way and hold.
+
 ## Cross-Family Review
 
 `codex` reviewed the diff against `12cfbed` read-only, through the codex-peer-review wrapper, after each round of fixes.
@@ -89,11 +127,15 @@ No existing fixture's expected bundles, diagnostics or ledger change, and neithe
 | 3 | Build tests still asserted `source` | Accepted: removed |
 | 4 | Direct `imports.capture` calls start the crossing chain at the target, because the default chain is empty | Rejected: `capture` is the test-only path W06 removes, so the brief leaves it alone. The CLI always passes its own chain. |
 
-The approval came with no blocking issue in any pass.
+| 5 (diff from `c79b03b`) | A published set the probe run left in the composition fixture's source tree was committed | Accepted: removed |
+| 5 | Nothing held an ordinary `files` crossing to no location | Accepted: build test |
+| 6 | None | Approve |
+
+No pass raised a blocking issue.
 
 ## Make Check
 
 | Check | Result |
 | --- | --- |
-| `make check`, with `PROSIFORM_BUILD` naming the fix worktree's build, at the tested head | Pass: 2439 and 1570 tests; 961 corpus fixtures |
-| CI at the tested head | [Pass](https://github.com/m2ux/prosiform/actions/runs/46852592922/job/143360858400) |
+| `make check`, with `PROSIFORM_BUILD` naming the fix worktree's build, at the tested head | Pass: 2439 and 1571 tests; 962 corpus fixtures |
+| CI at the tested head | [Pass](https://github.com/m2ux/prosiform/actions/runs/46855693736/job/143371536951) |

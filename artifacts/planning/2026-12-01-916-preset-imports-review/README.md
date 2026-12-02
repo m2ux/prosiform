@@ -21,7 +21,7 @@ Fix pull request #921 corrects all three against the design at [`aaf5317`](https
 | [architecture-overview.md](architecture-overview.md) | Measured structure, the run and listing flows, and the reading order for the review head |
 | [agent-review.json](agent-review.json) | The integration review record and its three re-reviews, the last authoritative for the head |
 | [fix-1/validation.md](fix-1/validation.md) | Each finding's fix, the fixtures that hold it and their results, for fix pull request #921 |
-| [fix-3/validation.md](fix-3/validation.md) | The import-target budget diagnostic fix from the further review, its fixtures, sweep and results, for fix pull request #926 |
+| [fix-3/validation.md](fix-3/validation.md) | The import-target budget diagnostic fix from the further review, and every source crossing `files` reported the same way, with fixtures, sweeps and results, for fix pull request #926 |
 
 ## Links
 
