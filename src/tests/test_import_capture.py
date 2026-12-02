@@ -4,8 +4,9 @@ The trees restate the frozen W00 controls of the import contract: the
 `proposed` tree, whose entry imports `models` and whose worker imports
 `strict` from `shared/settings.md`, and the `inline` tree stating those
 settings in place. The capture service is held here directly, against the
-files a run reads, and each refusal against the code and location the
-contract names.
+files a run reads, each refusal against the code and location the
+contract names, and a budget crossing against the budget and target its
+`Crossing` carries.
 """
 
 from pathlib import Path

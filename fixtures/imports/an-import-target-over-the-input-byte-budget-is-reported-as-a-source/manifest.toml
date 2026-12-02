@@ -15,7 +15,7 @@ exit_status = 1
 [[expected.diagnostics]]
 severity = "error"
 code = "E_RESOURCE_LIMIT"
-message_contains = ["input-bytes"]
+message_contains = ["cannot be safely indexed", "input-bytes"]
 reference = "shared/settings.md"
 source = "shared/settings.md"
 chain = ["entry.md", "worker.md", "shared/settings.md"]

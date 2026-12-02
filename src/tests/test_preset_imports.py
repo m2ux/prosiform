@@ -991,6 +991,32 @@ def test_a_target_crossing_a_budget_is_reported_as_a_source(
     assert "location" not in diagnostic
 
 
+def test_a_listed_target_crossing_file_bytes_is_reported_as_a_source(
+    tmp_path: Path,
+) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": document(
+                "  default:\n"
+                "    imports: [{path: shared/settings.md, preset: models}]\n"
+            ),
+            "shared/settings.md": document(
+                "  models:\n"
+                "    levels: {judgement: opus, drafting: sonnet, checking: haiku}\n"
+            ),
+        },
+    )
+    listed = run(tmp_path, "--presets", "entry.md", "--budget", "file-bytes=90")
+    diagnostic = refusal(listed, 1, RESOURCE_LIMIT)
+    assert diagnostic["message"].startswith(
+        "the source 'shared/settings.md' cannot be safely indexed: "
+    )
+    assert diagnostic["source"] == "shared/settings.md"
+    assert diagnostic["chain"] == ["entry.md", "shared/settings.md"]
+    assert "location" not in diagnostic
+
+
 def test_a_resolver_reads_each_target_once(tmp_path: Path) -> None:
     diamond(tmp_path)
     imports = Resolver(tmp_path, in_force({}), lambda _document, _preset: None)
