@@ -1,4 +1,4 @@
-description = "A run opening more distinct source documents than the file budget names fails at the document that crosses it, with no bundle published."
+description = "A run opening more distinct source documents than the file budget names fails at the document that crosses it, reported as any source crossing a budget is: that document as reference and source, the chain running from the entry to it, and no bundle published."
 
 clauses = [
   "Resource limits — files",
@@ -14,3 +14,7 @@ exit_status = 1
 [[expected.diagnostics]]
 severity = "error"
 code = "E_RESOURCE_LIMIT"
+message_contains = ["cannot be safely indexed", "files"]
+reference = "gamma.md"
+source = "gamma.md"
+chain = ["alpha.md", "beta.md", "gamma.md"]
