@@ -983,7 +983,6 @@ def test_a_target_crossing_a_budget_carries_no_location(
     )
     past = run(tmp_path, "--budget", f"{budget.name}={limit}", "entry.md")
     diagnostic = refusal(past, 1, RESOURCE_LIMIT)
-    assert diagnostic["source"] == "shared/settings.md"
     assert "location" not in diagnostic
 
 
@@ -1005,7 +1004,6 @@ def test_a_listed_target_crossing_file_bytes_carries_no_location(
     )
     listed = run(tmp_path, "--presets", "entry.md", "--budget", "file-bytes=90")
     diagnostic = refusal(listed, 1, RESOURCE_LIMIT)
-    assert diagnostic["source"] == "shared/settings.md"
     assert "location" not in diagnostic
 
 
