@@ -13,6 +13,8 @@ Confirmed by the user on 2026-12-02.
 | Page titles | The contract term, above a one-line plain subtitle. File names keep the contract term. |
 | Timing | Work starts on `main` as it stands. The branch merges after pull request #916 (I20:E04 preset imports), taking `main` in and re-homing that change's docs lines. |
 | Upkeep | A `make prose` check holds the countable writing limits. `AGENTS.md` states every writing rule. |
+| The guide | The guide `pf` prints is written for an agent. The docs retell none of it, and state the link marks for an author. |
+| Design corrections | Made directly on `engineering`, with no issue or pull request. Commit `7e5eaac16` states nested bundle paths and the pick sub-section's heading. |
 
 ## Reading Rungs
 
@@ -43,7 +45,7 @@ Seventeen pages become 27. Section names are those of the pages at `cc91bb167`.
 | `docs/README.md` | The index, rewritten as the map: start here, the three paths, one line per page. |
 | `docs/getting-started.md` | New. A first bundle from three files, then one section link, then one dispatch. |
 | `docs/concepts.md` | `architecture.md`: Terms through Validation, with its figures 1 to 10. |
-| `docs/glossary.md` | `glossary.md`, each entry at most two sentences and a link to its owner. The day-one terms lead. |
+| `docs/glossary.md` | `glossary.md`, each entry at most two sentences and a link to its owner. The day-one terms lead. Rows are added for brief, operator, declaration, file heading, local choice group, run-pf line, bundle set and link entry. |
 | `docs/writing/sources.md` | `sources.md`: Capture, The declaration, The working directory, The profile, Text that is not a source, Why a source is read whole. `bundles.md`: Command blocks. |
 | `docs/writing/frontmatter.md` | `sources.md`: Frontmatter. The field table, each field's grammar and its refusals. |
 | `docs/writing/references.md` | `references.md`: Classification, and the whole-document and section rules of Selection by reference. |
@@ -68,7 +70,7 @@ Seventeen pages become 27. Section names are those of the pages at `cc91bb167`.
 | `docs/maintaining/diagram-renderer.md` | `diagram-renderer.md`. |
 | `docs/maintaining/output-budget.md` | `output-budget.md`. |
 
-`invocation.md` stays at the repository root. Its Guide becomes a list, and its Conversion metadata and Bundling sections become links to their owners. `dispatch.md`: The guide goes; `invocation.md` owns the guide.
+`invocation.md` stays at the repository root. Its Guide section says what `pf` prints with no arguments and who reads it, and retells no rule of it. Its Conversion metadata and Bundling sections become links to their owners. `dispatch.md`: The guide goes, and the glossary's guide entry shrinks to what the guide is. `writing/operators.md` states the link marks for an author: what each mark asks `pf` to do with the link, and what the reader of the bundle then sees.
 
 ## Page Template
 
@@ -112,7 +114,7 @@ Each rule is stated on its owner alone. The marker is a phrase of the rule's sta
 | --- | --- | --- |
 | Operator marks and their combinations | `writing/operators.md` | references, composition, glossary, dispatch |
 | What a deferral, a dispatch and a set publish | `writing/operators.md` | references, destinations, composition, glossary |
-| The guide's rules | `invocation.md` Guide | invocation, dispatch, glossary |
+| The guide's rules | The build: `pf` prints them. No page retells them. | invocation, dispatch, glossary |
 | Link-title preset grammar | `writing/presets.md` | selection, references, invocation |
 | Frontmatter field grammar | `writing/frontmatter.md` | sources, invocation |
 | Choice groups, pick tokens and picks | `writing/choices.md` | sources, references, selection, dispatch, invocation |
@@ -163,7 +165,7 @@ Each agrees with the build once rewritten. Line numbers are at `cc91bb167`.
 | A scope's destination sections precede its "In Parallel Sub-Section". | `composition.md:131` | The sub-section is headed `⫽ Dispatch Set`. | `parallel-dispatch/a-dispatch-set-heading-publishes-beside-an-equal-authored-heading` |
 | A bundle is the single Markdown file a run produces. | `architecture.md:29`, `README.md:31` | A run produces a bundle set: the entry's bundle and one for each dispatched selection. | `dispatch/a-dispatch-to-a-target-with-a-level-names-its-model` |
 
-Also corrected in the rewrite: the README sentence at `README.md:31` that breaks off before "walks through the example", and "compilation" at `selection.md:88` and `validation.md:91`, where the glossary's word is bundling.
+Also corrected in the rewrite: the README sentence at `README.md:31` that breaks off before "walks through the example".
 
 ## Paths the Checks Read
 
@@ -175,14 +177,15 @@ Moving a page moves each of these with it.
 - `checks/vocabulary.py`, `checks/independence.py`, `checks/smoke.py` and `src/pyproject.toml` read `docs/glossary.md`, whose path stays. Confirm `vocabulary.py` reads pages in sub-folders.
 - `make tables` holds `checks.md` to the `Makefile`, so the `prose` target takes a row there and in `checks/README.md`.
 - `scripts/render-example.py` writes `docs/images/`, whose path stays.
+- `make invocation` holds `invocation.md` to the statements the contract requires of it. Read what `checks/invocation.py` requires of the Guide section before cutting it.
 - Links into `docs/` from `invocation.md`, `README.md`, `checks.md`, `fixtures/README.md`, `src/README.md`, the example READMEs and this branch's `README.md`; `make links` names each one that breaks.
 
 ## Outside This Hot-fix
 
-- **The design's output names predate F45.**  Its Automatic output names section writes each path separator as `_`; the build mirrors source folders.
-- **The design's pick heading differs from the build.**  The design heads the sub-section `Dispatch Pick`; the build heads it with the link's text.
-- **The design says "compilation".**  Four uses, where the glossary avoids "compile".
-- **Eight terms have no glossary row.**  Brief, operator, declaration, file heading, local choice group, run-pf line, bundle set and link entry. `make vocabulary` admits a definition only for a term the design marks or an acceptance criterion uses, so the design marks them first.
+- **The design's output names and pick heading.**  Corrected on `engineering` at `7e5eaac16`: a bundle stands under its source's directories, and a pick sub-section is headed by its link text. With the README's pin moved to that commit on a tree of `main` at `cc91bb167`, `make vocabulary`, `make conformance` and `make independence` pass and report what they report at the commit before it: 49 marked terms, 468 clauses, 115 covered by no fixture, no declaration naming no clause.
+- **The design's guide text.**  The design states the guide's printed text, and about 40 of its 59 lines differ from the 75 the build prints, which `cli/informational-guide-response` holds. Left as it stands.
+- **"Compilation".**  The design uses it five times and the build's remedy for `E_STUB_OFF_ENTRY` reads "select the preset on the compilation entry", while the glossary avoids "compile". The docs keep the build's wording until the name is decided.
+- **The eight glossary rows need no design change.**  `make vocabulary` admits a definition the design's text carries, marked or not, and the design carries each of the eight.
 - **Preset imports.**  Designed and delivered by pull request #916; its docs lines are re-homed when this branch takes `main` in.
 - **Reported, not re-verified.**  The design comparison found rules the docs state and the design does not: preamble groups, several statements on one diagram line, the 65,536-character scalar ceiling and the member-level rules.
 

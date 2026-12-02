@@ -22,6 +22,10 @@ Target: `main`
   Operator combinations stand on four pages, the guide on three, link-title preset grammar on three and budgets on four.
 - **Glossary entries restate rules.**
   Seven entries exceed 60 words, and [the guide's](https://github.com/m2ux/prosiform/blob/cc91bb167a498819309cd7e76b2630c73b7af7c3/docs/glossary.md#L16) holds 236.
+- **The agent's guide is retold for readers it is not written for.**
+  Invocation, Dispatch and the glossary each paraphrase the text `pf` prints for an agent, and no page states the link marks for an author.
+- **Eight terms the pages rely on have no glossary row.**
+  Brief, operator, declaration, file heading, local choice group, run-pf line, bundle set and link entry.
 - **The contract is pinned at two revisions.**
   Six links cite `25b9048` and nine cite `d7e8924`.
 - **The hardest ideas have no diagram.**
@@ -50,6 +54,10 @@ Target: `main`
   Why, an example, the basics, a diagram, the detail, a table of what is refused, the contract's rules and fixtures, then the next page.
 - **A rule has one owning page.**
   Every other page names the rule in one sentence and links its owner. A glossary entry holds at most two sentences and links its owner.
+- **The guide stays the build's own text.**
+  The docs say what `pf` prints for an agent and retell none of it. The operators page states the link marks for an author.
+- **The glossary gains the eight terms it lacks.**
+  The design's text carries each, so `make vocabulary` admits its row.
 - **Diagrams carry what prose carries worst.**
   Eight are added, sequence diagrams among them for the flows between agents, and three restating a list go. Each shows one idea in at most nine nodes.
 - **An overloaded word is always qualified.**
@@ -73,6 +81,8 @@ Target: `main`
 - [ ] **AC10.** A fresh agent given `docs/README.md` bundles a three-file skill carrying one dispatch after opening pages of the first three rungs alone, verified by the walk the planning record holds.
 - [ ] **AC11.** `AGENTS.md` states the page template, the writing limits and the owner rule, verified by reading its Documentation section.
 - [ ] **AC12.** Every check the repository declares passes on the restructured tree, verified by `make check`.
+- [ ] **AC13.** The glossary defines brief, operator, declaration, file heading, local choice group, run-pf line, bundle set and link entry, verified by reading its rows.
+- [ ] **AC14.** No page under `docs/` and no section of `invocation.md` restates a rule of the guide `pf` prints, verified by a search for the guide's sentences across both.
 
 ## References
 
