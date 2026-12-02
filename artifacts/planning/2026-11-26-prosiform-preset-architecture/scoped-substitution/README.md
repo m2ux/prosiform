@@ -54,6 +54,7 @@ All active task lanes are empty under the user's no-lanes decision. The tracker 
 | [e04/w01.md](e04/w01.md) | Task scope, exact declared files, review and checks |
 | [e04/w02.md](e04/w02.md) | Task scope, exact declared files, review and checks |
 | [e04/w03.md](e04/w03.md) | Task scope, exact declared files, review and checks |
+| [e04/w04.md](e04/w04.md) | Task scope, exact declared files, review and checks |
 | [e04-body.md](e04-body.md) | Complete issue body draft for review before publication |
 | [f44-transfer.md](f44-transfer.md) | Planning evidence, design, source inventory or validation |
 | [initiative-body.md](initiative-body.md) | Complete issue body draft for review before publication |

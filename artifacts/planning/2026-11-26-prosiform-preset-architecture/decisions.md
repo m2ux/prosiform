@@ -68,7 +68,6 @@ The Review part of each lane `1` row runs on a model of another family than the 
 ## Considered And Left Out
 
 - **A services epic.** One epic holding the three isolated services would run them at the same time. It is left out: the layer ships nothing a user can run.
-- **A YAML file as the import target.** Shared settings would sit in a plain YAML file a document imports, where an import names a Markdown source's frontmatter. It is left out for now, on the user's ruling of 2026-11-27.
 - **Presets held outside frontmatter.** A document's own presets would move to a settings file, through an import list under `prosiform:` or split by who reads each setting. It is left out: the user stopped it at scrutiny on 2026-11-27, and every setting is authored in frontmatter.
 - **Fixture-first rows on a small-model lane.** Corpus fixtures landed ahead of their wiring under the `awaiting` marker would add a third lane and parallel work inside each epic. It is left out: whether a fixture may name a contract clause before the design link moves is unverified.
 
@@ -83,3 +82,13 @@ The user requests integration of ?harness and ?profile into I20. This is folded 
 ## E01-First Delivery, 2026-11-29
 
 The user directs E01 to be prioritised for earliest completion. Its W00 consumes completed E00 W04, and its W02 depends on its own resolver without ledger/import code. E02 W01 consumes E01 W02 selection facts; E02 W02 aligns the accepted staged ledger clauses with the admitted groups contract before publication. E03 W02 adds import origins to the E01 W04 listing. E02 W00 remains delivered with its commit and evidence intact. Task numbers and lanes are preserved. The derived priority map is E00=4, E01=3, E02=2, E03=1.
+
+## YAML Import Targets, 2026-12-02
+
+The user rules that an import target is a YAML settings file, replacing the Markdown target before I20:E04 merges; the 2026-11-27 omission of a YAML target is withdrawn. A target holds settings alone, so the Markdown wrapper (frontmatter fences, the `prosiform:` key, a body no bundle carries) is ceremony, and two target kinds would be two paths doing one job.
+
+- **One target kind.** An import path names a `.yaml` file; any other extension, a Markdown document included, is refused at the import entry.
+- **Presets at the top level.** The file maps each preset name to its settings, with no `prosiform:` key.
+- **`default` is reserved for documents.** A settings file declaring a preset named `default` is refused when imported.
+- **Everything else carries over.** Purity, nested pure imports, key-relative origins from the file's folder, conflicts and cycles, budgets, the ledger's `use: metadata` row, `--verify` and the preset listing apply to the file.
+- **Delivery.** E04:W04 amends the contract, converts targets, fixtures and the example, and removes the test-only `imports.capture` path (further-review finding 1), moving each AC2 case onto the resolution the build runs. It depends on the fix for further-review finding 2 (an import target over budget reported as any source), landed first on the epic base.
