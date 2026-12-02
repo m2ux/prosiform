@@ -1,0 +1,21 @@
+description = "A source a directive composes, opening one more document than the files budget names, is reported as any source crossing a budget is: the composed source as reference and source, the chain running from the entry to it, and the run publishes nothing."
+
+clauses = [
+  "Section composition — Budgets",
+  "Resource limits — files",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--budget", "files=1", "guide.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_RESOURCE_LIMIT"
+message_contains = ["cannot be safely indexed", "files"]
+reference = "read.md"
+source = "read.md"
+chain = ["guide.md", "read.md#inputs"]

@@ -4,8 +4,9 @@ The trees restate the frozen W00 controls of the import contract: the
 `proposed` tree, whose entry imports `models` and whose worker imports
 `strict` from `shared/settings.md`, and the `inline` tree stating those
 settings in place. The capture service is held here directly, against the
-files a run reads, and each refusal against the code and location the
-contract names.
+files a run reads, each refusal against the code and location the
+contract names, and a budget crossing against the budget and target its
+`Crossing` carries.
 """
 
 from pathlib import Path
@@ -16,13 +17,9 @@ from test_cli import invoke, written
 from prosiform import cli
 from prosiform.closure import resolve
 from prosiform.diagnostics import Diagnostic, Location
-from prosiform.imports import Imported, Refused, capture
+from prosiform.imports import Crossing, Imported, Refused, capture
 from prosiform.limits import FILE_BYTES, in_force
-from prosiform.metadata import (
-    INVALID_CONVERSION_METADATA,
-    RESOURCE_LIMIT,
-    Import,
-)
+from prosiform.metadata import INVALID_CONVERSION_METADATA, Import
 from prosiform.source import (
     SOURCE_OUTSIDE_ROOT,
     SOURCE_SYMLINK,
@@ -394,14 +391,15 @@ def test_a_target_past_the_byte_budget_is_refused(tmp_path: Path) -> None:
         capture(tmp_path, "entry.md", entry("shared/settings.md", "strict"), at),
         Imported,
     )
-    with pytest.raises(Refused) as raised:
+    with pytest.raises(Crossing) as raised:
         capture(
             tmp_path,
             "entry.md",
             entry("shared/settings.md", "strict"),
             in_force({FILE_BYTES: size - 1}),
         )
-    assert raised.value.diagnostic.code == RESOURCE_LIMIT
+    assert raised.value.crossed.budget is FILE_BYTES
+    assert raised.value.path == "shared/settings.md"
 
 
 # Purity

@@ -952,6 +952,61 @@ def test_a_target_counts_toward_each_budget_at_and_one_past_it(
     assert codes(past) == [RESOURCE_LIMIT]
 
 
+@pytest.mark.parametrize("budget", [FILES, FILE_BYTES, INPUT_BYTES])
+def test_a_target_crossing_a_budget_carries_no_location(
+    tmp_path: Path, budget: Any
+) -> None:
+    """The corpus holds the crossing's message, source and chain; no manifest
+    can declare a field absent, so the missing import-entry location is held here."""
+    sources(
+        tmp_path,
+        {
+            "entry.md": document(
+                "  default:\n"
+                "    imports: [{path: shared/settings.md, preset: models}]\n"
+            ),
+            "shared/settings.md": document(
+                "  models:\n    levels: {judgement: opus}\n",
+                "# Settings\n\n" + "x" * 256 + "\n",
+            ),
+        },
+    )
+    entry, settings = (
+        (tmp_path / name).stat().st_size for name in ("entry.md", "shared/settings.md")
+    )
+    limit = (
+        1
+        if budget is FILES
+        else entry
+        if budget is FILE_BYTES
+        else entry + settings - 1
+    )
+    past = run(tmp_path, "--budget", f"{budget.name}={limit}", "entry.md")
+    diagnostic = refusal(past, 1, RESOURCE_LIMIT)
+    assert "location" not in diagnostic
+
+
+def test_a_listed_target_crossing_file_bytes_carries_no_location(
+    tmp_path: Path,
+) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": document(
+                "  default:\n"
+                "    imports: [{path: shared/settings.md, preset: models}]\n"
+            ),
+            "shared/settings.md": document(
+                "  models:\n"
+                "    levels: {judgement: opus, drafting: sonnet, checking: haiku}\n"
+            ),
+        },
+    )
+    listed = run(tmp_path, "--presets", "entry.md", "--budget", "file-bytes=90")
+    diagnostic = refusal(listed, 1, RESOURCE_LIMIT)
+    assert "location" not in diagnostic
+
+
 def test_a_resolver_reads_each_target_once(tmp_path: Path) -> None:
     diamond(tmp_path)
     imports = Resolver(tmp_path, in_force({}), lambda _document, _preset: None)

@@ -160,6 +160,7 @@ from prosiform.dispatch import (
 from prosiform.entry import NotOneLink, published
 from prosiform.grouping import member_headings, merged, prepared
 from prosiform.imports import CODES as IMPORT_CODES
+from prosiform.imports import Crossing as ImportCrossing
 from prosiform.imports import Refused as ImportRefused
 from prosiform.imports import Resolver, read_frontmatter
 from prosiform.ledger import (
@@ -1686,10 +1687,13 @@ def importing(found: Reference) -> Iterator[None]:
 
     A refusal coded `E_INVALID_USAGE`, a conflict or a rule an imported
     pair states against itself, exits 2; every other import refusal is an
-    input failure.
+    input failure. A budget a target crosses is reported as `unindexable`
+    reports any source crossing one.
     """
     try:
         yield
+    except ImportCrossing as overrun:
+        raise unindexable(overrun.crossed, overrun.path, overrun.chain) from overrun
     except ImportRefused as refused:
         diagnostic = refused.diagnostic
         raise Failure(
@@ -3308,9 +3312,13 @@ def traverse(
         """Hold `files` for one more source, returning the bytes read before it.
 
         A document read earlier for its presets alone counts once, as the
-        source it now is.
+        source it now is. A crossing is reported against the source, as
+        `unindexable` reports every source crossing a budget.
         """
-        limits.hold(FILES, len({*read, *imports.targets, one.path}))
+        try:
+            limits.hold(FILES, len({*read, *imports.targets, one.path}))
+        except Crossed as crossed:
+            raise unindexable(crossed, one.path, one.chain) from crossed
         return total + imports.size - imports.sizes.get(one.path, 0)
 
     def flattened(
@@ -3358,8 +3366,11 @@ def traverse(
         if captured_entry is not None and one.path == captured_entry[0]:
             opened = captured_entry[1]
             verify_cached(root, one, {one.path: opened.capture})
-            limits.hold(FILE_BYTES, opened.size)
-            limits.hold(INPUT_BYTES, before + opened.size)
+            try:
+                limits.hold(FILE_BYTES, opened.size)
+                limits.hold(INPUT_BYTES, before + opened.size)
+            except Crossed as crossed:
+                raise unindexable(crossed, one.path, one.chain) from crossed
         else:
             opened = read_document(root, one, limits, before)
         if not (entry_owned and one is entry_reference):

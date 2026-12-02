@@ -2999,14 +2999,15 @@ def test_a_source_byte_budget_is_an_indexing_failure_too(root: Path) -> None:
     assert "cannot be safely indexed" in reported["message"]
 
 
-def test_a_run_wide_budget_names_no_single_source(root: Path) -> None:
+def test_a_source_crossing_the_file_budget_carries_no_location(root: Path) -> None:
+    """The corpus holds the crossing's message, source and chain; no manifest
+    can declare a field absent, so the missing location is held here."""
     chained(root)
     run = invoke("-d", "json", "--budget", "files=2", "alpha.md", cwd=root)
     assert run.status == INPUT_FAILURE
     reported = run.diagnostics()[0]
     assert reported["code"] == RESOURCE_LIMIT
-    assert "source" not in reported
-    assert "cannot be safely indexed" not in reported["message"]
+    assert "location" not in reported
 
 
 def scoped(root: Path) -> None:
