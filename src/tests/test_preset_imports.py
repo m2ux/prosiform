@@ -953,9 +953,11 @@ def test_a_target_counts_toward_each_budget_at_and_one_past_it(
 
 
 @pytest.mark.parametrize("budget", [FILES, FILE_BYTES, INPUT_BYTES])
-def test_a_target_crossing_a_budget_is_reported_as_a_source(
+def test_a_target_crossing_a_budget_carries_no_location(
     tmp_path: Path, budget: Any
 ) -> None:
+    """The corpus holds the crossing's message, source and chain; no manifest
+    can declare a field absent, so the missing import-entry location is held here."""
     sources(
         tmp_path,
         {
@@ -981,17 +983,11 @@ def test_a_target_crossing_a_budget_is_reported_as_a_source(
     )
     past = run(tmp_path, "--budget", f"{budget.name}={limit}", "entry.md")
     diagnostic = refusal(past, 1, RESOURCE_LIMIT)
-    assert diagnostic["message"].startswith(
-        "the source 'shared/settings.md' cannot be safely indexed: "
-    )
-    assert budget.name in diagnostic["message"]
-    assert diagnostic["reference"] == "shared/settings.md"
     assert diagnostic["source"] == "shared/settings.md"
-    assert diagnostic["chain"] == ["entry.md", "shared/settings.md"]
     assert "location" not in diagnostic
 
 
-def test_a_listed_target_crossing_file_bytes_is_reported_as_a_source(
+def test_a_listed_target_crossing_file_bytes_carries_no_location(
     tmp_path: Path,
 ) -> None:
     sources(
@@ -1009,11 +1005,7 @@ def test_a_listed_target_crossing_file_bytes_is_reported_as_a_source(
     )
     listed = run(tmp_path, "--presets", "entry.md", "--budget", "file-bytes=90")
     diagnostic = refusal(listed, 1, RESOURCE_LIMIT)
-    assert diagnostic["message"].startswith(
-        "the source 'shared/settings.md' cannot be safely indexed: "
-    )
     assert diagnostic["source"] == "shared/settings.md"
-    assert diagnostic["chain"] == ["entry.md", "shared/settings.md"]
     assert "location" not in diagnostic
 
 
