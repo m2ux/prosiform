@@ -160,6 +160,7 @@ from prosiform.dispatch import (
 from prosiform.entry import NotOneLink, published
 from prosiform.grouping import member_headings, merged, prepared
 from prosiform.imports import CODES as IMPORT_CODES
+from prosiform.imports import Crossing as ImportCrossing
 from prosiform.imports import Refused as ImportRefused
 from prosiform.imports import Resolver, read_frontmatter
 from prosiform.ledger import (
@@ -1686,10 +1687,13 @@ def importing(found: Reference) -> Iterator[None]:
 
     A refusal coded `E_INVALID_USAGE`, a conflict or a rule an imported
     pair states against itself, exits 2; every other import refusal is an
-    input failure.
+    input failure. A budget a target crosses is reported as `unindexable`
+    reports any source crossing one.
     """
     try:
         yield
+    except ImportCrossing as overrun:
+        raise unindexable(overrun.crossed, overrun.path, overrun.chain) from overrun
     except ImportRefused as refused:
         diagnostic = refused.diagnostic
         raise Failure(

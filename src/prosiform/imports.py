@@ -11,7 +11,8 @@ resolved once, equal values coalescing and unequal ones refused. A
 refusal is `Refused`: `refusal` locates it at the import entry,
 `conflict` at the first declaration, and `declared` and the resolver's
 `check` at the value in the target, naming the import's target as its
-reference.
+reference. A budget a target crosses is `Crossing`, naming the target
+and the chain reaching it, as a crossing names any source.
 """
 
 import os
@@ -19,6 +20,7 @@ import posixpath
 from collections.abc import Callable, Collection, Hashable, Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
+from itertools import pairwise
 from pathlib import Path
 
 from prosiform.access import Absent, Symlinked, opened, read_head, read_source
@@ -44,7 +46,6 @@ from prosiform.limits import (
     FILES,
     INPUT_BYTES,
     NESTING,
-    RESOURCE_LIMIT,
     Crossed,
     Limits,
 )
@@ -99,6 +100,20 @@ class Refused(Exception):
     def __init__(self, diagnostic: Diagnostic) -> None:
         super().__init__(diagnostic.message)
         self.diagnostic = diagnostic
+
+
+class Crossing(Exception):
+    """A budget one import target crosses, as a source crossing it.
+
+    `path` is the target's canonical path and `chain` the chain reaching
+    it, the target last.
+    """
+
+    def __init__(self, crossed: Crossed, path: str, chain: tuple[str, ...]) -> None:
+        super().__init__(str(crossed))
+        self.crossed = crossed
+        self.path = path
+        self.chain = chain
 
 
 @dataclass(frozen=True)
@@ -171,7 +186,8 @@ def capture(
     and recheck. `located` owns the path, `read` the bounded read within `file-bytes`
     and, with the `total` bytes the caller has already read,
     `input-bytes`. `selected` owns the name match and `pure` the field
-    check. Every refusal raises `Refused`.
+    check. A budget crossing raises `Crossing`, every other refusal
+    `Refused`.
     """
     found = located(declaring, entry)
     target = read(root, found, entry, limits, total, chain)
@@ -233,7 +249,7 @@ def read(
     """Read the whole target and decode its frontmatter, within the byte budgets.
 
     Its bytes count toward `input-bytes` with the `total` read before it;
-    `declared` owns the decode.
+    `chain` reaches the importing document. `declared` owns the decode.
     """
     observed: list[tuple[str, int, int]] = []
     walk = found.walk or found.path
@@ -248,9 +264,7 @@ def read(
         limits.hold(FILE_BYTES, len(data))
         limits.hold(INPUT_BYTES, total + len(data))
     except Crossed as crossed:
-        raise refusal(
-            RESOURCE_LIMIT, f"{written(entry)}: {crossed}", entry, crossed.remedy
-        ) from crossed
+        raise Crossing(crossed, found.path, (*chain, found.path)) from crossed
     return Target(
         declared(found, entry, data, limits),
         capture_of(data, observed, chain, walk),
@@ -269,8 +283,8 @@ def read_frontmatter(
     """Read the target's frontmatter alone, as a declaration probe reads a document's.
 
     `access.read_head` stops at `source.closes_head`, within `file-bytes`;
-    the head counts toward no `input-bytes` total. `declared` owns the
-    decode.
+    the head counts toward no `input-bytes` total. `chain` reaches the
+    importing document. `declared` owns the decode.
     """
     observed: list[tuple[str, int, int]] = []
     walk = found.walk or found.path
@@ -285,9 +299,7 @@ def read_frontmatter(
     try:
         limits.hold(FILE_BYTES, len(data))
     except Crossed as crossed:
-        raise refusal(
-            RESOURCE_LIMIT, f"{written(entry)}: {crossed}", entry, crossed.remedy
-        ) from crossed
+        raise Crossing(crossed, found.path, (*chain, found.path)) from crossed
     return Target(
         declared(found, entry, data, limits),
         capture_of(data, observed, chain, walk),
@@ -563,19 +575,17 @@ class Resolver:
         total: int,
         chain: tuple[str, ...],
     ) -> tuple[str, Preset]:
-        """The document and pure preset one entry names, its document read once."""
+        """The document and pure preset one entry names, its document read once.
+
+        `chain` reaches `document`, the importing document.
+        """
         found = located(document, entry)
         held = self.targets.get(found.path)
         if held is None:
             try:
                 self.limits.hold(FILES, len({*known, *self.targets, found.path}))
             except Crossed as crossed:
-                raise refusal(
-                    RESOURCE_LIMIT,
-                    f"{written(entry)}: {crossed}",
-                    entry,
-                    crossed.remedy,
-                ) from crossed
+                raise Crossing(crossed, found.path, (*chain, found.path)) from crossed
             held = self.reader(
                 self.root, found, entry, self.limits, total + self.size, chain
             )
@@ -616,7 +626,9 @@ class Resolver:
                 frames.pop()
                 continue
             entry = frame.preset.imports[len(frame.resolved)]
-            path, named = self.target(frame.document, entry, known, total, chain)
+            path, named = self.target(
+                frame.document, entry, known, total, frame.route(chain)
+            )
             walked = (*frame.steps, Step(frame.document, frame.preset, entry))
             for at, step in enumerate(walked):
                 if step.identity == (path, named.selector):
@@ -645,6 +657,18 @@ class Frame:
     def declared(self) -> tuple[str, str, Location | None]:
         """The preset's document, normalized name and declaration."""
         return (self.document, self.preset.selector, self.preset.location)
+
+    def route(self, chain: tuple[str, ...]) -> tuple[str, ...]:
+        """The chain reaching the preset's document.
+
+        `chain` reaches the receiving document; each target the walk passed
+        follows it, a document importing from itself named once.
+        """
+        documents = (*(step.document for step in self.steps), self.document)
+        return (
+            *chain,
+            *(one for before, one in pairwise(documents) if one != before),
+        )
 
 
 def combined(frame: Frame) -> Preset:
