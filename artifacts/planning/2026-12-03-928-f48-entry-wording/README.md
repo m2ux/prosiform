@@ -12,6 +12,7 @@ The glossary names the act bundling and avoids "compile", and the design names t
 
 | Artifact | What it holds |
 | --- | --- |
+| [Work item](f48.md) | The eleven places the wording changes, the design of each replacement and the checks the work requires |
 
 ## Links
 
