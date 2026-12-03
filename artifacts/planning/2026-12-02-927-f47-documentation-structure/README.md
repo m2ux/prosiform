@@ -14,6 +14,7 @@ A review of the pages at `main` against the design found dense prose, rules rest
 | --- | --- |
 | [Structure](structure.md) | The user's decisions, reading rungs, page map, page template, writing rules, owner table, diagram list, drifted statements and baseline measurements |
 | [Issue body](issue.md) | Scope, design and acceptance criteria as raised |
+| [F47](f47.md) | The work item: the files the delivery changes, its layers and the checks it runs |
 
 ## Links
 
