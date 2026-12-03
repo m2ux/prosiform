@@ -3066,7 +3066,7 @@ def stub_off_entry(one: Reference, conversion: Conversion) -> None:
             reference=one.original,
             resolved=one.path,
             chain=one.chain or None,
-            remedy="select the preset on the compilation entry",
+            remedy="select the preset on the run's entry",
             location=None if one.origin is None else located(one.origin),
             related=None
             if location is None
