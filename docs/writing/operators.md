@@ -192,7 +192,7 @@ sequenceDiagram
 - **A dispatch publishes a link to a bundle file.**
   The link stands where its author wrote it, with its mark, pointing at the file its target is bundled to. [Dispatch](dispatch.md#what-a-dispatch-changes) states how that bundle is made.
 - **A dispatch set publishes links to one sub-section.**
-  Where the `⫽` links of one section, its [**set**](../glossary.md#references), name two or more distinct targets, each link is published without its mark, pointing at the section's `⫽ Dispatch Set` sub-section. [Dispatch](dispatch.md#dispatch-sets) states which links form a dispatch set, what the sub-section holds and what makes two targets distinct.
+  Where the `⫽` links in one section's own content, its [**set**](../glossary.md#references), name two or more distinct targets, each link is published without its mark, pointing at the section's `⫽ Dispatch Set` sub-section. [Dispatch](dispatch.md#dispatch-sets) states which links form a dispatch set, what the sub-section holds and what makes two targets distinct.
 - **A dispatch set of one is a dispatch.**
   Each of its links is published as a `⇉` link to the target's bundle file.
 - **A composition publishes a link to the placed heading.**

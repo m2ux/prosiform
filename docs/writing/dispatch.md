@@ -91,7 +91,7 @@ bundles to
 - **The entry's run settings reach every dispatched bundle.**
   The entry fixes the substitution settings of the whole run, and each dispatched bundle follows them. That holds for a dispatch back into the entry's own source too. [Substitution](substitution.md#scope) states the rule, and [Shared profile binding](substitution.md#shared-profile-binding) shows it.
 - **A lone `⇉` link adds no heading.**
-  A section gains no generated structure for a `⇉` link that carries no brief and no pick token. A dispatch in a level-6 section therefore publishes like any other.
+  A section gains no generated structure for a `⇉` link that carries no brief and no pick token. A dispatch in a section at heading level 6 therefore publishes like any other.
 - **A dispatch link needs text.**
   A dispatched link with no text after its mark, as `[⇉ ](plan.md)`, shows its reader nothing, so the run refuses it.
 - **A dispatch belongs in a section's body.**
@@ -173,7 +173,7 @@ flowchart TD
 - **A dispatch set above a layout group's first heading takes that heading's level.**
   Its sub-section has no section heading to stand below, so it takes the heading level of the first heading the layout group emits.
 - **A sub-section needs a heading level.**
-  A set in a level-6 section leaves no heading level for its sub-section, so the run refuses it. It does not invent a heading level. The same holds for a sub-section nested in a brief's or a set's sub-section, and for one a [**brief**](../glossary.md#sources) or a pick token needs.
+  A set in a section at heading level 6 leaves no heading level for its sub-section, so the run refuses it. It does not invent a heading level. The same holds for a sub-section nested in a brief's or a set's sub-section, and for one a [**brief**](../glossary.md#sources) or a pick token needs.
 
 A run carrying both kinds shows them together. Two `⫽` links form one set and publish one bundle each. A `⇉` link on its own publishes a third and stays where it was written:
 
@@ -223,7 +223,7 @@ Every refusal below publishes nothing, in a dispatched bundle as in the entry's.
 | --- | --- | --- |
 | A chain of dispatches returns to a bundle already on it, or a dispatch names the run's own single selection | `E_DISPATCH_CYCLE` | Remove one dispatch of the chain, or point it at a document outside the chain |
 | Two generated dispatch sub-sections use one text for different effective selections | `E_HEADING_COLLISION` | Give each selection's dispatch its own link text |
-| A set's sub-section would stand past H6, in a level-6 section or nested in another sub-section | `E_HEADING_DEPTH_OVERFLOW` | Write the set in a shallower section |
+| A set's sub-section would stand past H6, in a section at heading level 6 or nested in another sub-section | `E_HEADING_DEPTH_OVERFLOW` | Write the set in a shallower section |
 | A dispatch stands in a heading the bundle emits as text alone | `E_UNSUPPORTED_CONSTRUCT` | Write the dispatch in the body beneath the heading |
 | A dispatched link has no text after its mark | `E_UNSUPPORTED_CONSTRUCT` | Write the link's text after the mark and its space |
 | A dispatched bundle crosses a budget | `E_RESOURCE_LIMIT` | Dispatch less into that bundle, or raise the budget |

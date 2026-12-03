@@ -28,7 +28,7 @@ The [glossary](glossary.md) defines each term the contract uses, once. The rest 
 | [**source document**](glossary.md#day-one-terms) | one Markdown file the run reads, called a source for short |
 | [**declaration**](glossary.md#day-one-terms) | the `prosiform` key at the head of a source, which marks the document as one a bundle carries |
 | [**reference**](glossary.md#day-one-terms) | a link inside a source |
-| [**section**](glossary.md#day-one-terms) | one heading and everything beneath it, up to the next heading of the same or a higher level |
+| [**section**](glossary.md#day-one-terms) | one heading and everything beneath it, up to the next heading of the same or a higher heading level |
 | [**entry reference**](glossary.md#day-one-terms) | the one document, section or link the command line names, where the run starts |
 | [**bundle**](glossary.md#day-one-terms) | one Markdown document a run produces |
 | [**bundle set**](glossary.md#the-act-and-the-artifact) | every bundle one run produces: the entry's, and one for each selection the run hands to another agent |
@@ -117,12 +117,12 @@ flowchart TB
   Bundle["<b>the bundle</b><br/><i>one heading tree</i>"]
   Bundle --> F1["# Work Planner<br/><i>a file heading</i>"]
   Bundle --> F2["# Rules<br/><i>a file heading</i>"]
-  Bundle --> G["# Artifacts<br/><i>a declared group</i>"]
+  Bundle --> G["# Artifacts<br/><i>a declared layout group</i>"]
   G --> M1["## Overview<br/><i>one heading per member</i>"]
   G --> M2["## Queue<br/><i>a merged section</i>"]
 ```
 
-*Figure 5. Every Source Becomes One Division, Unless It Declares a Group.*
+*Figure 5. Every Source Becomes One Division, Unless It Declares a Layout Group.*
 
 [Hierarchy](writing/hierarchy.md) states the grouping and depth rules, and [where a merged heading stands](writing/hierarchy.md#where-a-group-stands).
 
@@ -130,7 +130,7 @@ flowchart TB
 
 A step can need a section stated in another document beneath the step itself, such as the contract of a call it makes. A plain link would give that section a division of its own. A composition directive places it beneath the step:
 
-- The target's title heads a [**destination section**](glossary.md#selection-and-arrangement), one level below the step.
+- The target's title heads a [**destination section**](glossary.md#selection-and-arrangement), one heading level below the step.
 - Each directive adds a [**contribution**](glossary.md#selection-and-arrangement) beneath that heading: the target's content.
 
 The mark requests placement and carries no other meaning. A deferred directive keeps its place, and a later run bundles its content.
