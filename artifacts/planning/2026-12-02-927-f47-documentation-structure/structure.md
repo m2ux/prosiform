@@ -15,6 +15,7 @@ Confirmed by the user on 2026-12-02.
 | Upkeep | A `make prose` check holds the countable writing limits. `AGENTS.md` states every writing rule. |
 | The guide | The guide `pf` prints is written for an agent. The docs retell none of it, and state the link marks for an author. |
 | Design corrections | Made directly on `engineering`, with no issue or pull request. Commit `7e5eaac16` states nested bundle paths and the pick sub-section's heading. |
+| Entry wording | "The run's entry", never a compilation. Commit `dabde6d02` states it in the design; hot-fix F48 carries it into the build. |
 
 ## Reading Rungs
 
@@ -165,7 +166,7 @@ Each agrees with the build once rewritten. Line numbers are at `cc91bb167`.
 | A scope's destination sections precede its "In Parallel Sub-Section". | `composition.md:131` | The sub-section is headed `⫽ Dispatch Set`. | `parallel-dispatch/a-dispatch-set-heading-publishes-beside-an-equal-authored-heading` |
 | A bundle is the single Markdown file a run produces. | `architecture.md:29`, `README.md:31` | A run produces a bundle set: the entry's bundle and one for each dispatched selection. | `dispatch/a-dispatch-to-a-target-with-a-level-names-its-model` |
 
-Also corrected in the rewrite: the README sentence at `README.md:31` that breaks off before "walks through the example".
+Also corrected in the rewrite: the README sentence at `README.md:31` that breaks off before "walks through the example", and "compilation" at `selection.md:88` and `validation.md:91`, which become the run's entry and a run.
 
 ## Paths the Checks Read
 
@@ -184,7 +185,7 @@ Moving a page moves each of these with it.
 
 - **The design's output names and pick heading.**  Corrected on `engineering` at `7e5eaac16`: a bundle stands under its source's directories, and a pick sub-section is headed by its link text. With the README's pin moved to that commit on a tree of `main` at `cc91bb167`, `make vocabulary`, `make conformance` and `make independence` pass and report what they report at the commit before it: 49 marked terms, 468 clauses, 115 covered by no fixture, no declaration naming no clause.
 - **The design's guide text.**  The design states the guide's printed text, and about 40 of its 59 lines differ from the 75 the build prints, which `cli/informational-guide-response` holds. Left as it stands.
-- **"Compilation".**  The design uses it five times and the build's remedy for `E_STUB_OFF_ENTRY` reads "select the preset on the compilation entry", while the glossary avoids "compile". The docs keep the build's wording until the name is decided.
+- **"Compilation".**  The name is the run's entry. The design states it at `dabde6d02`, and hot-fix F48 (#928) carries it into the build's remedy, the manifest schema, an example and an evaluation. This hot-fix writes it on the docs pages.
 - **The eight glossary rows need no design change.**  `make vocabulary` admits a definition the design's text carries, marked or not, and the design carries each of the eight.
 - **Preset imports.**  Designed and delivered by pull request #916; its docs lines are re-homed when this branch takes `main` in.
 - **Reported, not re-verified.**  The design comparison found rules the docs state and the design does not: preamble groups, several statements on one diagram line, the 65,536-character scalar ceiling and the member-level rules.
