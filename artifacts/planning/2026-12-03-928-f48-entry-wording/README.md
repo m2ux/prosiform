@@ -13,6 +13,9 @@ The glossary names the act bundling and avoids "compile", and the design names t
 | Artifact | What it holds |
 | --- | --- |
 | [Work item](f48.md) | The eleven places the wording changes, the design of each replacement and the checks the work requires |
+| [Verification](verification.md) | The tested revision, each check's procedure and result, and the eleven places as they read |
+| [Required checks](make-check.log) | The whole output of `make check` at the tested revision |
+| [Evaluation harness](eval-harness.log) | The output of `make eval-harness` at the tested revision |
 
 ## Links
 
