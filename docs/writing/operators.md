@@ -175,6 +175,20 @@ The other three bundles are `audit.bundle.md`, `checks__code.bundle.md` and `che
   The path runs from the folder the bundle is written into, so the bundle alone states where the target is, wherever its reader stands. Above, `notes.md` is published as `../../notes.md`, because the bundle's folder stands two below the one holding `notes.md`.
 - **A deferral runs as written.**
   The published link keeps its fragment, and a link holding a fragment alone gains its document's path. Run from the bundle's folder, the link is an entry `pf` takes as written. [Presets](presets.md#what-a-deferral-carries) states what its title carries.
+
+```mermaid
+sequenceDiagram
+  participant A as author
+  participant P as pf
+  participant R as bundle's reader
+  A->>P: first run, on a source writing a ¬ link to notes.md
+  P-->>R: a bundle whose link has no mark and points at ../../notes.md
+  R->>P: second run, from the bundle's folder, with that link as its entry
+  P-->>R: a bundle of notes.md
+```
+
+*Figure 2. The First Run Publishes a Deferred Link, and a Second Run Bundles Its Target.*
+
 - **A dispatch publishes a link to a bundle file.**
   The link stands where its author wrote it, with its mark, pointing at the file its target is bundled to. [Dispatch](dispatch.md#what-a-dispatch-changes) states how that bundle is made.
 - **A dispatch set publishes links to one sub-section.**

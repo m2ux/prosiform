@@ -22,6 +22,27 @@ A rung holds the pages that answer one question. A page uses only the terms its 
 - **Implementer.**
   Builds or changes a bundler. Read rungs 2 and 6, then the [contract design](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md) and the [fixture corpus](../fixtures/README.md).
 
+```mermaid
+flowchart LR
+  R1["rung 1<br/>Getting Started"]
+  R2["rung 2<br/>Concepts"]
+  R3["rung 3<br/>Writing basics"]
+  R4["rung 4<br/>Writing advanced"]
+  R5["rung 5<br/>Running"]
+  R6["rung 6<br/>Internals"]
+  Out["contract design<br/>and fixture corpus"]
+  R1 -- author --> R2
+  R2 -- author --> R3
+  R3 -- author --> R4
+  R4 -- author --> R5
+  R1 -- operator --> R5
+  R5 -- "operator, for the Operators page" --> R3
+  R2 -- implementer --> R6
+  R6 -- implementer --> Out
+```
+
+*Figure 1. Each Reader Takes the Rungs in an Order of Their Own.*
+
 ## Rung 3: Writing basics
 
 What do I write?

@@ -86,6 +86,22 @@ At each key, three layers are asked in turn:
 
 The key is tried before the layer. A writer's key naming one section therefore holds over an entry's key naming the whole document.
 
+```mermaid
+flowchart TD
+  Ref["a reference to look up"] --> Exact["first: the key naming its<br/>exact document and fragment"]
+  Exact -- "no pair at this key" --> Whole["then: the key naming<br/>its whole document"]
+  Exact -- "a pair" --> Found["the first pair found answers"]
+  Whole -- "a pair" --> Found
+  Whole -- "no pair at this key" --> Keep["the link keeps the destination<br/>its author wrote"]
+  subgraph Layers["asked in turn at each key"]
+    Trial["trial pairs"] --> Config["configuration pairs"] --> Own["the writer's own pairs"]
+  end
+  Exact -.-> Layers
+  Whole -.-> Layers
+```
+
+*Figure 1. The Section Key Is Tried Before the Document Key, and at Each Key the Trial Pairs Come First.*
+
 - **The substitute's fragment wins, and an absent one keeps the link's.**
   A substitute carrying a fragment supplies it. A substitute carrying none keeps the fragment the link wrote. Under `{rules.md: stand-in.md}`, a link to `rules.md#escalation` leads to the `Escalation` section of `stand-in.md`, as [a-substitution-warns-with-its-target](../../fixtures/mock/a-substitution-warns-with-its-target) shows.
 - **Each reference is redirected once.**

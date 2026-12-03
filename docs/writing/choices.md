@@ -164,6 +164,18 @@ A pick token names no preset. It is accepted where a later reader can answer it:
 | An ordinary link, and a `↳` directive | Refused. The content is bundled in this run, with no one left to choose. |
 | A `⫽` dispatch-set member | Refused. A dispatch set hands on every member. |
 
+```mermaid
+flowchart TD
+  Group["a relevant choice group<br/>of a link's target"] --> Named{"does the title name<br/>one of its alternatives?"}
+  Named -- yes --> Fixed["fixed: that alternative<br/>is in force"]
+  Named -- no --> Token{"does the title carry<br/>a pick token for it?"}
+  Token -- no --> Refused["refused: no member<br/>is in force"]
+  Token -- "yes, on a deferral or the run's entry" --> Pick["answered by --pick<br/>when the link is run"]
+  Token -- "yes, on a ⇉ dispatch" --> Each["the target is bundled once<br/>for each alternative"]
+```
+
+*Figure 1. A Choice Group Is Fixed by the Title, Answered by a Pick, or Bundled Once for Each Member.*
+
 A diagram link's tooltip is its title, so it carries pick tokens under the same rules, as [Diagram Links](diagram-links.md#operators-and-titles) states.
 
 A named request must name a choice group that its target declares, that is relevant, and that the title leaves open. Four requests are refused, each with a diagnostic naming the choice group and its alternatives or its fixed member:

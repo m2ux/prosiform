@@ -87,19 +87,6 @@ Every other link is published by a rule another page states:
 
 A rewritten link reaches the destination of what it named, not one whose slug coincides.
 
-```mermaid
-flowchart LR
-  subgraph Source
-    L["Run the check<br/>(modes/sync-mode.md#run)"]
-  end
-  subgraph Bundle
-    D["Sync Mode"] --> R["Run<br/>(sync-mode)"]
-  end
-  L -- "resolved, then rewritten" --> R
-```
-
-*Figure 2. A Link Reaches the Destination of What It Named, Not One Whose Slug Coincides.*
-
 The fixtures [no link names a source path](../../fixtures/rewriting/no-link-names-a-source-path) and [a destination a coinciding slug would reach elsewhere](../../fixtures/candidate-validation/a-destination-a-coinciding-slug-would-reach-elsewhere) hold a build to this.
 
 ## Definitions

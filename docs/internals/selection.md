@@ -71,15 +71,6 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
 
 The bundle places Rules and then Conventions directly after the entry document's own sections. Writing the links in another order writes another bundle.
 
-```mermaid
-flowchart TD
-  Entry["# Guide Mode<br/>(the entry document's own sections)"] --> P["# Procedure"]
-  Entry --> R["# Rules"]
-  Entry --> C["# Conventions"]
-```
-
-*Figure 2. Siblings Stand in the Order the Author Wrote the Links In.*
-
 A layout group stands where its first source is placed, and [Hierarchy](../writing/hierarchy.md#where-a-group-stands) states where a merged one stands.
 
 A reference reaching a document already placed under the `group` pair it puts in force places nothing more. It resolves to the document where it stands. A reference putting another pair in force places the document in that pair's layout group too, as [Presets](../writing/presets.md#group-pairs) states.
@@ -121,7 +112,7 @@ flowchart LR
   D --> BD
 ```
 
-*Figure 3. A Structural Ancestor Holds the Outline, and Nothing Else of Its Section.*
+*Figure 2. A Structural Ancestor Holds the Outline, and Nothing Else of Its Section.*
 
 Two rules keep ancestors honest:
 

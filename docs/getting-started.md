@@ -133,6 +133,22 @@ Read it against the three files:
 - **Each link points inside the bundle.**
   `procedure.md` became `#procedure`, and `rules.md` became `#rules`.
 
+```mermaid
+sequenceDiagram
+  participant A as author
+  participant P as pf
+  participant F as run folder
+  participant G as agent
+  A->>P: runs pf SKILL.md, naming the entry
+  P->>P: follows the links from SKILL.md to the other two sources
+  P->>F: writes SKILL.bundle.md
+  G->>F: reads the bundle and opens no other file
+  G->>P: runs pf with no arguments
+  P-->>G: prints the guide
+```
+
+*Figure 1. One Run Writes One Bundle, and the Agent Given It Opens No Other File.*
+
 Two more facts help before the next step:
 
 - **`-o` moves the output.**

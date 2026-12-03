@@ -22,6 +22,20 @@ One step of `modes/review.md` carries the mark. The run opens three files and pu
   The run writes a [**dispatched bundle**](../glossary.md#references) for the target into the same run folder, as if the target had been asked for on its own.
 - **The link names the bundle to hand over.**
   [Operators](operators.md#what-each-mark-publishes) states what the published link of a dispatch and of a dispatch set looks like.
+
+```mermaid
+sequenceDiagram
+  participant A as agent
+  participant P as pf
+  participant S as sub-agent
+  Note over P: one run writes the entry's bundle and the dispatched bundle into one run folder
+  P-->>A: the entry's bundle, whose ⇉ link points at the dispatched bundle's file
+  A->>S: the path of the dispatched bundle
+  S->>S: follows the dispatched bundle
+```
+
+*Figure 1. `pf` Writes Both Bundles, and the Agent Hands the Sub-Agent the Path of the Second.*
+
 - **A condition stays in the prose.**
   The mark states no condition. One the author writes stays in the prose around the link.
 - **Write `⫽` to dispatch several targets together.**
@@ -142,7 +156,7 @@ flowchart TD
   D2 --> B3["review__tests.bundle.md"]
 ```
 
-*Figure 1. A Set's Sub-Section Sits Between a Section's Own Content and Its Child Sections.*
+*Figure 2. A Set's Sub-Section Sits Between a Section's Own Content and Its Child Sections.*
 
 - **One line for each distinct effective selection.**
   The sub-section's body holds one bare dispatch-link line for each, in the order its first link is written. The line carries that first link's text without its mark, as `[⇉ Review the source](review__source.bundle.md)`.
@@ -179,17 +193,6 @@ A run carrying both kinds shows them together. Two `⫽` links form one set and 
   A dispatch naming the run's own single selection closes the shortest cycle. A link in a selected section naming the whole document that writes it is one such dispatch.
 - **The analysis ends on any graph.**
   Neither the depth search nor the cycle search follows a target already on its chain.
-
-```mermaid
-flowchart LR
-  Entry["entry bundle"] --> H1["hop 1"]
-  H1 --> H2["hop 2"]
-  H2 --> H3["hop 3"]
-  H3 --> H4["hop 4<br/>W_DISPATCH_DEPTH"]
-```
-
-*Figure 2. A Chain Reaching a Fourth Hop Publishes and Warns; the Limit Is Fixed.*
-
 - **Dispatching the writing document warns.**
   A dispatched link may name a section of the document that writes it, by fragment alone or through that document's own path. Where it closes no cycle, the run publishes and warns, because the sub-agent receives material the dispatching session's own document carries.
 - **What the author changes.**

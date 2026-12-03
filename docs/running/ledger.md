@@ -157,6 +157,16 @@ A run that fails writes no ledger and no digest. A ledger the run cannot project
 
 Each differing path is a diagnostic of its own, naming the path from the working directory. An unchanged set exits `0` with both streams empty, and any finding exits `1`.
 
+```mermaid
+flowchart LR
+  Digest["1. the digest<br/>the ledger's bytes held<br/>to ledger.yaml.sha256"] --> Ledger["2. the ledger<br/>read and held<br/>to schema 1"]
+  Ledger --> Sources["3. sources<br/>each opened<br/>and hashed"]
+  Sources --> Bundles["4. bundles<br/>each read, and the folder's files<br/>compared with the ledger's list"]
+  Bundles --> Report["the report<br/>one diagnostic for<br/>each differing path"]
+```
+
+*Figure 1. Verification Reads the Digest, the Ledger, the Sources and the Bundles in Turn, Then Reports.*
+
 The run below verifies the example's set after one line is added to `rules.md` and a file `notes.md` is written into the run folder:
 
 ```text

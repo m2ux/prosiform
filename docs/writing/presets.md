@@ -154,6 +154,15 @@ The steps a check holds to.
 
 The document joins the layout group `checks` at depth 1, and its link to `steps.md` leads to `strict-steps.md`. The same link with no title applies `default` alone: the document joins `rules` at depth 2, and its link leads to `steps.md`.
 
+```mermaid
+flowchart LR
+  Title["link title: checks"] -- "selects by name" --> Checks["preset checks<br/>group: checks at depth 1<br/>steps.md leads to strict-steps.md"]
+  Default["preset default<br/>group: rules at depth 2"] -- "always applies" --> Force["in force for this link<br/>group: checks at depth 1<br/>steps.md leads to strict-steps.md"]
+  Checks -- "holds over default" --> Force
+```
+
+*Figure 1. A Named Preset's Settings Hold Over Those `default` States for the Link That Selects It.*
+
 - **A selected `group` pair holds over `default`'s.**
   The document stands where the selected pair places it.
 - **A selected `subst` pair holds over `default`'s for its key.**
