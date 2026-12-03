@@ -17,6 +17,7 @@ The glossary names the act bundling and avoids "compile", and the design names t
 | [Required checks](make-check.log) | The whole output of `make check` at the tested revision |
 | [Evaluation harness](eval-harness.log) | The output of `make eval-harness` at the tested revision |
 | [Agent review](agent-review.json) | The review record of the delivering pull request's head: its scope, criteria, validation and findings |
+| [Change list](change-list.md) | The plan changes the delivery session applied and held |
 
 ## Links
 
