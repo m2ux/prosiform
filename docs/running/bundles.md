@@ -8,7 +8,7 @@ That set is a **bundle set**: one bundle for the entry, and one for each effecti
 
 Three files show what a run does. `SKILL.md` links a procedure; the procedure links the rules it is held to.
 
-![A source tree and SKILL.md select Review Mode. Arrows trace its two Rules links to one Tests section. The bundle contains Work Planner, Review Mode and the test rules once, with every link pointing to its heading inside the bundle.](images/run.svg)
+![A source tree and SKILL.md select Review Mode. Arrows trace its two Rules links to one Tests section. The bundle contains Work Planner, Review Mode and the test rules once, with every link pointing to its heading inside the bundle.](../images/run.svg)
 
 *Three files read, one bundle written. The links that named other files now name headings in this one.*
 
@@ -31,17 +31,17 @@ The run folder uses its entry's derived name with path separators written as `_`
 
 The example is a real run of a small skill: one mode that dispatches one protocol. Each panel's header is the file's path, so the bundle panels show the folder each one was written into.
 
-![modes/review.md, rules.md and protocols/publish.md on the left. On the right, two panels titled modes_review.bundles/modes/review.bundle.md and modes_review.bundles/protocols/publish.bundle.md.](images/dispatch.svg)
+![modes/review.md, rules.md and protocols/publish.md on the left. On the right, two panels titled modes_review.bundles/modes/review.bundle.md and modes_review.bundles/protocols/publish.bundle.md.](../images/dispatch.svg)
 
 *The run folder holds the entry and its dispatched target under their respective source directories.*
 
-The [shared-profile example](selection.md#shared-profile-binding) publishes `entry-codex+production.bundle.md` beside `child.bundle.md`. The child's filename describes its own selection; the entry's profile identity belongs to the run folder and root name. [The substitution mapping](selection.md#the-substitution-mapping) governs its setting links.
+The [shared-profile example](../internals/selection.md#shared-profile-binding) publishes `entry-codex+production.bundle.md` beside `child.bundle.md`. The child's filename describes its own selection; the entry's profile identity belongs to the run folder and root name. [The substitution mapping](../internals/selection.md#the-substitution-mapping) governs its setting links.
 
 Two selections that derive the same output path fail with `E_PUBLICATION_FAILED`. For example, `a/b.md` and `a/b.markdown` both derive `a/b.bundle.md`. A file that would occupy another bundle's parent directory also fails. Each path component must fit the output filesystem's name limit.
 
 ## Command blocks
 
-A [command block](sources.md#the-profile) is written for a renderer, and a bundle is read as text, so the bundle emits the block as its content. The `<big><pre>` and `</pre></big>` tags are dropped, and so is a line they leave holding nothing else. A strong emphasis enclosing a link's whole text is unwrapped, and each character reference the parser decodes as text is written as the character it names, such as `&lt;` as `<`, `&gt;` as `>` and `&#92;` as `\`, while one in a code span, a link's destination or title or an autolink, one after a backslash and one naming no character stay as written. A line the compaction leaves opening with a character the parser would read as a block of its own, such as the `>` a decoded `&gt;` writes or a `#` the dropped tags leave first, takes a backslash before that character, or before the delimiter after a list number, so every line stays the text of the block's paragraph. Other emphasis stays, and the links are rewritten as any paragraph's are. The block the sources page shows reaches the bundle as:
+A [command block](../writing/sources.md#the-profile) is written for a renderer, and a bundle is read as text, so the bundle emits the block as its content. The `<big><pre>` and `</pre></big>` tags are dropped, and so is a line they leave holding nothing else. A strong emphasis enclosing a link's whole text is unwrapped, and each character reference the parser decodes as text is written as the character it names, such as `&lt;` as `<`, `&gt;` as `>` and `&#92;` as `\`, while one in a code span, a link's destination or title or an autolink, one after a backslash and one naming no character stay as written. A line the compaction leaves opening with a character the parser would read as a block of its own, such as the `>` a decoded `&gt;` writes or a `#` the dropped tags leave first, takes a backslash before that character, or before the delimiter after a list number, so every line stays the text of the block's paragraph. Other emphasis stays, and the links are rewritten as any paragraph's are. The block the sources page shows reaches the bundle as:
 
 ```markdown
 pf --out '[<folder>](#folder)' \
@@ -70,7 +70,7 @@ flowchart LR
 
 ## The ledger
 
-A run given [`--ledger`](../invocation.md#options) also publishes its ledger: what the build read, selected and wrote, so a later reader can hold the sources and the bundles to it. The ledger is projected from the run's own records and is never read by a run, so the bundles, diagnostics and exit status are the same with the option and without it. The design's [Build ledger](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger) section states every field and its order, and the [ledger schema](../fixtures/ledger.schema.json), numbered `1` by the ledger's `schema` key, admits each field it writes.
+A run given [`--ledger`](../../invocation.md#options) also publishes its ledger: what the build read, selected and wrote, so a later reader can hold the sources and the bundles to it. The ledger is projected from the run's own records and is never read by a run, so the bundles, diagnostics and exit status are the same with the option and without it. The design's [Build ledger](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger) section states every field and its order, and the [ledger schema](../../fixtures/ledger.schema.json), numbered `1` by the ledger's `schema` key, admits each field it writes.
 
 - **`ledger.yaml`** is YAML, each string double-quoted. It names the build and its version, the entry and each `--pick` as written and every budget in force, and the run's level map with the document and preset declaring each level.
 - **Sources:** each source the run opened, with the SHA-256 of its raw bytes and its use: `content` where a bundle carries its bytes, `metadata` where the run read only its declaration, as it does a deferred target's.
@@ -80,7 +80,7 @@ A run given [`--ledger`](../invocation.md#options) also publishes its ledger: wh
 
 A ledger records the build alone. Its model is the name the build published on a dispatch, not the model, provider or effort a sub-agent ran on; delivery, and whether the work was done well, are the agent harness's evidence. Warnings stay on standard error, and no row names the line a setting is declared on. A ledger states facts and no policy: what a reader accepts of them is the reader's to decide.
 
-The [build-ledger example](../example/build-ledger/README.md) is a small dispatching run whose ledger a test holds to the schema and to the files the run writes.
+The [build-ledger example](../../example/build-ledger/README.md) is a small dispatching run whose ledger a test holds to the schema and to the files the run writes.
 
 ### Verifying a published set
 

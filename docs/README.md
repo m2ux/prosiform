@@ -1,36 +1,57 @@
 # Documentation
 
-The documentation this repository owns, published with the build.
+A map of the pages this repository owns, sorted by what a reader came to do.
 
-## Architecture
+## Reading Paths
 
-Each page covers one part of a run, and they read in the order a run happens.
+Each path names its pages in reading order.
+
+- **Author.**
+  Writes the sources of a skill. Read [Writing](#writing) from the top, then [Running](#running).
+- **Operator.**
+  Runs `pf` and reads what comes back. Read [Invocation](../invocation.md), then [Running](#running).
+- **Implementer.**
+  Builds or changes a bundler. Read [Internals](#internals), then the [contract design](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md) and the [fixture corpus](../fixtures/README.md).
+
+## Writing
+
+What an author writes in a source.
 
 | Page | Answers |
 | --- | --- |
-| [Contract design](https://github.com/m2ux/prosiform/blob/25b9048ed3bb710ee428c76492fa15ce772732c0/artifacts/planning/2026-10-17-prosiform-v1/design.md) | The pinned contract implemented by this build, covering link entries, explicit link-title preset selection and alternatives |
-| [Architecture](architecture.md) | The whole run, and where each of the pages below fits |
-| [Sources](sources.md) | What a source is, how its declaration and presets select it, and what confines a run |
-| [References](references.md) | Which links are dependencies, which are text, and what an operator states |
-| [Selection](selection.md) | How the closure is reached, which presets are in force, how a `subst` pair redirects a link, and how the closure is consolidated and ordered |
-| [Hierarchy](hierarchy.md) | File headings, groups, member names and the level shift |
-| [Composition](composition.md) | How a directive places a section beneath the section that writes it, and the grammar it is written in |
-| [Destinations](destinations.md) | How a heading is named and how each link is rewritten |
-| [Dispatch](dispatch.md) | How dispatched material becomes a bundle of its own |
-| [Bundles](bundles.md) | The bundle set, derived names, publication, the output folder and delivery |
-| [Validation](validation.md) | The invariants a bundle is held to, the diagnostics and the budgets |
+| [Sources](writing/sources.md) | What a source is, how its declaration and presets select it, and what confines a run |
+| [References](writing/references.md) | Which links are dependencies, which are text, and what an operator states |
+| [Hierarchy](writing/hierarchy.md) | File headings, groups, member names and the level shift |
+| [Composition](writing/composition.md) | How a directive places a section beneath the section that writes it |
+| [Dispatch](writing/dispatch.md) | How dispatched material becomes a bundle of its own |
 
-## Reference
+## Running
+
+What a run takes and what it returns.
+
+| Page | Answers |
+| --- | --- |
+| [Invocation](../invocation.md) | The command line, its options and its exit statuses |
+| [Bundles](running/bundles.md) | The bundle set, derived names, publication, the output folder and delivery |
+
+## Internals
+
+Why a run did what it did.
+
+| Page | Answers |
+| --- | --- |
+| [Architecture](internals/architecture.md) | The whole run, and the modules that carry it |
+| [Selection](internals/selection.md) | How the closure is reached, which presets are in force, and how the closure is ordered |
+| [Destinations](internals/destinations.md) | How a heading is named and how each link is rewritten |
+| [Validation](internals/validation.md) | The invariants a bundle is held to, the diagnostics and the budgets |
+
+## Lookup
 
 | Page | What it is |
 | --- | --- |
-| [Invocation](../invocation.md) | The command line, its options and its exit statuses |
-| [Fixture corpus](../fixtures/README.md) | The behavioural contract, stated as cases |
 | [Glossary](glossary.md) | Every term the contract uses, defined once |
-| [Versioning](versioning.md) | What the contract's and each build's version numbers assert |
-| [Diagram Renderer](diagram-renderer.md) | Draw the files one entry reads beside the bundles it writes, and re-render the architecture pages' examples |
-| [Output budget](output-budget.md) | What each named budget bounds, the bundled size of a measured closure, and how to re-take it |
-
-## Commands
-
-[Checks](../checks.md) states each target the [`Makefile`](../Makefile) declares and what it asserts. `make check` runs the set, stopping at the first failure, and `make check-all` runs the whole set and names every check that failed.
+| [Fixture corpus](../fixtures/README.md) | The behavioural contract, stated as cases |
+| [Versioning](maintaining/versioning.md) | What the contract's and each build's version numbers assert |
+| [Diagram Renderer](maintaining/diagram-renderer.md) | Draw the files one entry reads beside the bundles it writes, and re-render the example panels |
+| [Output budget](maintaining/output-budget.md) | What each named budget bounds, and the bundled size of a measured closure |
+| [Checks](../checks.md) | Each target the [`Makefile`](../Makefile) declares and what it asserts |

@@ -10,7 +10,7 @@ Guide                       ← the entry document's title
 
 A merged group is where this shows most: several files declaring one name share a heading, and their sections are pooled under it.
 
-![SKILL.md, rules/tests.md and rules/reviews.md on the left. On the right, one Rules heading with an Overview naming Tests and Reviews, then a pooled Tests section split into a Tests variant and a Reviews variant.](images/groups.svg)
+![SKILL.md, rules/tests.md and rules/reviews.md on the left. On the right, one Rules heading with an Overview naming Tests and Reviews, then a pooled Tests section split into a Tests variant and a Reviews variant.](../images/groups.svg)
 
 *One heading for the group, one subsection naming each member, and the `Tests` both files declare pooled into one section split by document.*
 
@@ -48,7 +48,7 @@ Setext headings are converted to ATX when the shift requires it, keeping their v
 
 A **group** is one division of the bundle. By default a group is one source document and its division is that document's file heading.
 
-A document whose presets in force, as [Selection](selection.md#presets-in-force) states, name a group in `group` joins that **merged group** instead, sharing one heading with every other contributor declaring the same name. Each link places the document under the one pair its selection puts in force, so two links selecting different pairs place it in each of their groups, its selected content emitted once in each.
+A document whose presets in force, as [Selection](../internals/selection.md#presets-in-force) states, name a group in `group` joins that **merged group** instead, sharing one heading with every other contributor declaring the same name. Each link places the document under the one pair its selection puts in force, so two links selecting different pairs place it in each of their groups, its selected content emitted once in each.
 
 - The group's heading is the declared name in title case, so `harness-rules` heads `Harness-Rules`. A group is identified by its name exactly as declared, with no trimming or case folding.
 - Every member must declare the same depth. A disagreement fails the run with `E_GROUP_CONFLICT`, naming both declarations.
@@ -86,13 +86,13 @@ The filename subsection absorbs a title whose slug agrees with the filename stem
 
 Structural ancestors needed to place selected sections remain in the declared merged group. They do not count as member-overview content, and an unselected absorbed title does not create an empty member subsection there. The selected sections retain their declared grouping and variants.
 
-The fixture [partial-selections-share-folder-preambles](../fixtures/grouping/partial-selections-share-folder-preambles) holds this arrangement.
+The fixture [partial-selections-share-folder-preambles](../../fixtures/grouping/partial-selections-share-folder-preambles) holds this arrangement.
 
 ## Member names
 
 A member that contributes content above the grouping depth — its preamble, or a section shallower than the grouping depth — takes one subsection naming it.
 
-A section shallower than the grouping depth whose section holds selected content at that depth and nothing above it but headings is no such content: that content joins the merge, and its heading would name nothing beneath a subsection. An empty section, or one whose subsections are not selected, remains that member's content. A reference to a section the merge carries this way resolves to the first heading the group emits for a section it holds. The fixture [a-section-holding-only-merged-sections-opens-no-member-subsection](../fixtures/grouping/a-section-holding-only-merged-sections-opens-no-member-subsection) holds this arrangement.
+A section shallower than the grouping depth whose section holds selected content at that depth and nothing above it but headings is no such content: that content joins the merge, and its heading would name nothing beneath a subsection. An empty section, or one whose subsections are not selected, remains that member's content. A reference to a section the merge carries this way resolves to the first heading the group emits for a section it holds. The fixture [a-section-holding-only-merged-sections-opens-no-member-subsection](../../fixtures/grouping/a-section-holding-only-merged-sections-opens-no-member-subsection) holds this arrangement.
 
 That name is the shortest run of the member's path that distinguishes it from the group's other members, in title case, after dropping segments they all share and a trailing word the group's heading already states. `artifacts/epic-issue-body.md` contributes `Epic-Issue-Body` under `Artifacts`; `guides/alpha/notes.md` beside `guides/beta/notes.md` contributes `Alpha/Notes`. A member whose name would carry no word, such as `rules/-.md`, is named by its path text instead: `Rules/-.md`.
 
@@ -100,7 +100,7 @@ The same name serves the member's subsection and every variant heading it carrie
 
 A member's subsection absorbs the member's own title where the title's slug agrees with the file's stem, as a file heading absorbs a document's title: `notes/titled.md` titled `Titled` takes the subsection `Titled`, and the title is not emitted again. A member whose title is absorbed takes its subsection even where everything else it carries sits at the grouping depth, and so does a member the group emits nothing else from; either subsection is the heading alone. A whole-document reference to the member, and a reference to the title its subsection absorbed, resolve to that subsection. A title above the grouping depth whose slug does not agree with the stem is that member's content where a reference selects it, emitted beneath the subsection.
 
-A member's content sits one level below its subsection. The shallowest heading the member emits beneath the subsection takes the level directly beneath it, and every other heading keeps its distance from that one. A title the subsection absorbs, or one no reference selects, therefore claims no level, and content opening at H3 takes that level as content opening at H2 does. The fixtures [content-beneath-an-unselected-title-sits-one-level-below-its-subsection](../fixtures/grouping/content-beneath-an-unselected-title-sits-one-level-below-its-subsection) and [content-opening-below-h2-sits-one-level-below-its-subsection](../fixtures/grouping/content-opening-below-h2-sits-one-level-below-its-subsection) hold this arrangement.
+A member's content sits one level below its subsection. The shallowest heading the member emits beneath the subsection takes the level directly beneath it, and every other heading keeps its distance from that one. A title the subsection absorbs, or one no reference selects, therefore claims no level, and content opening at H3 takes that level as content opening at H2 does. The fixtures [content-beneath-an-unselected-title-sits-one-level-below-its-subsection](../../fixtures/grouping/content-beneath-an-unselected-title-sits-one-level-below-its-subsection) and [content-opening-below-h2-sits-one-level-below-its-subsection](../../fixtures/grouping/content-opening-below-h2-sits-one-level-below-its-subsection) hold this arrangement.
 
 A member whose content all sits at the grouping depth, with no title for a subsection to absorb, takes no subsection: the merged sections it contributes to name it, and a whole-document reference to it resolves to the first heading the group emits from it that no other member shares.
 

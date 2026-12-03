@@ -7,7 +7,7 @@
 A bundler for instruction sets written as linked Markdown. Give it a document or a section; it returns that content and the linked sources it reaches as validated bundles.
 
 ---
-**[Invocation](invocation.md)** • **[Architecture](docs/architecture.md)** • **[Glossary](docs/glossary.md)** • **[Fixtures](fixtures/README.md)** • **[Docs](docs/README.md)** • **[Engineering](https://github.com/users/m2ux/projects/18/views/4)** • **[Examples](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-10-22-work-planner-compact-diagram/work-planner-compact.review.md)** • **[Bundles](docs/bundles.md)**
+**[Invocation](invocation.md)** • **[Architecture](docs/internals/architecture.md)** • **[Glossary](docs/glossary.md)** • **[Fixtures](fixtures/README.md)** • **[Docs](docs/README.md)** • **[Engineering](https://github.com/users/m2ux/projects/18/views/4)** • **[Examples](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-10-22-work-planner-compact-diagram/work-planner-compact.review.md)** • **[Bundles](docs/running/bundles.md)**
 
 ---
 
@@ -45,6 +45,6 @@ pf -v
 
 Run `pf` with no arguments for the agent guide.
 
-Markdown sources declare `prosiform` in [YAML frontmatter](docs/sources.md#frontmatter).
+Markdown sources declare `prosiform` in [YAML frontmatter](docs/writing/sources.md#frontmatter).
 
 A completed run writes a `.bundles` folder containing the entry Markdown bundle and any dispatched bundles.

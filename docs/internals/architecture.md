@@ -19,7 +19,7 @@ flowchart LR
 
 ## Terms
 
-Every term the contract uses has one meaning, defined once in the [glossary](glossary.md). These are the ones the rest of this page leans on.
+Every term the contract uses has one meaning, defined once in the [glossary](../glossary.md). These are the ones the rest of this page leans on.
 
 | Word | Means |
 | --- | --- |
@@ -31,7 +31,7 @@ Every term the contract uses has one meaning, defined once in the [glossary](glo
 
 ## Source
 
-The run's raw material is Markdown files on disk. Each one it opens is a [**source**](sources.md), read once and held as bytes, so what was checked is what is published. Its **frontmatter** declares `prosiform` when the document is one a bundle carries, and a link is followed only to a document that declares — which is how a mode in one directory can carry a rules file in the directory above, and why the frontmatter itself never reaches the bundle.
+The run's raw material is Markdown files on disk. Each one it opens is a [**source**](../writing/sources.md), read once and held as bytes, so what was checked is what is published. Its **frontmatter** declares `prosiform` when the document is one a bundle carries, and a link is followed only to a document that declares — which is how a mode in one directory can carry a rules file in the directory above, and why the frontmatter itself never reaches the bundle.
 
 ```mermaid
 flowchart LR
@@ -46,7 +46,7 @@ flowchart LR
 
 ## Reference
 
-The links inside a source are what the run follows. Each is a [**reference**](references.md). Most become **dependencies** and are pulled into the bundle. An **operator** on the link withholds it instead: a **deferral** leaves it to another run, a **dispatch** hands it to a sub-agent, and a **parallel dispatch** hands several over together. A link whose text opens with `↳` is a **composition directive**, which places the section it names beneath the section that writes it.
+The links inside a source are what the run follows. Each is a [**reference**](../writing/references.md). Most become **dependencies** and are pulled into the bundle. An **operator** on the link withholds it instead: a **deferral** leaves it to another run, a **dispatch** hands it to a sub-agent, and a **parallel dispatch** hands several over together. A link whose text opens with `↳` is a **composition directive**, which places the section it names beneath the section that writes it.
 
 ```mermaid
 flowchart LR
@@ -78,7 +78,7 @@ flowchart LR
 
 ## Hierarchy
 
-A bundle is one Markdown document, so everything in it shares one heading tree. Every contributing source becomes one division, headed by its title, following the [**hierarchy**](hierarchy.md) rules for grouping and depth. Documents that declare one **group** in their metadata are merged under a single heading instead, which nests inside the division of the document whose link placed its first member, and source headings move down a level beneath whichever heading they land under.
+A bundle is one Markdown document, so everything in it shares one heading tree. Every contributing source becomes one division, headed by its title, following the [**hierarchy**](../writing/hierarchy.md) rules for grouping and depth. Documents that declare one **group** in their metadata are merged under a single heading instead, which nests inside the division of the document whose link placed its first member, and source headings move down a level beneath whichever heading they land under.
 
 ```mermaid
 flowchart TB
@@ -94,7 +94,7 @@ flowchart TB
 
 ## Composition
 
-A step can need a section stated in another document, such as the contract of a call it makes, beneath the step itself rather than in a division of its own. A [**composition directive**](composition.md), a link whose text opens with `↳`, places it there: the target's section becomes a **destination section** one level below the step, and each directive adds a **contribution** beneath it. The mark requests placement and carries no other meaning.
+A step can need a section stated in another document, such as the contract of a call it makes, beneath the step itself rather than in a division of its own. A [**composition directive**](../writing/composition.md), a link whose text opens with `↳`, places it there: the target's section becomes a **destination section** one level below the step, and each directive adds a **contribution** beneath it. The mark requests placement and carries no other meaning.
 
 ```mermaid
 flowchart LR
@@ -128,7 +128,7 @@ flowchart LR
 
 ## Dispatch
 
-Some material is meant for a different agent rather than for the reader of this bundle. A [**dispatch**](dispatch.md) hands it over: the target is bundled on its own in the same run folder, and the section that dispatched it says which bundle to follow.
+Some material is meant for a different agent rather than for the reader of this bundle. A [**dispatch**](../writing/dispatch.md) hands it over: the target is bundled on its own in the same run folder, and the section that dispatched it says which bundle to follow.
 
 ```mermaid
 flowchart LR
@@ -141,7 +141,7 @@ flowchart LR
 
 ## Bundle
 
-The run's output reaches disk as files. It writes its [**bundles**](bundles.md) into one folder of its own, named for its entry, and swaps that folder in whole, so a reader sees one run's output or the previous one, never a mixture. Nothing else in the output folder is touched. A run given `--ledger` adds its [**ledger**](bundles.md#the-ledger) to that folder in the same swap: a record of the sources it read, the presets and links it followed and the bundles it wrote, projected from the run's records and never read by a run.
+The run's output reaches disk as files. It writes its [**bundles**](../running/bundles.md) into one folder of its own, named for its entry, and swaps that folder in whole, so a reader sees one run's output or the previous one, never a mixture. Nothing else in the output folder is touched. A run given `--ledger` adds its [**ledger**](../running/bundles.md#the-ledger) to that folder in the same swap: a record of the sources it read, the presets and links it followed and the bundles it wrote, projected from the run's records and never read by a run.
 
 ```mermaid
 flowchart LR

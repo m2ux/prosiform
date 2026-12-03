@@ -10,7 +10,7 @@ A destination is a fragment of the bundle, not of its source, so it is assigned 
 
 Two documents with the same heading text make the point, because the second has to be told apart from the first.
 
-![SKILL.md, a/guide.md and b/guide.md on the left. On the right, the bundle: Entry linking to #procedure and #procedure-1, then two Guide headings each with a Procedure section.](images/destinations.svg)
+![SKILL.md, a/guide.md and b/guide.md on the left. On the right, the bundle: Entry linking to #procedure and #procedure-1, then two Guide headings each with a Procedure section.](../images/destinations.svg)
 
 *Both links still reach the section they named. The second took the ordinal `1`, so it no longer collides with the first, and the run warned that two file headings read alike.*
 
@@ -47,7 +47,7 @@ A source heading's own fragment is the slug its visible text produces. Nothing n
 
 A bundled reference is rewritten to the destination of the target it resolved to. A reference the run bundled is a reference the bundle carries, so each one has a destination.
 
-The rest keep the bytes their author wrote: a link to a document that declares nothing or to none, a link with a scheme, an image, a non-Markdown target. A deferred link points at its target's path from the folder the bundle is in, and a dispatched link at its target's bundle file, or at the dispatch-set sub-section of its set. Each is published without its operator mark but a dispatch to a file, which keeps its own. A composition directive, deferred or not, points at the contribution heading it places, as [Composition](composition.md#where-it-lands) states.
+The rest keep the bytes their author wrote: a link to a document that declares nothing or to none, a link with a scheme, an image, a non-Markdown target. A deferred link points at its target's path from the folder the bundle is in, and a dispatched link at its target's bundle file, or at the dispatch-set sub-section of its set. Each is published without its operator mark but a dispatch to a file, which keeps its own. A composition directive, deferred or not, points at the contribution heading it places, as [Composition](../writing/composition.md#where-it-lands) states.
 
 ```mermaid
 flowchart LR

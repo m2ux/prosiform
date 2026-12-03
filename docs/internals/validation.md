@@ -6,7 +6,7 @@ So the run checks its own work before anyone sees it, and publishes nothing unle
 
 What a check catches is easiest to see in the failure:
 
-![SKILL.md, rules/tests.md and rules/quality.md on the left. On the right, one Diagnostics panel carrying E_TARGET_NOT_FOUND for rules/quality.md#reviews, with its reference, resolved path, source line, chain and remedy.](images/refused.svg)
+![SKILL.md, rules/tests.md and rules/quality.md on the left. On the right, one Diagnostics panel carrying E_TARGET_NOT_FOUND for rules/quality.md#reviews, with its reference, resolved path, source line, chain and remedy.](../images/refused.svg)
 
 *A link naming a heading that does not exist is refused before anything is written. The run names the link, the document it resolved to, the line it was written on and what to do about it — and publishes nothing, so the reader never sees a broken link.*
 
@@ -21,7 +21,7 @@ Validation compares the finished document with the provenance the run recorded w
 | One member per destination | each destination answers one member of a group, so no two members share a destination |
 | Uniqueness | each destination occurs once and resolves in the renderer that reads the bundle |
 | Boundaries | combining sections has absorbed nothing into an unintended container |
-| Preservation | selected wording and code survive the declared transformations unchanged, a [command block's](bundles.md#command-blocks) compaction among them |
+| Preservation | selected wording and code survive the declared transformations unchanged, a [command block's](../running/bundles.md#command-blocks) compaction among them |
 | No new content | the bundle carries no link and no link-reference definition its sources did not write |
 | Coverage | each selected region appears exactly once, and the closure is complete |
 | Expansion | the only unselected content emitted is a required structural ancestor's heading |
@@ -65,7 +65,7 @@ A failing run writes no bundle and publishes nothing. A run validates every bund
 
 Each diagnostic carries a stable code, the source location or reference it concerns, the identity that reference resolved to where there is one, the chain of references that reached it, and a remedy where one can be stated accurately.
 
-The [exit statuses](../invocation.md#diagnostics) say what kind of failure a run reported. Exit `4` names the run, not any document it read, so a caller reading it is not sent to look at its sources. Every failing outcome the contract names carries a code; a diagnostic without one reports a defect the contract does not define.
+The [exit statuses](../../invocation.md#diagnostics) say what kind of failure a run reported. Exit `4` names the run, not any document it read, so a caller reading it is not sent to look at its sources. Every failing outcome the contract names carries a code; a diagnostic without one reports a defect the contract does not define.
 
 Warnings accompany a successful run and exit `0`. Each carries a `W_` code and states the condition that raised it.
 
@@ -73,7 +73,7 @@ Diagnostics go to standard error. `-d json` emits one JSON object per line, and 
 
 ## What a run refuses
 
-Each check below ends the run before anything is written, under the code it names. The fixture corpus's [catalogues](../fixtures/README.md#the-catalogues) state the [design](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) clause behind each code.
+Each check below ends the run before anything is written, under the code it names. The fixture corpus's [catalogues](../../fixtures/README.md#the-catalogues) state the [design](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) clause behind each code.
 
 | Check | Code | Exit |
 | --- | --- | --- |
@@ -86,13 +86,13 @@ Each check below ends the run before anything is written, under the code it name
 | A source that is not UTF-8 | `E_INVALID_ENCODING` | `1` |
 | Frontmatter that is not one safe YAML mapping, or has no closer | `E_INVALID_FRONTMATTER`, `E_UNTERMINATED_FRONTMATTER` | `1` |
 | A `prosiform` declaration outside its grammar, malformed choice group or choice mapping, colliding alternative names, a reserved preset name beginning with `?`, or invalid `stub`, `level` or `levels` | `E_INVALID_CONVERSION_METADATA` | `1` |
-| A dispatch whose target's [level](dispatch.md#models) the entry's level map names no model for | `E_LEVEL_UNMAPPED` | `1` |
+| A dispatch whose target's [level](../writing/dispatch.md#models) the entry's level map names no model for | `E_LEVEL_UNMAPPED` | `1` |
 | A `level` in force for the run's entry | `E_LEVEL_ON_ENTRY` | `1` |
 | Explicit selection of a `stub` off the compilation entry, also on a cached source | `E_STUB_OFF_ENTRY` | `1` |
 | Two depths for one group | `E_GROUP_CONFLICT` | `1` |
 | A target, a fragment's heading, or the prosiform declaration a preset listing requires, that does not exist | `E_TARGET_NOT_FOUND` | `1` |
 | A fragment naming a heading two headings share, or one inside a container | `E_AMBIGUOUS_SOURCE_HEADING`, `E_NESTED_SECTION_TARGET` | `1` |
-| Raw HTML in selected content, outside a [command block](sources.md#the-profile) | `E_RAW_HTML` | `1` |
+| Raw HTML in selected content, outside a [command block](../writing/sources.md#the-profile) | `E_RAW_HTML` | `1` |
 | A construct the profile does not support, an invalid source selector, an operator or directive refused, a composition cycle | `E_UNSUPPORTED_CONSTRUCT` | `1` |
 | A parser limit suppressing a reference lookup | `E_PARSER_REFERENCE_LIMIT` | `1` |
 | A heading beyond H6 | `E_HEADING_DEPTH_OVERFLOW` | `1` |
@@ -106,11 +106,11 @@ Each check below ends the run before anything is written, under the code it name
 
 A run that publishes may warn: `W_COINCIDENT_HEADING`, `W_COMPOSE_SELF`, `W_DISPATCH_DEPTH`, `W_DISPATCH_SELF`, `W_EARLIER_SET_RETAINED`, `W_EMPTY_SECTION`, `W_PRESET_UNUSED`, `W_RESOURCE_PORTABILITY`, `W_SUBST_UNUSED` and `W_SUBST_USED`, each stating the condition the catalogue names. `W_SUBST_USED` names a stub's pair alone, since every other pair routes, as [the substitution mapping](selection.md#the-substitution-mapping) states.
 
-For `E_STUB_OFF_ENTRY`, select the trial stub on the initial entry reference and let bundled or dispatched sources consume that map. A bundled source's declaration can remain inactive; remove the explicit nested selection, rather than deleting the declaration. [Presets in force](selection.md#presets-in-force) owns this boundary. The [off-entry refusal fixture](../fixtures/run-substitution-refusals/same-source-dispatch-stub/manifest.toml) observes exit `1` and no publication; the [inactive-wrapper fixture](../fixtures/run-substitution-scope/inactive-wrapper-workflow/manifest.toml) observes the valid wrapper arrangement.
+For `E_STUB_OFF_ENTRY`, select the trial stub on the initial entry reference and let bundled or dispatched sources consume that map. A bundled source's declaration can remain inactive; remove the explicit nested selection, rather than deleting the declaration. [Presets in force](selection.md#presets-in-force) owns this boundary. The [off-entry refusal fixture](../../fixtures/run-substitution-refusals/same-source-dispatch-stub/manifest.toml) observes exit `1` and no publication; the [inactive-wrapper fixture](../../fixtures/run-substitution-scope/inactive-wrapper-workflow/manifest.toml) observes the valid wrapper arrangement.
 
 ## What verification reports
 
-`pf --verify FOLDER` holds a published run folder to its ledger and writes nothing, as [Bundles](bundles.md#verifying-a-published-set) states. Each finding is a diagnostic of its own naming the path it concerns, and any finding exits `1`; an unchanged set exits `0` with both streams empty.
+`pf --verify FOLDER` holds a published run folder to its ledger and writes nothing, as [Bundles](../running/bundles.md#verifying-a-published-set) states. Each finding is a diagnostic of its own naming the path it concerns, and any finding exits `1`; an unchanged set exits `0` with both streams empty.
 
 | Finding | Code | Exit |
 | --- | --- | --- |
@@ -126,16 +126,16 @@ For `E_STUB_OFF_ENTRY`, select the trial stub on the initial entry reference and
 
 Each budget is a deterministic limit that fails the run rather than truncating a bundle. For bundling, every budget holds per bundle, because each bundle is read by one agent from its own entry. A preset listing applies output-bytes to its complete text before writing it.
 
-The [budgets table](../invocation.md#budgets) names each budget, its default and what it counts, and [Output budget](output-budget.md#the-named-budgets) what each bounds. Crossing one fails with `E_RESOURCE_LIMIT`, naming the budget and the figure the run had counted when it crossed it, so an `output-bytes` refusal names the bundle as far as the part that crossed it rather than the whole.
+The [budgets table](../../invocation.md#budgets) names each budget, its default and what it counts, and [Output budget](../maintaining/output-budget.md#the-named-budgets) what each bounds. Crossing one fails with `E_RESOURCE_LIMIT`, naming the budget and the figure the run had counted when it crossed it, so an `output-bytes` refusal names the bundle as far as the part that crossed it rather than the whole.
 
 The remedies are the same either way — restructure the sources or raise the number — so one code covers them all. Overrides are positive decimal integers: zero does not mean unlimited.
 
 A byte budget bounds bytes, and it bounds the work those bytes can ask for only where that work is bounded on its own. Read, parse and render cost one pass over the content, but canonicalising a numeric scalar is not a pass: a base-prefixed integer converts through a binary value and a float's exponent accumulates digit by digit, and both cost time quadratic in the digits. A source of one megabyte holds one scalar of a million digits, which canonicalises in seconds while crossing no budget at all.
 
-One scalar of either notation therefore carries at most 65,536 characters, and a longer one fails with `E_RESOURCE_LIMIT`. The ceiling is part of what a byte budget means rather than an option of its own, so it is stated here and in the diagnostic rather than in the [options table](../invocation.md#options). Within it every scalar costs a pass over its own digits, so a source's bytes bound the work the run performs and the byte budget is the bound it reads as.
+One scalar of either notation therefore carries at most 65,536 characters, and a longer one fails with `E_RESOURCE_LIMIT`. The ceiling is part of what a byte budget means rather than an option of its own, so it is stated here and in the diagnostic rather than in the [options table](../../invocation.md#options). Within it every scalar costs a pass over its own digits, so a source's bytes bound the work the run performs and the byte budget is the bound it reads as.
 
 ## The corpus
 
-The corpus under [`fixtures/`](../fixtures/README.md) is the behavioural contract. Each fixture declares a source tree, an invocation and an expected result, and names no language, package or module, so it binds any implementation rather than describing one. A fixture asking for a ledger declares the ledger its run writes, and the runner holds it to the [ledger schema](../fixtures/ledger.schema.json) published beside the corpus.
+The corpus under [`fixtures/`](../../fixtures/README.md) is the behavioural contract. Each fixture declares a source tree, an invocation and an expected result, and names no language, package or module, so it binds any implementation rather than describing one. A fixture asking for a ledger declares the ledger its run writes, and the runner holds it to the [ledger schema](../../fixtures/ledger.schema.json) published beside the corpus.
 
 A fixture may declare behaviour a build does not yet meet, marking it `awaiting` the work that delivers it. The corpus stays green, and the change that delivers the work fails until the marker goes.

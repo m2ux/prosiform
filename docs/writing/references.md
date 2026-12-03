@@ -4,17 +4,17 @@ Following a link is the whole of what a bundler does. A procedure says "adhering
 
 Every link inside a source is a **reference**, and the run answers that question for each one before it bundles anything. Here one procedure carries four kinds of link, and only the first survives as a link into the bundle:
 
-![modes/review.md and modes/rules.md on the left. On the right, the bundle: the first link rewritten to #tests, and the image, remote address and link to library/guide.md, which declares nothing, carried exactly as written.](images/references.svg)
+![modes/review.md and modes/rules.md on the left. On the right, the bundle: the first link rewritten to #tests, and the image, remote address and link to library/guide.md, which declares nothing, carried exactly as written.](../images/references.svg)
 
 *The first link resolved and was rewritten. The other three are text, carried byte for byte, and the run warned once that the bundle names a resource.*
 
 ## Classification
 
-A reference is a **dependency** when it carries no scheme and no authority and names a Markdown document, or a section of one, whose leading frontmatter declares `prosiform`. A dependency is followed, its content bundled, and the link rewritten to the destination the bundle gives its target, as [Destinations](destinations.md) states. A composition directive is a dependency whose target lands beneath the section writing it, as [Composition](composition.md) states.
+A reference is a **dependency** when it carries no scheme and no authority and names a Markdown document, or a section of one, whose leading frontmatter declares `prosiform`. A dependency is followed, its content bundled, and the link rewritten to the destination the bundle gives its target, as [Destinations](../internals/destinations.md) states. A composition directive is a dependency whose target lands beneath the section writing it, as [Composition](composition.md) states.
 
 The question is asked of the target, not of the source that links it. Where either file sits decides nothing, so one document reached by two sources is one answer, and a link may name a declaring document anywhere, even above the working directory.
 
-A `subst` pair of the writing document's presets is asked first, on the identity the reference normalized to, as [The substitution mapping](selection.md#the-substitution-mapping) states: a reference a pair redirects is a dependency on the substitute, whatever its authored path names.
+A `subst` pair of the writing document's presets is asked first, on the identity the reference normalized to, as [The substitution mapping](../internals/selection.md#the-substitution-mapping) states: a reference a pair redirects is a dependency on the substitute, whatever its authored path names.
 
 Everything else is carried as text and never opened:
 
@@ -44,7 +44,7 @@ flowchart TD
 
 ## Selection by reference
 
-Each inline or reference-style Markdown link occurrence supplies its own comma-separated preset names through its parsed title, preamble and operator-marked links among them. [Selection](selection.md#presets-in-force) defines complete-name matching and layering over the target's `default`. Substitution retains those tags and matches them against the substitute's own declarations. A diagram link's title is its quoted tooltip, as [Diagram links](#diagram-links) states. Image and external-reference titles supply no selection. A local link's title names presets alone, so a tag in it stating operator marks, marks alone or marks opening it before a blank, as `"⇉ fast"`, is refused with `E_UNSUPPORTED_CONSTRUCT`, naming the link and the line its block opens on: the marks open the link's text. A bare `?` or named `?group` token among those names selects no preset and leaves the pick to an agent, as [The pick token](#the-pick-token) states.
+Each inline or reference-style Markdown link occurrence supplies its own comma-separated preset names through its parsed title, preamble and operator-marked links among them. [Selection](../internals/selection.md#presets-in-force) defines complete-name matching and layering over the target's `default`. Substitution retains those tags and matches them against the substitute's own declarations. A diagram link's title is its quoted tooltip, as [Diagram links](#diagram-links) states. Image and external-reference titles supply no selection. A local link's title names presets alone, so a tag in it stating operator marks, marks alone or marks opening it before a blank, as `"⇉ fast"`, is refused with `E_UNSUPPORTED_CONSTRUCT`, naming the link and the line its block opens on: the marks open the link's text. A bare `?` or named `?group` token among those names selects no preset and leaves the pick to an agent, as [The pick token](#the-pick-token) states.
 
 A reference with no fragment, or an empty one, selects the whole document: its body with its preamble, less frontmatter. A reference with a fragment selects one section — a document-level heading and its subsections, ending before the next heading of equal or higher level.
 
@@ -65,7 +65,7 @@ An operator withholds what the link would otherwise add: the target contributes 
 
 A mark on its own changes nothing but the link's own text. Placing one on the same link turns it into a dispatch, and the run publishes a second bundle rather than carrying the rules file:
 
-![modes/review.md, rules.md and protocols/publish.md on the left. On the right, two bundles: the entry's, with a dispatch link to ../protocols/publish.bundle.md, and that bundle on its own holding Publish.](images/dispatch.svg)
+![modes/review.md, rules.md and protocols/publish.md on the left. On the right, two bundles: the entry's, with a dispatch link to ../protocols/publish.bundle.md, and that bundle on its own holding Publish.](../images/dispatch.svg)
 
 *The link keeps its mark and points at the bundle to follow, and `publish.md` contributes no content to the bundle that linked it.*
 
@@ -93,19 +93,19 @@ flowchart TD
 
 ## The pick token
 
-Bare `?` and named `?group` tokens among a link's title tags are [pick tokens](glossary.md#references). A named request identifies one complete normalized local choice group, as [Sources](sources.md#frontmatter) defines it: `?HARNESS` requests `harness`, while `?har` names a different group and `? harness` is malformed. A bare request opens every otherwise unresolved relevant group, the unnamed group among them, excluding groups fixed by explicit alternatives. Repeated equivalent requests and bare/named requests union by group. An exhausted bare request is invalid.
+Bare `?` and named `?group` tokens among a link's title tags are [pick tokens](../glossary.md#references). A named request identifies one complete normalized local choice group, as [Sources](sources.md#frontmatter) defines it: `?HARNESS` requests `harness`, while `?har` names a different group and `? harness` is malformed. A bare request opens every otherwise unresolved relevant group, the unnamed group among them, excluding groups fixed by explicit alternatives. Repeated equivalent requests and bare/named requests union by group. An exhausted bare request is invalid.
 
 Requests are accepted on `¬` and `¬↳` deferrals, a `⇉` picking dispatch, and a command-line link entry. An ordinary link, immediate composition and a `⫽` dispatch-set member refuse them. The outer operator of a command-line entry is ignored; its title still supplies requests. A diagram link's tooltip supplies the same title grammar.
 
 A named request must identify a declared relevant group that its title has left unfixed. Unknown, irrelevant, fixed and malformed requests are distinct refusals, naming the group and its alternatives or fixed member. Thus `codex, ?profile` fixes one group and opens another, while `codex, ?harness` contradicts a fixed harness group. Invalid requests in source titles fail with `E_UNSUPPORTED_CONSTRUCT`, exit 1, at the writing link; the same entry defects fail with `E_INVALID_USAGE`, exit 2. Each refusal publishes nothing.
 
-A deferral may leave several groups open. Its published title retains authored fixed alternatives, ordinary tags and every bare or named request, then carries the run's allowed names under [Selection](selection.md#presets-in-force). Its relevance is validated when published against the later entry's target, fragment, authored selections and carry-eligible names, excluding the current caller's entry-stub pairs. Dispatch relevance uses the current entry map. Withheld content supplies no runtime observation, and a later caller answers the already validated request.
+A deferral may leave several groups open. Its published title retains authored fixed alternatives, ordinary tags and every bare or named request, then carries the run's allowed names under [Selection](../internals/selection.md#presets-in-force). Its relevance is validated when published against the later entry's target, fragment, authored selections and carry-eligible names, excluding the current caller's entry-stub pairs. Dispatch relevance uses the current entry map. Withheld content supplies no runtime observation, and a later caller answers the already validated request.
 
 An entry supplies one repeatable `--pick ALTERNATIVE` for each requested group, using one complete alternative name per occurrence. Ordinary presets, stubs, unknown names, comma-separated lists, members of fixed or unrequested groups, and duplicate answers to one group are invalid usage. Relevant groups left unrequested need an explicit title selection. Missing choices use `E_ALTERNATIVE_UNRESOLVED`, exit 2, with one accepted remedy for each affected group. A valid entry can supply all picks on its first run. [Dispatch](dispatch.md#where-the-links-point) limits a picking dispatch to one open group and preserves every fixed binding in its children.
 
 The design's [Local choice groups](https://github.com/m2ux/prosiform/blob/25b9048ed3bb710ee428c76492fa15ce772732c0/artifacts/planning/2026-10-17-prosiform-v1/design.md#local-choice-groups) section states the full request and diagnostic contract.
 
-The [executable two-axis example](../example/local-choice-groups/README.md#harness-and-profile) supplies both entry forms: `?harness, ?profile` with two picks, and `codex, ?profile` with one. Its [entry](../example/local-choice-groups/harness-profiles/entry.md) also defers both requests and dispatches one open group while keeping the other fixed.
+The [executable two-axis example](../../example/local-choice-groups/README.md#harness-and-profile) supplies both entry forms: `?harness, ?profile` with two picks, and `codex, ?profile` with one. Its [entry](../../example/local-choice-groups/harness-profiles/entry.md) also defers both requests and dispatches one open group while keeping the other fixed.
 
 ## Diagram links
 

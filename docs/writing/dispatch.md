@@ -8,19 +8,19 @@ Sending it anyway would pad the bundle with instructions nobody is about to foll
 
 One step of a procedure carries the mark. The run opens three files, and publishes two bundles: the entry's, which links the second, and the second on its own.
 
-![The three source files on the left — modes/review.md, rules.md and protocols/publish.md — and on the right the two bundles the run wrote. modes/review.bundle.md opens with the run-pf line, then Review Mode with its procedure, the dispatch link to ../protocols/publish.bundle.md, and the Tests section of rules.md. ../protocols/publish.bundle.md opens with the run-pf line, then holds Publish alone.](images/dispatch.svg)
+![The three source files on the left — modes/review.md, rules.md and protocols/publish.md — and on the right the two bundles the run wrote. modes/review.bundle.md opens with the run-pf line, then Review Mode with its procedure, the dispatch link to ../protocols/publish.bundle.md, and the Tests section of rules.md. ../protocols/publish.bundle.md opens with the run-pf line, then holds Publish alone.](../images/dispatch.svg)
 
 *Every panel is the build's own output: the left column is what the run read, the right what it wrote.*
 
-The entry's bundle keeps the link where its author wrote it, with its mark, and points it at the file `Publish` was bundled to, as if it had been asked for on its own. A reader opens the file the link names, and an agent follows it as the [guide](../invocation.md#guide) states: give a sub-agent the linked file's path, with the inputs the dispatching step states as given, and continue with its answer. A condition the author writes stays in the prose around the link.
+The entry's bundle keeps the link where its author wrote it, with its mark, and points it at the file `Publish` was bundled to, as if it had been asked for on its own. A reader opens the file the link names, and an agent follows it as the [guide](../../invocation.md#guide) states: give a sub-agent the linked file's path, with the inputs the dispatching step states as given, and continue with its answer. A condition the author writes stays in the prose around the link.
 
 ## What a dispatch changes
 
 A `⇉` or `⫽` link contributes nothing to the bundle that carries it: no content, no dependency through the link, no group membership. Its target is required to exist, to declare `prosiform` and to name the heading it names, because a sub-agent will follow it and the bundling must be able to succeed.
 
-The run bundles each distinct effective selection once, transitively: a dispatched bundle's own dispatches are further bundles in the same run folder. The selection comprises the canonical document, fragment and matching named presets. Two dispatches of one destination selecting different named presets produce distinct bundles, even if their settings happen to agree; reordered, repeated, differently cased and unknown tags add no variant. Every dispatch names its selection's bundle file, whose deterministic preset qualifier [Bundles](bundles.md#derived-names) defines.
+The run bundles each distinct effective selection once, transitively: a dispatched bundle's own dispatches are further bundles in the same run folder. The selection comprises the canonical document, fragment and matching named presets. Two dispatches of one destination selecting different named presets produce distinct bundles, even if their settings happen to agree; reordered, repeated, differently cased and unknown tags add no variant. Every dispatch names its selection's bundle file, whose deterministic preset qualifier [Bundles](../running/bundles.md#derived-names) defines.
 
-[Entry activation](selection.md#presets-in-force) owns the fixed run map children consume, also for a dispatch back into the entry's source. The [shared-profile example](selection.md#shared-profile-binding) links the actual root dispatch and child setting sections.
+[Entry activation](../internals/selection.md#presets-in-force) owns the fixed run map children consume, also for a dispatch back into the entry's source. The [shared-profile example](../internals/selection.md#shared-profile-binding) links the actual root dispatch and child setting sections.
 
 A dispatch is bundled up front, so a deferral mark has nothing to defer: `[¬⇉ the lift](lift.md)` and `[¬⫽ the lift](lift.md)` are refused, as [References](references.md#operators) states.
 
@@ -58,7 +58,7 @@ The sub-section's body holds one bare dispatch-link line for each distinct effec
 
 A run carrying both kinds shows them together. Two `⫽` links form one set and publish one bundle each; a `⇉` link on its own publishes a third and stays where it was written:
 
-![modes/review.md and three protocol files on the left. On the right, four panels: the entry's bundle with an inline dispatch link to publish and a dispatch-set sub-section listing two bundles, then code, tests and publish each as a bundle of their own.](images/parallel.svg)
+![modes/review.md and three protocol files on the left. On the right, four panels: the entry's bundle with an inline dispatch link to publish and a dispatch-set sub-section listing two bundles, then code, tests and publish each as a bundle of their own.](../images/parallel.svg)
 
 *The entry's bundle links what to hand over; the three procedures are bundled as if each had been asked for on its own.*
 
@@ -92,7 +92,7 @@ Write the case number to the case file before you dispatch.
 [⇉ Investigate](investigate.bundle.md)
 ```
 
-*From [a-dispatch-to-a-target-declaring-a-brief-is-lifted-into-a-sub-section](../fixtures/dispatch-brief/a-dispatch-to-a-target-declaring-a-brief-is-lifted-into-a-sub-section).*
+*From [a-dispatch-to-a-target-declaring-a-brief-is-lifted-into-a-sub-section](../../fixtures/dispatch-brief/a-dispatch-to-a-target-declaring-a-brief-is-lifted-into-a-sub-section).*
 
 ```markdown
 ### Investigate
@@ -112,19 +112,19 @@ Run the tests.
 The case number is on the ticket.
 ```
 
-*From [a-brief-s-sections-follow-its-dispatch-line](../fixtures/dispatch-brief/a-brief-s-sections-follow-its-dispatch-line).*
+*From [a-brief-s-sections-follow-its-dispatch-line](../../fixtures/dispatch-brief/a-brief-s-sections-follow-its-dispatch-line).*
 
 The brief is bundled as a `↳` composition of its section is, under the presets its dispatch selects: its links resolve through those presets' `subst` pairs layered over the target's `default`, as [Composition](composition.md#presets-and-subst) states for a contribution, and are followed into the dispatching bundle's closure, its own heading gives way to the generated one, and its child sections nest one level below it. The target's own bundle carries the section unchanged. Every dispatch of a briefed target carries its own complete copy of the brief, alike in content but for the links its own dispatch's presets route, its headings at the level its copy stands at; two dispatches sharing a sub-section share one copy. A link the brief writes to one of its own child sections points at that child in the same copy. A region a `↳` composition copies more than once is the exception for dispatches: a later copy points its dispatches at the places its first copy gave them where they name the targets the first copy's dispatches name, and a copy whose presets route them elsewhere places its own. Two copies routing one briefed dispatch apart fail the run with `E_HEADING_COLLISION`, as two dispatches of one text naming two selections do: each route carries its own brief around its own dispatch line, so the two need a sub-section each, and both take their heading from the one link text the copies share, so one heading would name two bundles.
 
 A dispatch the brief writes is a dispatch of its own: it has a bundle of its own and publishes where the brief writes it, a brief its target declares lifted by the same rules, its sub-section one level below the one holding the brief, after the brief. It is never a member of a set around the brief. A brief whose dispatches carry briefs leading back to it would be lifted inside itself without end, so the run publishes nothing and fails with `E_DISPATCH_CYCLE`, naming the chain, as `guide.md`, `a.md`, `b.md`, `a.md`, and the dispatch closing it. The loop is found by walking the dispatches each brief writes before the dispatch's sub-section is fitted to a level, so a loop through briefs is reported as the cycle it is wherever it starts; a section a brief composes past H6 still fails as a composition does.
 
-A picking dispatch places its brief in its named pick sub-section around the pick lines: lead content above them and child sections beneath. The brief is declared in `default` or an ordinary preset and bundles under the fixed alternatives and ordinary presets, with no member of the open group. Its content and routing are independent of that group's eventual choice. A brief requiring an open-group member fails with `E_ALTERNATIVE_UNRESOLVED`, exit 2, with a remedy to make the brief independent. A brief declared by any alternative fails under the same code, with a remedy to declare it in `default` or an ordinary preset. [Presets in force](selection.md#presets-in-force) governs each brief's own copy.
+A picking dispatch places its brief in its named pick sub-section around the pick lines: lead content above them and child sections beneath. The brief is declared in `default` or an ordinary preset and bundles under the fixed alternatives and ordinary presets, with no member of the open group. Its content and routing are independent of that group's eventual choice. A brief requiring an open-group member fails with `E_ALTERNATIVE_UNRESOLVED`, exit 2, with a remedy to make the brief independent. A brief declared by any alternative fails under the same code, with a remedy to declare it in `default` or an ordinary preset. [Presets in force](../internals/selection.md#presets-in-force) governs each brief's own copy.
 
 In a `⫽ Dispatch Set` sub-section holding a member that carries a brief, every member is lifted into a sub-section of its own one level below the set's, headed by its link text, as `#### Investigate`, in the set's written order. A briefed member's sub-section holds the brief's lead content, the member's own dispatch line, and the brief's sections one level further down; a member carrying no brief holds its dispatch line alone. Each member's line therefore stays with its brief, and no line stands beneath another member's headings. A set none of whose members carries a brief lists its bare lines as the sections above state.
 
 Two `⇉` links in one section with the same text and effective selection share one sub-section, and so do two naming one target with the same title tags, under the first one's text, as they share one destination. A lifted sub-section, or a heading a brief emits, past H6 fails with `E_HEADING_DEPTH_OVERFLOW`, as a set's does. Using the same dispatch text for a different selection fails with `E_HEADING_COLLISION`. A `brief` naming another document, or a fragment no reference decodes, fails with `E_INVALID_CONVERSION_METADATA`, and one naming a heading its document lacks with `E_TARGET_NOT_FOUND`. A `brief` in force for a link that is no dispatch has no effect.
 
-The [component/test entry](../example/local-choice-groups/entry.md) demonstrates a group-independent Contract brief around a test pick, with the component fixed. Its four explicitly selected children retain complete component and test definitions. The [harness/profile entry](../example/local-choice-groups/harness-profiles/entry.md) demonstrates the same boundary with either group open; neither dispatch opens both groups. The [example guide](../example/local-choice-groups/README.md#dispatch-and-deferral) links the source and byte-checked bundles.
+The [component/test entry](../../example/local-choice-groups/entry.md) demonstrates a group-independent Contract brief around a test pick, with the component fixed. Its four explicitly selected children retain complete component and test definitions. The [harness/profile entry](../../example/local-choice-groups/harness-profiles/entry.md) demonstrates the same boundary with either group open; neither dispatch opens both groups. The [example guide](../../example/local-choice-groups/README.md#dispatch-and-deferral) links the source and byte-checked bundles.
 
 ## Models
 
@@ -147,7 +147,7 @@ prosiform:
       judgement: haiku
 ```
 
-The run's **level map** is the `levels` the presets its entry puts in force state, as [Sources](sources.md#frontmatter) states the fields. It is read from the entry alone, and every dispatch the run bundles resolves against it, in every bundle, dispatched bundles among them, as a [stub](selection.md#presets-in-force) is selected for the whole run. A selected named preset's map layers over `default`'s level by level, so a title tag on the entry changes it as it changes any setting: `pf '[Guide](guide.md "trial")'` runs every `judgement` stage on `haiku`. Two selected presets mapping one level to different models fail with `E_INVALID_USAGE`, naming both. The map follows from the presets the entry selects, so two maps are two entry selections, and each run writes its bundles into a run folder named by its own.
+The run's **level map** is the `levels` the presets its entry puts in force state, as [Sources](sources.md#frontmatter) states the fields. It is read from the entry alone, and every dispatch the run bundles resolves against it, in every bundle, dispatched bundles among them, as a [stub](../internals/selection.md#presets-in-force) is selected for the whole run. A selected named preset's map layers over `default`'s level by level, so a title tag on the entry changes it as it changes any setting: `pf '[Guide](guide.md "trial")'` runs every `judgement` stage on `haiku`. Two selected presets mapping one level to different models fail with `E_INVALID_USAGE`, naming both. The map follows from the presets the entry selects, so two maps are two entry selections, and each run writes its bundles into a run folder named by its own.
 
 A target's level is the `level` its dispatch's presets in force state, a selected named preset's holding over `default`'s, as a [brief](#briefs) does. Every `⇉` link pointing at a bundle file, every line of a `⫽ Dispatch Set` or dispatch-pick sub-section and every dispatch line a lifted brief holds, whose target has a level, is published with `on` and the model the map gives that level after the link:
 
@@ -169,7 +169,7 @@ A level the map names no model for fails the run with `E_LEVEL_UNMAPPED`, naming
 
 ## The guide
 
-The rules for following a bundle live in the guide `pf` prints with no arguments, as [Invocation](../invocation.md#guide) states, and in no bundle: that a bundle's instructions are followed as written, by a sub-agent as by the agent first handed one, what `↳`, `⇉` and `⫽` ask of an agent, what `?` on a `⇉` link asks of it, that what a brief, the text above a `⇉` line in the sub-section a `⇉` link points at in place of a bundle file and the sections beneath that line, asks of the agent is done before that bundle is handed on, while the work it states the bundle leaves or answers is the sub-agent's, and how a bundle is handed over. A bundle travels by its path: a sub-agent is given the path of the bundle file and reads it there, and the dispatching agent hands on its link without opening it and takes its answer as given, neither checking nor redoing its work. Its inputs are those the dispatching step states as given. Where `on <model>` follows a `⇉` link, or a diagram's `%% <node> on <model>` comment stands beneath its node's link, the dispatching agent starts the sub-agent on that [model](#models), and where neither does, as its harness does by default. How a sub-agent's question reaches the user is agent conversation rather than bundled form, so the guide states no marker and no protocol for it.
+The rules for following a bundle live in the guide `pf` prints with no arguments, as [Invocation](../../invocation.md#guide) states, and in no bundle: that a bundle's instructions are followed as written, by a sub-agent as by the agent first handed one, what `↳`, `⇉` and `⫽` ask of an agent, what `?` on a `⇉` link asks of it, that what a brief, the text above a `⇉` line in the sub-section a `⇉` link points at in place of a bundle file and the sections beneath that line, asks of the agent is done before that bundle is handed on, while the work it states the bundle leaves or answers is the sub-agent's, and how a bundle is handed over. A bundle travels by its path: a sub-agent is given the path of the bundle file and reads it there, and the dispatching agent hands on its link without opening it and takes its answer as given, neither checking nor redoing its work. Its inputs are those the dispatching step states as given. Where `on <model>` follows a `⇉` link, or a diagram's `%% <node> on <model>` comment stands beneath its node's link, the dispatching agent starts the sub-agent on that [model](#models), and where neither does, as its harness does by default. How a sub-agent's question reaches the user is agent conversation rather than bundled form, so the guide states no marker and no protocol for it.
 
 ## The run-pf line
 
@@ -196,7 +196,7 @@ A dispatched link naming the document that writes it warns where it closes no cy
 
 ## Generated headings
 
-Authored headings and generated dispatch-set, dispatch-pick and lifted [brief](#briefs) headings may share visible text. Their destinations take the ordinals assigned in bundle heading order, as [Destinations](destinations.md) describes. An ordinary source link retains its authored target, and a dispatch link points at its generated sub-section.
+Authored headings and generated dispatch-set, dispatch-pick and lifted [brief](#briefs) headings may share visible text. Their destinations take the ordinals assigned in bundle heading order, as [Destinations](../internals/destinations.md) describes. An ordinary source link retains its authored target, and a dispatch link points at its generated sub-section.
 
 Two generated dispatch sub-sections using the same text for different effective selections fail with `E_HEADING_COLLISION`, naming the dispatch. Their link text must identify one selection throughout the bundle.
 

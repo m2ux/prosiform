@@ -38,10 +38,10 @@ links lead it, and one bounds what it writes:
 | `output-bytes` | the size of the bundle the run writes |
 
 
-The [budgets table](../invocation.md#budgets) gives each default and the rule its figure
+The [budgets table](../../invocation.md#budgets) gives each default and the rule its figure
 is counted by, and `--budget NAME=VALUE` sets one. A document that declares nothing is
 read no further than its frontmatter, so it counts against no source budget, and
-[Validation](validation.md#budgets) states how a crossing is reported.
+[Validation](../internals/validation.md#budgets) states how a crossing is reported.
 
 ## The closure
 

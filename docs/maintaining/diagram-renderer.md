@@ -4,11 +4,11 @@ Two scripts draw a bundle. `render-diagram.py` takes any entry document and draw
 
 Both use dark file panels, blue link labels and amber operator marks. The README's `run` example uses three columns: the source tree and entry, the linked documents, and the complete bundle. Arrows trace each link to its destination; repeated rules links converge on one bundled section. The other drawings mark heading levels at the left margin.
 
-The scripts draw bundles for a reader of these pages. How a Mermaid diagram's own links are read is stated at [Diagram links](references.md#diagram-links), and `make render` holds them to rendering as links a reader can follow, as [Rendering](../checks.md#rendering) states.
+The scripts draw bundles for a reader of these pages. How a Mermaid diagram's own links are read is stated at [Diagram links](../writing/references.md#diagram-links), and `make render` holds them to rendering as links a reader can follow, as [Rendering](../../checks.md#rendering) states.
 
 ## The architecture examples
 
-`scripts/examples.json` declares one case per picture: an entry and the files around it. A case's `files` map each path to its text, or, where the case names a repository folder as `root`, list the paths read from that folder, so a case can draw an example kept under [`example/`](../example/). A case's entry is a plain path or a link as written, whose title selects presets, and its `args` follow the entry on the build's command line. The build runs for real over a copy of that tree, and the drawing shows what it read beside what it wrote, so a picture cannot state a result the build does not produce.
+`scripts/examples.json` declares one case per picture: an entry and the files around it. A case's `files` map each path to its text, or, where the case names a repository folder as `root`, list the paths read from that folder, so a case can draw an example kept under [`example/`](../../example/). A case's entry is a plain path or a link as written, whose title selects presets, and its `args` follow the entry on the build's command line. The build runs for real over a copy of that tree, and the drawing shows what it read beside what it wrote, so a picture cannot state a result the build does not produce.
 
 ```bash
 make examples
@@ -51,7 +51,7 @@ Use a clean Prosiform bundler checkout. In its `src/` directory, run `uv sync --
 | `--branch NAME` | Bundler ref name; required for a detached checkout. Must point to its current commit. |
 | `--revision SHA` | Require an exact bundler commit. |
 
-Grouping comes from each source file's [conversion metadata](../invocation.md#conversion-metadata). Call the tool again for another entry, using a different output prefix.
+Grouping comes from each source file's [conversion metadata](../../invocation.md#conversion-metadata). Call the tool again for another entry, using a different output prefix.
 
 For a large document set, add `--compact`. It preserves heading levels, inline and reference links, autolinks and image references. Other prose and code examples are omitted without placeholders. The saved bundle and diagnostics remain complete.
 

@@ -94,7 +94,7 @@ STATEMENTS = (
     ),
     (
         "the bundle layout is linked",
-        "[Bundles](docs/bundles.md)",
+        "[Bundles](docs/running/bundles.md)",
     ),
 )
 
