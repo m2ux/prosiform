@@ -24,11 +24,14 @@ A review of the pages at `main` against the design found dense prose, rules rest
 | [Retention, internals](retention-internals.md) | Each rule of the old architecture, selection, destinations and validation pages and where it stands |
 | [Baseline as counted](baseline-measured.md) | The 17 pages at the base commit, counted by the prose check |
 | [After](after-measured.md) | The pages at the tested revision, counted by the prose check |
+| [Agent review](agent-review.json) | The review record of the delivering pull request's head |
+| [Change list](changes.md) | Each plan change the delivery session applied and each it held |
 
 ## Links
 
 | Resource | URL |
 | --- | --- |
 | Hot-fix | [F47 #927](https://github.com/m2ux/prosiform/issues/927) |
+| Delivering pull request | [#930](https://github.com/m2ux/prosiform/pull/930) |
 | Reviewed documentation | [`main` at `cc91bb167`](https://github.com/m2ux/prosiform/tree/cc91bb167a498819309cd7e76b2630c73b7af7c3/docs) |
 | Reviewed design | [`engineering` at `aaf5317a5`](https://github.com/m2ux/prosiform/blob/aaf5317a5/artifacts/planning/2026-10-17-prosiform-v1/design.md) |

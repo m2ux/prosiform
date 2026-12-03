@@ -1,0 +1,46 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/930",
+    "head": "363408c6c406af1d13a9dffc45e19e34bd029356",
+    "base": "cc91bb167a498819309cd7e76b2630c73b7af7c3",
+    "base_ref": "main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-02-927-f47-documentation-structure/agent-review.json",
+    "reviewer": "Fresh review sub-agents that did not write the change: one for the full diff at 4f5508fbd, one for the fixes to e1b29a3b7, one for the fixes to cdfdd821b, one for the fixes to 363408c6c",
+    "reviewed_at": "2026-12-03",
+    "scope": "Round 1 read the full target-to-head diff cc91bb167..4f5508fbd: checks/prose.py and its tests whole, every changed check, test, Makefile and table, AGENTS.md, and 15 of the 29 pages against the old pages, with the build run on the getting-started steps, the operators, invocation, choices and diagnostics examples; 1,095 local links and 78 cited design rules resolved; src/, fixture sources and expected bundles unchanged. Rounds 2, 3 and 4 re-checked the fixes alone: 4f5508fbd..e1b29a3b7, e1b29a3b7..cdfdd821b and cdfdd821b..363408c6c. Not run by the reviewers: full make check, make links online, Mermaid rendering. Observations recorded outside findings, each left for the user: the dispatch hand-over figure the plan requires shows an agent handing over a bundle's path, which the guide also states; the classification figure on docs/writing/operators.md holds eleven nodes and is carried from the old References page; checks/prose.py exempts a wholly italic paragraph as a caption at any length, the longest today 31 words; docs/running/bundles.md cites the design's output-name section at the pinned revision, which states flat names, until the pin moves with main. Edge cases rejected: an abbreviation splitting a sentence, prose in an HTML block, a design link of another file name, a glossary table with no Definition header, uncapped table cells. Pre-existing and independent: fixtures/README.md links the design at c394f23; docs/maintaining/output-budget.md keeps its history wording and one code in prose; two unqualified uses of group in the error table of docs/running/diagnostics.md copied from the old Validation table.",
+    "criteria": "AC1, AC3 to AC7, AC9 to AC11 and AC13 are supported by the evidence in verification.md. AC2 is supported for local links by the reviewer's own resolution and for remote links by make links in make check. AC8 holds on the marker search. AC12 is supported by the make check run recorded at the head. AC14 holds after the clause in invocation.md was cut; the hand-over figure is left for the user.",
+    "validation": "make check exits 0 at 363408c6c: 2,318 build tests and 1,568 harness tests pass, link check resolves every reference in 479 documents, prose check passes across 28 pages. Reviewers ran checks/prose.py, checks/vocabulary.py, test_prose.py and test_authoring.py (53 pass), make tables, make layout and make invocation.",
+    "findings": [
+      {
+        "description": "docs/concepts.md stated that a source's headings move down a level beneath its file heading, which is false where the file heading absorbs the title.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/e1b29a3b79ec57f5f2395f105aff376b446f9d02"
+      },
+      {
+        "description": "docs/writing/operators.md stated that a deferral publishes its target's path and no page stated that the path is URI-escaped.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/e1b29a3b79ec57f5f2395f105aff376b446f9d02"
+      },
+      {
+        "description": "invocation.md carried 'Halt and surface its diagnostic', restating the guide's exit-status rule.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/e1b29a3b79ec57f5f2395f105aff376b446f9d02"
+      },
+      {
+        "description": "The dispatch-set rule stood on docs/writing/operators.md and twice on docs/writing/dispatch.md, and the set-of-one rule on both.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/cdfdd821bd295e14a75d3d738cfeeef7e036cfbd"
+      },
+      {
+        "description": "Overloaded words stood unqualified on docs/concepts.md, docs/writing/dispatch.md, docs/writing/composition.md, docs/writing/operators.md and invocation.md: level without heading, group without layout or choice, and a dispatch set named more loosely than its owner states it. invocation.md keeps 'each requested entry group' in its option row, which reproduces the build's help text that make invocation compares word for word.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/363408c6c406af1d13a9dffc45e19e34bd029356"
+      }
+    ]
+  }
+]

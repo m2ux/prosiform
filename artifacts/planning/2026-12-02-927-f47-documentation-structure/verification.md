@@ -1,6 +1,6 @@
 # [F47] Documentation Structure: Verification
 
-> Tested 2026-12-03 at `f47-documentation-structure` [`4f5508fbd`](https://github.com/m2ux/prosiform/tree/4f5508fbdab9ad7ab5b2aca882c444f674483cba), against `main` at `cc91bb167`. The build under test is the checkout's own: `PROSIFORM_BUILD="uv run --project <checkout>/src --frozen pf"`, version 0.39.0.
+> Tested 2026-12-03 at `f47-documentation-structure` [`363408c6c`](https://github.com/m2ux/prosiform/tree/363408c6c406af1d13a9dffc45e19e34bd029356), against `main` at `cc91bb167`. The build under test is the checkout's own: `PROSIFORM_BUILD="uv run --project <checkout>/src --frozen pf"`, version 0.39.0.
 
 ## T1 Page Map
 
@@ -89,7 +89,7 @@ Observes AC11. Result: holds.
 
 ## T8 Every Check
 
-`make check` exits `0` at `4f5508fbd`. Its tail:
+`make check` exits `0` at `363408c6c`. Its tail:
 
 ```text
 independence check: every shaped term of every fixture declaration and every report entry is one the contract names, none is a build word a section stating no behaviour marks, and no identity or description states an avoided term
@@ -109,16 +109,17 @@ Observes AC13. Result: holds.
 
 ## T10 The Guide Is Not Retold
 
-[Guide search](guide-search.md) searches `docs/` and `invocation.md` for 77 phrases of the guide's rules. No sentence of the guide stands on a page. Two passages are held for a decision and three are recorded as uncertain:
+[Guide search](guide-search.md) searches `docs/` and `invocation.md` for 77 phrases of the guide's rules. No sentence of the guide stands on a page. One passage is held for a decision:
 
-- **`invocation.md`, "Halt and surface its diagnostic".** It stands between two statements `checks/invocation.py` requires, and is close to the guide's exit-status line.
 - **`docs/writing/dispatch.md`, the hand-over figure.** The plan requires the figure, and it shows the agent handing the sub-agent a bundle's path.
 
-Observes AC14. Result: holds on the sentence search the criterion names, with the two held passages open.
+`invocation.md` reads "A failed run publishes nothing, and reading the sources itself is unsupported." at the tested revision; the search file was taken at `4f5508fbd`, where a clause between those two statements stood close to the guide's exit-status line.
+
+Observes AC14. Result: holds on the sentence search the criterion names, with the held figure open.
 
 ## Measurements
 
-Counted by `checks/prose.py`'s own reading. [Baseline as counted](baseline-measured.md) re-takes the 17 pages at `cc91bb167`, and [after](after-measured.md) takes the 27 pages, `README.md` and `invocation.md` at `4f5508fbd`. The plan's baseline, taken by another count, is beside them.
+Counted by `checks/prose.py`'s own reading. [Baseline as counted](baseline-measured.md) re-takes the 17 pages at `cc91bb167`, and [after](after-measured.md) takes the 27 pages, `README.md` and `invocation.md` at `4f5508fbd`, ahead of 28 changed lines of wording. The plan's baseline, taken by another count, is beside them.
 
 | Measure | Plan's baseline | Baseline as counted | After |
 | --- | --- | --- | --- |
@@ -148,3 +149,7 @@ The eight added figures were each rendered with mermaid-cli 11.16.0. The three r
 - **The guide's restatements.** The 379-word summary in `invocation.md`, "The guide" section of the old Dispatch page, the glossary's guide entry beyond what the guide is, and each clause saying what an agent does on meeting a mark. The build prints these rules.
 - **The five unrun example commands of `invocation.md`.** The tested block shows the same entry forms as commands a test runs.
 - **The `make check` sentence of the old index.** `checks.md` states it.
+
+## Review
+
+[Agent review](agent-review.json) records four rounds by reviewers that did not write the change: the full diff, then each round of fixes alone. Five findings, three blocking, are fixed at the tested revision.
