@@ -108,7 +108,7 @@ A link's title can also select named [**presets**](glossary.md#sources) of its t
 
 ## Hierarchy
 
-A bundle is one Markdown document, so everything in it shares one heading tree. Every contributing source becomes one division of that tree, headed by its title. That heading is the source's [**file heading**](glossary.md#selection-and-arrangement), and the source's own headings move down a level beneath it.
+A bundle is one Markdown document, so everything in it shares one heading tree. Every contributing source becomes one division of that tree, headed by its title. That heading is the source's [**file heading**](glossary.md#selection-and-arrangement), and the source's own headings move down a level beneath it where it has not absorbed the source's title, as [Hierarchy](writing/hierarchy.md#the-basics) states.
 
 Documents that declare one [**layout group**](glossary.md#selection-and-arrangement) in their frontmatter are merged under a single heading.
 

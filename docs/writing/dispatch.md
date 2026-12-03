@@ -39,7 +39,7 @@ sequenceDiagram
 - **A condition stays in the prose.**
   The mark states no condition. One the author writes stays in the prose around the link.
 - **Write `⫽` to dispatch several targets together.**
-  The `⫽` links in one section's own content are one [**set**](../glossary.md#references). [Dispatch sets](#dispatch-sets) states what their section gains.
+  The `⫽` links of one section are its [**set**](../glossary.md#references). [Dispatch sets](#dispatch-sets) states which links form one and what their section gains.
 - **A dispatched bundle may dispatch again.**
   Its own dispatches are further bundles in the same run folder. [Depth and cycles](#depth-and-cycles) states how far a chain may run.
 
@@ -168,10 +168,10 @@ flowchart TD
   Its lines stand in written order, and that order states no sequence.
 - **A selection named twice is listed once.**
   Two links of one set naming one effective selection share its line, and both point at the sub-section.
-- **A dispatch set of one is a single dispatch.**
-  A set whose links all name one effective selection gains no sub-section, and each link is published as [Operators](operators.md#what-each-mark-publishes) states.
-- **A set above a group's first heading takes that heading's level.**
-  Its sub-section has no section heading to stand below, so it takes the level of the first heading the group emits.
+- **A dispatch set of one gains no sub-section.**
+  It is a set whose links all name one effective selection, and each link is published as [Operators](operators.md#what-each-mark-publishes) states.
+- **A dispatch set above a layout group's first heading takes that heading's level.**
+  Its sub-section has no section heading to stand below, so it takes the heading level of the first heading the layout group emits.
 - **A sub-section needs a heading level.**
   A set in a level-6 section leaves no level for its sub-section, so the run refuses it. It does not invent a level. The same holds for a sub-section nested in a brief's or a set's sub-section, and for one a [**brief**](../glossary.md#sources) or a pick token needs.
 

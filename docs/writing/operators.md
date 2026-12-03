@@ -171,7 +171,7 @@ The other three bundles are `audit.bundle.md`, `checks__code.bundle.md` and `che
 
 - **The marks come off.**
   A published link carries its text without the marks and the blanks after them. The one exception is a dispatch pointing at a bundle file, which keeps the `⇉` mark and one blank.
-- **A deferral publishes its target's path.**
+- **A deferral publishes its target's URI-escaped path.**
   The path runs from the folder the bundle is written into, so the bundle alone states where the target is, wherever its reader stands. Above, `notes.md` is published as `../../notes.md`, because the bundle's folder stands two below the one holding `notes.md`.
 - **A deferral runs as written.**
   The published link keeps its fragment, and a link holding a fragment alone gains its document's path. Run from the bundle's folder, the link is an entry `pf` takes as written. [Presets](presets.md#what-a-deferral-carries) states what its title carries.
@@ -192,7 +192,7 @@ sequenceDiagram
 - **A dispatch publishes a link to a bundle file.**
   The link stands where its author wrote it, with its mark, pointing at the file its target is bundled to. [Dispatch](dispatch.md#what-a-dispatch-changes) states how that bundle is made.
 - **A dispatch set publishes links to one sub-section.**
-  The `⫽` links in one section's own content are one [**set**](../glossary.md#references). Where a dispatch set names two or more distinct targets, each link is published without its mark, pointing at the section's `⫽ Dispatch Set` sub-section. [Dispatch](dispatch.md#dispatch-sets) states what the sub-section holds and what makes two targets distinct.
+  Where the `⫽` links of one section, its [**set**](../glossary.md#references), name two or more distinct targets, each link is published without its mark, pointing at the section's `⫽ Dispatch Set` sub-section. [Dispatch](dispatch.md#dispatch-sets) states which links form a dispatch set, what the sub-section holds and what makes two targets distinct.
 - **A dispatch set of one is a dispatch.**
   Each of its links is published as a `⇉` link to the target's bundle file, and the section gains no sub-section.
 - **A composition publishes a link to the placed heading.**

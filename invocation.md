@@ -135,7 +135,7 @@ presets  each selected by name, any number together
 - **What it prints.**
   The listing prints the implicit or declared default. Alternatives follow, grouped by their local identifiers and choice lines. Ordinary presets and stubs come last. Each name carries its declared settings.
 - **Order and names.**
-  Names and groups retain declaration order. A normalized group name matches the suffix of its `?group` selector. The unnamed group is headed `alternatives`.
+  Names and choice groups retain declaration order. A normalized choice group name matches the suffix of its `?group` selector. The unnamed choice group is headed `alternatives`.
 - **Substitution settings.**
   A declared substitution setting prints `subst  document` or `subst  run` before its ordered pairs. An omitted scope prints `document`, its default. An explicitly declared empty `pairs: []` still prints its scope. A preset without substitution settings prints no substitution line.
 - **Scope describes the declaration.**
@@ -232,7 +232,7 @@ Use exit status to determine the outcome:
 | `3` | output publication or delivery failure, a broken pipe among them |
 | `4` | unexpected internal error |
 
-A failed run publishes nothing. Halt and surface its diagnostic; reading the sources itself is unsupported.
+A failed run publishes nothing, and reading the sources itself is unsupported.
 
 ## Supported environment
 

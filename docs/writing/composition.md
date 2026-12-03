@@ -135,7 +135,7 @@ A contribution is its source's content.
   A document a contribution links is bundled, deferred or dispatched as it would be from anywhere else.
 - **Every directive contributes.**
   A repeated directive contributes each time, and an ordinary link to the same section keeps its own meaning.
-- **A document only directives reach takes no group.**
+- **A document only directives reach takes no layout group.**
   It contributes to its contributions alone: no file group and no copy of its own. A document an ordinary link also reaches keeps what that link bundles beside its contributions.
 - **A dispatch inside a contribution publishes in place.**
   A dispatch written inside a contribution of a document only directives reach publishes like any other, as [Dispatch](dispatch.md) states.
@@ -177,7 +177,7 @@ A directive is a reference, so its title tags select the target's presets, as [P
 - **Two copies may pick apart.**
   Two contributions picking different alternatives each publish with their own pick. [Choices](choices.md#choice-groups) counts alternatives for each contribution on its own.
 - **The document's own group is untouched.**
-  Where an ordinary link bundles the document, its group resolves under the presets the references bundling it select. No directive's presets reach it.
+  Where an ordinary link bundles the document, its layout group resolves under the presets the references bundling it select. No directive's presets reach it.
 - **A brief is a contribution in this respect.**
   A dispatch's [**brief**](../glossary.md#sources) follows the presets its dispatch selects, as [Briefs](briefs.md) states.
 - **The writer's own `subst` redirects the directive itself.**
