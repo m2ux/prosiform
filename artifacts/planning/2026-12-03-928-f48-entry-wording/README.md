@@ -16,10 +16,12 @@ The glossary names the act bundling and avoids "compile", and the design names t
 | [Verification](verification.md) | The tested revision, each check's procedure and result, and the eleven places as they read |
 | [Required checks](make-check.log) | The whole output of `make check` at the tested revision |
 | [Evaluation harness](eval-harness.log) | The output of `make eval-harness` at the tested revision |
+| [Agent review](agent-review.json) | The review record of the delivering pull request's head: its scope, criteria, validation and findings |
 
 ## Links
 
 | Resource | Link |
 | --- | --- |
 | Hot-fix | [F48 #928](https://github.com/m2ux/prosiform/issues/928) |
+| Pull request | [#929](https://github.com/m2ux/prosiform/pull/929) |
 | Design wording | [Commit `dabde6d02`](https://github.com/m2ux/prosiform/commit/dabde6d02) |

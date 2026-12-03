@@ -81,3 +81,27 @@ The [whole output](make-check.log) is kept beside this file.
 It exits 0 with 906 passed, and its [output](eval-harness.log) is kept beside this file.
 
 It observes no criterion: it shows the renamed test is collected and the two edited docstrings leave the evaluation's apparatus as it was.
+
+## Continuous Integration
+
+The repository's `Checks` workflow ran `make check` on the tested revision for pull request [#929](https://github.com/m2ux/prosiform/pull/929) and [concluded success](https://github.com/m2ux/prosiform/actions/runs/47062671945/job/144101786521).
+
+## Off-Entry Specimen
+
+An entry whose link selects a preset its target declares, run with the build at the tested revision:
+
+```text
+E_STUB_OFF_ENTRY: 'stage.md' selects 'recorded' off the run's entry
+  reference: stage.md
+  resolved: stage.md
+  chain: entry.md → stage.md
+  remedy: select the preset on the run's entry
+  location: entry.md:6:1
+  related: stage.md:5:12: prosiform.recorded.subst is declared here
+```
+
+The run exits 1 and publishes nothing. With the target's stub line removed, the preset is run configuration: the run reports `E_INVALID_USAGE` with the same message and remedy, and exits 2.
+
+## Review
+
+The [agent review](agent-review.json) reads the whole diff from `main` to the tested revision and records no finding. The session that wrote the change wrote the review; no second agent read it.
