@@ -85,7 +85,7 @@ Sources are parsed under one versioned grammar, the [**profile**](../glossary.md
 
 ### Command blocks
 
-A command block is a paragraph whose inline content opens with `<big><pre>` and closes with `</pre></big>`, spelled exactly so. It sits on one line or several, wherever a paragraph may stand. This source holds one:
+A command block is a paragraph whose inline content opens with `<big><pre>` and closes with `</pre></big>`, spelled exactly so. It sits on one line or several, wherever a paragraph may stand. The example is a run of this page's own small source, which holds one:
 
 ```markdown
 <big><pre>
@@ -94,7 +94,7 @@ pf -o '[**&lt;folder&gt;**](terms.md#folder)' &#92;
 </pre></big>
 ```
 
-A command block is written for a renderer, and a bundle is read as text, so the bundle emits the block as its content. A run on that source writes:
+A command block is written for a renderer, and a bundle is read as text, so the bundle emits the block as its content. The run of `pf` on that source writes:
 
 ```markdown
 pf -o '[<folder>](#folder)' \
@@ -186,7 +186,7 @@ These [fixtures](../../fixtures/README.md) hold a build to them:
 - **Reading a source whole:**
   [an-unselected-broken-link](../../fixtures/validation-scope/an-unselected-broken-link), [the-sibling-once-closure-reaches-it](../../fixtures/validation-scope/the-sibling-once-closure-reaches-it) and [an-unselected-construct-crosses-a-safety-limit](../../fixtures/file-wide-safety/an-unselected-construct-crosses-a-safety-limit).
 
-The source of the first command-block fixture is sample text. A run reads that text and never runs it, so the command it spells is no worked invocation.
+The first command-block fixture holds the same behaviour with sample text of its own. A run reads that text and never runs it, so the command it spells is no worked invocation.
 
 ## Next
 

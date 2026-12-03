@@ -18,7 +18,7 @@ The first form bundles one local Markdown entry and its dependencies into a vali
 - **What it is.**
   The guide is the build's own text: plain text, written for a terminal.
 - **Who reads it.**
-  The agent following a bundle reads it. Every bundle opens on a line that sends its reader to it, as [Bundles](docs/running/bundles.md#the-bundles-opening) states.
+  The agent following a bundle reads it. Every bundle opens on the `§ Instructions` heading, with the run-pf line beneath it, as [Bundles](docs/running/bundles.md#the-bundles-opening) states.
 - **Where its rules stand.**
   The guide is the one home of its rules. No page of this documentation states them.
 - **What an author writes.**
@@ -79,7 +79,7 @@ Informational invocations require no entry: `-C`, `-v`, `-h`, `--presets DOC` an
 
 ### Budgets
 
-Each budget fails the run rather than truncating a bundle. Every budget holds per bundle, because each bundle is read by one agent from its own entry.
+Each budget fails the run rather than truncating a bundle. Every budget holds per bundle, because each bundle is read by one agent from its own entry. `depth` counts hops from that bundle's entry, and every other budget counts what that bundle alone opens, reaches and publishes.
 
 | Budget | Effect |
 | --- | --- |
@@ -167,9 +167,9 @@ pf 'click Rules "rules.md" "checks"'
 - **A plain path.**
   `guide.md` names a document, and `guide.md#checks` names one section of it. `-c` validates and publishes nothing.
 - **A link entry.**
-  The Markdown link and the `click` line each name `rules.md` and select its `checks` preset. Each is quoted as one shell argument.
+  The Markdown link and the `click` line each name `rules.md` and select its `checks` preset. `pf` accepts each as one argument.
 - **A link taken from a bundle.**
-  Its destination resolves from the folder that bundle is in, so the command runs from that folder. [Operators](docs/writing/operators.md#what-each-mark-publishes) states what a published link names.
+  A link a bundle publishes names its target from the bundle's own folder, and `pf` resolves it from the working directory. [Operators](docs/writing/operators.md#what-each-mark-publishes) states what a published link names.
 
 A link whose title carries `?` leaves a choice open, as [Choices](docs/writing/choices.md#the-pick-token) states. The mode of the [kind router fixture](fixtures/deferral/the-pick-token-command-lists-the-kind-routers-alternatives/manifest.toml) publishes one. Run as published, the link lists the alternatives and exits `2`. Run with `--pick`, it bundles and exits `0`:
 

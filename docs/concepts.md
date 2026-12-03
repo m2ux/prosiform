@@ -150,7 +150,7 @@ flowchart LR
 
 A reader finds their way around a Markdown document by its headings. When a section is copied into a bundle, a link that pointed at it in its own file has to point at it in the bundle.
 
-Every heading the bundle emits therefore takes a [**destination**](glossary.md#addressing): the fragment a Markdown renderer generates for it. Each bundled link is rewritten to the destination of what it named, and the wording around it is carried as written.
+Every heading the bundle emits therefore takes a [**destination**](glossary.md#addressing): the fragment a Markdown renderer generates for it. Each bundled link is rewritten to the destination of what it named, and the wording around it is carried as written. Nothing else is rewritten.
 
 ```mermaid
 flowchart LR
@@ -188,7 +188,7 @@ flowchart LR
 
 ## Bundle
 
-The run's output reaches disk as files. The run writes its bundle set into one run folder, named for its entry, and swaps that folder in whole. A reader sees one run's set or the earlier one, never a mixture, and nothing else in the output folder is touched.
+The run's output reaches disk as files. The run writes its bundle set into one run folder, named for its entry, and swaps that folder in whole, as [Bundles](running/bundles.md#publication) states.
 
 ```mermaid
 flowchart LR
@@ -200,7 +200,7 @@ flowchart LR
 
 *Figure 9. The Whole Set Is Written, Then Swapped In.*
 
-A run given `--ledger` adds its [**ledger**](glossary.md#the-act-and-the-artifact) to the run folder in the same swap. The ledger records the sources the run read, the presets and links it followed and the bundles it wrote. It is projected from the run's own records, and no run reads it.
+A run given `--ledger` adds its [**ledger**](glossary.md#the-act-and-the-artifact) to the run folder in the same swap. The ledger records the sources the run read, the presets and links it followed and the bundles it wrote.
 
 [Bundles](running/bundles.md) states names, publication and delivery, and [Ledger](running/ledger.md) what the ledger records.
 

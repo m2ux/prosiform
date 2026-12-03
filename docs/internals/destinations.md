@@ -85,7 +85,7 @@ Every other link is published by a rule another page states:
 - A deferred link, a dispatched link and a link of a dispatch set are published as [Operators](../writing/operators.md#what-each-mark-publishes) states.
 - A composition directive, deferred or not, points at the contribution heading it places, as [Composition](../writing/composition.md#where-it-lands) states.
 
-A rewritten link reaches the destination of what it named, not one whose slug coincides.
+[Validation](validation.md#the-invariants) holds each rewritten link to the destination of what it named, as its Target integrity row states.
 
 The fixtures [no link names a source path](../../fixtures/rewriting/no-link-names-a-source-path) and [a destination a coinciding slug would reach elsewhere](../../fixtures/candidate-validation/a-destination-a-coinciding-slug-would-reach-elsewhere) hold a build to this.
 

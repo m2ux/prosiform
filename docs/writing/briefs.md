@@ -279,7 +279,7 @@ A `brief` value that is no fragment of its own document is refused where it is d
 
 | Situation | Code | What to change |
 | --- | --- | --- |
-| Two presets one dispatch selects name different briefs | `E_INVALID_USAGE` | Select one of the two presets, or name one brief in both. |
+| Two presets one dispatch selects name different briefs; the refusal names both presets | `E_INVALID_USAGE` | Select one of the two presets, or name one brief in both. |
 | The brief in force names a heading its document lacks | `E_TARGET_NOT_FOUND` | Name a heading the target's document carries. |
 | The brief in force writes a fragment no reference decodes | `E_INVALID_CONVERSION_METADATA` | Write the fragment as a link to that heading writes it. |
 | A lifted sub-section, or a heading a brief emits, would stand past H6 | `E_HEADING_DEPTH_OVERFLOW` | Write the dispatch in a shallower section, or flatten the brief. |

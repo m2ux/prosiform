@@ -45,7 +45,7 @@ sequenceDiagram
 
 Three features build on a dispatch, and each has a page of its own:
 
-- A target can state what its dispatcher does before handing it on, as [Briefs](briefs.md) states.
+- A target can name a section the run carries into the bundle writing the dispatch, as [Briefs](briefs.md) states.
 - A dispatch can name the model its sub-agent starts on, as [Models](models.md) states.
 - A `⇉` link whose title carries a [pick token](../glossary.md#references) publishes one bundle for each choice left open, as [Choices](choices.md#a-picking-dispatch) states.
 
@@ -83,11 +83,11 @@ bundles to
 *From [two-preset-selections-of-one-target](../../fixtures/dispatch/two-preset-selections-of-one-target).*
 
 - **A dispatched bundle is held to every rule an entry's bundle is.**
-  A link in it resolves from the file that writes it. A deferred link contributes nothing, and a dispatched link is a further dispatch.
+  A link in it resolves as [Sources](sources.md#the-basics) states. A deferred link contributes nothing, and a dispatched link is a further dispatch.
 - **A refused target ends the run.**
   A target whose bundling is refused ends the run with that refusal, and the run publishes nothing.
 - **Budgets hold for each bundle.**
-  Each bundle is measured on its own. `depth` counts hops from that bundle's entry, and every other budget counts what that bundle alone opens, reaches and publishes. [Invocation](../../invocation.md#budgets) states the budgets.
+  Each bundle is held to the budgets on its own, as [Invocation](../../invocation.md#budgets) states.
 - **The entry's run settings reach every dispatched bundle.**
   The entry fixes the substitution settings of the whole run, and each dispatched bundle follows them. That holds for a dispatch back into the entry's own source too. [Substitution](substitution.md#scope) states the rule, and [Shared profile binding](substitution.md#shared-profile-binding) shows it.
 - **A lone `⇉` link adds no heading.**
@@ -165,7 +165,7 @@ flowchart TD
 - **The lines stand alone.**
   The sub-section carries no bullet marker and no instruction sentence.
 - **A set states no order.**
-  Its members are dispatched together, whatever order its lines stand in.
+  Its lines stand in written order, and that order states no sequence.
 - **A selection named twice is listed once.**
   Two links of one set naming one effective selection share its line, and both point at the sub-section.
 - **A dispatch set of one is a single dispatch.**

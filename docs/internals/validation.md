@@ -78,7 +78,7 @@ The design's [Source and candidate validation modes](https://github.com/m2ux/pro
 
 ## The corpus
 
-The corpus under [`fixtures/`](../../fixtures/README.md) is the behavioural contract. Each fixture declares a source tree, an invocation and an expected result. It names no language, package or module, so it states what a build does and not how one is written.
+The corpus under [`fixtures/`](../../fixtures/README.md) is the behavioural contract. Each fixture declares a source tree, an invocation and an expected result. It names no language, package or module, so it binds any implementation: it states what a build does and not how one is written.
 
 A fixture asking for a ledger declares the ledger its run writes. The runner holds that ledger to the [ledger schema](../../fixtures/ledger.schema.json) published beside the corpus.
 

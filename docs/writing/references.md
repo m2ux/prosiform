@@ -79,8 +79,8 @@ A reference that is no dependency is emitted as authored and never opened:
 | Reference | What happens |
 | --- | --- |
 | A link to a remote address | Emitted as authored. No scheme is fetched or judged. |
-| A link to a document that declares nothing | Emitted as authored. Its frontmatter is read and nothing more, so it adds no content, no layout group and nothing to any source budget. |
-| A link to a document that does not exist | Emitted as authored. Nothing states the bundle answers for it. |
+| A link to a document that declares nothing | Emitted as authored, as [Sources](sources.md#the-basics) states. It adds no content, no layout group and nothing to any source budget. |
+| A link to a document that does not exist | Emitted as authored, as [Sources](sources.md#the-basics) states. |
 | An image, whatever it names | Emitted as authored. Image syntax embeds, so a document named that way is not bundleable. |
 | A link to a non-Markdown file | Emitted as authored. |
 

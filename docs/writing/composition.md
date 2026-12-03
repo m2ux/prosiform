@@ -70,7 +70,7 @@ The text read.
 A link is a directive where its text opens with `↳` followed by at least one space.
 
 - `[↳ Inputs](a.md#in)` qualifies, and so does a reference-style link written the same way.
-- A `↳` followed directly by other text opens no directive. `[↳Inputs](a.md#in)` and `[↳](a.md#in)` are ordinary links, the mark kept as text.
+- A `↳` followed directly by other text opens no directive, as [Operators](operators.md#the-basics) states.
 - An image, an autolink, a link inside code and bracketed text the parser leaves unresolved are no directive.
 
 [Operators](operators.md#combinations) states how the composition mark combines with the other marks, and [Arrow labels](operators.md#arrow-labels) which labels the run refuses.

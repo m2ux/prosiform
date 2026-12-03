@@ -63,7 +63,7 @@ Write the case down first.
 - **A target stating no capability level gains nothing.**
   Its link is published with nothing after it.
 - **Every capability level in use needs a model.**
-  A dispatch whose target states a capability level the level map names no model for fails the run. No dispatch is left to a default the run did not choose.
+  A dispatch whose target states a capability level the level map names no model for fails the run. The [**diagnostic**](../glossary.md#checking-and-delivery) names the capability level and the dispatch. No dispatch is left to a default the run did not choose.
 - **The entry states no capability level of its own.**
   The operator's own session follows the entry's [**bundle**](../glossary.md#day-one-terms), so `pf` applies no model there. A `level` in force for the entry fails the run.
 
@@ -100,7 +100,7 @@ Run as `pf '[Guide](guide.md "trial")'`, it publishes both of its stages on one 
 - **A named preset layers over `default`.**
   A selected named preset's map layers over the map of `default`, one capability level at a time. A title tag on the entry therefore changes the map as it changes any setting, as [Presets](presets.md#layering) states.
 - **Two selected presets must agree.**
-  Two presets the entry selects that map one capability level to different models fail the run. The [**diagnostic**](../glossary.md#checking-and-delivery) names both.
+  Two presets the entry selects that map one capability level to different models fail the run. The diagnostic names both.
 - **Two maps are two entry selections.**
   The map follows from the presets the entry selects. Each run writes its bundles into a [**run folder**](../glossary.md#day-one-terms) named by its own selection, here `guide.bundles` and `guide-trial.bundles`. [Bundles](../running/bundles.md#derived-names) states the names.
 - **A target's capability level comes from its dispatch.**

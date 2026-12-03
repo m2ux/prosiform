@@ -68,8 +68,8 @@ An epic lists its tasks.
   A bundle whose content depends on a choice group needs one alternative of it in force. None is refused, and so are two.
 - **Ordinary presets still add up.**
   A title may name one alternative of each choice group beside any number of ordinary presets, as `"epic, checks"` does.
-- **A choice may be left to the agent.**
-  A [**pick token**](../glossary.md#references), `?`, in a link's title leaves the choice open. The agent that runs the link answers it with `--pick`, and that answer is its [**pick**](../glossary.md#sources).
+- **A choice may be left open.**
+  A [**pick token**](../glossary.md#references), `?`, in a link's title leaves the choice open. A run of the published link accepts the answer as `--pick`, and that answer is its [**pick**](../glossary.md#sources).
 - **`default` is never an alternative.**
   It is in force wherever its document is bundled, so no link could choose it.
 
@@ -162,7 +162,7 @@ A pick token names no preset. It is accepted where a later reader can answer it:
 | A `⇉` dispatch | Accepted for one choice group, as [A picking dispatch](#a-picking-dispatch) states. |
 | The run's entry, written as a link | Accepted. `--pick` answers it, as [Picks at the entry](#picks-at-the-entry) states. |
 | An ordinary link, and a `↳` directive | Refused. The content is bundled in this run, with no one left to choose. |
-| A `⫽` dispatch-set member | Refused. A dispatch set hands on every member. |
+| A `⫽` dispatch-set member | Refused. The run bundles every member of a dispatch set. |
 
 ```mermaid
 flowchart TD
@@ -216,7 +216,7 @@ $ pf '[Populate the body](../../work-kind.md#populate-body "?")' --pick epic
 
 *A run of the sources of [the-pick-token-command-lists-the-kind-routers-alternatives](../../fixtures/deferral/the-pick-token-command-lists-the-kind-routers-alternatives). The link is the one `modes/plan.bundle.md` publishes.*
 
-The run with no pick lists each alternative beside its choice line and publishes nothing. The run naming `epic` publishes the bundle [the-epic-pick-bundles-the-kind-router](../../fixtures/deferral/the-epic-pick-bundles-the-kind-router) holds. A caller that knows its pick gives it on the first run.
+The run with no pick lists each alternative beside its choice line and publishes nothing. The run naming `epic` publishes the bundle [the-epic-pick-bundles-the-kind-router](../../fixtures/deferral/the-epic-pick-bundles-the-kind-router) holds. `--pick` may be given on the first run of the link.
 
 - **One `--pick` answers one requested choice group.**
   Each occurrence names one complete alternative, compared as a title's names are. The alternative's choice group is the one it answers, so the order of several picks decides nothing.

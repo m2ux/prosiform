@@ -76,7 +76,7 @@ The entry's bundle carries `rules.md` under the heading `Rules`. The run writes 
 - **A Gantt `click` binds a handler.**
   Mermaid draws no HTML link element for a Gantt task. The rewritten destination is what the click opens.
 - **A Gantt `click` has one form.**
-  Mermaid's gantt grammar reads a task's destination only after `href`, reads nothing after it, and draws no chart from any other form. A Gantt `click` carrying a tooltip, a link target or a `;`, or naming its destination without `href`, therefore opens nothing. It states no operator and no title. One naming a local Markdown document is refused, and one naming a remote address is carried as written.
+  Mermaid's gantt grammar reads a task's destination only after `href`, reads nothing after it, and draws no chart from any other form. A Gantt `click` carrying a tooltip, a link target or a `;`, or naming its destination without `href`, therefore opens nothing. It states no operator and no title. One naming a local Markdown document is refused, and the diagnostic names its line. One naming a remote address is carried as written.
 - **One element carries one link.**
   Mermaid keeps one link for each element, from the last line naming it. A `click` or class diagram `link` naming an element an earlier line names is refused wherever either points, a `click` and a `link` naming one class among them. The diagnostic names its own line and the earlier one. What `pf` bundles is therefore what a reader of the rendered diagram opens.
 - **A `links` value is one object of strings.**
@@ -111,7 +111,7 @@ Three flowchart nodes show how the element's text and the tooltip are read toget
 - **An element pointing into its own bundle drops its marks.**
   A composing element is one: its link points at its [**contribution**](../glossary.md#selection-and-arrangement), as [Composition](composition.md#where-it-lands) states. A dispatching element whose link points at a sub-section of the same bundle is another. That sub-section is a [dispatch set's](dispatch.md#dispatch-sets), a [brief's](briefs.md#where-a-brief-stands) or a [picking dispatch's](choices.md#a-picking-dispatch).
 - **An element pointing at a bundle file keeps its dispatch mark.**
-  The mark tells the diagram's reader that the link opens a bundle to hand on.
+  Its published text carries `⇉`, which marks a link pointing at a dispatched bundle.
 - **A deferring element keeps its text as written.**
   Its link points at the deferred document's path.
 

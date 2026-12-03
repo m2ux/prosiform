@@ -73,13 +73,13 @@ The `prosiform` mapping holds presets and nothing else:
 - **`default` is the preset always in force.**
   It may hold `group`, `subst`, `brief`, `level` and `levels`. It may hold neither `choice` nor `stub`.
 - **A preset's name is its key.**
-  A link's title selects it by that name, compared whole and in any letter case. A name beginning with `?` is refused, because `?` opens a [pick token](choices.md#the-pick-token).
+  A link's title selects it by that name, as [Presets](presets.md#title-grammar) states. A preset whose trimmed name begins with `?` is refused, because `?` opens a [pick token](choices.md#the-pick-token).
 - **A budget is no field.**
   A preset key naming a budget is refused as an unknown field: `files`, `file-bytes`, `input-bytes`, `output-bytes`, `targets`, `links`, `nesting` or `depth`. A budget bounds a bundle, and the caller sets it.
 - **A caller's option is no field.**
   A key naming the output folder, the diagnostics format, check mode, the version or the help is refused the same way.
 - **`root` is refused by name.**
-  It is refused directly under `prosiform` and within a preset, and the diagnostic names the field. A link resolves from its own file's folder, and the working directory confines the run, so a declared root states nothing a run reads.
+  It is refused directly under `prosiform` and within a preset, and the diagnostic names the field. [Sources](sources.md#the-basics) states where a link resolves from and what confines the run, so a declared root states nothing a run reads.
 - **Other top-level fields mean nothing to a run.**
   `name`, `description`, `metadata` and any other field beside `prosiform` are neither read for settings nor published.
 
@@ -221,7 +221,7 @@ Each row is refused where the field is declared, whether or not a link selects i
 | A key of `prosiform` holds a value that is no mapping | `E_INVALID_CONVERSION_METADATA` | Write the field inside a preset, such as `default`. |
 | A preset holds a field outside the seven, a budget or a caller's option among them | `E_INVALID_CONVERSION_METADATA` | Remove the field. Give a budget or an option on the command line. |
 | `root` is declared, under `prosiform` or within a preset | `E_INVALID_CONVERSION_METADATA` | Remove the field. |
-| A preset's name begins with `?` | `E_INVALID_CONVERSION_METADATA` | Rename the preset. |
+| A preset's trimmed name begins with `?` | `E_INVALID_CONVERSION_METADATA` | Rename the preset. |
 | `group` is no single pair, its name is malformed, or its depth is no integer from `1` to `6` | `E_INVALID_CONVERSION_METADATA` | Write one pair, as `{modes: 1}`. |
 | `subst` is no mapping, lacks `pairs`, holds an unknown key or an unknown `scope` | `E_INVALID_CONVERSION_METADATA` | Write `{pairs: [...]}`, with `scope` as `document` or `run`. |
 | A `subst` pair is no single entry, or a side is empty, no string, remote, or ends in a path separator | `E_INVALID_CONVERSION_METADATA` | Write each pair as `{rules.md: stub.md}`. |
