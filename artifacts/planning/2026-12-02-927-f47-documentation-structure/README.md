@@ -15,6 +15,15 @@ A review of the pages at `main` against the design found dense prose, rules rest
 | [Structure](structure.md) | The user's decisions, reading rungs, page map, page template, writing rules, owner table, diagram list, drifted statements and baseline measurements |
 | [Issue body](issue.md) | Scope, design and acceptance criteria as raised |
 | [F47](f47.md) | The work item: the files the delivery changes, its layers and the checks it runs |
+| [Verification](verification.md) | Each check run at the tested revision with its result, the before-and-after measurements, and the rules removed on purpose |
+| [Markers](markers.md) | The marker of each owner-table rule with its search result |
+| [Drifted](drifted.md) | Each drifted statement beside the fixture that settles it |
+| [Guide search](guide-search.md) | The search for the guide's sentences across the pages |
+| [Walk](walk.md) | The pages a fresh agent opened and the run it made |
+| [Retention](retention.md) | Each rule of the old writing and running pages and where it stands |
+| [Retention, internals](retention-internals.md) | Each rule of the old architecture, selection, destinations and validation pages and where it stands |
+| [Baseline as counted](baseline-measured.md) | The 17 pages at the base commit, counted by the prose check |
+| [After](after-measured.md) | The pages at the tested revision, counted by the prose check |
 
 ## Links
 

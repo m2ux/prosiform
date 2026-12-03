@@ -1,0 +1,32 @@
+| Page | Words | Paragraphs | Over 120 | Longest paragraph | Sentences over 40 | Longest sentence | Codes in prose | Mermaid |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `docs/README.md` | 825 | 12 | 0 | 33 | 0 | 24 | 0 | 1 |
+| `docs/getting-started.md` | 1,181 | 36 | 0 | 61 | 0 | 21 | 0 | 1 |
+| `docs/concepts.md` | 1,756 | 42 | 0 | 50 | 0 | 33 | 0 | 10 |
+| `docs/glossary.md` | 2,937 | 5 | 0 | 58 | 0 | 23 | 0 | 0 |
+| `docs/writing/sources.md` | 1,933 | 65 | 0 | 64 | 0 | 31 | 0 | 1 |
+| `docs/writing/frontmatter.md` | 2,341 | 71 | 0 | 56 | 0 | 30 | 0 | 0 |
+| `docs/writing/references.md` | 1,160 | 41 | 0 | 48 | 0 | 26 | 0 | 1 |
+| `docs/writing/operators.md` | 2,245 | 62 | 0 | 54 | 0 | 25 | 0 | 2 |
+| `docs/writing/hierarchy.md` | 3,096 | 117 | 0 | 61 | 0 | 28 | 0 | 2 |
+| `docs/writing/composition.md` | 2,511 | 150 | 0 | 64 | 0 | 29 | 0 | 1 |
+| `docs/writing/dispatch.md` | 2,334 | 106 | 0 | 63 | 0 | 26 | 0 | 2 |
+| `docs/writing/briefs.md` | 2,279 | 64 | 0 | 69 | 0 | 25 | 0 | 0 |
+| `docs/writing/models.md` | 1,281 | 40 | 0 | 58 | 0 | 22 | 0 | 0 |
+| `docs/writing/presets.md` | 1,889 | 62 | 0 | 54 | 0 | 24 | 0 | 1 |
+| `docs/writing/choices.md` | 3,214 | 96 | 0 | 52 | 0 | 28 | 0 | 1 |
+| `docs/writing/substitution.md` | 2,782 | 96 | 0 | 62 | 0 | 26 | 0 | 1 |
+| `docs/writing/diagram-links.md` | 1,927 | 58 | 0 | 78 | 0 | 28 | 0 | 0 |
+| `docs/running/bundles.md` | 2,069 | 67 | 0 | 56 | 0 | 27 | 0 | 2 |
+| `docs/running/ledger.md` | 1,688 | 44 | 0 | 58 | 0 | 24 | 0 | 1 |
+| `docs/running/diagnostics.md` | 2,000 | 42 | 0 | 55 | 0 | 22 | 0 | 0 |
+| `docs/internals/architecture.md` | 811 | 8 | 0 | 46 | 0 | 21 | 0 | 1 |
+| `docs/internals/selection.md` | 1,152 | 36 | 0 | 53 | 0 | 28 | 0 | 2 |
+| `docs/internals/destinations.md` | 1,071 | 39 | 0 | 65 | 0 | 29 | 0 | 1 |
+| `docs/internals/validation.md` | 925 | 24 | 0 | 46 | 0 | 24 | 0 | 1 |
+| `docs/maintaining/versioning.md` | 823 | 23 | 0 | 92 | 0 | 40 | 0 | 0 |
+| `docs/maintaining/diagram-renderer.md` | 858 | 16 | 0 | 110 | 0 | 36 | 0 | 0 |
+| `docs/maintaining/output-budget.md` | 844 | 13 | 0 | 84 | 0 | 40 | 1 | 0 |
+| `README.md` | 371 | 16 | 0 | 55 | 0 | 23 | 0 | 0 |
+| `invocation.md` | 2,044 | 70 | 0 | 47 | 0 | 27 | 0 | 0 |
+| **Total** | 50,347 | 1,521 | 0 |  | 0 |  | 1 | 32 |
