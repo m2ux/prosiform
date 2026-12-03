@@ -29,13 +29,17 @@ GUIDE = ROOT / "invocation.md"
 README = ROOT / "README.md"
 BUNDLES = ROOT / "docs" / "running" / "bundles.md"
 SOURCES = ROOT / "docs" / "writing" / "sources.md"
+FRONTMATTER = ROOT / "docs" / "writing" / "frontmatter.md"
 SURFACES = (GUIDE, README)
 
 # Each authoring statement, beside the document that states it. The guide
 # keeps the command line; the architecture pages state the rules it links to.
 INSTRUCTIONS = (
     (GUIDE, "pf [OPTIONS] REF [--pick ALTERNATIVE]"),
-    (SOURCES, "Every key in `prosiform` is a **preset** name"),
+    (
+        FRONTMATTER,
+        "Every key in `prosiform` is a [**preset**](../glossary.md#sources) name",
+    ),
     (SOURCES, "the target's own declaration then decides whether it is bundled"),
     (SOURCES, "An entry reference resolves from it, and every path a diagnostic names"),
     (GUIDE, "`-o DIR`"),

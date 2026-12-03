@@ -1,16 +1,43 @@
 # Bundles
 
-One command can produce more than one file. A bundle that dispatches work hands part of it to a sub-agent, and that part is a bundle of its own — so what reaches disk is not one document but a small set of them, published together.
+What a run writes, where it writes it, and how the set reaches its reader.
 
-That set is a **bundle set**: one bundle for the entry, and one for each effective selection the run's dispatches reach. A selection is its canonical document, fragment and matching named presets. Two dispatches of one document under different presets receive separate bundles; equivalent requests share one. The run writes them into a folder of its own, and the folder is what a reader is pointed at.
+## Why
 
-## The shape of a result
+One command can write more than one file. A bundle that dispatches work hands part of it to a sub-agent, and that part is a bundle of its own. So a run publishes a small set of files together, and a reader must see one run's whole set or none of it.
 
-Three files show what a run does. `SKILL.md` links a procedure; the procedure links the rules it is held to.
+## Example
+
+Three files show what a run does. `SKILL.md` links a procedure, and the procedure links the rules it is held to.
 
 ![A source tree and SKILL.md select Review Mode. Arrows trace its two Rules links to one Tests section. The bundle contains Work Planner, Review Mode and the test rules once, with every link pointing to its heading inside the bundle.](../images/run.svg)
 
-*Three files read, one bundle written. The links that named other files now name headings in this one.*
+*Figure 1. Three Files Are Read and One Bundle Is Written, Its Links Naming Headings Inside It.*
+
+A run whose entry dispatches writes a second bundle. This run is a small skill: one mode that dispatches one protocol. Each panel's header is the file's path, so the bundle panels show the folder each one was written into.
+
+![modes/review.md, rules.md and protocols/publish.md on the left. On the right, two panels titled modes_review.bundles/modes/review.bundle.md and modes_review.bundles/protocols/publish.bundle.md.](../images/dispatch.svg)
+
+*Figure 2. The Run Folder Holds the Entry's Bundle and Its Dispatched Target's, Each Under Its Source's Directory.*
+
+## The basics
+
+- **A run writes a bundle set.**
+  A [**bundle set**](../glossary.md#the-act-and-the-artifact) is one bundle for the entry, and one for each distinct selection the run's dispatches reach. [Dispatch](../writing/dispatch.md#what-a-dispatch-changes) states what makes two selections distinct.
+- **The set stands in a run folder.**
+  The [**run folder**](../glossary.md#day-one-terms) is a folder of the run's own, and it is what a reader is pointed at. It is named for the entry, with `.bundles` appended.
+- **`-o DIR` says where the run folder goes.**
+  The run folder is written into the output folder that `-o DIR` names. The working directory is the default.
+- **A bundle sits where its source sits.**
+  Inside the run folder a bundle keeps its source's directories, and its file name ends in `.bundle.md`.
+- **Every bundle opens the same way.**
+  A bundle opens on the heading `§ Instructions`, with one line beneath it that tells its reader to run `pf`.
+- **The run folder is swapped in whole.**
+  [**Publication**](../glossary.md#checking-and-delivery) writes the whole set beside the run folder's path and renames it into place. A reader sees one run's set or the one before it, never a mixture.
+- **A run that fails leaves the folder as it was.**
+  Every bundle is validated before any is written, as [Diagnostics](diagnostics.md#failure) states.
+
+A run of `modes/plan-mode.md`, whose entry dispatches `modes/sync-mode.md`, writes one run folder holding both bundles.
 
 ```mermaid
 flowchart TD
@@ -19,44 +46,93 @@ flowchart TD
   Folder --> Disp["modes/sync-mode.bundle.md"]
 ```
 
-*Figure 1. One Run Folder Holds the Entry's Bundle and Each Dispatched Target's.*
+*Figure 3. One Run Folder Holds the Entry's Bundle and Each Dispatched Target's.*
 
-## Derived names
+## In depth
+
+### The bundle's opening
+
+Every bundle a run writes opens on the H1 heading `§ Instructions`. The entry's bundle and each dispatched bundle open alike, whatever they hold. The run writes the heading itself, and the heading answers to no source document.
+
+One line stands beneath the heading, followed by one blank line. It is the [**run-pf line**](../glossary.md#the-act-and-the-artifact). It opens with an instruction whose wording the profile fixes:
+
+```markdown
+Run `pf`, then follow the guidance it prints.
+```
+
+The line then names the heading to follow next. It links the first heading the bundle carries beneath it, as `Follow [Guide](#guide) next.` A heading that opens with `⫽`, as a dispatch-set sub-section's does, is passed over.
+
+A fixture whose entry uses no operator expects this bundle:
+
+```markdown
+# § Instructions
+
+Run `pf`, then follow the guidance it prints. Follow [Guide](#guide) next.
+
+# Guide
+
+## Change
+
+Plan the change as [the plan](#plan) states.
+
+# Plan
+
+1. Draft the change.
+```
+
+*From [a-bundle-using-neither-operator-opens-with-the-run-pf-line](../../fixtures/prosiform/a-bundle-using-neither-operator-opens-with-the-run-pf-line).*
+
+The expected bundle opens on `§ Instructions`. The line beneath it names `Guide`, the entry's title, as the heading to follow next. The two source documents follow, each under its own H1.
+
+Everything a bundle carries sits beneath the line:
+
+- **Content above a title.**
+  An entry whose content precedes its title keeps that content, in its own order, between the line and the title. The [content-above-its-title fixture](../../fixtures/prosiform/an-entry-opening-on-content-above-its-title-opens-with-the-run-pf-line) holds a build to it.
+- **A file heading.**
+  A bundle of one section opens its content on a file heading, and the line names that heading. The [file-heading fixture](../../fixtures/prosiform/a-bundle-opening-on-a-file-heading-opens-with-the-run-pf-line) holds a build to it.
+
+A bundle states no rule for following it. `pf` with no arguments prints the [**guide**](../glossary.md#the-act-and-the-artifact), which holds those rules, as [Invocation](../../invocation.md#guide) states. A bundle carries no protocol paragraph and no section that restates the guide. The line comes first, so its reader holds the guide before it meets a `↳` line, a `⇉` link or a dispatch-set sub-section.
+
+### Derived names
 
 A bundle follows its source's path relative to the working directory. Inside the run folder, its parent directories mirror the source directories, and its basename takes the `.bundle.md` suffix. A section adds `__` and the fragment before that suffix. A source path segment of `..` becomes a literal `%2E%2E` directory inside the run folder.
 
-A selection carries the effective named presets its destination declares. A nonempty set appends `-` and the distinct matched names, preserving declaration spelling, sorted by Unicode code point and joined with `+`. Each name is UTF-8 percent-encoded except ASCII letters, digits, `-`, `.`, `_` and `~`, so a literal plus or slash within a name cannot become a separator. For example, selecting `codex` gives `workflow-codex.bundle.md`; selecting `recorded` and `codex` gives `workflow-codex+recorded.bundle.md`. Unknown names, tag order, case and repetition do not change that effective set. An empty set adds no qualifier. Links URL-encode the resulting filename. Two distinct selections producing the same name fail before publication.
+| Selection, from the working directory | Bundle, inside the run folder |
+| --- | --- |
+| `modes/plan-mode.md` | `modes/plan-mode.bundle.md` |
+| `shared/rules.md#every-rule` | `shared/rules__every-rule.bundle.md` |
+| `../library/rules.md#run` | `%2E%2E/library/rules__run.bundle.md` |
+| `entry.md`, selecting `codex` and `production` | `entry-codex+production.bundle.md` |
 
-The run folder uses its entry's derived name with path separators written as `_` and `.bundles` appended. Links between bundles use the relative path from the bundle containing the link.
+The second row is the [working-directory naming fixture](../../fixtures/dispatch/a-dispatched-bundle-named-from-the-working-directory), and the fourth is the [codex-production fixture](../../fixtures/run-substitution-scope/codex-production).
 
-The example is a real run of a small skill: one mode that dispatches one protocol. Each panel's header is the file's path, so the bundle panels show the folder each one was written into.
+A selection carries the effective named presets its destination declares. Those names qualify the bundle's file name:
 
-![modes/review.md, rules.md and protocols/publish.md on the left. On the right, two panels titled modes_review.bundles/modes/review.bundle.md and modes_review.bundles/protocols/publish.bundle.md.](../images/dispatch.svg)
+- **The qualifier.**
+  A nonempty set appends `-` and the distinct matched names. The names keep their declaration spelling, are sorted by Unicode code point and are joined with `+`.
+- **Encoding.**
+  Each name is UTF-8 percent-encoded except ASCII letters, digits, `-`, `.`, `_` and `~`. So a literal plus or slash within a name cannot become a separator.
+- **What changes nothing.**
+  Unknown names, tag order, case and repetition do not change that effective set. An empty set adds no qualifier.
 
-*The run folder holds the entry and its dispatched target under their respective source directories.*
+The run folder uses its entry's derived name, with path separators written as `_` and `.bundles` appended. A run of `modes/plan-mode.md` therefore writes `modes_plan-mode.bundles`.
 
-The [shared-profile example](../internals/selection.md#shared-profile-binding) publishes `entry-codex+production.bundle.md` beside `child.bundle.md`. The child's filename describes its own selection; the entry's profile identity belongs to the run folder and root name. [The substitution mapping](../internals/selection.md#the-substitution-mapping) governs its setting links.
+A dispatched bundle's name describes its own selection, and the entry's presets belong to the run folder and the entry's bundle alone. The codex-production fixture publishes `child.bundle.md` beside `entry-codex+production.bundle.md`, in the run folder `entry-codex+production.bundles`. [Shared profile binding](../writing/substitution.md#shared-profile-binding) walks through that run.
 
-Two selections that derive the same output path fail with `E_PUBLICATION_FAILED`. For example, `a/b.md` and `a/b.markdown` both derive `a/b.bundle.md`. A file that would occupy another bundle's parent directory also fails. Each path component must fit the output filesystem's name limit.
+A link between bundles is the relative path from the bundle that writes the link, and it URL-encodes the resulting file name. The working-directory naming fixture publishes `my rules__run.bundle.md` and links it as `../shared/my%20rules__run.bundle.md`.
 
-## Command blocks
+Two distinct selections that derive one output path are refused before publication. So are a file that would occupy another bundle's parent directory, and a path component longer than the output filesystem's name limit.
 
-A [command block](../writing/sources.md#the-profile) is written for a renderer, and a bundle is read as text, so the bundle emits the block as its content. The `<big><pre>` and `</pre></big>` tags are dropped, and so is a line they leave holding nothing else. A strong emphasis enclosing a link's whole text is unwrapped, and each character reference the parser decodes as text is written as the character it names, such as `&lt;` as `<`, `&gt;` as `>` and `&#92;` as `\`, while one in a code span, a link's destination or title or an autolink, one after a backslash and one naming no character stay as written. A line the compaction leaves opening with a character the parser would read as a block of its own, such as the `>` a decoded `&gt;` writes or a `#` the dropped tags leave first, takes a backslash before that character, or before the delimiter after a list number, so every line stays the text of the block's paragraph. Other emphasis stays, and the links are rewritten as any paragraph's are. The block the sources page shows reaches the bundle as:
+### Publication
 
-```markdown
-pf --out '[<folder>](#folder)' \
-  [<entry>](#entry)
-```
+A run publishes once every bundle is validated. Publication takes four steps in order:
 
-A backslash ending a line is a hard line break, so the lines keep the breaks the source wrote. Character references and emphasis outside a command block are emitted as written. Validation reads the raw `<folder>` a decoded reference leaves as the text it spells.
+1. The run writes the whole set into a fresh folder beside the run folder's path.
+2. An earlier set standing at that path is renamed aside.
+3. The fresh folder is renamed onto the run folder's path.
+4. The earlier set is removed.
 
-## Publication
-
-The run folder is written whole beside the earlier one and renamed onto it. An earlier set standing there is renamed aside first and removed once the new folder stands, so a reader sees one run's set or the one before it, never a mixture. Under `--ledger` the run's `ledger.yaml` and `ledger.yaml.sha256` are written into that folder with the bundles, so the folder that stands holds all of them or the run publishes nothing.
-
-Nothing else in the output folder is touched, not even an author's folder named like the entry. A symbolic link standing at the run folder's path is replaced as the link it is, and whatever it names is left as it was. Anything else at that path, a regular file among them, is material no run wrote: the run refuses it with `E_PUBLICATION_FAILED`, under `-c` as without it, and leaves it where it stands.
-
-A failure before the new folder stands removes it and leaves the output folder as it was. An earlier set that cannot be removed once the new one stands leaves the run published, and warns with the path that holds it.
+A reader therefore sees one run's set or the one before it, never a mixture.
 
 ```mermaid
 flowchart LR
@@ -66,50 +142,84 @@ flowchart LR
   Drop -. "refused" .-> Warn["published, with<br/>W_EARLIER_SET_RETAINED"]
 ```
 
-*Figure 2. The Swap In Order, and What Each Refusal Leaves Behind.*
+*Figure 4. The Swap in Order, and What Each Refusal Leaves Behind.*
 
-## The ledger
+The swap touches the run folder's path and nothing else:
 
-A run given [`--ledger`](../../invocation.md#options) also publishes its ledger: what the build read, selected and wrote, so a later reader can hold the sources and the bundles to it. The ledger is projected from the run's own records and is never read by a run, so the bundles, diagnostics and exit status are the same with the option and without it. The design's [Build ledger](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger) section states every field and its order, and the [ledger schema](../../fixtures/ledger.schema.json), numbered `1` by the ledger's `schema` key, admits each field it writes.
+- **The rest of the output folder.**
+  Nothing else in the output folder is touched, not even an author's folder named like the entry.
+- **A symbolic link at the run folder's path.**
+  The link is replaced as the link it is, and whatever it names is left as it was.
+- **Anything else at that path.**
+  A regular file standing there is material no run wrote. The run refuses it, under `-c` as without it, and leaves it where it stands.
+- **A failure part-way.**
+  A failure before the fresh folder stands removes that folder and leaves the output folder as it was. Where the earlier set cannot be renamed back, the failure names the path it was moved aside to.
+- **An earlier set that cannot be removed.**
+  The run stays published and warns, naming the path that holds the earlier set.
+- **A ledger.**
+  A run given `--ledger` writes its ledger and digest into the fresh folder with the bundles. The folder that stands holds all of them or the run publishes nothing, as [Ledger](ledger.md) states.
 
-- **`ledger.yaml`** is YAML, each string double-quoted. It names the build and its version, the entry and each `--pick` as written and every budget in force, and the run's level map with the document and preset declaring each level.
-- **Sources:** each source the run opened, with the SHA-256 of its raw bytes and its use: `content` where a bundle carries its bytes, `metadata` where the run read only its declaration, as it does a deferred target's.
-- **Bundles:** each bundle the run wrote, with its SHA-256, its role, `entry` or `dispatched`, the document and presets it bundles, and a dispatched bundle's level and model. Under each bundle stand the source lines it carries and the presets they were carried under, each `subst` pair it used, one row for each dispatch and deferral it writes, and one for each dispatch carrying a brief.
-- **`ledger.yaml.sha256`** is the ledger's own SHA-256 in the line `sha256sum` writes, so `sha256sum -c ledger.yaml.sha256` checks it from the run folder. It sits beside the ledger, so it reports a ledger changed by accident; a caller guarding against deliberate change keeps the line somewhere else.
-- **Check mode:** `-c --ledger` writes to standard output the ledger the same command line without `-c` publishes, byte for byte, and publishes nothing.
+### The output folder
 
-A ledger records the build alone. Its model is the name the build published on a dispatch, not the model, provider or effort a sub-agent ran on; delivery, and whether the work was done well, are the agent harness's evidence. Warnings stay on standard error, and no row names the line a setting is declared on. A ledger states facts and no policy: what a reader accepts of them is the reader's to decide.
+`-o DIR` names the folder the run folder is written into. The working directory is the default.
 
-The [build-ledger example](../../example/build-ledger/README.md) is a small dispatching run whose ledger a test holds to the schema and to the files the run writes.
+- **An absent folder is made.**
+  The run makes the output folder, with any absent parents. An output folder the run cannot make is refused.
+- **Standard output is no folder.**
+  `-o -` is refused, because standard output carries no bundle, as [Invocation](../../invocation.md#output) states.
+- **A run never writes over its input.**
+  A run folder holding any source the run reads is refused.
+- **A check run holds the same checks.**
+  `-c` runs every check publication holds and writes no bundle. Those checks are the output budget, the names, and what stands at the run folder's path. A check run makes an absent output folder as a publishing run does.
 
-### Verifying a published set
+### Delivery
 
-`pf --verify FOLDER` holds one published run folder to the ledger inside it, as the design's [Verification](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#verification) section states, and writes nothing.
+Publication is not [**delivery**](../glossary.md#checking-and-delivery). A bundle written to disk has been validated. Whether a caller's transport carried every byte to an agent is a separate fact, and the caller checks it.
 
-- **The digest first.** The ledger's bytes are held to `ledger.yaml.sha256` before the ledger is read; a ledger that differs from it, or stands without it, is reported and not read.
-- **The ledger.** The ledger is read under the rules frontmatter is read by and held to schema `1` before any source or bundle is opened. One that does not parse, states another schema, departs from it, or names one bundle or source twice is refused.
-- **Sources.** Each source is opened from the working directory as a build opens one, and its bytes hashed. A path with parent segments is walked as the build walked it; an absolute path, or one reached through a symbolic link, is refused with the build's own code.
-- **Bundles.** Each bundle is read from the folder as a regular file, and the folder's files are compared with the ledger's list in both directions.
-- **Reports.** Each differing path is a diagnostic of its own, naming the path from the working directory. An unchanged set exits `0` with both streams empty, and any finding exits `1`: `E_LEDGER_MISMATCH` for a source, bundle or ledger that differs or is absent, `E_LEDGER_NOT_FOUND` for a folder holding no ledger.
+An agent-facing wrapper therefore:
 
-Verification reads a set the caller trusts to be the one published, and states nothing about who wrote the ledger.
-
-## The output folder
-
-`-o DIR` names the folder the run's own folder is written into, made with any absent parents if it is absent. The working directory is the default. `-o -` is refused: standard output carries no bundle, only the guide, an informational response, a check run's ledger, or nothing.
-
-A run folder holding any source the run reads is refused, so a run can never write over its own input.
-
-An output folder the run cannot make is refused with `E_PUBLICATION_FAILED`. `-c` runs every check publication holds — the output budget, the names, and what stands at the run folder's path — and writes no bundle; it makes an absent output folder as a publishing run does.
-
-## Delivery
-
-Publication is not delivery. A bundle written to disk has been validated; whether a caller's transport carried every byte to an agent is a separate fact the caller checks.
-
-An agent-facing wrapper should therefore:
-
-- check the process exit status rather than the presence of Markdown
-- verify complete output and refuse one larger than its transport, rather than truncating it
-- never substitute a summary, a partial document, or a list of links for oversized output
+- checks the process exit status, not the presence of Markdown
+- verifies the complete output, and refuses one larger than its transport, never truncating it
+- never substitutes a summary, a partial document or a list of links for oversized output
 
 The bundle itself carries no commentary. Completion counts, warnings and diagnostics belong to the caller's structured result, never to per-section envelopes inside the bundle.
+
+## What is refused
+
+The last row is a warning: the run publishes and exits `0`.
+
+| Situation | Code | What to change |
+| --- | --- | --- |
+| Two selections deriving one output path, as `a/b.md` and `a/b.markdown` both derive `a/b.bundle.md` | `E_PUBLICATION_FAILED` | Rename one of the two sources so their derived names differ. |
+| A bundle path that another bundle needs as a directory | `E_PUBLICATION_FAILED` | Rename one of the two sources. |
+| A run folder or bundle name longer than the output filesystem allows | `E_PUBLICATION_FAILED` | Shorten the source's path so its derived name fits. |
+| A regular file, or anything else that is neither a folder nor a symbolic link, at the run folder's path | `E_PUBLICATION_FAILED` | Remove or rename what stands there, or name another output folder. |
+| An output folder the run cannot make | `E_PUBLICATION_FAILED` | Name a folder the run can create, or one already there. |
+| An output path that refuses the write | `E_PUBLICATION_FAILED` | Name a folder the run can write. |
+| `-o -` | `E_INVALID_USAGE` | Name a folder, or leave `-o` out. |
+| A run folder holding a source the run reads | `E_INVALID_USAGE` | Name an output folder that holds no source. |
+| An earlier set that cannot be removed once the fresh folder stands | `W_EARLIER_SET_RETAINED` | Remove the path the warning names. |
+
+## Contract
+
+The design states these rules in four places:
+
+- [Automatic output names](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#automatic-output-names): the selection, the preset qualifier and the run folder's name.
+- *Publication* under [Validation and failure contract](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract): the swap and what each refusal leaves behind.
+- *The instruction heading* and *The run-pf line* under [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling): the bundle's opening.
+- [Agent delivery contract](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#agent-delivery-contract): what a wrapper checks.
+
+These fixtures hold a build to them:
+
+- **The opening.**
+  [a-bundle-using-neither-operator-opens-with-the-run-pf-line](../../fixtures/prosiform/a-bundle-using-neither-operator-opens-with-the-run-pf-line), [an-entry-opening-on-content-above-its-title-opens-with-the-run-pf-line](../../fixtures/prosiform/an-entry-opening-on-content-above-its-title-opens-with-the-run-pf-line), [a-bundle-opening-on-a-file-heading-opens-with-the-run-pf-line](../../fixtures/prosiform/a-bundle-opening-on-a-file-heading-opens-with-the-run-pf-line) and [a-bundle-using-both-operators-carries-no-protocol](../../fixtures/prosiform/a-bundle-using-both-operators-carries-no-protocol).
+- **Names.**
+  [a-dispatched-bundle-named-from-the-working-directory](../../fixtures/dispatch/a-dispatched-bundle-named-from-the-working-directory), [codex-production](../../fixtures/run-substitution-scope/codex-production) and [a-bundle-path-cannot-also-be-a-directory](../../fixtures/publication/a-bundle-path-cannot-also-be-a-directory).
+- **The swap.**
+  [a-successful-run-writes-only-the-bundle](../../fixtures/publication/a-successful-run-writes-only-the-bundle), [a-failing-run-publishes-no-bundle](../../fixtures/publication/a-failing-run-publishes-no-bundle), [a-file-at-the-run-folder-s-path-is-refused](../../fixtures/publication/a-file-at-the-run-folder-s-path-is-refused), [an-earlier-set-the-run-cannot-remove-warns](../../fixtures/publication/an-earlier-set-the-run-cannot-remove-warns) and [an-author-folder-named-like-the-entry-is-left-untouched](../../fixtures/cli/an-author-folder-named-like-the-entry-is-left-untouched).
+- **The output folder.**
+  [a-bundle-written-into-the-folder-o-names](../../fixtures/cli/a-bundle-written-into-the-folder-o-names), [an-output-folder-that-does-not-exist-is-made](../../fixtures/publication/an-output-folder-that-does-not-exist-is-made), [an-output-folder-that-cannot-be-made-fails](../../fixtures/publication/an-output-folder-that-cannot-be-made-fails), [standard-output-named-as-the-output-folder](../../fixtures/cli/standard-output-named-as-the-output-folder), [run-folder-holding-a-dependency-source](../../fixtures/cli/run-folder-holding-a-dependency-source) and [a-check-run-into-a-folder-that-does-not-exist-makes-it](../../fixtures/publication/a-check-run-into-a-folder-that-does-not-exist-makes-it).
+
+## Next
+
+[Ledger](ledger.md) states the record a run can publish beside its bundles.

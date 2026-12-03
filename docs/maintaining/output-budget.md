@@ -41,7 +41,7 @@ links lead it, and one bounds what it writes:
 The [budgets table](../../invocation.md#budgets) gives each default and the rule its figure
 is counted by, and `--budget NAME=VALUE` sets one. A document that declares nothing is
 read no further than its frontmatter, so it counts against no source budget, and
-[Validation](../internals/validation.md#budgets) states how a crossing is reported.
+[Diagnostics](../running/diagnostics.md#budgets) states how a crossing is reported.
 
 ## The closure
 

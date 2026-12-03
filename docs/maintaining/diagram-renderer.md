@@ -4,7 +4,7 @@ Two scripts draw a bundle. `render-diagram.py` takes any entry document and draw
 
 Both use dark file panels, blue link labels and amber operator marks. The README's `run` example uses three columns: the source tree and entry, the linked documents, and the complete bundle. Arrows trace each link to its destination; repeated rules links converge on one bundled section. The other drawings mark heading levels at the left margin.
 
-The scripts draw bundles for a reader of these pages. How a Mermaid diagram's own links are read is stated at [Diagram links](../writing/references.md#diagram-links), and `make render` holds them to rendering as links a reader can follow, as [Rendering](../../checks.md#rendering) states.
+The scripts draw bundles for a reader of these pages. How a Mermaid diagram's own links are read is stated at [Diagram links](../writing/diagram-links.md), and `make render` holds them to rendering as links a reader can follow, as [Rendering](../../checks.md#rendering) states.
 
 ## The architecture examples
 
@@ -51,7 +51,7 @@ Use a clean Prosiform bundler checkout. In its `src/` directory, run `uv sync --
 | `--branch NAME` | Bundler ref name; required for a detached checkout. Must point to its current commit. |
 | `--revision SHA` | Require an exact bundler commit. |
 
-Grouping comes from each source file's [conversion metadata](../../invocation.md#conversion-metadata). Call the tool again for another entry, using a different output prefix.
+Grouping comes from each source file's [conversion metadata](../writing/presets.md). Call the tool again for another entry, using a different output prefix.
 
 For a large document set, add `--compact`. It preserves heading levels, inline and reference links, autolinks and image references. Other prose and code examples are omitted without placeholders. The saved bundle and diagnostics remain complete.
 
