@@ -39,7 +39,7 @@ sequenceDiagram
 - **A condition stays in the prose.**
   The mark states no condition. One the author writes stays in the prose around the link.
 - **Write `⫽` to dispatch several targets together.**
-  The `⫽` links of one section are its [**set**](../glossary.md#references). [Dispatch sets](#dispatch-sets) states which links form one and what their section gains.
+  The `⫽` links in one section's own content are its [**set**](../glossary.md#references). [Dispatch sets](#dispatch-sets) states which links form one and what their section gains.
 - **A dispatched bundle may dispatch again.**
   Its own dispatches are further bundles in the same run folder. [Depth and cycles](#depth-and-cycles) states how far a chain may run.
 
@@ -144,7 +144,7 @@ What changing involves.
   The `⫽` links in a section's own content form one set, wherever its prose writes them. A child section's links form a set of its own.
 - **A set of two or more gains one sub-section.**
   A set naming two or more distinct effective selections gains one [**dispatch-set sub-section**](../glossary.md#references), headed `⫽ Dispatch Set`.
-- **The sub-section stands one level below its section.**
+- **The sub-section stands one heading level below its section.**
   It follows the section's own content and any destination sections [composition](composition.md#where-it-lands) places there. It precedes the section's child sections.
 
 ```mermaid
@@ -173,7 +173,7 @@ flowchart TD
 - **A dispatch set above a layout group's first heading takes that heading's level.**
   Its sub-section has no section heading to stand below, so it takes the heading level of the first heading the layout group emits.
 - **A sub-section needs a heading level.**
-  A set in a level-6 section leaves no level for its sub-section, so the run refuses it. It does not invent a level. The same holds for a sub-section nested in a brief's or a set's sub-section, and for one a [**brief**](../glossary.md#sources) or a pick token needs.
+  A set in a level-6 section leaves no heading level for its sub-section, so the run refuses it. It does not invent a heading level. The same holds for a sub-section nested in a brief's or a set's sub-section, and for one a [**brief**](../glossary.md#sources) or a pick token needs.
 
 A run carrying both kinds shows them together. Two `⫽` links form one set and publish one bundle each. A `⇉` link on its own publishes a third and stays where it was written:
 

@@ -55,9 +55,9 @@ The text read.
 - **The section holding the directive is its scope.**
   The [**scope**](../glossary.md#selection-and-arrangement) is the section holding the directive, at the heading the bundle emits for it. Everything the directive places stands beneath that heading.
 - **Each target title takes one destination section.**
-  It stands one level below the scope, headed by the target's title. Directives in one scope naming same-titled targets share it, and sibling steps each carry their own.
+  It stands one heading level below the scope, headed by the target's title. Directives in one scope naming same-titled targets share it, and sibling steps each carry their own.
 - **Each directive adds a contribution.**
-  A [**contribution**](../glossary.md#selection-and-arrangement) is a heading naming the target's parent, then the target's body and subsections at their relative depth. It stands one level below its destination section.
+  A [**contribution**](../glossary.md#selection-and-arrangement) is a heading naming the target's parent, then the target's body and subsections at their relative depth. It stands one heading level below its destination section.
 - **The link stays where it is written.**
   It points at the heading of its contribution. [Operators](operators.md#what-each-mark-publishes) states the text each mark's link is published with.
 - **Write `¬↳` to defer the composition.**
@@ -96,7 +96,7 @@ The same order holds for a failure of the [**alternatives**](../glossary.md#sour
 
 The scope is the section holding the directive, at the heading the bundle emits for it. A directive in a preamble has no scope and is refused. So is one in a heading the bundle emits as text alone, such as a title its file heading absorbs.
 
-Beneath the scope, one level down, each target title takes one destination section. Beneath that, each directive adds its contribution.
+Beneath the scope, one heading level down, each target title takes one destination section. Beneath that, each directive adds its contribution.
 
 - **Titles match exactly as written.**
   `Inputs` and `inputs` are two titles, so they take two destination sections.
@@ -107,7 +107,7 @@ Beneath the scope, one level down, each target title takes one destination secti
 - **Order follows the directives.**
   Destination sections stand in the order their first directive is written, and contributions within one in the order their directives are.
 - **A composed heading past H6 stops the run.**
-  Composed headings sit below the scope at whatever level the scope reached.
+  Composed headings sit below the scope at whatever heading level the scope reached.
 - **An authored heading may not equal a destination section's.**
   An authored child heading of the scope whose text equals a destination section's heading stops the run.
 
@@ -176,7 +176,7 @@ A directive is a reference, so its title tags select the target's presets, as [P
   Two contributions whose presets map one key to two [**substitutes**](../glossary.md#references) each publish with their own.
 - **Two copies may pick apart.**
   Two contributions picking different alternatives each publish with their own pick. [Choices](choices.md#choice-groups) counts alternatives for each contribution on its own.
-- **The document's own group is untouched.**
+- **The document's own layout group is untouched.**
   Where an ordinary link bundles the document, its layout group resolves under the presets the references bundling it select. No directive's presets reach it.
 - **A brief is a contribution in this respect.**
   A dispatch's [**brief**](../glossary.md#sources) follows the presets its dispatch selects, as [Briefs](briefs.md) states.

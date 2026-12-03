@@ -194,7 +194,7 @@ sequenceDiagram
 - **A dispatch set publishes links to one sub-section.**
   Where the `⫽` links of one section, its [**set**](../glossary.md#references), name two or more distinct targets, each link is published without its mark, pointing at the section's `⫽ Dispatch Set` sub-section. [Dispatch](dispatch.md#dispatch-sets) states which links form a dispatch set, what the sub-section holds and what makes two targets distinct.
 - **A dispatch set of one is a dispatch.**
-  Each of its links is published as a `⇉` link to the target's bundle file, and the section gains no sub-section.
+  Each of its links is published as a `⇉` link to the target's bundle file.
 - **A composition publishes a link to the placed heading.**
   The link carries its text without the mark, pointing at the heading placed for its target, as [Composition](composition.md#where-it-lands) states.
 - **What one author withheld stays withheld.**
