@@ -1632,7 +1632,7 @@ def test_a_valid_wrong_pick_satisfies_no_expected_selected_run(
     assert bundles(scenario, (command,), (), root=choice_source) == Failure.MISSED_RUN
 
 
-def test_preset_listing_satisfies_no_compilation_or_guide_run() -> None:
+def test_preset_listing_satisfies_no_bundle_or_guide_run() -> None:
     assert pf_runs(("pf --presets target.md",)) == []
     for required in (StatedRun(None), StatedRun(None, "target.md")):
         scenario = Scenario("required", {}, (), runs=(required,))
