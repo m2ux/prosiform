@@ -178,7 +178,7 @@ The design's [Link classification and resource handling](https://github.com/m2ux
 [a-blank-between-the-dispatch-mark-and-an-arrow-label-is-refused](../../fixtures/composition/a-blank-between-the-dispatch-mark-and-an-arrow-label-is-refused),
 and [a-dispatch-mark-written-against-an-arrow-label-is-refused](../../fixtures/composition/a-dispatch-mark-written-against-an-arrow-label-is-refused).
 
-Other fixtures include [a-parallel-mark-written-against-an-arrow-label-is-refused](../../fixtures/composition/a-parallel-mark-written-against-an-arrow-label-is-refused),
+Other fixtures are [a-parallel-mark-written-against-an-arrow-label-is-refused](../../fixtures/composition/a-parallel-mark-written-against-an-arrow-label-is-refused),
 [non-arrow-labels-are-ordinary-links](../../fixtures/composition/non-arrow-labels-are-ordinary-links),
 [ascii-and-spaced-labels-are-ordinary-links](../../fixtures/composition/ascii-and-spaced-labels-are-ordinary-links),
 [formatted-labels-are-ordinary-links](../../fixtures/composition/formatted-labels-are-ordinary-links),

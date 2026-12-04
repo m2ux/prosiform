@@ -67,7 +67,7 @@ The text read.
 
 ### Recognition
 
-A reference-style link written with the mark is a directive too. A `↳` followed directly by other text opens none ([Operators](operators.md#the-basics)), nor does an image, an autolink, a link inside code or bracketed text the parser leaves unresolved.
+A reference-style link with the [composition mark](operators.md#the-basics) is a directive too. An image, an autolink, a link inside code or unresolved bracketed text opens no directive.
 
 ### The target
 
@@ -197,7 +197,7 @@ The design's [Section composition](https://github.com/m2ux/prosiform/blob/d7e892
 [nested-headings-keep-their-relative-depth](../../fixtures/composition/nested-headings-keep-their-relative-depth),
 and [a-multi-paragraph-body-is-carried-whole](../../fixtures/composition/a-multi-paragraph-body-is-carried-whole).
 
-Other fixtures include [a-list-is-carried-as-written](../../fixtures/composition/a-list-is-carried-as-written),
+Other fixtures are [a-list-is-carried-as-written](../../fixtures/composition/a-list-is-carried-as-written),
 [a-table-is-carried-as-written](../../fixtures/composition/a-table-is-carried-as-written),
 [a-directive-composing-past-the-sixth-level-is-refused](../../fixtures/composition/a-directive-composing-past-the-sixth-level-is-refused),
 [an-authored-heading-equal-to-a-destination-section-is-refused](../../fixtures/composition/an-authored-heading-equal-to-a-destination-section-is-refused),
@@ -221,7 +221,7 @@ Other fixtures include [a-list-is-carried-as-written](../../fixtures/composition
 [a-directive-composing-a-section-of-its-own-document-by-fragment-warns](../../fixtures/composition/a-directive-composing-a-section-of-its-own-document-by-fragment-warns),
 and [a-directive-composing-a-section-of-its-own-document-by-path-warns](../../fixtures/composition/a-directive-composing-a-section-of-its-own-document-by-path-warns).
 
-The corpus also includes [a-multiplying-composition-crossing-the-output-budget](../../fixtures/composition/a-multiplying-composition-crossing-the-output-budget),
+The corpus also holds [a-multiplying-composition-crossing-the-output-budget](../../fixtures/composition/a-multiplying-composition-crossing-the-output-budget),
 [a-directive-is-a-hop-toward-the-expansion-depth](../../fixtures/composition/a-directive-is-a-hop-toward-the-expansion-depth),
 [a-selected-preset-governs-the-contribution](../../fixtures/composition/a-selected-preset-governs-the-contribution),
 [each-contribution-follows-its-own-presets](../../fixtures/composition/each-contribution-follows-its-own-presets),

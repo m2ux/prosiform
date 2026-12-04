@@ -22,11 +22,9 @@ A dispatching run writes more than one bundle, and a reader must see one run's w
   A [**bundle set**](../glossary.md#the-act-and-the-artifact) is one bundle for the entry, and one for each selection its dispatches reach that [Dispatch](../writing/dispatch.md#what-a-dispatch-changes) holds distinct.
 - **The set stands in a run folder.**
   The [**run folder**](../glossary.md#day-one-terms) is named for the entry.
-- **Every bundle opens on `§ Instructions`.**
-- **The run folder is swapped in whole.**
-  [**Publication**](../glossary.md#checking-and-delivery) puts the whole set in place at once, so a reader sees one run's set or the one before it, never a mixture.
-- **A failing run leaves the folder as it was.**
-  Every bundle is validated before any is written, as [Diagnostics](diagnostics.md#failure) states.
+- **See [the bundle's opening](#the-bundles-opening) for its first heading and instruction.**
+- **[Publication](#publication) puts the set in place.**
+- **[Diagnostics](diagnostics.md#failure) describes a failed run.**
 
 ```mermaid
 flowchart TD
@@ -78,7 +76,8 @@ A selection carries the effective named presets its destination declares. Those 
 
 - A nonempty set appends `-` and the distinct matched names, in their declaration spelling, sorted by Unicode code point and joined with `+`. An empty set adds no qualifier.
 - Each name is UTF-8 percent-encoded except ASCII letters, digits, `-`, `.`, `_` and `~`, so a plus or slash within a name is no separator.
-- Unknown names, tag order, case and repetition do not change that effective set.
+
+[Presets](../writing/presets.md#title-grammar) defines which names match.
 
 The run folder uses its entry's derived name, with path separators written as `_` and `.bundles` appended: `modes/plan-mode.md` gives `modes_plan-mode.bundles`.
 
@@ -145,7 +144,7 @@ Completion counts, warnings and diagnostics belong to the caller's structured re
 
 Design rules: [Automatic output names](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#automatic-output-names), *Publication* under [Validation and failure contract](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract), *The instruction heading* and *The run-pf line* under [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling), and [Agent delivery contract](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#agent-delivery-contract).
 
-Fixtures include [a-bundle-using-neither-operator-opens-with-the-run-pf-line](../../fixtures/prosiform/a-bundle-using-neither-operator-opens-with-the-run-pf-line),
+The fixtures are [a-bundle-using-neither-operator-opens-with-the-run-pf-line](../../fixtures/prosiform/a-bundle-using-neither-operator-opens-with-the-run-pf-line),
 [an-entry-opening-on-content-above-its-title-opens-with-the-run-pf-line](../../fixtures/prosiform/an-entry-opening-on-content-above-its-title-opens-with-the-run-pf-line),
 [a-bundle-opening-on-a-file-heading-opens-with-the-run-pf-line](../../fixtures/prosiform/a-bundle-opening-on-a-file-heading-opens-with-the-run-pf-line),
 [a-bundle-using-both-operators-carries-no-protocol](../../fixtures/prosiform/a-bundle-using-both-operators-carries-no-protocol),

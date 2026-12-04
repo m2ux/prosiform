@@ -18,11 +18,9 @@ The first form bundles one local Markdown entry and its dependencies into a vali
 - **What it is.**
   The guide is the build's own text: plain text, written for a terminal.
 - **Who reads it.**
-  The agent following a bundle reads it. Every bundle opens on the `§ Instructions` heading, with the run-pf line beneath it, as [Bundles](docs/running/bundles.md#the-bundles-opening) states.
+  The agent following a bundle reaches the guide from the [bundle opening](docs/running/bundles.md#the-bundles-opening).
 - **Where its rules stand.**
   The guide is the one home of its rules. No page of this documentation states them.
-- **What an author writes.**
-  A document's bootstrap is one instruction: run `pf` and follow what it prints. The build requires no skill, and any Markdown document declaring `prosiform` is a valid entry.
 - **How it is reached.**
   No option prints the guide, and `pf -h` names the bare command. Bundling arguments naming no entry reference are invalid usage.
 
@@ -210,7 +208,7 @@ This page states the command line alone. The rules for what a source says stand 
 - **Where the bundles go.**
   A run publishes its bundles into a folder of its own, under the folder `-o DIR` names or under the working directory.
 - **The swap.**
-  That folder is swapped in whole, as [Bundles](docs/running/bundles.md#publication) states.
+  [Publication](docs/running/bundles.md#publication) describes the folder swap.
 - **The ledger.**
   `--ledger` adds the run's ledger and its digest to that folder, as [Ledger](docs/running/ledger.md) states.
 - **Standard output carries no bundle.**
@@ -232,7 +230,7 @@ Use exit status to determine the outcome:
 | `3` | output publication or delivery failure, a broken pipe among them |
 | `4` | unexpected internal error |
 
-A failed run publishes nothing, and reading the sources itself is unsupported.
+See [what a failed run writes](docs/running/diagnostics.md#failure). Reading the sources itself is unsupported.
 
 ## Supported environment
 

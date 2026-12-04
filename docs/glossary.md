@@ -63,7 +63,7 @@ The [two-axis example](../example/local-choice-groups/README.md) shows independe
 | **deferral** | An author's statement that a reference is bundled in a run of its own, written `¬`, or `¬↳` against the composition mark. | [Operators](writing/operators.md#what-each-mark-publishes) |
 | **dispatch operator** | An author's statement that a sub-agent follows a link's material, written `⇉`. The run bundles the target on its own. | [Operators](writing/operators.md#what-each-mark-publishes) |
 | **dispatched bundle** | The bundle a run writes for each distinct effective selection of document, fragment and matching named presets its dispatches reach, transitively. | [Dispatch](writing/dispatch.md#what-a-dispatch-changes) |
-| **parallel dispatch mark** | A dispatch a sub-agent follows together with the other parallel dispatches of its section, written `⫽`. | [Operators](writing/operators.md#what-each-mark-publishes) |
+| **parallel dispatch mark** | The `⫽` operator for a dispatch that belongs to a dispatch set. | [Operators](writing/operators.md#what-each-mark-publishes) |
 | **set** | A dispatch set: the `⫽` links in one section's own content, dispatched together in no stated order. | [Dispatch](writing/dispatch.md#dispatch-sets) |
 | **dispatch-set sub-section** | The section a bundle generates for a set of two or more distinct effective selections, headed `⫽ Dispatch Set`, listing each as a bare `⇉` link to its bundle file. | [Dispatch](writing/dispatch.md#dispatch-sets) |
 | **arrow** | A scalar stating no operation, which the run refuses as a link's whole label. | [Operators](writing/operators.md#arrow-labels) |

@@ -117,7 +117,7 @@ Each warning leaves the run published at exit `0`, and the page beside it owns t
 
 Design rules: [Validation and failure contract](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract), [Exit status and JSON diagnostics](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) and [Resource limits](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#resource-limits). The fixture corpus's [catalogues](../../fixtures/README.md#the-catalogues) state the design clause behind each code.
 
-Fixtures include [a-failing-run-publishes-no-bundle](../../fixtures/publication/a-failing-run-publishes-no-bundle),
+The fixtures are [a-failing-run-publishes-no-bundle](../../fixtures/publication/a-failing-run-publishes-no-bundle),
 [a-run-that-fails-in-itself](../../fixtures/diagnostics/a-run-that-fails-in-itself),
 [a-failure-two-hops-from-the-entry-reference](../../fixtures/diagnostics/a-failure-two-hops-from-the-entry-reference),
 [one-json-object-per-diagnostic-line](../../fixtures/diagnostics/one-json-object-per-diagnostic-line),

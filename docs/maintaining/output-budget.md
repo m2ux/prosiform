@@ -2,9 +2,8 @@
 
 This page records a historical measurement against the source revision named below, not a measurement of the current bundler or skill. The figures and diagnostic are retained as evidence; the re-taking commands use the current single-entry grammar, and a fresh run must record its own bundler revision and results.
 
-The `output-bytes` budget defaults to 262,144. The figure is an engineering default, and
-the bundling it has to admit or refuse is the one the proposal used as its evidence:
-the closure of Plan Mode in the `work-planner` skill, 39 documents and 318,018 bytes
+The measurement used an `output-bytes` limit of 262,144 bytes. The proposal's specimen
+was the closure of Plan Mode in the `work-planner` skill, 39 documents and 318,018 bytes
 read whole.
 
 **That bundling is refused by the default.** The complete bundle is **307,209 bytes**,
@@ -22,26 +21,8 @@ about what it reads, and the default admits roughly five sixths of it.
 
 ## The named budgets
 
-`output-bytes` is one of eight budgets a run holds each bundle to, and each fails the
-run rather than truncating it. Four bound what the run reads, three bound how far the
-links lead it, and one bounds what it writes:
-
-| Budget | Bounds |
-| --- | --- |
-| `files` | the source documents a bundle opens |
-| `file-bytes` | the size of any one source |
-| `input-bytes` | the size of every source a bundle reads, together |
-| `nesting` | how deeply one source nests its containers, and its YAML |
-| `targets` | the documents and sections the links discover |
-| `links` | the links and images the selected content writes |
-| `depth` | how many links lie between a target and its entry |
-| `output-bytes` | the size of the bundle the run writes |
-
-
-The [budgets table](../../invocation.md#budgets) gives each default and the rule its figure
-is counted by, and `--budget NAME=VALUE` sets one. A document that declares nothing is
-read no further than its frontmatter, so it counts against no source budget, and
-[Diagnostics](../running/diagnostics.md#budgets) states how a crossing is reported.
+[Invocation](../../invocation.md#budgets) lists the current budgets and defaults.
+[Diagnostics](../running/diagnostics.md#budgets) explains a budget failure.
 
 ## The closure
 

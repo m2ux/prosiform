@@ -35,14 +35,14 @@ A run that hands nothing over produces a bundle set of one. The fixture [a dispa
 
 ## Source
 
-A source is read once and held as bytes, so what the run checked is what it publishes. Its declaration sits in its [**frontmatter**](glossary.md#sources), the YAML block the file opens with, which never reaches the bundle.
+[Sources](writing/sources.md#the-basics) explains how a declaration in [**frontmatter**](glossary.md#sources) affects what the run reads.
 
 ```mermaid
 flowchart LR
   Doc["modes/review.md"]
   Doc -- "links" --> Ask{{"does the target<br/>declare prosiform?"}}
   Ask -- "declares" --> Rules["../rules.md<br/><i>followed</i>"]
-  Ask -. "declares nothing" .-> Outside["../library/guide.md<br/><i>cited, not opened</i>"]
+  Ask -. "declares nothing" .-> Outside["../library/guide.md<br/><i>citation</i>"]
   Doc -- "read once" --> Copy["the run's copy<br/><i>bytes, hash, metadata</i>"]
 ```
 
@@ -52,13 +52,7 @@ In full: [Sources](writing/sources.md).
 
 ## Reference
 
-Most references become a [**dependency**](glossary.md#references): the run pulls the target's content into the bundle and repoints the link at it. An [**operator**](glossary.md#references) is a mark opening a link's text, and three withhold the target from this bundle:
-
-- [**Deferral**](glossary.md#references), `¬`: a later run bundles the target.
-- [**Dispatch**](glossary.md#references), `⇉`: the target is bundled on its own, for a sub-agent.
-- [**Parallel dispatch**](glossary.md#references), `⫽`: the target is handed over with the other `⫽` links of its section.
-
-The fourth mark, `↳`, opens a [**composition directive**](glossary.md#references), whose target is followed.
+[References](writing/references.md) traces which links become [**dependencies**](glossary.md#references). [Operators](writing/operators.md) explains the marks that shape what the run publishes.
 
 ```mermaid
 flowchart LR
@@ -68,7 +62,7 @@ flowchart LR
   Mark -- "nothing" --> Dep["<b>dependency</b><br/><i>content in this bundle</i>"]
   Mark -- "¬" --> Defer["<b>deferral</b><br/><i>a later run</i>"]
   Mark -- "⇉" --> Disp["<b>dispatch</b><br/><i>a bundle of its own</i>"]
-  Mark -- "⫽" --> Par["<b>parallel dispatch</b><br/><i>several at once</i>"]
+  Mark -- "⫽" --> Par["<b>parallel dispatch</b><br/><i>a dispatch-set entry</i>"]
 ```
 
 *Figure 3. A Reference Is Followed, Carried or Withheld.*
@@ -154,41 +148,40 @@ In full: [Destinations](internals/destinations.md).
 flowchart LR
   Link["[⇉ Publish](publish.md)"] -- "withheld from<br/>the bundle carrying it" --> Target["<b>publish.bundle.md</b><br/><i>bundled on its own</i>"]
   Entry["<b>the entry's bundle</b>"] -- "a link names its file" --> Target
-  Target -- "a sub-agent follows it" --> Agent["<b>the other agent</b><br/><i>its own context</i>"]
+  Target -- "has material for" --> Agent["<b>the other agent</b><br/><i>its own context</i>"]
 ```
 
-*Figure 8. Withheld Here, Bundled There, Followed by a Sub-Agent.*
+*Figure 8. A Dispatch Has Its Own Bundle.*
 
 In full: [Dispatch](writing/dispatch.md).
 
 ## Bundle
 
-The run writes its bundle set into one run folder, swapped in whole, as [Bundles](running/bundles.md#publication) states.
+The run folder is the result of [publication](running/bundles.md#publication).
 
 ```mermaid
 flowchart LR
-  New["<b>the new set</b><br/><i>written whole beside</i>"] --> Swap["renamed onto<br/>the run folder's path"]
-  Old["<b>the earlier set</b>"] -. "renamed aside first" .-> Swap
-  Swap --> Done["<b>one set or the other</b><br/><i>never a mixture</i>"]
-  Swap -. "earlier set<br/>could not be removed" .-> Warn["<i>published, with a warning</i>"]
+  Entry["SKILL.bundle.md"] --> Set["bundle set"]
+  Procedure["procedure.bundle.md"] --> Set
+  Set --> Folder["published run folder"]
 ```
 
-*Figure 9. The Whole Set Is Written, Then Swapped In.*
+*Figure 9. Both Bundles Belong to the Same Run.*
 
-`--ledger` adds a [**ledger**](glossary.md#the-act-and-the-artifact) in the same swap, as [Ledger](running/ledger.md) states.
+[Ledger](running/ledger.md) describes a run's optional [**ledger**](glossary.md#the-act-and-the-artifact).
 
 ## Validation
 
-A bundle built and not yet published is a [**candidate**](glossary.md#the-act-and-the-artifact), and every candidate of the set passes [**validation**](glossary.md#checking-and-delivery) before any is published. A failing run reports a [**diagnostic**](glossary.md#checking-and-delivery), with a stable code and an [exit status](../invocation.md#diagnostics).
+[Validation](internals/validation.md) describes the checks on a [**candidate**](glossary.md#the-act-and-the-artifact). [Diagnostics](running/diagnostics.md) explains a refusal.
 
 ```mermaid
 flowchart TB
   Candidate["<b>the candidate</b><br/><i>built, not yet published</i>"] --> Checks{"every invariant<br/>holds?"}
-  Checks -- "yes" --> Publish["<b>published</b><br/><i>exit 0</i>"]
-  Checks -- "no" --> Nothing["<b>nothing written</b><br/><i>diagnostics on stderr, exit 1–4</i>"]
+  Checks -- "yes" --> Publish["bundle is ready"]
+  Checks -- "no" --> Report["diagnostic describes the failure"]
 ```
 
-*Figure 10. A Failure Writes Nothing.*
+*Figure 10. A Candidate Has to Pass Validation.*
 
 In full: [Validation](internals/validation.md) and [Diagnostics](running/diagnostics.md).
 

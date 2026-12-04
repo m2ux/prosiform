@@ -1,10 +1,10 @@
 # Dispatch
 
-How a link hands its target to a sub-agent as a bundle of its own.
+How a link gives its target a bundle of its own.
 
 ## Why
 
-Some links point at material for a different agent, such as a review a sub-agent runs with its own context. A dispatch bundles that material on its own, and the linking bundle says which bundle to hand over.
+Some links point at material for a different agent, such as a review a sub-agent runs with its own context. A dispatch gives that material its own bundle.
 
 ## Example
 
@@ -17,29 +17,29 @@ One step of `modes/review.md` carries the mark, and the run publishes two bundle
 ## The basics
 
 - **Mark.**
-  A link whose text opens with `⇉` and a space is a [**dispatch**](../glossary.md#references): `[⇉ Publish](../protocols/publish.md)`. Its target adds nothing to the bundle carrying the link ([Operators](operators.md#the-basics)).
+  The [dispatch mark](operators.md#the-basics) identifies a [**dispatch**](../glossary.md#references), as in `[⇉ Publish](../protocols/publish.md)`.
 - **Dispatched bundle.**
   The run writes a [**dispatched bundle**](../glossary.md#references) for the target into the same run folder, as if the target had been asked for on its own.
 - **Link.**
-  The published link names the bundle to hand over ([Operators](operators.md#what-each-mark-publishes)).
+  [Operators](operators.md#what-each-mark-publishes) shows the published form of the link.
 
 ```mermaid
 sequenceDiagram
   participant A as agent
   participant P as pf
   participant S as sub-agent
-  Note over P: one run writes the entry's bundle and the dispatched bundle into one run folder
-  P-->>A: the entry's bundle, whose ⇉ link points at the dispatched bundle's file
-  A->>S: the path of the dispatched bundle
-  S->>S: follows the dispatched bundle
+  A->>P: runs pf on the entry
+  Note over P: writes two bundles into one run folder
+  P-->>A: entry bundle with a link to the dispatched bundle
+  Note over S: separate context for the dispatched work
 ```
 
-*Figure 1. One Run, Two Bundles, One Hand-Over.*
+*Figure 1. One Run Prepares Two Bundles for Separate Contexts.*
 
 - **Condition.**
   The mark states no condition. One the author writes stays in the prose around the link.
 - **Sets.**
-  `⫽` links are dispatched together, as a [**set**](../glossary.md#references) ([Dispatch sets](#dispatch-sets)).
+  See [Dispatch sets](#dispatch-sets) for links marked `⫽`.
 - **Chains.**
   A dispatched bundle's own dispatches are further bundles in the same run folder, as far as [Depth and cycles](#depth-and-cycles) allows.
 
@@ -51,7 +51,7 @@ sequenceDiagram
 
 - The run follows its dispatches transitively and bundles each distinct effective [**selection**](../glossary.md#selection-and-arrangement) once. Every dispatch naming that selection names its one bundle file, whose name and preset qualifier [Bundles](../running/bundles.md#derived-names) defines.
 - An effective selection is the canonical document, the fragment, and the named [**presets**](../glossary.md#sources) of the target that the link's title matches.
-- Two dispatches of one destination selecting different named presets produce two bundles, even where the presets' settings agree. Reordered, repeated, differently cased and unknown tags name the same effective selection and share its bundle ([two-preset-selections-of-one-target](../../fixtures/dispatch/two-preset-selections-of-one-target)).
+- Two dispatches of one destination selecting different named presets produce two bundles, even where the presets' settings agree ([two-preset-selections-of-one-target](../../fixtures/dispatch/two-preset-selections-of-one-target)). [Presets](presets.md#title-grammar) states how tags select those names.
 
 - A dispatched bundle is held to every rule an entry's bundle is, and to the [budgets](../../invocation.md#budgets) on its own. A link in it resolves as [Sources](sources.md#the-basics) states, and a deferred link contributes nothing.
 - The entry fixes the substitution settings of the whole run, and each dispatched bundle follows them, a dispatch back into the entry's own source among them ([Substitution](substitution.md#scope), [Shared profile binding](substitution.md#shared-profile-binding)).
@@ -167,7 +167,7 @@ The design's [Link classification and resource handling](https://github.com/m2ux
 [a-set-of-one-target-publishes-as-an-inline-dispatch](../../fixtures/parallel-dispatch/a-set-of-one-target-publishes-as-an-inline-dispatch),
 and [a-parallel-link-in-a-heading-of-a-set-of-one-publishes-as-a-dispatch](../../fixtures/parallel-dispatch/a-parallel-link-in-a-heading-of-a-set-of-one-publishes-as-a-dispatch).
 
-Other fixtures include [a-set-in-a-level-six-section-is-refused](../../fixtures/parallel-dispatch/a-set-in-a-level-six-section-is-refused),
+Other fixtures are [a-set-in-a-level-six-section-is-refused](../../fixtures/parallel-dispatch/a-set-in-a-level-six-section-is-refused),
 [a-chain-of-two-dispatches](../../fixtures/dispatch/a-chain-of-two-dispatches),
 [a-chain-of-three-dispatches](../../fixtures/dispatch/a-chain-of-three-dispatches),
 [a-fourth-dispatch-warns](../../fixtures/dispatch/a-fourth-dispatch-warns),

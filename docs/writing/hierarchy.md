@@ -158,7 +158,7 @@ The design's [File-scoped hierarchy](https://github.com/m2ux/prosiform/blob/d7e8
 [a-link-a-file-does-not-bundle-stays-its-content](../../fixtures/grouping/a-link-a-file-does-not-bundle-stays-its-content),
 and [an-intermediate-group-nests-inside-its-parent](../../fixtures/grouping/an-intermediate-group-nests-inside-its-parent).
 
-Other fixtures include [a-group-its-own-member-places-stands-at-the-top-level](../../fixtures/grouping/a-group-its-own-member-places-stands-at-the-top-level),
+Other fixtures are [a-group-its-own-member-places-stands-at-the-top-level](../../fixtures/grouping/a-group-its-own-member-places-stands-at-the-top-level),
 [a-group-placed-by-a-document-in-two-groups](../../fixtures/grouping/a-group-placed-by-a-document-in-two-groups),
 [a-nested-group-pushing-a-heading-past-the-sixth-fails](../../fixtures/grouping/a-nested-group-pushing-a-heading-past-the-sixth-fails),
 [a-section-holding-only-merged-sections-opens-no-member-subsection](../../fixtures/grouping/a-section-holding-only-merged-sections-opens-no-member-subsection),

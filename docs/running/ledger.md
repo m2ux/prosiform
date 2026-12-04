@@ -156,7 +156,7 @@ Verification states nothing about who wrote the ledger: the caller trusts the se
 
 Design rules: [Build ledger](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger), [What the ledger records](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#what-the-ledger-records), [Outside the ledger](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#outside-the-ledger) and [Verification](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#verification). The [ledger schema](../../fixtures/ledger.schema.json) admits each field a ledger writes, and a test holds the [build-ledger example](../../example/build-ledger/README.md)'s ledger to the schema and to the files the run writes.
 
-Fixtures include [a-requested-ledger-is-published-with-its-digest](../../fixtures/ledger/a-requested-ledger-is-published-with-its-digest),
+The fixtures are [a-requested-ledger-is-published-with-its-digest](../../fixtures/ledger/a-requested-ledger-is-published-with-its-digest),
 [a-ledger-leaves-the-bundles-unchanged](../../fixtures/ledger/a-ledger-leaves-the-bundles-unchanged),
 [a-failing-run-publishes-no-ledger](../../fixtures/ledger/a-failing-run-publishes-no-ledger),
 [a-check-run-writes-the-ledger-to-standard-output](../../fixtures/ledger/a-check-run-writes-the-ledger-to-standard-output),

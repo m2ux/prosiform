@@ -93,7 +93,7 @@ The design states these rules under [Link classification and resource handling](
 [a-relative-resource-warns](../../fixtures/traversal/a-relative-resource-warns),
 and [an-image-naming-a-local-document](../../fixtures/resource/an-image-naming-a-local-document).
 
-Other fixtures include [a-bundle-naming-no-resource-does-not-warn](../../fixtures/resource/a-bundle-naming-no-resource-does-not-warn),
+Other fixtures are [a-bundle-naming-no-resource-does-not-warn](../../fixtures/resource/a-bundle-naming-no-resource-does-not-warn),
 [whole-document](../../fixtures/identity/whole-document),
 [an-empty-fragment](../../fixtures/normalization/an-empty-fragment),
 [section-to-the-next-sibling](../../fixtures/extraction/section-to-the-next-sibling),

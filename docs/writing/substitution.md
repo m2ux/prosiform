@@ -193,7 +193,7 @@ The design states these rules in [Link classification and resource handling](htt
 [a-pair-one-reference-selects-reaches-every-section](../../fixtures/inclusion/a-pair-one-reference-selects-reaches-every-section),
 and [two-references-disagreeing-about-a-subst-key-are-refused](../../fixtures/inclusion/two-references-disagreeing-about-a-subst-key-are-refused).
 
-Other fixtures include [document-scope-stays-local](../../fixtures/run-substitution-scope/document-scope-stays-local),
+Other fixtures are [document-scope-stays-local](../../fixtures/run-substitution-scope/document-scope-stays-local),
 [an-entry-stub-redirects-a-link-two-dispatches-below](../../fixtures/inclusion/an-entry-stub-redirects-a-link-two-dispatches-below),
 [check-mode](../../fixtures/run-substitution-scope/check-mode),
 [empty-run-choice](../../fixtures/run-substitution-scope/empty-run-choice),

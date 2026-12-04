@@ -44,7 +44,7 @@ flowchart LR
 
 ### Capture
 
-The run keeps each source's path, bytes, hash and metadata together, and rechecks each before [**publication**](../glossary.md#checking-and-delivery). A source that changed fails the run, and a failed run writes nothing. Only regular files are sources, on a path carrying no symbolic link.
+The run keeps each source's path, bytes, hash and metadata and rechecks each before [**publication**](../glossary.md#checking-and-delivery). A changed source causes a [failure](../running/diagnostics.md#failure). Only regular files on paths without symbolic links serve as sources.
 
 ### The working directory
 
@@ -129,7 +129,7 @@ The design states these rules under [Explicitly linked source structure](https:/
 [a-silent-target-above-is-text](../../fixtures/inclusion/a-silent-target-above-is-text),
 and [a-second-reference-to-one-document](../../fixtures/traversal/a-second-reference-to-one-document).
 
-Other fixtures include [an-entry-above-the-working-directory](../../fixtures/confinement/an-entry-above-the-working-directory),
+Other fixtures are [an-entry-above-the-working-directory](../../fixtures/confinement/an-entry-above-the-working-directory),
 [root-relative-entry-reference](../../fixtures/normalization/root-relative-entry-reference),
 [a-drive-path](../../fixtures/normalization/a-drive-path),
 [a-protocol-relative-url](../../fixtures/normalization/a-protocol-relative-url),

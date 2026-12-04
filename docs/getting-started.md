@@ -68,7 +68,7 @@ Every change carries a test that fails without it.
 A name says what the thing is, not how it is built.
 ```
 
-Each file opens with a YAML block between two `---` lines, carrying `prosiform: {}`. That line is the file's [**declaration**](glossary.md#day-one-terms), saying the file belongs in a bundle. `pf` follows a link only into a file that declares ([Sources](writing/sources.md)). The block's other lines mean nothing to `pf`.
+Each file opens with a YAML block between two `---` lines, carrying `prosiform: {}`. That line is its [**declaration**](glossary.md#day-one-terms). [Sources](writing/sources.md#the-basics) describes which linked files a run carries.
 
 Run `pf` from the folder holding the files, naming the file to start from, the run's [**entry**](glossary.md#day-one-terms):
 
@@ -124,8 +124,8 @@ Every change carries a test that fails without it.
 A name says what the thing is, not how it is built.
 ```
 
-- **It opens on `§ Instructions`.**
-  Every bundle does, and the line beneath is for the agent given the bundle. Run with no arguments, `pf` prints a [**guide**](glossary.md#the-act-and-the-artifact) written for that agent.
+- **The first heading from the skill is `Review`.**
+  It follows the [bundle opening](running/bundles.md#the-bundles-opening).
 - **Each file arrives once, under its own title,** without its YAML block.
 - **Each link points inside the bundle.**
   `procedure.md` became `#procedure`, and `rules.md` became `#rules`.
@@ -139,17 +139,16 @@ sequenceDiagram
   A->>P: runs pf SKILL.md, naming the entry
   P->>P: follows the links from SKILL.md to the other two sources
   P->>F: writes SKILL.bundle.md
-  G->>F: reads the bundle and opens no other file
-  G->>P: runs pf with no arguments
+  G->>F: opens SKILL.bundle.md
+  G->>P: requests the guide
   P-->>G: prints the guide
 ```
 
-*Figure 1. The Agent Given the Bundle Opens No Other File.*
+*Figure 1. From Three Source Files to One Bundle.*
 
-- **`-o` moves the output.**
-  `pf -o out SKILL.md` writes the run folder into `out`, making it if absent. [Invocation](../invocation.md) lists every option.
-- **A failed run writes nothing.**
-  It prints what is wrong and where, and [Diagnostics](running/diagnostics.md) explains each message.
+- **Try a different output folder.**
+  `pf -o out SKILL.md` writes this example into `out`. [Invocation](../invocation.md#options) lists the options.
+- **If the run fails, see [Diagnostics](running/diagnostics.md).**
 
 ## One section link
 
@@ -182,7 +181,7 @@ Every change carries a test that fails without it.
 
 ## One dispatch
 
-A second agent can take one part of a skill and read nothing else. A mark on a link asks for that: open the link's text with `⇉` and a space. The mark is U+21C9 RIGHTWARDS PAIRED ARROWS: copy it from this page or a source, or type it with the editor's or system's Unicode input. In `SKILL.md`, step 1 becomes:
+Give the review procedure a bundle of its own with the [dispatch mark](writing/operators.md#the-basics). The mark is U+21C9 RIGHTWARDS PAIRED ARROWS. Copy it from this page or type it with your editor's Unicode input. In `SKILL.md`, step 1 becomes:
 
 ```markdown
 1. Follow the [⇉ procedure](procedure.md).
@@ -211,11 +210,10 @@ Review a change before it merges.
 2. Report what you found.
 ```
 
-- **The marked link carries nothing into the first bundle.**
-- **What the link names is bundled on its own.**
-  `procedure.bundle.md` is the bundle `pf procedure.md` writes: it opens on `§ Instructions`, then holds the procedure and the one rule it links, as above.
-- **A second agent follows the second bundle.**
-  The guide tells the first agent how to hand it on.
+- **The Review bundle holds the task.**
+  The Procedure and Rules headings are in `procedure.bundle.md`.
+- **The Procedure bundle matches a run of `pf procedure.md`.**
+  Compare its opening with [Bundles](running/bundles.md#the-bundles-opening).
 
 [Operators](writing/operators.md) lists every mark, and [Dispatch](writing/dispatch.md) states what a marked link changes.
 
