@@ -4,7 +4,7 @@
 
 MarkSpec turns a tag into a GitHub Release through validation, artifact builds, checksums, and draft promotion. Its runbook covers stable releases, release candidates, and hotfixes. Prosiform can use the same sequence with one Python wheel and keep its corpus-based version decision. [MarkSpec runbook and workflow](README.md#links)
 
-The distribution channel is GitHub Releases. Start with one Python wheel tested on the documented Linux and macOS platforms. The [initiative](initiative-body.md) carries the delivery breakdown for stable releases, public candidates, and maintenance hotfixes.
+The distribution channel is GitHub Releases. The Python wheel is tested on Linux and macOS. The Debian package is tested on Debian 13 and Ubuntu 26.04. The [initiative](initiative-body.md) carries the delivery breakdown.
 
 The completed MVP release initiative established the tagging procedure. Open epic #534 owns distribution of a future Rust build and depends on Rust differential conformance. Track Python distribution as its own small body of work, linked to #534 for reuse when Rust is ready. [Prior planning](README.md#links)
 
@@ -27,10 +27,19 @@ The completed MVP release initiative established the tagging procedure. Open epi
 
 ## Preview and maintenance releases
 
-- A candidate tag `python/vX.Y.Z-rc.N` maps to Python package version `X.Y.ZrcN`. The release identifies the candidate commit’s corpus evidence and uses GitHub’s prerelease flag. The stable release is cut using its own merge and paired tags.
+- A candidate tag `python/vX.Y.Z-rc.N` maps to Python package version `X.Y.ZrcN` and Debian package version `X.Y.Z~rc.N-1`. Both formats report the same prerelease build. The release identifies the candidate commit's corpus evidence and uses GitHub’s prerelease flag. The stable release is cut using its own merge and paired tags.
 - A maintenance patch begins at the affected stable tag. The patch merge passes the affected line’s corpus. The notes compare against the preceding release on that line. The public release keeps Latest on the newer stable line and records an applicable forward-port to `main`.
 - A tag-triggered workflow runs the definition available at the tagged revision. If the maintenance base predates required release machinery, include the minimum release tooling changes in the reviewed patch branch and verify the final tag’s exact SHA.
 - Candidate and maintenance rehearsals exercise the respective gate, build, and publication payload with a controlled release endpoint. This covers the mode-specific changes without requiring an artificial public preview or hotfix.
+
+## Debian package
+
+The Debian package uses the reviewed release wheel and private copies of the hash-checked pure Python libraries from the lock. The supported distributions offer older Markdown parser packages than the runtime pin, so distro package versions would give the wheel and Debian build different parsing inputs. The distribution provides Python under the package's `python3 (>= 3.13)` dependency. [Debian Python policy](https://www.debian.org/doc/packaging-manuals/python-policy/) · [Debian 13 packages](https://packages.debian.org/trixie/python/) · [Ubuntu Markdown parser versions](https://packages.ubuntu.com/markdown)
+
+- **Package identity.** A stable `X.Y.Z` build yields `prosiform_X.Y.Z-1_all.deb` and installs `pf` through apt. The package bundles the pure Python YAML implementation. The corpus on each supported distribution checks that this payload meets the same contract as the wheel.
+- **Build and promotion.** The stable workflow puts the exact wheel and Debian package in one artifact with a checksum manifest covering both. Linux and macOS verify the wheel. Clean Debian 13 and Ubuntu 26.04 runs verify apt installation, the reported version, fresh output and removal. The publisher checks the names, digests and completeness of all three files before promotion.
+- **User verification.** The install guide verifies the selected download against its entry in the shared manifest so a caller can use either format. The public pilot downloads both packages, verifies their digests and runs the Debian install from the public page.
+- **Support.** Debian 13 ships Python 3.13 and Ubuntu 26.04 ships Python 3.14. Their distribution Python runs the app's private, locked libraries. [Debian 13 Python](https://packages.debian.org/trixie/python/python3) · [Ubuntu 26.04 Python](https://packages.ubuntu.com/resolute/python3)
 
 ## First-release proof
 

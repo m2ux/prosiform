@@ -1,32 +1,35 @@
 ## Overview
 
-A maintainer can publish a Python prerelease with candidate-specific package metadata and corpus evidence. Callers can identify it as a preview while the current stable release remains Latest.
+GitHub Releases publishes a Debian package alongside the Python wheel. Callers on Debian 13 and Ubuntu 26.04 can verify the download and install `pf` with apt.
 
 ## Problem
 
-The stable tag and version checks know only final versions. Preview artifacts need an independent identity and a stable changelog baseline.
+The stable release distributes a verified wheel. Debian and Ubuntu users who want apt to own installation and removal need a Debian package that carries the same Prosiform build.
 
 ## Proposal
 
-- **Give candidate builds a prerelease identity.**
-  Bind a Python candidate tag to its normalized package version and to corpus evidence from that candidate. Run Checks on the exact candidate commit; the stable path keeps its own pair and verification.
-- **Publish the preview with clear release notes.**
-  Use GitHub’s prerelease flag and the lower stable baseline. Document the candidate branch and how a final release is cut.
+- **Package the reviewed build for apt.**
+  Use the exact release wheel and locked runtime libraries in a private installation. Use the distribution's Python 3.13 or newer.
+- **Publish a verified package set.**
+  Build the wheel and Debian package together, verify both against the checksum manifest, and require an apt installation check on each supported distribution before promotion.
+- **Exercise the first public download.**
+  Document the checks and apt command, then verify both formats on the first release that carries the package set.
 
 ## Work Breakdown
 
 | Task | Description | Coverage | Depends on | Joins | Lane | Done |
 | --- | --- | --- | --- | --- | --- | --- |
-| [W01](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-12-04-prosiform-release-process/e02/w01.md) | Publish verified prerelease wheels from candidate tags | AC1, AC2, AC3 | [E01:W02](https://github.com/m2ux/prosiform/issues/937) | | | |
-| [W02](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-12-04-prosiform-release-process/e02/w02.md) | Document candidates and the stable follow-up | AC4 | W01 | | | |
+| [W01](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-12-04-prosiform-release-process/e02/w01.md) | Build and test an apt-installable Debian package | AC1 | [E01:W02](https://github.com/m2ux/prosiform/issues/937) | | | |
+| [W02](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-12-04-prosiform-release-process/e02/w02.md) | Publish the checked wheel and Debian package together | AC2, AC3 | W01 | | | |
+| [W03](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-12-04-prosiform-release-process/e02/w03.md) | Verify the first public wheel and Debian package release | AC4 | W02 | | | |
 
 ## Acceptance Criteria
 
-- [ ] **AC1.** A candidate tag resolves to a wheel reporting its normalized prerelease version, as the candidate tag and install tests show.
-- [ ] **AC2.** The publication gate ties the candidate to its own passing Checks run and contract evidence, as the candidate-gate tests show.
-- [ ] **AC3.** The workflow marks the candidate as a prerelease and leaves Latest on the stable line, as the candidate publication tests show.
-- [ ] **AC4.** The versioning guide gives the candidate cut, evidence, and stable follow-up procedure, as a walkthrough against the candidate rehearsal shows.
+- [ ] **AC1.** The Debian package built from the reviewed wheel installs through apt, reports the wheel's version, passes the contract corpus and removes its installed files on Debian 13 and Ubuntu 26.04, as clean distribution runs show.
+- [ ] **AC2.** Stable publication requires the same wheel and Debian package that passed their install checks and a matching shared checksum manifest, as the hosted rehearsal and publication gate tests show.
+- [ ] **AC3.** Release notes and Getting Started lead to both verified formats, as a walkthrough of the wheel and apt procedures shows.
+- [ ] **AC4.** The first stable release with both formats serves the checked bytes and its public Debian download installs and bundles a fresh example, as the saved release readback and clean apt receipt show.
 
 ## References
 
-- **R1.** [Planning record](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-12-04-prosiform-release-process) — the release design, work items, and goal trace.
+- **R1.** [Planning record](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-12-04-prosiform-release-process) — scope, package design and goal trace.
