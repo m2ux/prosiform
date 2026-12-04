@@ -11,6 +11,7 @@ Show maintainers how to prepare, verify and tag a candidate, then cut the stable
 | Artifact | What it holds |
 | --- | --- |
 | [W02 work item](w02.md) | Maintainer guide scope and walkthrough criteria |
+| [Validation](validation.md) | Operator walkthrough and documentation checks |
 
 ## Links
 
