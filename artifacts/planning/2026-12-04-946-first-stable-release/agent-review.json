@@ -1,0 +1,15 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/946",
+    "head": "b10c44dc2df1dc40b5836256a1d0d909b075f686",
+    "base": "46ca1baab5fcddfba3778699e4e8a3bfc21d1c76",
+    "base_ref": "main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-04-946-first-stable-release/agent-review.json",
+    "reviewer": "Codex integration coordinator",
+    "reviewed_at": "2026-12-04T15:49:53Z",
+    "scope": "Reviewed the complete README and Getting Started diff, the links from the repository to the release list and latest stable release, the checksum prerequisite for installation, the clean Python environment, and the documented bundle result. The integration tree matches the tested W02 task. The indexed integration diff has two documentation files and zero affected executable flows.",
+    "criteria": "AC1 has a published stable release with the exact source and contract identity and verified asset set. AC2 has an anonymous download, checksum verification, clean wheel install and bundle run outside a checkout. AC3 has a fresh public-wheel walkthrough of the Getting Started instructions, including an exact comparison of the expected example output.",
+    "validation": "The tag-triggered Release Python run passed Linux and macOS wheel smoke and stable promotion. The public and rehearsal assets match byte for byte. W02 documentation checks and hosted Checks passed. Full integration Checks passed at https://github.com/m2ux/prosiform/actions/runs/47368439446. The exact integration diff passes git diff --check.",
+    "findings": []
+  }
+]
