@@ -13,6 +13,7 @@ This unit carries AC3–AC5. The tag and wheel checks are available on the epic 
 | Artifact | What it holds |
 | --- | --- |
 | [W02](w02.md) | Declared files, design, and required tests |
+| [Validation](validation.md) | Publication behavior and hosted wheel rehearsal |
 
 ## Links
 
