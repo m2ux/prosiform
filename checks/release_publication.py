@@ -1,4 +1,4 @@
-"""Publish the checked packages and checksum manifest as a stable GitHub Release."""
+"""Publish verified stable or candidate packages to GitHub."""
 
 import argparse
 import hashlib
@@ -10,7 +10,9 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
 
+from debian_package import debian_version
 from documents import BLOCK_READER
+from releases import candidate_version
 
 STABLE_TAG = re.compile(r"python/v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 CHECKSUMS = "SHA256SUMS.txt"
@@ -56,27 +58,71 @@ def git(*arguments: str) -> str:
     ).stdout.strip()
 
 
-def checked_run(repository: str, commit: str) -> str:
-    """Require the latest Checks run for the exact push to main to have passed."""
-    query = urlencode({"event": "push", "branch": "main", "head_sha": commit})
-    runs = records(
-        f"repos/{repository}/actions/workflows/checks.yml/runs?{query}",
-        ".workflow_runs[]",
-    )
-    run = max(
-        (
-            entry
-            for entry in runs
-            if entry["head_sha"] == commit
-            and entry["head_branch"] == "main"
-            and entry["event"] == "push"
-        ),
+def checked_run(
+    repository: str, commit: str, tag: str = "", *, receipt_url: str | None = None
+) -> str:
+    """Require passing Checks on the exact main push or candidate branch dispatch."""
+    candidate = candidate_version(tag) is not None
+    branch = f"release/{tag.removeprefix('python/')}" if candidate else "main"
+    event = "workflow_dispatch" if candidate else "push"
+    query = urlencode({"event": event, "branch": branch, "head_sha": commit})
+    runs = [
+        entry
+        for entry in records(
+            f"repos/{repository}/actions/workflows/checks.yml/runs?{query}",
+            ".workflow_runs[]",
+        )
+        if entry["head_sha"] == commit
+        and entry["head_branch"] == branch
+        and entry["event"] == event
+    ]
+    latest = max(
+        runs,
         key=lambda entry: (entry["run_number"], entry["run_attempt"]),
         default=None,
     )
-    if run is None or run["status"] != "completed" or run["conclusion"] != "success":
-        raise Refused(f"the latest Checks run for main at {commit} has not passed")
-    return str(run["html_url"])
+    if (
+        latest is None
+        or latest["status"] != "completed"
+        or latest["conclusion"] != "success"
+    ):
+        raise Refused(f"the latest Checks run for {branch} at {commit} has not passed")
+    if candidate:
+        require_candidate_corpus(repository, commit, latest)
+        if receipt_url is not None and receipt_url != latest["html_url"]:
+            receipts = [run for run in runs if run["html_url"] == receipt_url]
+            if len(receipts) != 1:
+                raise Refused("the candidate Checks receipt does not name its dispatch")
+            require_candidate_corpus(repository, commit, receipts[0])
+    return str(latest["html_url"])
+
+
+def require_candidate_corpus(repository: str, commit: str, run: Record) -> None:
+    """Confirm the selected dispatch attempt actually ran the corpus-bearing check."""
+    jobs = records(
+        f"repos/{repository}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs",
+        ".jobs[]",
+    )
+    if (
+        run["status"] != "completed"
+        or run["conclusion"] != "success"
+        or not any(
+            job["name"] == "Checks"
+            and job["head_sha"] == commit
+            and job["status"] == "completed"
+            and job["conclusion"] == "success"
+            and any(
+                step["name"] == "Run the checks"
+                and step["status"] == "completed"
+                and step["conclusion"] == "success"
+                for step in job["steps"]
+            )
+            for job in jobs
+        )
+    ):
+        raise Refused(
+            "candidate Checks receipt is missing a successful Run the checks step"
+        )
 
 
 def version(tag: str) -> Version | None:
@@ -90,9 +136,12 @@ def version(tag: str) -> Version | None:
 
 def previous_tag(tag: str, releases: list[Record], tags: list[str]) -> str | None:
     """Prefer a lower published stable release and fall back to a lower Git tag."""
-    current = version(tag)
+    candidate = candidate_version(tag)
+    current = version(
+        tag if candidate is None else f"python/v{candidate.partition('rc')[0]}"
+    )
     if current is None:
-        raise Refused(f"{tag} is not a stable Python tag")
+        raise Refused(f"{tag} is not a Python release tag")
     published = [
         release["tag_name"]
         for release in releases
@@ -128,11 +177,13 @@ def merged_release_pr(repository: str, tag: str, commit: str) -> Record:
 
 
 def release_binding(repository: str, contract: str, commit: str) -> tuple[str, str]:
-    """The source and contract links recorded in the release body."""
+    """Bind the release to its source and tagged contract or candidate fixtures."""
     url = f"https://github.com/{repository}"
     return (
         f"Source: [`{commit[:12]}`]({url}/commit/{commit})",
-        f"Contract: [`{contract}`]({url}/tree/{contract})",
+        f"Contract: [`{contract}`]({url}/tree/{contract})"
+        if contract
+        else f"Candidate corpus: [fixtures]({url}/tree/{commit}/fixtures)",
     )
 
 
@@ -164,14 +215,31 @@ def curated_notes(body: str) -> str:
 
 
 def package_names(tag: str) -> tuple[str, str]:
-    """Name the wheel and Debian package for a validated stable Python tag."""
-    number = tag.removeprefix("python/v")
-    return f"prosiform-{number}-py3-none-any.whl", f"prosiform_{number}-1_all.deb"
+    """Name both package formats for a validated Python tag."""
+    number = candidate_version(tag) or tag.removeprefix("python/v")
+    return (
+        f"prosiform-{number}-py3-none-any.whl",
+        f"prosiform_{debian_version(number)}_all.deb",
+    )
+
+
+def candidate_notes(tag: str) -> str:
+    """Read the release notes from the candidate's verified annotated tag."""
+    record = git(
+        "for-each-ref",
+        "--format=%00%(contents)%00%(contents:signature)",
+        f"refs/tags/{tag}",
+    )
+    body, _, signature = record.removeprefix("\0").partition("\0")
+    notes = body.rstrip().removesuffix(signature).strip("\n")
+    if not notes.strip():
+        raise Refused("the annotated candidate tag needs release notes")
+    return notes
 
 
 def release_notes(
     repository: str,
-    pull: Record,
+    pull: Record | None,
     checks_url: str,
     tag: str,
     contract: str,
@@ -179,13 +247,18 @@ def release_notes(
     baseline: str | None,
 ) -> str:
     """Put the release links and install instructions before the authored Markdown."""
-    notes = curated_notes(pull.get("body") or "")
+    validation = f"[Checks]({checks_url})"
+    if pull is None:
+        notes = candidate_notes(tag)
+    else:
+        notes = curated_notes(pull.get("body") or "")
+        validation = f"[release PR]({pull['html_url']}) and {validation}"
     repository_url = f"https://github.com/{repository}"
     wheel, deb = package_names(tag)
     guide = f"{repository_url}/blob/{commit}/docs/getting-started.md#install"
     result = [
         *release_binding(repository, contract, commit),
-        f"Validation: [release PR]({pull['html_url']}) and [Checks]({checks_url})",
+        f"Validation: {validation}",
     ]
     if baseline:
         result.append(
@@ -223,13 +296,24 @@ def draft_notes(release: Record, tag: str, binding: tuple[str, str]) -> str:
     body, _, _ = notes.rpartition(NOTES_MARKER)
     if (
         not release["draft"]
-        or release["prerelease"]
+        or release["prerelease"] != (candidate_version(tag) is not None)
         or release["tag_name"] != tag
         or not set(binding).issubset(body.splitlines())
         or notes != freeze_notes(body)
     ):
         raise Refused("the existing draft differs from the validated release")
     return notes
+
+
+def candidate_receipt(notes: str) -> str:
+    """Read the Checks receipt in the generated preamble of a candidate draft."""
+    line = notes.splitlines()[2:3]
+    match = (
+        re.fullmatch(r"Validation: \[Checks\]\(([^)]+)\)", line[0]) if line else None
+    )
+    if match is None:
+        raise Refused("the candidate release notes are missing the Checks receipt")
+    return match[1]
 
 
 def asset_digest(path: Path) -> str:
@@ -259,8 +343,8 @@ def local_assets(folder: Path, tag: str) -> dict[str, str]:
 
 
 def verify_refs(repository: str, tag: str, contract: str, commit: str) -> None:
-    """Require both remote tags to retain their validated annotated objects."""
-    for ref in (tag, contract):
+    """Require the remote release tags to retain their validated annotated objects."""
+    for ref in (tag, contract) if contract else (tag,):
         local = git("rev-parse", f"refs/tags/{ref}")
         if git("rev-parse", f"refs/tags/{ref}^{{commit}}") != commit:
             raise Refused(f"{ref} does not name the checked commit {commit}")
@@ -303,7 +387,7 @@ def verify_published(
     """Read back the published release's identity, source, contract and assets."""
     if (
         release["draft"]
-        or release["prerelease"]
+        or release["prerelease"] != (candidate_version(tag) is not None)
         or release["tag_name"] != tag
         or not set(binding).issubset((release["body"] or "").splitlines())
         or missing_assets(endpoint, release, expected)
@@ -321,26 +405,42 @@ def publish(
     folder: Path,
 ) -> str:
     """Complete the matching draft or verify an already-published release."""
+    candidate = candidate_version(tag) is not None
     current = version(tag)
-    if current is None:
-        raise Refused(f"{tag} is not a stable Python tag")
+    if not candidate and current is None:
+        raise Refused(f"{tag} is not a Python release tag")
+    if candidate == bool(contract):
+        raise Refused(
+            "stable publication requires a contract tag and candidates carry none"
+        )
     expected = local_assets(folder, tag)
     verify_refs(repository, tag, contract, commit)
     endpoint = f"repos/{repository}/releases"
     releases = records(f"{endpoint}?per_page=100")
     matches = [release for release in releases if release["tag_name"] == tag]
-    if len(matches) > 1 or any(release["prerelease"] for release in matches):
-        raise Refused(f"{tag} does not identify a unique stable release")
+    if len(matches) > 1 or any(
+        release["prerelease"] != candidate for release in matches
+    ):
+        raise Refused(f"{tag} does not identify a unique release of the expected kind")
     binding = release_binding(repository, contract, commit)
     release = matches[0] if matches else None
     if release is not None and not release["draft"]:
+        if candidate:
+            checked_run(
+                repository,
+                commit,
+                tag,
+                receipt_url=candidate_receipt(release["body"] or ""),
+            )
         return verify_published(endpoint, release, tag, binding, expected)
 
     if release is None:
         baseline = previous_tag(
             tag, releases, git("tag", "--list", "python/*").splitlines()
         )
-        pull = merged_release_pr(repository, tag, commit)
+        if candidate:
+            checked_run(repository, commit, tag, receipt_url=checks_url)
+        pull = None if candidate else merged_release_pr(repository, tag, commit)
         notes = freeze_notes(
             release_notes(
                 repository,
@@ -361,11 +461,15 @@ def publish(
                 "name": tag,
                 "body": notes,
                 "draft": True,
+                **({"prerelease": True, "make_latest": "false"} if candidate else {}),
             },
         )
         if release["body"] != notes:
             raise Refused("the saved draft differs from the generated release notes")
     notes = draft_notes(release, tag, binding)
+    receipt = candidate_receipt(notes) if candidate else None
+    if receipt is not None:
+        checked_run(repository, commit, tag, receipt_url=receipt)
     for name in missing_assets(endpoint, release, expected):
         gh("release", "upload", tag, str(folder / name), "--repo", repository)
     if missing_assets(endpoint, release, expected):
@@ -373,26 +477,34 @@ def publish(
     verify_refs(repository, tag, contract, commit)
     releases = records(f"{endpoint}?per_page=100")
     if not any(
-        candidate["id"] == release["id"]
-        and candidate["tag_name"] == tag
-        and candidate["draft"]
-        and not candidate["prerelease"]
-        for candidate in releases
+        draft["id"] == release["id"]
+        and draft["tag_name"] == tag
+        and draft["draft"]
+        and draft["prerelease"] == candidate
+        for draft in releases
     ):
         raise Refused("the release draft changed identity before promotion")
-    later = any(
+    latest = current is not None and not any(
         number > current
-        for candidate in releases
-        if not candidate["draft"]
-        and not candidate["prerelease"]
-        and (number := version(candidate["tag_name"]))
+        for other in releases
+        if not other["draft"]
+        and not other["prerelease"]
+        and (number := version(other["tag_name"]))
     )
     identity = f"{endpoint}/{release['id']}"
-    checked_run(repository, commit)
+    if candidate:
+        checked_run(repository, commit, tag, receipt_url=receipt)
+    else:
+        checked_run(repository, commit)
     api(
         identity,
         method="PATCH",
-        data={"draft": False, "body": notes, "make_latest": str(not later).lower()},
+        data={
+            "draft": False,
+            "body": notes,
+            "make_latest": str(latest).lower(),
+            **({"prerelease": True} if candidate else {}),
+        },
     )
     verify_refs(repository, tag, contract, commit)
     saved = api(identity)
@@ -408,14 +520,14 @@ def main() -> int:
     parser.add_argument("--repository", required=True)
     parser.add_argument("--commit", required=True)
     parser.add_argument("--tag")
-    parser.add_argument("--contract")
+    parser.add_argument("--contract", default="")
     parser.add_argument("--checks-url")
     parser.add_argument("--assets", type=Path)
     options = parser.parse_args()
     try:
         if options.step == "check":
-            print(checked_run(options.repository, options.commit))
-        elif all((options.tag, options.contract, options.checks_url, options.assets)):
+            print(checked_run(options.repository, options.commit, options.tag or ""))
+        elif all((options.tag, options.checks_url, options.assets)):
             print(
                 publish(
                     options.repository,
@@ -427,9 +539,7 @@ def main() -> int:
                 )
             )
         else:
-            parser.error(
-                "publish requires --tag, --contract, --checks-url and --assets"
-            )
+            parser.error("publish requires --tag, --checks-url and --assets")
     except subprocess.CalledProcessError as error:
         print(error.stderr.strip(), file=sys.stderr)
         return 1

@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
 """Assert the release tags naming the commit under test state what its build reports.
 
-The versioning policy, `docs/maintaining/versioning.md`, tags a release as one commit
-carrying a contract tag, `contract/vX.Y.Z`, and a build tag, `python/vX.Y.Z`
-for the build `src/` holds. Each tag is written by hand beside a version the
-build declares elsewhere, so this check holds the tags naming the
-repository's HEAD to the build, as `check` states, and exits nonzero on any
-fault.
+The versioning policy, `docs/maintaining/versioning.md`, defines stable and
+candidate tags. This check holds the tags naming the repository's HEAD to
+the build, as `check` states, and exits nonzero on any fault.
 
 A commit carrying no release tag passes, so the check constrains a release
 and leaves every other commit alone; a checkout that fetched no tags reads
@@ -30,9 +27,18 @@ CONTRACT_TAG = "contract"
 
 RELEASE = re.compile(rf"^({BUILD_TAG}|{CONTRACT_TAG})/(.*)$")
 NUMBER = re.compile(r"^v([0-9]+)\.([0-9]+)\.([0-9]+)$")
+CANDIDATE = re.compile(
+    r"python/v((?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2})-rc\.(0|[1-9][0-9]*)"
+)
 REPORTED = re.compile(r"(\S+)\s+\([^()\s]+\)\s*$")
 
 Number = tuple[str, str, str]
+
+
+def candidate_version(tag: str) -> str | None:
+    """Return the Python package version the canonical candidate tag names."""
+    match = CANDIDATE.fullmatch(tag)
+    return None if match is None else f"{match[1]}rc{match[2]}"
 
 
 def tags_at_head(repository: Path) -> list[str]:
@@ -65,9 +71,12 @@ def reported_version() -> str:
 def publication_faults(
     repository: Path, publish_tag: str, tags: dict[str, list[tuple[str, Number]]]
 ) -> list[str]:
-    """Require the selected build tag and exactly one annotated tag of each kind."""
+    """Require an annotated candidate alone or the annotated stable pair."""
     failures: list[str] = []
-    for kind in (BUILD_TAG, CONTRACT_TAG):
+    candidate = candidate_version(publish_tag) is not None
+    if candidate and tags[CONTRACT_TAG]:
+        failures.append("candidate publication requires no contract/ tag naming HEAD")
+    for kind in (BUILD_TAG,) if candidate else (BUILD_TAG, CONTRACT_TAG):
         if len(tags[kind]) != 1:
             failures.append(f"publication requires exactly one {kind}/ tag naming HEAD")
             continue
@@ -94,9 +103,8 @@ def check(
     """What holds and what fails among the release tags naming HEAD.
 
     - **A release tag.** A tag under `python/` or `contract/`; a tag under
-      any other prefix names something other than a release and is passed
-      over. A release tag whose name is not `vX.Y.Z` states no version and
-      fails.
+      any other prefix is passed over. A stable tag names `vX.Y.Z`, and a
+      Python candidate tag names `vX.Y.Z-rc.N`.
     - **A build tag.** Its version is the version the build under test
       reports, because a build tag asserts what the build reports.
     - **A contract tag beside a build tag.** Its major and minor are the
@@ -115,6 +123,11 @@ def check(
     for tag in tags_at_head(repository):
         release = RELEASE.match(tag)
         if not release:
+            continue
+        candidate = candidate_version(tag)
+        if candidate is not None:
+            major, minor, patch = candidate.partition("rc")[0].split(".")
+            numbers[BUILD_TAG].append((tag, (major, minor, patch)))
             continue
         spelled = NUMBER.match(release.group(2))
         if not spelled:
@@ -135,7 +148,7 @@ def check(
 
     version = reported_version()
     for tag, number in numbers[BUILD_TAG]:
-        tagged = ".".join(number)
+        tagged = candidate_version(tag) or ".".join(number)
         if tagged == version:
             passed.append(f"ok   {tag} — the build reports {version}")
         else:

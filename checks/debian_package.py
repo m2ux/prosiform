@@ -12,7 +12,9 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parent.parent
-STABLE_VERSION = re.compile(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}")
+RELEASE_VERSION = re.compile(
+    r"((?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2})(?:rc(0|[1-9][0-9]*))?"
+)
 PYTHON_FLOOR = "3.13"
 LIBRARY = Path("usr/lib/prosiform")
 LAUNCHER = f"""#!/usr/bin/python3 -IB
@@ -29,8 +31,20 @@ class Refused(Exception):
     """The inputs do not describe an architecture-independent release package."""
 
 
+def debian_version(python_version: str) -> str:
+    """Map a release wheel version to an apt version that sorts candidates first."""
+    match = RELEASE_VERSION.fullmatch(python_version)
+    if match is None:
+        raise Refused(
+            f"the Debian package requires a release version: {python_version}"
+        )
+    base, candidate = match.groups()
+    suffix = "" if candidate is None else f"~rc.{candidate}"
+    return f"{base}{suffix}-1"
+
+
 def wheel_version(wheel: Path, project: Path) -> str:
-    """Bind the wheel to the project's stable version and the supported Python floor."""
+    """Bind the wheel to the declared release version and the supported Python floor."""
     declared = tomllib.loads((project / "pyproject.toml").read_text())["project"]
     version: str = declared["version"]
     python_requirement = f">={PYTHON_FLOOR}"
@@ -38,8 +52,6 @@ def wheel_version(wheel: Path, project: Path) -> str:
         raise Refused(
             f"the Debian package requires a Python floor of {python_requirement}"
         )
-    if not STABLE_VERSION.fullmatch(version):
-        raise Refused(f"the Debian package requires a stable X.Y.Z version: {version}")
     if wheel.name != f"prosiform-{version}-py3-none-any.whl":
         raise Refused(
             f"{wheel.name} does not name the Prosiform {version} release wheel"
@@ -123,7 +135,7 @@ def package_files(package: Path, version: str, license_file: Path) -> None:
     control.parent.mkdir()
     control.write_text(
         "Package: prosiform\n"
-        f"Version: {version}-1\n"
+        f"Version: {version}\n"
         "Architecture: all\n"
         "Maintainer: Prosiform maintainers <m2ux@users.noreply.github.com>\n"
         f"Depends: python3 (>= {PYTHON_FLOOR})\n"
@@ -145,9 +157,9 @@ def package_files(package: Path, version: str, license_file: Path) -> None:
 def build(wheel: Path, output_dir: Path, root: Path = ROOT) -> Path:
     """Build a complete archive and publish it at a previously unused path."""
     project = root / "src"
-    version = wheel_version(wheel, project)
+    version = debian_version(wheel_version(wheel, project))
     output_dir.mkdir(parents=True, exist_ok=True)
-    destination = output_dir / f"prosiform_{version}-1_all.deb"
+    destination = output_dir / f"prosiform_{version}_all.deb"
     if destination.exists(follow_symlinks=False):
         raise Refused(f"release asset already exists: {destination}")
     with tempfile.TemporaryDirectory(prefix=".prosiform-deb-", dir=output_dir) as tmp:

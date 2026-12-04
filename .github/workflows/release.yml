@@ -33,6 +33,7 @@ jobs:
       actions: read
     outputs:
       version: ${{ steps.packages.outputs.version }}
+      deb: ${{ steps.packages.outputs.deb }}
       contract: ${{ steps.gate.outputs.contract }}
       checks-url: ${{ steps.gate.outputs.checks-url }}
     steps:
@@ -44,7 +45,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.3.0
         with:
           version: "0.11.14"
-      - name: Verify stable tags and merge checks
+      - name: Verify release tags and checks
         id: gate
         if: github.event_name == 'push' && github.ref_type == 'tag'
         env:
@@ -53,7 +54,7 @@ jobs:
         run: |
           uv run --project src --frozen python checks/releases.py --publish-tag "$GITHUB_REF_NAME"
           checks_url=$(uv run --project src --frozen python checks/release_publication.py check \
-            --repository "$GITHUB_REPOSITORY" --commit "$(git rev-parse HEAD)")
+            --repository "$GITHUB_REPOSITORY" --commit "$(git rev-parse HEAD)" --tag "$GITHUB_REF_NAME")
           echo "checks-url=$checks_url" >> "$GITHUB_OUTPUT"
           echo "contract=$(git tag --points-at HEAD --list 'contract/*')" >> "$GITHUB_OUTPUT"
       - name: Build and checksum the packages
@@ -61,17 +62,18 @@ jobs:
         run: |
           version=$(uv version --project src --short)
           wheel="prosiform-$version-py3-none-any.whl"
-          deb="prosiform_${version}-1_all.deb"
           export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
           uv build --wheel --project src --out-dir dist
-          uv run --project src --frozen python checks/debian_package.py \
-            --wheel "dist/$wheel" --output-dir dist
+          deb_path=$(uv run --project src --frozen python checks/debian_package.py \
+            --wheel "dist/$wheel" --output-dir dist)
+          deb=$(basename "$deb_path")
           (
             cd dist
             sha256sum "$wheel" "$deb" > SHA256SUMS.txt
             cat SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
           )
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "deb=$deb" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: python-packages
@@ -123,13 +125,14 @@ jobs:
         env:
           IMAGE: ${{ matrix.image }}
           VERSION: ${{ needs.build.outputs.version }}
+          DEB: ${{ needs.build.outputs.deb }}
         run: |
           (cd dist && sha256sum -c SHA256SUMS.txt)
           docker run --rm --mount "type=bind,source=$PWD/dist,target=/dist,readonly" \
             "$IMAGE" sh -euc '
               version=$1
               apt-get update -qq
-              apt-get install -y -qq --no-install-recommends "/dist/prosiform_${version}-1_all.deb"
+              apt-get install -y -qq --no-install-recommends "/dist/$2"
               test "$(pf -v)" = "pf $version (prosiform-markdown)"
 
               cd "$(mktemp -d)"
@@ -140,10 +143,10 @@ jobs:
               apt-get purge -y -qq prosiform
               test ! -e /usr/bin/pf
               test ! -e /usr/lib/prosiform
-            ' sh "$VERSION"
+            ' sh "$VERSION" "$DEB"
 
   publish:
-    name: Publish stable release
+    name: Publish release
     if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: [build, smoke, debian-smoke]
     runs-on: ubuntu-latest
