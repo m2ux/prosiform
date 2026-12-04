@@ -15,6 +15,7 @@ invocation check's `reported`, so a build tag with no build configured fails
 rather than passing unread.
 """
 
+import argparse
 import re
 import subprocess
 import sys
@@ -61,7 +62,35 @@ def reported_version() -> str:
     return found.group(1)
 
 
-def check(repository: Path) -> tuple[list[str], list[str]]:
+def publication_faults(
+    repository: Path, publish_tag: str, tags: dict[str, list[tuple[str, Number]]]
+) -> list[str]:
+    """Require the selected build tag and exactly one annotated tag of each kind."""
+    failures: list[str] = []
+    for kind in (BUILD_TAG, CONTRACT_TAG):
+        if len(tags[kind]) != 1:
+            failures.append(f"publication requires exactly one {kind}/ tag naming HEAD")
+            continue
+        tag, _ = tags[kind][0]
+        if kind == BUILD_TAG and tag != publish_tag:
+            failures.append(
+                f"publication selects {publish_tag}, and HEAD carries {tag}"
+            )
+        object_type = subprocess.run(
+            ["git", "cat-file", "-t", f"refs/tags/{tag}"],
+            cwd=repository,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        if object_type != "tag":
+            failures.append(f"{tag}: publication requires an annotated tag")
+    return failures
+
+
+def check(
+    repository: Path, publish_tag: str | None = None
+) -> tuple[list[str], list[str]]:
     """What holds and what fails among the release tags naming HEAD.
 
     - **A release tag.** A tag under `python/` or `contract/`; a tag under
@@ -75,6 +104,7 @@ def check(repository: Path) -> tuple[list[str], list[str]]:
       it implements. A contract tag alone is a revision tagged in its own
       right and is compared with nothing.
 
+    A selected publication tag also requires `publication_faults` to pass.
     The build runs only when a build tag names HEAD. Raises
     `BuildNotConfigured` or `Unreadable` when it does and the build's version
     cannot be read.
@@ -92,6 +122,11 @@ def check(repository: Path) -> tuple[list[str], list[str]]:
             continue
         major, minor, patch = spelled.groups()
         numbers[release.group(1)].append((tag, (major, minor, patch)))
+
+    if publish_tag is not None:
+        failures.extend(publication_faults(repository, publish_tag, numbers))
+        if failures:
+            return passed, failures
 
     if not numbers[BUILD_TAG]:
         for contract, _ in numbers[CONTRACT_TAG]:
@@ -116,9 +151,9 @@ def check(repository: Path) -> tuple[list[str], list[str]]:
     return passed, failures
 
 
-def main() -> int:
+def main(publish_tag: str | None = None) -> int:
     try:
-        passed, failures = check(ROOT)
+        passed, failures = check(ROOT, publish_tag)
     except (BuildNotConfigured, Unreadable) as unread:
         print(f"releases check: {unread}", file=sys.stderr)
         return 1
@@ -143,4 +178,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--publish-tag", help="Python tag selected for publication")
+    sys.exit(main(parser.parse_args().publish_tag))
