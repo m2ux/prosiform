@@ -8,7 +8,7 @@ A dispatching run writes more than one bundle, and a reader must see one run's w
 
 ## Example
 
-![SKILL.md points to procedure.md. The bundle holds Procedure, Tips, and the shared Rules group, with links to deferred harness rules.](../images/run.svg)
+![SKILL.md points to procedure.md. The bundle holds Review, Tips, and the shared Rules, with links to deferred harness rules.](../images/run.svg)
 
 *Figure 1. The Procedure and Its Dependencies in One Bundle.*
 

@@ -3,11 +3,11 @@
     "entry": "procedure.md",
     "panels": ["SKILL.md", "procedure.md", "tips.md", "rules/common.md", "rules/agents.md"],
     "files": {
-      "SKILL.md": "# Publish a page\n\nRun `pf` and follow it.\n\n[↳ Procedure](procedure.md)\n",
-      "procedure.md": "---\nprosiform: {}\n---\n# Procedure\n\nRead [Tips](tips.md).\nCheck the [Rules](rules/common.md).\n\n1. Write the draft.\n2. Publish the page.\n",
+      "SKILL.md": "# Review a page\n\nRun `pf` and follow it.\n\n[↳ Review](procedure.md)\n",
+      "procedure.md": "---\nprosiform: {}\n---\n# Review\n\nCheck the [Rules](rules/common.md#rules).\nRead [Tips](tips.md).\n\n1. Apply the [Rules](rules/common.md#rules).\n2. Report the findings.\n",
       "tips.md": "---\nprosiform: {}\n---\n# Tips\n\nKeep paragraphs short.\n",
-      "rules/common.md": "---\nprosiform:\n  default:\n    group: {rules: 1}\n---\n# Common\n\n- Check every link.\n- Use clear headings.\n\nFollow [Agents](agents.md).\n",
-      "rules/agents.md": "---\nprosiform:\n  default:\n    group: {rules: 1}\n---\n# Agents\n\nSelect rules for your harness.\n\nIf you are Codex, compile [¬ Codex](codex.md).\nIf you are Claude, compile [¬ Claude](claude.md).\n",
+      "rules/common.md": "---\nprosiform: {}\n---\n# Rules\n\n- Check every link.\n- Use clear headings.\n\nFollow [Agents](agents.md).\n\n## Tests\n\nCheck that the page builds.\n",
+      "rules/agents.md": "---\nprosiform: {}\n---\n# Agents\n\nSelect rules for your harness.\n\nIf you are Codex, compile [¬ Codex](codex.md).\nIf you are Claude, compile [¬ Claude](claude.md).\n",
       "rules/codex.md": "---\nprosiform: {}\n---\n# Codex\n\n- Keep patches focused.\n- Run relevant tests.\n",
       "rules/claude.md": "---\nprosiform: {}\n---\n# Claude\n\n- Review the proposed change.\n- Report actionable findings.\n"
     }

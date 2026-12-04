@@ -30,7 +30,7 @@ Leaving retrieval to the agent costs:
 
 Here, `SKILL.md` is the skill’s bootstrap. It points to `procedure.md`, which declares `prosiform`. Running `pf procedure.md` bundles the procedure, its tips, and its shared rules.
 
-![SKILL.md links to procedure.md. The bundle contains Procedure, Tips, and the shared Rules group. Blue arrows trace links to their targets, and amber links point to deferred harness rules.](docs/images/run.svg)
+![SKILL.md links to procedure.md. Both Rules links in Review point to the Rules heading, which contains a Tests subsection. Amber links point to deferred harness rules.](docs/images/run.svg)
 
 ## Installation
 

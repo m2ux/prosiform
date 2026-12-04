@@ -353,8 +353,8 @@ def draw_overview(
         f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">'
         '<title id="title">Linked Markdown bundles into one complete context</title>'
         '<desc id="desc">SKILL.md points to procedure.md. The bundle contains '
-        "Procedure, Tips and the shared Rules group. Arrows trace internal "
-        "links, and amber links point to the deferred harness rules.</desc>"
+        "Review, Tips and the shared Rules. Both Rules links point to "
+        "the Rules heading, and amber links point to the deferred harness rules.</desc>"
         f'<rect width="{width}" height="{height}" fill="{BG}"/>'
         '<g font-family="monospace" xml:space="preserve">'
         + "\n".join(blocks)
