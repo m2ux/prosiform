@@ -1,0 +1,313 @@
+"""Hold stable publication to its CI evidence and the verified wheel bytes."""
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+import release_publication as release
+from ruamel.yaml import YAML
+
+REPO = "example/prosiform"
+TAG = "python/v0.40.1"
+CONTRACT = "contract/v0.40.1"
+COMMIT = "a" * 40
+CHECKS = "https://github.com/example/prosiform/actions/runs/1"
+WHEEL = "prosiform-0.40.1-py3-none-any.whl"
+URL = "https://github.com/example/prosiform/releases/tag/python/v0.40.1"
+ENDPOINT = f"repos/{REPO}/releases"
+
+
+def test_workflow_writes_only_after_both_smokes_and_tag_gate() -> None:
+    root = Path(__file__).resolve().parents[2]
+    workflow = YAML(typ="safe").load(root / ".github/workflows/release.yml")
+    assert workflow["on"]["push"] == {"tags": ["python/**"]}
+    assert {"pull_request", "workflow_dispatch"} <= workflow["on"].keys()
+    assert workflow["permissions"] == {"contents": "read"}
+    build = workflow["jobs"]["build"]
+    smoke = workflow["jobs"]["smoke"]
+    publish = workflow["jobs"]["publish"]
+    gate = next(step for step in build["steps"] if step.get("id") == "gate")
+    assert "--publish-tag" in gate["run"]
+    assert "checks/release_publication.py check" in gate["run"]
+    assert gate["if"] == publish["if"]
+    assert publish["if"] == "github.event_name == 'push' && github.ref_type == 'tag'"
+    assert publish["needs"] == ["build", "smoke"]
+    assert build["permissions"] == {"actions": "read", "contents": "read"}
+    assert "permissions" not in smoke
+    assert publish["permissions"] == {"contents": "write"}
+    assert set(smoke["strategy"]["matrix"]["os"]) == {"ubuntu-latest", "macos-latest"}
+    uploaded = next(
+        step["with"]["name"]
+        for step in build["steps"]
+        if step.get("uses", "").startswith("actions/upload-artifact@")
+    )
+    for job in (smoke, publish):
+        assert any(
+            step.get("uses", "").startswith("actions/download-artifact@")
+            and step["with"]["name"] == uploaded
+            for step in job["steps"]
+        )
+    assert any(
+        "checks/smoke.py --wheel" in step.get("run", "") for step in smoke["steps"]
+    )
+
+
+def check_run(**overrides: Any) -> release.Record:
+    """One exact-SHA main-push run with overridable API fields."""
+    return {
+        "head_sha": COMMIT,
+        "head_branch": "main",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 10,
+        "run_attempt": 1,
+        "html_url": CHECKS,
+        **overrides,
+    }
+
+
+@pytest.mark.parametrize(
+    "newest",
+    [
+        check_run(run_attempt=2, conclusion="failure"),
+        check_run(run_number=11, status="queued"),
+    ],
+)
+def test_latest_exact_check_must_pass(
+    monkeypatch: pytest.MonkeyPatch, newest: release.Record
+) -> None:
+    monkeypatch.setattr(release, "records", lambda *_: [newest, check_run()])
+    with pytest.raises(release.Refused, match="latest Checks run"):
+        release.checked_run(REPO, COMMIT)
+
+
+def test_successful_check_must_name_the_exact_main_push(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    unrelated = check_run(head_sha="b" * 40, run_number=11)
+    pull_request = check_run(event="pull_request", run_number=12)
+    monkeypatch.setattr(release, "records", lambda *_: [unrelated, pull_request])
+    with pytest.raises(release.Refused, match="latest Checks run"):
+        release.checked_run(REPO, COMMIT)
+    monkeypatch.setattr(
+        release, "records", lambda *_: [unrelated, pull_request, check_run()]
+    )
+    assert release.checked_run(REPO, COMMIT) == CHECKS
+
+
+def tag_release(
+    tag: str, *, draft: bool = False, prerelease: bool = False
+) -> release.Record:
+    """A release summary for comparison-base selection."""
+    return {"tag_name": tag, "draft": draft, "prerelease": prerelease}
+
+
+def test_previous_tag_uses_published_numeric_stable_versions() -> None:
+    releases = [
+        tag_release("python/v0.39.9"),
+        tag_release("python/v0.39.10"),
+        tag_release("python/v0.40.0", draft=True),
+        tag_release("python/v0.40.0-alpha", prerelease=True),
+        tag_release("python/v0.41.0"),
+    ]
+    assert release.previous_tag(TAG, releases, ["python/v0.40.0"]) == "python/v0.39.10"
+    assert release.previous_tag(TAG, [], ["python/v0.39.10", "python/v0.40.0"]) == (
+        "python/v0.40.0"
+    )
+    assert release.previous_tag(TAG, [], [TAG]) is None
+    with pytest.raises(release.Refused, match="no earlier"):
+        release.previous_tag(TAG, [tag_release("python/v0.41.0")], ["python/v0.40.0"])
+
+
+@pytest.fixture
+def wheel_folder(tmp_path: Path) -> Path:
+    """An artifact download with distinct wheel and manifest digests."""
+    wheel = tmp_path / WHEEL
+    wheel.write_bytes(b"wheel bytes verified by both smoke jobs")
+    digest = release.asset_digest(wheel).removeprefix("sha256:")
+    (tmp_path / release.CHECKSUMS).write_text(f"{digest}  {WHEEL}\n")
+    return tmp_path
+
+
+class GitHub:
+    """The tag, release PR, draft, and assets observed through GitHub."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, folder: Path) -> None:
+        self.folder = folder
+        self.release: release.Record | None = None
+        self.assets: dict[str, str] = {}
+        self.starter: set[str] = set()
+        self.uploads: list[str] = []
+        self.promotions = 0
+        self.interrupt = False
+        self.moved = False
+        monkeypatch.setattr(release, "api", self.api)
+        monkeypatch.setattr(release, "records", self.records)
+        monkeypatch.setattr(release, "gh", self.upload)
+        monkeypatch.setattr(release, "git", self.git)
+
+    def git(self, command: str, *arguments: str) -> str:
+        """Return Git evidence for the checkout under test."""
+        if command == "tag":
+            return "python/v0.40.0"
+        assert command == "rev-parse"
+        return COMMIT if arguments[0].endswith("^{commit}") else "b" * 40
+
+    def records(self, endpoint: str) -> list[release.Record]:
+        """Return the current states of the PR, release and assets."""
+        if endpoint == f"{ENDPOINT}?per_page=100":
+            return [self.release] if self.release else []
+        if endpoint == f"{ENDPOINT}/1/assets?per_page=100":
+            return [
+                {
+                    "name": name,
+                    "state": "starter" if name in self.starter else "uploaded",
+                    "digest": digest,
+                }
+                for name, digest in self.assets.items()
+            ]
+        assert endpoint.endswith(f"/commits/{COMMIT}/pulls?per_page=100")
+        return [
+            {
+                "merged_at": "2026-12-04T14:00:00Z",
+                "base": {"ref": "main"},
+                "head": {"ref": "release/v0.40.1"},
+                "merge_commit_sha": COMMIT,
+                "html_url": "https://github.com/example/prosiform/pull/1",
+                "body": "## Overview\nInternal prep\n\n## Release notes\nHighlights.\n"
+                "### Upgrade\nUse the new wheel.\n\n## Test Plan\nInternal tests.",
+            }
+        ]
+
+    def api(
+        self, endpoint: str, *, method: str = "GET", data: release.Record | None = None
+    ) -> release.Record:
+        """Model a draft that becomes public only with both verified assets."""
+        if "/git/ref/tags/" in endpoint:
+            return {"object": {"type": "tag", "sha": ("c" if self.moved else "b") * 40}}
+        if method == "POST":
+            assert data is not None and data["draft"]
+            assert endpoint == ENDPOINT and self.release is None
+            self.release = {**data, "id": 1, "html_url": URL, "prerelease": False}
+        if method == "PATCH":
+            assert data == {"draft": False, "make_latest": "true"}
+            assert self.release is not None and self.release["draft"]
+            assert self.assets == release.local_assets(self.folder, TAG)
+            self.release.update(data)
+            self.promotions += 1
+        assert self.release is not None
+        return dict(self.release)
+
+    def upload(self, *arguments: str) -> str:
+        """Attach one draft asset or simulate an interrupted wheel upload."""
+        command, action, tag, asset, repo_flag, repository = arguments
+        assert (command, action, tag, repo_flag, repository) == (
+            "release",
+            "upload",
+            TAG,
+            "--repo",
+            REPO,
+        )
+        path = Path(asset)
+        assert path.name not in self.assets
+        if self.interrupt and path.name == WHEEL:
+            raise OSError("upload interrupted")
+        self.assets[path.name] = release.asset_digest(path)
+        self.uploads.append(path.name)
+        return ""
+
+    def publish(self) -> str:
+        """Invoke the production publisher using the stand-in GitHub state."""
+        return release.publish(REPO, TAG, CONTRACT, COMMIT, CHECKS, self.folder)
+
+
+def test_publication_resumes_a_partial_draft_then_only_verifies_a_rerun(
+    monkeypatch: pytest.MonkeyPatch, wheel_folder: Path
+) -> None:
+    github = GitHub(monkeypatch, wheel_folder)
+    github.interrupt = True
+    with pytest.raises(OSError, match="upload interrupted"):
+        github.publish()
+    assert github.release is not None and github.release["draft"]
+    assert github.uploads == [release.CHECKSUMS]
+    assert github.promotions == 0
+
+    github.interrupt = False
+    assert github.publish() == URL
+    assert github.promotions == 1
+    assert "Highlights.\n### Upgrade\nUse the new wheel." in github.release["body"]
+    assert "Internal tests" not in github.release["body"]
+    assert f"/tree/{CONTRACT}" in github.release["body"]
+    assert f"/compare/python/v0.40.0...{TAG}" in github.release["body"]
+    assert CHECKS in github.release["body"]
+    assert github.publish() == URL
+    assert github.promotions == 1
+    assert github.uploads == [release.CHECKSUMS, WHEEL]
+
+
+def test_publication_refuses_a_mismatched_digest_without_overwriting_assets(
+    monkeypatch: pytest.MonkeyPatch, wheel_folder: Path
+) -> None:
+    github = GitHub(monkeypatch, wheel_folder)
+    assert github.publish() == URL
+    github.assets[WHEEL] = "sha256:wrong"
+    with pytest.raises(release.Refused, match="mismatched asset"):
+        github.publish()
+    assert github.assets[WHEEL] == "sha256:wrong"
+    assert github.promotions == 1
+
+
+def test_draft_starter_asset_gives_an_explicit_recovery(
+    monkeypatch: pytest.MonkeyPatch, wheel_folder: Path
+) -> None:
+    github = GitHub(monkeypatch, wheel_folder)
+    github.interrupt = True
+    with pytest.raises(OSError, match="upload interrupted"):
+        github.publish()
+    github.assets[WHEEL] = ""
+    github.starter.add(WHEEL)
+    with pytest.raises(release.Refused, match="Remove it before rerunning"):
+        github.publish()
+    assert github.promotions == 0
+
+
+def test_published_rerun_checks_notes_binding_without_overwriting_it(
+    monkeypatch: pytest.MonkeyPatch, wheel_folder: Path
+) -> None:
+    github = GitHub(monkeypatch, wheel_folder)
+    assert github.publish() == URL
+    assert github.release is not None
+    github.release["body"] = "External edits."
+    with pytest.raises(release.Refused, match="published release differs"):
+        github.publish()
+    assert github.release["body"] == "External edits."
+    assert github.promotions == 1
+
+
+def test_publication_verifies_tag_refs_again_before_promoting(
+    monkeypatch: pytest.MonkeyPatch, wheel_folder: Path
+) -> None:
+    github = GitHub(monkeypatch, wheel_folder)
+    original_upload = github.upload
+
+    def move_after_upload(*arguments: str) -> str:
+        result = original_upload(*arguments)
+        github.moved = True
+        return result
+
+    monkeypatch.setattr(release, "gh", move_after_upload)
+    with pytest.raises(release.Refused, match="remote annotated tag"):
+        github.publish()
+    assert github.release is not None and github.release["draft"]
+    assert github.promotions == 0
+
+
+def test_changed_wheel_stops_before_any_github_request(
+    monkeypatch: pytest.MonkeyPatch, wheel_folder: Path
+) -> None:
+    github = GitHub(monkeypatch, wheel_folder)
+    (wheel_folder / WHEEL).write_bytes(b"different from the checked wheel")
+    with pytest.raises(release.Refused, match="checksum file"):
+        github.publish()
+    assert github.release is None
