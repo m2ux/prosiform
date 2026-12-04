@@ -1,0 +1,21 @@
+{
+  "board": "https://github.com/users/m2ux/projects/18",
+  "initiative": {"issue": 867, "status": "In Progress"},
+  "epic": {"issue": 869, "status": "In Review", "criteria_verified": 8},
+  "task": {
+    "id": "W04",
+    "pull_request": "https://github.com/m2ux/prosiform/pull/931",
+    "merge": "6d5b00ace2b5b9ce981cb736759a83143d823b45"
+  },
+  "review": {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/916",
+    "head": "6d5b00ace2b5b9ce981cb736759a83143d823b45",
+    "base": "65bac1019d001924b13c518ae254a429197bbed7",
+    "target": "main",
+    "draft": false,
+    "mergeable": true,
+    "review_decision": "REVIEW_REQUIRED",
+    "checks": "https://github.com/m2ux/prosiform/actions/runs/47317363337/job/144987705344",
+    "agent_review": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-01-916-preset-imports-review/agent-review.json"
+  }
+}

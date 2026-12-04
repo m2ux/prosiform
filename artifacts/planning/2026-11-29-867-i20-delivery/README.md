@@ -45,6 +45,7 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 | [e02-next-queue.txt](e02-next-queue.txt) | Computed next-epic placement |
 | [E03 integration](../2026-11-30-905-build-ledger-review/README.md) | Build ledger review and evidence |
 | [E04 W04](../2026-12-02-869-i20-e04-w04-yaml-settings-files-as/README.md) | YAML settings target delivery |
+| [e04-handoff.json](e04-handoff.json) | Verified task merge, epic review and Board 18 status |
 | [todos.md](todos.md) | Current delivery steps |
 | [plan-publication.json](plan-publication.json) | Saved issue identities and current plan validation |
 | [change-list.md](change-list.md) | Applied and held scoped plan changes |
@@ -67,4 +68,4 @@ E02 is Done: PR #901 merges into main at 58516ef1deba110d1f755fac482b42cddad787a
 
 E03 is Done. [PR #905](https://github.com/m2ux/prosiform/pull/905) merged into main at `c772dadbf209e118f7657b78b3c4fb9867b44cb0`. Issue #868 is closed as completed.
 
-E04 is In Progress. W04 applies the YAML settings-file ruling and supplies the last two criteria for [review PR #916](https://github.com/m2ux/prosiform/pull/916).
+E04 is In Review. [W04 PR #931](https://github.com/m2ux/prosiform/pull/931) delivers YAML settings targets to the epic branch. Issue #869 records all five tasks and eight criteria complete. [Review PR #916](https://github.com/m2ux/prosiform/pull/916) passes its checks and awaits the user's review and merge to main. I20 stays In Progress until the merge is recorded.
