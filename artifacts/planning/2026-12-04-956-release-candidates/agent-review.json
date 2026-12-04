@@ -1,0 +1,15 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/956",
+    "head": "634a81b05d76ed3fe1d2093c930051ca88f09191",
+    "base": "492bbe24b2c6481eaeb23406546f2bb8a61f5ecf",
+    "base_ref": "main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-04-956-release-candidates/agent-review.json",
+    "reviewer": "Codex integration coordinator",
+    "reviewed_at": "2026-12-04T17:20:49Z",
+    "scope": "Reviewed all eight changed files, including candidate tag and package identity, exact Checks dispatch and job evidence, frozen notes, release kind, draft retry and digest checks, stable Latest protection, and the maintainer walkthrough. Compared the integrated code and guide trees to the reviewed task heads.",
+    "criteria": "AC1 has clean candidate wheel installation, apt installation and removal on both systems, shared digests and all 988 corpus fixtures. AC2 has exact branch, commit, attempt, corpus step and retry tests. AC3 has controlled promotion, stable Latest and stable baseline tests. AC4 has a candidate walkthrough and documentation checks.",
+    "validation": "All 59 focused tests passed. The full integration Checks run passed at https://github.com/m2ux/prosiform/actions/runs/47385257664. The stable integration build and all four package smoke jobs passed at https://github.com/m2ux/prosiform/actions/runs/47385257646. Both downloaded package checksums and git diff --check passed.",
+    "findings": []
+  }
+]
