@@ -6,10 +6,10 @@ A map of the pages this repository owns, sorted by what a reader came to do.
 
 The repository's [README](../README.md) says what Prosiform is for.
 
-| Page | Topic | Answers |
-| --- | --- | --- |
-| [Getting Started](getting-started.md) | 1 | Can I install `pf` and bundle three files? |
-| [Concepts](concepts.md) | 2 | How does a run work, on one page? |
+| Page | Answers |
+| --- | --- |
+| [Getting Started](getting-started.md) | Can I install `pf` and bundle three files? |
+| [Concepts](concepts.md) | How does a run work, on one page? |
 
 ## Reading paths
 
@@ -47,68 +47,68 @@ flowchart LR
 
 What do I write?
 
-| Page | Topic | Answers |
-| --- | --- | --- |
-| [Sources](writing/sources.md) | 3 | What makes a file a source, and what confines a run? |
-| [References](writing/references.md) | 3 | Which links are followed, and how does a link name a section? |
-| [Operators](writing/operators.md) | 3 | What does each mark on a link ask `pf` to do? |
-| [Hierarchy](writing/hierarchy.md) | 3 | Where does each source stand in the bundle? |
-| [Composition](writing/composition.md) | 3 | How do I place a section beneath the section that links it? |
-| [Dispatch](writing/dispatch.md) | 3 | How do I hand work to a sub-agent as a bundle of its own? |
+| Page | Answers |
+| --- | --- |
+| [Sources](writing/sources.md) | What makes a file a source, and what confines a run? |
+| [References](writing/references.md) | Which links are followed, and how does a link name a section? |
+| [Operators](writing/operators.md) | What does each mark on a link ask `pf` to do? |
+| [Hierarchy](writing/hierarchy.md) | Where does each source stand in the bundle? |
+| [Composition](writing/composition.md) | How do I place a section beneath the section that links it? |
+| [Dispatch](writing/dispatch.md) | How do I hand work to a sub-agent as a bundle of its own? |
 
 ## Topic 4: Writing advanced
 
 How do I vary or reuse content?
 
-| Page | Topic | Answers |
-| --- | --- | --- |
-| [Presets](writing/presets.md) | 4 | How do I select and share named settings? |
-| [Choices](writing/choices.md) | 4 | How do I offer alternatives, and who picks one? |
-| [Substitution](writing/substitution.md) | 4 | How do I make a link name other material? |
-| [Briefs](writing/briefs.md) | 4 | What does an agent read before it hands a bundle on? |
-| [Models](writing/models.md) | 4 | How do I state which model a sub-agent starts on? |
-| [Diagram Links](writing/diagram-links.md) | 4 | How are the links a Mermaid diagram writes followed? |
-| [Frontmatter](writing/frontmatter.md) | 4 | What may the `prosiform` block hold, field by field? |
+| Page | Answers |
+| --- | --- |
+| [Presets](writing/presets.md) | How do I select and share named settings? |
+| [Choices](writing/choices.md) | How do I offer alternatives, and who picks one? |
+| [Substitution](writing/substitution.md) | How do I make a link name other material? |
+| [Briefs](writing/briefs.md) | What does an agent read before it hands a bundle on? |
+| [Models](writing/models.md) | How do I state which model a sub-agent starts on? |
+| [Diagram Links](writing/diagram-links.md) | How are the links a Mermaid diagram writes followed? |
+| [Frontmatter](writing/frontmatter.md) | What may the `prosiform` block hold, field by field? |
 
 ## Topic 5: Running
 
 What do I run, and what comes back?
 
-| Page | Topic | Answers |
-| --- | --- | --- |
-| [Invocation](../invocation.md) | 5 | What do I type, and what does each exit status mean? |
-| [Bundles](running/bundles.md) | 5 | What does a run write, under what names? |
-| [Ledger](running/ledger.md) | 5 | What does a run record, and how do I verify a set? |
-| [Diagnostics](running/diagnostics.md) | 5 | What does each error and warning mean? |
+| Page | Answers |
+| --- | --- |
+| [Invocation](../invocation.md) | What do I type, and what does each exit status mean? |
+| [Bundles](running/bundles.md) | What does a run write, under what names? |
+| [Ledger](running/ledger.md) | What does a run record, and how do I verify a set? |
+| [Diagnostics](running/diagnostics.md) | What does each error and warning mean? |
 
 ## Topic 6: Internals
 
 Why did it do that?
 
-| Page | Topic | Answers |
-| --- | --- | --- |
-| [Architecture](internals/architecture.md) | 6 | Which modules carry a run, and in what order? |
-| [Selection](internals/selection.md) | 6 | What does a run take from each source, and in what order? |
-| [Destinations](internals/destinations.md) | 6 | How is each heading named, and each link repointed? |
-| [Validation](internals/validation.md) | 6 | What is a bundle held to before it is published? |
+| Page | Answers |
+| --- | --- |
+| [Architecture](internals/architecture.md) | Which modules carry a run, and in what order? |
+| [Selection](internals/selection.md) | What does a run take from each source, and in what order? |
+| [Destinations](internals/destinations.md) | How is each heading named, and each link repointed? |
+| [Validation](internals/validation.md) | What is a bundle held to before it is published? |
 
 ## Lookup
 
 Pages read by looking something up, on any path.
 
-| Page | Topic | Answers |
-| --- | --- | --- |
-| [Glossary](glossary.md) | Lookup | What does this term mean, and which page states its rules? |
-| [Fixture corpus](../fixtures/README.md) | Lookup | What must a build do, stated as cases? |
-| [Contract design](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md) | Lookup | What is the contract a build implements? |
+| Page | Answers |
+| --- | --- |
+| [Glossary](glossary.md) | What does this term mean, and which page states its rules? |
+| [Fixture corpus](../fixtures/README.md) | What must a build do, stated as cases? |
+| [Contract design](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md) | What is the contract a build implements? |
 
 ## Maintaining
 
 Pages for whoever keeps the repository.
 
-| Page | Topic | Answers |
-| --- | --- | --- |
-| [Versioning](maintaining/versioning.md) | Lookup | What do the contract's and each build's version numbers assert? |
-| [Diagram Renderer](maintaining/diagram-renderer.md) | Lookup | How do I draw an entry's files beside its bundles? |
-| [Output budget](maintaining/output-budget.md) | Lookup | What does each named budget bound? |
-| [Checks](../checks.md) | Lookup | What does each target of the [`Makefile`](../Makefile) assert? |
+| Page | Answers |
+| --- | --- |
+| [Versioning](maintaining/versioning.md) | What do the contract's and each build's version numbers assert? |
+| [Diagram Renderer](maintaining/diagram-renderer.md) | How do I draw an entry's files beside its bundles? |
+| [Output budget](maintaining/output-budget.md) | What does each named budget bound? |
+| [Checks](../checks.md) | What does each target of the [`Makefile`](../Makefile) assert? |
