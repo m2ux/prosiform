@@ -22,3 +22,7 @@ Focused tests verify the candidate's exact source, branch and workflow-dispatch 
 The controlled GitHub release fixture promotes a candidate with the tested wheel, Debian package and manifest, sets the prerelease flag and preserves stable Latest. It verifies the lower stable changelog baseline, immutable candidate corpus link and multiline notes from the annotated tag. It also refuses a draft of the wrong release kind and preserves the stable publication path.
 
 All 59 focused tag, packaging and publication tests passed. Full repository lint, formatting, type checks and `git diff --check` passed.
+
+## Hosted stable regression
+
+The exact W01 pull request ran the full Checks suite. Its read-only workflow built the stable 0.40.2 wheel and Debian package and passed both wheel and both apt smoke jobs. An independent download verified both files against the shared manifest. [Checks](https://github.com/m2ux/prosiform/actions/runs/47383417718) · [Release rehearsal](https://github.com/m2ux/prosiform/actions/runs/47383417898)
