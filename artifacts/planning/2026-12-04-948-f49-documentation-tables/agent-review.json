@@ -11,5 +11,18 @@
     "criteria": "AC1 and AC2 pass. All seven tables have Page and Answers as their only columns. Every remaining cell and all content outside the tables match the target.",
     "validation": "The baseline projection matched the edited README byte for byte. Verified seven headers and two cells per row. git diff --check and make prose tables passed.",
     "findings": []
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/950",
+    "head": "43292e3a4a218544f453666844515c76f4fe53c7",
+    "base": "bf80ac79c1d95cdd9f7fe607aa8609605efadf3d",
+    "base_ref": "main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-04-948-f49-documentation-tables/agent-review.json",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-04T16:24:49Z",
+    "scope": "Reviewed the root README addition since the prior reviewed head and checked the full integration path list. The root README adds one sentence below the documentation links. The documentation index matches the prior reviewed revision.",
+    "criteria": "AC1 and AC2 carry forward from the reviewed documentation index. AC3 passes because the root README recommends MarkSpec as a local Markdown viewer and links to m2ux/markspec.",
+    "validation": "git diff --check, make prose tables, and the focused prose check for README.md passed. GitHub returned the expected public MarkSpec repository and canonical URL.",
+    "findings": []
   }
 ]
