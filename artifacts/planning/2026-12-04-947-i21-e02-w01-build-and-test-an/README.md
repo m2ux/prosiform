@@ -11,6 +11,7 @@ Build a Debian package from the same verified wheel and locked runtime libraries
 | Artifact | What it holds |
 | --- | --- |
 | [W01 work item](w01.md) | Package build and acceptance scope |
+| [Validation](validation.md) | Archive digest, clean apt installation, corpus and removal results |
 
 ## Links
 
