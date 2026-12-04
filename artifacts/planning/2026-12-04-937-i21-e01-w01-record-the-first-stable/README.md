@@ -12,6 +12,7 @@ Run the first stable GitHub Release through the paired-tag workflow and verify t
 | --- | --- |
 | [W01 work item](w01.md) | Release cut, public readback, and clean-install criteria |
 | [Release rehearsal](rehearsal.md) | Candidate identity, version decision, and pre-publication checks |
+| [Stable pilot](../2026-12-04-prosiform-release-process/stable-pilot.md) | Published release, verified public assets, and clean install transcript |
 
 ## Links
 
