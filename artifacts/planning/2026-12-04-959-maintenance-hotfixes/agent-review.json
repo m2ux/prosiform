@@ -1,0 +1,15 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/959",
+    "head": "c16b3b947ef431085bdc460996ab0ae54718d653",
+    "base": "364ea1b7d063e7f31d6d69b5d2acc6d5d1787da6",
+    "base_ref": "main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-04-959-maintenance-hotfixes/agent-review.json",
+    "reviewer": "Codex integration coordinator",
+    "reviewed_at": "2026-12-04T18:20:04Z",
+    "scope": "Reviewed the complete four-file integration diff. Traced the canonical merged PR, read-only workflow permissions, upstream baseline tag and lineage, frozen dispatch receipt, verified draft assets, retry and Latest handling. Compared the integrated code and guide to the reviewed task trees.",
+    "criteria": "AC1 has exact maintenance lineage and Checks tests, paired annotated tag validation, and 943 historical fixtures plus installation of both formats. AC2 has same-line changelog selection and verified annotated baseline. AC3 has controlled promotion and retry with the newer stable release kept Latest. AC4 has the runbook walkthrough, forward-port record and documentation checks.",
+    "validation": "All 72 focused tests passed. Full integration Checks passed at https://github.com/m2ux/prosiform/actions/runs/47395763819. The final read-only package rehearsal passed all four smoke jobs at https://github.com/m2ux/prosiform/actions/runs/47395763848. Both downloaded integration checksums and git diff --check passed.",
+    "findings": []
+  }
+]
