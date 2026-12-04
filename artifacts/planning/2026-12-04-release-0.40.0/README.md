@@ -17,3 +17,7 @@ The `contract/v0.39.0` corpus ran against this candidate. Of 943 fixtures, 883 p
 The release wheel installed into a fresh Python 3.13 environment and reports `pf 0.40.0 (prosiform-markdown)`. All 26 installed Python modules and the packaged glossary match the candidate source bytes. The installed command lists the example's YAML import and its level origin, and checks the example without publishing bundles.
 
 The SHA-256 of the tested `prosiform-0.40.0-py3-none-any.whl` is `48e37136da103c4f797fc695557d6a60ac36d155ab688d4c8d32b6b581342c1a`.
+
+## Published release
+
+PR #934 merged to main at `e81c58d226ea774404b2a408b4ce47fc76b51bd0`. Its tree matches the tested candidate. `make releases` on that merge verified the reported Python version and the paired contract version before both tags were pushed together. The remote lists both annotated tags on the merge. [Python tag](https://github.com/m2ux/prosiform/tree/python/v0.40.0) · [Contract tag](https://github.com/m2ux/prosiform/tree/contract/v0.40.0) · [Merge CI](https://github.com/m2ux/prosiform/actions/runs/47338271467)
