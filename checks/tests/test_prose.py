@@ -10,6 +10,7 @@ their own.
 from pathlib import Path
 
 import prose
+from documents import documents
 from pytest import CaptureFixture, MonkeyPatch
 
 PINNED = "1111111111111111111111111111111111111111"
@@ -192,7 +193,7 @@ def test_a_page_linked_only_from_outside_the_pages_is_unreachable(
 
 
 def test_the_held_pages_are_the_docs_tree_and_the_guide() -> None:
-    held = prose.held(prose.documents())
+    held = prose.held(documents())
     assert prose.GUIDE in held
     assert prose.INDEX in held
     assert all(page == prose.GUIDE or page.is_relative_to(prose.DOCS) for page in held)

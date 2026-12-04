@@ -31,7 +31,7 @@ Five things are compared:
 - **The profile identifier.** The command reports it beside its version,
   and the documented invocation names it.
 - **The statements the documented invocation carries.**
-  A bare command prints the guide, the guide links to what a failed run writes,
+  A bare command prints the guide, invocation links to what a failed run writes,
   reading the sources is unsupported,
   the supported environment is POSIX, support rests on no-follow access,
   and the invocation guide links to the bundle layout.
