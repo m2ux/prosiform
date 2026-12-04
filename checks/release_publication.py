@@ -1,4 +1,4 @@
-"""Publish the checked Python wheel and its checksum as a stable GitHub Release."""
+"""Publish the checked packages and checksum manifest as a stable GitHub Release."""
 
 import argparse
 import hashlib
@@ -163,6 +163,12 @@ def curated_notes(body: str) -> str:
     raise Refused("the merged release PR needs a non-empty '## Release notes' section")
 
 
+def package_names(tag: str) -> tuple[str, str]:
+    """Name the wheel and Debian package for a validated stable Python tag."""
+    number = tag.removeprefix("python/v")
+    return f"prosiform-{number}-py3-none-any.whl", f"prosiform_{number}-1_all.deb"
+
+
 def release_notes(
     repository: str,
     pull: Record,
@@ -171,11 +177,12 @@ def release_notes(
     contract: str,
     commit: str,
     baseline: str | None,
-    wheel: str,
 ) -> str:
     """Put the release links and install instructions before the authored Markdown."""
     notes = curated_notes(pull.get("body") or "")
     repository_url = f"https://github.com/{repository}"
+    wheel, deb = package_names(tag)
+    guide = f"{repository_url}/blob/{commit}/docs/getting-started.md#install"
     result = [
         *release_binding(repository, contract, commit),
         f"Validation: [release PR]({pull['html_url']}) and [Checks]({checks_url})",
@@ -189,14 +196,12 @@ def release_notes(
             "",
             "## Install",
             "",
-            f"Download `{wheel}` and `{CHECKSUMS}` from this release.",
-            "Compare the wheel's SHA-256 digest against the checksum file.",
-            "Install with Python 3.13 or newer.",
+            f"- Python wheel: `{wheel}`.",
+            f"- Debian 13 and Ubuntu 26.04 package: `{deb}`.",
             "",
-            "```sh",
-            f"python -m pip install ./{wheel}",
-            "pf -v",
-            "```",
+            f"Download the package you want and `{CHECKSUMS}` from this release.",
+            f"Follow [Getting Started]({guide}) to verify the selected download",
+            "and install it with pip or apt.",
             "",
             "## Release notes",
             "",
@@ -234,16 +239,23 @@ def asset_digest(path: Path) -> str:
 
 
 def local_assets(folder: Path, tag: str) -> dict[str, str]:
-    """Read the expected wheel and verify the checksum manifest covers its bytes."""
-    number = tag.removeprefix("python/v")
-    wheel = f"prosiform-{number}-py3-none-any.whl"
-    if {path.name for path in folder.iterdir()} != {wheel, CHECKSUMS}:
-        raise Refused(f"expected exactly {wheel} and {CHECKSUMS} in {folder}")
-    checksum = asset_digest(folder / wheel)
-    expected = f"{checksum.removeprefix('sha256:')}  {wheel}\n"
-    if (folder / CHECKSUMS).read_text() != expected:
-        raise Refused("the checksum file does not match the tested wheel")
-    return {wheel: checksum, CHECKSUMS: asset_digest(folder / CHECKSUMS)}
+    """Read the exact tested package set and verify both package digests."""
+    packages = package_names(tag)
+    names = (*packages, CHECKSUMS)
+    files = list(folder.iterdir())
+    if {path.name for path in files} != set(names) or any(
+        not path.is_file(follow_symlinks=False) for path in files
+    ):
+        raise Refused(f"expected exactly {', '.join(names)} as files in {folder}")
+    digests = {name: asset_digest(folder / name) for name in packages}
+    expected = "".join(
+        f"{digest.removeprefix('sha256:')}  {name}\n"
+        for name, digest in digests.items()
+    )
+    if (folder / CHECKSUMS).read_bytes() != expected.encode():
+        raise Refused("the checksum file does not match the tested packages")
+    digests[CHECKSUMS] = asset_digest(folder / CHECKSUMS)
+    return digests
 
 
 def verify_refs(repository: str, tag: str, contract: str, commit: str) -> None:
@@ -338,7 +350,6 @@ def publish(
                 contract,
                 commit,
                 baseline,
-                next(iter(expected)),
             )
         )
         release = api(

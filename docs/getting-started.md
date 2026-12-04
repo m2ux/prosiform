@@ -4,18 +4,41 @@ Install `pf`, run it on three small files, and read what comes back.
 
 ## Install
 
-`pf` needs Python 3.13 or later on Linux or macOS. From the [latest stable release](https://github.com/m2ux/prosiform/releases/latest), download the `.whl` file and `SHA256SUMS.txt` into an empty folder. Open a terminal in that folder and verify the download.
+`pf` needs Python 3.13 or later on Linux or macOS. Use the release page for the version you want, or open the [latest stable release](https://github.com/m2ux/prosiform/releases/latest). The Python wheel (`.whl`) works on Linux and macOS. When the release has a Debian package (`.deb`), it installs with apt on Debian 13 and Ubuntu 26.04.
+
+Download the package you want and `SHA256SUMS.txt` from the same release into an empty folder. Open a terminal there. On Linux, use `sha256sum` to verify the package.
 
 ```bash
-shasum -a 256 -c SHA256SUMS.txt
+sha256sum --check --ignore-missing SHA256SUMS.txt
 ```
 
-When the checksum check prints `OK`, install the wheel in a fresh Python environment.
+On macOS, check the wheel's manifest entry when it is the only downloaded package.
+
+```bash
+grep '\.whl$' SHA256SUMS.txt | shasum -a 256 -c
+```
+
+If both packages are in the folder on macOS, run `shasum -a 256 -c SHA256SUMS.txt` to verify both digests.
+
+Install the package once the check succeeds and prints its filename followed by `OK`.
+
+### Python wheel
+
+Install the wheel in a fresh Python environment. On Debian and Ubuntu, install `python3-venv` with `sudo apt install python3-venv` before creating the environment.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install ./prosiform-*.whl
+pf -v
+```
+
+### Debian package
+
+Install the verified Debian package with apt.
+
+```bash
+sudo apt install ./prosiform_*.deb
 pf -v
 ```
 
