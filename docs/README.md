@@ -6,48 +6,48 @@ A map of the pages this repository owns, sorted by what a reader came to do.
 
 The repository's [README](../README.md) says what Prosiform is for.
 
-| Page | Rung | Answers |
+| Page | Topic | Answers |
 | --- | --- | --- |
 | [Getting Started](getting-started.md) | 1 | Can I install `pf` and bundle three files? |
 | [Concepts](concepts.md) | 2 | How does a run work, on one page? |
 
 ## Reading paths
 
-A rung holds the pages that answer one question. A page uses only the terms its own rung or an earlier one introduces.
+A topic groups pages that answer one question. The [writing instructions](../AGENTS.md#documentation) explain when a topic can introduce terms.
 
 - **Author.**
-  Writes the [**sources**](glossary.md#day-one-terms) of a skill. Read rungs 1 to 5 in order.
+  Writes the [**sources**](glossary.md#day-one-terms) of a skill. Read [Getting Started](getting-started.md), [Concepts](concepts.md), [Writing basics](#topic-3-writing-basics), [Writing advanced](#topic-4-writing-advanced), then [Running](#topic-5-running).
 - **Operator.**
-  Runs `pf` and reads what comes back. Read rung 1, then rung 5, then [Operators](writing/operators.md) from rung 3.
+  Runs `pf` and reads what comes back. Read [Getting Started](getting-started.md), then [Running](#topic-5-running) and [Operators](writing/operators.md).
 - **Implementer.**
-  Builds or changes a bundler. Read rungs 2 and 6, then the [contract design](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md) and the [fixture corpus](../fixtures/README.md).
+  Builds or changes a bundler. Read [Concepts](concepts.md) and [Internals](#topic-6-internals), then the [contract design](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md) and the [fixture corpus](../fixtures/README.md).
 
 ```mermaid
 flowchart LR
-  R1["rung 1<br/>Getting Started"]
-  R2["rung 2<br/>Concepts"]
-  R3["rung 3<br/>Writing basics"]
-  R4["rung 4<br/>Writing advanced"]
-  R5["rung 5<br/>Running"]
-  R6["rung 6<br/>Internals"]
+  T1["Topic 1<br/>Getting Started"]
+  T2["Topic 2<br/>Concepts"]
+  T3["Topic 3<br/>Writing basics"]
+  T4["Topic 4<br/>Writing advanced"]
+  T5["Topic 5<br/>Running"]
+  T6["Topic 6<br/>Internals"]
   Out["contract design<br/>and fixture corpus"]
-  R1 -- author --> R2
-  R2 -- author --> R3
-  R3 -- author --> R4
-  R4 -- author --> R5
-  R1 -- operator --> R5
-  R5 -- "operator, for the Operators page" --> R3
-  R2 -- implementer --> R6
-  R6 -- implementer --> Out
+  T1 -- author --> T2
+  T2 -- author --> T3
+  T3 -- author --> T4
+  T4 -- author --> T5
+  T1 -- operator --> T5
+  T5 -- "operator, for the Operators page" --> T3
+  T2 -- implementer --> T6
+  T6 -- implementer --> Out
 ```
 
-*Figure 1. Each Reader Takes the Rungs in an Order of Their Own.*
+*Figure 1. Each Reader Follows a Different Path Through the Topics.*
 
-## Rung 3: Writing basics
+## Topic 3: Writing basics
 
 What do I write?
 
-| Page | Rung | Answers |
+| Page | Topic | Answers |
 | --- | --- | --- |
 | [Sources](writing/sources.md) | 3 | What makes a file a source, and what confines a run? |
 | [References](writing/references.md) | 3 | Which links are followed, and how does a link name a section? |
@@ -56,11 +56,11 @@ What do I write?
 | [Composition](writing/composition.md) | 3 | How do I place a section beneath the section that links it? |
 | [Dispatch](writing/dispatch.md) | 3 | How do I hand work to a sub-agent as a bundle of its own? |
 
-## Rung 4: Writing advanced
+## Topic 4: Writing advanced
 
 How do I vary or reuse content?
 
-| Page | Rung | Answers |
+| Page | Topic | Answers |
 | --- | --- | --- |
 | [Presets](writing/presets.md) | 4 | How does a link's title select a document's named settings? |
 | [Choices](writing/choices.md) | 4 | How do I offer alternatives, and who picks one? |
@@ -70,22 +70,22 @@ How do I vary or reuse content?
 | [Diagram Links](writing/diagram-links.md) | 4 | How are the links a Mermaid diagram writes followed? |
 | [Frontmatter](writing/frontmatter.md) | 4 | What may the `prosiform` block hold, field by field? |
 
-## Rung 5: Running
+## Topic 5: Running
 
 What do I run, and what comes back?
 
-| Page | Rung | Answers |
+| Page | Topic | Answers |
 | --- | --- | --- |
 | [Invocation](../invocation.md) | 5 | What do I type, and what does each exit status mean? |
 | [Bundles](running/bundles.md) | 5 | What does a run write, under what names? |
 | [Ledger](running/ledger.md) | 5 | What does a run record, and how do I verify a set? |
 | [Diagnostics](running/diagnostics.md) | 5 | What does each error and warning mean? |
 
-## Rung 6: Internals
+## Topic 6: Internals
 
 Why did it do that?
 
-| Page | Rung | Answers |
+| Page | Topic | Answers |
 | --- | --- | --- |
 | [Architecture](internals/architecture.md) | 6 | Which modules carry a run, and in what order? |
 | [Selection](internals/selection.md) | 6 | What does a run take from each source, and in what order? |
@@ -96,7 +96,7 @@ Why did it do that?
 
 Pages read by looking something up, on any path.
 
-| Page | Rung | Answers |
+| Page | Topic | Answers |
 | --- | --- | --- |
 | [Glossary](glossary.md) | Lookup | What does this term mean, and which page states its rules? |
 | [Fixture corpus](../fixtures/README.md) | Lookup | What must a build do, stated as cases? |
@@ -106,7 +106,7 @@ Pages read by looking something up, on any path.
 
 Pages for whoever keeps the repository.
 
-| Page | Rung | Answers |
+| Page | Topic | Answers |
 | --- | --- | --- |
 | [Versioning](maintaining/versioning.md) | Lookup | What do the contract's and each build's version numbers assert? |
 | [Diagram Renderer](maintaining/diagram-renderer.md) | Lookup | How do I draw an entry's files beside its bundles? |

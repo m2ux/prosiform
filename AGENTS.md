@@ -22,7 +22,7 @@ A behaviour's test belongs to one layer.
 
 ## Documentation
 
-This section holds for every page under `docs/` and for `invocation.md`. The first reader is a skill author. [The documentation map](docs/README.md) sorts the pages into reading rungs, and a page uses only terms its own rung or an earlier one introduces, or links the term's glossary section.
+This section holds for every page under `docs/` and for `invocation.md`. The first reader is a skill author. The [documentation map](docs/README.md) orders pages by topic. A page uses only terms its own topic or an earlier one introduces, or links the term's glossary section.
 
 ### Page template
 
