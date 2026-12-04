@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/release.yml"
+      - "checks/debian_package.py"
       - "checks/release_publication.py"
       - "checks/releases.py"
       - "checks/smoke.py"
@@ -25,13 +26,13 @@ permissions:
 
 jobs:
   build:
-    name: Build wheel
+    name: Build release packages
     runs-on: ubuntu-latest
     permissions:
       contents: read
       actions: read
     outputs:
-      version: ${{ steps.wheel.outputs.version }}
+      version: ${{ steps.packages.outputs.version }}
       contract: ${{ steps.gate.outputs.contract }}
       checks-url: ${{ steps.gate.outputs.checks-url }}
     steps:
@@ -55,24 +56,26 @@ jobs:
             --repository "$GITHUB_REPOSITORY" --commit "$(git rev-parse HEAD)")
           echo "checks-url=$checks_url" >> "$GITHUB_OUTPUT"
           echo "contract=$(git tag --points-at HEAD --list 'contract/*')" >> "$GITHUB_OUTPUT"
-      - name: Build and checksum the wheel
-        id: wheel
+      - name: Build and checksum the packages
+        id: packages
         run: |
           version=$(uv version --project src --short)
+          wheel="prosiform-$version-py3-none-any.whl"
+          deb="prosiform_${version}-1_all.deb"
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
           uv build --wheel --project src --out-dir dist
+          uv run --project src --frozen python checks/debian_package.py \
+            --wheel "dist/$wheel" --output-dir dist
           (
             cd dist
-            wheel="prosiform-$version-py3-none-any.whl"
-            sha256sum "$wheel" > SHA256SUMS.txt
+            sha256sum "$wheel" "$deb" > SHA256SUMS.txt
             cat SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
           )
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: python-wheel
-          path: |
-            dist/*.whl
-            dist/SHA256SUMS.txt
+          name: python-packages
+          path: dist/
           if-no-files-found: error
 
   smoke:
@@ -93,7 +96,7 @@ jobs:
           version: "0.11.14"
       - uses: actions/download-artifact@v8.0.2
         with:
-          name: python-wheel
+          name: python-packages
           path: dist
       - name: Verify and install the wheel
         env:
@@ -103,10 +106,46 @@ jobs:
           python3 checks/smoke.py --wheel "dist/prosiform-$VERSION-py3-none-any.whl" \
             --expected-version "$VERSION"
 
+  debian-smoke:
+    name: Debian package smoke (${{ matrix.image }})
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["debian:13", "ubuntu:26.04"]
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: python-packages
+          path: dist
+      - name: Verify, install and remove the Debian package
+        env:
+          IMAGE: ${{ matrix.image }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          docker run --rm --mount "type=bind,source=$PWD/dist,target=/dist,readonly" \
+            "$IMAGE" sh -euc '
+              version=$1
+              apt-get update -qq
+              apt-get install -y -qq --no-install-recommends "/dist/prosiform_${version}-1_all.deb"
+              test "$(pf -v)" = "pf $version (prosiform-markdown)"
+
+              cd "$(mktemp -d)"
+              printf "%s\n" "---" "prosiform: {}" "---" "# Smoke" "Debian package smoke test." > guide.md
+              pf guide.md
+              grep -Fx "Debian package smoke test." guide.bundles/guide.bundle.md
+
+              apt-get purge -y -qq prosiform
+              test ! -e /usr/bin/pf
+              test ! -e /usr/lib/prosiform
+            ' sh "$VERSION"
+
   publish:
     name: Publish stable release
     if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: [build, smoke]
+    needs: [build, smoke, debian-smoke]
     runs-on: ubuntu-latest
     concurrency:
       group: python-release-publish
@@ -125,7 +164,7 @@ jobs:
           version: "0.11.14"
       - uses: actions/download-artifact@v8.0.2
         with:
-          name: python-wheel
+          name: python-packages
           path: dist
       - name: Verify and publish the draft
         env:
