@@ -36,8 +36,8 @@ _SKILL.md_ points to _procedure.md_, which declares _prosiform_ metadata. An age
 
 Download the wheel from [GitHub Releases](https://github.com/m2ux/prosiform/releases) and follow [Getting Started](docs/getting-started.md#install) to verify and install it.
 
-Use of [MarkSpec](https://github.com/m2ux/markspec) for managing Prosiform’s linked Markdown files is strongly recommended.
-
 ## Usage
 
 Normal usage is to instruct an agent to run `pf` from your SKILL.md. This provides the agent with the grammar and guide it needs to deploy and follow your bundle(s).
+
+Use of [MarkSpec](https://github.com/m2ux/markspec) for managing Prosiform’s linked Markdown files is strongly recommended.
