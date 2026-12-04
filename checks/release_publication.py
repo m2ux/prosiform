@@ -10,10 +10,9 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
 
+from documents import BLOCK_READER
+
 STABLE_TAG = re.compile(r"python/v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
-RELEASE_NOTES = re.compile(
-    r"^## Release notes[ \t]*\n(.*?)(?=^#{1,2}[ \t]|\Z)", re.MULTILINE | re.DOTALL
-)
 CHECKSUMS = "SHA256SUMS.txt"
 NOTES_MARKER = "<!-- release-notes-sha256: "
 type Record = dict[str, Any]
@@ -90,7 +89,7 @@ def version(tag: str) -> Version | None:
 
 
 def previous_tag(tag: str, releases: list[Record], tags: list[str]) -> str | None:
-    """Choose a lower stable release or the first release's Git baseline."""
+    """Prefer a lower published stable release and fall back to a lower Git tag."""
     current = version(tag)
     if current is None:
         raise Refused(f"{tag} is not a stable Python tag")
@@ -99,14 +98,18 @@ def previous_tag(tag: str, releases: list[Record], tags: list[str]) -> str | Non
         for release in releases
         if not release["draft"] and not release["prerelease"]
     ]
-    stable = [(number, name) for name in published if (number := version(name))]
-    candidates = stable or [
-        (number, name) for name in tags if (number := version(name))
-    ]
-    baseline = max((pair for pair in candidates if pair[0] < current), default=None)
-    if baseline is None and stable:
-        raise Refused(f"no earlier published stable Python version precedes {tag}")
-    return baseline[1] if baseline else None
+    for candidates in (published, tags):
+        baseline = max(
+            (
+                (number, name)
+                for name in candidates
+                if (number := version(name)) is not None and number < current
+            ),
+            default=None,
+        )
+        if baseline is not None:
+            return baseline[1]
+    return None
 
 
 def merged_release_pr(repository: str, tag: str, commit: str) -> Record:
@@ -133,6 +136,33 @@ def release_binding(repository: str, contract: str, commit: str) -> tuple[str, s
     )
 
 
+def curated_notes(body: str) -> str:
+    """Read the original lines under the PR's top-level Release notes heading."""
+    text = body.replace("\r\n", "\n").replace("\r", "\n")
+    lines = text.split("\n")
+    start = None
+    end = len(lines)
+    tokens = BLOCK_READER.parse(text)
+    for index, heading in enumerate(tokens):
+        if (
+            heading.type != "heading_open"
+            or heading.level != 0
+            or heading.tag not in ("h1", "h2")
+            or heading.map is None
+        ):
+            continue
+        if start is not None:
+            end = heading.map[0]
+            break
+        if heading.tag == "h2" and tokens[index + 1].content == "Release notes":
+            start = heading.map[1]
+    if start is not None:
+        notes = "\n".join(lines[start:end]).strip("\n")
+        if notes.strip():
+            return notes
+    raise Refused("the merged release PR needs a non-empty '## Release notes' section")
+
+
 def release_notes(
     repository: str,
     pull: Record,
@@ -143,16 +173,10 @@ def release_notes(
     baseline: str | None,
     wheel: str,
 ) -> str:
-    """Compose release metadata around the merged PR's curated release notes."""
-    notes = RELEASE_NOTES.search((pull.get("body") or "").replace("\r\n", "\n"))
-    if notes is None or not notes[1].strip():
-        raise Refused(
-            "the merged release PR needs a non-empty '## Release notes' section"
-        )
+    """Put the release links and install instructions before the authored Markdown."""
+    notes = curated_notes(pull.get("body") or "")
     repository_url = f"https://github.com/{repository}"
     result = [
-        notes[1].strip(),
-        "",
         *release_binding(repository, contract, commit),
         f"Validation: [release PR]({pull['html_url']}) and [Checks]({checks_url})",
     ]
@@ -173,6 +197,10 @@ def release_notes(
             f"python -m pip install ./{wheel}",
             "pf -v",
             "```",
+            "",
+            "## Release notes",
+            "",
+            notes,
         )
     )
     return "\n".join(result) + "\n"
@@ -349,6 +377,7 @@ def publish(
         and (number := version(candidate["tag_name"]))
     )
     identity = f"{endpoint}/{release['id']}"
+    checked_run(repository, commit)
     api(
         identity,
         method="PATCH",

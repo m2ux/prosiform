@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 import release_publication as release
+from documents import BLOCK_READER
 from ruamel.yaml import YAML
 
 REPO = "example/prosiform"
@@ -34,7 +35,7 @@ def test_workflow_writes_only_after_both_smokes_and_tag_gate() -> None:
     assert publish["needs"] == ["build", "smoke"]
     assert build["permissions"] == {"actions": "read", "contents": "read"}
     assert "permissions" not in smoke
-    assert publish["permissions"] == {"contents": "write"}
+    assert publish["permissions"] == {"actions": "read", "contents": "write"}
     assert publish["concurrency"] == {"group": "python-release-publish", "queue": "max"}
     assert set(smoke["strategy"]["matrix"]["os"]) == {"ubuntu-latest", "macos-15-intel"}
     uploaded = next(
@@ -117,8 +118,9 @@ def test_previous_tag_uses_published_numeric_stable_versions() -> None:
         "python/v0.40.0"
     )
     assert release.previous_tag(TAG, [], [TAG]) is None
-    with pytest.raises(release.Refused, match="no earlier"):
-        release.previous_tag(TAG, [tag_release("python/v0.41.0")], ["python/v0.40.0"])
+    assert release.previous_tag(
+        TAG, [tag_release("python/v0.41.0")], ["python/v0.40.0"]
+    ) == ("python/v0.40.0")
 
 
 @pytest.fixture
@@ -142,6 +144,7 @@ class GitHub:
         self.uploads: list[str] = []
         self.promotions: list[str] = []
         self.other_releases: list[release.Record] = []
+        self.checks_runs = [check_run()]
         self.pull_notes = "Highlights.\n### Upgrade\nUse the new wheel."
         self.pull_reads = 0
         self.interrupt = False
@@ -158,8 +161,14 @@ class GitHub:
         assert command == "rev-parse"
         return COMMIT if arguments[0].endswith("^{commit}") else "b" * 40
 
-    def records(self, endpoint: str) -> list[release.Record]:
-        """Return the current states of the PR, release and assets."""
+    def records(self, endpoint: str, items: str = ".[]") -> list[release.Record]:
+        """Return the current states of CI, the PR, release and assets."""
+        if items == ".workflow_runs[]":
+            assert endpoint == (
+                f"repos/{REPO}/actions/workflows/checks.yml/runs"
+                f"?event=push&branch=main&head_sha={COMMIT}"
+            )
+            return self.checks_runs
         if endpoint == f"{ENDPOINT}?per_page=100":
             return self.other_releases + ([self.release] if self.release else [])
         if endpoint == f"{ENDPOINT}/1/assets?per_page=100":
@@ -252,6 +261,72 @@ def test_publication_resumes_a_partial_draft_then_only_verifies_a_rerun(
     assert github.publish() == URL
     assert github.promotions == ["true"]
     assert github.uploads == [release.CHECKSUMS, WHEEL]
+
+
+def test_release_notes_preserve_a_fenced_example(
+    monkeypatch: pytest.MonkeyPatch, wheel_folder: Path
+) -> None:
+    github = GitHub(monkeypatch, wheel_folder)
+    github.pull_notes = "Verify the installation.\n\n~~~sh\n# Check it\npf -v\n~~~"
+    assert github.publish() == URL
+    assert github.release is not None
+    tokens = BLOCK_READER.parse(github.release["body"])
+    assert any(
+        token.type == "fence" and token.content == "# Check it\npf -v\n"
+        for token in tokens
+    )
+    assert any(
+        token.type == "inline" and "Changes since" in token.content for token in tokens
+    )
+    assert any(
+        token.type == "inline" and token.content == "Install" for token in tokens
+    )
+
+
+def test_curated_notes_skip_a_heading_in_a_code_example() -> None:
+    assert (
+        release.curated_notes(
+            "```md\n## Release notes\nExample placeholder.\n```\n\n"
+            "## Release notes\nActual notes.\n\n## Test Plan\nInternal tests."
+        )
+        == "Actual notes."
+    )
+
+
+def test_older_release_can_publish_after_the_first_github_release(
+    monkeypatch: pytest.MonkeyPatch, wheel_folder: Path
+) -> None:
+    github = GitHub(monkeypatch, wheel_folder)
+    github.other_releases.append({"id": 2, **tag_release("python/v0.40.2")})
+    assert github.publish() == URL
+    assert github.release is not None
+    assert f"/compare/python/v0.40.0...{TAG}" in github.release["body"]
+    assert github.promotions == ["false"]
+
+
+def test_promotion_refuses_a_failed_checks_rerun_after_upload(
+    monkeypatch: pytest.MonkeyPatch, wheel_folder: Path
+) -> None:
+    github = GitHub(monkeypatch, wheel_folder)
+    assert release.checked_run(REPO, COMMIT) == CHECKS
+
+    def upload_during_a_rerun(*arguments: str) -> str:
+        result = github.upload(*arguments)
+        if Path(arguments[3]).name == WHEEL:
+            github.checks_runs.append(check_run(run_attempt=2, conclusion="failure"))
+        return result
+
+    monkeypatch.setattr(release, "gh", upload_during_a_rerun)
+    with pytest.raises(release.Refused, match="latest Checks run"):
+        github.publish()
+    assert github.release is not None and github.release["draft"]
+    assert github.uploads == [release.CHECKSUMS, WHEEL]
+    assert github.promotions == []
+
+    github.checks_runs.append(check_run(run_attempt=3))
+    assert github.publish() == URL
+    assert github.uploads == [release.CHECKSUMS, WHEEL]
+    assert github.promotions == ["true"]
 
 
 def test_modified_draft_notes_are_refused_on_retry(
