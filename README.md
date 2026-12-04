@@ -39,3 +39,5 @@ Download the wheel from [GitHub Releases](https://github.com/m2ux/prosiform/rele
 ## Usage
 
 Normal usage is to instruct an agent to run `pf` from your SKILL.md. This provides the agent with the grammar and guide it needs to deploy and follow your bundle(s).
+
+Use of [MarkSpec](https://github.com/m2ux/markspec) for managing Prosiform’s linked Markdown files is strongly recommended.
