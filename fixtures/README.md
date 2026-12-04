@@ -10,53 +10,53 @@ A family is a directory of fixtures sharing a subject. The design clauses each f
 
 | Family | Its fixtures exercise |
 | --- | --- |
-| `absorbed-title/` | A reference naming a title a file heading absorbs. |
-| `ancestor-promotion/` | A heading-only ancestor promoted to a selection, and the dependencies it reaches. |
-| `boundary/` | Block boundaries between bundled content: lists, code and YAML examples, file groups. |
-| `candidate-validation/` | Candidate validation of the bundle against the post-bundling invariants. |
-| `choice-groups/` | Independent local alternatives, named and bare requests, entry picks, and dispatch and deferral scope. |
-| `public-choice-examples/` | The shipped component/test and harness/profile examples, their independent pairings, entry picks, dispatch briefs, recorded-data stub and refusal controls. |
-| `citation/` | A link above the working directory cited as text. |
-| `cli/` | The command-line grammar: its link and plain-path entries, the pick, options, budgets, exit statuses and JSON diagnostics. |
-| `composition/` | [Section composition](../docs/composition.md): directive labels, scopes, contributions, deferral, cycles and refusals. |
-| `confinement/` | Path forms, symbolic links and unreadable paths a reference inside a source names. |
-| `consolidation/` | Two selections of one document consolidated into one. |
-| `deferral/` | The deferral mark: what a deferred link contributes and how it is published. |
-| `depth-overflow/` | A heading the hierarchy places at or past H6. |
-| `destinations/` | The destination each bundled heading takes. |
-| `determinism/` | Bundle order independent of entry and discovery order. |
-| `diagnostics/` | Diagnostic chains, JSON lines and a run that fails in itself. |
-| `dispatch-brief/` | A dispatch carrying its target's brief: plain local section navigation, marked bundle hand-offs, a pick's and a set's brief, and the refusals. |
-| `dispatch/` | Dispatched selection variants, equivalent requests, inline/parallel links, chains, depth and cycles. |
-| `extraction/` | Section extraction: the headings a fragment names and where its section ends. |
-| `file-wide-safety/` | A safety limit crossed in content no selection reaches. |
-| `frontmatter/` | Frontmatter delimiters, YAML and the `prosiform` mapping. |
-| `grouping/` | Groups, merged sections, member subsections and the presets that place them. |
-| `headings/` | Source-heading slugs and generated headings beside authored ones. |
-| `hierarchy/` | The file-scoped hierarchy: titles, preambles and Setext conversion. |
-| `identity/` | The heading a document's path or title gives its file group. |
-| `inclusion/` | Declared targets, presets and `subst` pairs as a reference reaches them. |
-| `ledger/` | The ledger `--ledger` publishes with its digest beside the bundles, unchanged bundles beside it, a check run's ledger on standard output, a failing run's absent ledger, the rows a ledger records, and verification of a published set against its ledger. |
-| `limits/` | Each resource budget at the boundary it fails on. |
-| `listing/` | A document's declared presets, independent choice groups and stubs without selection, traversal or publication. |
-| `literal-bracket/` | Bracketed text no definition resolves, kept as written. |
-| `mock/` | A `subst` pair redirecting a reference, and its warnings. |
-| `normalization/` | The resolution sequence for a reference's spelling. |
-| `ownership/` | Self and ancestor references after consolidation. |
-| `parallel-dispatch/` | The parallel dispatch mark and its dispatch-set sub-section. |
-| `parser-limit/` | Parser viability gates: a reference lookup the parser suppresses or declines. |
-| `profile/` | The Markdown profile: suffixes, encoding, HTML and unsupported constructs. |
-| `prosiform/` | The run-pf line every bundle opens with, and the protocol paragraphs no bundle carries. |
-| `publication/` | Publication of a run's folder, and what a failing or check run leaves. |
-| `real-source/` | Documents copied from this workspace's skills, described under [Copied sources](#copied-sources). |
-| `reference/` | Links, definitions and diagram clicks a source writes. |
-| `resource/` | A link naming a resource rather than a document. |
-| `rewriting/` | Destinations rewritten to the bundle's own anchors, diagram links among them. |
-| `self-reference/` | A link to its own section, file or an including ancestor. |
-| `source-consistency/` | A source that changes during bundling. |
-| `structural-ancestors/` | Heading-only structural ancestors above a selection. |
-| `traversal/` | Which references are followed as dependencies, cycles among them. |
-| `validation-scope/` | A defect outside the selection, and the run that later includes it. |
+| [`absorbed-title/`](absorbed-title/) | A reference naming a title a file heading absorbs. |
+| [`ancestor-promotion/`](ancestor-promotion/) | A heading-only ancestor promoted to a selection, and the dependencies it reaches. |
+| [`boundary/`](boundary/) | Block boundaries between bundled content: lists, code and YAML examples, file groups. |
+| [`candidate-validation/`](candidate-validation/) | Candidate validation of the bundle against the post-bundling invariants. |
+| [`choice-groups/`](choice-groups/) | Independent local alternatives, named and bare requests, entry picks, and dispatch and deferral scope. |
+| [`public-choice-examples/`](public-choice-examples/) | The shipped component/test and harness/profile examples, their independent pairings, entry picks, dispatch briefs, recorded-data stub and refusal controls. |
+| [`citation/`](citation/) | A link above the working directory cited as text. |
+| [`cli/`](cli/) | The command-line grammar: its link and plain-path entries, the pick, options, budgets, exit statuses and JSON diagnostics. |
+| [`composition/`](composition/) | [Section composition](../docs/writing/composition.md): directive labels, scopes, contributions, deferral, cycles and refusals. |
+| [`confinement/`](confinement/) | Path forms, symbolic links and unreadable paths a reference inside a source names. |
+| [`consolidation/`](consolidation/) | Two selections of one document consolidated into one. |
+| [`deferral/`](deferral/) | The deferral mark: what a deferred link contributes and how it is published. |
+| [`depth-overflow/`](depth-overflow/) | A heading the hierarchy places at or past H6. |
+| [`destinations/`](destinations/) | The destination each bundled heading takes. |
+| [`determinism/`](determinism/) | Bundle order independent of entry and discovery order. |
+| [`diagnostics/`](diagnostics/) | Diagnostic chains, JSON lines and a run that fails in itself. |
+| [`dispatch-brief/`](dispatch-brief/) | A dispatch carrying its target's brief: plain local section navigation, marked bundle hand-offs, a pick's and a set's brief, and the refusals. |
+| [`dispatch/`](dispatch/) | Dispatched selection variants, equivalent requests, inline/parallel links, chains, depth and cycles. |
+| [`extraction/`](extraction/) | Section extraction: the headings a fragment names and where its section ends. |
+| [`file-wide-safety/`](file-wide-safety/) | A safety limit crossed in content no selection reaches. |
+| [`frontmatter/`](frontmatter/) | Frontmatter delimiters, YAML and the `prosiform` mapping. |
+| [`grouping/`](grouping/) | Groups, merged sections, member subsections and the presets that place them. |
+| [`headings/`](headings/) | Source-heading slugs and generated headings beside authored ones. |
+| [`hierarchy/`](hierarchy/) | The file-scoped hierarchy: titles, preambles and Setext conversion. |
+| [`identity/`](identity/) | The heading a document's path or title gives its file group. |
+| [`inclusion/`](inclusion/) | Declared targets, presets and `subst` pairs as a reference reaches them. |
+| [`ledger/`](ledger/) | The ledger `--ledger` publishes with its digest beside the bundles, unchanged bundles beside it, a check run's ledger on standard output, a failing run's absent ledger, the rows a ledger records, and verification of a published set against its ledger. |
+| [`limits/`](limits/) | Each resource budget at the boundary it fails on. |
+| [`listing/`](listing/) | A document's declared presets, independent choice groups and stubs without selection, traversal or publication. |
+| [`literal-bracket/`](literal-bracket/) | Bracketed text no definition resolves, kept as written. |
+| [`mock/`](mock/) | A `subst` pair redirecting a reference, and its warnings. |
+| [`normalization/`](normalization/) | The resolution sequence for a reference's spelling. |
+| [`ownership/`](ownership/) | Self and ancestor references after consolidation. |
+| [`parallel-dispatch/`](parallel-dispatch/) | The parallel dispatch mark and its dispatch-set sub-section. |
+| [`parser-limit/`](parser-limit/) | Parser viability gates: a reference lookup the parser suppresses or declines. |
+| [`profile/`](profile/) | The Markdown profile: suffixes, encoding, HTML and unsupported constructs. |
+| [`prosiform/`](prosiform/) | The run-pf line every bundle opens with, and the protocol paragraphs no bundle carries. |
+| [`publication/`](publication/) | Publication of a run's folder, and what a failing or check run leaves. |
+| [`real-source/`](real-source/) | Documents copied from this workspace's skills, described under [Copied sources](#copied-sources). |
+| [`reference/`](reference/) | Links, definitions and diagram clicks a source writes. |
+| [`resource/`](resource/) | A link naming a resource rather than a document. |
+| [`rewriting/`](rewriting/) | Destinations rewritten to the bundle's own anchors, diagram links among them. |
+| [`self-reference/`](self-reference/) | A link to its own section, file or an including ancestor. |
+| [`source-consistency/`](source-consistency/) | A source that changes during bundling. |
+| [`structural-ancestors/`](structural-ancestors/) | Heading-only structural ancestors above a selection. |
+| [`traversal/`](traversal/) | Which references are followed as dependencies, cycles among them. |
+| [`validation-scope/`](validation-scope/) | A defect outside the selection, and the run that later includes it. |
 
 ## A fixture
 
@@ -136,7 +136,7 @@ The runner uses the working directory the manifest names and asks for diagnostic
 
 ## The clause form
 
-A clause is a heading of the [design](https://github.com/m2ux/prosiform/blob/c394f23056ad69400277b008fdd2ccd8841ded5e/artifacts/planning/2026-10-17-prosiform-v1/design.md), or an enumerated rule under one: a bold-led bullet, a step of a numbered sequence, or a row of a table. A heading names the rule its own prose states, and a rule under it is named by both, separated by an em dash:
+A clause is a heading of the [design](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md), or an enumerated rule under one: a bold-led bullet, a step of a numbered sequence, or a row of a table. A heading names the rule its own prose states, and a rule under it is named by both, separated by an em dash:
 
 ```toml
 clauses = [
@@ -234,7 +234,7 @@ The marker lives in the manifest because the expectation is the fixture's own. A
 
 ## A fault the run performs on itself
 
-Three of the outcomes the contract declares are facts about the run rather than about any document it reads: a source that changes during bundling, a run that fails in itself, and an earlier set the run cannot remove once its own stands. A fixture declares a source tree, an invocation and a result, so none arises from that declaration. The contract's [Conformance faults](https://github.com/m2ux/prosiform/blob/c394f23056ad69400277b008fdd2ccd8841ded5e/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section declares how a conformance run asks the build to perform one, and the runner is what asks, so a fixture names the fault and no means of reaching it. A manifest names the fault its run meets:
+Three of the outcomes the contract declares are facts about the run rather than about any document it reads: a source that changes during bundling, a run that fails in itself, and an earlier set the run cannot remove once its own stands. A fixture declares a source tree, an invocation and a result, so none arises from that declaration. The contract's [Conformance faults](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section declares how a conformance run asks the build to perform one, and the runner is what asks, so a fixture names the fault and no means of reaching it. A manifest names the fault its run meets:
 
 ```toml
 fault = "source-changed"
@@ -338,7 +338,7 @@ export PROSIFORM_BUILD=pf
 
 The value is a command line, split as a shell splits one, so a build reached through a wrapper is named in full. A run's working directory is the fixture's own, so a build named by path is named absolutely and one named by a bare name is found on `PATH`. There is no default and no fallback: with nothing configured the runner refuses to produce a verdict, because a fixture that never ran has not held.
 
-The runner uses `invocation.cwd`, appends `-d json`, then the manifest's `arguments`; a manifest declaring no argument runs the bare command with nothing appended. It asks for the fault a manifest names by the means the [Conformance faults](https://github.com/m2ux/prosiform/blob/c394f23056ad69400277b008fdd2ccd8841ded5e/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section declares, and a manifest naming none runs a build asked for no fault. The bundles the run writes, its standard output, exit status and diagnostics are each compared with what the manifest declares, and a mismatch names the expectation that differed and locates the difference inside it.
+The runner uses `invocation.cwd`, appends `-d json`, then the manifest's `arguments`; a manifest declaring no argument runs the bare command with nothing appended. It asks for the fault a manifest names by the means the [Conformance faults](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section declares, and a manifest naming none runs a build asked for no fault. The bundles the run writes, its standard output, exit status and diagnostics are each compared with what the manifest declares, and a mismatch names the expectation that differed and locates the difference inside it.
 
 | Expectation | Compared | Located by |
 | --- | --- | --- |

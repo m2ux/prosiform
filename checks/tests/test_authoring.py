@@ -27,15 +27,19 @@ from prosiform.entry import published
 
 GUIDE = ROOT / "invocation.md"
 README = ROOT / "README.md"
-BUNDLES = ROOT / "docs" / "bundles.md"
-SOURCES = ROOT / "docs" / "sources.md"
+BUNDLES = ROOT / "docs" / "running" / "bundles.md"
+SOURCES = ROOT / "docs" / "writing" / "sources.md"
+FRONTMATTER = ROOT / "docs" / "writing" / "frontmatter.md"
 SURFACES = (GUIDE, README)
 
 # Each authoring statement, beside the document that states it. The guide
 # keeps the command line; the architecture pages state the rules it links to.
 INSTRUCTIONS = (
     (GUIDE, "pf [OPTIONS] REF [--pick ALTERNATIVE]"),
-    (SOURCES, "Every key in `prosiform` is a **preset** name"),
+    (
+        FRONTMATTER,
+        "Every key in `prosiform` is a [**preset**](../glossary.md#sources) name",
+    ),
     (SOURCES, "the target's own declaration then decides whether it is bundled"),
     (SOURCES, "An entry reference resolves from it, and every path a diagnostic names"),
     (GUIDE, "`-o DIR`"),
@@ -167,9 +171,9 @@ def test_documented_manifest_invocations_use_the_bundler_grammar(block: str) -> 
 @pytest.mark.parametrize(
     "name",
     [
-        "docs/dispatch.md",
+        "docs/writing/dispatch.md",
         "docs/glossary.md",
-        "docs/composition.md",
+        "docs/writing/composition.md",
         "evals/diagram-following/README.md",
     ],
 )
@@ -185,7 +189,7 @@ def test_dispatch_guidance_names_the_published_heading(name: str) -> None:
 
 
 def test_architecture_module_inventory_matches_the_package() -> None:
-    text = (ROOT / "docs/architecture.md").read_text()
+    text = (ROOT / "docs/internals/architecture.md").read_text()
     documented = set(re.findall(r"^\| `([a-z_]+)` \|", text, re.MULTILINE))
     implemented = {
         path.stem
@@ -196,7 +200,7 @@ def test_architecture_module_inventory_matches_the_package() -> None:
 
 
 def test_focused_deferred_command_uses_the_current_grammar() -> None:
-    text = (ROOT / "docs/composition.md").read_text()
+    text = (ROOT / "docs/writing/composition.md").read_text()
     [command] = re.findall(r"`(pf [^`]*fetch.md#implementation\)')`", text)
     parsed = command_parser().parse_args(shlex.split(command)[1:])
     generated = "[↳ Implementation](../fetch.md#implementation)"
@@ -205,7 +209,7 @@ def test_focused_deferred_command_uses_the_current_grammar() -> None:
 
 
 def test_budget_reproduction_supplies_one_explicit_entry() -> None:
-    text = (ROOT / "docs/output-budget.md").read_text()
+    text = (ROOT / "docs/maintaining/output-budget.md").read_text()
     lines = [line for line in text.splitlines() if line.startswith("<build> ")]
     assert len(lines) == 2
     for line in lines:

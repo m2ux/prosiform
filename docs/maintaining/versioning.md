@@ -6,8 +6,8 @@ This repository holds a contract and the builds that implement it. They change a
 
 | Thing | Tag | What it covers |
 | --- | --- | --- |
-| The contract | `contract/vX.Y.Z` | the [fixture corpus](../fixtures/README.md) the tagged commit holds and the design it encodes — the behaviour any implementation is held to |
-| A build | `<build>/vX.Y.Z` | one implementation's tree, such as `python/v0.15.0` for [`src/`](../src/README.md) |
+| The contract | `contract/vX.Y.Z` | the [fixture corpus](../../fixtures/README.md) the tagged commit holds and the design it encodes — the behaviour any implementation is held to |
+| A build | `<build>/vX.Y.Z` | one implementation's tree, such as `python/v0.15.0` for [`src/`](../../src/README.md) |
 
 The contract is the product and a build answers to it. A production build names a contract revision as the target it implements, so that revision is tagged in its own right rather than read off whichever build shipped beside it.
 
@@ -15,7 +15,7 @@ The Python build declares its version in `src/pyproject.toml`, and `pf -v` repor
 
 ## What the numbers mean
 
-The contract's public surface is the behaviour a corpus fixture can observe: the command-line grammar the [documented invocation](../invocation.md) states, the bytes a run emits, and the diagnostic codes and exit statuses it reports.
+The contract's public surface is the behaviour a corpus fixture can observe: the command-line grammar the [documented invocation](../../invocation.md) states, the bytes a run emits, and the diagnostic codes and exit statuses it reports.
 
 - **Major** is a change that makes a conforming build stop conforming: an option removed, an exit status changed, different bytes emitted for an unchanged source. A build changes to keep passing the corpus.
 - **Minor** is new observable behaviour that leaves every existing fixture passing: a new option, a new diagnostic code, a case the corpus states no outcome for.
@@ -39,7 +39,7 @@ A release is one merge on `main` carrying both tags.
 2. **Declare.** One commit on it, `Declare Python build version X.Y.Z`, sets the version in `src/pyproject.toml` and the `prosiform` entry of `src/uv.lock`.
 3. **Choose the number.** The previous contract tag's corpus runs against the new build, from a worktree of that tag with `PROSIFORM_BUILD` naming the new build. Its passes and failures decide the number, as [What the numbers mean](#what-the-numbers-mean) states.
 4. **Merge.** The release pull request merges `release/vX.Y.Z` into `main`, so `main` reports the shipped version. `release/vX.Y.Z` stays after the merge.
-5. **Tag.** Annotated `contract/vX.Y.Z` and `python/vX.Y.Z` tags name the release merge on `main`. The contract tag's message records what the revision adds, the current corpus's fixture count, and the previous corpus's passes and failures against this build. The build tag's message records the contract it implements, the profile, and the validation that passed. With both tags made and not yet pushed, `make releases` on the release merge confirms the build reports the build tag's version and the two tags name one major and minor, as [Release Tags](../checks.md#release-tags) states; then the tags are pushed.
+5. **Tag.** Annotated `contract/vX.Y.Z` and `python/vX.Y.Z` tags name the release merge on `main`. The contract tag's message records what the revision adds, the current corpus's fixture count, and the previous corpus's passes and failures against this build. The build tag's message records the contract it implements, the profile, and the validation that passed. With both tags made and not yet pushed, `make releases` on the release merge confirms the build reports the build tag's version and the two tags name one major and minor, as [Release Tags](../../checks.md#release-tags) states; then the tags are pushed.
 
 A published tag never moves. Work that merges after a release is tagged ships in the next one.
 
