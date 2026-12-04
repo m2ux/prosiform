@@ -9,8 +9,6 @@ A bundler for instruction sets written as linked Markdown. Give it a document or
 ---
 **[Documentation](docs/README.md)** • **[Concepts](docs/concepts.md)** • **[Invocation](invocation.md)** • **[Architecture](docs/internals/architecture.md)** • **[Glossary](docs/glossary.md)** • **[Fixtures](fixtures/README.md)** • **[Engineering](https://github.com/users/m2ux/projects/18/views/4)**
 
-We recommend [MarkSpec](https://github.com/m2ux/markspec) for reading Prosiform’s linked Markdown files locally.
-
 ---
 
 ## 🎯 Overview
@@ -18,6 +16,8 @@ We recommend [MarkSpec](https://github.com/m2ux/markspec) for reading Prosiform�
 Agent skills are authored as collections of linked documents. Reaching the complete context for one operation means resolving that graph at read time. Prosiform moves that work into a bundling step, so retrieval stops being part of the reasoning task.
 
 Authors can maintain shared content in a canonical home and reuse it across skills. The agent receives the selected material in one continuous document, with repeated content carried once and links pointing to the relevant sections. Each bundle is validated before publication; invalid content produces an explicit failure. Completeness follows the links to declared sources.
+
+Use of [MarkSpec](https://github.com/m2ux/markspec) for managing Prosiform’s linked Markdown files is strongly recommended.
 
 ### Why?
 
