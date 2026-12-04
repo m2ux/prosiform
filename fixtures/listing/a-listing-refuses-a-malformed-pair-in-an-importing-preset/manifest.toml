@@ -1,0 +1,16 @@
+description = "A preset listing reports a malformed substitution pair in the preset that imports settings."
+
+clauses = ["Preset listing — Imports with origins"]
+
+[invocation]
+cwd = "source"
+arguments = ["--presets", "entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_CONVERSION_METADATA"
+message_contains = ["rules.md?mode=on", "carries the query"]
+location = {file = "entry.md", line = 7, column = 11}
