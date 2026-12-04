@@ -11,6 +11,7 @@ Cut the first stable release through the reviewed workflow that builds both pack
 | Artifact | What it holds |
 | --- | --- |
 | [W01 work item](w01.md) | Authorized release cut and public download criteria |
+| [Release rehearsal](rehearsal.md) | Version decision and pre-publication package checks |
 
 ## Links
 
