@@ -49,6 +49,16 @@ A published tag never moves. Work that merges after a release is tagged ships in
 
 If publication fails, rerun the failed jobs in the original Release Python run to reuse its checked packages and checksum manifest. If GitHub left an empty upload in the draft with state `starter`, remove that asset from the draft before rerunning. Stop on a digest mismatch and inspect the release assets and original artifact.
 
+## Cutting a release candidate
+
+A candidate targets the final version `X.Y.Z`. Candidate number `N` gives the wheel and `pf -v` the version `X.Y.ZrcN`. The Debian package has version `X.Y.Z~rc.N-1`, which apt orders before the final package version `X.Y.Z-1`.
+
+1. **Prepare.** Cut `release/vX.Y.Z-rc.N` from `main`. Set the Python version in `src/pyproject.toml` and the `prosiform` entry of `src/uv.lock`, then commit and push the ref. For a read-only build and package smoke run, dispatch `gh workflow run release.yml --ref release/vX.Y.Z-rc.N`.
+2. **Check.** Dispatch `gh workflow run checks.yml --ref release/vX.Y.Z-rc.N -f eval-harness=false`. Wait for the latest dispatch on that ref and exact commit to pass with a successful `Run the checks` step.
+3. **Tag.** Create the annotated `python/vX.Y.Z-rc.N` tag on that exact checked commit. Write the release notes in the tag message. The candidate commit carries a single release tag. Push it with `git push origin refs/tags/python/vX.Y.Z-rc.N` to start Release Python.
+4. **Verify.** Release Python publishes a GitHub prerelease and leaves Latest on the stable line. Its notes link the successful Checks run and the fixtures at the exact candidate commit. The changelog compares with the greatest lower published stable version, or with the greatest lower stable tag when no published release supplies that baseline. Download the wheel, Debian package, and `SHA256SUMS.txt`, then verify the packages and check the installed version using [Getting Started](../getting-started.md#install).
+5. **Follow through.** Cut the final version with the separate reviewed pull request and paired tags in [Cutting a release](#cutting-a-release).
+
 ## The profile identifier
 
 `prosiform-markdown` names the Markdown grammar the parser accepts, and `-v` reports it beside the version. It carries no version of its own: a change to the accepted grammar is a change of contract major, and the contract's number is what states it. What Markdown is read and what contract is implemented are separate statements, and one identifier states each.
