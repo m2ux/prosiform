@@ -11,6 +11,7 @@ Require both verified packages and the shared checksum manifest before publishin
 | Artifact | What it holds |
 | --- | --- |
 | [W02 work item](w02.md) | Publication and installation scope |
+| [Validation](validation.md) | Publication gates, hosted rehearsal and both install procedures |
 
 ## Links
 
