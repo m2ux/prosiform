@@ -1,0 +1,15 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/950",
+    "head": "36bfc6f6f9c5f7d4c4cae544f51b1e85f64eaeac",
+    "base": "bf80ac79c1d95cdd9f7fe607aa8609605efadf3d",
+    "base_ref": "main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-04-948-f49-documentation-tables/agent-review.json",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-04T16:20:58Z",
+    "scope": "Inspected the full target-to-head diff of docs/README.md. Checked all table rows, the surrounding headings, the three reading paths and their diagram. Checked the repository's documentation checks for assumptions about the Topic column.",
+    "criteria": "AC1 and AC2 pass. All seven tables have Page and Answers as their only columns. Every remaining cell and all content outside the tables match the target.",
+    "validation": "The baseline projection matched the edited README byte for byte. Verified seven headers and two cells per row. git diff --check and make prose tables passed.",
+    "findings": []
+  }
+]
