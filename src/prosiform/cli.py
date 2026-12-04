@@ -3274,10 +3274,9 @@ def traverse(
     shared by source path, while occurrences retain heading, tags and
     composition context. `verify_cached` checks every referring route.
 
-    All selections are resolved before preset checks and selected-region
-    refusals, so an invalid fragment reports first. `selection`,
-    `governing`, `copies` and the operator refusal functions own those
-    checks. `read_document`, `profile.parse`, `source.nesting` and
+    After `load` and `staked`, `selection` resolves the carried fragments
+    before `governing`, `copies` and the operator refusal functions check
+    the selected content. `read_document`, `profile.parse`, `source.nesting` and
     `source.occurrences` supply the figures held by `limits.Limits.hold`.
     Expansion depth counts reference-chain links independently of
     fixed-point rounds; a shorter newly active route retains that depth.

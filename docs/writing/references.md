@@ -53,11 +53,11 @@ flowchart TD
 
 - The whole document is its body with its [**preamble**](../glossary.md#sources), less frontmatter. An empty fragment selects it too.
 - One section is a document-level heading and its subsections, ending before the next heading of equal or higher level.
-- A fragment is looked up in the document's own heading index as spelled, so `#Run` and `#run` differ.
+- A fragment must name one document-level heading. The lookup uses the document's own heading index as spelled, so `#Run` and `#run` differ.
 - A link such as `#tests` names a section of its own document.
 - A link title selects [presets](../glossary.md#sources) of its target ([Presets](presets.md#title-grammar)).
 
-A fragment must name one document-level heading. The run selects every document before it reads their presets, so it reports such a defect ahead of a failure of the [alternatives](../glossary.md#sources) or presets its references select.
+The run validates preset declarations as it reads each document. An invalid declaration, a [run-scoped preset](substitution.md#scope) selected off the entry or a conflict between the entry's run-scoped substitutions can be reported before a fragment error. The run validates the fragments of the references it is following before checking how their document-scoped presets combine.
 
 ### What is carried as text
 
@@ -100,6 +100,7 @@ Other fixtures are [a-bundle-naming-no-resource-does-not-warn](../../fixtures/re
 [a-subsection-inside-the-section](../../fixtures/extraction/a-subsection-inside-the-section),
 [a-link-to-another-section-of-the-same-file](../../fixtures/self-reference/a-link-to-another-section-of-the-same-file),
 [a-reference-naming-no-heading-of-a-declaring-document](../../fixtures/reference/a-reference-naming-no-heading-of-a-declaring-document),
+[an-invalid-preset-declaration-preempts-a-missing-fragment](../../fixtures/reference/an-invalid-preset-declaration-preempts-a-missing-fragment),
 [an-ordinal-names-no-source-heading](../../fixtures/identity/an-ordinal-names-no-source-heading),
 [nested-section-target](../../fixtures/extraction/nested-section-target),
 [a-list-item-heading-as-a-target](../../fixtures/extraction/a-list-item-heading-as-a-target),

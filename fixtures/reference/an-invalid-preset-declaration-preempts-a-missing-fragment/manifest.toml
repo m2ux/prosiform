@@ -1,0 +1,20 @@
+description = "A repeated substitution key in the entry document's preset declaration is refused before the entry's missing fragment."
+
+clauses = [
+  "Conversion metadata — subst holds colon pairs",
+  "Section extraction and output hierarchy, eligible roots",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["-c", "guide.md#missing"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["key 'rules.md'", "the preset maps one reference twice"]
+reference = "guide.md#missing"
+location = {file = "guide.md", line = 7, column = 11}

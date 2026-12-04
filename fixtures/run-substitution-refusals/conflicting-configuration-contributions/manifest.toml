@@ -1,10 +1,10 @@
-description = "conflicting configuration contributions"
+description = "A conflict between run-scoped substitutions selected for the entry is refused before the entry's missing fragment."
 
 clauses = ["Conversion metadata — subst holds colon pairs", "Link classification and resource handling — The substitution mapping", "Presets — Stubs"]
 
 [invocation]
 cwd = "source"
-arguments = ["[Entry](entry.md \"first, second\")"]
+arguments = ["[Entry](entry.md#missing \"first, second\")"]
 
 [expected]
 exit_status = 2
@@ -12,3 +12,5 @@ exit_status = 2
 [[expected.diagnostics]]
 severity = "error"
 code = "E_INVALID_USAGE"
+message_contains = ["prosiform.first.subst and prosiform.second.subst"]
+reference = "entry.md#missing"
