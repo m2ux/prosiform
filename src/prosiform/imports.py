@@ -664,8 +664,8 @@ def merged(stated: Iterable[Stated], field_name: str) -> list[list[Stated]]:
 
 
 def named_origin(origin: Origin) -> str:
-    """A declaration as a refusal names it: its document and preset."""
-    return f"prosiform.{origin.preset} of {origin.document!r}"
+    """A declaration as a refusal names it: its preset and source file."""
+    return f"preset {origin.preset!r} in {origin.document!r}"
 
 
 def conflict(field_name: str, first: Stated, later: Stated) -> Refused:
