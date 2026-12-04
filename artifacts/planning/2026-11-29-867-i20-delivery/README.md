@@ -32,7 +32,7 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 | [e01-handoff.json](e01-handoff.json) | Retained ready review handoff and exact tips |
 | [e01-completion.json](e01-completion.json) | User merge, completed epic and verified outputs on main |
 | [E02 W00](../2026-11-29-894-i20-e02-w00-scope-specimens-and-contract/README.md) | Current scope specimen and contract-admission unit |
-| [next-blockers.json](next-blockers.json) | E03 waits for E02 producer outputs on main; no eligible unit |
+| [next-blockers.json](next-blockers.json) | Earlier E03 dependency snapshot |
 | [w06-dependency-review.txt](w06-dependency-review.txt) | Validated execution split and unchanged epic priority map |
 | [baseline.md](baseline.md) | Current-main repository check evidence |
 | [e02-review-body.md](e02-review-body.md) | Current E02 epic review body |
@@ -43,6 +43,8 @@ Task creation, Epic creation, Migration, Re-prioritisation and Folded work are a
 | [e02-repair-handoff.json](e02-repair-handoff.json) | Current verified repair, ready review and In Review readback |
 | [e02-next-survey.txt](e02-next-survey.txt) | Source-bound E03 dependency check and zero available units |
 | [e02-next-queue.txt](e02-next-queue.txt) | Computed next-epic placement |
+| [E03 integration](../2026-11-30-905-build-ledger-review/README.md) | Build ledger review and evidence |
+| [E04 W04](../2026-12-02-869-i20-e04-w04-yaml-settings-files-as/README.md) | YAML settings target delivery |
 | [todos.md](todos.md) | Current delivery steps |
 | [plan-publication.json](plan-publication.json) | Saved issue identities and current plan validation |
 | [change-list.md](change-list.md) | Applied and held scoped plan changes |
@@ -63,4 +65,6 @@ E01 is Done: PR #896 merges into main at dd5a4817683f3f639d5dd4d9943218b1a4ed0b6
 
 E02 is Done: PR #901 merges into main at 58516ef1deba110d1f755fac482b42cddad787a4; issue #894 is closed as completed. All six rows and nine criteria are verified, including the retrospective picked-profile correction at 80695c2fb7a5b6059ad3f6550153becc57e324a2. Current completion is recorded in e02-completion.json. Earlier ready/review snapshots retain their source attribution.
 
-The E02 W03 producer output is present on main at 58516ef1deba110d1f755fac482b42cddad787a4. E03's earlier missing-output blocker is resolved; its next-unit survey is separate from this consumer-scoped continuation. No further I20 unit starts here. E04 retains its planned dependency order.
+E03 is Done. [PR #905](https://github.com/m2ux/prosiform/pull/905) merged into main at `c772dadbf209e118f7657b78b3c4fb9867b44cb0`. Issue #868 is closed as completed.
+
+E04 is In Progress. W04 applies the YAML settings-file ruling and supplies the last two criteria for [review PR #916](https://github.com/m2ux/prosiform/pull/916).

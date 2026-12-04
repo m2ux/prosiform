@@ -21,32 +21,33 @@ Each case of the [deterministic matrix](specimen-matrix.md#deterministic-matrix)
 | **Lexical origins** | | | | |
 | An imported key resolves from its declaring file's folder | `an-imported-preset-bundles-as-its-inline-control` | W02, W04 | `rules.md` in `shared/settings.yaml` names `shared/rules.md` | — |
 | An imported substitute resolves from its key's folder | `an-imported-preset-bundles-as-its-inline-control` | W02 | `strict-rules.md` names `shared/strict-rules.md` | — |
-| An imported key in another folder than its declaration: `settings/shared.md` mapping `../rules/base.md` to `strict.md` | `test_preset_imports.py` | W02 | The key names `rules/base.md` and the substitute `rules/strict.md`, neither `settings/strict.md` | — |
+| An imported key in another folder than its declaration: `settings/shared.yaml` mapping `../rules/base.md` to `strict.md` | `test_preset_imports.py` | W02, W04 | The key names `rules/base.md` and the substitute `rules/strict.md` | — |
 | An imported exact-section key is looked up before a whole-document key | `test_preset_imports.py` | W02 | The section's substitute | — |
-| An imported level's ledger origin | `test_ledger.py` | W02 | `levels` row `declared: "shared/settings.md"`, `preset: "models"`, `imports` naming `entry.md` `default` | — |
+| An imported level's ledger origin | `test_ledger.py` | W02, W04 | `levels` row `declared: "shared/settings.yaml"`, `preset: "models"`, `imports` naming `entry.md` `default` | — |
 | An imported pair's ledger origin | `test_ledger.py` | W02 | `substitutions` row as `specimens/imports/proposed/ledger.yaml` states it | — |
-| An equal local and imported pair | `test_ledger.py` | W02 | Exit 0; one row, `shared/settings.md` `strict` first by path order, `worker.md` `default` under `also` | — |
+| An equal local and imported pair | `test_ledger.py` | W02, W04 | Exit 0; one row, `shared/settings.yaml` `strict` first by path order, `worker.md` `default` under `also` | — |
 | A declaration reached along two chains | `test_preset_imports.py` | W02 | One origin; no `also`; its `imports` lists each importing preset once, in first-reached order | — |
 | A settings target captured as metadata | `test_ledger.py` | W04 | Its `sources` row has `use: "metadata"` | — |
 | One preset importing another in the same settings file | `test_preset_imports.py` | W02, W04 | Resolved as any import | — |
 | **Target selection** | | | | |
-| A name differing in case and surrounding space | Corpus | W04 | ` Strict ` selects `strict` | — |
+| A name differing in case and surrounding space | `a-normalized-import-name-selects-one-complete-preset` | W04 | ` Strict ` selects `strict` | — |
 | A missing source | `a-missing-import-target-is-refused` | W02 | Refused at the entry | `E_TARGET_NOT_FOUND`, 1 |
-| A preset the target does not declare | Corpus | W04 | Refused, the declared presets listed | `E_TARGET_NOT_FOUND`, 1 |
-| A nonmapping settings root or preset value | Corpus | W04 | Refused at the malformed declaration | `E_INVALID_CONVERSION_METADATA`, 1 |
-| An import naming `default` or a file declaring it | Corpus | W04 | Refused at the import entry | `E_INVALID_CONVERSION_METADATA`, 1 |
-| The named preset alone | Corpus | W04 | Its settings flatten into the receiver | — |
+| A preset the target does not declare | `an-import-naming-a-preset-prefix-is-refused`, `an-import-of-an-empty-settings-mapping-is-refused` | W04 | Refused, the declared presets listed | `E_TARGET_NOT_FOUND`, 1 |
+| A nonmapping settings root or preset value | `an-import-target-with-a-sequence-root-is-refused`, `an-import-target-with-a-scalar-preset-is-refused` | W04 | Refused at the malformed declaration | `E_INVALID_CONVERSION_METADATA`, 1 |
+| An import naming `default` or a file declaring it | `an-import-naming-default-is-refused`, `an-import-target-declaring-default-is-refused` | W04 | Refused at the import entry | `E_INVALID_CONVERSION_METADATA`, 1 |
+| The named preset alone | `a-normalized-import-name-selects-one-complete-preset` | W04 | Its settings flatten into the receiver | — |
 | A settings file read for its declarations | `an-imported-preset-bundles-as-its-inline-control` | W04 | Bundles match the inline settings control | — |
-| A name matching two declarations, `strict` and `Strict` | Corpus | W04 | Refused, both declarations `related` | `E_INVALID_CONVERSION_METADATA`, 1 |
+| A name matching two declarations, `strict` and `Strict` | `an-import-name-matching-two-presets-is-refused` | W04 | Refused, both declarations `related` | `E_INVALID_CONVERSION_METADATA`, 1 |
 | A malformed list or entry, or a `path` or `preset` that is no non-empty string holding no line break | `test_preset_imports.py` | W02 | Refused at the entry | `E_INVALID_CONVERSION_METADATA`, 1 |
-| A `path` carrying a scheme, authority, query or fragment, ending in a folder or naming a path without a `.yaml` suffix | Corpus | W04 | Refused at the entry | `E_INVALID_CONVERSION_METADATA`, 1 |
-| An absolute path | Corpus | W04 | Refused | `E_SOURCE_OUTSIDE_ROOT`, 1 |
-| A symbolic-link target | Corpus or build test | W04 | Refused | `E_SOURCE_SYMLINK`, 1 |
-| A target changed before publication | Build test | W04 | Refused | `E_SOURCE_CHANGED`, 1 |
+| A path without the settings suffix | `a-markdown-import-target-is-refused`, `a-yml-import-target-is-refused` | W04 | Refused at the entry | `E_INVALID_CONVERSION_METADATA`, 1 |
+| An import path carrying a scheme, authority, query or fragment, or ending in a folder | Import corpus path refusals | W04 | Refused at the entry | `E_INVALID_CONVERSION_METADATA`, 1 |
+| An absolute or drive-relative path | `a-root-relative-import-path-is-refused`, `a-drive-relative-import-path-is-refused` | W04 | Refused | `E_SOURCE_OUTSIDE_ROOT`, 1 |
+| A symbolic-link target | `an-import-target-symlink-is-refused`, `an-import-directory-symlink-is-refused` | W04 | Refused | `E_SOURCE_SYMLINK`, 1 |
+| A target changed before publication | `test_preset_imports.py` | W04 | Refused | `E_SOURCE_CHANGED`, 1 |
 | A `subst` pair naming the import path | `test_preset_imports.py` | W02 | The import reads the named path | — |
 | **Purity** | | | | |
 | A target stating `group` | `an-impure-import-target-is-refused` | W02 | Refused | `E_INVALID_CONVERSION_METADATA`, 1 |
-| A target stating `choice`, `stub`, `brief`, `level` or `subst.scope` | Corpus | W04 | Each refused, the field as `related` | `E_INVALID_CONVERSION_METADATA`, 1 |
+| A target stating `choice`, `stub`, `brief`, `level` or `subst.scope` | Import corpus purity refusals | W04 | Each refused, the field as `related` | `E_INVALID_CONVERSION_METADATA`, 1 |
 | **Cycles** | | | | |
 | Two settings files importing each other | `an-import-cycle-is-refused` | W02, W04 | Refused with the cycle's chain and entry coordinates | `E_IMPORT_CYCLE`, 1 |
 | A preset importing itself | `test_preset_imports.py` | W02 | Refused | `E_IMPORT_CYCLE`, 1 |
@@ -82,6 +83,7 @@ Each case of the [deterministic matrix](specimen-matrix.md#deterministic-matrix)
 | A run-scoped imported pair the entry never names and a dispatched child uses | `test_preset_imports.py` | W02 | `controls/run-scope/proposed`: standard error empty | — |
 | A target at and one past `files`, `file-bytes` and `input-bytes` | `test_preset_imports.py` | W02 | At the limit bundles; past it refused | `E_RESOURCE_LIMIT`, 1 |
 | **Listing, ledger and example** | | | | |
-| Imports listed with origins | `imported-presets-retain-origins` | W02 | As its row above | — |
+| Imports listed with origins | `imported-presets-retain-origins`, `a-listing-reads-yaml-import-targets` | W02, W04 | Listing includes the YAML target and the origin of each imported value | — |
+| Edited settings after publication | `test_example_preset_imports.py` | W04 | Verification names the changed settings file | `E_LEDGER_MISMATCH`, 1 |
 | A target recorded as read | `test_ledger.py` | W02 | `sources` row, `use: "metadata"`; the ledger held to `fixtures/ledger.schema.json` | — |
 | The public example and its inline counterpart | `test_example_preset_imports.py` | W03 | Equal bundle sets | — |
