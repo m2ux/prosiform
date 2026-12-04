@@ -1,57 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1475" viewBox="0 0 1800 1475" role="img" aria-labelledby="title desc"><title id="title">Linked Markdown bundles into one complete context</title><desc id="desc">SKILL.md selects Review Mode. Its two Rules links reach one Tests section. The bundle contains the source content once, with arrows tracing each link to its heading inside the bundle.</desc><rect width="1800" height="1475" fill="#0d1117"/><g font-family="monospace" xml:space="preserve"><text x="32" y="64" font-size="40" fill="#e6edf3" font-weight="500">Linked Markdown. One complete context.</text>
-<text x="32" y="108" font-size="23" fill="#b1c6df" font-weight="400">Resolve the files. Keep the links. Include shared rules once.</text>
-<text x="32" y="166" font-size="21" fill="#b1c6df" font-weight="400">01  SELECT AN ENTRY</text>
-<text x="530" y="166" font-size="21" fill="#b1c6df" font-weight="400">02  FOLLOW ITS LINKS</text>
-<text x="1160" y="166" font-size="21" fill="#b1c6df" font-weight="400">03  ONE VALIDATED BUNDLE</text>
-<rect x="32" y="194" width="430" height="308" rx="12" fill="#161b22" stroke="#303b49" stroke-width="2"/><path d="M44 194 H450 Q462 194 462 206 V252 H32 V206 Q32 194 44 194" fill="#202a36"/><text x="60" y="232" font-size="23" fill="#b1c6df" font-weight="400">Source tree</text><text x="60" y="290" font-size="26" fill="#e6edf3">skill/</text>
-<text x="60" y="330" font-size="26" fill="#e6edf3">├─ SKILL.md</text>
-<text x="60" y="370" font-size="26" fill="#e6edf3">├─ modes/</text>
-<text x="60" y="410" font-size="26" fill="#e6edf3">│  └─ review.md</text>
-<text x="60" y="450" font-size="26" fill="#e6edf3">└─ rules.md</text>
-<rect x="32" y="526" width="430" height="320" rx="12" fill="#161b22" stroke="#303b49" stroke-width="2"/><path d="M44 526 H450 Q462 526 462 538 V584 H32 V538 Q32 526 44 526" fill="#202a36"/><text x="60" y="564" font-size="23" fill="#b1c6df" font-weight="400">SKILL.md</text><text x="60" y="622" font-size="21" fill="#b1c6df" font-weight="400">prosiform: {}</text>
-<text x="60" y="680" font-size="34" fill="#e6edf3" font-weight="500">Work Planner</text>
-<text x="60" y="754" font-size="26" fill="#e6edf3">Follow the <tspan fill="#58a6ff" text-decoration="underline">Review</tspan></text>
-<text x="60" y="794" font-size="26" fill="#e6edf3">procedure.</text>
-<rect x="530" y="194" width="510" height="501" rx="12" fill="#161b22" stroke="#303b49" stroke-width="2"/><path d="M542 194 H1028 Q1040 194 1040 206 V252 H530 V206 Q530 194 542 194" fill="#202a36"/><text x="558" y="232" font-size="23" fill="#b1c6df" font-weight="400">modes/review.md</text><text x="558" y="290" font-size="21" fill="#b1c6df" font-weight="400">prosiform: {}</text>
-<text x="558" y="348" font-size="34" fill="#e6edf3" font-weight="500">Review Mode</text>
-<text x="558" y="422" font-size="26" fill="#e6edf3">Checks a change against</text>
-<text x="558" y="462" font-size="26" fill="#e6edf3">the <tspan fill="#58a6ff" text-decoration="underline">Rules</tspan>.</text>
-<text x="574" y="534" font-size="29" fill="#e6edf3" font-weight="500">Procedure</text>
-<text x="558" y="603" font-size="26" fill="#e6edf3">1. Read the <tspan fill="#58a6ff" text-decoration="underline">Rules</tspan>.</text>
-<text x="558" y="643" font-size="26" fill="#e6edf3">2. Report the findings.</text>
-<rect x="530" y="719" width="510" height="443" rx="12" fill="#161b22" stroke="#303b49" stroke-width="2"/><path d="M542 719 H1028 Q1040 719 1040 731 V777 H530 V731 Q530 719 542 719" fill="#202a36"/><text x="558" y="757" font-size="23" fill="#b1c6df" font-weight="400">rules.md</text><text x="558" y="815" font-size="21" fill="#b1c6df" font-weight="400">prosiform: {}</text>
-<text x="558" y="873" font-size="34" fill="#e6edf3" font-weight="500">Rules</text>
-<text x="574" y="961" font-size="29" fill="#e6edf3" font-weight="500">Tests</text>
-<text x="558" y="1030" font-size="26" fill="#e6edf3">A change lands with a</text>
-<text x="558" y="1070" font-size="26" fill="#e6edf3">test that fails without</text>
-<text x="558" y="1110" font-size="26" fill="#e6edf3">it.</text>
-<rect x="1160" y="194" width="608" height="1161" rx="12" fill="#161b22" stroke="#303b49" stroke-width="2"/><path d="M1172 194 H1756 Q1768 194 1768 206 V252 H1160 V206 Q1160 194 1172 194" fill="#202a36"/><text x="1188" y="232" font-size="23" fill="#b1c6df" font-weight="400">SKILL.bundles/SKILL.bundle.md</text><text x="1188" y="290" font-size="34" fill="#e6edf3" font-weight="500">§ Instructions</text>
-<text x="1188" y="364" font-size="26" fill="#e6edf3">Run pf, then follow the</text>
-<text x="1188" y="404" font-size="26" fill="#e6edf3">guidance it prints. Follow <tspan fill="#58a6ff" text-decoration="underline">Work</tspan></text>
-<text x="1188" y="444" font-size="26" fill="#e6edf3"><tspan fill="#58a6ff" text-decoration="underline">Planner</tspan></text>
-<text x="1188" y="484" font-size="26" fill="#e6edf3">next.</text>
-<text x="1188" y="556" font-size="34" fill="#e6edf3" font-weight="500">Work Planner</text>
-<text x="1188" y="630" font-size="26" fill="#e6edf3">Follow the <tspan fill="#58a6ff" text-decoration="underline">Review</tspan></text>
-<text x="1188" y="670" font-size="26" fill="#e6edf3">procedure.</text>
-<text x="1188" y="742" font-size="34" fill="#e6edf3" font-weight="500">Review Mode</text>
-<text x="1188" y="816" font-size="26" fill="#e6edf3">Checks a change against the</text>
-<text x="1188" y="856" font-size="26" fill="#e6edf3"><tspan fill="#58a6ff" text-decoration="underline">Rules</tspan>.</text>
-<text x="1204" y="928" font-size="29" fill="#e6edf3" font-weight="500">Procedure</text>
-<text x="1188" y="997" font-size="26" fill="#e6edf3">1. Read the <tspan fill="#58a6ff" text-decoration="underline">Rules</tspan>.</text>
-<text x="1188" y="1037" font-size="26" fill="#e6edf3">2. Report the findings.</text>
-<text x="1188" y="1109" font-size="34" fill="#e6edf3" font-weight="500">Rules</text>
-<text x="1220" y="1197" font-size="26" fill="#e6edf3" font-weight="500">Tests</text>
-<text x="1188" y="1263" font-size="26" fill="#e6edf3">A change lands with a test that</text>
-<text x="1188" y="1303" font-size="26" fill="#e6edf3">fails without it.</text>
-<path d="M335.2 745 H480 Q496 745 496 729 V352.1 Q496 336.1 512 336.1 H518" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M530 336.1 l-12 -7 v14 Z" fill="#58a6ff"/>
-<path d="M708.4 453 H1006 Q1022 453 1022 469 V934.85 Q1022 950.85 1006 950.85 H689" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M677 950.85 l12 -7 v14 Z" fill="#58a6ff"/>
-<path d="M833.2 594 H988 Q1004 594 1004 610 V934.85 Q1004 950.85 988 950.85 H689" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M677 950.85 l12 -7 v14 Z" fill="#58a6ff"/>
-<path d="M1307.2 435 H1734 Q1750 435 1750 451 V528.1 Q1750 544.1 1734 544.1 H1460.8" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M1448.8 544.1 l12 -7 v14 Z" fill="#58a6ff"/>
-<path d="M1463.2 621 H1716 Q1732 621 1732 637 V714.1 Q1732 730.1 1716 730.1 H1440.4" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M1428.4 730.1 l12 -7 v14 Z" fill="#58a6ff"/>
-<path d="M1276 847 H1698 Q1714 847 1714 863 V1171.9 Q1714 1187.9 1698 1187.9 H1326" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M1314 1187.9 l12 -7 v14 Z" fill="#58a6ff"/>
-<path d="M1463.2 988 H1680 Q1696 988 1696 1004 V1171.9 Q1696 1187.9 1680 1187.9 H1326" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M1314 1187.9 l12 -7 v14 Z" fill="#58a6ff"/>
-<path d="M1078 774 H1096 V762 L1124 790 L1096 818 V806 H1078Z" fill="#58a6ff"/>
-<text x="1058" y="854" font-size="21" fill="#b1c6df" font-weight="400">bundle</text>
-<path d="M32 1395 H1768" stroke="#303b49" stroke-width="2"/>
-<text x="32" y="1441" font-size="28" fill="#58a6ff" font-weight="400">$ pf SKILL.md</text>
-<text x="530" y="1441" font-size="26" fill="#e6edf3" font-weight="400">3 source files → 1 validated bundle</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1956" viewBox="0 0 1800 1956" role="img" aria-labelledby="title desc"><title id="title">Linked Markdown bundles into one complete context</title><desc id="desc">SKILL.md points to procedure.md. The bundle contains Procedure, Tips and the shared Rules group. Arrows trace internal links, and amber links point to the deferred harness rules.</desc><rect width="1800" height="1956" fill="#0d1117"/><g font-family="monospace" xml:space="preserve"><text x="32" y="54" font-size="28" fill="#e6edf3" font-weight="500">Select an entry</text>
+<text x="530" y="54" font-size="28" fill="#e6edf3" font-weight="500">Follow its links</text>
+<text x="1160" y="54" font-size="28" fill="#e6edf3" font-weight="500">One validated bundle</text>
+<rect x="32" y="78" width="430" height="468" rx="12" fill="#161b22" stroke="#303b49" stroke-width="2"/><path d="M44 78 H450 Q462 78 462 90 V136 H32 V90 Q32 78 44 78" fill="#202a36"/><text x="60" y="116" font-size="23" fill="#b1c6df" font-weight="400">Source tree</text><text x="60" y="174" font-size="26" fill="#e6edf3">my-skill/</text>
+<text x="60" y="214" font-size="26" fill="#e6edf3">├─ SKILL.md</text>
+<text x="60" y="254" font-size="26" fill="#e6edf3">├─ procedure.md</text>
+<text x="60" y="294" font-size="26" fill="#e6edf3">├─ rules/</text>
+<text x="60" y="334" font-size="26" fill="#e6edf3">│  ├─ agents.md</text>
+<text x="60" y="374" font-size="26" fill="#e6edf3">│  ├─ claude.md</text>
+<text x="60" y="414" font-size="26" fill="#e6edf3">│  ├─ codex.md</text>
+<text x="60" y="454" font-size="26" fill="#e6edf3">│  └─ common.md</text>
+<text x="60" y="494" font-size="26" fill="#e6edf3">└─ tips.md</text>
+<rect x="32" y="570" width="430" height="320" rx="12" fill="#161b22" stroke="#303b49" stroke-width="2"/><path d="M44 570 H450 Q462 570 462 582 V628 H32 V582 Q32 570 44 570" fill="#202a36"/><text x="60" y="608" font-size="23" fill="#b1c6df" font-weight="400">SKILL.md</text><text x="60" y="666" font-size="34" fill="#e6edf3" font-weight="500">Publish a page</text>
+<text x="60" y="740" font-size="26" fill="#e6edf3">Run pf and follow</text>
+<text x="60" y="780" font-size="26" fill="#e6edf3">it.</text>
+<text x="60" y="838" font-size="26" fill="#e6edf3"><tspan fill="#58a6ff" text-decoration="underline">↳ Procedure</tspan></text>
+<rect x="530" y="78" width="510" height="418" rx="12" fill="#161b22" stroke="#303b49" stroke-width="2"/><path d="M542 78 H1028 Q1040 78 1040 90 V136 H530 V90 Q530 78 542 78" fill="#202a36"/><text x="558" y="116" font-size="23" fill="#b1c6df" font-weight="400">procedure.md</text><text x="558" y="174" font-size="21" fill="#b1c6df" font-weight="400">prosiform: {}</text>
+<text x="558" y="232" font-size="34" fill="#e6edf3" font-weight="500">Procedure</text>
+<text x="558" y="306" font-size="26" fill="#e6edf3">Read <tspan fill="#58a6ff" text-decoration="underline">Tips</tspan>.</text>
+<text x="558" y="346" font-size="26" fill="#e6edf3">Check the <tspan fill="#58a6ff" text-decoration="underline">Rules</tspan>.</text>
+<text x="558" y="404" font-size="26" fill="#e6edf3">1. Write the draft.</text>
+<text x="558" y="444" font-size="26" fill="#e6edf3">2. Publish the page.</text>
+<rect x="530" y="520" width="510" height="280" rx="12" fill="#161b22" stroke="#303b49" stroke-width="2"/><path d="M542 520 H1028 Q1040 520 1040 532 V578 H530 V532 Q530 520 542 520" fill="#202a36"/><text x="558" y="558" font-size="23" fill="#b1c6df" font-weight="400">tips.md</text><text x="558" y="616" font-size="21" fill="#b1c6df" font-weight="400">prosiform: {}</text>
+<text x="558" y="674" font-size="34" fill="#e6edf3" font-weight="500">Tips</text>
+<text x="558" y="748" font-size="26" fill="#e6edf3">Keep paragraphs short.</text>
+<rect x="530" y="824" width="510" height="434" rx="12" fill="#161b22" stroke="#303b49" stroke-width="2"/><path d="M542 824 H1028 Q1040 824 1040 836 V882 H530 V836 Q530 824 542 824" fill="#202a36"/><text x="558" y="862" font-size="23" fill="#b1c6df" font-weight="400">rules/common.md</text><text x="558" y="920" font-size="21" fill="#b1c6df" font-weight="400">prosiform:</text>
+<text x="558" y="948" font-size="21" fill="#b1c6df" font-weight="400">  default:</text>
+<text x="558" y="976" font-size="21" fill="#b1c6df" font-weight="400">    group: {rules: 1}</text>
+<text x="558" y="1034" font-size="34" fill="#e6edf3" font-weight="500">Common</text>
+<text x="558" y="1108" font-size="26" fill="#e6edf3">- Check every link.</text>
+<text x="558" y="1148" font-size="26" fill="#e6edf3">- Use clear headings.</text>
+<text x="558" y="1206" font-size="26" fill="#e6edf3">Follow <tspan fill="#58a6ff" text-decoration="underline">Agents</tspan>.</text>
+<rect x="530" y="1282" width="510" height="554" rx="12" fill="#161b22" stroke="#303b49" stroke-width="2"/><path d="M542 1282 H1028 Q1040 1282 1040 1294 V1340 H530 V1294 Q530 1282 542 1282" fill="#202a36"/><text x="558" y="1320" font-size="23" fill="#b1c6df" font-weight="400">rules/agents.md</text><text x="558" y="1378" font-size="21" fill="#b1c6df" font-weight="400">prosiform:</text>
+<text x="558" y="1406" font-size="21" fill="#b1c6df" font-weight="400">  default:</text>
+<text x="558" y="1434" font-size="21" fill="#b1c6df" font-weight="400">    group: {rules: 1}</text>
+<text x="558" y="1492" font-size="34" fill="#e6edf3" font-weight="500">Agents</text>
+<text x="558" y="1566" font-size="26" fill="#e6edf3">Select rules for your</text>
+<text x="558" y="1606" font-size="26" fill="#e6edf3">harness.</text>
+<text x="558" y="1664" font-size="26" fill="#e6edf3">If you are Codex, compile</text>
+<text x="558" y="1704" font-size="26" fill="#e6edf3"><tspan fill="#e3b341" text-decoration="underline">¬ Codex</tspan>.</text>
+<text x="558" y="1744" font-size="26" fill="#e6edf3">If you are Claude,</text>
+<text x="558" y="1784" font-size="26" fill="#e6edf3">compile <tspan fill="#e3b341" text-decoration="underline">¬ Claude</tspan>.</text>
+<rect x="1160" y="78" width="608" height="1758" rx="12" fill="#161b22" stroke="#303b49" stroke-width="2"/><path d="M1172 78 H1756 Q1768 78 1768 90 V136 H1160 V90 Q1160 78 1172 78" fill="#202a36"/><text x="1188" y="116" font-size="23" fill="#b1c6df" font-weight="400">procedure.bundles/procedure.bundle.md</text><text x="1188" y="174" font-size="34" fill="#e6edf3" font-weight="500">§ Instructions</text>
+<text x="1188" y="248" font-size="26" fill="#e6edf3">Run pf, then follow the</text>
+<text x="1188" y="288" font-size="26" fill="#e6edf3">guidance it prints. Follow</text>
+<text x="1188" y="328" font-size="26" fill="#e6edf3"><tspan fill="#58a6ff" text-decoration="underline">Procedure</tspan></text>
+<text x="1188" y="368" font-size="26" fill="#e6edf3">next.</text>
+<text x="1188" y="440" font-size="34" fill="#e6edf3" font-weight="500">Procedure</text>
+<text x="1188" y="514" font-size="26" fill="#e6edf3">Read <tspan fill="#58a6ff" text-decoration="underline">Tips</tspan>.</text>
+<text x="1188" y="554" font-size="26" fill="#e6edf3">Check the <tspan fill="#58a6ff" text-decoration="underline">Rules</tspan>.</text>
+<text x="1188" y="612" font-size="26" fill="#e6edf3">1. Write the draft.</text>
+<text x="1188" y="652" font-size="26" fill="#e6edf3">2. Publish the page.</text>
+<text x="1204" y="724" font-size="29" fill="#e6edf3" font-weight="500">Rules</text>
+<text x="1220" y="807" font-size="26" fill="#e6edf3" font-weight="500">Common</text>
+<text x="1188" y="873" font-size="26" fill="#e6edf3">- Check every link.</text>
+<text x="1188" y="913" font-size="26" fill="#e6edf3">- Use clear headings.</text>
+<text x="1188" y="971" font-size="26" fill="#e6edf3">Follow <tspan fill="#58a6ff" text-decoration="underline">Agents</tspan>.</text>
+<text x="1220" y="1043" font-size="26" fill="#e6edf3" font-weight="500">Agents</text>
+<text x="1188" y="1109" font-size="26" fill="#e6edf3">Select rules for your harness.</text>
+<text x="1188" y="1167" font-size="26" fill="#e6edf3">If you are Codex, compile</text>
+<text x="1188" y="1207" font-size="26" fill="#e6edf3"><tspan fill="#e3b341" text-decoration="underline">Codex</tspan>.</text>
+<text x="1188" y="1247" font-size="26" fill="#e6edf3">If you are Claude, compile</text>
+<text x="1188" y="1287" font-size="26" fill="#e6edf3"><tspan fill="#e3b341" text-decoration="underline">Claude</tspan>.</text>
+<text x="1188" y="1359" font-size="34" fill="#e6edf3" font-weight="500">Tips</text>
+<text x="1188" y="1433" font-size="26" fill="#e6edf3">Keep paragraphs short.</text>
+<path d="M241.6 829 H480 Q496 829 496 813 V236.1 Q496 220.1 512 220.1 H518" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M530 220.1 l-12 -7 v14 Z" fill="#58a6ff"/>
+<path d="M708.4 297 H1006 Q1022 297 1022 313 V646.1 Q1022 662.1 1006 662.1 H667.6" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M655.6 662.1 l12 -7 v14 Z" fill="#58a6ff"/>
+<path d="M802 337 H988 Q1004 337 1004 353 V1006.1 Q1004 1022.1 988 1022.1 H708.4" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M696.4 1022.1 l12 -7 v14 Z" fill="#58a6ff"/>
+<path d="M770.8 1197 H970 Q986 1197 986 1213 V1464.1 Q986 1480.1 970 1480.1 H708.4" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M696.4 1480.1 l12 -7 v14 Z" fill="#58a6ff"/>
+<path d="M1338.4 319 H1734 Q1750 319 1750 335 V412.1 Q1750 428.1 1734 428.1 H1399.6" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M1387.6 428.1 l12 -7 v14 Z" fill="#58a6ff"/>
+<path d="M1338.4 505 H1716 Q1732 505 1732 521 V1331.1 Q1732 1347.1 1716 1347.1 H1297.6" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M1285.6 1347.1 l12 -7 v14 Z" fill="#58a6ff"/>
+<path d="M1432 545 H1698 Q1714 545 1714 561 V781.9 Q1714 797.9 1698 797.9 H1341.6" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M1329.6 797.9 l12 -7 v14 Z" fill="#58a6ff"/>
+<path d="M1400.8 962 H1680 Q1696 962 1696 978 V1017.9 Q1696 1033.9 1680 1033.9 H1341.6" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M1329.6 1033.9 l12 -7 v14 Z" fill="#58a6ff"/>
+<path d="M1078 957 H1096 V945 L1124 973 L1096 1001 V989 H1078Z" fill="#58a6ff"/>
+<text x="1058" y="1037" font-size="21" fill="#b1c6df" font-weight="400">bundle</text>
+<path d="M32 1876 H1768" stroke="#303b49" stroke-width="2"/>
+<text x="32" y="1922" font-size="28" fill="#58a6ff" font-weight="400">$ pf procedure.md</text>
+<text x="530" y="1922" font-size="26" fill="#e6edf3" font-weight="400">Arrows trace links · Amber links defer content</text></g></svg>

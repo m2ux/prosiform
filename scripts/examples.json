@@ -1,10 +1,15 @@
 {
   "run": {
-    "entry": "SKILL.md",
+    "entry": "procedure.md",
+    "panels": ["SKILL.md", "procedure.md", "tips.md", "rules/common.md", "rules/agents.md"],
     "files": {
-      "SKILL.md": "---\nprosiform: {}\n---\n# Work Planner\n\nFollow the [Review](modes/review.md) procedure.\n",
-      "modes/review.md": "---\nprosiform: {}\n---\n# Review Mode\n\nChecks a change against the [Rules](../rules.md#tests).\n\n## Procedure\n\n1. Read the [Rules](../rules.md#tests).\n2. Report the findings.\n",
-      "rules.md": "---\nprosiform: {}\n---\n# Rules\n\n## Tests\n\nA change lands with a test that fails without it.\n"
+      "SKILL.md": "# Publish a page\n\nRun `pf` and follow it.\n\n[↳ Procedure](procedure.md)\n",
+      "procedure.md": "---\nprosiform: {}\n---\n# Procedure\n\nRead [Tips](tips.md).\nCheck the [Rules](rules/common.md).\n\n1. Write the draft.\n2. Publish the page.\n",
+      "tips.md": "---\nprosiform: {}\n---\n# Tips\n\nKeep paragraphs short.\n",
+      "rules/common.md": "---\nprosiform:\n  default:\n    group: {rules: 1}\n---\n# Common\n\n- Check every link.\n- Use clear headings.\n\nFollow [Agents](agents.md).\n",
+      "rules/agents.md": "---\nprosiform:\n  default:\n    group: {rules: 1}\n---\n# Agents\n\nSelect rules for your harness.\n\nIf you are Codex, compile [¬ Codex](codex.md).\nIf you are Claude, compile [¬ Claude](claude.md).\n",
+      "rules/codex.md": "---\nprosiform: {}\n---\n# Codex\n\n- Keep patches focused.\n- Run relevant tests.\n",
+      "rules/claude.md": "---\nprosiform: {}\n---\n# Claude\n\n- Review the proposed change.\n- Report actionable findings.\n"
     }
   },
   "sections": {

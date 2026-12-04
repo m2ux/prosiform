@@ -8,9 +8,9 @@ A dispatching run writes more than one bundle, and a reader must see one run's w
 
 ## Example
 
-![SKILL.md selects Review Mode, whose two Rules links reach one Tests section. The bundle holds each once, every link pointing inside it.](../images/run.svg)
+![SKILL.md points to procedure.md. The bundle holds Procedure, Tips, and the shared Rules group, with links to deferred harness rules.](../images/run.svg)
 
-*Figure 1. Three Files Read, One Bundle Written.*
+*Figure 1. The Procedure and Its Dependencies in One Bundle.*
 
 ![Three sources beside two panels, modes_review.bundles/modes/review.bundle.md and modes_review.bundles/protocols/publish.bundle.md.](../images/dispatch.svg)
 

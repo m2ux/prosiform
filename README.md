@@ -28,9 +28,9 @@ Leaving retrieval to the agent costs:
 
 ### How It Works
 
-One run turns an entry file, typically linked from `SKILL.md`, into a [bundle set](docs/glossary.md#the-act-and-the-artifact):
+The skill points to `procedure.md`. Running `pf procedure.md` bundles the procedure, its tips, and its shared rules.
 
-![A source tree and SKILL.md select Review Mode. Arrows trace its two Rules links to one Tests section. The bundle contains Work Planner, Review Mode and the test rules once, with every link pointing to its heading inside the bundle.](docs/images/run.svg)
+![SKILL.md links to procedure.md. The bundle contains Procedure, Tips, and the shared Rules group. Blue arrows trace links to their targets, and amber links point to deferred harness rules.](docs/images/run.svg)
 
 ## Installation
 

@@ -144,7 +144,14 @@ def arrow(x: int, y: int) -> str:
 
 
 def overview_panel(
-    x: int, y: int, width: int, title: str, body: str, minimum: int = 0
+    x: int,
+    y: int,
+    width: int,
+    title: str,
+    body: str,
+    minimum: int = 0,
+    *,
+    output: bool = False,
 ) -> tuple[str, int, dict[str, tuple[float, float]], list[tuple[str, float, float]]]:
     """A rendered document, with coordinates for its headings and link labels."""
     from prosiform.source import content, fragments
@@ -157,9 +164,10 @@ def overview_panel(
     rows = []
     at = y + 96
     if source.first_line > 1:
-        metadata = " ".join(body.splitlines()[1 : source.first_line - 2])
-        rows.append(txt(x + 28, at, metadata, 21, MUTED))
-        at += 58
+        for line in body.splitlines()[1 : source.first_line - 2]:
+            rows.append(txt(x + 28, at, line, 21, MUTED))
+            at += 28
+        at += 30
     for raw in source.text.splitlines():
         raw = raw.replace("`", "")
         if not raw:
@@ -182,14 +190,17 @@ def overview_panel(
         # Each monospace character has one advance, including a link's label.
         size, advance = 26, 15.6
         available = int((width - 112) / advance)
-        labels: list[tuple[int, int, str]] = []
+        labels: list[tuple[int, int, str, bool]] = []
         shown = ""
         end = 0
         for match in re.finditer(r"\[([^\]]+)\]\(([^)]+)\)", raw):
             shown += raw[end : match.start()]
             start = len(shown)
             shown += match[1]
-            labels.append((start, len(shown), match[2]))
+            deferred = match[1].startswith("¬ ") or (
+                output and not match[2].startswith("#")
+            )
+            labels.append((start, len(shown), match[2], deferred))
             end = match.end()
         shown += raw[end:]
         wrapped = []
@@ -199,7 +210,7 @@ def overview_panel(
         ):
             start = shown.index(line, offset)
             stop = start + len(line)
-            for _, last, _ in labels:
+            for _, last, _, _ in labels:
                 if start < last < stop and shown[last:stop].strip(" .,!;:"):
                     wrapped.append(shown[start:last])
                     start = last
@@ -212,16 +223,17 @@ def overview_panel(
             left = x + 28
             parts = []
             cursor = start
-            for first, last, href in labels:
+            for first, last, href, deferred in labels:
                 a, b = max(first, start), min(last, stop)
                 if a >= b:
                     continue
                 parts.append(html.escape(shown[cursor:a]))
+                color = AMBER if deferred else LINK
                 parts.append(
-                    f'<tspan fill="{LINK}" text-decoration="underline">'
+                    f'<tspan fill="{color}" text-decoration="underline">'
                     f"{html.escape(shown[a:b])}</tspan>"
                 )
-                if b == last:
+                if b == last and not deferred:
                     links.append((href, left + (b - start) * advance + 10, at - 9))
                 cursor = b
             parts.append(html.escape(shown[cursor:stop]))
@@ -261,31 +273,26 @@ def connector(start: tuple[float, float], end: tuple[float, float], lane: int) -
     )
 
 
-def draw_overview(root: Path, sources: list[str], bundle: str) -> str:
+def draw_overview(
+    root: Path, sources: list[str], panels: list[str], entry: str, bundle: str
+) -> str:
     """The README's connected source tree and complete, validated bundle."""
     width = 1800
     blocks = [
-        txt(32, 64, "Linked Markdown. One complete context.", 40, TEXT, 500),
-        txt(
-            32,
-            108,
-            "Resolve the files. Keep the links. Include shared rules once.",
-            23,
-            MUTED,
-        ),
-        txt(32, 166, "01  SELECT AN ENTRY", 21, MUTED),
-        txt(530, 166, "02  FOLLOW ITS LINKS", 21, MUTED),
-        txt(1160, 166, "03  ONE VALIDATED BUNDLE", 21, MUTED),
+        txt(32, 54, "Select an entry", 28, TEXT, 500),
+        txt(530, 54, "Follow its links", 28, TEXT, 500),
+        txt(1160, 54, "One validated bundle", 28, TEXT, 500),
     ]
+    top = 78
     tree, tree_height, _, _ = overview_panel(
-        32, 194, 430, "Source tree", tree_of(sources, ROOT_LABEL)
+        32, top, 430, "Source tree", tree_of(sources, "my-skill")
     )
     blocks.append(tree)
-    positions = {"SKILL.md": (32, 194 + tree_height + 24, 430)}
+    positions = {"SKILL.md": (32, top + tree_height + 24, 430)}
     targets = {}
     references = []
-    bottom = 194
-    for path in sources:
+    bottom = top
+    for path in panels:
         x, y, panel_width = positions.get(path, (530, bottom, 510))
         panel, height, anchors, links = overview_panel(
             x, y, panel_width, path, (root / path).read_text(encoding="utf-8")
@@ -298,11 +305,12 @@ def draw_overview(root: Path, sources: list[str], bundle: str) -> str:
     source_bottom = bottom - 24
     panel, output_height, anchors, links = overview_panel(
         1160,
-        194,
+        top,
         608,
         bundle,
         (root / bundle).read_text(encoding="utf-8"),
-        minimum=source_bottom - 194,
+        minimum=source_bottom - top,
+        output=True,
     )
     blocks.append(panel)
     for index, (path, href, x, y) in enumerate(references):
@@ -316,26 +324,24 @@ def draw_overview(root: Path, sources: list[str], bundle: str) -> str:
             lane = 1022 - (index - 1) * 18
         blocks.append(connector((x, y), point, lane))
     for index, (href, x, y) in enumerate(links):
-        target, fragment = urldefrag(href)
-        if target:
-            raise ValueError(f"overview link leaves its bundle: {href}")
+        _, fragment = urldefrag(href)
         blocks.append(connector((x, y), anchors[fragment], 1750 - index * 18))
-    middle = 194 + output_height // 2
+    middle = top + output_height // 2
     blocks.extend(
         [
             arrow(1078, middle),
             txt(1058, middle + 80, "bundle", 21, MUTED),
         ]
     )
-    footer = max(source_bottom, 194 + output_height) + 52
+    footer = max(source_bottom, top + output_height) + 52
     blocks.extend(
         [
             f'<path d="M32 {footer - 12} H1768" stroke="{BORDER}" stroke-width="2"/>',
-            txt(32, footer + 34, "$ pf SKILL.md", 28, LINK),
+            txt(32, footer + 34, f"$ pf {entry}", 28, LINK),
             txt(
                 530,
                 footer + 34,
-                f"{len(sources)} source files → 1 validated bundle",
+                "Arrows trace links · Amber links defer content",
                 26,
                 TEXT,
             ),
@@ -346,9 +352,9 @@ def draw_overview(root: Path, sources: list[str], bundle: str) -> str:
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">'
         '<title id="title">Linked Markdown bundles into one complete context</title>'
-        '<desc id="desc">SKILL.md selects Review Mode. Its two Rules links reach '
-        "one Tests section. The bundle contains the source content once, "
-        "with arrows tracing each link to its heading inside the bundle.</desc>"
+        '<desc id="desc">SKILL.md points to procedure.md. The bundle contains '
+        "Procedure, Tips and the shared Rules group. Arrows trace internal "
+        "links, and amber links point to the deferred harness rules.</desc>"
         f'<rect width="{width}" height="{height}" fill="{BG}"/>'
         '<g font-family="monospace" xml:space="preserve">'
         + "\n".join(blocks)
@@ -433,7 +439,7 @@ def render(name: str, case: dict, build: list[str], output: Path) -> int:
             if path.relative_to(work).as_posix() not in bundles
         )
         drawn = (
-            draw_overview(work, sources, bundles[0])
+            draw_overview(work, sources, case["panels"], case["entry"], bundles[0])
             if name == "run" and result.returncode == 0 and len(bundles) == 1
             else draw(work, sources, bundles, result.stderr)
         )
