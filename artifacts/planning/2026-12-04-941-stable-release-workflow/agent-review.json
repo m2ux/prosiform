@@ -30,5 +30,37 @@
         "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-04-941-stable-release-workflow/validation.md#review-regression-checks"
       }
     ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/941",
+    "head": "a9bdcc6d6fdaac8fd49eb5e92a278881269f2edd",
+    "base": "c1089263254e100797478aaf6057faee523ae355",
+    "base_ref": "main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-04-941-stable-release-workflow/agent-review.json",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-04T14:40:58Z",
+    "scope": "Reviewed the four-file corrective diff from 57f644738 to a9bdcc6d6, including the shared CommonMark parser and the release-note extraction, stable-tag ordering, the publication job permissions and the latest exact-SHA Checks read immediately before promotion.",
+    "criteria": "AC3 retains the successful exact-SHA Checks gate through promotion. AC4 preserves curated Markdown examples and uses a lower Git tag when the published list has no lower stable release. AC5 retains a matching draft and verified files through a failed Checks rerun.",
+    "validation": "All 53 focused release tag, publication and wheel smoke tests passed. Full make check passed with 2,397 compiler tests, 1,641 checker tests and 988 fixtures. The hosted release rehearsal passed on Linux and macOS 15 Intel, with matching downloaded wheel and checksum. Git diff --check passed.",
+    "findings": [
+      {
+        "description": "A literal heading in a fenced example could truncate the curated notes and render generated links as code.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-04-941-stable-release-workflow/validation.md#fenced-release-notes"
+      },
+      {
+        "description": "A newer failed Checks attempt could be missed after the build job verified the release commit.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-04-941-stable-release-workflow/validation.md#current-checks-at-promotion"
+      },
+      {
+        "description": "An older stable release could be refused when the first published GitHub Release had a higher version.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-04-941-stable-release-workflow/validation.md#out-of-order-publication"
+      }
+    ]
   }
 ]

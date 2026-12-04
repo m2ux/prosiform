@@ -1,6 +1,6 @@
 # E00 integration validation
 
-The corrected integration head is [57f644738](https://github.com/m2ux/prosiform/commit/57f644738a55bf22511019f3c66bd25d9e814765), reviewed against [main c10892632](https://github.com/m2ux/prosiform/commit/c1089263254e100797478aaf6057faee523ae355).
+The first review covered [57f644738](https://github.com/m2ux/prosiform/commit/57f644738a55bf22511019f3c66bd25d9e814765), reviewed against [main c10892632](https://github.com/m2ux/prosiform/commit/c1089263254e100797478aaf6057faee523ae355). The follow-up review below covers the current integration head.
 
 ## Delivery evidence
 
@@ -35,3 +35,25 @@ The final hosted rehearsal built the wheel and passed the Linux and macOS 15 Int
 ## Review handoff
 
 [PR #941](https://github.com/m2ux/prosiform/pull/941) is ready for human review against `main`. GitHub reports an approving review is required. All three E00 task rows and all six acceptance criteria are complete on the epic base. The live board shows I21 In Progress, E00 In Review, and E01 through E03 in Backlog. E01 can begin after the E00 integration merge is recorded. [Prosiform Python board](https://github.com/users/m2ux/projects/18)
+
+## Follow-up review
+
+The three additional findings reproduced against the original publisher through its controlled GitHub endpoint. The fixes are on the integration branch at [a9bdcc6d6](https://github.com/m2ux/prosiform/commit/a9bdcc6d6fdaac8fd49eb5e92a278881269f2edd), against the same main target.
+
+### Fenced release notes
+
+The release notes regression preserves a shell comment and its enclosing fence, and the generated install and changelog text renders outside the authored example. A second case checks that a sample heading inside a fenced block cannot select the notes section.
+
+### Current Checks at promotion
+
+A failed Checks attempt appears after the wheel uploads. Promotion refuses the draft, and a later passing attempt can publish the same verified assets without uploading them again. The workflow grants the publisher read access to Actions to perform this check.
+
+### Out-of-order publication
+
+With a higher GitHub Release already published, the lower version publishes using its lower Git tag as the changelog base and leaves the higher release marked Latest.
+
+### Follow-up validation
+
+All 53 focused release tag, publication, and wheel smoke tests passed. Full `make check` passed with 2,397 compiler tests, 1,641 checker tests and 988 corpus fixtures. [GitHub Checks](https://github.com/m2ux/prosiform/actions/runs/47356120843)
+
+The corrected hosted rehearsal passed smoke on Linux and macOS 15 Intel. An independent download verified the wheel against the published rehearsal checksum, which matches the earlier rehearsal. [Release Python](https://github.com/m2ux/prosiform/actions/runs/47356121880)

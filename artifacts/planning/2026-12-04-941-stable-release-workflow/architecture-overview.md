@@ -42,11 +42,11 @@ flowchart LR
 ```
 
 - **Build and qualify.**
-  The [workflow](https://github.com/m2ux/prosiform/blob/57f644738a55bf22511019f3c66bd25d9e814765/.github/workflows/release.yml#L24) checks the selected tag against the merge and builds one wheel. The Linux and macOS jobs download it, check its digest and call the installer check.
+  The [workflow](https://github.com/m2ux/prosiform/blob/a9bdcc6d6fdaac8fd49eb5e92a278881269f2edd/.github/workflows/release.yml#L24) checks the selected tag against the merge and builds one wheel. The Linux and macOS jobs download it, check its digest and call the installer check.
 - **Tag and installation checks.**
-  [Publication tag validation](https://github.com/m2ux/prosiform/blob/57f644738a55bf22511019f3c66bd25d9e814765/checks/releases.py#L65) requires the annotated pair. The [smoke runner](https://github.com/m2ux/prosiform/blob/57f644738a55bf22511019f3c66bd25d9e814765/checks/smoke.py#L327) installs the supplied file into a clean environment and exercises the installed CLI.
+  [Publication tag validation](https://github.com/m2ux/prosiform/blob/a9bdcc6d6fdaac8fd49eb5e92a278881269f2edd/checks/releases.py#L65) requires the annotated pair. The [smoke runner](https://github.com/m2ux/prosiform/blob/a9bdcc6d6fdaac8fd49eb5e92a278881269f2edd/checks/smoke.py#L327) installs the supplied file into a clean environment and exercises the installed CLI.
 - **Publish and read back.**
-  The [publication helper](https://github.com/m2ux/prosiform/blob/57f644738a55bf22511019f3c66bd25d9e814765/checks/release_publication.py#L275) validates the inputs, selects a notes baseline, and checks GitHub’s saved assets before promoting a draft.
+  The [publication helper](https://github.com/m2ux/prosiform/blob/a9bdcc6d6fdaac8fd49eb5e92a278881269f2edd/checks/release_publication.py#L303) records a comparison baseline, verifies GitHub’s saved assets, and checks the latest exact-merge CI before promoting a draft.
 
 ## Behaviour
 
@@ -71,7 +71,7 @@ sequenceDiagram
 ```
 
 - **Validate at the publication boundary.**
-  The [remote reference check](https://github.com/m2ux/prosiform/blob/57f644738a55bf22511019f3c66bd25d9e814765/checks/release_publication.py#L221) compares both GitHub tag objects to the checked-out objects and their peeled commit. The draft is checked again before promotion.
+  The [remote reference check](https://github.com/m2ux/prosiform/blob/a9bdcc6d6fdaac8fd49eb5e92a278881269f2edd/checks/release_publication.py#L249) compares both GitHub tag objects to the checked-out objects and their peeled commit. The draft is checked again before promotion.
 
 ### Install the tested wheel
 
@@ -90,7 +90,7 @@ sequenceDiagram
 ```
 
 - **Verify the published input.**
-  The [installer](https://github.com/m2ux/prosiform/blob/57f644738a55bf22511019f3c66bd25d9e814765/checks/smoke.py#L115) takes the supplied wheel path. The [version check](https://github.com/m2ux/prosiform/blob/57f644738a55bf22511019f3c66bd25d9e814765/checks/smoke.py#L175) checks the installed command’s release version and profile.
+  The [installer](https://github.com/m2ux/prosiform/blob/a9bdcc6d6fdaac8fd49eb5e92a278881269f2edd/checks/smoke.py#L115) takes the supplied wheel path. The [version check](https://github.com/m2ux/prosiform/blob/a9bdcc6d6fdaac8fd49eb5e92a278881269f2edd/checks/smoke.py#L175) checks the installed command’s release version and profile.
 
 ## What changed
 
@@ -98,16 +98,18 @@ sequenceDiagram
   A stable tag push must match the release PR merge, its associated contract tag, and a successful result from the latest Checks run for that main push.
 - **Distribution.**
   The asset manifest follows the wheel through both smoke jobs and into a draft. A retry uses a verified notes snapshot and reuses matching assets. The repository-wide publication queue serializes promotion across tags.
+- **Release notes.**
+  [Markdown section extraction](https://github.com/m2ux/prosiform/blob/a9bdcc6d6fdaac8fd49eb5e92a278881269f2edd/checks/release_publication.py#L139) preserves literal examples from the release PR. The release links and install instructions precede the authored section. When a lower GitHub Release is unavailable, the changelog uses the greatest lower stable Git tag.
 - **Operator procedure.**
   The versioning guide owns the stable release cut, exact-revision rehearsal, tag approval, verification and recovery.
 
 ## Reading order
 
-1. [Release workflow](https://github.com/m2ux/prosiform/blob/57f644738a55bf22511019f3c66bd25d9e814765/.github/workflows/release.yml#L1) shows which events can publish and which jobs have to pass.
-2. [Tag check](https://github.com/m2ux/prosiform/blob/57f644738a55bf22511019f3c66bd25d9e814765/checks/releases.py#L65) and [wheel smoke](https://github.com/m2ux/prosiform/blob/57f644738a55bf22511019f3c66bd25d9e814765/checks/smoke.py#L327) define the two validation interfaces.
-3. [Publication helper](https://github.com/m2ux/prosiform/blob/57f644738a55bf22511019f3c66bd25d9e814765/checks/release_publication.py#L275) implements the GitHub transaction and repeat-run checks.
-4. [Publication tests](https://github.com/m2ux/prosiform/blob/57f644738a55bf22511019f3c66bd25d9e814765/checks/tests/test_release_publication.py#L20) exercise the gate wiring, draft recovery and asset verification.
-5. [Versioning guide](https://github.com/m2ux/prosiform/blob/57f644738a55bf22511019f3c66bd25d9e814765/docs/maintaining/versioning.md#L34) describes the maintainer’s release procedure.
+1. [Release workflow](https://github.com/m2ux/prosiform/blob/a9bdcc6d6fdaac8fd49eb5e92a278881269f2edd/.github/workflows/release.yml#L1) shows which events can publish and which jobs have to pass.
+2. [Tag check](https://github.com/m2ux/prosiform/blob/a9bdcc6d6fdaac8fd49eb5e92a278881269f2edd/checks/releases.py#L65) and [wheel smoke](https://github.com/m2ux/prosiform/blob/a9bdcc6d6fdaac8fd49eb5e92a278881269f2edd/checks/smoke.py#L327) define the two validation interfaces.
+3. [Publication helper](https://github.com/m2ux/prosiform/blob/a9bdcc6d6fdaac8fd49eb5e92a278881269f2edd/checks/release_publication.py#L303) implements the GitHub transaction and repeat-run checks.
+4. [Publication tests](https://github.com/m2ux/prosiform/blob/a9bdcc6d6fdaac8fd49eb5e92a278881269f2edd/checks/tests/test_release_publication.py#L20) exercise the gate wiring, draft recovery and asset verification.
+5. [Versioning guide](https://github.com/m2ux/prosiform/blob/a9bdcc6d6fdaac8fd49eb5e92a278881269f2edd/docs/maintaining/versioning.md#L34) describes the maintainer’s release procedure.
 
 ## Review evidence
 
