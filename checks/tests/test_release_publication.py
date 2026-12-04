@@ -35,7 +35,7 @@ def test_workflow_writes_only_after_both_smokes_and_tag_gate() -> None:
     assert build["permissions"] == {"actions": "read", "contents": "read"}
     assert "permissions" not in smoke
     assert publish["permissions"] == {"contents": "write"}
-    assert set(smoke["strategy"]["matrix"]["os"]) == {"ubuntu-latest", "macos-latest"}
+    assert set(smoke["strategy"]["matrix"]["os"]) == {"ubuntu-latest", "macos-15-intel"}
     uploaded = next(
         step["with"]["name"]
         for step in build["steps"]
