@@ -11,6 +11,7 @@ Run the first stable GitHub Release through the paired-tag workflow and verify t
 | Artifact | What it holds |
 | --- | --- |
 | [W01 work item](w01.md) | Release cut, public readback, and clean-install criteria |
+| [Release rehearsal](rehearsal.md) | Candidate identity, version decision, and pre-publication checks |
 
 ## Links
 
