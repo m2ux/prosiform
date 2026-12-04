@@ -17,8 +17,6 @@ Agent skills are authored as collections of linked documents. Reaching the compl
 
 Authors can maintain shared content in a canonical home and reuse it across skills. The agent receives the selected material in one continuous document, with repeated content carried once and links pointing to the relevant sections. Each bundle is validated before publication; invalid content produces an explicit failure. Completeness follows the links to declared sources.
 
-Use of [MarkSpec](https://github.com/m2ux/markspec) for managing Prosiform’s linked Markdown files is strongly recommended.
-
 ### Why?
 
 Leaving retrieval to the agent costs:
@@ -37,6 +35,8 @@ _SKILL.md_ points to _procedure.md_, which declares _prosiform_ metadata. An age
 ## Installation
 
 Download the wheel from [GitHub Releases](https://github.com/m2ux/prosiform/releases) and follow [Getting Started](docs/getting-started.md#install) to verify and install it.
+
+Use of [MarkSpec](https://github.com/m2ux/markspec) for managing Prosiform’s linked Markdown files is strongly recommended.
 
 ## Usage
 
