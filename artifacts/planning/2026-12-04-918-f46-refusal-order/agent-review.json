@@ -1,0 +1,15 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/933",
+    "head": "5f196ade1b4b4c8e0a9b326605a8db41133a6bcb",
+    "base": "ce447391fb813d5f1060e65719fa624c4057ea73",
+    "base_ref": "main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-04-918-f46-refusal-order/agent-review.json",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-04T12:29:35Z",
+    "scope": "Reviewed the complete main-to-head diff, the References contract, and declaration loading and fragment selection in prosiform.cli.traverse. The compiler source change is confined to its docstring. The fixture supplies both faults and asserts the declaration diagnostic, exit status, entry reference and duplicate key location.",
+    "criteria": "AC1 passes in the new corpus fixture. The diagnostic matches the order described in References. The existing selector fixture also passes, and a missing YAML import probe confirms that declaration loading can report an import error before fragment lookup.",
+    "validation": "All 988 corpus fixtures passed. Prose, vocabulary, online links, scoped Ruff lint and format, and diff whitespace checks passed.",
+    "findings": []
+  }
+]
