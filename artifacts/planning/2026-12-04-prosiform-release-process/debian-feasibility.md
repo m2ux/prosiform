@@ -9,4 +9,4 @@ Built an architecture-independent 0.40.1 prototype from the [published wheel](st
 
 The corpus harness used writable fixture copies and a distro JSON Schema library. The application smoke run occurred immediately after apt installed the package, before installing the harness dependency.
 
-Prototype SHA-256 is `09748a64710e69b42351c8420da7dec1ae4004c6ccdb1b6d776c7f7b80b94e01`. The reviewed workflow and first public release readback belong to E02.
+Prototype SHA-256 is `09748a64710e69b42351c8420da7dec1ae4004c6ccdb1b6d776c7f7b80b94e01`. E02 delivers the reviewed workflow. E03 verifies the first public release with both formats.

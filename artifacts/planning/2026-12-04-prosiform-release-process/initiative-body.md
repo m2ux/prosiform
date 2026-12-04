@@ -27,14 +27,15 @@ Installing a published build requires a verified download that suits the caller'
 | Epic | Description | Coverage | Depends on | Done |
 | --- | --- | --- | --- | --- |
 | [E00](https://github.com/m2ux/prosiform/issues/936) | Stable Release Workflow | AC1 | | ✓ |
-| [E01](https://github.com/m2ux/prosiform/issues/937) | First Stable Release | AC1 | [E00](https://github.com/m2ux/prosiform/issues/936) | |
+| [E01](https://github.com/m2ux/prosiform/issues/937) | First Stable Release | AC1 | [E00](https://github.com/m2ux/prosiform/issues/936) | ✓ |
 | [E02](https://github.com/m2ux/prosiform/issues/947) | Debian Package | AC4 | [E01](https://github.com/m2ux/prosiform/issues/937) | |
-| [E03](https://github.com/m2ux/prosiform/issues/938) | Release Candidates | AC2 | [E02](https://github.com/m2ux/prosiform/issues/947) | |
-| [E04](https://github.com/m2ux/prosiform/issues/939) | Maintenance Hotfixes | AC3 | [E02](https://github.com/m2ux/prosiform/issues/947) | |
+| [E03](https://github.com/m2ux/prosiform/issues/951) | First Debian Release | AC4 | [E02](https://github.com/m2ux/prosiform/issues/947) | |
+| [E04](https://github.com/m2ux/prosiform/issues/938) | Release Candidates | AC2 | [E03](https://github.com/m2ux/prosiform/issues/951) | |
+| [E05](https://github.com/m2ux/prosiform/issues/939) | Maintenance Hotfixes | AC3 | [E03](https://github.com/m2ux/prosiform/issues/951) | |
 
 ## Acceptance Criteria
 
-- [ ] **AC1.** The first stable wheel published by the release workflow installs from GitHub Releases and reports the version declared by the tagged build, as the clean-install record shows.
+- [x] **AC1.** The first stable wheel published by the release workflow installs from GitHub Releases and reports the version declared by the tagged build, as the clean-install record shows.
 - [ ] **AC2.** A versioned preview can be published with candidate-specific contract evidence while the current stable release remains Latest, as the candidate release rehearsal shows.
 - [ ] **AC3.** A verified patch can be published for an older stable line while the newer release remains Latest, as the maintenance release rehearsal shows.
 - [ ] **AC4.** A stable GitHub Release serves a checked wheel and Debian package from the same tagged build, and the Debian package installs through apt on the supported distributions, as the package checks and public download receipt show.
