@@ -15,6 +15,7 @@ RELEASE_NOTES = re.compile(
     r"^## Release notes[ \t]*\n(.*?)(?=^#{1,2}[ \t]|\Z)", re.MULTILINE | re.DOTALL
 )
 CHECKSUMS = "SHA256SUMS.txt"
+NOTES_MARKER = "<!-- release-notes-sha256: "
 type Record = dict[str, Any]
 type Version = tuple[int, int, int]
 
@@ -177,6 +178,27 @@ def release_notes(
     return "\n".join(result) + "\n"
 
 
+def freeze_notes(body: str) -> str:
+    """Append an integrity marker to the notes saved in a new draft."""
+    digest = hashlib.sha256(body.encode()).hexdigest()
+    return f"{body}{NOTES_MARKER}{digest} -->\n"
+
+
+def draft_notes(release: Record, tag: str, binding: tuple[str, str]) -> str:
+    """Read the generated snapshot from a draft bound to the selected release."""
+    notes: str = release["body"] or ""
+    body, _, _ = notes.rpartition(NOTES_MARKER)
+    if (
+        not release["draft"]
+        or release["prerelease"]
+        or release["tag_name"] != tag
+        or not set(binding).issubset(body.splitlines())
+        or notes != freeze_notes(body)
+    ):
+        raise Refused("the existing draft differs from the validated release")
+    return notes
+
+
 def asset_digest(path: Path) -> str:
     """The SHA-256 digest of a local asset in GitHub's digest format."""
     with path.open("rb") as file:
@@ -274,21 +296,23 @@ def publish(
     if release is not None and not release["draft"]:
         return verify_published(endpoint, release, tag, binding, expected)
 
-    baseline = previous_tag(
-        tag, releases, git("tag", "--list", "python/*").splitlines()
-    )
-    pull = merged_release_pr(repository, tag, commit)
-    notes = release_notes(
-        repository,
-        pull,
-        checks_url,
-        tag,
-        contract,
-        commit,
-        baseline,
-        next(iter(expected)),
-    )
     if release is None:
+        baseline = previous_tag(
+            tag, releases, git("tag", "--list", "python/*").splitlines()
+        )
+        pull = merged_release_pr(repository, tag, commit)
+        notes = freeze_notes(
+            release_notes(
+                repository,
+                pull,
+                checks_url,
+                tag,
+                contract,
+                commit,
+                baseline,
+                next(iter(expected)),
+            )
+        )
         release = api(
             endpoint,
             method="POST",
@@ -300,18 +324,23 @@ def publish(
                 "draft": True,
             },
         )
-    if (
-        not release["draft"]
-        or release["prerelease"]
-        or release["tag_name"] != tag
-        or release["body"] != notes
-    ):
-        raise Refused("the existing draft differs from the validated release")
+        if release["body"] != notes:
+            raise Refused("the saved draft differs from the generated release notes")
+    notes = draft_notes(release, tag, binding)
     for name in missing_assets(endpoint, release, expected):
         gh("release", "upload", tag, str(folder / name), "--repo", repository)
     if missing_assets(endpoint, release, expected):
         raise Refused("the draft is missing an expected asset")
     verify_refs(repository, tag, contract, commit)
+    releases = records(f"{endpoint}?per_page=100")
+    if not any(
+        candidate["id"] == release["id"]
+        and candidate["tag_name"] == tag
+        and candidate["draft"]
+        and not candidate["prerelease"]
+        for candidate in releases
+    ):
+        raise Refused("the release draft changed identity before promotion")
     later = any(
         number > current
         for candidate in releases
@@ -323,10 +352,13 @@ def publish(
     api(
         identity,
         method="PATCH",
-        data={"draft": False, "make_latest": str(not later).lower()},
+        data={"draft": False, "body": notes, "make_latest": str(not later).lower()},
     )
     verify_refs(repository, tag, contract, commit)
-    return verify_published(endpoint, api(identity), tag, binding, expected)
+    saved = api(identity)
+    if saved["body"] != notes:
+        raise Refused("the published notes differ from the verified draft")
+    return verify_published(endpoint, saved, tag, binding, expected)
 
 
 def main() -> int:

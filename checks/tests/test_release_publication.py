@@ -35,6 +35,7 @@ def test_workflow_writes_only_after_both_smokes_and_tag_gate() -> None:
     assert build["permissions"] == {"actions": "read", "contents": "read"}
     assert "permissions" not in smoke
     assert publish["permissions"] == {"contents": "write"}
+    assert publish["concurrency"] == {"group": "python-release-publish", "queue": "max"}
     assert set(smoke["strategy"]["matrix"]["os"]) == {"ubuntu-latest", "macos-15-intel"}
     uploaded = next(
         step["with"]["name"]
@@ -139,7 +140,10 @@ class GitHub:
         self.assets: dict[str, str] = {}
         self.starter: set[str] = set()
         self.uploads: list[str] = []
-        self.promotions = 0
+        self.promotions: list[str] = []
+        self.other_releases: list[release.Record] = []
+        self.pull_notes = "Highlights.\n### Upgrade\nUse the new wheel."
+        self.pull_reads = 0
         self.interrupt = False
         self.moved = False
         monkeypatch.setattr(release, "api", self.api)
@@ -157,7 +161,7 @@ class GitHub:
     def records(self, endpoint: str) -> list[release.Record]:
         """Return the current states of the PR, release and assets."""
         if endpoint == f"{ENDPOINT}?per_page=100":
-            return [self.release] if self.release else []
+            return self.other_releases + ([self.release] if self.release else [])
         if endpoint == f"{ENDPOINT}/1/assets?per_page=100":
             return [
                 {
@@ -168,6 +172,7 @@ class GitHub:
                 for name, digest in self.assets.items()
             ]
         assert endpoint.endswith(f"/commits/{COMMIT}/pulls?per_page=100")
+        self.pull_reads += 1
         return [
             {
                 "merged_at": "2026-12-04T14:00:00Z",
@@ -175,8 +180,8 @@ class GitHub:
                 "head": {"ref": "release/v0.40.1"},
                 "merge_commit_sha": COMMIT,
                 "html_url": "https://github.com/example/prosiform/pull/1",
-                "body": "## Overview\nInternal prep\n\n## Release notes\nHighlights.\n"
-                "### Upgrade\nUse the new wheel.\n\n## Test Plan\nInternal tests.",
+                "body": f"## Release notes\n{self.pull_notes}\n\n"
+                "## Test Plan\nInternal tests.",
             }
         ]
 
@@ -191,11 +196,11 @@ class GitHub:
             assert endpoint == ENDPOINT and self.release is None
             self.release = {**data, "id": 1, "html_url": URL, "prerelease": False}
         if method == "PATCH":
-            assert data == {"draft": False, "make_latest": "true"}
+            assert data is not None and data["draft"] is False
             assert self.release is not None and self.release["draft"]
             assert self.assets == release.local_assets(self.folder, TAG)
             self.release.update(data)
-            self.promotions += 1
+            self.promotions.append(data["make_latest"])
         assert self.release is not None
         return dict(self.release)
 
@@ -231,19 +236,78 @@ def test_publication_resumes_a_partial_draft_then_only_verifies_a_rerun(
         github.publish()
     assert github.release is not None and github.release["draft"]
     assert github.uploads == [release.CHECKSUMS]
-    assert github.promotions == 0
+    assert github.promotions == []
 
     github.interrupt = False
+    github.pull_notes = "Edited highlights."
+    github.other_releases.append({"id": 2, **tag_release("python/v0.39.0")})
     assert github.publish() == URL
-    assert github.promotions == 1
+    assert github.promotions == ["true"]
     assert "Highlights.\n### Upgrade\nUse the new wheel." in github.release["body"]
+    assert github.pull_reads == 1
     assert "Internal tests" not in github.release["body"]
     assert f"/tree/{CONTRACT}" in github.release["body"]
     assert f"/compare/python/v0.40.0...{TAG}" in github.release["body"]
     assert CHECKS in github.release["body"]
     assert github.publish() == URL
-    assert github.promotions == 1
+    assert github.promotions == ["true"]
     assert github.uploads == [release.CHECKSUMS, WHEEL]
+
+
+def test_modified_draft_notes_are_refused_on_retry(
+    monkeypatch: pytest.MonkeyPatch, wheel_folder: Path
+) -> None:
+    github = GitHub(monkeypatch, wheel_folder)
+    github.interrupt = True
+    with pytest.raises(OSError, match="upload interrupted"):
+        github.publish()
+    assert github.release is not None
+    github.release["body"] = github.release["body"].replace("Changes since", "Changed")
+    github.interrupt = False
+    with pytest.raises(release.Refused, match="existing draft differs"):
+        github.publish()
+    assert github.uploads == [release.CHECKSUMS]
+
+
+def test_promotion_sends_the_verified_body_and_reads_latest_again(
+    monkeypatch: pytest.MonkeyPatch, wheel_folder: Path
+) -> None:
+    github = GitHub(monkeypatch, wheel_folder)
+    verified: list[str] = []
+
+    def edit_after_upload(*arguments: str) -> str:
+        result = github.upload(*arguments)
+        if Path(arguments[3]).name == WHEEL:
+            assert github.release is not None
+            verified.append(github.release["body"])
+            github.release["body"] = github.release["body"].replace(
+                "Changes since", "Changed"
+            )
+            github.other_releases.append({"id": 2, **tag_release("python/v0.41.0")})
+        return result
+
+    monkeypatch.setattr(release, "gh", edit_after_upload)
+    assert github.publish() == URL
+    assert github.release is not None
+    assert github.release["body"] == verified[0]
+    assert "Changes since" in github.release["body"]
+    assert github.promotions == ["false"]
+
+
+def test_promotion_requires_the_exact_body_in_readback(
+    monkeypatch: pytest.MonkeyPatch, wheel_folder: Path
+) -> None:
+    github = GitHub(monkeypatch, wheel_folder)
+
+    def altered_readback(endpoint: str, **keywords: Any) -> release.Record:
+        result = github.api(endpoint, **keywords)
+        if endpoint == f"{ENDPOINT}/1" and not keywords:
+            result["body"] = result["body"].replace("Changes since", "Changed")
+        return result
+
+    monkeypatch.setattr(release, "api", altered_readback)
+    with pytest.raises(release.Refused, match="published notes differ"):
+        github.publish()
 
 
 def test_publication_refuses_a_mismatched_digest_without_overwriting_assets(
@@ -255,7 +319,7 @@ def test_publication_refuses_a_mismatched_digest_without_overwriting_assets(
     with pytest.raises(release.Refused, match="mismatched asset"):
         github.publish()
     assert github.assets[WHEEL] == "sha256:wrong"
-    assert github.promotions == 1
+    assert github.promotions == ["true"]
 
 
 def test_draft_starter_asset_gives_an_explicit_recovery(
@@ -269,7 +333,7 @@ def test_draft_starter_asset_gives_an_explicit_recovery(
     github.starter.add(WHEEL)
     with pytest.raises(release.Refused, match="Remove it before rerunning"):
         github.publish()
-    assert github.promotions == 0
+    assert github.promotions == []
 
 
 def test_published_rerun_checks_notes_binding_without_overwriting_it(
@@ -282,7 +346,7 @@ def test_published_rerun_checks_notes_binding_without_overwriting_it(
     with pytest.raises(release.Refused, match="published release differs"):
         github.publish()
     assert github.release["body"] == "External edits."
-    assert github.promotions == 1
+    assert github.promotions == ["true"]
 
 
 def test_publication_verifies_tag_refs_again_before_promoting(
@@ -300,7 +364,7 @@ def test_publication_verifies_tag_refs_again_before_promoting(
     with pytest.raises(release.Refused, match="remote annotated tag"):
         github.publish()
     assert github.release is not None and github.release["draft"]
-    assert github.promotions == 0
+    assert github.promotions == []
 
 
 def test_changed_wheel_stops_before_any_github_request(
