@@ -138,7 +138,7 @@ A generated group, `Overview` or preamble heading is left out where nothing stan
 
 ## Contract
 
-The design's [File-scoped hierarchy](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#file-scoped-hierarchy) and [Grouping](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#grouping) state these rules, held by these fixtures:
+The design's [File-scoped hierarchy](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#file-scoped-hierarchy) and [Grouping](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#grouping) state these rules, held by these fixtures:
 [every-level-moves-down-one](../../fixtures/hierarchy/every-level-moves-down-one),
 [a-setext-heading-becomes-atx](../../fixtures/hierarchy/a-setext-heading-becomes-atx),
 [a-setext-heading-an-absorbed-title-leaves](../../fixtures/hierarchy/a-setext-heading-an-absorbed-title-leaves),

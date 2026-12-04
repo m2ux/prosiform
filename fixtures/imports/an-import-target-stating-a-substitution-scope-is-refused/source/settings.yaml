@@ -1,0 +1,3 @@
+strict:
+  levels: {judgement: opus}
+  subst: {scope: document, pairs: []}

@@ -38,7 +38,14 @@ from prosiform.closure import (
 )
 from prosiform.dispatch import Dispatched, links_in, region_of
 from prosiform.limits import BUDGETS, NESTING, Limits
-from prosiform.metadata import DEFAULT, Conversion, InvalidMetadata, loaded
+from prosiform.metadata import (
+    DEFAULT,
+    Conversion,
+    InvalidMetadata,
+    Origin,
+    coalesced,
+    loaded,
+)
 from prosiform.profile import parse
 from prosiform.provenance import (
     FILENAME_WRAPPER,
@@ -112,20 +119,18 @@ class Substituted:
     """One pair a bundle's references used, with its origins and scope.
 
     `key` and `substitute` are written as references. `kind` is `routing`
-    for a route and `stand-in` for a trial stub's pair. `declared` names
-    the document declaring the pair, and `presets` each of its presets
-    stating it, the first its origin. `scope` is the reach it served
-    with: `document` for the pairs a writer's own presets put in force,
-    `run` for the entry's configuration and trial pairs. A pair serves
-    only at the scope its presets declare, so `scope` is its declared
-    scope as well.
+    for a route and `stand-in` for a trial stub's pair. `origins` holds
+    each declaration stating it, the first its origin. `scope` is the
+    reach it served with: `document` for the pairs a writer's own
+    presets put in force, `run` for the entry's configuration and trial
+    pairs. A pair serves only at the scope its receiving presets
+    declare, so `scope` is its declared scope as well.
     """
 
     key: str
     substitute: str
     kind: str
-    declared: str
-    presets: tuple[str, ...]
+    origins: tuple[Origin, ...]
     scope: str
 
 
@@ -407,30 +412,61 @@ def mapping(*pairs: tuple[str, Any]) -> CommentedMap:
     return CommentedMap(pairs)
 
 
+def declared(origin: Origin) -> list[tuple[str, Any]]:
+    """One declaration's document and preset."""
+    return [("declared", text(origin.document)), ("preset", text(origin.preset))]
+
+
+def importing(origin: Origin) -> list[tuple[str, Any]]:
+    """The presets importing one declaration, absent where its receiver states it."""
+    if not origin.imports:
+        return []
+    return [
+        (
+            "imports",
+            CommentedSeq(
+                mapping(("document", text(document)), ("preset", text(preset)))
+                for document, preset in origin.imports
+            ),
+        )
+    ]
+
+
+def originated(row: CommentedMap, origins: Sequence[Origin]) -> CommentedMap:
+    """A row closed by its origin's importing presets and each further declaration.
+
+    Each further declaration stating the value stands under `also`, with
+    its document, preset and importing presets.
+    """
+    first, *further = origins
+    for key, value in importing(first):
+        row[key] = value
+    if further:
+        row["also"] = CommentedSeq(
+            mapping(*declared(origin), *importing(origin)) for origin in further
+        )
+    return row
+
+
 def levels(entry: "Bundled") -> CommentedSeq:
     """The run's level map, by name in code-point order, with each origin.
 
-    `closure.level_origins` names the presets holding each level; the
-    first is its origin and each further one stands under `also`. Every
-    declaration is the entry document's.
+    `closure.level_origins` names the declarations holding each level;
+    the first is its origin and each further one stands under `also`.
     """
     assert entry.entry is not None
     document = entry.entry.path
     held = level_origins(entry.entry.tags, entry.read[document].conversion)
     rows = CommentedSeq()
     for one in sorted(held, key=lambda each: each.name):
-        first, *further = one.presets
-        row = mapping(
-            ("name", text(one.name)),
-            ("model", text(one.model)),
-            ("declared", text(document)),
-            ("preset", text(first)),
+        row = originated(
+            mapping(
+                ("name", text(one.name)),
+                ("model", text(one.model)),
+                *declared(one.origins[0]),
+            ),
+            one.origins,
         )
-        if further:
-            row["also"] = CommentedSeq(
-                mapping(("declared", text(document)), ("preset", text(preset)))
-                for preset in further
-            )
         rows.append(row)
     return rows
 
@@ -488,22 +524,24 @@ def substitutions(one: "Bundled", entry: "Bundled") -> list[Substituted]:
     The bundle's own record, `cli.Bundled.substitution`, holds what it
     served, so a pair two bundles use is a row of each, and a pair two
     references of one bundle use is one row. `serving` finds the pair in
-    force; equal declarations it coalesced stand as further presets.
+    force; equal declarations it coalesced stand as further origins, in
+    path and declaration order.
     """
     rows: list[Substituted] = []
     for served in one.substitution.redirects.targets():
-        document, key = served.pair
+        _document, key = served.pair
         pair = serving(one, entry, served)
-        presets = tuple(preset for preset, _declared in pair.declarations) or (
-            pair.preset,
-        )
         rows.append(
             Substituted(
                 reference(*key),
                 reference(pair.substitute.path, pair.substitute.fragment),
                 ROUTING if pair.routing else STAND_IN,
-                document,
-                presets,
+                coalesced(
+                    origin
+                    for _preset, held in pair.declarations
+                    or ((pair.preset, pair.pair),)
+                    for origin in held.origins
+                ),
                 DOCUMENT_SCOPE if served.layer == DOCUMENT_SCOPE else RUN_SCOPE,
             )
         )
@@ -511,22 +549,17 @@ def substitutions(one: "Bundled", entry: "Bundled") -> list[Substituted]:
 
 
 def substitution(row: Substituted) -> CommentedMap:
-    """One substitution row; each further preset stating it stands under `also`."""
-    first, *further = row.presets
-    written = mapping(
-        ("key", text(row.key)),
-        ("substitute", text(row.substitute)),
-        ("kind", text(row.kind)),
-        ("declared", text(row.declared)),
-        ("preset", text(first)),
-        ("scope", text(row.scope)),
+    """One substitution row; each further declaration stating it stands under `also`."""
+    return originated(
+        mapping(
+            ("key", text(row.key)),
+            ("substitute", text(row.substitute)),
+            ("kind", text(row.kind)),
+            *declared(row.origins[0]),
+            ("scope", text(row.scope)),
+        ),
+        row.origins,
     )
-    if further:
-        written["also"] = CommentedSeq(
-            mapping(("declared", text(row.declared)), ("preset", text(preset)))
-            for preset in further
-        )
-    return written
 
 
 def dispatching(one: "Bundled", sent: Dispatched) -> Conversion:

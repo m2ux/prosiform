@@ -15,6 +15,9 @@ FORMATS = (TEXT, JSON)
 ERROR = "error"
 WARNING = "warning"
 
+INVALID_USAGE = "E_INVALID_USAGE"
+"""A command line or a preset rule the run cannot apply as written."""
+
 INDENT = "  "
 HOP = " → "
 

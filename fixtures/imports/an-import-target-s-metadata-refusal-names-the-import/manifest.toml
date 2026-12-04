@@ -1,0 +1,17 @@
+description = "An import target whose YAML states a pair the metadata decoder refuses, a substitute that is no string, is refused as invalid conversion metadata at that value in the target, its reference the import's target and its chain the one reaching the importing document, as every import refusal reports, and the run publishes nothing."
+
+clauses = ["Preset imports — Failures"]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_CONVERSION_METADATA"
+reference = "shared/settings.yaml"
+chain = ["guide.md", "review.md"]
+location = {file = "shared/settings.yaml", line = 4, column = 9}

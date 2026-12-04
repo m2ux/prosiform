@@ -1,0 +1,17 @@
+description = "An import path resolves relative to its source. A root-relative path is refused at the import entry."
+
+clauses = ["Preset imports — An import names one preset"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_SOURCE_OUTSIDE_ROOT"
+reference = "/settings.yaml"
+message_contains = ["root-relative path"]
+location = {file = "entry.md", line = 5, column = 9}

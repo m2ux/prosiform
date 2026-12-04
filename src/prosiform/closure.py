@@ -24,7 +24,7 @@ from prosiform.marks import (
     SPACE,
     opened,
 )
-from prosiform.metadata import DEFAULT, Conversion, Preset
+from prosiform.metadata import DEFAULT, Conversion, Origin, Preset, Subst, coalesced
 from prosiform.profile import is_markdown
 from prosiform.source import ANCHOR, ENCODING, external
 from prosiform.tags import names as tag_names
@@ -132,12 +132,7 @@ def matching_presets(
         for preset in conversion.presets
         if preset.name.casefold() != DEFAULT
         and (
-            (
-                preset.name.strip().casefold()
-                if preset.choice is not None
-                else preset.name.casefold()
-            )
-            in tags
+            preset.selector in tags
             or (
                 conversion.run_entry
                 and preset.stub is not None
@@ -710,12 +705,12 @@ def level_of(tags: frozenset[str], conversion: Conversion) -> str | None:
 
 @dataclass(frozen=True)
 class Mapped:
-    """One level of a level map: its `name`, its `model`, and `presets`, the
-    names of the presets whose declarations hold it, in declaration order."""
+    """One level of a level map: its `name`, its `model`, and `origins`, the
+    declarations holding it, the first its origin."""
 
     name: str
     model: str
-    presets: tuple[str, ...]
+    origins: tuple[Origin, ...]
 
 
 def level_origins(tags: frozenset[str], conversion: Conversion) -> tuple[Mapped, ...]:
@@ -728,18 +723,26 @@ def level_origins(tags: frozenset[str], conversion: Conversion) -> tuple[Mapped,
     declaration holds none of it; a level no selected preset states is
     held by `default`.
     """
-    held = {level: (model, (DEFAULT,)) for level, model in conversion.default.levels}
+    default = conversion.default
+    held = {
+        level: (model, origins)
+        for (level, model), origins in zip(
+            default.levels, default.level_origins, strict=True
+        )
+    }
     stated: dict[str, Preset] = {}
     for preset in matching_presets(conversion, tags):
-        for level, model in preset.levels:
+        for (level, model), origins in zip(
+            preset.levels, preset.level_origins, strict=True
+        ):
             earlier = stated.get(level)
             if earlier is not None and dict(earlier.levels)[level] != model:
                 raise Levels(earlier, preset, level)
             stated.setdefault(level, preset)
             holding = held[level][1] if earlier is not None else ()
-            held[level] = (model, (*holding, preset.name))
+            held[level] = (model, coalesced((*holding, *origins)))
     return tuple(
-        Mapped(level, model, presets) for level, (model, presets) in held.items()
+        Mapped(level, model, origins) for level, (model, origins) in held.items()
     )
 
 
@@ -1107,3 +1110,36 @@ def deferred_title(title: str | None, names: Sequence[str]) -> str | None:
         return title
     joined = ", ".join(names)
     return f"{title}, {joined}" if title else joined
+
+
+def subst_identity(pair: Subst) -> tuple[str, str | None]:
+    """The document and section one `subst` key names, read from its declaring document.
+
+    A key resolves from the directory of the document declaring the
+    pair, `pair.location.file`, as every reference that document writes
+    does, so one declaration reads the same wherever the run starts and
+    whichever preset imports it.
+    """
+    document = pair.location.file
+    found = resolve(pair.original, posixpath.dirname(document))
+    return (found.path or document, found.fragment)
+
+
+def subst_reference(pair: Subst) -> Reference:
+    """One `subst` substitute as the reference the run reads.
+
+    It resolves as a link written in its key's document resolves: from
+    that document's directory, a section alone naming a section of that
+    document, and opened through the walk from that directory. The key
+    resolves from the declaring document, as `subst_identity` states,
+    and its walk is the one the declaring document's link to it takes.
+    """
+    document = pair.location.file
+    key = resolve(pair.original, posixpath.dirname(document))
+    walk = posixpath.join(posixpath.dirname(document), key.walk or key.path)
+    found = resolve(pair.substitute, posixpath.dirname(key.path))
+    if not components(pair.substitute).path:
+        return replace(found, path=key.path, walk=walk)
+    return replace(
+        found, walk=posixpath.join(posixpath.dirname(walk), found.walk or found.path)
+    )

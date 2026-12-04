@@ -1,0 +1,11 @@
+---
+prosiform:
+  default:
+    level: judgement
+    imports:
+      - path: settings.yaml
+        preset: strict
+---
+# Review the Change
+
+Read the [subject](subject.md) against the [review rules](rules.md). Answer with each rule the change breaks, or with none.

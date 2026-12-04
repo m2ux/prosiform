@@ -66,8 +66,6 @@ from prosiform.cli import (
     GUIDE,
     INPUT_FAILURE,
     INTERNAL_ERROR,
-    INVALID_ENCODING,
-    INVALID_USAGE,
     LEDGER_MISMATCH,
     LEDGER_NOT_FOUND,
     LEVEL_ON_ENTRY,
@@ -76,15 +74,11 @@ from prosiform.cli import (
     PUBLICATION_FAILED,
     PUBLICATION_FAILURE,
     RESOURCE_PORTABILITY,
-    SOURCE_ACCESS,
     SOURCE_CHANGED,
-    SOURCE_OUTSIDE_ROOT,
-    SOURCE_SYMLINK,
     STUB_OFF_ENTRY,
     SUBST_UNUSED,
     SUBST_USED,
     SUCCESS,
-    TARGET_NOT_FOUND,
     UNEXPECTED_INTERNAL_ERROR,
     UNSUPPORTED_ENTRY_SUFFIX,
     USAGE_FAILURE,
@@ -103,7 +97,7 @@ from prosiform.cli import (
     recheck,
 )
 from prosiform.closure import BundleSelection, Probed, resolve
-from prosiform.diagnostics import WARNING, Diagnostic, Location, Reporter
+from prosiform.diagnostics import INVALID_USAGE, WARNING, Diagnostic, Location, Reporter
 from prosiform.dispatch import CODES as DISPATCH_CODES
 from prosiform.dispatch import (
     DISPATCH_CYCLE,
@@ -111,6 +105,7 @@ from prosiform.dispatch import (
     DISPATCH_SELF,
     TOGETHER,  # noqa: F401 - re-exported for tests that assert the set heading
 )
+from prosiform.imports import CODES as IMPORT_CODES
 from prosiform.limits import (
     BUDGETS,
     FILE_BYTES,
@@ -143,6 +138,11 @@ from prosiform.source import (
     CODES as SOURCE_CODES,
 )
 from prosiform.source import (
+    INVALID_ENCODING,
+    SOURCE_ACCESS,
+    SOURCE_OUTSIDE_ROOT,
+    SOURCE_SYMLINK,
+    TARGET_NOT_FOUND,
     UNTERMINATED_FRONTMATTER,
     Capture,
     slug,
@@ -427,6 +427,7 @@ def test_the_codes_reported_are_the_codes_the_build_declares() -> None:
         BUNDLE_CODES,
         CANDIDATE_CODES,
         DISPATCH_CODES,
+        IMPORT_CODES,
         LIMITS_CODES,
         PROFILE_CODES,
         SOURCE_CODES,
@@ -2998,14 +2999,15 @@ def test_a_source_byte_budget_is_an_indexing_failure_too(root: Path) -> None:
     assert "cannot be safely indexed" in reported["message"]
 
 
-def test_a_run_wide_budget_names_no_single_source(root: Path) -> None:
+def test_a_source_crossing_the_file_budget_carries_no_location(root: Path) -> None:
+    """The corpus holds the crossing's message, source and chain; no manifest
+    can declare a field absent, so the missing location is held here."""
     chained(root)
     run = invoke("-d", "json", "--budget", "files=2", "alpha.md", cwd=root)
     assert run.status == INPUT_FAILURE
     reported = run.diagnostics()[0]
     assert reported["code"] == RESOURCE_LIMIT
-    assert "source" not in reported
-    assert "cannot be safely indexed" not in reported["message"]
+    assert "location" not in reported
 
 
 def scoped(root: Path) -> None:

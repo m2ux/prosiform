@@ -319,9 +319,12 @@ STAGE = (
 """A stage whose Hand-off writes no link and whose Steps link two documents."""
 
 
-def kinds(*substs: str, membership: Membership | None = None) -> Conversion:
-    """Two alternatives, the first stating each pair from `substs` and `membership`."""
-    location = Location("stage.md", 1, 1)
+def kinds(
+    *substs: str, membership: Membership | None = None, path: str = "stage.md"
+) -> Conversion:
+    """Two alternatives of `path`, the first stating each pair from `substs` and
+    `membership`."""
+    location = Location(path, 1, 1)
     return Conversion(
         declared=True,
         presets=(
@@ -393,5 +396,6 @@ def test_an_introduction_a_folder_preamble_carries_is_selected_content(
         "default",
         membership=Membership("default", "stages", 1, at, at) if grouped else None,
     )
-    conversion = replace(kinds("body.md"), presets=(default, *kinds("body.md").presets))
+    alternatives = kinds("body.md", path=path)
+    conversion = replace(alternatives, presets=(default, *alternatives.presets))
     assert routes(conversion, "hand-off", path, INTRODUCED) is expected

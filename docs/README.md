@@ -20,7 +20,7 @@ A topic groups pages that answer one question. The [writing instructions](../AGE
 - **Operator.**
   Runs `pf` and reads what comes back. Read [Getting Started](getting-started.md), then [Running](#topic-5-running) and [Operators](writing/operators.md).
 - **Implementer.**
-  Builds or changes a bundler. Read [Concepts](concepts.md) and [Internals](#topic-6-internals), then the [contract design](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md) and the [fixture corpus](../fixtures/README.md).
+  Builds or changes a bundler. Read [Concepts](concepts.md) and [Internals](#topic-6-internals), then the [contract design](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md) and the [fixture corpus](../fixtures/README.md).
 
 ```mermaid
 flowchart LR
@@ -62,7 +62,7 @@ How do I vary or reuse content?
 
 | Page | Topic | Answers |
 | --- | --- | --- |
-| [Presets](writing/presets.md) | 4 | How does a link's title select a document's named settings? |
+| [Presets](writing/presets.md) | 4 | How do I select and share named settings? |
 | [Choices](writing/choices.md) | 4 | How do I offer alternatives, and who picks one? |
 | [Substitution](writing/substitution.md) | 4 | How do I make a link name other material? |
 | [Briefs](writing/briefs.md) | 4 | What does an agent read before it hands a bundle on? |
@@ -100,7 +100,7 @@ Pages read by looking something up, on any path.
 | --- | --- | --- |
 | [Glossary](glossary.md) | Lookup | What does this term mean, and which page states its rules? |
 | [Fixture corpus](../fixtures/README.md) | Lookup | What must a build do, stated as cases? |
-| [Contract design](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md) | Lookup | What is the contract a build implements? |
+| [Contract design](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md) | Lookup | What is the contract a build implements? |
 
 ## Maintaining
 

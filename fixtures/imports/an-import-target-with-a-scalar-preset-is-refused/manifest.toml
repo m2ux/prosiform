@@ -1,0 +1,17 @@
+description = "A preset name in a settings file maps to its settings. A scalar value is refused at its declaration."
+
+clauses = ["Preset imports — Failures"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_CONVERSION_METADATA"
+reference = "settings.yaml"
+message_contains = ["must be a mapping"]
+location = {file = "settings.yaml", line = 1, column = 9}

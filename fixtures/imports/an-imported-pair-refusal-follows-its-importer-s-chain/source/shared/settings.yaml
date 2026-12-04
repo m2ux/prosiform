@@ -1,0 +1,4 @@
+strict:
+  subst:
+    pairs:
+      - rules.md: rules.txt

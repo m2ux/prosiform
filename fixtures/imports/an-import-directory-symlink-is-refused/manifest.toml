@@ -1,0 +1,17 @@
+description = "Import paths read through the rooted no-follow access used by source documents. A linked intermediate directory is refused."
+
+clauses = ["Preset imports — Failures"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_SOURCE_SYMLINK"
+reference = "linked/settings.yaml"
+message_contains = ["symbolic link"]
+location = {file = "entry.md", line = 5, column = 9}

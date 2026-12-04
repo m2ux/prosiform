@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 from test_cli import FROM_BUNDLE, invoke, linked, opening, written
 
-from prosiform import cli
+from prosiform import cli, source
 from prosiform.access import read_source
 
 
@@ -121,7 +121,7 @@ def test_bootstrap_checks_components_before_normalization(
     (tmp_path / "alias").symlink_to("real", target_is_directory=True)
     run = invoke("-d", "json", entry, cwd=tmp_path)
     assert run.status == 1
-    assert run.diagnostics()[0]["code"] == cli.SOURCE_SYMLINK
+    assert run.diagnostics()[0]["code"] == source.SOURCE_SYMLINK
 
 
 def test_a_replaced_source_directory_prevents_publication(
@@ -192,7 +192,7 @@ def test_a_cached_target_still_verifies_each_access_route(
     run = invoke("-d", "json", linked(tmp_path, *entries), cwd=tmp_path)
     assert run.status == 1
     assert run.bundle == ""
-    assert run.diagnostics()[0]["code"] == cli.SOURCE_SYMLINK
+    assert run.diagnostics()[0]["code"] == source.SOURCE_SYMLINK
 
 
 def test_a_declaring_target_above_the_writing_directory_is_bundled(
@@ -234,6 +234,6 @@ def test_a_path_no_grammar_admits_is_refused_against_the_working_directory(
     run = invoke("-d", "json", "/outside.md", cwd=tmp_path)
     assert run.status == 1
     refusal = run.diagnostics()[0]
-    assert refusal["code"] == cli.SOURCE_OUTSIDE_ROOT
+    assert refusal["code"] == source.SOURCE_OUTSIDE_ROOT
     assert "invocation working directory" in refusal["message"]
     assert "source root" not in refusal["message"]

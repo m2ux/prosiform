@@ -55,6 +55,11 @@ CONTAINER_PREFIX = re.compile(
 UNTERMINATED_FRONTMATTER = "E_UNTERMINATED_FRONTMATTER"
 NESTED_SECTION_TARGET = "E_NESTED_SECTION_TARGET"
 AMBIGUOUS_SOURCE_HEADING = "E_AMBIGUOUS_SOURCE_HEADING"
+INVALID_ENCODING = "E_INVALID_ENCODING"
+SOURCE_ACCESS = "E_SOURCE_ACCESS"
+SOURCE_OUTSIDE_ROOT = "E_SOURCE_OUTSIDE_ROOT"
+SOURCE_SYMLINK = "E_SOURCE_SYMLINK"
+TARGET_NOT_FOUND = "E_TARGET_NOT_FOUND"
 
 CODES = (
     INVALID_FRONTMATTER,
@@ -62,6 +67,11 @@ CODES = (
     UNTERMINATED_FRONTMATTER,
     NESTED_SECTION_TARGET,
     AMBIGUOUS_SOURCE_HEADING,
+    INVALID_ENCODING,
+    SOURCE_ACCESS,
+    SOURCE_OUTSIDE_ROOT,
+    SOURCE_SYMLINK,
+    TARGET_NOT_FOUND,
 )
 
 HEADING_OPEN = "heading_open"
@@ -242,6 +252,28 @@ class Capture:
     directories: tuple[tuple[str, int, int], ...]
     file_identity: tuple[int, int]
     size: int
+
+
+def capture_of(
+    data: bytes,
+    observed: Sequence[tuple[str, int, int]],
+    chain: tuple[str, ...],
+    walk: str,
+) -> Capture:
+    """The capture of one read: its bytes and the identities its walk observed.
+
+    `observed` is the walk `access.opened` records, each directory first
+    and the opened file last.
+    """
+    return Capture(
+        observed[-1][0],
+        hashed(data),
+        chain,
+        walk,
+        tuple(observed[:-1]),
+        (observed[-1][1], observed[-1][2]),
+        len(data),
+    )
 
 
 def hashed(data: bytes) -> str:

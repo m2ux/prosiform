@@ -6,8 +6,8 @@ and the scalar readers own Core type resolution and equality.
 
 import re
 from bisect import bisect_right
-from collections.abc import Callable, Hashable
-from dataclasses import dataclass, field
+from collections.abc import Callable, Hashable, Iterable
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from typing import cast
 
@@ -40,8 +40,12 @@ STUB = "stub"
 BRIEF = "brief"
 LEVEL = "level"
 LEVELS = "levels"
-FIELDS = (GROUP, SUBST, CHOICE, STUB, BRIEF, LEVEL, LEVELS)
+IMPORTS = "imports"
+FIELDS = (GROUP, SUBST, CHOICE, STUB, BRIEF, LEVEL, LEVELS, IMPORTS)
 """Preset field names recognized by `_preset`."""
+SCOPE = "scope"
+SUBST_SCOPE = f"{SUBST}.{SCOPE}"
+"""The name a preset's `fields` gives a `subst` stating its scope."""
 DEFAULT = "default"
 """The name read by `Conversion.default`."""
 ROOT = "root"
@@ -95,16 +99,71 @@ class Membership:
 
 
 @dataclass(frozen=True)
+class Origin:
+    """One declaration of a setting: the preset stating it and the presets importing it.
+
+    `preset` names the declaring preset and `location` locates the
+    declaration in its document, `location.file`. `imports` holds each
+    preset importing the declaration on a chain from the receiving
+    preset, as its document and name, in the order a walk of the
+    receiving preset's imports first reaches it; it is empty where the
+    receiving preset states the setting itself. `setting` names the
+    setting as the declaration writes it, a pair's key or a level, and
+    `stated` the whole declaration, as `rules.md -> strict-rules.md`.
+    """
+
+    preset: str
+    location: Location
+    imports: tuple[tuple[str, str], ...] = ()
+    setting: str = ""
+    stated: str = ""
+
+    @property
+    def document(self) -> str:
+        """The document declaring the setting."""
+        return self.location.file
+
+
+def coalesced(origins: Iterable[Origin]) -> tuple[Origin, ...]:
+    """Declarations stating one value, each once, in path and declaration order.
+
+    A declaration reached along several chains is one, its importing
+    presets joined in the order they are first reached.
+    """
+    held: dict[Location, Origin] = {}
+    for origin in origins:
+        earlier = held.setdefault(origin.location, origin)
+        if earlier is not origin:
+            held[origin.location] = replace(
+                earlier,
+                imports=(
+                    *earlier.imports,
+                    *(one for one in origin.imports if one not in earlier.imports),
+                ),
+            )
+    return tuple(
+        sorted(
+            held.values(),
+            key=lambda one: (one.document, one.location.line, one.location.column),
+        )
+    )
+
+
+@dataclass(frozen=True)
 class Subst:
     """One substitution entry as written, with its source coordinate.
 
     `original` and `substitute` hold the two references; `location`
-    locates their entry.
+    locates their entry, and its file is the declaring document both
+    resolve from. `origins` holds each declaration stating the pair, in
+    path and declaration order, the first its origin; it takes no part
+    in equality.
     """
 
     original: str
     substitute: str
     location: Location
+    origins: tuple[Origin, ...] = field(default=(), compare=False)
 
 
 @dataclass(frozen=True)
@@ -119,6 +178,13 @@ class Preset:
     line and `brief` a section fragment. `level` holds a capability
     level and `levels` the declared level-to-model pairs in order.
     `stub_location` locates a trial declaration independently of its pairs.
+    `imports` holds its import entries in declaration order. Imports
+    flatten into the preset: `substs` and `levels` hold its own settings
+    together with those of every preset it imports, and `level_origins`
+    holds the declarations stating each level.
+    `location` locates the preset's key, and `fields` each field it states
+    in declaration order, `SUBST_SCOPE` among them where its `subst`
+    states a scope. Locations, fields and origins do not take part in equality.
     """
 
     name: str
@@ -133,6 +199,35 @@ class Preset:
     subst_scope: str = "document"
     subst_location: Location | None = None
     stub_location: Location | None = None
+    imports: tuple["Import", ...] = ()
+    location: Location | None = field(default=None, compare=False)
+    fields: tuple[tuple[str, Location], ...] = field(default=(), compare=False)
+    level_origins: tuple[tuple[Origin, ...], ...] = field(default=(), compare=False)
+
+    @property
+    def selector(self) -> str:
+        """The complete name a normalized title token selects this preset by.
+
+        An alternative's name is trimmed and case-folded, as its title
+        token is; any other preset's is case-folded.
+        """
+        return (
+            self.name.strip().casefold()
+            if self.choice is not None
+            else self.name.casefold()
+        )
+
+
+@dataclass(frozen=True)
+class Import:
+    """One import entry as written: the target's `path` and the named `preset`.
+
+    `location` locates the entry.
+    """
+
+    path: str
+    preset: str
+    location: Location
 
 
 @dataclass(frozen=True)
@@ -174,13 +269,7 @@ class Conversion:
         because publishing it would select a preset the current reference
         did not select. `cli.entry_pairs` owns run-layer selection.
         """
-        declared = {
-            preset.name.strip().casefold()
-            if preset.choice is not None
-            else preset.name.casefold()
-            for preset in self.presets
-            if preset.stub is None
-        }
+        declared = {preset.selector for preset in self.presets if preset.stub is None}
         return frozenset(name for name in names(self.run) if name not in declared)
 
 
@@ -523,7 +612,7 @@ def decode(
                 f"preset holding its settings{remedy}",
                 value.location,
             )
-        preset = _preset(key.value, value)
+        preset = _preset(key.value, value, key.location)
         if preset.choice is not None:
             identity = preset.name.strip().casefold()
             if not identity or "," in preset.name:
@@ -574,20 +663,74 @@ def _value(node: _Node) -> object:
     return node.value
 
 
-def loaded(text: str, *, file: str, max_depth: int) -> object:
-    """One YAML text read under the frontmatter's rules, as plain data.
-
-    `_tree` owns the rules; a refusal raises `InvalidMetadata` located in
-    `file`. An empty text is None.
-    """
+def _located_tree(text: str, file: str, max_depth: int) -> _Node | None:
+    """Parse whole YAML text, locating its offsets in `file`."""
     starts = [0] + [match.end() for match in re.finditer("\n", text)]
 
     def at(index: int) -> Location:
         line = bisect_right(starts, index)
         return Location(file, line, index - starts[line - 1] + 1)
 
-    root = _tree(text, at, max_depth)
+    return _tree(text, at, max_depth)
+
+
+def loaded(text: str, *, file: str, max_depth: int) -> object:
+    """One YAML text read under the frontmatter's rules, as plain data.
+
+    `_tree` owns the rules; a refusal raises `InvalidMetadata` located in
+    `file`. An empty text is None.
+    """
+    root = _located_tree(text, file, max_depth)
     return None if root is None else _value(root)
+
+
+def settings(
+    text: str, *, file: str, max_depth: int, importing: Location
+) -> tuple[Preset, ...]:
+    """Decode a settings file whose top-level keys name each preset.
+
+    `importing` locates the import of a file declaring the reserved
+    `default` name. `_preset` decodes each named declaration.
+    """
+    root = _located_tree(text, file, max_depth)
+    if root is None or root.kind != "map":
+        raise _fail(
+            INVALID_CONVERSION_METADATA,
+            "a settings file must be a mapping from preset names to settings",
+            Location(file, 1, 1) if root is None else root.location,
+        )
+    pairs = tuple(zip(root.children[::2], root.children[1::2], strict=True))
+    for key, _ in pairs:
+        if key.kind == "str" and key.value.strip().casefold() == DEFAULT:
+            related = RelatedLocation(
+                file, key.location.line, key.location.column, "declares default"
+            )
+            raise InvalidMetadata(
+                Diagnostic(
+                    ERROR,
+                    f"the settings file {file!r} declares default, which is reserved "
+                    "for documents",
+                    code=INVALID_CONVERSION_METADATA,
+                    location=importing,
+                    related=(related,),
+                )
+            )
+    presets: list[Preset] = []
+    for key, value in pairs:
+        if key.kind != "str":
+            raise _fail(
+                INVALID_CONVERSION_METADATA,
+                "settings file preset names must be strings",
+                key.location,
+            )
+        if value.kind != "map":
+            raise _fail(
+                INVALID_CONVERSION_METADATA,
+                f"{key.value!r} must be a mapping of preset settings",
+                value.location,
+            )
+        presets.append(_preset(key.value, value, key.location, namespace=""))
+    return tuple(presets)
 
 
 def _refused_root(name: str, location: Location) -> InvalidMetadata:
@@ -599,17 +742,23 @@ def _refused_root(name: str, location: Location) -> InvalidMetadata:
     )
 
 
-def _preset(preset: str, mapping: _Node) -> Preset:
-    """One preset's settings, each field checked where it is written."""
+def _preset(
+    preset: str, mapping: _Node, location: Location, *, namespace: str = "prosiform."
+) -> Preset:
+    """One preset's settings, each field checked where it is written.
+
+    `location` locates the preset's key. `namespace` qualifies its field names.
+    """
     fields: dict[str, _Node] = {}
+    stated: list[tuple[str, Location]] = []
     for key, value in zip(mapping.children[::2], mapping.children[1::2], strict=True):
         if key.kind != "str":
             raise _fail(
                 INVALID_CONVERSION_METADATA,
-                f"prosiform.{preset} keys must be strings",
+                f"{namespace}{preset} keys must be strings",
                 key.location,
             )
-        name = f"prosiform.{preset}.{key.value}"
+        name = f"{namespace}{preset}.{key.value}"
         if key.value == ROOT:
             raise _refused_root(name, key.location)
         if key.value not in FIELDS:
@@ -656,6 +805,8 @@ def _preset(preset: str, mapping: _Node) -> Preset:
                 "since it names one capability level",
                 value.location,
             )
+        if key.value == IMPORTS:
+            _imports(name, value)
         if key.value == LEVELS and not _models(value):
             raise _fail(
                 INVALID_CONVERSION_METADATA,
@@ -666,21 +817,24 @@ def _preset(preset: str, mapping: _Node) -> Preset:
         if {key.value, *fields} >= {CHOICE, STUB}:
             raise _fail(
                 INVALID_CONVERSION_METADATA,
-                f"{name} is refused: prosiform.{preset} holds both {CHOICE} and "
+                f"{name} is refused: {namespace}{preset} holds both {CHOICE} and "
                 f"{STUB}, and a preset is an alternative a reference picks or a "
                 "stub a run selects, never both; keep one of the two",
                 key.location,
             )
         fields[key.value] = value
-    named = f"prosiform.{preset}."
+        stated.append((key.value, key.location))
+    named = f"{namespace}{preset}."
     choice = (
         _choice(named + CHOICE, fields[CHOICE]) if CHOICE in fields else (None, None)
     )
-    scope, held = (
+    scope, held, scoped = (
         _substitution(named + SUBST, fields[SUBST])
         if SUBST in fields
-        else ("document", [])
+        else ("document", [], None)
     )
+    if scoped is not None:
+        stated.append((SUBST_SCOPE, scoped))
     if SUBST in fields and (
         (preset.casefold() == DEFAULT and scope == "run")
         or (STUB in fields and scope != "run")
@@ -695,7 +849,7 @@ def _preset(preset: str, mapping: _Node) -> Preset:
         preset,
         _membership(preset, named + GROUP, fields[GROUP]) if GROUP in fields else None,
         tuple(
-            _subst(f"{named}{SUBST}.pairs[{at}]", entry)
+            _subst(f"{named}{SUBST}.pairs[{at}]", entry, preset)
             for at, entry in enumerate(held)
         ),
         choice[1],
@@ -716,36 +870,60 @@ def _preset(preset: str, mapping: _Node) -> Preset:
         scope,
         fields[SUBST].location if SUBST in fields else None,
         fields[STUB].location if STUB in fields else None,
+        _imports(named + IMPORTS, fields[IMPORTS]) if IMPORTS in fields else (),
+        location,
+        tuple(stated),
+        tuple(
+            (
+                Origin(
+                    preset,
+                    level.location,
+                    (),
+                    level.value,
+                    f"{level.value} -> {model.value}",
+                ),
+            )
+            for level, model in zip(
+                fields[LEVELS].children[::2],
+                fields[LEVELS].children[1::2],
+                strict=True,
+            )
+        )
+        if LEVELS in fields
+        else (),
     )
 
 
-def _substitution(name: str, node: _Node) -> tuple[str, list[_Node]]:
+def _substitution(name: str, node: _Node) -> tuple[str, list[_Node], Location | None]:
     """Read required ordered pairs and optional document or run scope.
 
     The value is a mapping containing only pairs and scope. Pairs is a list;
-    scope defaults to document. `_subst` validates each pair and the YAML
-    reader rejects duplicate keys.
+    scope defaults to document. The third value locates a stated scope's
+    key, and is None where none is stated. `_subst` validates each pair
+    and the YAML reader rejects duplicate keys.
     """
     if node.kind != "map":
         raise _fail(
             INVALID_CONVERSION_METADATA, f"{name} must be a mapping", node.location
         )
     fields: dict[str, _Node] = {}
+    keys: dict[str, Location] = {}
     for key, value in zip(node.children[::2], node.children[1::2], strict=True):
-        if key.kind != "str" or key.value not in {"pairs", "scope"}:
+        if key.kind != "str" or key.value not in {"pairs", SCOPE}:
             raise _fail(
                 INVALID_CONVERSION_METADATA,
                 f"{name} holds only pairs and scope",
                 key.location,
             )
         fields[key.value] = value
+        keys[key.value] = key.location
     if "pairs" not in fields or fields["pairs"].kind != "seq":
         raise _fail(
             INVALID_CONVERSION_METADATA,
             f"{name}.pairs must be a list",
             fields.get("pairs", node).location,
         )
-    scope = fields.get("scope")
+    scope = fields.get(SCOPE)
     if scope is not None and (
         scope.kind != "str" or scope.value not in {"document", "run"}
     ):
@@ -754,7 +932,11 @@ def _substitution(name: str, node: _Node) -> tuple[str, list[_Node]]:
             f"{name}.scope must be document or run",
             scope.location,
         )
-    return "document" if scope is None else scope.value, fields["pairs"].children
+    return (
+        "document" if scope is None else scope.value,
+        fields["pairs"].children,
+        keys.get(SCOPE),
+    )
 
 
 def _choice(name: str, node: _Node) -> tuple[str | None, str]:
@@ -880,8 +1062,52 @@ def _membership(preset: str, name: str, entry: _Node) -> Membership:
     return Membership(preset, group.value, level, group.location, depth.location)
 
 
-def _subst(name: str, entry: _Node) -> Subst:
-    """One nonempty string-to-string substitution from an entry.
+def _imports(name: str, node: _Node) -> tuple[Import, ...]:
+    """Each import entry of a list, each a mapping holding exactly `path` and `preset`.
+
+    Each value is a non-empty string holding no line break; `imports.Resolver`
+    owns what the path names and which preset the name selects.
+    """
+    if node.kind != "seq":
+        raise _fail(
+            INVALID_CONVERSION_METADATA,
+            f"{name} must be a list of imports, each as "
+            "{path: shared/settings.yaml, preset: strict}",
+            node.location,
+        )
+    entries: list[Import] = []
+    for at, entry in enumerate(node.children):
+        fields = (
+            {
+                key.value: value
+                for key, value in zip(
+                    entry.children[::2], entry.children[1::2], strict=True
+                )
+                if key.kind == "str"
+            }
+            if entry.kind == "map"
+            else {}
+        )
+        if (
+            entry.kind != "map"
+            or len(entry.children) != 4
+            or set(fields) != {"path", "preset"}
+            or not all(_one_line(value) for value in fields.values())
+        ):
+            raise _fail(
+                INVALID_CONVERSION_METADATA,
+                f"{name}[{at}] must be a mapping holding exactly path and preset, "
+                "each a non-empty string holding no line break",
+                entry.location,
+            )
+        entries.append(
+            Import(fields["path"].value, fields["preset"].value, entry.location)
+        )
+    return tuple(entries)
+
+
+def _subst(name: str, entry: _Node, preset: str) -> Subst:
+    """One nonempty string-to-string substitution from an entry, `preset` declaring it.
 
     `_pair` owns the entry shape; `cli.substs` owns reference validation.
     """
@@ -897,4 +1123,17 @@ def _subst(name: str, entry: _Node) -> Subst:
             "substitute written as a string",
             entry.location,
         )
-    return Subst(original.value, substitute.value, entry.location)
+    return Subst(
+        original.value,
+        substitute.value,
+        entry.location,
+        (
+            Origin(
+                preset,
+                entry.location,
+                (),
+                original.value,
+                f"{original.value} -> {substitute.value}",
+            ),
+        ),
+    )

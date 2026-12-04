@@ -1,0 +1,17 @@
+description = "An import path names a YAML settings file. A Markdown file with the requested preset is refused at the import entry."
+
+clauses = ["Preset imports — An import names one preset"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_CONVERSION_METADATA"
+reference = "settings.md"
+message_contains = ["no local .yaml settings file"]
+location = {file = "entry.md", line = 5, column = 9}

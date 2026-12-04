@@ -150,6 +150,41 @@ flowchart LR
 - Two selected presets stating different `group` pairs are refused, and the diagnostic names both declarations.
 - A preset holding `choice` is an [**alternative**](../glossary.md#sources): selected by name and counted besides ([Choices](choices.md#choice-groups)).
 
+### Shared settings
+
+An [**import**](../glossary.md#sources) names settings in a reusable YAML file. In the [preset imports example](../../example/preset-imports/README.md), `worker.md` uses the `strict` preset of `settings.yaml`:
+
+```yaml
+---
+prosiform:
+  default:
+    level: judgement
+    imports:
+      - path: settings.yaml
+        preset: strict
+---
+```
+
+The `strict` declaration in that file redirects the worker's rules:
+
+```yaml
+strict:
+  subst:
+    pairs:
+      - rules.md: strict-rules.md
+```
+
+- **Name one preset.**
+  Each import names a local `.yaml` settings file and one complete preset name. Names match after trimming surrounding whitespace and ignoring case. The settings file has preset names as its top-level keys, with `default` reserved for documents.
+- **Reuse settings.**
+  A settings preset can hold `levels`, `subst.pairs` and further imports. The receiving preset owns the substitution scope and its roles. Its levels map dispatches only when the entry puts it in force.
+- **Keep paths relative.**
+  An import path resolves from the file declaring it. A substitution key resolves from its settings file and the substitute from the key's directory.
+- **Combine settings before selection.**
+  The receiving preset holds its own settings and those reached through imports. Equal values combine with all their origins. Two different values for the same capability level or substitution key are refused.
+- **Inspect what was read.**
+  The [preset listing](../../invocation.md#preset-listing) shows imports and their origins. The [ledger](../running/ledger.md#what-the-ledger-records) records settings files and the import chains that supplied effective values.
+
 ### Group pairs
 
 A `group` pair joins its document to a layout group at a depth ([Hierarchy](hierarchy.md#where-a-group-stands)).
@@ -203,11 +238,16 @@ The last row is a warning: the run publishes.
 | A token of a link's title states operator marks, as `"⇉ fast"` | `E_UNSUPPORTED_CONSTRUCT` | Write the marks at the start of the link's text. |
 | A token of the entry's title states operator marks | `E_INVALID_USAGE` | Remove the marks from the title. |
 | Presets one title selects state different `group` pairs | `E_INVALID_USAGE` | Select one preset, or state one pair in both. |
+| An import path lacks the `.yaml` suffix, its name matches two declarations, or the import names or encounters `default` | `E_INVALID_CONVERSION_METADATA` | Use a YAML settings file and a unique named preset. |
+| An imported preset declares a role or substitution scope | `E_INVALID_CONVERSION_METADATA` | Put the role or scope in the receiving preset. |
+| An import names a missing file or preset | `E_TARGET_NOT_FOUND` | Name a settings file and one of its presets. |
+| A chain of imports returns to a preset already on it | `E_IMPORT_CYCLE` | Break the chain at one of its named imports. |
+| A preset receives incompatible values for one setting | `E_INVALID_USAGE` | Give the setting one value across the preset and its imports. |
 | No reference selects a named preset | `W_PRESET_UNUSED` | Select it in a link's title, or remove it. |
 
 ## Contract
 
-The design's [Presets](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets) section states these rules. These fixtures hold a build to them:
+The design's [Presets](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets) section states these rules. These fixtures hold a build to them:
 [a-link-title-selects-its-preset](../../fixtures/inclusion/a-link-title-selects-its-preset),
 [a-link-title-selecting-two-complete-preset-names](../../fixtures/inclusion/a-link-title-selecting-two-complete-preset-names),
 [unknown-preset-names-select-default](../../fixtures/cli/unknown-preset-names-select-default),
@@ -231,6 +271,8 @@ The design's [Presets](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424
 [an-unpicked-alternative-raises-no-warning](../../fixtures/inclusion/an-unpicked-alternative-raises-no-warning),
 [a-run-naming-no-stub-raises-no-warning-for-it](../../fixtures/inclusion/a-run-naming-no-stub-raises-no-warning-for-it),
 and [a-deferred-target-keeps-its-preset](../../fixtures/inclusion/a-deferred-target-keeps-its-preset).
+
+The design's [Preset imports](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#preset-imports) section governs shared settings. See [the inline control](../../fixtures/imports/an-imported-preset-bundles-as-its-inline-control), [the import cycle](../../fixtures/imports/an-import-cycle-is-refused) and [conflicting imports](../../fixtures/imports/conflicting-imported-values-are-refused).
 
 ## Next
 
