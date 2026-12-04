@@ -1,0 +1,12 @@
+description = "A trimmed, case-folded import name resolves to one complete normalized preset name and lists its original spelling."
+
+clauses = ["Preset imports — An import names one preset"]
+
+[invocation]
+cwd = "source"
+arguments = ["--presets","entry.md"]
+
+[expected]
+exit_status = 0
+diagnostics = []
+stdout_contains = ["levels  judgement -> opus  settings.yaml  Strict "]

@@ -162,7 +162,7 @@ from prosiform.grouping import member_headings, merged, prepared
 from prosiform.imports import CODES as IMPORT_CODES
 from prosiform.imports import Crossing as ImportCrossing
 from prosiform.imports import Refused as ImportRefused
-from prosiform.imports import Resolver, read_frontmatter
+from prosiform.imports import Resolver
 from prosiform.ledger import (
     DIGEST_FILE,
     LEDGER_FILE,
@@ -666,13 +666,13 @@ def budgets(options: argparse.Namespace) -> Limits:
     return in_force(options.budgets)
 
 
-def substs(conversion: Conversion) -> None:
+def substs(conversion: Conversion, *, namespace: str = "prosiform.") -> None:
     """Validate the reference syntax of every substitution side.
 
     `closure.resolve` owns reference parsing. A malformed or external
     side, or a path ending in a separator, is invalid conversion
     metadata located at its entry. The trailing separator is checked
-    before normalization can discard it.
+    before normalization can discard it. `namespace` qualifies field names.
     """
     for preset in conversion.presets:
         for at, pair in enumerate(preset.substs):
@@ -693,7 +693,7 @@ def substs(conversion: Conversion) -> None:
                     raise InvalidMetadata(
                         Diagnostic(
                             ERROR,
-                            f"prosiform.{preset.name}.{SUBST}.pairs[{at}] side "
+                            f"{namespace}{preset.name}.{SUBST}.pairs[{at}] side "
                             f"{side!r} {refusal}",
                             INVALID_CONVERSION_METADATA,
                             location=pair.location,
@@ -734,7 +734,9 @@ def preset_refusal(
     )
 
 
-def stated_once(conversion: Conversion, found: Reference) -> None:
+def stated_once(
+    conversion: Conversion, found: Reference, *, namespace: str = "prosiform."
+) -> None:
     """Hold each preset a document declares to stating each of its rules once.
 
     A preset mapping two `subst` keys that normalise to one identity,
@@ -746,12 +748,12 @@ def stated_once(conversion: Conversion, found: Reference) -> None:
     because the reference it redirects could only be published as text.
     Identities are read as `subst_identity` and `subst_reference` read
     them, from the document declaring each pair; `found` is the reference
-    a refusal reports.
+    a refusal reports and `namespace` qualifies field names.
     """
     for preset in conversion.presets:
         keys: dict[tuple[str, str | None], int] = {}
         for at, pair in enumerate(preset.substs):
-            entry = f"prosiform.{preset.name}.{SUBST}.pairs[{at}]"
+            entry = f"{namespace}{preset.name}.{SUBST}.pairs[{at}]"
             if not components(pair.original).path:
                 raise preset_refusal(
                     f"{entry} key {pair.original!r} names a section alone, and a "
@@ -780,7 +782,7 @@ def stated_once(conversion: Conversion, found: Reference) -> None:
                     pair.location,
                 )
             if key in keys:
-                earlier = f"prosiform.{preset.name}.{SUBST}.pairs[{keys[key]}]"
+                earlier = f"{namespace}{preset.name}.{SUBST}.pairs[{keys[key]}]"
                 raise preset_refusal(
                     f"{entry} key {pair.original!r} names the identity the key of "
                     f"{earlier} names, so the preset maps one reference twice",
@@ -1712,8 +1714,8 @@ def imported_pairs(found: Reference, preset: Preset) -> None:
     """
     held = Conversion(declared=True, presets=(preset,))
     try:
-        substs(held)
-        stated_once(held, found)
+        substs(held, namespace="")
+        stated_once(held, found, namespace="")
     except InvalidMetadata as invalid:
         raise ImportRefused(
             replace(invalid.diagnostic, reference=found.original)
@@ -1832,8 +1834,7 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
     Listing accepts no fragment, published link, positional entry or entry
     pick. `entry` owns path normalization and confinement; `read_declaration`
     supplies the decoded settings, `imports.Resolver` flattens each preset's
-    imports from their targets' frontmatter, read by `imports.read_frontmatter` as
-    the document's is, and `listing.render` owns their text.
+    imports from YAML settings files, and `listing.render` owns their text.
     """
     if len(options.presets) != 1:
         raise usage_failure("--presets names exactly one document; give it once")
@@ -1868,9 +1869,11 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
             reference=document,
             chain=found.chain,
         )
-    imports = Resolver(root, limits, imported_pairs, read_frontmatter)
+    imports = Resolver(root, limits, imported_pairs)
     with importing(found):
-        settings = imports.flatten(found.path, settings, (found.path,), 0, found.chain)
+        settings = imports.flatten(
+            found.path, settings, (found.path,), None, found.chain
+        )
     try:
         text = preset_listing(found.path, settings, limits)
     except Crossed as crossed:
@@ -2426,7 +2429,7 @@ def refusals_of_picks(
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
 ) -> None:
-    """Report the pick placements `closure.compiled_pick` refuses.
+    """Report the pick placements `closure.bundled_pick` refuses.
 
     Only a declaring target is checked. The diagnostic locates the
     use, extends its chain and suggests a permitted placement.
@@ -3088,7 +3091,7 @@ def stub_off_entry(one: Reference, conversion: Conversion) -> None:
             reference=one.original,
             resolved=one.path,
             chain=one.chain or None,
-            remedy="select the preset on the compilation entry",
+            remedy="select the preset on the run's entry",
             location=None if one.origin is None else located(one.origin),
             related=None
             if location is None
@@ -3285,7 +3288,7 @@ def traverse(
     `local_choices`, while `dispatch_choices` retains dispatch resolution.
     Discovery-only calls disable `validate_withheld`; `discovery` then retains
     the known references after each completed round for `choice_context`.
-    `entry_owned` identifies the original compilation context; its initial
+    `entry_owned` identifies the run's entry context; its initial
     reference is retained separately from later references to the same source.
     """
     read: dict[str, Source] = {}
@@ -3311,20 +3314,19 @@ def traverse(
     def opening(one: Reference) -> int:
         """Hold `files` for one more source, returning the bytes read before it.
 
-        A document read earlier for its presets alone counts once, as the
-        source it now is. A crossing is reported against the source, as
+        YAML settings files count toward the same budgets as documents.
+        A crossing is reported against the source, as
         `unindexable` reports every source crossing a budget.
         """
         try:
             limits.hold(FILES, len({*read, *imports.targets, one.path}))
         except Crossed as crossed:
             raise unindexable(crossed, one.path, one.chain) from crossed
-        return total + imports.size - imports.sizes.get(one.path, 0)
+        return total + imports.size
 
     def flattened(
         one: Reference,
         source: Source,
-        capture: Capture,
         counted: int,
         resolving: Callable[[Preset], bool] = lambda _preset: True,
     ) -> Source:
@@ -3334,10 +3336,14 @@ def traverse(
         Each target the imports read joins the traversal's captures, a
         target captured twice with different bytes refusing the run.
         """
-        imports.seed(one.path, source.conversion.presets, capture)
         with importing(one):
             conversion = imports.flatten(
-                one.path, source.conversion, read.keys(), counted, one.chain, resolving
+                one.path,
+                source.conversion,
+                captured.keys(),
+                counted,
+                one.chain,
+                resolving,
             )
         for path, target in imports.targets.items():
             capturing(replace(one, path=path), target.capture)
@@ -3377,7 +3383,7 @@ def traverse(
             stub_off_entry(one, opened.source.conversion)
         capturing(one, opened.capture)
         source = stubbed(
-            flattened(one, opened.source, opened.capture, total + opened.size),
+            flattened(one, opened.source, total + opened.size),
             run,
             entry_owned and one.path == entry,
         )
@@ -3630,13 +3636,11 @@ def traverse(
                 opened.source, run, entry_owned and one.path == entry
             )
             capturing(one, opened.capture)
-            imports.seed(one.path, opened.source.conversion.presets, opened.capture)
             parsed[one.path] = tokens
         if picks(one.tags):
             read[one.path] = flattened(
                 one,
                 read[one.path],
-                captured[one.path],
                 total,
                 requested_presets(one.tags | read[one.path].conversion.carried()),
             )
@@ -5517,25 +5521,15 @@ def unused_presets(bundles: Iterable[Bundled]) -> list[Diagnostic]:
 
     A preset one bundle leaves unselected and another selects governed
     content the run published, so a preset is unused only where every
-    bundle carrying its document left it unselected. A preset an import
-    of any source the run read names counts as selected, whichever
-    bundle carries its document. The warning states a fact about the
-    document rather than about one reference, so it carries the document
+    bundle carrying its document left it unselected. The warning carries the document
     as `source` and no location, in path order and then in the order the
     document declares its presets.
     """
     left: dict[str, tuple[str, ...]] = {}
-    imported: set[tuple[str, str]] = set()
     for one in bundles:
         for path, names in one.unselected.items():
             earlier = left.get(path, names)
             left[path] = tuple(name for name in earlier if name in names)
-        imported.update(
-            named
-            for source in one.read.values()
-            for preset in source.conversion.presets
-            for named in preset.imported
-        )
     return [
         Diagnostic(
             WARNING,
@@ -5547,7 +5541,6 @@ def unused_presets(bundles: Iterable[Bundled]) -> list[Diagnostic]:
         )
         for path in sorted(left)
         for name in left[path]
-        if (path, name) not in imported
     ]
 
 
@@ -5615,7 +5608,8 @@ def unused_pairs(bundles: Iterable[Bundled], mapping: Substitution) -> list[Diag
     return [
         Diagnostic(
             WARNING,
-            f"the subst key {origin.setting!r} of prosiform.{origin.preset} in "
+            f"the subst key {origin.setting!r} of "
+            f"{'' if origin.imports else 'prosiform.'}{origin.preset} in "
             f"{origin.document!r} names "
             + (
                 (
@@ -5630,7 +5624,9 @@ def unused_pairs(bundles: Iterable[Bundled], mapping: Substitution) -> list[Diag
             code=SUBST_UNUSED,
             source=origin.setting,
             remedy=(
-                "name an identity the declaring document links, or drop the pair"
+                "name an identity an importing document links, or drop the pair"
+                if serving.scope == "document" and origin.imports
+                else "name an identity the declaring document links, or drop the pair"
                 if serving.scope == "document"
                 else "reference the setting in selected content, or drop the pair"
             ),

@@ -12,6 +12,6 @@ exit_status = 2
 [[expected.diagnostics]]
 severity = "error"
 code = "E_INVALID_USAGE"
-reference = "shared/settings.md"
+reference = "shared/settings.yaml"
 chain = ["guide.md", "review.md"]
-location = {file = "shared/settings.md", line = 6, column = 11}
+location = {file = "shared/settings.yaml", line = 4, column = 9}

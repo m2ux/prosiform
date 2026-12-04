@@ -275,7 +275,7 @@
       }
     },
     "bundlePath": {
-      "description": "A bundle the fixture expects, held under expected/ at the run-relative path the compiler writes.",
+      "description": "A bundle the fixture expects, held under expected/ at the run-relative path the build writes.",
       "type": "string",
       "pattern": "^expected/(?:(?!\\.{1,2}/)[^/\\\\]+/)*[^/\\\\]+\\.bundle\\.md$"
     },

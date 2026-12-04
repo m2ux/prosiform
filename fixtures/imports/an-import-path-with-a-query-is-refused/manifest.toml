@@ -1,0 +1,17 @@
+description = "An import names a local settings file by path. A query is refused at the import entry."
+
+clauses = ["Preset imports — An import names one preset"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_CONVERSION_METADATA"
+reference = "settings.yaml?one"
+message_contains = ["carries the query"]
+location = {file = "entry.md", line = 5, column = 9}

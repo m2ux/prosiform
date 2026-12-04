@@ -2,7 +2,7 @@
 prosiform:
   default:
     imports:
-      - path: shared/settings.md
+      - path: shared/settings.yaml
         preset: strict
 ---
 # Second Task

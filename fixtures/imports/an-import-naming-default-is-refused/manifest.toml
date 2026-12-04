@@ -1,0 +1,17 @@
+description = "The normalized name default is reserved for documents and cannot be selected by an import."
+
+clauses = ["Preset imports — An import names one preset"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_CONVERSION_METADATA"
+reference = "settings.yaml"
+message_contains = ["default","reserved for documents"]
+location = {file = "entry.md", line = 5, column = 9}

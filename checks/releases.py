@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assert the release tags naming the commit under test state what its build reports.
 
-The versioning policy, `docs/versioning.md`, tags a release as one commit
+The versioning policy, `docs/maintaining/versioning.md`, tags a release as one commit
 carrying a contract tag, `contract/vX.Y.Z`, and a build tag, `python/vX.Y.Z`
 for the build `src/` holds. Each tag is written by hand beside a version the
 build declares elsewhere, so this check holds the tags naming the

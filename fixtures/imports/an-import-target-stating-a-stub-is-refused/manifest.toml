@@ -1,0 +1,17 @@
+description = "A preset declaring stub holds a role of a receiving preset, so its import is refused at the entry."
+
+clauses = ["Preset imports — A pure target"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_CONVERSION_METADATA"
+reference = "settings.yaml"
+message_contains = ["strict.stub"]
+location = {file = "entry.md", line = 5, column = 9}

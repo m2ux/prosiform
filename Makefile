@@ -13,9 +13,9 @@
 # reach the build under test through the corpus runner, and the conformance
 # and independence checks read the corpus through the manifest reader beside
 # it, which reads `jsonschema` from that same group, so the five run through
-# it. The table, link and vocabulary checks read documents through the shared
-# reading, which finds code blocks with the build's own Markdown parser, so
-# they run through it too. The smoke, layout and reachability checks depend
+# it. The table, link, vocabulary and prose checks read documents through the
+# shared reading, which finds code blocks with the build's own Markdown parser,
+# so they run through it too. The smoke, layout and reachability checks depend
 # on the standard library alone and run under `python3` directly.
 #
 # `make smoke` is the one check that does not run the build from this
@@ -97,9 +97,9 @@ HARNESS := opencode
 TOOL_CONFIG := src/pyproject.toml
 PYTHON_SOURCES := src/prosiform src/tests checks evals
 
-.PHONY: check check-all test harness eval-harness corpus smoke lint format-check typecheck reachability lock-check layout tables links vocabulary invocation conformance independence releases triage restate render examples eval-diagrams
+.PHONY: check check-all test harness eval-harness corpus smoke lint format-check typecheck reachability lock-check layout tables links vocabulary prose invocation conformance independence releases triage restate render examples eval-diagrams
 
-CHECKS := lock-check lint format-check typecheck reachability test harness corpus smoke layout tables links vocabulary invocation conformance independence releases
+CHECKS := lock-check lint format-check typecheck reachability test harness corpus smoke layout tables links vocabulary prose invocation conformance independence releases
 
 check: $(CHECKS)
 
@@ -158,6 +158,9 @@ links:
 
 vocabulary:
 	$(UV_RUN) python checks/vocabulary.py
+
+prose:
+	$(UV_RUN) python checks/prose.py
 
 invocation:
 	$(UV_RUN) python checks/invocation.py

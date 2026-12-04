@@ -13,4 +13,4 @@ exit_status = 2
 severity = "error"
 code = "E_INVALID_USAGE"
 message_contains = ["rules.md -> strict-rules.md", "rules.md -> lenient-rules.md"]
-location = {file = "settings.md", line = 9, column = 11}
+location = {file = "settings.yaml", line = 7, column = 9}

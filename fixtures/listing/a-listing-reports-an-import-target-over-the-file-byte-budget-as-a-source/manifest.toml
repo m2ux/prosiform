@@ -1,4 +1,4 @@
-description = "A listing reads an import target's frontmatter as it reads the listed document's: a target whose frontmatter crosses the file-bytes budget is reported as a listed document crossing it is, the target as reference and source and the chain running through the listed document to it, and nothing is listed."
+description = "A listing reports a YAML settings file crossing file-bytes as a source crossing, naming the target and inclusion chain. The listing publishes nothing."
 
 clauses = [
   "Preset listing — Imports with origins",
@@ -7,7 +7,7 @@ clauses = [
 
 [invocation]
 cwd = "source"
-arguments = ["--presets", "entry.md", "--budget", "file-bytes=100"]
+arguments = ["--presets", "entry.md", "--budget", "file-bytes=140"]
 
 [expected]
 exit_status = 1
@@ -16,6 +16,6 @@ exit_status = 1
 severity = "error"
 code = "E_RESOURCE_LIMIT"
 message_contains = ["cannot be safely indexed", "file-bytes"]
-reference = "shared/settings.md"
-source = "shared/settings.md"
-chain = ["entry.md", "shared/settings.md"]
+reference = "shared/settings.yaml"
+source = "shared/settings.yaml"
+chain = ["entry.md", "shared/settings.yaml"]

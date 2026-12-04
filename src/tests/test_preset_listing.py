@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from test_cli import invoke, written
-from test_import_capture import tree
+from test_preset_imports import tree
 
 from prosiform.diagnostics import Location
 from prosiform.listing import render
@@ -88,8 +88,8 @@ def test_a_listing_names_each_import_and_the_settings_held_through_it(
         "---\nprosiform:\n  default:\n    level: judgement\n"
         "    subst: {pairs: [{subject.md: shared/rules.md}]}\n"
         "    imports:\n"
-        "      - {path: shared/settings.md, preset: strict}\n"
-        "      - {path: shared/settings.md, preset: models}\n---\n# Worker\n",
+        "      - {path: shared/settings.yaml, preset: strict}\n"
+        "      - {path: shared/settings.yaml, preset: models}\n---\n# Worker\n",
     )
     before = sorted(path.name for path in tmp_path.iterdir())
     run = invoke("--presets", "worker.md", cwd=tmp_path)
@@ -100,10 +100,10 @@ def test_a_listing_names_each_import_and_the_settings_held_through_it(
         "  subst  document\n"
         "  subject.md -> shared/rules.md\n"
         "  level  judgement\n"
-        "  import  shared/settings.md strict\n"
-        "  import  shared/settings.md models\n"
-        "  levels  judgement -> gpt-6.1-sol  shared/settings.md models\n"
-        "  rules.md -> strict-rules.md  shared/settings.md strict\n"
+        "  import  shared/settings.yaml strict\n"
+        "  import  shared/settings.yaml models\n"
+        "  levels  judgement -> gpt-6.1-sol  shared/settings.yaml models\n"
+        "  rules.md -> strict-rules.md  shared/settings.yaml strict\n"
     )
     assert sorted(path.name for path in tmp_path.iterdir()) == before
 
@@ -113,7 +113,7 @@ def test_a_listing_refuses_an_import_as_a_run_does(tmp_path: Path) -> None:
         tmp_path,
         "worker.md",
         "---\nprosiform:\n  default:\n    imports:\n"
-        "      - {path: absent.md, preset: strict}\n---\n# Worker\n",
+        "      - {path: absent.yaml, preset: strict}\n---\n# Worker\n",
     )
     run = invoke("-d", "json", "--presets", "worker.md", cwd=tmp_path)
     assert run.status == 1
@@ -132,7 +132,7 @@ def test_a_setting_stated_alike_locally_and_through_an_import_lists_each_declara
         "worker.md",
         "---\nprosiform:\n  default:\n"
         "    subst: {pairs: [{shared/rules.md: strict-rules.md}]}\n"
-        "    imports: [{path: shared/settings.md, preset: strict}]\n---\n# Worker\n",
+        "    imports: [{path: shared/settings.yaml, preset: strict}]\n---\n# Worker\n",
     )
     run = invoke("--presets", "worker.md", cwd=tmp_path)
     assert run.status == 0, run.stderr
@@ -140,6 +140,6 @@ def test_a_setting_stated_alike_locally_and_through_an_import_lists_each_declara
         "worker.md\n\ndefault\n"
         "  subst  document\n"
         "  shared/rules.md -> strict-rules.md\n"
-        "  import  shared/settings.md strict\n"
-        "  rules.md -> strict-rules.md  shared/settings.md strict\n"
+        "  import  shared/settings.yaml strict\n"
+        "  rules.md -> strict-rules.md  shared/settings.yaml strict\n"
     )

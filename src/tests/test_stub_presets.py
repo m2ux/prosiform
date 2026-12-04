@@ -114,6 +114,19 @@ def test_an_entry_name_leaves_an_ordinary_preset_unselected(tmp_path: Path) -> N
     assert codes(run.stderr) == ["W_PRESET_UNUSED"]
 
 
+def test_a_stub_selected_off_the_entry_is_refused_with_its_remedy(
+    tmp_path: Path,
+) -> None:
+    tree(tmp_path, 'Read the [Stage](stage.md "recorded").', stubbed=False)
+    written(tmp_path, "stage.md", STAGE.replace(DECLARED, STUB))
+    run = invoke("-d", "json", "entry.md", cwd=tmp_path)
+    assert run.status == 1
+    (diagnostic,) = run.diagnostics()
+    assert diagnostic["code"] == "E_STUB_OFF_ENTRY"
+    assert diagnostic["message"] == "'stage.md' selects 'recorded' off the run's entry"
+    assert diagnostic["remedy"] == "select the preset on the run's entry"
+
+
 def test_a_used_stub_pair_warns_once_across_bundles(tmp_path: Path) -> None:
     tree(tmp_path, "Read the [Stage](stage.md), then hand over [⇉ Stage](stage.md).")
     run = invoke('[Entry](entry.md "recorded")', cwd=tmp_path)

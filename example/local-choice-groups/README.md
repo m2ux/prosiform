@@ -44,11 +44,11 @@ pf '[Run](workflow.md "codex, ?profile")' --pick fixture
 
 ## Dispatch And Deferral
 
-An entry can answer multiple open groups with repeatable --pick. A picking dispatch can leave one group open: the compiled parent shows that group's choice lines and one child link per alternative, with fixed selections retained. Both entries demonstrate this beside fixed pairings. A dispatch leaving two groups open is refused; it produces no Cartesian dispatch set.
+An entry can answer multiple open groups with repeatable --pick. A picking dispatch can leave one group open: the bundled parent shows that group's choice lines and one child link per alternative, with fixed selections retained. Both entries demonstrate this beside fixed pairings. A dispatch leaving two groups open is refused; it produces no Cartesian dispatch set.
 
 The Contract briefs are declared by default and contain no open-group-dependent reference. The parent receives each brief around its dispatch links; each child receives its complete selected definitions. Operational instructions remain authored Markdown.
 
-The Later Entry links defer both groups. Their compiled links preserve the selectors for a later invocation from the bundle's folder.
+The Later Entry links defer both groups. Their bundled links preserve the selectors for a later invocation from the bundle's folder.
 
 ## Executable Evidence
 

@@ -717,7 +717,7 @@ def effective_presets(root: Path, run: StatedRun) -> frozenset[str]:
 
 
 def _run_choices(root: Path, run: StatedRun) -> Resolution:
-    """Resolve one run through the compiler's entry, context and local-choice owners.
+    """Resolve one run through the build's entry, context and local-choice owners.
 
     An unpicked selector is a listing request; selected runs use entry validation.
     """

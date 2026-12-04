@@ -1,0 +1,17 @@
+description = "An import must match exactly one complete normalized preset name. Two matches are refused at the import entry."
+
+clauses = ["Preset imports — An import names one preset"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_CONVERSION_METADATA"
+reference = "settings.yaml"
+message_contains = ["matches 2 declarations","exactly one"]
+location = {file = "entry.md", line = 5, column = 9}

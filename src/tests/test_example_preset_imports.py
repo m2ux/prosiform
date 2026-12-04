@@ -128,7 +128,7 @@ def test_the_imported_ledger_traces_each_setting_to_its_declaration(
         {
             "name": "judgement",
             "model": "opus",
-            "declared": "settings.md",
+            "declared": "settings.yaml",
             "preset": "models",
             "imports": [{"document": ENTRY, "preset": "default"}],
         }
@@ -140,7 +140,7 @@ def test_the_imported_ledger_traces_each_setting_to_its_declaration(
             ("worker.md", "content"),
             ("subject.md", "content"),
             ("strict-rules.md", "content"),
-            ("settings.md", "metadata"),
+            ("settings.yaml", "metadata"),
         ]
     ]
     entry, worker = ledger["bundles"]
@@ -152,7 +152,7 @@ def test_the_imported_ledger_traces_each_setting_to_its_declaration(
             "key": "rules.md",
             "substitute": "strict-rules.md",
             "kind": "routing",
-            "declared": "settings.md",
+            "declared": "settings.yaml",
             "preset": "strict",
             "scope": "document",
             "imports": [{"document": "worker.md", "preset": "default"}],
@@ -170,9 +170,9 @@ def test_the_listing_names_each_import_and_its_origin(tmp_path: Path) -> None:
         "",
         "default",
         "  level  judgement",
-        "  import  settings.md strict",
+        "  import  settings.yaml strict",
         "  subst  document",
-        "  rules.md -> strict-rules.md  settings.md strict",
+        "  rules.md -> strict-rules.md  settings.yaml strict",
     ]
     assert files(root) == before
 
@@ -198,15 +198,28 @@ def test_an_import_naming_an_undeclared_preset_is_refused(tmp_path: Path) -> Non
     assert diagnostic["location"]["file"] == "worker.md"
 
 
+def test_verification_reports_an_edited_yaml_settings_source(tmp_path: Path) -> None:
+    root = example_copy(tmp_path)
+    built = pf(root, "--ledger", "-o", "out", "entry.md")
+    assert built.returncode == 0, built.stderr
+    settings = root / "settings.yaml"
+    settings.write_text(settings.read_text() + "# Edited after publication\n")
+    verified = pf(root, "--verify", "out/entry.bundles")
+    assert verified.returncode == 1, verified.stderr
+    [diagnostic] = diagnostics(verified)
+    assert (diagnostic["code"], diagnostic["source"]) == (
+        "E_LEDGER_MISMATCH",
+        "settings.yaml",
+    )
+
+
 def test_an_import_of_a_preset_stating_a_role_is_refused(tmp_path: Path) -> None:
     root = example_copy(tmp_path)
-    settings = root / "settings.md"
+    settings = root / "settings.yaml"
     settings.write_text(
-        settings.read_text().replace(
-            "  strict:\n", "  strict:\n    level: judgement\n", 1
-        )
+        settings.read_text().replace("strict:\n", "strict:\n  level: judgement\n", 1)
     )
     diagnostic = refused(root)
     assert diagnostic["code"] == "E_INVALID_CONVERSION_METADATA"
-    assert "prosiform.strict.level" in diagnostic["message"]
+    assert "strict.level" in diagnostic["message"]
     assert diagnostic["location"]["file"] == "worker.md"

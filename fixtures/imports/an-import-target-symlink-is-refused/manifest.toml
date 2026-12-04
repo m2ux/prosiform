@@ -1,0 +1,17 @@
+description = "An import resolves the authored path without following symbolic links, even when the destination is a YAML settings file beneath the working directory."
+
+clauses = ["Preset imports — Failures"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_SOURCE_SYMLINK"
+reference = "linked.yaml"
+message_contains = ["symbolic link"]
+location = {file = "entry.md", line = 5, column = 9}
