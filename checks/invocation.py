@@ -31,7 +31,7 @@ Five things are compared:
 - **The profile identifier.** The command reports it beside its version,
   and the documented invocation names it.
 - **The statements the documented invocation carries.**
-  A bare command prints the guide, a failed run publishes nothing,
+  A bare command prints the guide, invocation links to what a failed run writes,
   reading the sources is unsupported,
   the supported environment is POSIX, support rests on no-follow access,
   and the invocation guide links to the bundle layout.
@@ -82,10 +82,13 @@ PROFILE = re.compile(r"\(([^()\s]+)\)\s*$")
 
 STATEMENTS = (
     ("a bare command prints the guide", "with no arguments prints the guide"),
-    ("a failed run stops the work", "A failed run publishes nothing"),
+    (
+        "the effect of a failed run is linked",
+        "[what a failed run writes](docs/running/diagnostics.md#failure)",
+    ),
     (
         "reading the sources instead is unsupported",
-        "reading the sources itself is unsupported",
+        "Reading the sources itself is unsupported",
     ),
     ("which platforms are supported", "The supported environment is POSIX"),
     (
@@ -94,7 +97,7 @@ STATEMENTS = (
     ),
     (
         "the bundle layout is linked",
-        "[Bundles](docs/bundles.md)",
+        "[Bundles](docs/running/bundles.md)",
     ),
 )
 

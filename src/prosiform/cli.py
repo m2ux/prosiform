@@ -2429,7 +2429,7 @@ def refusals_of_picks(
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
 ) -> None:
-    """Report the pick placements `closure.compiled_pick` refuses.
+    """Report the pick placements `closure.bundled_pick` refuses.
 
     Only a declaring target is checked. The diagnostic locates the
     use, extends its chain and suggests a permitted placement.
@@ -3091,7 +3091,7 @@ def stub_off_entry(one: Reference, conversion: Conversion) -> None:
             reference=one.original,
             resolved=one.path,
             chain=one.chain or None,
-            remedy="select the preset on the compilation entry",
+            remedy="select the preset on the run's entry",
             location=None if one.origin is None else located(one.origin),
             related=None
             if location is None
@@ -3288,7 +3288,7 @@ def traverse(
     `local_choices`, while `dispatch_choices` retains dispatch resolution.
     Discovery-only calls disable `validate_withheld`; `discovery` then retains
     the known references after each completed round for `choice_context`.
-    `entry_owned` identifies the original compilation context; its initial
+    `entry_owned` identifies the run's entry context; its initial
     reference is retained separately from later references to the same source.
     """
     read: dict[str, Source] = {}

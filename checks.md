@@ -92,6 +92,7 @@ A pull request that touches none of those paths is reported as not checked: the 
 | `make tables` | The command and dependency tables in the documentation name every target the [`Makefile`](Makefile) declares and every dependency [`src/pyproject.toml`](src/README.md) declares, and nothing else. |
 | `make links` | Every link in every document in this repository resolves, except those in the fixture corpus. |
 | `make vocabulary` | The [glossary](docs/glossary.md) defines every contract term the design marks, and no page under `docs/` states a term it deliberately does not use. |
+| `make prose` | No sentence of prose under `docs/` or in the [invocation guide](invocation.md) holds more than 40 words and no paragraph more than 120, each [glossary](docs/glossary.md) definition holds at most two sentences, every link to the contract design names the revision the [README](README.md) pins, and every page under `docs/` is reachable by links from the [documentation map](docs/README.md). |
 | `make invocation` | The documented invocation names every argument, budget and exit status the build under test reports for itself, and nothing else, each reproducing that build's own help output, and it names the profile `-v` reports and carries the statements the contract requires of it. |
 
 ### The Contract
@@ -133,7 +134,7 @@ These two checks keep the corpus tied to the design rather than to any one build
 
 | Command | Asserts |
 | --- | --- |
-| `make releases` | Each build tag naming HEAD names the version the build under test reports for `-v`, and a contract tag beside it shares its major and minor, as the [versioning policy](docs/versioning.md) states. See [Release Tags](#release-tags). |
+| `make releases` | Each build tag naming HEAD names the version the build under test reports for `-v`, and a contract tag beside it shares its major and minor, as the [versioning policy](docs/maintaining/versioning.md) states. See [Release Tags](#release-tags). |
 
 #### Release Tags
 
@@ -142,7 +143,7 @@ These two checks keep the corpus tied to the design rather than to any one build
 - **What it reads.** Tags under `python/` and `contract/`. A tag under another prefix names something other than a release and is passed over.
 - **What fails it.** A `python/vX.Y.Z` tag on a build that reports another version, a `contract/vX.Y.Z` tag beside it naming another major or minor, and a release tag not spelled `vX.Y.Z`.
 - **No tag, no build.** A commit carrying no release tag passes without running the build, and so does one carrying a contract tag alone. A build tag with no build configured fails.
-- **Where it observes a release.** Release tags are made after the release merge, so the run that checks the merge sees none, and a tag push starts no workflow. The release procedure runs `make releases` locally once both tags name the merge and before they are pushed, as [Cutting a release](docs/versioning.md#cutting-a-release) states. A manual dispatch of the `Checks` workflow on a release tag observes it in continuous integration: the checkout fetches every tag, since `fetch-depth: 0` fetches the whole history and its tags.
+- **Where it observes a release.** Release tags are made after the release merge, so the run that checks the merge sees none, and a tag push starts no workflow. The release procedure runs `make releases` locally once both tags name the merge and before they are pushed, as [Cutting a release](docs/maintaining/versioning.md#cutting-a-release) states. A manual dispatch of the `Checks` workflow on a release tag observes it in continuous integration: the checkout fetches every tag, since `fetch-depth: 0` fetches the whole history and its tags.
 
 ## Outside `make check`
 
@@ -203,7 +204,7 @@ make restate ARGS="--write"
 ### Tool Environments
 
 - **Pinned by the lockfile.** [`src/uv.lock`](src/README.md) pins the tools for `make lock-check`, `make lint`, `make format-check`, `make typecheck`, `make test`, `make harness`, `make eval-harness`, `make corpus`, `make triage`, `make restate`, `make examples` and `make eval-diagrams`.
-- **Same environment.** `make invocation`, `make conformance` and `make independence` read the corpus through the same manifest reader and the build through the same runner, so they run from that environment too, and `make releases` reads the build through `make invocation`'s reading of it. `make tables`, `make links` and `make vocabulary` read documents through a reading that finds code blocks with the build's Markdown parser, so they run from it as well.
+- **Same environment.** `make invocation`, `make conformance` and `make independence` read the corpus through the same manifest reader and the build through the same runner, so they run from that environment too, and `make releases` reads the build through `make invocation`'s reading of it. `make tables`, `make links`, `make vocabulary` and `make prose` read documents through a reading that finds code blocks with the build's Markdown parser, so they run from it as well.
 - **Standard library only.** `make smoke`, `make layout`, `make reachability` and `make render` are standard-library scripts in [`checks/`](checks/README.md), run under `python3` directly.
 
 ### Network Access

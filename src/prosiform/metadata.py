@@ -238,8 +238,8 @@ class Conversion:
     holds the presets in declaration order. `run` holds the run's names
     and `models` its level-to-model pairs. `choice_selections` holds the
     validated dispatch resolutions `cli.dispatch_choices` records, each
-    indexed by fragment and authored title tags. `run_entry` marks the original
-    compilation entry in the current build context.
+    indexed by fragment and authored title tags. `run_entry` marks the run's
+    entry in the current build context.
     """
 
     declared: bool = False

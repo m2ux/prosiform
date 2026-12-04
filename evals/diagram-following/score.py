@@ -75,7 +75,7 @@ own sub-agent ran. A command is a `pf` run in each segment `;`, `&&`,
 ending `/pf`. The bundler's own grammar and entry reader read its one
 positional entry, a published link or a plain path, and ordered repeatable
 `--pick` values. A link's destination is the run's reference and its title
-carries fixed selections and local-group requests. The compiler's local-choice
+carries fixed selections and local-group requests. The build's local-choice
 owner resolves each pick against its requested group. A refused selection,
 or a segment that does not split whole, bundles nothing. A reference names a
 stated one when it is that reference or ends `/` and that reference, and its
