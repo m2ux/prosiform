@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import release_publication as release
@@ -10,6 +11,8 @@ from ruamel.yaml import YAML
 
 REPO = "example/prosiform"
 TAG = "python/v0.40.1"
+CANDIDATE = "python/v0.40.1-rc.2"
+CANDIDATE_BRANCH = "release/v0.40.1-rc.2"
 CONTRACT = "contract/v0.40.1"
 COMMIT = "a" * 40
 CHECKS = "https://github.com/example/prosiform/actions/runs/1"
@@ -71,6 +74,7 @@ def test_workflow_writes_only_after_package_smokes_and_tag_gate() -> None:
 def check_run(**overrides: Any) -> release.Record:
     """One exact-SHA main-push run with overridable API fields."""
     return {
+        "id": 1,
         "head_sha": COMMIT,
         "head_branch": "main",
         "event": "push",
@@ -138,13 +142,15 @@ def test_previous_tag_uses_published_numeric_stable_versions() -> None:
 
 
 @pytest.fixture
-def package_folder(tmp_path: Path) -> Path:
+def package_folder(tmp_path: Path, request: pytest.FixtureRequest) -> Path:
     """An artifact download with two packages and a shared manifest."""
-    (tmp_path / WHEEL).write_bytes(b"wheel bytes verified by the wheel smoke jobs")
-    (tmp_path / DEB).write_bytes(b"Debian package bytes verified by the apt jobs")
+    names = release.package_names(getattr(request, "param", TAG))
+    wheel, deb = names
+    (tmp_path / wheel).write_bytes(b"wheel bytes verified by the wheel smoke jobs")
+    (tmp_path / deb).write_bytes(b"Debian package bytes verified by the apt jobs")
     manifest = "".join(
         f"{release.asset_digest(tmp_path / name).removeprefix('sha256:')}  {name}\n"
-        for name in (WHEEL, DEB)
+        for name in names
     )
     (tmp_path / release.CHECKSUMS).write_text(manifest)
     return tmp_path
@@ -153,15 +159,26 @@ def package_folder(tmp_path: Path) -> Path:
 class GitHub:
     """The tag, release PR, draft, and assets observed through GitHub."""
 
-    def __init__(self, monkeypatch: pytest.MonkeyPatch, folder: Path) -> None:
+    def __init__(
+        self, monkeypatch: pytest.MonkeyPatch, folder: Path, tag: str = TAG
+    ) -> None:
         self.folder = folder
+        self.tag = tag
+        self.contract = "" if tag == CANDIDATE else CONTRACT
+        self.deb = release.package_names(tag)[1]
         self.release: release.Record | None = None
         self.assets: dict[str, str] = {}
         self.starter: set[str] = set()
         self.uploads: list[str] = []
         self.promotions: list[str] = []
         self.other_releases: list[release.Record] = []
-        self.checks_runs = [check_run()]
+        self.checks_runs = [
+            check_run(head_branch=CANDIDATE_BRANCH, event="workflow_dispatch")
+            if tag == CANDIDATE
+            else check_run()
+        ]
+        self.checks_attempts: list[str] = []
+        self.corpus_result = "success"
         self.pull_notes = "Highlights.\n### Upgrade\nUse the new wheel."
         self.pull_reads = 0
         self.interrupt = False
@@ -175,17 +192,43 @@ class GitHub:
         """Return Git evidence for the checkout under test."""
         if command == "tag":
             return "python/v0.40.0"
+        if command == "for-each-ref":
+            assert arguments == (
+                "--format=%00%(contents)%00%(contents:signature)",
+                f"refs/tags/{CANDIDATE}",
+            )
+            return "\0- Test the wheel.\n- Test the Debian package.\n\0"
         assert command == "rev-parse"
         return COMMIT if arguments[0].endswith("^{commit}") else "b" * 40
 
     def records(self, endpoint: str, items: str = ".[]") -> list[release.Record]:
         """Return the current states of CI, the PR, release and assets."""
         if items == ".workflow_runs[]":
-            assert endpoint == (
-                f"repos/{REPO}/actions/workflows/checks.yml/runs"
-                f"?event=push&branch=main&head_sha={COMMIT}"
-            )
+            path = urlsplit(endpoint)
+            assert path.path == f"repos/{REPO}/actions/workflows/checks.yml/runs"
+            assert parse_qs(path.query) == {
+                "event": ["workflow_dispatch" if self.tag == CANDIDATE else "push"],
+                "branch": [CANDIDATE_BRANCH if self.tag == CANDIDATE else "main"],
+                "head_sha": [COMMIT],
+            }
             return self.checks_runs
+        if items == ".jobs[]":
+            self.checks_attempts.append(endpoint)
+            return [
+                {
+                    "name": "Checks",
+                    "head_sha": COMMIT,
+                    "status": "completed",
+                    "conclusion": "success",
+                    "steps": [
+                        {
+                            "name": "Run the checks",
+                            "status": "completed",
+                            "conclusion": self.corpus_result,
+                        }
+                    ],
+                }
+            ]
         if endpoint == f"{ENDPOINT}?per_page=100":
             return self.other_releases + ([self.release] if self.release else [])
         if endpoint == f"{ENDPOINT}/1/assets?per_page=100":
@@ -220,11 +263,11 @@ class GitHub:
         if method == "POST":
             assert data is not None and data["draft"]
             assert endpoint == ENDPOINT and self.release is None
-            self.release = {**data, "id": 1, "html_url": URL, "prerelease": False}
+            self.release = {"prerelease": False, **data, "id": 1, "html_url": URL}
         if method == "PATCH":
             assert data is not None and data["draft"] is False
             assert self.release is not None and self.release["draft"]
-            assert self.assets == release.local_assets(self.folder, TAG)
+            assert self.assets == release.local_assets(self.folder, self.tag)
             self.release.update(data)
             self.promotions.append(data["make_latest"])
         assert self.release is not None
@@ -236,13 +279,13 @@ class GitHub:
         assert (command, action, tag, repo_flag, repository) == (
             "release",
             "upload",
-            TAG,
+            self.tag,
             "--repo",
             REPO,
         )
         path = Path(asset)
         assert path.name not in self.assets
-        if self.interrupt and path.name == DEB:
+        if self.interrupt and path.name == self.deb:
             raise OSError("upload interrupted")
         self.assets[path.name] = release.asset_digest(path)
         self.uploads.append(path.name)
@@ -250,7 +293,9 @@ class GitHub:
 
     def publish(self) -> str:
         """Invoke the production publisher using the stand-in GitHub state."""
-        return release.publish(REPO, TAG, CONTRACT, COMMIT, CHECKS, self.folder)
+        return release.publish(
+            REPO, self.tag, self.contract, COMMIT, CHECKS, self.folder
+        )
 
 
 def test_publication_resumes_a_partial_draft_then_only_verifies_a_rerun(
@@ -517,3 +562,101 @@ def test_missing_or_extra_remote_package_blocks_draft_promotion(
         github.publish()
     assert github.release is not None and github.release["draft"]
     assert github.promotions == []
+
+
+@pytest.mark.parametrize("package_folder", [CANDIDATE], indirect=True)
+def test_candidate_publishes_both_packages_without_changing_latest(
+    monkeypatch: pytest.MonkeyPatch, package_folder: Path
+) -> None:
+    github = GitHub(monkeypatch, package_folder, CANDIDATE)
+    github.other_releases.extend(
+        [
+            {"id": 2, **tag_release("python/v0.39.9")},
+            {"id": 3, **tag_release("python/v0.40.1-rc.1", prerelease=True)},
+            {"id": 4, **tag_release("python/v0.40.1")},
+        ]
+    )
+    assert github.publish() == URL
+    assert github.release is not None
+    assert github.release["prerelease"] and not github.release["draft"]
+    assert github.promotions == ["false"]
+    wheel = "prosiform-0.40.1rc2-py3-none-any.whl"
+    deb = "prosiform_0.40.1~rc.2-1_all.deb"
+    assert github.uploads == [release.CHECKSUMS, wheel, deb]
+    body = github.release["body"]
+    assert f"/tree/{COMMIT}/fixtures" in body
+    assert f"Validation: [Checks]({CHECKS})" in body
+    assert f"/compare/python/v0.39.9...{CANDIDATE}" in body
+    assert "- Test the wheel.\n- Test the Debian package." in body
+    assert github.pull_reads == 0
+    assert set(github.checks_attempts) == {
+        f"repos/{REPO}/actions/runs/1/attempts/1/jobs"
+    }
+
+    github.release["body"] = body.replace(CHECKS, f"{CHECKS}0")
+    with pytest.raises(release.Refused, match="receipt does not name its dispatch"):
+        github.publish()
+    assert github.promotions == ["false"]
+
+
+@pytest.mark.parametrize("package_folder", [CANDIDATE], indirect=True)
+def test_candidate_rejects_unchecked_source_before_creating_a_draft(
+    monkeypatch: pytest.MonkeyPatch, package_folder: Path
+) -> None:
+    github = GitHub(monkeypatch, package_folder, CANDIDATE)
+    exact = github.checks_runs[0]
+    github.checks_runs = [
+        check_run(),
+        {**exact, "head_sha": "b" * 40},
+        {**exact, "head_branch": "release/v0.40.1-rc.1"},
+    ]
+    with pytest.raises(release.Refused, match="latest Checks run"):
+        github.publish()
+    github.checks_runs.append(exact)
+    github.corpus_result = "skipped"
+    with pytest.raises(release.Refused, match="Run the checks step"):
+        github.publish()
+    assert github.release is None
+    assert github.uploads == []
+
+
+@pytest.mark.parametrize("package_folder", [CANDIDATE], indirect=True)
+def test_candidate_retry_rechecks_the_latest_attempt_and_saved_receipt(
+    monkeypatch: pytest.MonkeyPatch, package_folder: Path
+) -> None:
+    github = GitHub(monkeypatch, package_folder, CANDIDATE)
+    exact = github.checks_runs[0]
+
+    def queue_during_upload(*arguments: str) -> str:
+        result = github.upload(*arguments)
+        if Path(arguments[3]).name == github.deb:
+            github.checks_runs.append(
+                {**exact, "run_attempt": 2, "status": "in_progress"}
+            )
+        return result
+
+    monkeypatch.setattr(release, "gh", queue_during_upload)
+    with pytest.raises(release.Refused, match="latest Checks run"):
+        github.publish()
+    assert github.release is not None and github.release["draft"]
+    assert github.promotions == []
+
+    newer = {**exact, "id": 2, "run_number": 11, "html_url": f"{CHECKS}1"}
+    github.checks_runs = [newer]
+    with pytest.raises(release.Refused, match="receipt does not name its dispatch"):
+        github.publish()
+    github.checks_runs.append(exact)
+    assert github.publish() == URL
+    assert github.promotions == ["false"]
+    assert f"Validation: [Checks]({CHECKS})" in github.release["body"]
+
+
+@pytest.mark.parametrize("package_folder", [CANDIDATE], indirect=True)
+def test_candidate_refuses_a_stable_draft_with_its_tag(
+    monkeypatch: pytest.MonkeyPatch, package_folder: Path
+) -> None:
+    github = GitHub(monkeypatch, package_folder, CANDIDATE)
+    github.other_releases.append(tag_release(CANDIDATE, draft=True))
+    with pytest.raises(release.Refused, match="expected kind"):
+        github.publish()
+    assert github.uploads == []

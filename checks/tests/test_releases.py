@@ -224,3 +224,37 @@ def test_publication_checks_the_build_and_contract_versions(repository: Path) ->
         "python/v0.16.3: implements contract revision 0.16, "
         "and contract/v0.15.0 beside it names 0.15",
     ]
+
+
+def test_candidate_needs_its_normalized_version_and_an_annotated_tag(
+    repository: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    name = "python/v0.16.2-rc.1"
+    git(repository, "tag", name)
+    assert check(repository, name)[1] == [
+        f"{name}: publication requires an annotated tag"
+    ]
+    git(repository, "tag", "-d", name)
+    tag(repository, name)
+    assert check(repository, name)[1] == [
+        f"{name}: the build reports 0.16.2, not 0.16.2rc1"
+    ]
+    monkeypatch.setenv(BUILD, build(repository, "0.16.2rc1"))
+    expected = [f"ok   {name} — the build reports 0.16.2rc1"]
+    assert check(repository, name) == (expected, [])
+    assert check(repository) == (expected, [])
+
+
+def test_candidate_publication_rejects_the_stable_pair(repository: Path) -> None:
+    name = "python/v0.16.2-rc.1"
+    tag(repository, name, "contract/v0.16.2", "python/v0.16.2")
+    assert check(repository, name)[1] == [
+        "candidate publication requires no contract/ tag naming HEAD",
+        "publication requires exactly one python/ tag naming HEAD",
+    ]
+
+
+@pytest.mark.parametrize("name", ["python/v0.16.2-rc.01", "contract/v0.16.2-rc.1"])
+def test_noncanonical_candidate_tags_fail(repository: Path, name: str) -> None:
+    tag(repository, name)
+    assert check(repository, name)[1]
