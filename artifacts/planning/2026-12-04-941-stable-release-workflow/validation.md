@@ -31,3 +31,7 @@ The final hosted rehearsal built the wheel and passed the Linux and macOS 15 Int
 - The scoped request placed I21 in the active queue at priority 1. Its three dependent epics stay in Backlog during the E00 integration review.
 - W03 also updated the stale release-check reference in `checks.md`. The versioning guide owns the maintainer procedure.
 - The release workflow pins macOS 15 Intel for its mandatory macOS smoke job. GitHub left the original `macos-latest` job queued, and the pinned runner completed the revised rehearsal.
+
+## Review handoff
+
+[PR #941](https://github.com/m2ux/prosiform/pull/941) is ready for human review against `main`. GitHub reports an approving review is required. All three E00 task rows and all six acceptance criteria are complete on the epic base. The live board shows I21 In Progress, E00 In Review, and E01 through E03 in Backlog. E01 can begin after the E00 integration merge is recorded. [Prosiform Python board](https://github.com/users/m2ux/projects/18)
