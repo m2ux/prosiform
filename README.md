@@ -17,6 +17,8 @@ Agent skills are authored as collections of linked documents. Reaching the compl
 
 Authors can maintain shared content in a canonical home and reuse it across skills. The agent receives the selected material in one continuous document, with repeated content carried once and links pointing to the relevant sections. Each bundle is validated before publication; invalid content produces an explicit failure. Completeness follows the links to declared sources.
 
+Use of [MarkSpec](https://github.com/m2ux/markspec) for managing Prosiform’s linked Markdown files is strongly recommended.
+
 ### Why?
 
 Leaving retrieval to the agent costs:
