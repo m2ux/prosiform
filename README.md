@@ -38,8 +38,4 @@ Download the wheel from [GitHub Releases](https://github.com/m2ux/prosiform/rele
 
 ## Usage
 
-Run `pf` with no arguments for the agent guide.
-
-Markdown sources declare `prosiform` in [YAML frontmatter](docs/writing/frontmatter.md).
-
-A completed run writes a `.bundles` folder containing the entry Markdown bundle and any dispatched bundles, as [Bundles](docs/running/bundles.md) states.
+Normal usage is to instruct an agent to run `pf` from your SKILL.md. This provides the agent with the grammar and guide it needs to deplot and follow bundle(s).
