@@ -4,9 +4,11 @@ The References page describes the compiler's order for validating declarations, 
 
 ## Corpus
 
-The corpus passed all 988 fixtures on `5f196ade1b4b4c8e0a9b326605a8db41133a6bcb`. The new fixture runs `pf -c guide.md#missing` and expects exit 2 with `E_INVALID_USAGE` at the duplicate substitution key. This verifies AC1.
+The corpus passed all 988 fixtures on `5ccbc238fc586aee2f11322203ba557aeda9b083`. The new fixture runs `pf -c guide.md#missing` and expects exit 2 with `E_INVALID_USAGE` at the duplicate substitution key. This verifies AC1.
 
 The existing selector fixture passed with a missing fragment reported ahead of an unknown selector. A direct probe with a missing YAML import and a missing fragment reported the missing settings file.
+
+The run configuration fixture reports `E_INVALID_USAGE` for the conflicting substitutions, and the nested stub fixture reports `E_STUB_OFF_ENTRY`. Both references also name missing fragments. The composition fixture reports `E_AMBIGUOUS_SOURCE_HEADING` ahead of its alternative selection error.
 
 ## Documentation and source checks
 

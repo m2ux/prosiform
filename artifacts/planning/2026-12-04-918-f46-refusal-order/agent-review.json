@@ -11,5 +11,31 @@
     "criteria": "AC1 passes in the new corpus fixture. The diagnostic matches the order described in References. The existing selector fixture also passes, and a missing YAML import probe confirms that declaration loading can report an import error before fragment lookup.",
     "validation": "All 988 corpus fixtures passed. Prose, vocabulary, online links, scoped Ruff lint and format, and diff whitespace checks passed.",
     "findings": []
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/933",
+    "head": "5ccbc238fc586aee2f11322203ba557aeda9b083",
+    "base": "ce447391fb813d5f1060e65719fa624c4057ea73",
+    "base_ref": "main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-04-918-f46-refusal-order/agent-review.json",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-04T12:40:17Z",
+    "scope": "Reviewed the changes from 5f196ade1b4b4c8e0a9b326605a8db41133a6bcb, including run-scoped substitutions in staked, off-entry activation in traverse.load and the ordering of selection and governing. Checked the amended fixture diagnostics and the removal of the stale refusal-order statement.",
+    "criteria": "AC1 still passes. The off-entry stub and entry run-configuration fixtures confirm that both early run-preset refusals precede a missing fragment. The composition fixture still verifies fragment precedence over its alternative selection failure.",
+    "validation": "All 988 corpus fixtures passed at the reviewed head. Prose, vocabulary, online links, scoped Ruff lint and format, and diff whitespace checks passed.",
+    "findings": [
+      {
+        "description": "The References page and traversal docstring overstated fragment precedence over preset errors, including off-entry stubs and conflicting entry substitutions.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/5ccbc238fc586aee2f11322203ba557aeda9b083"
+      },
+      {
+        "description": "The linked composition fixture attributed fragment precedence to reading presets after all fragments were selected.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/5ccbc238fc586aee2f11322203ba557aeda9b083"
+      }
+    ]
   }
 ]
