@@ -143,7 +143,7 @@ These two checks keep the corpus tied to the design rather than to any one build
 - **What it reads.** Tags under `python/` and `contract/`. A tag under another prefix names something other than a release and is passed over.
 - **What fails it.** A `python/vX.Y.Z` tag on a build that reports another version, a `contract/vX.Y.Z` tag beside it naming another major or minor, and a release tag not spelled `vX.Y.Z`.
 - **No tag, no build.** A commit carrying no release tag passes without running the build, and so does one carrying a contract tag alone. A build tag with no build configured fails.
-- **Where it observes a release.** Release tags are made after the release merge, so the run that checks the merge sees none, and a tag push starts no workflow. The release procedure runs `make releases` locally once both tags name the merge and before they are pushed, as [Cutting a release](docs/maintaining/versioning.md#cutting-a-release) states. A manual dispatch of the `Checks` workflow on a release tag observes it in continuous integration: the checkout fetches every tag, since `fetch-depth: 0` fetches the whole history and its tags.
+- **Where it observes a release.** [Cutting a release](docs/maintaining/versioning.md#cutting-a-release) states when to check the tags and how to publish them. A manual dispatch of the `Checks` workflow on a release tag also observes the tags on that commit.
 
 ## Outside `make check`
 
