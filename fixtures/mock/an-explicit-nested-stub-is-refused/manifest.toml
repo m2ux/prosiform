@@ -1,4 +1,4 @@
-description = "an explicit nested stub is refused"
+description = "An explicit off-entry stub selection is refused before the link's missing fragment."
 
 clauses = ["Conversion metadata — subst holds colon pairs", "Link classification and resource handling — The substitution mapping", "Presets — Stubs"]
 
@@ -12,3 +12,4 @@ exit_status = 1
 [[expected.diagnostics]]
 severity = "error"
 code = "E_STUB_OFF_ENTRY"
+reference = "child.md#missing"

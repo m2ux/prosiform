@@ -3,4 +3,4 @@ prosiform: {}
 ---
 # Entry
 
-read [selected](child.md "fixture").
+read [selected](child.md#missing "fixture").
