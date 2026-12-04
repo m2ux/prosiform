@@ -38,4 +38,4 @@ Download the wheel from [GitHub Releases](https://github.com/m2ux/prosiform/rele
 
 ## Usage
 
-Normal usage is to instruct an agent to run `pf` from your SKILL.md. This provides the agent with the grammar and guide it needs to deplot and follow bundle(s).
+Normal usage is to instruct an agent to run `pf` from your SKILL.md. This provides the agent with the grammar and guide it needs to deploy and follow your bundle(s).
