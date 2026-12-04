@@ -23,3 +23,9 @@ Verification uses `main` at `65bac1019d001924b13c518ae254a429197bbed7`. Both his
 | AC2 | All four source documents declare presets. A search of their declarations finds none of the three retired keys named by the criterion. |
 | AC3 | The link checker resolves every reference across the four example documents. |
 | AC4 | The production build at the verified main revision passes all 944 fixtures. |
+
+## Board Readback
+
+F02 and F03 are closed as completed and appear as Done on [Board 18](https://github.com/users/m2ux/projects/18). The closure audit verified two closed issues and two merged Development links. The board has 202 items, including 186 Done.
+
+[E04](https://github.com/m2ux/prosiform/issues/869) is In Review with all eight criteria verified. Its integration into main awaits the review and merge of [PR #916](https://github.com/m2ux/prosiform/pull/916). [I20](https://github.com/m2ux/prosiform/issues/867) is In Progress, with its six E04-dependent criteria awaiting integration evidence. [F46](https://github.com/m2ux/prosiform/issues/918) is Ready.
