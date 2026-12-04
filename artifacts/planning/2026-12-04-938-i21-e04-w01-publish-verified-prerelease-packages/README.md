@@ -11,6 +11,7 @@ An annotated Python candidate tag publishes the checked wheel and Debian package
 | Artifact | What it holds |
 | --- | --- |
 | [W01 work item](w01.md) | Candidate publication scope and checks |
+| [Validation](validation.md) | Candidate package rehearsal and controlled publication evidence |
 
 ## Links
 
