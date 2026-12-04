@@ -3274,8 +3274,8 @@ def traverse(
     shared by source path, while occurrences retain heading, tags and
     composition context. `verify_cached` checks every referring route.
 
-    All selections are resolved before preset checks and selected-region
-    refusals, so an invalid fragment reports first. `selection`,
+    Each round resolves selections before checking selected presets and
+    regions, so an invalid fragment reports first among those checks. `selection`,
     `governing`, `copies` and the operator refusal functions own those
     checks. `read_document`, `profile.parse`, `source.nesting` and
     `source.occurrences` supply the figures held by `limits.Limits.hold`.

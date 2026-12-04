@@ -57,7 +57,7 @@ flowchart TD
 - A link such as `#tests` names a section of its own document.
 - A link title selects [presets](../glossary.md#sources) of its target ([Presets](presets.md#title-grammar)).
 
-A fragment must name one document-level heading. The run selects every document before it reads their presets, so it reports such a defect ahead of a failure of the [alternatives](../glossary.md#sources) or presets its references select.
+The run checks a document's preset declarations as it reads the document, before looking up a fragment. A fragment must name one document-level heading. The run checks fragments before resolving the [alternatives](../glossary.md#sources) and presets its references select.
 
 ### What is carried as text
 
@@ -100,6 +100,7 @@ Other fixtures are [a-bundle-naming-no-resource-does-not-warn](../../fixtures/re
 [a-subsection-inside-the-section](../../fixtures/extraction/a-subsection-inside-the-section),
 [a-link-to-another-section-of-the-same-file](../../fixtures/self-reference/a-link-to-another-section-of-the-same-file),
 [a-reference-naming-no-heading-of-a-declaring-document](../../fixtures/reference/a-reference-naming-no-heading-of-a-declaring-document),
+[an-invalid-preset-declaration-preempts-a-missing-fragment](../../fixtures/reference/an-invalid-preset-declaration-preempts-a-missing-fragment),
 [an-ordinal-names-no-source-heading](../../fixtures/identity/an-ordinal-names-no-source-heading),
 [nested-section-target](../../fixtures/extraction/nested-section-target),
 [a-list-item-heading-as-a-target](../../fixtures/extraction/a-list-item-heading-as-a-target),
