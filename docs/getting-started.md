@@ -4,14 +4,22 @@ Install `pf`, run it on three small files, and read what comes back.
 
 ## Install
 
-`pf` needs Python 3.13 or later, on Linux or macOS. From the repository root:
+`pf` needs Python 3.13 or later on Linux or macOS. From the [latest stable release](https://github.com/m2ux/prosiform/releases/latest), download the `.whl` file and `SHA256SUMS.txt` into an empty folder. Open a terminal in that folder and verify the download.
 
 ```bash
-pip install ./src
+shasum -a 256 -c SHA256SUMS.txt
+```
+
+When the checksum check prints `OK`, install the wheel in a fresh Python environment.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install ./prosiform-*.whl
 pf -v
 ```
 
-A working install prints one line naming the build, such as `pf 0.39.0 (prosiform-markdown)`.
+A working install prints one line naming the build, such as `pf 0.40.1 (prosiform-markdown)`.
 
 ## A first bundle
 

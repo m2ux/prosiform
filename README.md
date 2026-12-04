@@ -34,12 +34,7 @@ One run turns an entry file, typically linked from `SKILL.md`, into a [bundle se
 
 ## Installation
 
-Requires Python 3.13+ on Linux or macOS. From the repository root:
-
-```bash
-pip install ./src
-pf -v
-```
+Download the wheel from [GitHub Releases](https://github.com/m2ux/prosiform/releases) and follow [Getting Started](docs/getting-started.md#install) to verify and install it.
 
 ## Usage
 
