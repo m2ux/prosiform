@@ -17,7 +17,7 @@ A working install prints one line naming the build, such as `pf 0.39.0 (prosifor
 
 A skill is a few Markdown files, and an ordinary Markdown [**link**](glossary.md#day-one-terms) from one to another, as in `[procedure](procedure.md)`, says the first needs the second.
 
-`pf` follows those links and writes a [**bundle**](glossary.md#day-one-terms): one Markdown file holding a task and everything its links reach. An agent given the bundle opens no other file.
+`pf` follows those links and writes a [**bundle**](glossary.md#day-one-terms): one Markdown file holding a task and everything its links reach.
 
 Each file `pf` reads is a [**source**](glossary.md#day-one-terms). This walk uses three, in one folder. `SKILL.md` states the task and links the procedure:
 
@@ -68,15 +68,15 @@ Every change carries a test that fails without it.
 A name says what the thing is, not how it is built.
 ```
 
-Each file opens with a YAML block between two `---` lines, carrying `prosiform: {}`. That line is the file's [**declaration**](glossary.md#day-one-terms): it says the file belongs in a bundle. `pf` follows a link only into a file that declares, and [Sources](writing/sources.md) states what happens to any other link. The block's other lines are the skill's own and mean nothing to `pf`.
+Each file opens with a YAML block between two `---` lines, carrying `prosiform: {}`. That line is the file's [**declaration**](glossary.md#day-one-terms), saying the file belongs in a bundle. `pf` follows a link only into a file that declares ([Sources](writing/sources.md)). The block's other lines mean nothing to `pf`.
 
-Run `pf` from the folder holding the files, and name the file to start from. That file is the run's [**entry**](glossary.md#day-one-terms):
+Run `pf` from the folder holding the files, naming the file to start from, the run's [**entry**](glossary.md#day-one-terms):
 
 ```bash
 pf SKILL.md
 ```
 
-This run prints nothing: it succeeded. It writes one folder beside the three files, the [**run folder**](glossary.md#day-one-terms), named for the entry with `.bundles` added:
+A run that succeeds prints nothing. It writes the [**run folder**](glossary.md#day-one-terms) beside the three files, named for the entry with `.bundles` added:
 
 ```bash
 ls -R
@@ -126,8 +126,7 @@ A name says what the thing is, not how it is built.
 
 - **It opens on `§ Instructions`.**
   Every bundle does, and the line beneath is for the agent given the bundle. Run with no arguments, `pf` prints a [**guide**](glossary.md#the-act-and-the-artifact) written for that agent.
-- **Each file arrives once, under its own title.**
-  The YAML blocks are gone, and the three files read as one document.
+- **Each file arrives once, under its own title,** without its YAML block.
 - **Each link points inside the bundle.**
   `procedure.md` became `#procedure`, and `rules.md` became `#rules`.
 
@@ -145,32 +144,28 @@ sequenceDiagram
   P-->>G: prints the guide
 ```
 
-*Figure 1. One Run Writes One Bundle, and the Agent Given It Opens No Other File.*
+*Figure 1. The Agent Given the Bundle Opens No Other File.*
 
 - **`-o` moves the output.**
-  `pf -o out SKILL.md` writes the run folder into `out`, and makes `out` if it is absent. [Invocation](../invocation.md) lists every option.
+  `pf -o out SKILL.md` writes the run folder into `out`, making it if absent. [Invocation](../invocation.md) lists every option.
 - **A failed run writes nothing.**
-  A run that cannot finish prints what is wrong and where. [Diagnostics](running/diagnostics.md) explains each message.
+  It prints what is wrong and where, and [Diagnostics](running/diagnostics.md) explains each message.
 
 ## One section link
 
-The procedure links the whole of `rules.md`, so both rules arrive, though step 2 needs only the first. A heading and everything beneath it, up to the next heading of the same heading level or higher, is a [**section**](glossary.md#day-one-terms).
+The procedure links the whole of `rules.md`, though step 2 needs only the first rule. A heading and everything beneath it, up to the next heading of the same heading level or higher, is a [**section**](glossary.md#day-one-terms).
 
-A link names a section by adding `#` and the heading to the file's path. Write the heading as a Markdown renderer links it: lower case, with a hyphen for each space. In `procedure.md`, step 2 becomes:
+A link names a section by adding `#` and the heading to the file's path, written as a Markdown renderer links it: lower case, with a hyphen for each space. In `procedure.md`, step 2 becomes:
 
 ```markdown
 2. Hold it to the [test rule](rules.md#tests).
 ```
 
-Run `pf SKILL.md` again, and the run replaces the run folder. The bundle opens as before, and from the procedure on it reads:
+Run `pf SKILL.md` again, and the run replaces the run folder. In the bundle, step 2 and the rules read:
 
 ```markdown
-# Procedure
-
-1. Read the change from top to bottom.
 2. Hold it to the [test rule](#tests).
-3. List each rule it breaks.
-
+…
 # Rules
 
 ### Tests
@@ -179,17 +174,15 @@ Every change carries a test that fails without it.
 ```
 
 - **Only the section arrived.**
-  `Names` and its rule are absent, because no link names them.
+  No link names `Names`, so it is absent.
 - **The file's title stays.**
-  `Rules` stands above the section, naming the file `Tests` came from. `Tests` stands one heading level lower than its author wrote it, and [Hierarchy](writing/hierarchy.md) states why.
+  `Rules` names the file `Tests` came from, and `Tests` stands one heading level lower than written, as [Hierarchy](writing/hierarchy.md) states.
 - **The link points at the section.**
-  `rules.md#tests` became `#tests`.
-
-[References](writing/references.md) states every rule for naming a section.
+  `rules.md#tests` became `#tests`, and [References](writing/references.md) states every rule for naming a section.
 
 ## One dispatch
 
-A long skill is easier to follow when a second agent takes one part of it and reads nothing else. A mark on a link asks for that: open the link's text with `⇉` and a space. The mark is U+21C9 RIGHTWARDS PAIRED ARROWS: copy it from this page or a source, or type it with the editor's or system's Unicode input. In `SKILL.md`, step 1 becomes:
+A second agent can take one part of a skill and read nothing else. A mark on a link asks for that: open the link's text with `⇉` and a space. The mark is U+21C9 RIGHTWARDS PAIRED ARROWS: copy it from this page or a source, or type it with the editor's or system's Unicode input. In `SKILL.md`, step 1 becomes:
 
 ```markdown
 1. Follow the [⇉ procedure](procedure.md).
@@ -207,13 +200,9 @@ SKILL.bundle.md
 procedure.bundle.md
 ```
 
-The run wrote two bundles. `SKILL.bundle.md` holds the task and stops at the link, which keeps its mark and points at the second file:
+`SKILL.bundle.md` holds the task and stops at the link, which keeps its mark and points at the second file. Beneath its opening it reads:
 
 ```markdown
-# § Instructions
-
-Run `pf`, then follow the guidance it prints. Follow [Review](#review) next.
-
 # Review
 
 Review a change before it merges.
@@ -222,35 +211,14 @@ Review a change before it merges.
 2. Report what you found.
 ```
 
-`procedure.bundle.md` holds the procedure and the one rule it links:
-
-```markdown
-# § Instructions
-
-Run `pf`, then follow the guidance it prints. Follow [Procedure](#procedure) next.
-
-# Procedure
-
-1. Read the change from top to bottom.
-2. Hold it to the [test rule](#tests).
-3. List each rule it breaks.
-
-# Rules
-
-### Tests
-
-Every change carries a test that fails without it.
-```
-
 - **The marked link carries nothing into the first bundle.**
-  The procedure and its rule are absent from `SKILL.bundle.md`.
 - **What the link names is bundled on its own.**
-  `procedure.bundle.md` is the bundle `pf procedure.md` writes. It opens on `§ Instructions` and holds everything its own links reach.
+  `procedure.bundle.md` is the bundle `pf procedure.md` writes: it opens on `§ Instructions`, then holds the procedure and the one rule it links, as above.
 - **A second agent follows the second bundle.**
-  The guide tells the first agent how to hand it on, so the skill's own text need not.
+  The guide tells the first agent how to hand it on.
 
 [Operators](writing/operators.md) lists every mark, and [Dispatch](writing/dispatch.md) states what a marked link changes.
 
 ## Next
 
-[Concepts](concepts.md) explains how a run works, on one page.
+[Concepts](concepts.md): how a run works, on one page.

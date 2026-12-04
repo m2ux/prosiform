@@ -8,29 +8,27 @@ One fixed rule says which files a run opens, and what a file must say to be carr
 
 ## Example
 
-Both files declare `prosiform`, and the first links the second in the directory above:
-
 ![Two sources, each opening with frontmatter declaring prosiform, beside their bundle: both documents with no frontmatter, and the link pointing at #tests.](../images/source.svg)
 
-*Each declaration is read and dropped, and the link's `..` is resolved.*
+*Both declarations dropped, the link's `..` resolved.*
 
 ## The basics
 
-- **A source is a Markdown file.**
-  Every file a run opens is a [**source document**](../glossary.md#day-one-terms), opened once.
-- **A document is bundled because it says so.**
+- **Source.**
+  Every Markdown file a run opens is a [**source document**](../glossary.md#day-one-terms), opened once.
+- **Declaration.**
   A `prosiform` mapping in leading [**frontmatter**](../glossary.md#sources), the block [Frontmatter](frontmatter.md) states, is the document's [**declaration**](../glossary.md#day-one-terms). An empty `prosiform: {}` declares too.
-- **A link to a declaring document is carried.**
-  It is a [**dependency**](../glossary.md#references).
-- **Any other link is text.**
-  A link naming a document that declares nothing, or one that does not exist, is emitted as authored. The run reads the first's frontmatter and no further byte.
-- **A link resolves from the directory of the file that wrote it.**
-  The document it reaches is its [**target**](../glossary.md#references). A link resolves first, and the target's own declaration then decides whether it is bundled.
-- **Where a file sits decides nothing.**
-  One document reached by two sources is one answer, and a link may name a declaring document above the working directory.
-- **The entry declares too.**
+- **Dependency.**
+  A link to a declaring document is carried: a [**dependency**](../glossary.md#references).
+- **Text.**
+  Any other link, naming a document that declares nothing or does not exist, is emitted as authored. The run reads the first's frontmatter and no further byte.
+- **Resolution.**
+  A link resolves from the directory of the file that wrote it, reaching its [**target**](../glossary.md#references). A link resolves first, and the target's own declaration then decides whether it is bundled.
+- **Location.**
+  Where a file sits decides nothing: one document reached by two sources is one answer, and a link may name a declaring document above the working directory.
+- **Entry.**
   The run refuses an [**entry reference**](../glossary.md#day-one-terms) to a document declaring nothing, before it reads any source.
-- **The working directory confines the run.**
+- **Working directory.**
   The run captures the directory it is started in once. An entry reference resolves from it, and every path a diagnostic names is written from it.
 
 ```mermaid
@@ -40,7 +38,7 @@ flowchart LR
   Ask -. "declares nothing, carried as authored" .-> Guide["../library/guide.md"]
 ```
 
-*Figure 1. The Target's Declaration Decides Whether a Link Is Bundled.*
+*Figure 1. The Target's Declaration Decides.*
 
 ## In depth
 
@@ -73,7 +71,7 @@ pf -o '[**&lt;folder&gt;**](terms.md#folder)' &#92;
 </pre></big>
 ```
 
-A bundle is read as text, so the run emits the block as its content and never runs it:
+The run emits the block as its content and never runs it:
 
 ```markdown
 pf -o '[<folder>](#folder)' \
@@ -92,7 +90,7 @@ A wrapper spelled any other way is raw HTML: `<pre>` or `<big>` alone, one left 
 
 ### Text that is not a source
 
-A link in a code span, a fenced block or an indented block is not followed, except a diagram's link lines, which [Diagram Links](diagram-links.md) covers. The run infers no dependency from a bare path in prose.
+A link in a code span, a fenced block or an indented block is not followed, except a diagram's link lines ([Diagram Links](diagram-links.md)). The run infers no dependency from a bare path in prose.
 
 ### Why a source is read whole
 
@@ -105,8 +103,8 @@ What a file holds fails the run only where the run needed it, so an unselected s
 | Situation | Code | What to change |
 | --- | --- | --- |
 | An entry reference names a document that declares nothing | `E_TARGET_NOT_FOUND` | Declare `prosiform` in it |
-| The entry, or another target the run must read, is missing or is no regular file | `E_TARGET_NOT_FOUND` | Name an existing document |
-| An entry is an absolute path or a drive path, or carries a scheme or an authority | `E_SOURCE_OUTSIDE_ROOT` | Write a relative path |
+| The entry, or another target the run must read, is missing or no regular file | `E_TARGET_NOT_FOUND` | Name an existing document |
+| An entry is an absolute or drive path, or carries a scheme or an authority | `E_SOURCE_OUTSIDE_ROOT` | Write a relative path |
 | A source's path carries a symbolic link | `E_SOURCE_SYMLINK` | Name the link's target |
 | A source cannot be opened or read | `E_SOURCE_ACCESS` | Check path and permissions |
 | A source changed, disappeared or resolves elsewhere before publication | `E_SOURCE_CHANGED` | Run again once sources stand still |
@@ -116,28 +114,12 @@ What a file holds fails the run only where the run needed it, so an unselected s
 | A footnote, a wiki link or a heading attribute would name a dependency or a section | `E_UNSUPPORTED_CONSTRUCT` | Write an ordinary link or heading |
 | A construct anywhere in an opened file nests deeper than the `nesting` budget | `E_RESOURCE_LIMIT` | Flatten it, or raise the budget |
 
-
-
 ## Contract
 
-Design rules, under [Explicitly linked source structure](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#explicitly-linked-source-structure), [Reference normalization and path identity](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#reference-normalization-and-path-identity), [Source consistency](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#source-consistency), [Markdown and source-heading profile](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#markdown-and-source-heading-profile) and [Validation scope](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-scope), then their [fixtures](../../fixtures/README.md):
+The design states these rules under [Explicitly linked source structure](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#explicitly-linked-source-structure), [Reference normalization and path identity](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#reference-normalization-and-path-identity), [Source consistency](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#source-consistency), [Markdown and source-heading profile](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#markdown-and-source-heading-profile) and [Validation scope](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-scope), held by these [fixtures](../../fixtures/README.md):
 
-- **Declaration:**
-  [an-empty-block-declares](../../fixtures/inclusion/an-empty-block-declares), [no-block-does-not-declare](../../fixtures/inclusion/no-block-does-not-declare), [a-declaring-target-is-bundled](../../fixtures/inclusion/a-declaring-target-is-bundled), [a-silent-target-is-text](../../fixtures/inclusion/a-silent-target-is-text), [a-probe-follows-no-link](../../fixtures/inclusion/a-probe-follows-no-link), [a-link-naming-no-document-is-text](../../fixtures/inclusion/a-link-naming-no-document-is-text), [an-entry-naming-a-silent-document](../../fixtures/inclusion/an-entry-naming-a-silent-document)
-- **Resolution:**
-  [a-target-above-the-writing-directory-is-bundled](../../fixtures/inclusion/a-target-above-the-writing-directory-is-bundled), [a-declaring-target-above-the-working-directory-is-bundled](../../fixtures/inclusion/a-declaring-target-above-the-working-directory-is-bundled), [a-silent-target-above-is-text](../../fixtures/inclusion/a-silent-target-above-is-text), [a-second-reference-to-one-document](../../fixtures/traversal/a-second-reference-to-one-document)
-- **Working directory:**
-  [an-entry-above-the-working-directory](../../fixtures/confinement/an-entry-above-the-working-directory), [root-relative-entry-reference](../../fixtures/normalization/root-relative-entry-reference), [a-drive-path](../../fixtures/normalization/a-drive-path), [a-protocol-relative-url](../../fixtures/normalization/a-protocol-relative-url), [a-root-relative-reference-inside-a-source](../../fixtures/confinement/a-root-relative-reference-inside-a-source), [a-drive-path-inside-a-source](../../fixtures/confinement/a-drive-path-inside-a-source)
-- **Capture:**
-  [a-source-that-changes-during-bundling](../../fixtures/source-consistency/a-source-that-changes-during-bundling), [a-symlinked-source](../../fixtures/confinement/a-symlinked-source), [a-symlinked-directory-below-the-working-directory](../../fixtures/confinement/a-symlinked-directory-below-the-working-directory), [a-path-the-filesystem-cannot-open](../../fixtures/confinement/a-path-the-filesystem-cannot-open)
-- **Profile:**
-  [the-constructs-the-profile-supports](../../fixtures/profile/the-constructs-the-profile-supports), [task-markers-and-typography](../../fixtures/profile/task-markers-and-typography), [source-not-utf8](../../fixtures/profile/source-not-utf8), [markdown-suffixes-in-mixed-case](../../fixtures/profile/markdown-suffixes-in-mixed-case), [entry-suffix-outside-the-profile](../../fixtures/profile/entry-suffix-outside-the-profile), [raw-html-in-selected-content](../../fixtures/profile/raw-html-in-selected-content), [unsupported-construct](../../fixtures/profile/unsupported-construct)
-- **Command blocks:**
-  [a-command-block-is-emitted-as-its-content](../../fixtures/profile/a-command-block-is-emitted-as-its-content), [a-command-block-line-stays-its-paragraphs-text](../../fixtures/profile/a-command-block-line-stays-its-paragraphs-text), [a-command-block-line-opening-with-a-list-number-is-its-text](../../fixtures/profile/a-command-block-line-opening-with-a-list-number-is-its-text), [references-and-emphasis-outside-a-command-block-stay-as-written](../../fixtures/profile/references-and-emphasis-outside-a-command-block-stay-as-written), [a-pre-block-alone-is-raw-html](../../fixtures/profile/a-pre-block-alone-is-raw-html), [a-big-paragraph-alone-is-raw-html](../../fixtures/profile/a-big-paragraph-alone-is-raw-html), [an-unclosed-command-block-is-raw-html](../../fixtures/profile/an-unclosed-command-block-is-raw-html), [a-command-block-with-attributes-is-raw-html](../../fixtures/profile/a-command-block-with-attributes-is-raw-html)
-- **Text that is not a source:**
-  [a-link-in-a-code-example](../../fixtures/traversal/a-link-in-a-code-example), [bare-text-paths](../../fixtures/normalization/bare-text-paths)
-- **Reading whole:**
-  [an-unselected-broken-link](../../fixtures/validation-scope/an-unselected-broken-link), [the-sibling-once-closure-reaches-it](../../fixtures/validation-scope/the-sibling-once-closure-reaches-it), [an-unselected-construct-crosses-a-safety-limit](../../fixtures/file-wide-safety/an-unselected-construct-crosses-a-safety-limit)
+- [an-empty-block-declares](../../fixtures/inclusion/an-empty-block-declares), [no-block-does-not-declare](../../fixtures/inclusion/no-block-does-not-declare), [a-declaring-target-is-bundled](../../fixtures/inclusion/a-declaring-target-is-bundled), [a-silent-target-is-text](../../fixtures/inclusion/a-silent-target-is-text), [a-probe-follows-no-link](../../fixtures/inclusion/a-probe-follows-no-link), [a-link-naming-no-document-is-text](../../fixtures/inclusion/a-link-naming-no-document-is-text), [an-entry-naming-a-silent-document](../../fixtures/inclusion/an-entry-naming-a-silent-document), [a-target-above-the-writing-directory-is-bundled](../../fixtures/inclusion/a-target-above-the-writing-directory-is-bundled), [a-declaring-target-above-the-working-directory-is-bundled](../../fixtures/inclusion/a-declaring-target-above-the-working-directory-is-bundled), [a-silent-target-above-is-text](../../fixtures/inclusion/a-silent-target-above-is-text), [a-second-reference-to-one-document](../../fixtures/traversal/a-second-reference-to-one-document), [an-entry-above-the-working-directory](../../fixtures/confinement/an-entry-above-the-working-directory), [root-relative-entry-reference](../../fixtures/normalization/root-relative-entry-reference), [a-drive-path](../../fixtures/normalization/a-drive-path), [a-protocol-relative-url](../../fixtures/normalization/a-protocol-relative-url), [a-root-relative-reference-inside-a-source](../../fixtures/confinement/a-root-relative-reference-inside-a-source), [a-drive-path-inside-a-source](../../fixtures/confinement/a-drive-path-inside-a-source), [a-source-that-changes-during-bundling](../../fixtures/source-consistency/a-source-that-changes-during-bundling), [a-symlinked-source](../../fixtures/confinement/a-symlinked-source), [a-symlinked-directory-below-the-working-directory](../../fixtures/confinement/a-symlinked-directory-below-the-working-directory), [a-path-the-filesystem-cannot-open](../../fixtures/confinement/a-path-the-filesystem-cannot-open), [the-constructs-the-profile-supports](../../fixtures/profile/the-constructs-the-profile-supports), [task-markers-and-typography](../../fixtures/profile/task-markers-and-typography), [source-not-utf8](../../fixtures/profile/source-not-utf8), [markdown-suffixes-in-mixed-case](../../fixtures/profile/markdown-suffixes-in-mixed-case), [entry-suffix-outside-the-profile](../../fixtures/profile/entry-suffix-outside-the-profile), [raw-html-in-selected-content](../../fixtures/profile/raw-html-in-selected-content), [unsupported-construct](../../fixtures/profile/unsupported-construct), [a-command-block-is-emitted-as-its-content](../../fixtures/profile/a-command-block-is-emitted-as-its-content), [a-command-block-line-stays-its-paragraphs-text](../../fixtures/profile/a-command-block-line-stays-its-paragraphs-text), [a-command-block-line-opening-with-a-list-number-is-its-text](../../fixtures/profile/a-command-block-line-opening-with-a-list-number-is-its-text), [references-and-emphasis-outside-a-command-block-stay-as-written](../../fixtures/profile/references-and-emphasis-outside-a-command-block-stay-as-written), [a-pre-block-alone-is-raw-html](../../fixtures/profile/a-pre-block-alone-is-raw-html), [a-big-paragraph-alone-is-raw-html](../../fixtures/profile/a-big-paragraph-alone-is-raw-html), [an-unclosed-command-block-is-raw-html](../../fixtures/profile/an-unclosed-command-block-is-raw-html), [a-command-block-with-attributes-is-raw-html](../../fixtures/profile/a-command-block-with-attributes-is-raw-html)
+- [a-link-in-a-code-example](../../fixtures/traversal/a-link-in-a-code-example), [bare-text-paths](../../fixtures/normalization/bare-text-paths), [an-unselected-broken-link](../../fixtures/validation-scope/an-unselected-broken-link), [the-sibling-once-closure-reaches-it](../../fixtures/validation-scope/the-sibling-once-closure-reaches-it), [an-unselected-construct-crosses-a-safety-limit](../../fixtures/file-wide-safety/an-unselected-construct-crosses-a-safety-limit)
 
 ## Next
 

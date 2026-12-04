@@ -2,13 +2,13 @@
 
 Every term the contract uses, defined once.
 
-A term means the same in the [design](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md), the acceptance criteria, the fixture corpus and the diagnostics. Each row links the page stating the term's rules in full.
+Each term means the same in the [design](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md), the acceptance criteria, the fixture corpus and the diagnostics. Each row links the page stating the term's rules in full.
 
 The tool is `prosiform`. It bundles; what it produces is a bundle.
 
 ## Day-one terms
 
-[Getting Started](getting-started.md) writes source for source document, link for reference and entry for entry reference.
+[Getting Started](getting-started.md) writes source, link and entry for source document, reference and entry reference.
 
 | Term | Definition | Stated in |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ The tool is `prosiform`. It bundles; what it produces is a bundle.
 | **candidate** | A bundle before it has passed validation. | [Validation](internals/validation.md) |
 | **profile** | The named, versioned Markdown grammar and option set a run declares. | [Sources](writing/sources.md#the-profile) |
 | **ledger** | The YAML record of what one build read, selected and wrote, published as `ledger.yaml` by `--ledger`. | [Ledger](running/ledger.md) |
-| **guide** | What `pf` with no arguments prints: the rules an agent follows a bundle by, which no bundle states. | [Invocation](../invocation.md#guide) |
+| **guide** | What `pf` with no arguments prints: the rules an agent follows a bundle by, stated in no bundle. | [Invocation](../invocation.md#guide) |
 | **run-pf line** | Every bundle's first content beneath its `§ Instructions` heading, telling its reader to run `pf` and follow the guidance it prints. | [Bundles](running/bundles.md#the-bundles-opening) |
 
 ## Sources
@@ -38,7 +38,7 @@ The tool is `prosiform`. It bundles; what it produces is a bundle.
 | --- | --- | --- |
 | **region** | A contiguous span of a source document a run selects: a whole document, or a section. | [Selection](internals/selection.md#consolidation) |
 | **preamble** | Content above a source document's first heading, belonging to no section. | [Hierarchy](writing/hierarchy.md#preamble-groups) |
-| **frontmatter** | A leading delimited YAML block, kept as source metadata and out of Markdown content and dependency discovery. | [Frontmatter](writing/frontmatter.md#the-block) |
+| **frontmatter** | A leading delimited YAML block, validated, kept as source metadata and out of Markdown content and dependency discovery. | [Frontmatter](writing/frontmatter.md#the-block) |
 | **preset** | A named mapping of conversion settings a document declares in `prosiform`, distinct from the profile. | [Presets](writing/presets.md) |
 | **alternative** | A preset holding `choice`, one member of a local choice group. | [Choices](writing/choices.md#choice-groups) |
 | **local choice group** | The exclusive set of alternatives one document declares: the unnamed group its string choices share, or one a `choice` mapping names. | [Choices](writing/choices.md#choice-groups) |
@@ -68,13 +68,13 @@ The [two-axis example](../example/local-choice-groups/README.md) shows independe
 | **dispatch-set sub-section** | The section a bundle generates for a set of two or more distinct effective selections, headed `⫽ Dispatch Set`, listing each as a bare `⇉` link to its bundle file. | [Dispatch](writing/dispatch.md#dispatch-sets) |
 | **arrow** | A scalar stating no operation, which the run refuses as a link's whole label. | [Operators](writing/operators.md#arrow-labels) |
 | **composition directive** | A link opening with `↳`, alone or as `¬↳`, which places the section it names beneath the section writing it. | [Composition](writing/composition.md) |
-| **dispatch depth** | Dispatch hops along one chain of bundles, counted from the run's entry. | [Dispatch](writing/dispatch.md#depth-and-cycles) |
+| **dispatch depth** | Hops along one chain of bundles, counted from the run's entry. | [Dispatch](writing/dispatch.md#depth-and-cycles) |
 | **closure** | Every declaring target reachable from the entry reference through the references selected content carries. | [Selection](internals/selection.md#closure) |
 | **expansion depth** | Link hops from the nearest entry reference to a target, along its shortest path. | [Invocation](../invocation.md#budgets) |
 | **substitution mapping** | The effective reference-to-substitute pairs from writer-local declarations and the entry's captured configuration and trial layers. | [Substitution](writing/substitution.md#lookup-order) |
 | **substitute** | The target a substitution mapping names: the target outright, not an overlay of its bytes. | [Substitution](writing/substitution.md) |
 | **pick token** | A bare `?` or named `?group` title token requesting choices of relevant unfixed local groups. | [Choices](writing/choices.md#the-pick-token) |
-| **resource** | A reference the bundle carries as authored text and never opens: an image, a remote address, any other link naming no local Markdown document. | [References](writing/references.md#what-is-carried-as-text) |
+| **resource** | A reference the bundle carries as authored text and never opens, rebases or resolves: an image, a remote address, any other link naming no local Markdown document. | [References](writing/references.md#what-is-carried-as-text) |
 
 ## Selection and arrangement
 
@@ -85,7 +85,7 @@ The [two-axis example](../example/local-choice-groups/README.md) shows independe
 | **structural ancestor** | A heading emitted with no body, keeping the outline of a partial selection. | [Selection](internals/selection.md#structural-ancestors) |
 | **group** | A layout group, one division of the bundle: one source document, or the contributing documents declaring the same group identity and depth. | [Hierarchy](writing/hierarchy.md) |
 | **file heading** | The top-level heading a bundle generates for a source document keeping its individual file group, carrying its title or, absent one, its path in title case. | [Hierarchy](writing/hierarchy.md#the-basics) |
-| **placement order** | The order a bundle arranges its sources in: each at the first reference naming it, read from the entry reference on. | [Selection](internals/selection.md#placement-order) |
+| **placement order** | Where a bundle stands each source: at the first reference naming it, read from the entry reference on. | [Selection](internals/selection.md#placement-order) |
 | **grouping rule** | The `group` pair of a source document's preset, pairing a group identity with its grouping depth. | [Hierarchy](writing/hierarchy.md) |
 | **member** | A contributing source document whose metadata declares a named group. | [Hierarchy](writing/hierarchy.md#member-names) |
 | **variant** | One of several same-named sections a merged group draws from different documents, emitted under one shared heading with a subheading per source document. | [Hierarchy](writing/hierarchy.md) |
@@ -93,7 +93,7 @@ The [two-axis example](../example/local-choice-groups/README.md) shows independe
 | **scope** | A composition scope: the section holding a composition directive, at the heading the bundle emits for it. | [Composition](writing/composition.md#where-it-lands) |
 | **destination section** | The section a scope gains, one level below it, for each heading title its directives' targets carry. | [Composition](writing/composition.md#where-it-lands) |
 | **contribution** | What one composition directive places in its destination section: a heading naming the target's immediate parent, then the target's body and subsections. | [Composition](writing/composition.md#where-it-lands) |
-| **title case** | The spelling of every heading the bundle generates: each word capitalized, every separator kept. | [Hierarchy](writing/hierarchy.md#title-case) |
+| **title case** | Every generated heading's spelling: each word capitalized, every separator kept. | [Hierarchy](writing/hierarchy.md#title-case) |
 
 ## Addressing
 

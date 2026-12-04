@@ -2,22 +2,17 @@
 
 How a link finds its heading once the heading stands in a bundle.
 
-Copying a section into a bundle breaks every link that pointed at it. So the run names every heading in the bundle, and repoints each link at the name of what it reached: a [**destination**](../glossary.md#addressing).
+Copying a section into a bundle breaks every link to it. So the run names every heading in the bundle, and repoints each link at the name of what it reached: a [**destination**](../glossary.md#addressing).
 
 ## The destination
 
 A destination is a fragment of the bundle, not of its source, so it is assigned over the whole bundle and not file by file. It is the [**slug**](../glossary.md#addressing) a renderer derives from the heading's text, with a counter where two headings share one.
 
-A heading whose text is unique in the bundle needs no qualification, and a reference from one source's division to another is spelled like a reference within one. Two documents with the same heading text show the counter:
+A reference from one source's division to another is spelled like a reference within one. Two documents with the same heading text show the counter:
 
-![SKILL.md, a/guide.md and b/guide.md on the left. On the right, the bundle: Entry linking to #procedure and #procedure-1, then two Guide headings each with a Procedure section.](../images/destinations.svg)
+![Three sources beside the bundle: Entry linking to #procedure and #procedure-1, then two Guide headings each with a Procedure section.](../images/destinations.svg)
 
-*Both links still reach the section they named, the second through the ordinal `1`.*
-
-```text
-#heading-slug        a heading whose slug is unique in the bundle
-#heading-slug-1      the second heading in the bundle to carry that slug
-```
+*Both links reach the section they named, the second through the ordinal `1`.*
 
 The bundle adds no HTML elements and no identifiers to mark a destination: a renderer indexes the headings it already emits.
 
@@ -27,21 +22,9 @@ The bundle adds no HTML elements and no identifiers to mark a destination: a ren
 
 Headings are walked in bundle order, and each takes its slug. A heading whose slug an earlier heading carries takes the slug and an [**ordinal**](../glossary.md#addressing), whatever its heading level. Ordinals count from one and pass over any already in use.
 
-The walk covers every heading the bundle emits:
+The walk covers every heading the bundle emits: the [`§ Instructions` heading](../running/bundles.md#the-bundles-opening), file headings, a merged layout group's headings, structural ancestors, selected source headings, headings inside a retained container, dispatch-set sub-sections, and composition's destination sections and contribution headings.
 
-- the `§ Instructions` heading every bundle opens on, which [Bundles](../running/bundles.md#the-bundles-opening) states
-- file headings, and a merged layout group's headings
-- structural ancestors and selected source headings
-- headings inside a retained container
-- dispatch-set sub-sections
-- composition's destination sections and contribution headings
-
-The opening heading is the first of the walk, so it takes the destination `#§-instructions` in every bundle. The run-pf line beneath it is a paragraph, so the walk passes over it.
-
-- **A heading reading `Instructions`.**
-  Its slug differs from the opening heading's, so a link to it is rewritten to `#instructions`.
-- **A heading reading `§ Instructions`.**
-  It is the second heading to carry that slug, so a link to it is rewritten to `#§-instructions-1`.
+The opening heading is the first of the walk, so it takes the destination `#§-instructions` in every bundle, and the run-pf line beneath it is a paragraph the walk passes over. A link to a source heading reading `Instructions` is rewritten to `#instructions`. A link to one reading `§ Instructions`, the second to carry that slug, is rewritten to `#§-instructions-1`.
 
 ```mermaid
 flowchart TD
@@ -51,15 +34,13 @@ flowchart TD
   C --> D["## Run → #run-2"]
 ```
 
-*Figure 1. Each Repeat Takes the Next Ordinal, Whatever Its Heading Level.*
-
-In a source, an edit elsewhere changes how many similar headings precede a target, so a stored ordinal silently repoints. A bundle's ordinals are assigned and checked in one run.
+*Figure 1. Each Repeat Takes the Next Ordinal.*
 
 Fixtures: [two targets sharing a slug](../../fixtures/rewriting/two-targets-sharing-a-slug), [a heading a container carries](../../fixtures/destinations/a-heading-a-container-carries) and [collision with a natural suffix](../../fixtures/headings/collision-with-a-natural-suffix).
 
 ## Source fragments
 
-A fragment is resolved against the original document, before anything is arranged, so a destination follows from source identity, not from traversal order.
+A fragment is resolved against the original document before anything is arranged, so a destination follows from source identity, not traversal order.
 
 A source heading's own fragment is the slug its visible text produces. Nothing numbers two headings of one source apart, so the run refuses a fragment naming a slug two of them produce, and the author retitles one. [References](../writing/references.md#what-is-refused) carries its code.
 
@@ -79,7 +60,7 @@ Design rule: [Source-heading resolution](https://github.com/m2ux/prosiform/blob/
 
 Reference-style links resolve against their own source's definitions alone: `[runner]` in one document stays literal even if another document defines it.
 
-Selected content's reference-style uses are converted to inline links, and every definition is removed from the emitted content, the unused ones too. A definition left behind would be an edge validation does not account for.
+Selected content's reference-style uses are converted to inline links, and every definition is removed from the emitted content, the unused ones too.
 
 Design rule: [Source-local reference interpretation](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#source-local-reference-interpretation). Fixtures: [a reference-style link](../../fixtures/rewriting/a-reference-style-link), [an unused definition is removed](../../fixtures/reference/an-unused-definition-is-removed) and [a bracket another source defines](../../fixtures/literal-bracket/a-bracket-another-source-defines).
 
@@ -89,4 +70,4 @@ Four [**invariants**](../glossary.md#checking-and-delivery) read the map that as
 
 ## Next
 
-[Validation](validation.md) states the checks a run holds its output to.
+[Validation](validation.md): the checks a run holds its output to.
