@@ -137,7 +137,9 @@ def test_a_page_the_index_reaches_through_another_is_reachable(tmp_path: Path) -
     pages = tree(
         tmp_path,
         {
-            "README.md": "Start at [one](writing/one.md#the-basics).\n",
+            "README.md": (
+                "Start at [one][start].\n\n[start]: writing/one.md#the-basics\n"
+            ),
             "writing/one.md": "Then [two](../running/two.md).\n",
             "running/two.md": "Back to [the index](../README.md).\n",
         },
@@ -149,7 +151,9 @@ def test_a_page_no_link_reaches_is_unreachable(tmp_path: Path) -> None:
     pages = tree(
         tmp_path,
         {
-            "README.md": "Start at [one](one.md), not at `[two](two.md)`.\n",
+            "README.md": (
+                "Start at [one](one.md), not at `[two](two.md)`.\n\n[unused]: two.md\n"
+            ),
             "one.md": "A page linking nothing.\n",
             "two.md": "A page linking [one](one.md).\n",
         },

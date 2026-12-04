@@ -21,9 +21,9 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import unquote
 
 from documents import ROOT, documents, rows, strip_literal, unread
-from links import references
 from markdown_it import MarkdownIt
 from markdown_it.token import Token
 from vocabulary import DESIGN_LINK, design_reference
@@ -211,13 +211,19 @@ def stray_revisions(name: str, text: str, pinned: str) -> list[str]:
 
 
 def linked(page: Path, pages: set[Path]) -> set[Path]:
-    """The pages among those one page links by a relative path."""
+    """The pages named by rendered Markdown links with relative paths."""
     found: set[Path] = set()
-    for reference in references(page.read_text(encoding="utf-8")):
-        path = reference.partition("#")[0]
+    targets = (
+        str(child.attrGet("href") or "")
+        for token in READER.parse(page.read_text(encoding="utf-8"))
+        for child in token.children or ()
+        if child.type == "link_open"
+    )
+    for reference in targets:
+        path = reference.partition("#")[0].partition("?")[0]
         if not path or SCHEME.match(path):
             continue
-        target = (page.parent / path).resolve()
+        target = (page.parent / unquote(path)).resolve()
         if target in pages:
             found.add(target)
     return found
