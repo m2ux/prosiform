@@ -59,12 +59,20 @@ def git(*arguments: str) -> str:
 
 
 def checked_run(
-    repository: str, commit: str, tag: str = "", *, receipt_url: str | None = None
+    repository: str,
+    commit: str,
+    tag: str = "",
+    *,
+    maintenance_branch: str | None = None,
+    receipt_url: str | None = None,
 ) -> str:
-    """Require passing Checks on the exact main push or candidate branch dispatch."""
+    """Require passing Checks on the exact push to main or release dispatch."""
     candidate = candidate_version(tag) is not None
-    branch = f"release/{tag.removeprefix('python/')}" if candidate else "main"
-    event = "workflow_dispatch" if candidate else "push"
+    branch = maintenance_branch or "main"
+    if candidate:
+        branch = f"release/{tag.removeprefix('python/')}"
+    dispatch = candidate or maintenance_branch is not None
+    event = "workflow_dispatch" if dispatch else "push"
     query = urlencode({"event": event, "branch": branch, "head_sha": commit})
     runs = [
         entry
@@ -87,17 +95,17 @@ def checked_run(
         or latest["conclusion"] != "success"
     ):
         raise Refused(f"the latest Checks run for {branch} at {commit} has not passed")
-    if candidate:
-        require_candidate_corpus(repository, commit, latest)
+    if dispatch:
+        require_dispatch_corpus(repository, commit, latest)
         if receipt_url is not None and receipt_url != latest["html_url"]:
             receipts = [run for run in runs if run["html_url"] == receipt_url]
             if len(receipts) != 1:
-                raise Refused("the candidate Checks receipt does not name its dispatch")
-            require_candidate_corpus(repository, commit, receipts[0])
+                raise Refused("the Checks receipt does not name its dispatch")
+            require_dispatch_corpus(repository, commit, receipts[0])
     return str(latest["html_url"])
 
 
-def require_candidate_corpus(repository: str, commit: str, run: Record) -> None:
+def require_dispatch_corpus(repository: str, commit: str, run: Record) -> None:
     """Confirm the selected dispatch attempt actually ran the corpus-bearing check."""
     jobs = records(
         f"repos/{repository}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs",
@@ -120,9 +128,7 @@ def require_candidate_corpus(repository: str, commit: str, run: Record) -> None:
             for job in jobs
         )
     ):
-        raise Refused(
-            "candidate Checks receipt is missing a successful Run the checks step"
-        )
+        raise Refused("Checks receipt is missing a successful Run the checks step")
 
 
 def version(tag: str) -> Version | None:
@@ -134,8 +140,10 @@ def version(tag: str) -> Version | None:
     return int(major), int(minor), int(patch)
 
 
-def previous_tag(tag: str, releases: list[Record], tags: list[str]) -> str | None:
-    """Prefer a lower published stable release and fall back to a lower Git tag."""
+def previous_tag(
+    tag: str, releases: list[Record], tags: list[str], *, same_line: bool = False
+) -> str | None:
+    """Prefer a lower published stable release, limited to the line when selected."""
     candidate = candidate_version(tag)
     current = version(
         tag if candidate is None else f"python/v{candidate.partition('rc')[0]}"
@@ -152,7 +160,9 @@ def previous_tag(tag: str, releases: list[Record], tags: list[str]) -> str | Non
             (
                 (number, name)
                 for name in candidates
-                if (number := version(name)) is not None and number < current
+                if (number := version(name)) is not None
+                and number < current
+                and (not same_line or number[:2] == current[:2])
             ),
             default=None,
         )
@@ -162,18 +172,77 @@ def previous_tag(tag: str, releases: list[Record], tags: list[str]) -> str | Non
 
 
 def merged_release_pr(repository: str, tag: str, commit: str) -> Record:
-    """Find the release PR merged into main at the tagged commit."""
+    """Find the canonical release PR merged at the tagged commit into its line."""
+    number = version(tag)
+    if number is None:
+        raise Refused(f"{tag} is not a stable Python release tag")
+    head = f"release/{tag.removeprefix('python/')}"
+    owner = repository.partition("/")[0]
+    query = urlencode({"state": "closed", "head": f"{owner}:{head}", "per_page": 100})
     matches = [
         pull
-        for pull in records(f"repos/{repository}/commits/{commit}/pulls?per_page=100")
+        for pull in records(f"repos/{repository}/pulls?{query}")
         if pull["merged_at"]
-        and pull["base"]["ref"] == "main"
-        and pull["head"]["ref"] == f"release/{tag.removeprefix('python/')}"
+        and pull["base"]["ref"] in ("main", f"maintenance/v{number[0]}.{number[1]}")
+        and pull["head"]["ref"] == head
+        and (pull["head"]["repo"] or {}).get("full_name") == repository
         and pull["merge_commit_sha"] == commit
     ]
     if len(matches) != 1:
         raise Refused(f"expected one release PR for {tag} merged at {commit}")
     return matches[0]
+
+
+def maintenance_baseline(
+    repository: str, tag: str, commit: str, releases: list[Record]
+) -> str:
+    """Require an older stable line and its comparison tag's first-parent corpus."""
+    current = version(tag)
+    if current is None or not any(
+        number[:2] > current[:2]
+        for other in releases
+        if not other["draft"]
+        and not other["prerelease"]
+        and (number := version(other["tag_name"])) is not None
+    ):
+        raise Refused("maintenance publication requires a newer published stable line")
+    inherited = git("tag", "--merged", commit, "--list", "python/*").splitlines()
+    if any(
+        number[:2] > current[:2]
+        for name in inherited
+        if (number := version(name)) is not None
+    ):
+        raise Refused("the tagged merge inherits a newer stable line")
+    baseline = previous_tag(
+        tag, releases, git("tag", "--list", "python/*").splitlines(), same_line=True
+    )
+    if baseline is None:
+        raise Refused(f"{tag} has no lower stable tag on its maintenance line")
+    baseline_commit = git("rev-parse", f"refs/tags/{baseline}^{{commit}}")
+    verify_refs(repository, baseline, "", baseline_commit)
+    if (
+        baseline_commit
+        not in git("rev-list", "--first-parent", commit).splitlines()[1:]
+    ):
+        raise Refused(
+            f"{baseline} is absent from the tagged merge's first-parent history"
+        )
+    fixtures = git("rev-parse", f"{commit}:fixtures")
+    if fixtures != git("rev-parse", f"{baseline_commit}:fixtures"):
+        raise Refused(f"the tagged merge must preserve the fixtures tree of {baseline}")
+    return baseline
+
+
+def check_publication(repository: str, commit: str, tag: str) -> str:
+    """Check the tagged release's PR, maintenance baseline and exact Checks run."""
+    branch = None
+    if tag and candidate_version(tag) is None:
+        target = merged_release_pr(repository, tag, commit)["base"]["ref"]
+        if target != "main":
+            branch = target
+            releases = records(f"repos/{repository}/releases?per_page=100")
+            maintenance_baseline(repository, tag, commit, releases)
+    return checked_run(repository, commit, tag, maintenance_branch=branch)
 
 
 def release_binding(repository: str, contract: str, commit: str) -> tuple[str, str]:
@@ -237,6 +306,19 @@ def candidate_notes(tag: str) -> str:
     return notes
 
 
+def comparison(repository: str, baseline: str, tag: str) -> str:
+    """Link the release's change range to its comparison tag."""
+    return (
+        f"Changes since [`{baseline}`]"
+        f"(https://github.com/{repository}/compare/{baseline}...{tag})"
+    )
+
+
+def maintenance_corpus(repository: str, commit: str) -> str:
+    """Link the affected fixture corpus at the exact maintenance merge."""
+    return f"Maintenance corpus: [fixtures](https://github.com/{repository}/tree/{commit}/fixtures)"
+
+
 def release_notes(
     repository: str,
     pull: Record | None,
@@ -245,6 +327,8 @@ def release_notes(
     contract: str,
     commit: str,
     baseline: str | None,
+    *,
+    maintenance: bool,
 ) -> str:
     """Put the release links and install instructions before the authored Markdown."""
     validation = f"[Checks]({checks_url})"
@@ -260,10 +344,10 @@ def release_notes(
         *release_binding(repository, contract, commit),
         f"Validation: {validation}",
     ]
+    if maintenance:
+        result.append(maintenance_corpus(repository, commit))
     if baseline:
-        result.append(
-            f"Changes since [`{baseline}`]({repository_url}/compare/{baseline}...{tag})"
-        )
+        result.append(comparison(repository, baseline, tag))
     result.extend(
         (
             "",
@@ -290,7 +374,7 @@ def freeze_notes(body: str) -> str:
     return f"{body}{NOTES_MARKER}{digest} -->\n"
 
 
-def draft_notes(release: Record, tag: str, binding: tuple[str, str]) -> str:
+def draft_notes(release: Record, tag: str, binding: tuple[str, ...]) -> str:
     """Read the generated snapshot from a draft bound to the selected release."""
     notes: str = release["body"] or ""
     body, _, _ = notes.rpartition(NOTES_MARKER)
@@ -305,14 +389,19 @@ def draft_notes(release: Record, tag: str, binding: tuple[str, str]) -> str:
     return notes
 
 
-def candidate_receipt(notes: str) -> str:
-    """Read the Checks receipt in the generated preamble of a candidate draft."""
+def dispatch_receipt(notes: str, pull: Record | None) -> str:
+    """Read the dispatch receipt bound to the preamble and any release PR."""
     line = notes.splitlines()[2:3]
+    validation = "Validation: "
+    if pull is not None:
+        validation += f"[release PR]({pull['html_url']}) and "
     match = (
-        re.fullmatch(r"Validation: \[Checks\]\(([^)]+)\)", line[0]) if line else None
+        re.fullmatch(re.escape(validation) + r"\[Checks\]\(([^)]+)\)", line[0])
+        if line
+        else None
     )
     if match is None:
-        raise Refused("the candidate release notes are missing the Checks receipt")
+        raise Refused("the release notes are missing the Checks receipt")
     return match[1]
 
 
@@ -381,7 +470,7 @@ def verify_published(
     endpoint: str,
     release: Record,
     tag: str,
-    binding: tuple[str, str],
+    binding: tuple[str, ...],
     expected: dict[str, str],
 ) -> str:
     """Read back the published release's identity, source, contract and assets."""
@@ -422,25 +511,46 @@ def publish(
         release["prerelease"] != candidate for release in matches
     ):
         raise Refused(f"{tag} does not identify a unique release of the expected kind")
-    binding = release_binding(repository, contract, commit)
+    pull = None if candidate else merged_release_pr(repository, tag, commit)
+    branch = pull["base"]["ref"] if pull is not None else None
+    maintenance = branch is not None and branch != "main"
+    maintenance_branch = branch if maintenance else None
+    dispatch = candidate or maintenance
+    baseline = (
+        maintenance_baseline(repository, tag, commit, releases) if maintenance else None
+    )
+    binding: tuple[str, ...] = release_binding(repository, contract, commit)
+    if baseline is not None:
+        binding = (
+            *binding,
+            maintenance_corpus(repository, commit),
+            comparison(repository, baseline, tag),
+        )
     release = matches[0] if matches else None
     if release is not None and not release["draft"]:
-        if candidate:
+        if dispatch:
             checked_run(
                 repository,
                 commit,
                 tag,
-                receipt_url=candidate_receipt(release["body"] or ""),
+                maintenance_branch=maintenance_branch,
+                receipt_url=dispatch_receipt(release["body"] or "", pull),
             )
         return verify_published(endpoint, release, tag, binding, expected)
 
     if release is None:
-        baseline = previous_tag(
-            tag, releases, git("tag", "--list", "python/*").splitlines()
-        )
-        if candidate:
-            checked_run(repository, commit, tag, receipt_url=checks_url)
-        pull = None if candidate else merged_release_pr(repository, tag, commit)
+        if baseline is None:
+            baseline = previous_tag(
+                tag, releases, git("tag", "--list", "python/*").splitlines()
+            )
+        if dispatch:
+            checked_run(
+                repository,
+                commit,
+                tag,
+                maintenance_branch=maintenance_branch,
+                receipt_url=checks_url,
+            )
         notes = freeze_notes(
             release_notes(
                 repository,
@@ -450,6 +560,7 @@ def publish(
                 contract,
                 commit,
                 baseline,
+                maintenance=maintenance,
             )
         )
         release = api(
@@ -461,15 +572,22 @@ def publish(
                 "name": tag,
                 "body": notes,
                 "draft": True,
-                **({"prerelease": True, "make_latest": "false"} if candidate else {}),
+                **({"prerelease": True} if candidate else {}),
+                **({"make_latest": "false"} if dispatch else {}),
             },
         )
         if release["body"] != notes:
             raise Refused("the saved draft differs from the generated release notes")
     notes = draft_notes(release, tag, binding)
-    receipt = candidate_receipt(notes) if candidate else None
+    receipt = dispatch_receipt(notes, pull) if dispatch else None
     if receipt is not None:
-        checked_run(repository, commit, tag, receipt_url=receipt)
+        checked_run(
+            repository,
+            commit,
+            tag,
+            maintenance_branch=maintenance_branch,
+            receipt_url=receipt,
+        )
     for name in missing_assets(endpoint, release, expected):
         gh("release", "upload", tag, str(folder / name), "--repo", repository)
     if missing_assets(endpoint, release, expected):
@@ -484,18 +602,30 @@ def publish(
         for draft in releases
     ):
         raise Refused("the release draft changed identity before promotion")
-    latest = current is not None and not any(
-        number > current
-        for other in releases
-        if not other["draft"]
-        and not other["prerelease"]
-        and (number := version(other["tag_name"]))
+    if (
+        maintenance
+        and maintenance_baseline(repository, tag, commit, releases) != baseline
+    ):
+        raise Refused("the maintenance baseline changed before promotion")
+    latest = (
+        not maintenance
+        and current is not None
+        and not any(
+            number > current
+            for other in releases
+            if not other["draft"]
+            and not other["prerelease"]
+            and (number := version(other["tag_name"]))
+        )
     )
     identity = f"{endpoint}/{release['id']}"
-    if candidate:
-        checked_run(repository, commit, tag, receipt_url=receipt)
-    else:
-        checked_run(repository, commit)
+    checked_run(
+        repository,
+        commit,
+        tag,
+        maintenance_branch=maintenance_branch,
+        receipt_url=receipt,
+    )
     api(
         identity,
         method="PATCH",
@@ -526,7 +656,9 @@ def main() -> int:
     options = parser.parse_args()
     try:
         if options.step == "check":
-            print(checked_run(options.repository, options.commit, options.tag or ""))
+            print(
+                check_publication(options.repository, options.commit, options.tag or "")
+            )
         elif all((options.tag, options.checks_url, options.assets)):
             print(
                 publish(
