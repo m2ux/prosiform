@@ -1,4 +1,4 @@
-"""Hold stable publication to its CI evidence and the verified package bytes."""
+"""Hold release publication to its CI evidence and the verified package bytes."""
 
 from pathlib import Path
 from typing import Any
@@ -13,8 +13,11 @@ REPO = "example/prosiform"
 TAG = "python/v0.40.1"
 CANDIDATE = "python/v0.40.1-rc.2"
 CANDIDATE_BRANCH = "release/v0.40.1-rc.2"
+MAINTENANCE_BRANCH = "maintenance/v0.40"
+BASELINE = "python/v0.40.0"
 CONTRACT = "contract/v0.40.1"
 COMMIT = "a" * 40
+BASELINE_COMMIT = "c" * 40
 CHECKS = "https://github.com/example/prosiform/actions/runs/1"
 WHEEL = "prosiform-0.40.1-py3-none-any.whl"
 DEB = "prosiform_0.40.1-1_all.deb"
@@ -39,10 +42,18 @@ def test_workflow_writes_only_after_package_smokes_and_tag_gate() -> None:
     assert gate["if"] == publish["if"]
     assert publish["if"] == "github.event_name == 'push' && github.ref_type == 'tag'"
     assert publish["needs"] == ["build", "smoke", "debian-smoke"]
-    assert build["permissions"] == {"actions": "read", "contents": "read"}
+    assert build["permissions"] == {
+        "actions": "read",
+        "contents": "read",
+        "pull-requests": "read",
+    }
     assert "permissions" not in smoke
     assert "permissions" not in debian_smoke
-    assert publish["permissions"] == {"actions": "read", "contents": "write"}
+    assert publish["permissions"] == {
+        "actions": "read",
+        "contents": "write",
+        "pull-requests": "read",
+    }
     assert publish["concurrency"] == {"group": "python-release-publish", "queue": "max"}
     assert set(smoke["strategy"]["matrix"]["os"]) == {"ubuntu-latest", "macos-15-intel"}
     assert set(debian_smoke["strategy"]["matrix"]["image"]) == {
@@ -141,6 +152,16 @@ def test_previous_tag_uses_published_numeric_stable_versions() -> None:
     ) == ("python/v0.40.0")
 
 
+def test_maintenance_prefers_a_published_baseline_on_its_own_line() -> None:
+    tag = "python/v0.40.10"
+    published = [tag_release("python/v0.39.12"), tag_release("python/v0.41.0")]
+    tags = ["python/v0.40.8", "python/v0.40.9", tag]
+    assert release.previous_tag(tag, published, tags, same_line=True) == tags[1]
+    assert release.previous_tag(tag, published, tags[-1:], same_line=True) is None
+    published.append(tag_release(tags[0]))
+    assert release.previous_tag(tag, published, tags, same_line=True) == tags[0]
+
+
 @pytest.fixture
 def package_folder(tmp_path: Path, request: pytest.FixtureRequest) -> Path:
     """An artifact download with two packages and a shared manifest."""
@@ -160,29 +181,40 @@ class GitHub:
     """The tag, release PR, draft, and assets observed through GitHub."""
 
     def __init__(
-        self, monkeypatch: pytest.MonkeyPatch, folder: Path, tag: str = TAG
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        folder: Path,
+        tag: str = TAG,
+        *,
+        branch: str = "main",
     ) -> None:
         self.folder = folder
         self.tag = tag
         self.contract = "" if tag == CANDIDATE else CONTRACT
         self.deb = release.package_names(tag)[1]
+        self.branch = CANDIDATE_BRANCH if tag == CANDIDATE else branch
+        self.event = "push" if self.branch == "main" else "workflow_dispatch"
         self.release: release.Record | None = None
         self.assets: dict[str, str] = {}
         self.starter: set[str] = set()
         self.uploads: list[str] = []
         self.promotions: list[str] = []
         self.other_releases: list[release.Record] = []
-        self.checks_runs = [
-            check_run(head_branch=CANDIDATE_BRANCH, event="workflow_dispatch")
-            if tag == CANDIDATE
-            else check_run()
-        ]
+        self.checks_runs = [check_run(head_branch=self.branch, event=self.event)]
         self.checks_attempts: list[str] = []
         self.corpus_result = "success"
+        self.first_parents = [COMMIT, BASELINE_COMMIT]
+        self.fixtures = "fixtures-tree"
+        self.tags = BASELINE
+        self.merged_tags = BASELINE
         self.pull_notes = "Highlights.\n### Upgrade\nUse the new wheel."
         self.pull_reads = 0
+        self.pull_head = {"ref": "release/v0.40.1", "repo": {"full_name": REPO}}
+        self.pull_base = branch
+        self.pull_commit = COMMIT
         self.interrupt = False
         self.moved = False
+        self.baseline_moved = False
         monkeypatch.setattr(release, "api", self.api)
         monkeypatch.setattr(release, "records", self.records)
         monkeypatch.setattr(release, "gh", self.upload)
@@ -191,15 +223,28 @@ class GitHub:
     def git(self, command: str, *arguments: str) -> str:
         """Return Git evidence for the checkout under test."""
         if command == "tag":
-            return "python/v0.40.0"
+            if arguments == ("--merged", COMMIT, "--list", "python/*"):
+                return self.merged_tags
+            assert arguments == ("--list", "python/*")
+            return self.tags
         if command == "for-each-ref":
             assert arguments == (
                 "--format=%00%(contents)%00%(contents:signature)",
                 f"refs/tags/{CANDIDATE}",
             )
             return "\0- Test the wheel.\n- Test the Debian package.\n\0"
+        if command == "rev-list":
+            assert arguments == ("--first-parent", COMMIT)
+            return "\n".join(self.first_parents)
         assert command == "rev-parse"
-        return COMMIT if arguments[0].endswith("^{commit}") else "b" * 40
+        ref = arguments[0]
+        if ref == f"refs/tags/{BASELINE}^{{commit}}":
+            return BASELINE_COMMIT
+        if ref == f"{BASELINE_COMMIT}:fixtures":
+            return "fixtures-tree"
+        if ref == f"{COMMIT}:fixtures":
+            return self.fixtures
+        return COMMIT if ref.endswith("^{commit}") else "b" * 40
 
     def records(self, endpoint: str, items: str = ".[]") -> list[release.Record]:
         """Return the current states of CI, the PR, release and assets."""
@@ -207,8 +252,8 @@ class GitHub:
             path = urlsplit(endpoint)
             assert path.path == f"repos/{REPO}/actions/workflows/checks.yml/runs"
             assert parse_qs(path.query) == {
-                "event": ["workflow_dispatch" if self.tag == CANDIDATE else "push"],
-                "branch": [CANDIDATE_BRANCH if self.tag == CANDIDATE else "main"],
+                "event": [self.event],
+                "branch": [self.branch],
                 "head_sha": [COMMIT],
             }
             return self.checks_runs
@@ -240,14 +285,20 @@ class GitHub:
                 }
                 for name, digest in self.assets.items()
             ]
-        assert endpoint.endswith(f"/commits/{COMMIT}/pulls?per_page=100")
+        path = urlsplit(endpoint)
+        assert path.path == f"repos/{REPO}/pulls"
+        assert parse_qs(path.query) == {
+            "state": ["closed"],
+            "head": ["example:release/v0.40.1"],
+            "per_page": ["100"],
+        }
         self.pull_reads += 1
         return [
             {
                 "merged_at": "2026-12-04T14:00:00Z",
-                "base": {"ref": "main"},
-                "head": {"ref": "release/v0.40.1"},
-                "merge_commit_sha": COMMIT,
+                "base": {"ref": self.pull_base},
+                "head": self.pull_head,
+                "merge_commit_sha": self.pull_commit,
                 "html_url": "https://github.com/example/prosiform/pull/1",
                 "body": f"## Release notes\n{self.pull_notes}\n\n"
                 "## Test Plan\nInternal tests.",
@@ -259,7 +310,10 @@ class GitHub:
     ) -> release.Record:
         """Model a draft that becomes public only with the verified asset set."""
         if "/git/ref/tags/" in endpoint:
-            return {"object": {"type": "tag", "sha": ("c" if self.moved else "b") * 40}}
+            moved = self.moved or (
+                endpoint.endswith(f"/tags/{BASELINE}") and self.baseline_moved
+            )
+            return {"object": {"type": "tag", "sha": ("c" if moved else "b") * 40}}
         if method == "POST":
             assert data is not None and data["draft"]
             assert endpoint == ENDPOINT and self.release is None
@@ -315,7 +369,7 @@ def test_publication_resumes_a_partial_draft_then_only_verifies_a_rerun(
     assert github.publish() == URL
     assert github.promotions == ["true"]
     assert "Highlights.\n### Upgrade\nUse the new wheel." in github.release["body"]
-    assert github.pull_reads == 1
+    assert github.pull_reads == 2
     assert "Internal tests" not in github.release["body"]
     assert f"/tree/{CONTRACT}" in github.release["body"]
     assert f"/compare/python/v0.40.0...{TAG}" in github.release["body"]
@@ -660,3 +714,108 @@ def test_candidate_refuses_a_stable_draft_with_its_tag(
     with pytest.raises(release.Refused, match="expected kind"):
         github.publish()
     assert github.uploads == []
+
+
+@pytest.fixture
+def maintenance(monkeypatch: pytest.MonkeyPatch, package_folder: Path) -> GitHub:
+    """An older line with a tagged baseline and a newer public stable release."""
+    github = GitHub(monkeypatch, package_folder, branch=MAINTENANCE_BRANCH)
+    github.other_releases.extend(
+        [
+            {"id": 2, **tag_release("python/v0.41.0")},
+            {"id": 3, **tag_release("python/v0.39.0")},
+        ]
+    )
+    return github
+
+
+def test_maintenance_publishes_verified_packages_and_keeps_latest(
+    maintenance: GitHub,
+) -> None:
+    assert release.check_publication(REPO, COMMIT, TAG) == CHECKS
+    assert maintenance.publish() == URL
+    assert maintenance.release is not None
+    assert not maintenance.release["draft"] and not maintenance.release["prerelease"]
+    assert maintenance.promotions == ["false"]
+    assert maintenance.uploads == UPLOADS
+    assert set(maintenance.checks_attempts) == {
+        f"repos/{REPO}/actions/runs/1/attempts/1/jobs"
+    }
+    body = maintenance.release["body"]
+    assert f"/compare/{BASELINE}...{TAG}" in body
+    assert f"/tree/{COMMIT}/fixtures" in body and CHECKS in body
+    assert f"/tree/{CONTRACT}" in body
+    assert maintenance.publish() == URL
+    assert maintenance.promotions == ["false"]
+    maintenance.release["body"] = body.replace(CHECKS, f"{CHECKS}0")
+    with pytest.raises(release.Refused, match="receipt does not name its dispatch"):
+        maintenance.publish()
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "reason"),
+    [
+        ("pull_base", "maintenance/v0.41", "expected one release PR"),
+        ("pull_commit", "b" * 40, "expected one release PR"),
+        (
+            "pull_head",
+            {"ref": "release/v0.40.1", "repo": {"full_name": "fork/prosiform"}},
+            "expected one release PR",
+        ),
+        ("first_parents", [COMMIT, "b" * 40], "first-parent history"),
+        ("fixtures", "unrelated-fixtures", "preserve the fixtures tree"),
+        ("other_releases", [tag_release("python/v0.40.2")], "newer published"),
+        ("merged_tags", "python/v0.41.0", "inherits a newer stable line"),
+        ("baseline_moved", True, "remote annotated tag"),
+        ("tags", "python/v0.39.0", "no lower stable tag"),
+    ],
+)
+def test_maintenance_must_match_the_reviewed_older_line(
+    maintenance: GitHub, field: str, value: Any, reason: str
+) -> None:
+    setattr(maintenance, field, value)
+    with pytest.raises(release.Refused, match=reason):
+        release.check_publication(REPO, COMMIT, TAG)
+    with pytest.raises(release.Refused, match=reason):
+        maintenance.publish()
+    assert maintenance.release is None
+
+
+def test_maintenance_checks_require_the_matching_dispatch_and_corpus(
+    maintenance: GitHub,
+) -> None:
+    exact = maintenance.checks_runs[0]
+    maintenance.checks_runs = [
+        check_run(),
+        {**exact, "head_sha": "b" * 40},
+        {**exact, "head_branch": "release/v0.40.1"},
+    ]
+    with pytest.raises(release.Refused, match="latest Checks run"):
+        maintenance.publish()
+    maintenance.checks_runs.append(exact)
+    maintenance.corpus_result = "skipped"
+    with pytest.raises(release.Refused, match="Run the checks step"):
+        maintenance.publish()
+    assert maintenance.release is None
+
+
+def test_maintenance_rechecks_dispatch_before_promoting(
+    monkeypatch: pytest.MonkeyPatch, maintenance: GitHub
+) -> None:
+    def upload_during_rerun(*arguments: str) -> str:
+        result = maintenance.upload(*arguments)
+        if Path(arguments[3]).name == DEB:
+            maintenance.checks_runs[0].update(run_attempt=2, conclusion="failure")
+        return result
+
+    monkeypatch.setattr(release, "gh", upload_during_rerun)
+    with pytest.raises(release.Refused, match="latest Checks run"):
+        maintenance.publish()
+    assert maintenance.release is not None and maintenance.release["draft"]
+    assert maintenance.release["make_latest"] == "false"
+    assert maintenance.promotions == []
+
+    maintenance.checks_runs[0].update(run_attempt=3, conclusion="success")
+    assert maintenance.publish() == URL
+    assert maintenance.promotions == ["false"]
+    assert maintenance.uploads == UPLOADS
