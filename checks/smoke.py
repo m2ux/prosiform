@@ -13,10 +13,9 @@ Every other run of the build in these checks goes through
 `uv run --project src`, which names the checkout. That run proves
 the behaviour and says nothing about the packaging, so a wheel that
 installed no command, or one that shipped without the glossary, would pass
-the whole gate. This check is the one that observes the three properties
-above, and it observes them the only way they can be observed: by building
-the wheel, installing it into a throwaway environment, and invoking the
-command by name from somewhere else entirely.
+the whole gate. This check installs a wheel into a throwaway environment and invokes
+the command by name from somewhere else entirely. It builds the wheel when none
+is supplied.
 
 The invoked process inherits nothing. Its `PATH` holds the installed
 environment's executable directory and no other, its working directory is
@@ -39,6 +38,7 @@ properties an installation is held to and the properties one is said to
 lack are the same words in both places.
 """
 
+import argparse
 import os
 import shutil
 import subprocess
@@ -172,14 +172,16 @@ def reported(run: subprocess.CompletedProcess[str], what: str) -> str:
     return run.stdout
 
 
-def version(environment: Path, elsewhere: Path) -> str:
-    """The version response, read from a directory unrelated to the repository."""
-    response = reported(invoke(environment, elsewhere, "-v"), f"{COMMAND} -v")
-    if PROFILE not in response:
+def version(environment: Path, elsewhere: Path, expected: str | None = None) -> str:
+    """Read the installed version response and compare it with a supplied version."""
+    response = reported(invoke(environment, elsewhere, "-v"), f"{COMMAND} -v").strip()
+    if expected is not None and response != f"{COMMAND} {expected} ({PROFILE})":
         raise Failed(
-            f"the version response {response.strip()!r} names no {PROFILE} profile"
+            f"the version response {response!r} differs from version {expected}"
         )
-    return response.strip()
+    if PROFILE not in response:
+        raise Failed(f"the version response {response!r} names no {PROFILE} profile")
+    return response
 
 
 def link(entry: str, title: str) -> str:
@@ -322,7 +324,9 @@ def selects_presets(environment: Path, elsewhere: Path, sources: Path) -> None:
     shutil.rmtree(elsewhere / run_folder(named))
 
 
-def smoke(workspace: Path) -> None:
+def smoke(
+    workspace: Path, wheel: Path | None = None, expected_version: str | None = None
+) -> None:
     """The installation, the entry point and the run one caller makes of it."""
     if workspace.is_relative_to(ROOT):
         raise Failed(
@@ -330,7 +334,11 @@ def smoke(workspace: Path) -> None:
             f"the run cannot establish anything about a caller outside it"
         )
 
-    wheel = build(workspace)
+    if wheel is None:
+        wheel = build(workspace)
+    elif not wheel.is_file() or wheel.suffix != ".whl":
+        raise Failed(f"{wheel} is not a wheel file")
+    wheel = wheel.resolve()
     print(f"ok   wheel        {wheel.name}")
 
     environment = install(workspace, wheel)
@@ -347,7 +355,7 @@ def smoke(workspace: Path) -> None:
 
     selects_presets(environment, elsewhere, sources)
 
-    print(f"ok   version      {version(environment, elsewhere)}")
+    print(f"ok   version      {version(environment, elsewhere, expected_version)}")
 
     bundles(environment, elsewhere, sources)
     publishes(environment, elsewhere, sources)
@@ -356,10 +364,10 @@ def smoke(workspace: Path) -> None:
     print(f"ok   glossary     {ships_glossary(environment).name}, shipped")
 
 
-def main() -> int:
+def main(wheel: Path | None = None, expected_version: str | None = None) -> int:
     workspace = Path(tempfile.mkdtemp(prefix=f"{COMMAND}-smoke-")).resolve()
     try:
-        smoke(workspace)
+        smoke(workspace, wheel, expected_version)
     except Failed as failure:
         print(f"FAIL {failure}", file=sys.stderr)
         print("\nsmoke check: the installation does not stand", file=sys.stderr)
@@ -371,4 +379,10 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--wheel", type=Path, help="wheel file to install")
+    parser.add_argument(
+        "--expected-version", help="version the installed command must report"
+    )
+    options = parser.parse_args()
+    sys.exit(main(options.wheel, options.expected_version))

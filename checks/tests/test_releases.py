@@ -160,3 +160,67 @@ def test_a_build_tag_with_no_build_configured_fails(
         check(repository)
     monkeypatch.setattr("releases.ROOT", repository)
     assert main() == 1
+
+
+def test_publication_accepts_the_selected_annotated_pair(
+    repository: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tag(repository, "contract/v0.16.0", "python/v0.16.2")
+    monkeypatch.setattr("releases.ROOT", repository)
+    assert main("python/v0.16.2") == 0
+
+
+def test_publication_rejects_a_different_selected_tag(repository: Path) -> None:
+    tag(repository, "contract/v0.16.0", "python/v0.16.2")
+    assert check(repository, "python/v0.16.1")[1] == [
+        "publication selects python/v0.16.1, and HEAD carries python/v0.16.2"
+    ]
+
+
+def test_publication_rejects_a_contract_tag_on_another_commit(repository: Path) -> None:
+    tag(repository, "contract/v0.16.0")
+    git(repository, "commit", "-q", "--allow-empty", "-m", "Later")
+    tag(repository, "python/v0.16.2")
+    assert check(repository, "python/v0.16.2")[1] == [
+        "publication requires exactly one contract/ tag naming HEAD"
+    ]
+
+
+def test_publication_rejects_multiple_contract_tags(repository: Path) -> None:
+    tag(repository, "contract/v0.16.0", "contract/v0.16.1", "python/v0.16.2")
+    assert check(repository, "python/v0.16.2")[1] == [
+        "publication requires exactly one contract/ tag naming HEAD"
+    ]
+
+
+def test_publication_requires_the_build_tag_to_name_head(repository: Path) -> None:
+    tag(repository, "contract/v0.16.0")
+    assert check(repository, "python/v0.16.2")[1] == [
+        "publication requires exactly one python/ tag naming HEAD"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("lightweight", "annotated"),
+    [
+        ("contract/v0.16.0", "python/v0.16.2"),
+        ("python/v0.16.2", "contract/v0.16.0"),
+    ],
+)
+def test_publication_rejects_lightweight_tags(
+    repository: Path, lightweight: str, annotated: str
+) -> None:
+    git(repository, "tag", lightweight)
+    tag(repository, annotated)
+    assert check(repository, "python/v0.16.2")[1] == [
+        f"{lightweight}: publication requires an annotated tag"
+    ]
+
+
+def test_publication_checks_the_build_and_contract_versions(repository: Path) -> None:
+    tag(repository, "contract/v0.15.0", "python/v0.16.3")
+    assert check(repository, "python/v0.16.3")[1] == [
+        "python/v0.16.3: the build reports 0.16.2, not 0.16.3",
+        "python/v0.16.3: implements contract revision 0.16, "
+        "and contract/v0.15.0 beside it names 0.15",
+    ]
