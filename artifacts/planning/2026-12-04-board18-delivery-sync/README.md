@@ -28,4 +28,14 @@ Verification uses `main` at `65bac1019d001924b13c518ae254a429197bbed7`. Both his
 
 F02 and F03 are closed as completed and appear as Done on [Board 18](https://github.com/users/m2ux/projects/18). The closure audit verified two closed issues and two merged Development links. The board has 202 items, including 186 Done.
 
-[E04](https://github.com/m2ux/prosiform/issues/869) is In Review with all eight criteria verified. Its integration into main awaits the review and merge of [PR #916](https://github.com/m2ux/prosiform/pull/916). [I20](https://github.com/m2ux/prosiform/issues/867) is In Progress, with its six E04-dependent criteria awaiting integration evidence. [F46](https://github.com/m2ux/prosiform/issues/918) is Ready.
+## Preset Configuration and Refusal Order
+
+The follow-up sync verifies main at `60709626d9bbe62f516cc87089ba0b3291c48011`. Its tree matches the tested head of [PR #933](https://github.com/m2ux/prosiform/pull/933). All 988 corpus fixtures and the focused preset-import example, ledger and listing tests passed on main.
+
+| Issue | Evidence | Saved result |
+| --- | --- | --- |
+| [E04 #869](https://github.com/m2ux/prosiform/issues/869) | [PR #916](https://github.com/m2ux/prosiform/pull/916) merged to main at `ce447391fb813d5f1060e65719fa624c4057ea73`. Its tree matches the reviewed head, and all five task rows and eight criteria hold. | Completed, Done |
+| [I20 #867](https://github.com/m2ux/prosiform/issues/867) | E00 through E04 are complete. The ledger, selection, refusal, example and listing checks verify AC1–AC4 and AC7. The frozen specimen rulings and delivered epic contracts verify AC5. | E04 Done, six criteria ticked, all nine verified, completed, Done |
+| [F46 #918](https://github.com/m2ux/prosiform/issues/918) | [PR #933](https://github.com/m2ux/prosiform/pull/933) merged to main. The duplicate substitution fixture verifies AC1. | AC1 ticked, completed, Done |
+
+The closure audit verified three closed issues and both merged Development links. The full [Board 18](https://github.com/users/m2ux/projects/18) readback confirms those three status changes and 189 Done cards out of 202.
