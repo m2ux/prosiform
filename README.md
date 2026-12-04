@@ -28,7 +28,7 @@ Leaving retrieval to the agent costs:
 
 ### How It Works
 
-One run turns an entry file, typically linked from `SKILL.md`, into a [bundle set](docs/glossary.md#the-act-and-the-artifact): the entry's bundle, and one for each dispatched selection. [Getting Started](docs/getting-started.md) walks through a first run.
+One run turns an entry file, typically linked from `SKILL.md`, into a [bundle set](docs/glossary.md#the-act-and-the-artifact): the entry's bundle, and one for each dispatched selection.
 
 ![A source tree and SKILL.md select Review Mode. Arrows trace its two Rules links to one Tests section. The bundle contains Work Planner, Review Mode and the test rules once, with every link pointing to its heading inside the bundle.](docs/images/run.svg)
 
