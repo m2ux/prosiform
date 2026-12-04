@@ -2,9 +2,7 @@
 
 The checks a run holds its own output to before it publishes.
 
-A bundle is handed to an agent that follows it as if it were correct. If a link is broken, a section was silently dropped, or two headings took one name, the agent has no way to notice. It acts on the mistake.
-
-So the run checks its own work before anyone sees it, and publishes nothing unless every check passes. That check is [**validation**](../glossary.md#checking-and-delivery), and no run skips it.
+An agent follows a bundle as if it were correct, and cannot notice a broken link, a dropped section or two headings sharing one name. So the run checks its own work and publishes nothing unless every check passes. That check is [**validation**](../glossary.md#checking-and-delivery), and no run skips it.
 
 A bundle that is built and not yet published is a [**candidate**](../glossary.md#the-act-and-the-artifact). [Diagnostics](../running/diagnostics.md) shows what a refused run reports.
 
@@ -29,24 +27,22 @@ Each property validation establishes is an [**invariant**](../glossary.md#checki
 | Outline | each selected heading keeps its ancestor chain and relative depth |
 | Depth | no emitted heading exceeds H6 |
 
-Coverage is checked against provenance ranges, not by counting strings. Repeated identical prose in different regions is not duplication. Neither a file heading nor a structural ancestor counts as selected body content.
+Coverage is checked against provenance ranges, not by counting strings, so repeated identical prose in different regions is not duplication. Neither a file heading nor a structural ancestor counts as selected body content.
 
 The invariants establish named syntax, reference and coverage properties. They do not establish that an instruction was obeyed.
 
-What an author's sources can break is refused while the bundle is built, under the codes [Diagnostics](../running/diagnostics.md#error-codes) lists. Once the candidate is built, only Boundaries is an author's to break. A candidate failing any other invariant is a defect of the build, not of its sources.
+What an author's sources can break is refused while the bundle is built, under the codes [Diagnostics](../running/diagnostics.md#error-codes) lists. Once the candidate is built, only Boundaries is an author's to break, and any other failure is a defect of the build.
 
 | Situation | Code |
 | --- | --- |
 | The reparse finds a region inside the container the region above it opens. The diagnostic names the regions either side and the container that absorbed one. | `E_UNSAFE_BUNDLE_BOUNDARY` |
 | The candidate fails any other invariant. | `E_UNEXPECTED_INTERNAL_ERROR` |
 
-The design's [Validation and failure contract](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract) and [Post-bundling invariants](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#post-bundling-invariants) sections state each invariant in full.
+Design rules: [Validation and failure contract](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract) and [Post-bundling invariants](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#post-bundling-invariants). Fixtures:
 
-These fixtures hold a build to them:
-
-- [repeated identical prose in two regions](../../fixtures/candidate-validation/repeated-identical-prose-in-two-regions) publishes both regions, so Coverage counts ranges and not strings.
-- [a nested list and the list below it](../../fixtures/boundary/a-nested-list-and-the-list-below-it) is refused at its boundary.
-- [a run that fails in itself](../../fixtures/diagnostics/a-run-that-fails-in-itself) reports the defect as the run's own.
+- [repeated identical prose in two regions](../../fixtures/candidate-validation/repeated-identical-prose-in-two-regions)
+- [a nested list and the list below it](../../fixtures/boundary/a-nested-list-and-the-list-below-it)
+- [a run that fails in itself](../../fixtures/diagnostics/a-run-that-fails-in-itself)
 
 ## Two modes
 
@@ -57,7 +53,7 @@ Source validation and candidate validation share one grammar and differ in polic
 
 The candidate is never fed back through source frontmatter stripping or dependency discovery.
 
-After validation the run rechecks each source's hash, so a source that changed mid-run ends the run too. A run takes these steps in order, and two of them can end it before anything is written.
+After validation the run rechecks each source's hash, so a source that changed mid-run ends the run too.
 
 ```mermaid
 flowchart TD
@@ -74,13 +70,13 @@ flowchart TD
 
 *Figure 1. The Steps in Order, and the Two That End the Run Before Anything Is Written.*
 
-The design's [Source and candidate validation modes](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#source-and-candidate-validation-modes) section states the two policies.
+Design rule: [Source and candidate validation modes](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#source-and-candidate-validation-modes).
 
 ## The corpus
 
-The corpus under [`fixtures/`](../../fixtures/README.md) is the behavioural contract. Each fixture declares a source tree, an invocation and an expected result. It names no language, package or module, so it binds any implementation: it states what a build does and not how one is written.
+The corpus under [`fixtures/`](../../fixtures/README.md) is the behavioural contract. Each fixture declares a source tree, an invocation and an expected result. It names no language, package or module, so it binds any implementation.
 
-A fixture asking for a ledger declares the ledger its run writes. The runner holds that ledger to the [ledger schema](../../fixtures/ledger.schema.json) published beside the corpus.
+A fixture asking for a ledger declares the ledger its run writes, and the runner holds that ledger to the [ledger schema](../../fixtures/ledger.schema.json) published beside the corpus.
 
 A fixture may declare behaviour the build does not meet, marked `awaiting` the work that delivers it, as [A fixture awaiting its work](../../fixtures/README.md#a-fixture-awaiting-its-work) states. The corpus stays green, and the change that delivers the work fails until the marker goes.
 

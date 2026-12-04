@@ -4,7 +4,7 @@ Which model each dispatched stage starts on.
 
 ## Why
 
-A workflow's stages ask different things of the model that runs them: some read and record, others weigh evidence and judge. A stage states the [**capability level**](../glossary.md#sources) its work needs, and the run's entry maps each capability level to a model. Each [**dispatch**](../glossary.md#references) of the stage is then published with the model its work needs.
+A workflow's stages ask different things of a model: some read and record, others weigh evidence and judge. A stage states the [**capability level**](../glossary.md#sources) its work needs, and the run's entry maps each to a model. Each [**dispatch**](../glossary.md#references) of the stage is then published with that model.
 
 ## Example
 
@@ -34,7 +34,7 @@ prosiform:
     level: retrieval
 ```
 
-`decide.md` states `level: judgement` beside a [**brief**](../glossary.md#sources), and `record.md` states no capability level. The entry's bundle names a model after each dispatch line whose stage states one:
+`decide.md` states `level: judgement` beside a [**brief**](../glossary.md#sources), and `record.md` states no capability level:
 
 ```markdown
 # Guide
@@ -55,15 +55,13 @@ Write the case down first.
 ## The basics
 
 - **A stage states its capability level.**
-  A [**preset**](../glossary.md#sources) of the stage's document holds `level`, one word the workflow chooses, as `level: judgement`.
+  A [**preset**](../glossary.md#sources) of the stage's document holds `level`, one word the workflow chooses.
 - **The entry maps each capability level to a model.**
-  A preset of the entry holds `levels`, as `levels: {retrieval: haiku, judgement: opus}`. The map the entry puts in force is the run's [**level map**](../glossary.md#sources). [Frontmatter](frontmatter.md#level-and-levels) states the shape of both fields.
+  A preset of the entry holds `levels`. The map the entry puts in force is the run's [**level map**](../glossary.md#sources). [Frontmatter](frontmatter.md#level-and-levels) states the shape of both fields.
 - **A dispatch names its target's model.**
-  Where a dispatch's [**target**](../glossary.md#references) states a capability level, the run publishes `on` and the model after the link, as `on haiku`.
-- **A target stating no capability level gains nothing.**
-  Its link is published with nothing after it.
+  Where a dispatch's [**target**](../glossary.md#references) states a capability level, the run publishes `on` and the model after the link. A target stating none gains nothing.
 - **Every capability level in use needs a model.**
-  A dispatch whose target states a capability level the level map names no model for fails the run. The [**diagnostic**](../glossary.md#checking-and-delivery) names the capability level and the dispatch. No dispatch is left to a default the run did not choose.
+  A dispatch whose target states a capability level the level map names no model for fails the run. The [**diagnostic**](../glossary.md#checking-and-delivery) names the capability level and the dispatch.
 - **The entry states no capability level of its own.**
   The operator's own session follows the entry's [**bundle**](../glossary.md#day-one-terms), so `pf` applies no model there. A `level` in force for the entry fails the run.
 
@@ -93,20 +91,14 @@ Run as `pf '[Guide](guide.md "trial")'`, it publishes both of its stages on one 
 
 *From [an-entry-title-tag-selecting-levels-changes-the-models](../../fixtures/dispatch/an-entry-title-tag-selecting-levels-changes-the-models).*
 
-- **The map is read from the entry alone.**
-  The level map is the `levels` the presets the run's entry puts in force state. A `levels` any other document declares is not read.
-- **Every dispatch of the run resolves against it.**
-  That holds in every bundle, [**dispatched bundles**](../glossary.md#references) among them, as a [**stub**](../glossary.md#sources) is selected for the whole run. [Substitution](substitution.md#stubs) states the stub's rule.
-- **A named preset layers over `default`.**
-  A selected named preset's map layers over the map of `default`, one capability level at a time. A title tag on the entry therefore changes the map as it changes any setting, as [Presets](presets.md#layering) states.
-- **Two selected presets must agree.**
-  Two presets the entry selects that map one capability level to different models fail the run. The diagnostic names both.
-- **Two maps are two entry selections.**
-  The map follows from the presets the entry selects. Each run writes its bundles into a [**run folder**](../glossary.md#day-one-terms) named by its own selection, here `guide.bundles` and `guide-trial.bundles`. [Bundles](../running/bundles.md#derived-names) states the names.
-- **A target's capability level comes from its dispatch.**
-  It is the `level` the presets in force for that dispatch state. A selected named preset's `level` holds over the one `default` states, as a [brief](briefs.md#the-basics) in a named preset does.
-- **A deferred stage states no capability level.**
-  A [**deferral**](../glossary.md#references) is bundled by a run of its own, whose entry is the deferred target. A deferred stage therefore runs on the operator's session, and that run reads its own entry's map.
+- The level map is the `levels` the presets the run's entry puts in force state. A `levels` any other document declares is not read.
+- Every dispatch of the run resolves against it, in every bundle, [**dispatched bundles**](../glossary.md#references) among them, as a [**stub**](../glossary.md#sources) is selected for the whole run ([Substitution](substitution.md#stubs)).
+- A selected named preset's map layers over the map of `default`, one capability level at a time ([Presets](presets.md#layering)).
+- Two presets the entry selects that map one capability level to different models fail the run, and the diagnostic names both.
+- Each map is an entry selection of its own, so each run writes into a [**run folder**](../glossary.md#day-one-terms) named by its selection, here `guide.bundles` and `guide-trial.bundles` ([Bundles](../running/bundles.md#derived-names)).
+- A target's capability level is the `level` the presets in force for its dispatch state. A selected named preset's `level` holds over `default`'s, as a [brief](briefs.md#the-basics) in a named preset does.
+- A dispatch link the run does not publish has its capability level left unresolved.
+- A [**deferral**](../glossary.md#references) is bundled by a run of its own, whose entry is the deferred target. A deferred stage therefore states no capability level, and that run reads its own entry's map.
 
 ### Where the model is published
 
@@ -128,7 +120,7 @@ A [**dispatch set**](../glossary.md#references)'s lines and a pick sub-section's
 
 *From [a-set-member-and-a-pick-line-name-their-models](../../fixtures/dispatch/a-set-member-and-a-pick-line-name-their-models).*
 
-A diagram names each model in a comment beneath its link line. Its third stage states no capability level, so its line gains no comment:
+A diagram names each model in a comment beneath its link line. Its third stage states no capability level:
 
 ```text
 flowchart LR
@@ -142,48 +134,37 @@ flowchart LR
 
 *From [a-diagram-dispatch-names-its-model-in-a-comment](../../fixtures/dispatch/a-diagram-dispatch-names-its-model-in-a-comment).*
 
-- **The model follows the link.**
-  Where its target states a capability level, the run writes `on` and the model after each of these:
-  - a `⇉` link pointing at a bundle file
-  - a line of a `⫽ Dispatch Set` sub-section, which [Dispatch](dispatch.md#dispatch-sets) states
-  - a line of a pick sub-section, which [Choices](choices.md#a-picking-dispatch) states
-  - the dispatch line a lifted brief holds, which [Briefs](briefs.md#where-a-brief-stands) states
-- **A pick line names its own alternative's model.**
-  The model stands before the em dash and the [**choice line**](../glossary.md#sources). [**Alternatives**](../glossary.md#sources) stating different capability levels therefore name different models.
-- **A diagram names the model in a comment.**
-  A [diagram link](diagram-links.md)'s line holds a node, a destination and a tooltip alone. The model therefore stands on a Mermaid comment line beneath it, naming the node, and a renderer draws nothing for a comment. The comment opens with the indent and the block markers its link line opens with.
-- **A bundle's path follows its source.**
-  The three stages of the diagram above sit in a `stages` folder, so their bundles sit in one too, as [Bundles](../running/bundles.md#derived-names) states.
-- **The model is a dispatch setting, not prompt text.**
-  The run publishes it beside the link. The dispatched bundle itself states no model.
-- **The ledger records the model.**
-  A run's [**ledger**](../glossary.md#the-act-and-the-artifact) records each dispatched bundle's capability level and model, as [Ledger](../running/ledger.md#what-the-ledger-records) states.
+- Where its target states a capability level, the run writes `on` and the model after each of these:
+  - a `⇉` link pointing at a bundle file, a reference-style one published inline among them
+  - a line of a [`⫽ Dispatch Set` sub-section](dispatch.md#dispatch-sets)
+  - a line of a [pick sub-section](choices.md#a-picking-dispatch)
+  - the dispatch line a [lifted brief](briefs.md#where-a-brief-stands) holds
+- A pick line names its own [**alternative**](../glossary.md#sources)'s model, before the em dash and the [**choice line**](../glossary.md#sources).
+- A [diagram link](diagram-links.md)'s line holds a node, a destination and a tooltip alone. Its model stands on a Mermaid comment line beneath it, naming the node. The comment opens with the indent and the block markers its link line opens with.
+- A bundle's path follows its source ([Bundles](../running/bundles.md#derived-names)): the diagram's stages sit in a `stages` folder, and so do their bundles.
+- The model is a dispatch setting: the dispatched bundle itself states no model.
+- A run's [**ledger**](../glossary.md#the-act-and-the-artifact) records each dispatched bundle's capability level and model ([Ledger](../running/ledger.md#what-the-ledger-records)).
 
 ## What is refused
 
-A `level` or `levels` of the wrong shape is refused where it is declared, as [Frontmatter](frontmatter.md#level-and-levels) states.
+[Frontmatter](frontmatter.md#level-and-levels) states the refusal of a `level` or `levels` of the wrong shape.
 
 | Situation | Code | What to change |
 | --- | --- | --- |
-| A dispatch's target states a capability level the level map names no model for | `E_LEVEL_UNMAPPED` | Map that capability level in the entry's `levels`, or change the target's `level`. |
+| A dispatch's target states a capability level the level map names no model for | `E_LEVEL_UNMAPPED` | Map it in the entry's `levels`, or change the target's `level`. |
 | A `level` is in force for the run's entry | `E_LEVEL_ON_ENTRY` | Take `level` out of the presets the entry puts in force. |
-| Two presets the entry selects map one capability level to different models | `E_INVALID_USAGE` | Select one of the two presets, or map the capability level alike in both. |
+| Two presets the entry selects map one capability level to different models | `E_INVALID_USAGE` | Select one preset, or map it alike in both. |
 | Two presets one dispatch selects state different capability levels | `E_INVALID_USAGE` | Select one of the two presets. |
 
 ## Contract
 
-The contract design states these rules under Dispatch models in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling). It states the `level` and `levels` fields in [Conversion metadata](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#conversion-metadata).
+The design states these rules under *Dispatch models* in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling), and the fields in [Conversion metadata](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#conversion-metadata). These fixtures under [`fixtures/dispatch`](../../fixtures/dispatch) hold a build to them:
 
-These fixtures under [`fixtures/dispatch`](../../fixtures/dispatch) hold a build to them, beside the four quoted above:
-
-- **The entry's map alone.**
-  In [a-dispatch-below-a-dispatch-takes-the-entry-s-map](../../fixtures/dispatch/a-dispatch-below-a-dispatch-takes-the-entry-s-map), a dispatch a dispatched document writes resolves against the entry's map.
-- **Refusals.**
-  [an-unmapped-level-fails](../../fixtures/dispatch/an-unmapped-level-fails) and [a-level-on-the-entry-fails](../../fixtures/dispatch/a-level-on-the-entry-fails).
-- **A dispatch outside the selection.**
-  In [an-unmapped-level-in-an-unselected-heading-publishes](../../fixtures/dispatch/an-unmapped-level-in-an-unselected-heading-publishes), a dispatch link the run does not publish has its capability level left unresolved.
-- **A reference-style link.**
-  In [a-shortcut-reference-dispatch-names-its-model](../../fixtures/dispatch/a-shortcut-reference-dispatch-names-its-model), the link is published inline with its model after it.
+- [a-dispatch-below-a-dispatch-takes-the-entry-s-map](../../fixtures/dispatch/a-dispatch-below-a-dispatch-takes-the-entry-s-map)
+- [an-unmapped-level-fails](../../fixtures/dispatch/an-unmapped-level-fails)
+- [a-level-on-the-entry-fails](../../fixtures/dispatch/a-level-on-the-entry-fails)
+- [an-unmapped-level-in-an-unselected-heading-publishes](../../fixtures/dispatch/an-unmapped-level-in-an-unselected-heading-publishes)
+- [a-shortcut-reference-dispatch-names-its-model](../../fixtures/dispatch/a-shortcut-reference-dispatch-names-its-model)
 
 ## Next
 

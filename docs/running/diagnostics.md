@@ -4,11 +4,11 @@ What a run reports when it refuses or warns, and the code and exit status each r
 
 ## Why
 
-A bundle is handed to an agent that follows it as if it were correct. A broken link, or a section dropped in silence, is a mistake the agent cannot notice. So a run checks its own work, publishes nothing unless every check passes, and says exactly what it refused.
+An agent cannot notice a broken link or a dropped section in a bundle. So a run publishes nothing unless every check passes, and says what it refused.
 
 ## Example
 
-`SKILL.md` links a heading that `rules/quality.md` does not hold. The run names the link, the document it resolved to, the line it was written on and what to do about it. It publishes nothing, so the reader never sees a broken link.
+`SKILL.md` links a heading that `rules/quality.md` does not hold, and the run publishes nothing.
 
 ![SKILL.md, rules/tests.md and rules/quality.md on the left. On the right, one Diagnostics panel carrying E_TARGET_NOT_FOUND for rules/quality.md#reviews, with its reference, resolved path, source line, chain and remedy.](../images/refused.svg)
 
@@ -16,14 +16,13 @@ A bundle is handed to an agent that follows it as if it were correct. A broken l
 
 ## The basics
 
-- **A failing run writes nothing.**
-  It writes no bundle and publishes nothing.
+- **A failing run writes no bundle and publishes nothing.**
 - **Each report is a diagnostic.**
-  A [**diagnostic**](../glossary.md#checking-and-delivery) carries a stable code and the source location or reference it concerns. It carries the identity that reference resolved to, where there is one, and the chain of references that reached it. It carries a remedy where one can be stated accurately.
+  A [**diagnostic**](../glossary.md#checking-and-delivery) carries a stable code and the source location or reference it concerns. It carries the identity that reference resolved to, where there is one, the chain of references that reached it, and a remedy where one can be stated accurately.
 - **The exit status says what kind of failure it was.**
   [Invocation](../../invocation.md#diagnostics) states what each exit status means.
 - **A warning does not stop a run.**
-  A warning accompanies a run that publishes, and the run exits `0`. It states the condition that raised it.
+  The run publishes and exits `0`, and the warning states the condition that raised it.
 - **Diagnostics go to standard error.**
   `-d json` emits one JSON object per line, and never mixes an object with prose.
 - **`pf -C` lists the codes.**
@@ -33,16 +32,14 @@ A bundle is handed to an agent that follows it as if it were correct. A broken l
 
 ### Failure
 
-A run validates every bundle it produces before it writes any. A failure in one bundle therefore writes none of them. A run given `--ledger` writes no ledger and no digest when it fails, as [Ledger](ledger.md#what-the-ledger-records) states.
-
-Two rules hold for every failure:
+A run validates every bundle before it writes any, so a failure in one writes none. A failing run given `--ledger` writes no ledger and no digest, as [Ledger](ledger.md#what-the-ledger-records) states.
 
 - **Every failing outcome carries a code.**
-  Each failing outcome the contract names carries a code. A diagnostic without one reports a defect the contract does not define.
+  A diagnostic without one reports a defect the contract does not define.
 - **Exit `4` names the run.**
-  It names no document the run read, so a caller reading it is not sent to look at its sources.
+  It names no document the run read.
 
-A check run of the [build-ledger example](../../example/build-ledger/README.md), held to one source file, reports its refusal as one JSON object and exits `1`:
+A check run of the [build-ledger example](../../example/build-ledger/README.md), held to one source file, reports one JSON object and exits `1`:
 
 ```text
 $ pf -c -d json --budget files=1 entry.md
@@ -51,7 +48,7 @@ $ pf -c -d json --budget files=1 entry.md
 
 ### Error codes
 
-Each check below ends the run before anything is written, under the code it names. The page that owns a check's rule states the situation in full, and what to change, in its own refusal table.
+Each check ends the run before anything is written. The page owning its rule states the situation in full, and what to change, in its own refusal table.
 
 | Check | Code | Exit |
 | --- | --- | --- |
@@ -84,18 +81,11 @@ Each check below ends the run before anything is written, under the code it name
 | A bundle that cannot be written | `E_PUBLICATION_FAILED` | `3` |
 | A failure of the run itself | `E_UNEXPECTED_INTERNAL_ERROR` | `4` |
 
-One remedy needs more room than a table cell. Where a stub is selected explicitly off the run's entry:
-
-- **Select it at the entry.**
-  Select the trial stub on the initial entry reference, and let bundled or dispatched sources consume that map.
-- **Keep the declaration.**
-  A bundled source's declaration can remain inactive. Remove the explicit nested selection, and leave the declaration where it is.
-
-[Substitution](../writing/substitution.md#stubs) owns this boundary. The [off-entry refusal fixture](../../fixtures/run-substitution-refusals/same-source-dispatch-stub) observes exit `1` and no publication. The [inactive-wrapper fixture](../../fixtures/run-substitution-scope/inactive-wrapper-workflow) observes the valid wrapper arrangement.
+[Substitution](../writing/substitution.md#what-is-refused) states the remedy for a stub selected off the run's entry.
 
 ### Warning codes
 
-A run that publishes may warn. Each warning below leaves the run at exit `0`, and the page beside it owns the rule.
+Each warning leaves the run published at exit `0`, and the page beside it owns the rule.
 
 | Raised when | Code | Stated on |
 | --- | --- | --- |
@@ -108,22 +98,20 @@ A run that publishes may warn. Each warning below leaves the run at exit `0`, an
 | A preset of a document the run carries is selected by no reference reaching it, an alternative aside | `W_PRESET_UNUSED` | [Presets](../writing/presets.md#unused-presets) |
 | A bundle read elsewhere may not find the resources its text mentions | `W_RESOURCE_PORTABILITY` | [References](../writing/references.md#what-is-carried-as-text) |
 | A `subst` pair is used by no reference, and so substitutes nothing | `W_SUBST_UNUSED` | [Substitution](../writing/substitution.md#warnings) |
-| A stub's `subst` pair redirected a reference, named once per pair at the first reference that used it | `W_SUBST_USED` | [Substitution](../writing/substitution.md#warnings) |
-
-The last row names a stub's pair alone, since every other pair routes.
+| A stub's `subst` pair, and no other pair, redirected a reference, named once per pair at the first reference that used it | `W_SUBST_USED` | [Substitution](../writing/substitution.md#warnings) |
 
 ### Budgets
 
-A [budget](../../invocation.md#budgets) is a limit a run holds itself to. Invocation's table names each budget, its default and what it counts, and [Output budget](../maintaining/output-budget.md#the-named-budgets) states what each bounds.
+[Invocation](../../invocation.md#budgets) names each budget, its default and what it counts, and [Output budget](../maintaining/output-budget.md#the-named-budgets) states what each bounds.
 
 - **A crossing fails the run.**
-  The diagnostic names the budget and the figure the run had counted when it crossed it. An `output-bytes` refusal therefore names the bundle as far as the part that crossed it, not the whole bundle.
+  The diagnostic names the budget and the figure the run had counted at the crossing, so an `output-bytes` refusal names the bundle as far as the part that crossed it.
 - **One code covers every budget.**
-  The remedies are the same for each: restructure the sources, or raise the number.
+  The remedy is the same for each: restructure the sources, or raise the number.
 - **An override is a positive decimal integer.**
   Zero does not mean unlimited, and a run given it is refused.
 
-A check run of the build-ledger example with a small `output-bytes` budget reports the crossing this way:
+With a small `output-bytes` budget:
 
 ```text
 $ pf -c --budget output-bytes=200 entry.md
@@ -131,46 +119,38 @@ E_RESOURCE_LIMIT: the run reached 215 bytes of the complete bundle, which crosse
   remedy: restructure the sources, or raise --budget output-bytes
 ```
 
-One limit is no budget of its own, and it follows from what a byte budget means:
+One limit is no budget and no option, so the [options table](../../invocation.md#options) carries no row for it:
 
-- **A byte budget bounds work only where the work is bounded.**
-  Reading, parsing and rendering cost one pass over the content. Bytes therefore bound that work.
-- **Canonicalising a numeric scalar is not a pass.**
-  A base-prefixed integer converts through a binary value, and a float's exponent accumulates digit by digit. Both cost time quadratic in the digits.
-- **A long scalar crosses no budget.**
-  A source of one megabyte can hold one scalar of a million digits. It canonicalises in seconds while every byte budget holds.
-- **The scalar ceiling closes the gap.**
-  One scalar of either notation carries at most 65,536 characters, and a run refuses a longer one. Within the ceiling every scalar costs a pass over its own digits. A source's bytes then bound the work the run performs, and the byte budget is the bound it reads as.
-
-The ceiling is part of what a byte budget means and is no option. It is stated here and in the diagnostic, and the [options table](../../invocation.md#options) carries no row for it.
+- **The scalar ceiling.**
+  One numeric scalar, base-prefixed integer or float, carries at most 65,536 characters, and a run refuses a longer one.
+- **Why it stands.**
+  Canonicalising a numeric scalar costs time quadratic in its digits, so a long scalar crosses no byte budget. Within the ceiling a source's bytes bound the run's work.
 
 ## What is refused
 
-These are the refusals this page's own rules raise. Every other refusal stands in the table of the page that owns its rule.
-
 | Situation | Code | What to change |
 | --- | --- | --- |
-| A budget crossed | `E_RESOURCE_LIMIT` | Restructure the sources so the bundle reads, reaches or carries less, or raise the budget with `--budget`. |
+| A budget crossed | `E_RESOURCE_LIMIT` | Restructure the sources, or raise the budget with `--budget`. |
 | A numeric scalar of either notation longer than 65,536 characters | `E_RESOURCE_LIMIT` | Write the same value in decimal or as a string, or keep it within the ceiling. |
 | A `--budget` value that is no positive decimal integer | `E_INVALID_USAGE` | Give a whole number of at least 1. |
 | A failure of the run itself | `E_UNEXPECTED_INTERNAL_ERROR` | Change no source: report the failure as a defect of the build. |
 
 ## Contract
 
-The design states these rules in three sections:
+Design rules: [Validation and failure contract](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract), [Exit status and JSON diagnostics](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) and [Resource limits](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#resource-limits). The fixture corpus's [catalogues](../../fixtures/README.md#the-catalogues) state the design clause behind each code. Fixtures:
 
-- [Validation and failure contract](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract): a failing run writes nothing, and what a diagnostic carries.
-- [Exit status and JSON diagnostics](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics): the exit statuses, the JSON form and what each warning reports.
-- [Resource limits](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#resource-limits): the budgets and how a crossing is reported.
-
-The fixture corpus's [catalogues](../../fixtures/README.md#the-catalogues) state the design clause behind each code. These fixtures hold a build to the rules above:
-
-- **Failure.**
-  [a-failing-run-publishes-no-bundle](../../fixtures/publication/a-failing-run-publishes-no-bundle), [a-run-that-fails-in-itself](../../fixtures/diagnostics/a-run-that-fails-in-itself) and [a-failure-two-hops-from-the-entry-reference](../../fixtures/diagnostics/a-failure-two-hops-from-the-entry-reference).
-- **The form of a report.**
-  [one-json-object-per-diagnostic-line](../../fixtures/diagnostics/one-json-object-per-diagnostic-line) and [informational-codes-response](../../fixtures/cli/informational-codes-response).
-- **Budgets.**
-  [an-output-byte-budget-crossed](../../fixtures/limits/an-output-byte-budget-crossed), [a-file-count-budget-crossed](../../fixtures/limits/a-file-count-budget-crossed), [a-named-budget-bounds-the-run](../../fixtures/limits/a-named-budget-bounds-the-run), [a-zero-override-is-refused](../../fixtures/limits/a-zero-override-is-refused) and [a-negative-override-is-refused](../../fixtures/limits/a-negative-override-is-refused).
+- [a-failing-run-publishes-no-bundle](../../fixtures/publication/a-failing-run-publishes-no-bundle)
+- [a-run-that-fails-in-itself](../../fixtures/diagnostics/a-run-that-fails-in-itself)
+- [a-failure-two-hops-from-the-entry-reference](../../fixtures/diagnostics/a-failure-two-hops-from-the-entry-reference)
+- [one-json-object-per-diagnostic-line](../../fixtures/diagnostics/one-json-object-per-diagnostic-line)
+- [informational-codes-response](../../fixtures/cli/informational-codes-response)
+- [an-output-byte-budget-crossed](../../fixtures/limits/an-output-byte-budget-crossed)
+- [a-file-count-budget-crossed](../../fixtures/limits/a-file-count-budget-crossed)
+- [a-named-budget-bounds-the-run](../../fixtures/limits/a-named-budget-bounds-the-run)
+- [a-zero-override-is-refused](../../fixtures/limits/a-zero-override-is-refused)
+- [a-negative-override-is-refused](../../fixtures/limits/a-negative-override-is-refused)
+- [same-source-dispatch-stub](../../fixtures/run-substitution-refusals/same-source-dispatch-stub)
+- [inactive-wrapper-workflow](../../fixtures/run-substitution-scope/inactive-wrapper-workflow)
 
 ## Next
 
