@@ -12,6 +12,7 @@ Cut the first stable release through the reviewed workflow that builds both pack
 | --- | --- |
 | [W01 work item](w01.md) | Authorized release cut and public download criteria |
 | [Release rehearsal](rehearsal.md) | Version decision and pre-publication package checks |
+| [Public Debian release](../2026-12-04-prosiform-release-process/debian-pilot.md) | Tagged source, published downloads and clean installs |
 
 ## Links
 
