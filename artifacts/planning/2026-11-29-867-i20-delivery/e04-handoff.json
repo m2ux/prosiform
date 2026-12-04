@@ -7,15 +7,19 @@
     "pull_request": "https://github.com/m2ux/prosiform/pull/931",
     "merge": "6d5b00ace2b5b9ce981cb736759a83143d823b45"
   },
+  "review_fix": {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/932",
+    "merge": "03e581e82b39f78f0bcbb341729924c0c0423435"
+  },
   "review": {
     "pull_request": "https://github.com/m2ux/prosiform/pull/916",
-    "head": "6d5b00ace2b5b9ce981cb736759a83143d823b45",
+    "head": "03e581e82b39f78f0bcbb341729924c0c0423435",
     "base": "65bac1019d001924b13c518ae254a429197bbed7",
     "target": "main",
     "draft": false,
     "mergeable": true,
     "review_decision": "REVIEW_REQUIRED",
-    "checks": "https://github.com/m2ux/prosiform/actions/runs/47317363337/job/144987705344",
+    "checks": "https://github.com/m2ux/prosiform/actions/runs/47319917735/job/144996457741",
     "agent_review": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-01-916-preset-imports-review/agent-review.json"
   }
 }
