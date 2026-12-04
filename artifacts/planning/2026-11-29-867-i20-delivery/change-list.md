@@ -30,3 +30,5 @@
 - Applied — Delivery and queue reconciliation: task #899 delivers joined E01 W07–W09 and AC10–AC13; all E01 rows/criteria are complete. Review #896 is ready with current published agent review and E01 stands In Review. E02 becomes Ready under the confirmed priorities, but its first unit remains blocked until E01 outputs reach main. No new worker, numeric priority, lane or scope change is introduced.
 
 - Folded work — E02 entry run-profile validity follows the operator-approved unused-settings warning policy; the existing atomic implementation resumes without a selected-link discovery task.
+
+- Applied — E04 W04's component inventory follows the merged author guide. The YAML target contract, delivery and tests ship together in [PR #931](https://github.com/m2ux/prosiform/pull/931).

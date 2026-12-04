@@ -1,0 +1,401 @@
+{
+  "head": "6d5b00ace2b5b9ce981cb736759a83143d823b45",
+  "base": "65bac1019d001924b13c518ae254a429197bbed7",
+  "tool": "GitNexus 1.6.12",
+  "surface": {
+    "changed_files": 199,
+    "changed_symbols": 363,
+    "affected_processes": 77
+  },
+  "indexed": {
+    "nodes": 9010,
+    "edges": 22863,
+    "clusters": 344,
+    "flows": 618
+  },
+  "contexts": {
+    "flatten": {
+      "symbol": {
+        "uid": "Method:src/prosiform/imports.py:Resolver.flatten#6",
+        "name": "flatten",
+        "kind": "Method",
+        "filePath": "src/prosiform/imports.py",
+        "startLine": 430,
+        "endLine": 453
+      },
+      "incoming": [
+        {
+          "uid": "Function:src/prosiform/cli.py:list_presets",
+          "name": "list_presets",
+          "filePath": "src/prosiform/cli.py"
+        },
+        {
+          "uid": "Function:src/prosiform/cli.py:traverse.flattened@3326:4",
+          "name": "flattened",
+          "filePath": "src/prosiform/cli.py"
+        },
+        {
+          "uid": "Function:src/tests/test_preset_imports.py:test_a_declaration_reached_along_two_chains_is_one_origin",
+          "name": "test_a_declaration_reached_along_two_chains_is_one_origin",
+          "filePath": "src/tests/test_preset_imports.py"
+        },
+        {
+          "uid": "Function:src/tests/test_preset_imports.py:test_a_resolver_reads_each_target_once",
+          "name": "test_a_resolver_reads_each_target_once",
+          "filePath": "src/tests/test_preset_imports.py"
+        },
+        {
+          "uid": "Function:src/tests/test_preset_imports.py:test_a_resolver_reads_each_target_once",
+          "name": "test_a_resolver_reads_each_target_once",
+          "filePath": "src/tests/test_preset_imports.py"
+        },
+        {
+          "uid": "Function:src/tests/test_preset_imports.py:test_a_resolver_reads_each_target_once",
+          "name": "test_a_resolver_reads_each_target_once",
+          "filePath": "src/tests/test_preset_imports.py"
+        },
+        {
+          "uid": "Function:src/tests/test_preset_imports.py:test_two_receiving_presets_one_name_matches_flatten_apart",
+          "name": "test_two_receiving_presets_one_name_matches_flatten_apart",
+          "filePath": "src/tests/test_preset_imports.py"
+        }
+      ],
+      "outgoing": [
+        {
+          "uid": "Method:src/prosiform/imports.py:Resolver.preset#5",
+          "name": "preset",
+          "filePath": "src/prosiform/imports.py"
+        }
+      ]
+    },
+    "target": {
+      "symbol": {
+        "uid": "Method:src/prosiform/imports.py:Resolver.target#5",
+        "name": "target",
+        "kind": "Method",
+        "filePath": "src/prosiform/imports.py",
+        "startLine": 455,
+        "endLine": 484
+      },
+      "incoming": [
+        {
+          "uid": "Method:src/prosiform/imports.py:Resolver.preset#5",
+          "name": "preset",
+          "filePath": "src/prosiform/imports.py"
+        }
+      ],
+      "outgoing": [
+        {
+          "uid": "Function:src/prosiform/imports.py:chosen",
+          "name": "chosen",
+          "filePath": "src/prosiform/imports.py"
+        },
+        {
+          "uid": "Function:src/prosiform/imports.py:located",
+          "name": "located",
+          "filePath": "src/prosiform/imports.py"
+        },
+        {
+          "uid": "Function:src/prosiform/imports.py:read",
+          "name": "read",
+          "filePath": "src/prosiform/imports.py"
+        },
+        {
+          "uid": "Function:src/prosiform/imports.py:walked",
+          "name": "walked",
+          "filePath": "src/prosiform/imports.py"
+        },
+        {
+          "uid": "Method:src/prosiform/limits.py:Limits.hold#2",
+          "name": "hold",
+          "filePath": "src/prosiform/limits.py"
+        },
+        {
+          "uid": "Property:src/prosiform/imports.py:Resolver.check",
+          "name": "check",
+          "filePath": "src/prosiform/imports.py"
+        }
+      ]
+    },
+    "located": {
+      "symbol": {
+        "uid": "Function:src/prosiform/imports.py:located",
+        "name": "located",
+        "kind": "Function",
+        "filePath": "src/prosiform/imports.py",
+        "startLine": 145,
+        "endLine": 187
+      },
+      "incoming": [
+        {
+          "uid": "Method:src/prosiform/imports.py:Resolver.target#5",
+          "name": "target",
+          "filePath": "src/prosiform/imports.py"
+        }
+      ],
+      "outgoing": [
+        {
+          "uid": "Function:src/prosiform/closure.py:components",
+          "name": "components",
+          "filePath": "src/prosiform/closure.py"
+        },
+        {
+          "uid": "Function:src/prosiform/closure.py:inside",
+          "name": "inside",
+          "filePath": "src/prosiform/closure.py"
+        },
+        {
+          "uid": "Function:src/prosiform/imports.py:refusal",
+          "name": "refusal",
+          "filePath": "src/prosiform/imports.py"
+        },
+        {
+          "uid": "Function:src/prosiform/imports.py:written",
+          "name": "written",
+          "filePath": "src/prosiform/imports.py"
+        }
+      ]
+    },
+    "read": {
+      "symbol": {
+        "uid": "Function:src/prosiform/imports.py:read",
+        "name": "read",
+        "kind": "Function",
+        "filePath": "src/prosiform/imports.py",
+        "startLine": 190,
+        "endLine": 221
+      },
+      "incoming": [
+        {
+          "uid": "Method:src/prosiform/imports.py:Resolver.target#5",
+          "name": "target",
+          "filePath": "src/prosiform/imports.py"
+        }
+      ],
+      "outgoing": [
+        {
+          "uid": "Function:src/prosiform/access.py:read_source",
+          "name": "read_source",
+          "filePath": "src/prosiform/access.py"
+        },
+        {
+          "uid": "Function:src/prosiform/imports.py:declared",
+          "name": "declared",
+          "filePath": "src/prosiform/imports.py"
+        },
+        {
+          "uid": "Function:src/prosiform/imports.py:reaching",
+          "name": "reaching",
+          "filePath": "src/prosiform/imports.py"
+        },
+        {
+          "uid": "Function:src/prosiform/source.py:capture_of",
+          "name": "capture_of",
+          "filePath": "src/prosiform/source.py"
+        },
+        {
+          "uid": "Method:src/prosiform/limits.py:Limits.hold#2",
+          "name": "hold",
+          "filePath": "src/prosiform/limits.py"
+        },
+        {
+          "uid": "Method:src/prosiform/limits.py:Limits.hold#2",
+          "name": "hold",
+          "filePath": "src/prosiform/limits.py"
+        },
+        {
+          "uid": "Method:src/prosiform/limits.py:Limits.of#1",
+          "name": "of",
+          "filePath": "src/prosiform/limits.py"
+        },
+        {
+          "uid": "Method:src/prosiform/limits.py:Limits.of#1",
+          "name": "of",
+          "filePath": "src/prosiform/limits.py"
+        }
+      ]
+    },
+    "declared": {
+      "symbol": {
+        "uid": "Function:src/prosiform/imports.py:declared",
+        "name": "declared",
+        "kind": "Function",
+        "filePath": "src/prosiform/imports.py",
+        "startLine": 224,
+        "endLine": 259
+      },
+      "incoming": [
+        {
+          "uid": "Function:src/prosiform/imports.py:read",
+          "name": "read",
+          "filePath": "src/prosiform/imports.py"
+        }
+      ],
+      "outgoing": [
+        {
+          "uid": "Function:src/prosiform/imports.py:refusal",
+          "name": "refusal",
+          "filePath": "src/prosiform/imports.py"
+        },
+        {
+          "uid": "Function:src/prosiform/imports.py:written",
+          "name": "written",
+          "filePath": "src/prosiform/imports.py"
+        },
+        {
+          "uid": "Function:src/prosiform/metadata.py:settings",
+          "name": "settings",
+          "filePath": "src/prosiform/metadata.py"
+        },
+        {
+          "uid": "Function:src/prosiform/source.py:decode",
+          "name": "decode",
+          "filePath": "src/prosiform/source.py"
+        },
+        {
+          "uid": "Method:src/prosiform/limits.py:Limits.of#1",
+          "name": "of",
+          "filePath": "src/prosiform/limits.py"
+        }
+      ]
+    },
+    "origins": {
+      "symbol": {
+        "uid": "Function:src/prosiform/ledger.py:originated",
+        "name": "originated",
+        "kind": "Function",
+        "filePath": "src/prosiform/ledger.py",
+        "startLine": 435,
+        "endLine": 448
+      },
+      "incoming": [
+        {
+          "uid": "Function:src/prosiform/ledger.py:levels",
+          "name": "levels",
+          "filePath": "src/prosiform/ledger.py"
+        },
+        {
+          "uid": "Function:src/prosiform/ledger.py:substitution",
+          "name": "substitution",
+          "filePath": "src/prosiform/ledger.py"
+        }
+      ],
+      "outgoing": [
+        {
+          "uid": "Function:src/prosiform/ledger.py:declared",
+          "name": "declared",
+          "filePath": "src/prosiform/ledger.py"
+        },
+        {
+          "uid": "Function:src/prosiform/ledger.py:importing",
+          "name": "importing",
+          "filePath": "src/prosiform/ledger.py"
+        },
+        {
+          "uid": "Function:src/prosiform/ledger.py:mapping",
+          "name": "mapping",
+          "filePath": "src/prosiform/ledger.py"
+        }
+      ]
+    }
+  },
+  "flows": {
+    "proc_186_list_presets": [
+      {
+        "step": 1,
+        "symbol": "list_presets",
+        "path": "src/prosiform/cli.py"
+      },
+      {
+        "step": 2,
+        "symbol": "flatten",
+        "path": "src/prosiform/imports.py"
+      },
+      {
+        "step": 3,
+        "symbol": "preset",
+        "path": "src/prosiform/imports.py"
+      },
+      {
+        "step": 4,
+        "symbol": "target",
+        "path": "src/prosiform/imports.py"
+      },
+      {
+        "step": 5,
+        "symbol": "located",
+        "path": "src/prosiform/imports.py"
+      },
+      {
+        "step": 6,
+        "symbol": "inside",
+        "path": "src/prosiform/closure.py"
+      },
+      {
+        "step": 7,
+        "symbol": "resolve",
+        "path": "src/prosiform/closure.py"
+      },
+      {
+        "step": 8,
+        "symbol": "segment",
+        "path": "src/prosiform/closure.py"
+      },
+      {
+        "step": 9,
+        "symbol": "decoded",
+        "path": "src/prosiform/closure.py"
+      }
+    ],
+    "proc_316_target": [
+      {
+        "step": 1,
+        "symbol": "target",
+        "path": "src/prosiform/imports.py"
+      },
+      {
+        "step": 2,
+        "symbol": "read",
+        "path": "src/prosiform/imports.py"
+      },
+      {
+        "step": 3,
+        "symbol": "of",
+        "path": "src/prosiform/limits.py"
+      }
+    ],
+    "proc_37_list_presets": [
+      {
+        "step": 1,
+        "symbol": "list_presets",
+        "path": "src/prosiform/cli.py"
+      },
+      {
+        "step": 2,
+        "symbol": "flatten",
+        "path": "src/prosiform/imports.py"
+      },
+      {
+        "step": 3,
+        "symbol": "preset",
+        "path": "src/prosiform/imports.py"
+      },
+      {
+        "step": 4,
+        "symbol": "target",
+        "path": "src/prosiform/imports.py"
+      },
+      {
+        "step": 5,
+        "symbol": "located",
+        "path": "src/prosiform/imports.py"
+      },
+      {
+        "step": 6,
+        "symbol": "refusal",
+        "path": "src/prosiform/imports.py"
+      }
+    ]
+  },
+  "scope": "GitNexus bounds its flow discovery. These contexts and traces measure the relationships used in the overview."
+}

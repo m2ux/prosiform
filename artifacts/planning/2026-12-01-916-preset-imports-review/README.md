@@ -4,22 +4,27 @@
 
 ## Executive Summary
 
-This record explains and reviews Prosiform I20 E04, preset imports, as review pull request #916 carries it from the epic base `i20/e04/main` into `main`. A preset's `imports` names other documents' pure presets, whose levels and substitution pairs flatten into it before any rule reads it.
+This record explains and reviews Prosiform I20 E04, preset imports, as [PR #916](https://github.com/m2ux/prosiform/pull/916) carries it into `main`. A preset imports reusable levels and substitution pairs from a named declaration in a YAML settings file. Both bundling and preset listing use the same resolver.
 
-The architecture overview follows the exact integration head `12cfbedee18764106766014566fb7d750422f2f4` and the measured module relationships. The independent review at `c1d778b766ff0172680f211d72123fb2a1aa0ad2` found three nonblocking defects:
+The architecture overview and current review cover head `6d5b00ace2b5b9ce981cb736759a83143d823b45` against `65bac1019d001924b13c518ae254a429197bbed7`. [W04 PR #931](https://github.com/m2ux/prosiform/pull/931) supplies the YAML targets, runs against the merged author guide and carries the last two criteria. The tested task tree and merged epic tree are identical.
+
+## Earlier reviews
+
+The independent review at `c1d778b766ff0172680f211d72123fb2a1aa0ad2` found three nonblocking defects:
 
 - an imported preset warned as unused across bundles;
 - the preset listing read import targets whole;
 - an imported pair refusal named the wrong chain.
 
-Fix pull request #921 corrects all three against the design at [`aaf5317`](https://github.com/m2ux/prosiform/blob/aaf5317a5014739da27617ee4e9775f9bcba3a16/artifacts/planning/2026-10-17-prosiform-v1/design.md#preset-imports) and the [import contract](../2026-11-26-prosiform-preset-architecture/import-contract.md), and the fix-only re-review at `65fb519b93949013193ba8565fdfc14c8b018a31` confirms each with evidence. Fix pull request #922 then restates the capture docstring and the architecture page, which claimed a run reads a target's frontmatter alone; a second fix-only re-review at `59fd36dd5023b77576307401410557a14cce629d` confirms it. Pull request #925 merges `main` at `cc91bb167a498819309cd7e76b2630c73b7af7c3`, carrying F45's source-folder bundle layout into the base; a third re-review at the head finds no defect where that layout meets imports. The design needs no change.
+PRs #921 and #922 address the findings under the contract at those review heads. PR #925 brings in F45's source-folder bundle layout, which the review at `12cfbedee18764106766014566fb7d750422f2f4` verifies against the import example. PR #926 holds a target over budget to the diagnostic shape for any source. The review records retain the evidence for each revision.
 
 ## Artifacts
 
 | Artifact | What it holds |
 | --- | --- |
 | [architecture-overview.md](architecture-overview.md) | Measured structure, the run and listing flows, and the reading order for the review head |
-| [agent-review.json](agent-review.json) | The integration review record and its three re-reviews, the last authoritative for the head |
+| [graph-measurements.json](graph-measurements.json) | Exact-head GitNexus call contexts and ordered traces |
+| [agent-review.json](agent-review.json) | Current review of the exact head and earlier reviews with their fix evidence |
 | [fix-1/validation.md](fix-1/validation.md) | Each finding's fix, the fixtures that hold it and their results, for fix pull request #921 |
 | [fix-3/validation.md](fix-3/validation.md) | The import-target budget diagnostic fix from the further review, and every source crossing `files` reported the same way, with fixtures, sweeps and results, for fix pull request #926 |
 
@@ -31,3 +36,4 @@ Fix pull request #921 corrects all three against the design at [`aaf5317`](https
 | Review pull request | https://github.com/m2ux/prosiform/pull/916 |
 | Fix pull requests | https://github.com/m2ux/prosiform/pull/921, https://github.com/m2ux/prosiform/pull/922, https://github.com/m2ux/prosiform/pull/926 |
 | Main merge | https://github.com/m2ux/prosiform/pull/925 |
+| YAML target validation | [W04 test evidence](../2026-12-02-869-i20-e04-w04-yaml-settings-files-as/validation.md) |
