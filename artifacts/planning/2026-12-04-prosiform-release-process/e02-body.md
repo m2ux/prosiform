@@ -21,7 +21,7 @@ The stable release distributes a verified wheel. Debian and Ubuntu users who wan
 | --- | --- | --- | --- | --- | --- | --- |
 | [W01](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-12-04-prosiform-release-process/e02/w01.md) | Build and test an apt-installable Debian package | AC1 | [E01:W02](https://github.com/m2ux/prosiform/issues/937) | | | |
 | [W02](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-12-04-prosiform-release-process/e02/w02.md) | Publish the checked wheel and Debian package together | AC2, AC3 | W01 | | | |
-| [W03](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-12-04-prosiform-release-process/e02/w03.md) | Verify the first public wheel and Debian package release | AC4 | W02 | | | |
+| [W03](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-12-04-prosiform-release-process/e02/w03.md) | Verify the first release with both packages | AC4 | W02 | | | |
 
 ## Acceptance Criteria
 
