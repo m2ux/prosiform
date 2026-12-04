@@ -156,7 +156,22 @@ Verification states nothing about who wrote the ledger: the caller trusts the se
 
 Design rules: [Build ledger](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger), [What the ledger records](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#what-the-ledger-records), [Outside the ledger](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#outside-the-ledger) and [Verification](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#verification). The [ledger schema](../../fixtures/ledger.schema.json) admits each field a ledger writes, and a test holds the [build-ledger example](../../example/build-ledger/README.md)'s ledger to the schema and to the files the run writes.
 
-- Fixtures: [a-requested-ledger-is-published-with-its-digest](../../fixtures/ledger/a-requested-ledger-is-published-with-its-digest), [a-ledger-leaves-the-bundles-unchanged](../../fixtures/ledger/a-ledger-leaves-the-bundles-unchanged), [a-failing-run-publishes-no-ledger](../../fixtures/ledger/a-failing-run-publishes-no-ledger), [a-check-run-writes-the-ledger-to-standard-output](../../fixtures/ledger/a-check-run-writes-the-ledger-to-standard-output), [a-requested-ledger-names-each-bundle-s-sources](../../fixtures/ledger/a-requested-ledger-names-each-bundle-s-sources), [a-source-carrying-no-lines-is-metadata](../../fixtures/ledger/a-source-carrying-no-lines-is-metadata), [links-from-two-sources-to-one-bundle-are-two-rows](../../fixtures/ledger/links-from-two-sources-to-one-bundle-are-two-rows), [an-unchanged-set-verifies](../../fixtures/ledger/an-unchanged-set-verifies), [a-changed-source-is-reported](../../fixtures/ledger/a-changed-source-is-reported), [a-changed-bundle-is-reported](../../fixtures/ledger/a-changed-bundle-is-reported), [a-missing-bundle-is-reported](../../fixtures/ledger/a-missing-bundle-is-reported), [a-bundle-the-ledger-does-not-name-is-reported](../../fixtures/ledger/a-bundle-the-ledger-does-not-name-is-reported), [a-changed-ledger-is-reported](../../fixtures/ledger/a-changed-ledger-is-reported), [a-ledger-without-its-digest-is-reported](../../fixtures/ledger/a-ledger-without-its-digest-is-reported), [a-ledger-this-build-cannot-read-is-refused](../../fixtures/ledger/a-ledger-this-build-cannot-read-is-refused), [a-set-without-a-ledger-is-refused](../../fixtures/ledger/a-set-without-a-ledger-is-refused)
+Fixtures include [a-requested-ledger-is-published-with-its-digest](../../fixtures/ledger/a-requested-ledger-is-published-with-its-digest),
+[a-ledger-leaves-the-bundles-unchanged](../../fixtures/ledger/a-ledger-leaves-the-bundles-unchanged),
+[a-failing-run-publishes-no-ledger](../../fixtures/ledger/a-failing-run-publishes-no-ledger),
+[a-check-run-writes-the-ledger-to-standard-output](../../fixtures/ledger/a-check-run-writes-the-ledger-to-standard-output),
+[a-requested-ledger-names-each-bundle-s-sources](../../fixtures/ledger/a-requested-ledger-names-each-bundle-s-sources),
+[a-source-carrying-no-lines-is-metadata](../../fixtures/ledger/a-source-carrying-no-lines-is-metadata),
+[links-from-two-sources-to-one-bundle-are-two-rows](../../fixtures/ledger/links-from-two-sources-to-one-bundle-are-two-rows),
+[an-unchanged-set-verifies](../../fixtures/ledger/an-unchanged-set-verifies),
+[a-changed-source-is-reported](../../fixtures/ledger/a-changed-source-is-reported),
+[a-changed-bundle-is-reported](../../fixtures/ledger/a-changed-bundle-is-reported),
+[a-missing-bundle-is-reported](../../fixtures/ledger/a-missing-bundle-is-reported),
+[a-bundle-the-ledger-does-not-name-is-reported](../../fixtures/ledger/a-bundle-the-ledger-does-not-name-is-reported),
+[a-changed-ledger-is-reported](../../fixtures/ledger/a-changed-ledger-is-reported),
+[a-ledger-without-its-digest-is-reported](../../fixtures/ledger/a-ledger-without-its-digest-is-reported),
+[a-ledger-this-build-cannot-read-is-refused](../../fixtures/ledger/a-ledger-this-build-cannot-read-is-refused),
+and [a-set-without-a-ledger-is-refused](../../fixtures/ledger/a-set-without-a-ledger-is-refused).
 
 ## Next
 

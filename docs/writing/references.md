@@ -83,8 +83,28 @@ A mark makes none of these a dependency ([Operators](operators.md#what-is-refuse
 ## Contract
 
 The design states these rules under [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling), [Input and output contract](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#input-and-output-contract), [Section extraction and output hierarchy](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#section-extraction-and-output-hierarchy), [Source-heading resolution](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#source-heading-resolution) and [Resources are text](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#resources-are-text), held by these [fixtures](../../fixtures/README.md):
+[a-declaring-document-is-a-dependency](../../fixtures/reference/a-declaring-document-is-a-dependency),
+[a-declaring-reference-is-bundled](../../fixtures/traversal/a-declaring-reference-is-bundled),
+[resources-are-not-dependencies](../../fixtures/traversal/resources-are-not-dependencies),
+[a-scheme-and-an-authority-in-selected-content](../../fixtures/normalization/a-scheme-and-an-authority-in-selected-content),
+[a-silent-target-is-text](../../fixtures/inclusion/a-silent-target-is-text),
+[an-oversized-silent-target-is-text](../../fixtures/inclusion/an-oversized-silent-target-is-text),
+[a-link-naming-no-document-is-text](../../fixtures/inclusion/a-link-naming-no-document-is-text),
+[a-relative-resource-warns](../../fixtures/traversal/a-relative-resource-warns),
+and [an-image-naming-a-local-document](../../fixtures/resource/an-image-naming-a-local-document).
 
-- [a-declaring-document-is-a-dependency](../../fixtures/reference/a-declaring-document-is-a-dependency), [a-declaring-reference-is-bundled](../../fixtures/traversal/a-declaring-reference-is-bundled), [resources-are-not-dependencies](../../fixtures/traversal/resources-are-not-dependencies), [a-scheme-and-an-authority-in-selected-content](../../fixtures/normalization/a-scheme-and-an-authority-in-selected-content), [a-silent-target-is-text](../../fixtures/inclusion/a-silent-target-is-text), [an-oversized-silent-target-is-text](../../fixtures/inclusion/an-oversized-silent-target-is-text), [a-link-naming-no-document-is-text](../../fixtures/inclusion/a-link-naming-no-document-is-text), [a-relative-resource-warns](../../fixtures/traversal/a-relative-resource-warns), [an-image-naming-a-local-document](../../fixtures/resource/an-image-naming-a-local-document), [a-bundle-naming-no-resource-does-not-warn](../../fixtures/resource/a-bundle-naming-no-resource-does-not-warn), [whole-document](../../fixtures/identity/whole-document), [an-empty-fragment](../../fixtures/normalization/an-empty-fragment), [section-to-the-next-sibling](../../fixtures/extraction/section-to-the-next-sibling), [a-subsection-inside-the-section](../../fixtures/extraction/a-subsection-inside-the-section), [a-link-to-another-section-of-the-same-file](../../fixtures/self-reference/a-link-to-another-section-of-the-same-file), [a-reference-naming-no-heading-of-a-declaring-document](../../fixtures/reference/a-reference-naming-no-heading-of-a-declaring-document), [an-ordinal-names-no-source-heading](../../fixtures/identity/an-ordinal-names-no-source-heading), [nested-section-target](../../fixtures/extraction/nested-section-target), [a-list-item-heading-as-a-target](../../fixtures/extraction/a-list-item-heading-as-a-target), [two-headings-sharing-a-slug](../../fixtures/identity/two-headings-sharing-a-slug), [a-directive-naming-a-shared-fragment-and-two-alternatives-reports-the-fragment](../../fixtures/composition/a-directive-naming-a-shared-fragment-and-two-alternatives-reports-the-fragment)
+Other fixtures include [a-bundle-naming-no-resource-does-not-warn](../../fixtures/resource/a-bundle-naming-no-resource-does-not-warn),
+[whole-document](../../fixtures/identity/whole-document),
+[an-empty-fragment](../../fixtures/normalization/an-empty-fragment),
+[section-to-the-next-sibling](../../fixtures/extraction/section-to-the-next-sibling),
+[a-subsection-inside-the-section](../../fixtures/extraction/a-subsection-inside-the-section),
+[a-link-to-another-section-of-the-same-file](../../fixtures/self-reference/a-link-to-another-section-of-the-same-file),
+[a-reference-naming-no-heading-of-a-declaring-document](../../fixtures/reference/a-reference-naming-no-heading-of-a-declaring-document),
+[an-ordinal-names-no-source-heading](../../fixtures/identity/an-ordinal-names-no-source-heading),
+[nested-section-target](../../fixtures/extraction/nested-section-target),
+[a-list-item-heading-as-a-target](../../fixtures/extraction/a-list-item-heading-as-a-target),
+[two-headings-sharing-a-slug](../../fixtures/identity/two-headings-sharing-a-slug),
+and [a-directive-naming-a-shared-fragment-and-two-alternatives-reports-the-fragment](../../fixtures/composition/a-directive-naming-a-shared-fragment-and-two-alternatives-reports-the-fragment).
 
 ## Next
 

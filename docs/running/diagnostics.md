@@ -117,7 +117,18 @@ Each warning leaves the run published at exit `0`, and the page beside it owns t
 
 Design rules: [Validation and failure contract](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract), [Exit status and JSON diagnostics](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) and [Resource limits](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#resource-limits). The fixture corpus's [catalogues](../../fixtures/README.md#the-catalogues) state the design clause behind each code.
 
-- Fixtures: [a-failing-run-publishes-no-bundle](../../fixtures/publication/a-failing-run-publishes-no-bundle), [a-run-that-fails-in-itself](../../fixtures/diagnostics/a-run-that-fails-in-itself), [a-failure-two-hops-from-the-entry-reference](../../fixtures/diagnostics/a-failure-two-hops-from-the-entry-reference), [one-json-object-per-diagnostic-line](../../fixtures/diagnostics/one-json-object-per-diagnostic-line), [informational-codes-response](../../fixtures/cli/informational-codes-response), [an-output-byte-budget-crossed](../../fixtures/limits/an-output-byte-budget-crossed), [a-file-count-budget-crossed](../../fixtures/limits/a-file-count-budget-crossed), [a-named-budget-bounds-the-run](../../fixtures/limits/a-named-budget-bounds-the-run), [a-zero-override-is-refused](../../fixtures/limits/a-zero-override-is-refused), [a-negative-override-is-refused](../../fixtures/limits/a-negative-override-is-refused), [same-source-dispatch-stub](../../fixtures/run-substitution-refusals/same-source-dispatch-stub), [inactive-wrapper-workflow](../../fixtures/run-substitution-scope/inactive-wrapper-workflow)
+Fixtures include [a-failing-run-publishes-no-bundle](../../fixtures/publication/a-failing-run-publishes-no-bundle),
+[a-run-that-fails-in-itself](../../fixtures/diagnostics/a-run-that-fails-in-itself),
+[a-failure-two-hops-from-the-entry-reference](../../fixtures/diagnostics/a-failure-two-hops-from-the-entry-reference),
+[one-json-object-per-diagnostic-line](../../fixtures/diagnostics/one-json-object-per-diagnostic-line),
+[informational-codes-response](../../fixtures/cli/informational-codes-response),
+[an-output-byte-budget-crossed](../../fixtures/limits/an-output-byte-budget-crossed),
+[a-file-count-budget-crossed](../../fixtures/limits/a-file-count-budget-crossed),
+[a-named-budget-bounds-the-run](../../fixtures/limits/a-named-budget-bounds-the-run),
+[a-zero-override-is-refused](../../fixtures/limits/a-zero-override-is-refused),
+[a-negative-override-is-refused](../../fixtures/limits/a-negative-override-is-refused),
+[same-source-dispatch-stub](../../fixtures/run-substitution-refusals/same-source-dispatch-stub),
+and [inactive-wrapper-workflow](../../fixtures/run-substitution-scope/inactive-wrapper-workflow).
 
 ## Next
 

@@ -178,8 +178,19 @@ The [local-choice-groups example](../../example/local-choice-groups/README.md#di
 ## Contract
 
 The design states these rules in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Conversion metadata](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#conversion-metadata). The fixtures under [`fixtures/dispatch-brief`](../../fixtures/dispatch-brief) hold a build to them:
-
-- [a-brief-in-a-named-preset-is-carried-by-the-dispatch-selecting-it](../../fixtures/dispatch-brief/a-brief-in-a-named-preset-is-carried-by-the-dispatch-selecting-it), [a-set-of-one-briefed-target-is-lifted-as-a-dispatch](../../fixtures/dispatch-brief/a-set-of-one-briefed-target-is-lifted-as-a-dispatch), [each-brief-follows-its-own-dispatch-s-presets](../../fixtures/dispatch-brief/each-brief-follows-its-own-dispatch-s-presets), [one-brief-dispatched-at-two-depths-is-copied-at-each](../../fixtures/dispatch-brief/one-brief-dispatched-at-two-depths-is-copied-at-each), [a-brief-s-links-to-its-own-children-point-at-its-copy](../../fixtures/dispatch-brief/a-brief-s-links-to-its-own-children-point-at-its-copy), [a-brief-s-links-are-followed-into-the-dispatching-bundle](../../fixtures/dispatch-brief/a-brief-s-links-are-followed-into-the-dispatching-bundle), [a-briefed-set-member-s-brief-dispatches-inside-the-member](../../fixtures/dispatch-brief/a-briefed-set-member-s-brief-dispatches-inside-the-member), [a-brief-s-sections-each-place-their-own-dispatches](../../fixtures/dispatch-brief/a-brief-s-sections-each-place-their-own-dispatches), [a-cycle-of-briefs-is-refused](../../fixtures/dispatch-brief/a-cycle-of-briefs-is-refused), [a-click-dispatch-to-a-target-declaring-a-brief-points-at-its-sub-section](../../fixtures/dispatch-brief/a-click-dispatch-to-a-target-declaring-a-brief-points-at-its-sub-section), [a-brief-retains-fixed-groups](../../fixtures/choice-groups/a-brief-retains-fixed-groups), [an-open-group-dependent-brief-is-refused](../../fixtures/choice-groups/an-open-group-dependent-brief-is-refused), [an-alternative-declared-brief-is-refused](../../fixtures/choice-groups/an-alternative-declared-brief-is-refused)
+[a-brief-in-a-named-preset-is-carried-by-the-dispatch-selecting-it](../../fixtures/dispatch-brief/a-brief-in-a-named-preset-is-carried-by-the-dispatch-selecting-it),
+[a-set-of-one-briefed-target-is-lifted-as-a-dispatch](../../fixtures/dispatch-brief/a-set-of-one-briefed-target-is-lifted-as-a-dispatch),
+[each-brief-follows-its-own-dispatch-s-presets](../../fixtures/dispatch-brief/each-brief-follows-its-own-dispatch-s-presets),
+[one-brief-dispatched-at-two-depths-is-copied-at-each](../../fixtures/dispatch-brief/one-brief-dispatched-at-two-depths-is-copied-at-each),
+[a-brief-s-links-to-its-own-children-point-at-its-copy](../../fixtures/dispatch-brief/a-brief-s-links-to-its-own-children-point-at-its-copy),
+[a-brief-s-links-are-followed-into-the-dispatching-bundle](../../fixtures/dispatch-brief/a-brief-s-links-are-followed-into-the-dispatching-bundle),
+[a-briefed-set-member-s-brief-dispatches-inside-the-member](../../fixtures/dispatch-brief/a-briefed-set-member-s-brief-dispatches-inside-the-member),
+[a-brief-s-sections-each-place-their-own-dispatches](../../fixtures/dispatch-brief/a-brief-s-sections-each-place-their-own-dispatches),
+[a-cycle-of-briefs-is-refused](../../fixtures/dispatch-brief/a-cycle-of-briefs-is-refused),
+[a-click-dispatch-to-a-target-declaring-a-brief-points-at-its-sub-section](../../fixtures/dispatch-brief/a-click-dispatch-to-a-target-declaring-a-brief-points-at-its-sub-section),
+[a-brief-retains-fixed-groups](../../fixtures/choice-groups/a-brief-retains-fixed-groups),
+[an-open-group-dependent-brief-is-refused](../../fixtures/choice-groups/an-open-group-dependent-brief-is-refused),
+and [an-alternative-declared-brief-is-refused](../../fixtures/choice-groups/an-alternative-declared-brief-is-refused).
 
 ## Next
 

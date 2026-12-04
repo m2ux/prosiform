@@ -175,8 +175,41 @@ The [project-lifecycle example](../../example/project-lifecycle/README.md) and t
 ## Contract
 
 The design states these rules in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Presets](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets). Fixtures under [`fixtures/mock`](../../fixtures/mock), [`fixtures/run-substitution-scope`](../../fixtures/run-substitution-scope) and [`fixtures/run-substitution-refusals`](../../fixtures/run-substitution-refusals) hold a build to them, among them:
+[a-substitute-resolves-from-its-keys-folder](../../fixtures/inclusion/a-substitute-resolves-from-its-keys-folder),
+[a-fragment-key-redirects-one-section](../../fixtures/mock/a-fragment-key-redirects-one-section),
+[a-document-key-and-a-section-key-together](../../fixtures/mock/a-document-key-and-a-section-key-together),
+[fragment-only-value](../../fixtures/run-substitution-scope/fragment-only-value),
+[a-substitute-above-the-working-directory-is-reachable](../../fixtures/mock/a-substitute-above-the-working-directory-is-reachable),
+[trial-over-configuration](../../fixtures/run-substitution-scope/trial-over-configuration),
+[configuration-over-writer](../../fixtures/run-substitution-scope/configuration-over-writer),
+[exact-writer-over-whole-run](../../fixtures/run-substitution-scope/exact-writer-over-whole-run),
+[a-substitute-that-is-a-key-is-not-redirected-again](../../fixtures/mock/a-substitute-that-is-a-key-is-not-redirected-again),
+[a-key-naming-an-absent-document-is-substituted](../../fixtures/mock/a-key-naming-an-absent-document-is-substituted),
+[a-deferred-target-is-redirected](../../fixtures/mock/a-deferred-target-is-redirected),
+[an-entry-is-not-substituted](../../fixtures/inclusion/an-entry-is-not-substituted),
+[a-mocked-dependency-is-bundled](../../fixtures/mock/a-mocked-dependency-is-bundled),
+[a-substitute-declaring-a-group-joins-it](../../fixtures/mock/a-substitute-declaring-a-group-joins-it),
+[a-subst-pair-stays-in-its-document](../../fixtures/inclusion/a-subst-pair-stays-in-its-document),
+[a-pair-one-reference-selects-reaches-every-section](../../fixtures/inclusion/a-pair-one-reference-selects-reaches-every-section),
+and [two-references-disagreeing-about-a-subst-key-are-refused](../../fixtures/inclusion/two-references-disagreeing-about-a-subst-key-are-refused).
 
-- [a-substitute-resolves-from-its-keys-folder](../../fixtures/inclusion/a-substitute-resolves-from-its-keys-folder), [a-fragment-key-redirects-one-section](../../fixtures/mock/a-fragment-key-redirects-one-section), [a-document-key-and-a-section-key-together](../../fixtures/mock/a-document-key-and-a-section-key-together), [fragment-only-value](../../fixtures/run-substitution-scope/fragment-only-value), [a-substitute-above-the-working-directory-is-reachable](../../fixtures/mock/a-substitute-above-the-working-directory-is-reachable), [trial-over-configuration](../../fixtures/run-substitution-scope/trial-over-configuration), [configuration-over-writer](../../fixtures/run-substitution-scope/configuration-over-writer), [exact-writer-over-whole-run](../../fixtures/run-substitution-scope/exact-writer-over-whole-run), [a-substitute-that-is-a-key-is-not-redirected-again](../../fixtures/mock/a-substitute-that-is-a-key-is-not-redirected-again), [a-key-naming-an-absent-document-is-substituted](../../fixtures/mock/a-key-naming-an-absent-document-is-substituted), [a-deferred-target-is-redirected](../../fixtures/mock/a-deferred-target-is-redirected), [an-entry-is-not-substituted](../../fixtures/inclusion/an-entry-is-not-substituted), [a-mocked-dependency-is-bundled](../../fixtures/mock/a-mocked-dependency-is-bundled), [a-substitute-declaring-a-group-joins-it](../../fixtures/mock/a-substitute-declaring-a-group-joins-it), [a-subst-pair-stays-in-its-document](../../fixtures/inclusion/a-subst-pair-stays-in-its-document), [a-pair-one-reference-selects-reaches-every-section](../../fixtures/inclusion/a-pair-one-reference-selects-reaches-every-section), [two-references-disagreeing-about-a-subst-key-are-refused](../../fixtures/inclusion/two-references-disagreeing-about-a-subst-key-are-refused), [document-scope-stays-local](../../fixtures/run-substitution-scope/document-scope-stays-local), [an-entry-stub-redirects-a-link-two-dispatches-below](../../fixtures/inclusion/an-entry-stub-redirects-a-link-two-dispatches-below), [check-mode](../../fixtures/run-substitution-scope/check-mode), [empty-run-choice](../../fixtures/run-substitution-scope/empty-run-choice), [pick-time-capture](../../fixtures/run-substitution-scope/pick-time-capture), [an-inactive-nested-stub-is-inert](../../fixtures/mock/an-inactive-nested-stub-is-inert), [an-entry-tag-leaves-a-nested-stub-inert](../../fixtures/mock/an-entry-tag-leaves-a-nested-stub-inert), [an-explicit-nested-stub-is-refused](../../fixtures/mock/an-explicit-nested-stub-is-refused), [same-source-dispatch-stub](../../fixtures/run-substitution-refusals/same-source-dispatch-stub), [explicit-off-entry-configuration](../../fixtures/run-substitution-refusals/explicit-off-entry-configuration), [inactive-wrapper-workflow](../../fixtures/run-substitution-scope/inactive-wrapper-workflow), [a-stubs-pair-warns-once-across-bundles](../../fixtures/mock/a-stubs-pair-warns-once-across-bundles), [a-used-routing-pair-raises-no-warning](../../fixtures/inclusion/a-used-routing-pair-raises-no-warning), [a-routing-pair-outside-the-selection-stays-quiet](../../fixtures/inclusion/a-routing-pair-outside-the-selection-stays-quiet), [a-stale-routing-pair-warns-unused](../../fixtures/inclusion/a-stale-routing-pair-warns-unused), [unused-once-across-bundle-set](../../fixtures/run-substitution-scope/unused-once-across-bundle-set), [a-substitution-warns-with-its-target](../../fixtures/mock/a-substitution-warns-with-its-target)
+Other fixtures include [document-scope-stays-local](../../fixtures/run-substitution-scope/document-scope-stays-local),
+[an-entry-stub-redirects-a-link-two-dispatches-below](../../fixtures/inclusion/an-entry-stub-redirects-a-link-two-dispatches-below),
+[check-mode](../../fixtures/run-substitution-scope/check-mode),
+[empty-run-choice](../../fixtures/run-substitution-scope/empty-run-choice),
+[pick-time-capture](../../fixtures/run-substitution-scope/pick-time-capture),
+[an-inactive-nested-stub-is-inert](../../fixtures/mock/an-inactive-nested-stub-is-inert),
+[an-entry-tag-leaves-a-nested-stub-inert](../../fixtures/mock/an-entry-tag-leaves-a-nested-stub-inert),
+[an-explicit-nested-stub-is-refused](../../fixtures/mock/an-explicit-nested-stub-is-refused),
+[same-source-dispatch-stub](../../fixtures/run-substitution-refusals/same-source-dispatch-stub),
+[explicit-off-entry-configuration](../../fixtures/run-substitution-refusals/explicit-off-entry-configuration),
+[inactive-wrapper-workflow](../../fixtures/run-substitution-scope/inactive-wrapper-workflow),
+[a-stubs-pair-warns-once-across-bundles](../../fixtures/mock/a-stubs-pair-warns-once-across-bundles),
+[a-used-routing-pair-raises-no-warning](../../fixtures/inclusion/a-used-routing-pair-raises-no-warning),
+[a-routing-pair-outside-the-selection-stays-quiet](../../fixtures/inclusion/a-routing-pair-outside-the-selection-stays-quiet),
+[a-stale-routing-pair-warns-unused](../../fixtures/inclusion/a-stale-routing-pair-warns-unused),
+[unused-once-across-bundle-set](../../fixtures/run-substitution-scope/unused-once-across-bundle-set),
+and [a-substitution-warns-with-its-target](../../fixtures/mock/a-substitution-warns-with-its-target).
 
 ## Next
 

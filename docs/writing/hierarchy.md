@@ -139,8 +139,42 @@ A generated group, `Overview` or preamble heading is left out where nothing stan
 ## Contract
 
 The design's [File-scoped hierarchy](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#file-scoped-hierarchy) and [Grouping](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#grouping) state these rules, held by these fixtures:
+[every-level-moves-down-one](../../fixtures/hierarchy/every-level-moves-down-one),
+[a-setext-heading-becomes-atx](../../fixtures/hierarchy/a-setext-heading-becomes-atx),
+[a-setext-heading-an-absorbed-title-leaves](../../fixtures/hierarchy/a-setext-heading-an-absorbed-title-leaves),
+[headings-a-container-carries](../../fixtures/hierarchy/headings-a-container-carries),
+[a-reference-naming-an-absorbed-title](../../fixtures/absorbed-title/a-reference-naming-an-absorbed-title),
+[a-second-h1-leaves-the-title](../../fixtures/identity/a-second-h1-leaves-the-title),
+[same-basename-in-two-directories](../../fixtures/identity/same-basename-in-two-directories),
+[path-needing-escaping](../../fixtures/identity/path-needing-escaping),
+[a-source-heading-the-shift-pushes-past-the-sixth](../../fixtures/depth-overflow/a-source-heading-the-shift-pushes-past-the-sixth),
+[one-entry-bundled-by-group](../../fixtures/grouping/one-entry-bundled-by-group),
+[one-entry-under-a-group](../../fixtures/grouping/one-entry-under-a-group),
+[conflicting-member-depths](../../fixtures/grouping/conflicting-member-depths),
+[a-rule-matching-no-document-in-the-closure](../../fixtures/grouping/a-rule-matching-no-document-in-the-closure),
+[one-spelling-for-every-generated-heading](../../fixtures/grouping/one-spelling-for-every-generated-heading),
+[a-file-places-its-own-sections](../../fixtures/grouping/a-file-places-its-own-sections),
+[a-linked-file-is-composed-before-its-parent-merges-it](../../fixtures/grouping/a-linked-file-is-composed-before-its-parent-merges-it),
+[a-link-a-file-does-not-bundle-stays-its-content](../../fixtures/grouping/a-link-a-file-does-not-bundle-stays-its-content),
+and [an-intermediate-group-nests-inside-its-parent](../../fixtures/grouping/an-intermediate-group-nests-inside-its-parent).
 
-- [every-level-moves-down-one](../../fixtures/hierarchy/every-level-moves-down-one), [a-setext-heading-becomes-atx](../../fixtures/hierarchy/a-setext-heading-becomes-atx), [a-setext-heading-an-absorbed-title-leaves](../../fixtures/hierarchy/a-setext-heading-an-absorbed-title-leaves), [headings-a-container-carries](../../fixtures/hierarchy/headings-a-container-carries), [a-reference-naming-an-absorbed-title](../../fixtures/absorbed-title/a-reference-naming-an-absorbed-title), [a-second-h1-leaves-the-title](../../fixtures/identity/a-second-h1-leaves-the-title), [same-basename-in-two-directories](../../fixtures/identity/same-basename-in-two-directories), [path-needing-escaping](../../fixtures/identity/path-needing-escaping), [a-source-heading-the-shift-pushes-past-the-sixth](../../fixtures/depth-overflow/a-source-heading-the-shift-pushes-past-the-sixth), [one-entry-bundled-by-group](../../fixtures/grouping/one-entry-bundled-by-group), [one-entry-under-a-group](../../fixtures/grouping/one-entry-under-a-group), [conflicting-member-depths](../../fixtures/grouping/conflicting-member-depths), [a-rule-matching-no-document-in-the-closure](../../fixtures/grouping/a-rule-matching-no-document-in-the-closure), [one-spelling-for-every-generated-heading](../../fixtures/grouping/one-spelling-for-every-generated-heading), [a-file-places-its-own-sections](../../fixtures/grouping/a-file-places-its-own-sections), [a-linked-file-is-composed-before-its-parent-merges-it](../../fixtures/grouping/a-linked-file-is-composed-before-its-parent-merges-it), [a-link-a-file-does-not-bundle-stays-its-content](../../fixtures/grouping/a-link-a-file-does-not-bundle-stays-its-content), [an-intermediate-group-nests-inside-its-parent](../../fixtures/grouping/an-intermediate-group-nests-inside-its-parent), [a-group-its-own-member-places-stands-at-the-top-level](../../fixtures/grouping/a-group-its-own-member-places-stands-at-the-top-level), [a-group-placed-by-a-document-in-two-groups](../../fixtures/grouping/a-group-placed-by-a-document-in-two-groups), [a-nested-group-pushing-a-heading-past-the-sixth-fails](../../fixtures/grouping/a-nested-group-pushing-a-heading-past-the-sixth-fails), [a-section-holding-only-merged-sections-opens-no-member-subsection](../../fixtures/grouping/a-section-holding-only-merged-sections-opens-no-member-subsection), [a-member-named-by-the-title-it-absorbs](../../fixtures/grouping/a-member-named-by-the-title-it-absorbs), [a-member-whose-name-carries-no-word-takes-its-path-text](../../fixtures/grouping/a-member-whose-name-carries-no-word-takes-its-path-text), [members-of-one-stem-in-different-directories](../../fixtures/grouping/members-of-one-stem-in-different-directories), [a-whole-document-reference-to-a-member](../../fixtures/grouping/a-whole-document-reference-to-a-member), [two-members-contributing-one-heading-text](../../fixtures/grouping/two-members-contributing-one-heading-text), [a-group-emitting-no-merged-section](../../fixtures/grouping/a-group-emitting-no-merged-section), [a-titled-parent-reached-as-a-whole-at-depth-two](../../fixtures/grouping/a-titled-parent-reached-as-a-whole-at-depth-two), [two-documents-sharing-a-title](../../fixtures/identity/two-documents-sharing-a-title), [paths-differing-only-by-suffix](../../fixtures/identity/paths-differing-only-by-suffix), [two-members-whose-paths-differ-only-by-suffix](../../fixtures/grouping/two-members-whose-paths-differ-only-by-suffix), [partial-selections-share-folder-preambles](../../fixtures/grouping/partial-selections-share-folder-preambles), [content-beneath-an-unselected-title-sits-one-level-below-its-subsection](../../fixtures/grouping/content-beneath-an-unselected-title-sits-one-level-below-its-subsection), [content-opening-below-h2-sits-one-level-below-its-subsection](../../fixtures/grouping/content-opening-below-h2-sits-one-level-below-its-subsection)
+Other fixtures include [a-group-its-own-member-places-stands-at-the-top-level](../../fixtures/grouping/a-group-its-own-member-places-stands-at-the-top-level),
+[a-group-placed-by-a-document-in-two-groups](../../fixtures/grouping/a-group-placed-by-a-document-in-two-groups),
+[a-nested-group-pushing-a-heading-past-the-sixth-fails](../../fixtures/grouping/a-nested-group-pushing-a-heading-past-the-sixth-fails),
+[a-section-holding-only-merged-sections-opens-no-member-subsection](../../fixtures/grouping/a-section-holding-only-merged-sections-opens-no-member-subsection),
+[a-member-named-by-the-title-it-absorbs](../../fixtures/grouping/a-member-named-by-the-title-it-absorbs),
+[a-member-whose-name-carries-no-word-takes-its-path-text](../../fixtures/grouping/a-member-whose-name-carries-no-word-takes-its-path-text),
+[members-of-one-stem-in-different-directories](../../fixtures/grouping/members-of-one-stem-in-different-directories),
+[a-whole-document-reference-to-a-member](../../fixtures/grouping/a-whole-document-reference-to-a-member),
+[two-members-contributing-one-heading-text](../../fixtures/grouping/two-members-contributing-one-heading-text),
+[a-group-emitting-no-merged-section](../../fixtures/grouping/a-group-emitting-no-merged-section),
+[a-titled-parent-reached-as-a-whole-at-depth-two](../../fixtures/grouping/a-titled-parent-reached-as-a-whole-at-depth-two),
+[two-documents-sharing-a-title](../../fixtures/identity/two-documents-sharing-a-title),
+[paths-differing-only-by-suffix](../../fixtures/identity/paths-differing-only-by-suffix),
+[two-members-whose-paths-differ-only-by-suffix](../../fixtures/grouping/two-members-whose-paths-differ-only-by-suffix),
+[partial-selections-share-folder-preambles](../../fixtures/grouping/partial-selections-share-folder-preambles),
+[content-beneath-an-unselected-title-sits-one-level-below-its-subsection](../../fixtures/grouping/content-beneath-an-unselected-title-sits-one-level-below-its-subsection),
+and [content-opening-below-h2-sits-one-level-below-its-subsection](../../fixtures/grouping/content-opening-below-h2-sits-one-level-below-its-subsection).
 
 ## Next
 

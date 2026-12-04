@@ -117,9 +117,48 @@ What a file holds fails the run only where the run needed it, so an unselected s
 ## Contract
 
 The design states these rules under [Explicitly linked source structure](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#explicitly-linked-source-structure), [Reference normalization and path identity](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#reference-normalization-and-path-identity), [Source consistency](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#source-consistency), [Markdown and source-heading profile](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#markdown-and-source-heading-profile) and [Validation scope](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-scope), held by these [fixtures](../../fixtures/README.md):
+[an-empty-block-declares](../../fixtures/inclusion/an-empty-block-declares),
+[no-block-does-not-declare](../../fixtures/inclusion/no-block-does-not-declare),
+[a-declaring-target-is-bundled](../../fixtures/inclusion/a-declaring-target-is-bundled),
+[a-silent-target-is-text](../../fixtures/inclusion/a-silent-target-is-text),
+[a-probe-follows-no-link](../../fixtures/inclusion/a-probe-follows-no-link),
+[a-link-naming-no-document-is-text](../../fixtures/inclusion/a-link-naming-no-document-is-text),
+[an-entry-naming-a-silent-document](../../fixtures/inclusion/an-entry-naming-a-silent-document),
+[a-target-above-the-writing-directory-is-bundled](../../fixtures/inclusion/a-target-above-the-writing-directory-is-bundled),
+[a-declaring-target-above-the-working-directory-is-bundled](../../fixtures/inclusion/a-declaring-target-above-the-working-directory-is-bundled),
+[a-silent-target-above-is-text](../../fixtures/inclusion/a-silent-target-above-is-text),
+and [a-second-reference-to-one-document](../../fixtures/traversal/a-second-reference-to-one-document).
 
-- [an-empty-block-declares](../../fixtures/inclusion/an-empty-block-declares), [no-block-does-not-declare](../../fixtures/inclusion/no-block-does-not-declare), [a-declaring-target-is-bundled](../../fixtures/inclusion/a-declaring-target-is-bundled), [a-silent-target-is-text](../../fixtures/inclusion/a-silent-target-is-text), [a-probe-follows-no-link](../../fixtures/inclusion/a-probe-follows-no-link), [a-link-naming-no-document-is-text](../../fixtures/inclusion/a-link-naming-no-document-is-text), [an-entry-naming-a-silent-document](../../fixtures/inclusion/an-entry-naming-a-silent-document), [a-target-above-the-writing-directory-is-bundled](../../fixtures/inclusion/a-target-above-the-writing-directory-is-bundled), [a-declaring-target-above-the-working-directory-is-bundled](../../fixtures/inclusion/a-declaring-target-above-the-working-directory-is-bundled), [a-silent-target-above-is-text](../../fixtures/inclusion/a-silent-target-above-is-text), [a-second-reference-to-one-document](../../fixtures/traversal/a-second-reference-to-one-document), [an-entry-above-the-working-directory](../../fixtures/confinement/an-entry-above-the-working-directory), [root-relative-entry-reference](../../fixtures/normalization/root-relative-entry-reference), [a-drive-path](../../fixtures/normalization/a-drive-path), [a-protocol-relative-url](../../fixtures/normalization/a-protocol-relative-url), [a-root-relative-reference-inside-a-source](../../fixtures/confinement/a-root-relative-reference-inside-a-source), [a-drive-path-inside-a-source](../../fixtures/confinement/a-drive-path-inside-a-source), [a-source-that-changes-during-bundling](../../fixtures/source-consistency/a-source-that-changes-during-bundling), [a-symlinked-source](../../fixtures/confinement/a-symlinked-source), [a-symlinked-directory-below-the-working-directory](../../fixtures/confinement/a-symlinked-directory-below-the-working-directory), [a-path-the-filesystem-cannot-open](../../fixtures/confinement/a-path-the-filesystem-cannot-open), [the-constructs-the-profile-supports](../../fixtures/profile/the-constructs-the-profile-supports), [task-markers-and-typography](../../fixtures/profile/task-markers-and-typography), [source-not-utf8](../../fixtures/profile/source-not-utf8), [markdown-suffixes-in-mixed-case](../../fixtures/profile/markdown-suffixes-in-mixed-case), [entry-suffix-outside-the-profile](../../fixtures/profile/entry-suffix-outside-the-profile), [raw-html-in-selected-content](../../fixtures/profile/raw-html-in-selected-content), [unsupported-construct](../../fixtures/profile/unsupported-construct), [a-command-block-is-emitted-as-its-content](../../fixtures/profile/a-command-block-is-emitted-as-its-content), [a-command-block-line-stays-its-paragraphs-text](../../fixtures/profile/a-command-block-line-stays-its-paragraphs-text), [a-command-block-line-opening-with-a-list-number-is-its-text](../../fixtures/profile/a-command-block-line-opening-with-a-list-number-is-its-text), [references-and-emphasis-outside-a-command-block-stay-as-written](../../fixtures/profile/references-and-emphasis-outside-a-command-block-stay-as-written), [a-pre-block-alone-is-raw-html](../../fixtures/profile/a-pre-block-alone-is-raw-html), [a-big-paragraph-alone-is-raw-html](../../fixtures/profile/a-big-paragraph-alone-is-raw-html), [an-unclosed-command-block-is-raw-html](../../fixtures/profile/an-unclosed-command-block-is-raw-html), [a-command-block-with-attributes-is-raw-html](../../fixtures/profile/a-command-block-with-attributes-is-raw-html)
-- [a-link-in-a-code-example](../../fixtures/traversal/a-link-in-a-code-example), [bare-text-paths](../../fixtures/normalization/bare-text-paths), [an-unselected-broken-link](../../fixtures/validation-scope/an-unselected-broken-link), [the-sibling-once-closure-reaches-it](../../fixtures/validation-scope/the-sibling-once-closure-reaches-it), [an-unselected-construct-crosses-a-safety-limit](../../fixtures/file-wide-safety/an-unselected-construct-crosses-a-safety-limit)
+Other fixtures include [an-entry-above-the-working-directory](../../fixtures/confinement/an-entry-above-the-working-directory),
+[root-relative-entry-reference](../../fixtures/normalization/root-relative-entry-reference),
+[a-drive-path](../../fixtures/normalization/a-drive-path),
+[a-protocol-relative-url](../../fixtures/normalization/a-protocol-relative-url),
+[a-root-relative-reference-inside-a-source](../../fixtures/confinement/a-root-relative-reference-inside-a-source),
+[a-drive-path-inside-a-source](../../fixtures/confinement/a-drive-path-inside-a-source),
+[a-source-that-changes-during-bundling](../../fixtures/source-consistency/a-source-that-changes-during-bundling),
+[a-symlinked-source](../../fixtures/confinement/a-symlinked-source),
+[a-symlinked-directory-below-the-working-directory](../../fixtures/confinement/a-symlinked-directory-below-the-working-directory),
+[a-path-the-filesystem-cannot-open](../../fixtures/confinement/a-path-the-filesystem-cannot-open),
+[the-constructs-the-profile-supports](../../fixtures/profile/the-constructs-the-profile-supports),
+[task-markers-and-typography](../../fixtures/profile/task-markers-and-typography),
+[source-not-utf8](../../fixtures/profile/source-not-utf8),
+[markdown-suffixes-in-mixed-case](../../fixtures/profile/markdown-suffixes-in-mixed-case),
+[entry-suffix-outside-the-profile](../../fixtures/profile/entry-suffix-outside-the-profile),
+[raw-html-in-selected-content](../../fixtures/profile/raw-html-in-selected-content),
+[unsupported-construct](../../fixtures/profile/unsupported-construct),
+[a-command-block-is-emitted-as-its-content](../../fixtures/profile/a-command-block-is-emitted-as-its-content),
+[a-command-block-line-stays-its-paragraphs-text](../../fixtures/profile/a-command-block-line-stays-its-paragraphs-text),
+[a-command-block-line-opening-with-a-list-number-is-its-text](../../fixtures/profile/a-command-block-line-opening-with-a-list-number-is-its-text),
+[references-and-emphasis-outside-a-command-block-stay-as-written](../../fixtures/profile/references-and-emphasis-outside-a-command-block-stay-as-written),
+[a-pre-block-alone-is-raw-html](../../fixtures/profile/a-pre-block-alone-is-raw-html),
+[a-big-paragraph-alone-is-raw-html](../../fixtures/profile/a-big-paragraph-alone-is-raw-html),
+[an-unclosed-command-block-is-raw-html](../../fixtures/profile/an-unclosed-command-block-is-raw-html),
+[a-command-block-with-attributes-is-raw-html](../../fixtures/profile/a-command-block-with-attributes-is-raw-html),
+[a-link-in-a-code-example](../../fixtures/traversal/a-link-in-a-code-example),
+[bare-text-paths](../../fixtures/normalization/bare-text-paths),
+[an-unselected-broken-link](../../fixtures/validation-scope/an-unselected-broken-link),
+[the-sibling-once-closure-reaches-it](../../fixtures/validation-scope/the-sibling-once-closure-reaches-it),
+and [an-unselected-construct-crosses-a-safety-limit](../../fixtures/file-wide-safety/an-unselected-construct-crosses-a-safety-limit).
 
 ## Next
 

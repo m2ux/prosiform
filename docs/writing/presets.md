@@ -208,30 +208,29 @@ The last row is a warning: the run publishes.
 ## Contract
 
 The design's [Presets](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets) section states these rules. These fixtures hold a build to them:
-
-- [a-link-title-selects-its-preset](../../fixtures/inclusion/a-link-title-selects-its-preset)
-- [a-link-title-selecting-two-complete-preset-names](../../fixtures/inclusion/a-link-title-selecting-two-complete-preset-names)
-- [unknown-preset-names-select-default](../../fixtures/cli/unknown-preset-names-select-default)
-- [an-empty-preset-list-selects-default](../../fixtures/cli/an-empty-preset-list-selects-default)
-- [a-click-tooltip-selects-presets-as-a-link-title](../../fixtures/reference/a-click-tooltip-selects-presets-as-a-link-title)
-- [resource-titles-supply-no-preset-selection](../../fixtures/resource/resource-titles-supply-no-preset-selection)
-- [a-click-tooltip-tag-of-operator-marks-beside-other-tags-is-refused](../../fixtures/dispatch/a-click-tooltip-tag-of-operator-marks-beside-other-tags-is-refused)
-- [default-applies-in-every-section](../../fixtures/inclusion/default-applies-in-every-section)
-- [a-section-matching-no-preset-selects-default](../../fixtures/inclusion/a-section-matching-no-preset-selects-default)
-- [an-entry-name-reads-its-documents-presets](../../fixtures/inclusion/an-entry-name-reads-its-documents-presets)
-- [a-whole-document-entry-selects-default](../../fixtures/inclusion/a-whole-document-entry-selects-default)
-- [a-link-entry-opening-with-the-dispatch-mark-ignores-it](../../fixtures/cli/a-link-entry-opening-with-the-dispatch-mark-ignores-it)
-- [two-presets-stating-two-groups-are-refused](../../fixtures/inclusion/two-presets-stating-two-groups-are-refused)
-- [two-presets-disagreeing-are-refused](../../fixtures/inclusion/two-presets-disagreeing-are-refused)
-- [a-preset-governs-its-own-document](../../fixtures/inclusion/a-preset-governs-its-own-document)
-- [a-dependencys-preset-comes-from-itself](../../fixtures/inclusion/a-dependencys-preset-comes-from-itself)
-- [one-document-two-presets](../../fixtures/inclusion/one-document-two-presets)
-- [a-deferral-carries-the-runs-names](../../fixtures/deferral/a-deferral-carries-the-runs-names)
-- [a-deferral-carries-no-pair-of-the-entry](../../fixtures/deferral/a-deferral-carries-no-pair-of-the-entry)
-- [an-unused-preset-warns](../../fixtures/inclusion/an-unused-preset-warns)
-- [an-unpicked-alternative-raises-no-warning](../../fixtures/inclusion/an-unpicked-alternative-raises-no-warning)
-- [a-run-naming-no-stub-raises-no-warning-for-it](../../fixtures/inclusion/a-run-naming-no-stub-raises-no-warning-for-it)
-- [a-deferred-target-keeps-its-preset](../../fixtures/inclusion/a-deferred-target-keeps-its-preset)
+[a-link-title-selects-its-preset](../../fixtures/inclusion/a-link-title-selects-its-preset),
+[a-link-title-selecting-two-complete-preset-names](../../fixtures/inclusion/a-link-title-selecting-two-complete-preset-names),
+[unknown-preset-names-select-default](../../fixtures/cli/unknown-preset-names-select-default),
+[an-empty-preset-list-selects-default](../../fixtures/cli/an-empty-preset-list-selects-default),
+[a-click-tooltip-selects-presets-as-a-link-title](../../fixtures/reference/a-click-tooltip-selects-presets-as-a-link-title),
+[resource-titles-supply-no-preset-selection](../../fixtures/resource/resource-titles-supply-no-preset-selection),
+[a-click-tooltip-tag-of-operator-marks-beside-other-tags-is-refused](../../fixtures/dispatch/a-click-tooltip-tag-of-operator-marks-beside-other-tags-is-refused),
+[default-applies-in-every-section](../../fixtures/inclusion/default-applies-in-every-section),
+[a-section-matching-no-preset-selects-default](../../fixtures/inclusion/a-section-matching-no-preset-selects-default),
+[an-entry-name-reads-its-documents-presets](../../fixtures/inclusion/an-entry-name-reads-its-documents-presets),
+[a-whole-document-entry-selects-default](../../fixtures/inclusion/a-whole-document-entry-selects-default),
+[a-link-entry-opening-with-the-dispatch-mark-ignores-it](../../fixtures/cli/a-link-entry-opening-with-the-dispatch-mark-ignores-it),
+[two-presets-stating-two-groups-are-refused](../../fixtures/inclusion/two-presets-stating-two-groups-are-refused),
+[two-presets-disagreeing-are-refused](../../fixtures/inclusion/two-presets-disagreeing-are-refused),
+[a-preset-governs-its-own-document](../../fixtures/inclusion/a-preset-governs-its-own-document),
+[a-dependencys-preset-comes-from-itself](../../fixtures/inclusion/a-dependencys-preset-comes-from-itself),
+[one-document-two-presets](../../fixtures/inclusion/one-document-two-presets),
+[a-deferral-carries-the-runs-names](../../fixtures/deferral/a-deferral-carries-the-runs-names),
+[a-deferral-carries-no-pair-of-the-entry](../../fixtures/deferral/a-deferral-carries-no-pair-of-the-entry),
+[an-unused-preset-warns](../../fixtures/inclusion/an-unused-preset-warns),
+[an-unpicked-alternative-raises-no-warning](../../fixtures/inclusion/an-unpicked-alternative-raises-no-warning),
+[a-run-naming-no-stub-raises-no-warning-for-it](../../fixtures/inclusion/a-run-naming-no-stub-raises-no-warning-for-it),
+and [a-deferred-target-keeps-its-preset](../../fixtures/inclusion/a-deferred-target-keeps-its-preset).
 
 ## Next
 

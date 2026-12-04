@@ -159,12 +159,11 @@ flowchart LR
 ## Contract
 
 The design states these rules under *Dispatch models* in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling), and the fields in [Conversion metadata](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#conversion-metadata). These fixtures under [`fixtures/dispatch`](../../fixtures/dispatch) hold a build to them:
-
-- [a-dispatch-below-a-dispatch-takes-the-entry-s-map](../../fixtures/dispatch/a-dispatch-below-a-dispatch-takes-the-entry-s-map)
-- [an-unmapped-level-fails](../../fixtures/dispatch/an-unmapped-level-fails)
-- [a-level-on-the-entry-fails](../../fixtures/dispatch/a-level-on-the-entry-fails)
-- [an-unmapped-level-in-an-unselected-heading-publishes](../../fixtures/dispatch/an-unmapped-level-in-an-unselected-heading-publishes)
-- [a-shortcut-reference-dispatch-names-its-model](../../fixtures/dispatch/a-shortcut-reference-dispatch-names-its-model)
+[a-dispatch-below-a-dispatch-takes-the-entry-s-map](../../fixtures/dispatch/a-dispatch-below-a-dispatch-takes-the-entry-s-map),
+[an-unmapped-level-fails](../../fixtures/dispatch/an-unmapped-level-fails),
+[a-level-on-the-entry-fails](../../fixtures/dispatch/a-level-on-the-entry-fails),
+[an-unmapped-level-in-an-unselected-heading-publishes](../../fixtures/dispatch/an-unmapped-level-in-an-unselected-heading-publishes),
+and [a-shortcut-reference-dispatch-names-its-model](../../fixtures/dispatch/a-shortcut-reference-dispatch-names-its-model).
 
 ## Next
 

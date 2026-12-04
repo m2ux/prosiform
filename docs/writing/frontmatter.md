@@ -157,8 +157,35 @@ Each row is refused where the field is declared, whether or not a link selects i
 ## Contract
 
 The design states these rules in [Frontmatter policy](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#frontmatter-policy), [Conversion metadata](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#conversion-metadata) and [Metadata failures](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#metadata-failures). These fixtures hold a build to them:
-
-- [`fixtures/frontmatter`](../../fixtures/frontmatter), [dot-terminated](../../fixtures/frontmatter/dot-terminated), [leading-blank-line](../../fixtures/frontmatter/leading-blank-line), [unterminated-block](../../fixtures/frontmatter/unterminated-block), [invalid-yaml](../../fixtures/frontmatter/invalid-yaml), [a-preset-key-holds-a-mapping](../../fixtures/inclusion/a-preset-key-holds-a-mapping), [a-preset-key-holding-a-scalar-is-refused](../../fixtures/inclusion/a-preset-key-holding-a-scalar-is-refused), [an-unknown-prosiform-key-fails](../../fixtures/frontmatter/an-unknown-prosiform-key-fails), [a-declared-root-is-refused](../../fixtures/inclusion/a-declared-root-is-refused), [a-metadata-field-carries-no-conversion-meaning](../../fixtures/frontmatter/a-metadata-field-carries-no-conversion-meaning), [a-malformed-group-entry-is-refused](../../fixtures/inclusion/a-malformed-group-entry-is-refused), [a-group-entry-keyed-by-a-number-is-refused](../../fixtures/inclusion/a-group-entry-keyed-by-a-number-is-refused), [a-group-name-carrying-no-word-fails](../../fixtures/grouping/a-group-name-carrying-no-word-fails), [`fixtures/run-substitution-refusals`](../../fixtures/run-substitution-refusals), [a-subst-entry-is-a-colon-pair](../../fixtures/inclusion/a-subst-entry-is-a-colon-pair), [a-folder-subst-is-refused](../../fixtures/inclusion/a-folder-subst-is-refused), [a-duplicate-subst-entry-is-refused](../../fixtures/inclusion/a-duplicate-subst-entry-is-refused), [a-section-only-subst-key-is-refused](../../fixtures/inclusion/a-section-only-subst-key-is-refused), [a-choice-in-default-fails](../../fixtures/frontmatter/a-choice-in-default-fails), [a-choice-mapping-with-extra-field-is-refused](../../fixtures/choice-groups/a-choice-mapping-with-extra-field-is-refused), [a-comma-bearing-alternative-name-is-refused](../../fixtures/choice-groups/a-comma-bearing-alternative-name-is-refused), [duplicate-normalized-alternative-names-are-refused](../../fixtures/choice-groups/duplicate-normalized-alternative-names-are-refused), [a-preset-named-the-pick-token-fails](../../fixtures/frontmatter/a-preset-named-the-pick-token-fails), [a-stub-in-default-fails](../../fixtures/frontmatter/a-stub-in-default-fails), [a-stub-beside-a-choice-fails](../../fixtures/frontmatter/a-stub-beside-a-choice-fails), [stub-omitted-scope](../../fixtures/run-substitution-refusals/stub-omitted-scope), [shape-trial-without-substitution](../../fixtures/run-substitution-scope/shape-trial-without-substitution), [a-malformed-level-fails](../../fixtures/frontmatter/a-malformed-level-fails), [a-malformed-levels-fails](../../fixtures/frontmatter/a-malformed-levels-fails)
+[`fixtures/frontmatter`](../../fixtures/frontmatter),
+[dot-terminated](../../fixtures/frontmatter/dot-terminated),
+[leading-blank-line](../../fixtures/frontmatter/leading-blank-line),
+[unterminated-block](../../fixtures/frontmatter/unterminated-block),
+[invalid-yaml](../../fixtures/frontmatter/invalid-yaml),
+[a-preset-key-holds-a-mapping](../../fixtures/inclusion/a-preset-key-holds-a-mapping),
+[a-preset-key-holding-a-scalar-is-refused](../../fixtures/inclusion/a-preset-key-holding-a-scalar-is-refused),
+[an-unknown-prosiform-key-fails](../../fixtures/frontmatter/an-unknown-prosiform-key-fails),
+[a-declared-root-is-refused](../../fixtures/inclusion/a-declared-root-is-refused),
+[a-metadata-field-carries-no-conversion-meaning](../../fixtures/frontmatter/a-metadata-field-carries-no-conversion-meaning),
+[a-malformed-group-entry-is-refused](../../fixtures/inclusion/a-malformed-group-entry-is-refused),
+[a-group-entry-keyed-by-a-number-is-refused](../../fixtures/inclusion/a-group-entry-keyed-by-a-number-is-refused),
+[a-group-name-carrying-no-word-fails](../../fixtures/grouping/a-group-name-carrying-no-word-fails),
+[`fixtures/run-substitution-refusals`](../../fixtures/run-substitution-refusals),
+[a-subst-entry-is-a-colon-pair](../../fixtures/inclusion/a-subst-entry-is-a-colon-pair),
+[a-folder-subst-is-refused](../../fixtures/inclusion/a-folder-subst-is-refused),
+[a-duplicate-subst-entry-is-refused](../../fixtures/inclusion/a-duplicate-subst-entry-is-refused),
+[a-section-only-subst-key-is-refused](../../fixtures/inclusion/a-section-only-subst-key-is-refused),
+[a-choice-in-default-fails](../../fixtures/frontmatter/a-choice-in-default-fails),
+[a-choice-mapping-with-extra-field-is-refused](../../fixtures/choice-groups/a-choice-mapping-with-extra-field-is-refused),
+[a-comma-bearing-alternative-name-is-refused](../../fixtures/choice-groups/a-comma-bearing-alternative-name-is-refused),
+[duplicate-normalized-alternative-names-are-refused](../../fixtures/choice-groups/duplicate-normalized-alternative-names-are-refused),
+[a-preset-named-the-pick-token-fails](../../fixtures/frontmatter/a-preset-named-the-pick-token-fails),
+[a-stub-in-default-fails](../../fixtures/frontmatter/a-stub-in-default-fails),
+[a-stub-beside-a-choice-fails](../../fixtures/frontmatter/a-stub-beside-a-choice-fails),
+[stub-omitted-scope](../../fixtures/run-substitution-refusals/stub-omitted-scope),
+[shape-trial-without-substitution](../../fixtures/run-substitution-scope/shape-trial-without-substitution),
+[a-malformed-level-fails](../../fixtures/frontmatter/a-malformed-level-fails),
+and [a-malformed-levels-fails](../../fixtures/frontmatter/a-malformed-levels-fails).
 
 ## Next
 
