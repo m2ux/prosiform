@@ -1869,6 +1869,12 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
             reference=document,
             chain=found.chain,
         )
+    importers = replace(
+        settings, presets=tuple(preset for preset in settings.presets if preset.imports)
+    )
+    with delimiting(found):
+        substs(importers)
+    stated_once(importers, found)
     imports = Resolver(root, limits, imported_pairs)
     with importing(found):
         settings = imports.flatten(
