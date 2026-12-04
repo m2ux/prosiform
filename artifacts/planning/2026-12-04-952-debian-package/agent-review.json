@@ -1,0 +1,15 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/952",
+    "head": "9da163cbbd0c1a39eb86c7b40a3ca18a5223b017",
+    "base": "eebbfed9c02aeeab02b069776c490030435aef75",
+    "base_ref": "main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-04-952-debian-package/agent-review.json",
+    "reviewer": "Codex integration coordinator",
+    "reviewed_at": "2026-12-04T16:36:30Z",
+    "scope": "Reviewed the complete seven-file integration diff. Inspected the wheel identity and Python-floor guard, hash-checked pure Python payload and package metadata, launcher and staging cleanup, workflow artifact transfer and install matrix, exact local and remote publish asset checks, draft retry, and both install paths. The seven changed files match the tested task tree after the update from main.",
+    "criteria": "AC1 has clean apt install, version, fresh output, complete corpus and removal on both supported systems. AC2 has exact artifact digest readback, both hosted smoke matrices and local and remote failure coverage. AC3 has selective verification for both file formats and a clean Debian walkthrough of the corrected Python prerequisite.",
+    "validation": "All 29 focused tests and documentation checks passed. Both systems passed all 988 fixtures and clean package removal. The integration Checks run passed at https://github.com/m2ux/prosiform/actions/runs/47377066384. The final read-only package rehearsal passed all four installation jobs at https://github.com/m2ux/prosiform/actions/runs/47377066692. An independent artifact download verified the wheel and Debian checksums. The integration diff passes git diff --check.",
+    "findings": []
+  }
+]
