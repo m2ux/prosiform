@@ -21,3 +21,5 @@ At the prior epic head, the malformed pair produced an internal error and the du
 ## Repository Checks
 
 The console build at the fix head passed all 987 corpus fixtures. The 174 preset import, listing, example, ledger and ledger verification tests passed. Ruff and format checks passed on the two affected Python files.
+
+The full GitHub Checks job passed on fix head `f635e9114447fb04dba4eac4e602444a9de32c97`. [PR #932 CI](https://github.com/m2ux/prosiform/actions/runs/47319361319/job/144994535661)
