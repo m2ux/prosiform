@@ -43,8 +43,6 @@ pf -v
 
 ## Usage
 
-Read: [Getting Started](docs/getting-started.md).
-
 Run `pf` with no arguments for the agent guide.
 
 Markdown sources declare `prosiform` in [YAML frontmatter](docs/writing/frontmatter.md).
