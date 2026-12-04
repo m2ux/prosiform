@@ -2,6 +2,8 @@
 
 > Tested 2026-12-03 at `f47-documentation-structure` [`363408c6c`](https://github.com/m2ux/prosiform/tree/363408c6c406af1d13a9dffc45e19e34bd029356), against `main` at `cc91bb167`. The build under test is the checkout's own: `PROSIFORM_BUILD="uv run --project <checkout>/src --frozen pf"`, version 0.39.0.
 
+The [current acceptance verification](acceptance-verification.md) records the checks on the revised pull request.
+
 ## T1 Page Map
 
 `git ls-files docs` lists 27 Markdown pages, each at the path the page map in [Structure](structure.md#page-map) gives it, and the twelve files of `docs/images/` as they stood.
