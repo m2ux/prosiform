@@ -11,6 +11,7 @@ Lead callers from the repository README to the latest stable wheel and the Getti
 | Artifact | What it holds |
 | --- | --- |
 | [W02 work item](w02.md) | Installation documentation scope and acceptance check |
+| [Validation](validation.md) | Public wheel walkthrough and repository documentation checks |
 
 ## Links
 
