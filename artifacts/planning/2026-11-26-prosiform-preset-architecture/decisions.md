@@ -68,7 +68,7 @@ The Review part of each lane `1` row runs on a model of another family than the 
 ## Considered And Left Out
 
 - **A services epic.** One epic holding the three isolated services would run them at the same time. It is left out: the layer ships nothing a user can run.
-- **Presets held outside frontmatter.** A document's own presets would move to a settings file, through an import list under `prosiform:` or split by who reads each setting. It is left out: the user stopped it at scrutiny on 2026-11-27, and every setting is authored in frontmatter.
+- **Document preset declarations.** A document declares its presets under `prosiform:` in its frontmatter. A preset can reuse pure settings under [YAML Import Targets](#yaml-import-targets-2026-12-02).
 - **Fixture-first rows on a small-model lane.** Corpus fixtures landed ahead of their wiring under the `awaiting` marker would add a third lane and parallel work inside each epic. It is left out: whether a fixture may name a contract clause before the design link moves is unverified.
 
 ## Public Boundary

@@ -4,12 +4,12 @@ Each point of the accepted [import specimen set](specimens/imports/README.md) an
 
 ## Supported Fields
 
-A preset an import names, the *target*, holds settings alone. The preset holding the `imports` entry, the *receiving preset*, keeps every role.
+A preset an import names, the *target*, is declared by a top-level key in a `.yaml` settings file. The preset holding the `imports` entry, the *receiving preset*, keeps every role.
 
 | Field | In a target | In a receiving preset | Clause |
 | --- | --- | --- | --- |
 | `levels` | Admitted; flattened into the receiving preset | Its own, flattened with what it imports | A pure target; Imports flatten into the receiving preset |
-| `subst.pairs` | Admitted; each pair keeps its declaring document | Its own, flattened with what it imports | A pure target; Lexical origins |
+| `subst.pairs` | Admitted; each pair keeps its declaring source | Its own, flattened with what it imports | A pure target; Lexical origins |
 | `subst.scope` | Impure: scope belongs to the receiver | Decides the scope of its own and its imported pairs | The receiver owns scope |
 | `imports` | Admitted, recursively | The list it names | One identity, one resolution |
 | `group` | Impure | Its layout role | A pure target |
@@ -22,16 +22,14 @@ A preset an import names, the *target*, holds settings alone. The preset holding
 
 | Feature | Outcome | Clause |
 | --- | --- | --- |
-| `path` | Resolved from the declaring document's directory through the bounded, rooted, no-follow access every source takes; never redirected by a `subst` pair | An import names one preset |
+| `path` | Local `.yaml` file resolved from the declaring source's directory through bounded, rooted, no-follow access | An import names one preset |
 | `preset` | One complete name, trimmed and compared without case, as a title tag's token is; never a list, comma set or pattern | An import names one preset |
 | A name two declarations match, as `strict` and `Strict` | `E_INVALID_CONVERSION_METADATA`, each declaration as `related`; ordinary tag selection is unchanged | An import names one preset |
-| A `default` the target declares | Can be named, and is held to purity as any preset is | An import names one preset |
-| A `default` the target does not declare | `E_TARGET_NOT_FOUND`; no implicit default is synthesized | An import names one preset; Failures |
-| What is selected | The named preset alone: no body, heading, other preset or `default` beneath it | The target's settings alone |
-| Selection accounting | The named preset counts as selected and raises no `W_PRESET_UNUSED` | The target's settings alone |
+| A file declaring `default` or an entry naming it | `E_INVALID_CONVERSION_METADATA` at the import entry | An import names one preset |
+| What is selected | The named top-level preset in the settings file, with its own settings | The target's settings alone |
 | Budgets | The target counts toward `files`, `file-bytes` and `input-bytes` of each bundle whose presets read it | The target's settings alone |
 | Source consistency | Captured, hashed and rechecked before publication; a change refuses the run with `E_SOURCE_CHANGED` | The target's settings alone |
-| Ledger | A target read for its presets alone is a `sources` row with `use: "metadata"`; one a bundle also carries, the receiving document among them, has `use: "content"` | The target's settings alone; What the ledger records |
+| Ledger | The settings file is a `sources` row with `use: "metadata"` | The target's settings alone; What the ledger records |
 
 ## Conflict Pairs
 
@@ -57,7 +55,7 @@ Every pair of declarations that can give one level or one key a value. *Flattene
 
 | Setting | Origin written | Through an import | Clause |
 | --- | --- | --- | --- |
-| An imported pair's key | Resolved from the directory of the document declaring the pair | `declared` and `preset` name that declaration | Lexical origins |
+| An imported pair's key | Resolved from the directory of the settings file declaring the pair | `declared` and `preset` name that declaration | Lexical origins |
 | An imported pair's substitute | Resolved from the key document's directory | As for the key | Lexical origins |
 | An imported level | The model as its declaration writes it | `declared` and `preset` name that declaration | Lexical origins |
 | The importing presets | Each preset importing the declaration on a chain from the receiving preset | `imports`: `document` and `preset` | Lexical origins; Origins under Build ledger |
@@ -88,8 +86,10 @@ No code is added but `E_IMPORT_CYCLE`, as the [scrutiny ruling](decisions.md#scr
 | Malformed `imports` list or entry | `E_INVALID_CONVERSION_METADATA` | 1 | The entry | — |
 | `preset` matching two declarations | `E_INVALID_CONVERSION_METADATA` | 1 | The entry | Each declaration |
 | Absolute or drive `path` | `E_SOURCE_OUTSIDE_ROOT` | 1 | The entry | — |
-| `path` naming no document, or one declaring no `prosiform` | `E_TARGET_NOT_FOUND` | 1 | The entry | — |
-| `preset` the target does not declare, an undeclared `default` among them | `E_TARGET_NOT_FOUND` | 1 | The entry; the message lists the declared presets | — |
+| Missing `.yaml` target | `E_TARGET_NOT_FOUND` | 1 | The entry | — |
+| Settings root or preset value that is not a mapping | `E_INVALID_CONVERSION_METADATA` | 1 | The malformed declaration | — |
+| A file declaring `default` or an entry naming it | `E_INVALID_CONVERSION_METADATA` | 1 | The entry | — |
+| `preset` the target does not declare | `E_TARGET_NOT_FOUND` | 1 | The entry; the message lists the declared presets | — |
 | Target reached through a symbolic link | `E_SOURCE_SYMLINK` | 1 | The entry | — |
 | Target that cannot be read | `E_SOURCE_ACCESS` | 1 | The entry | — |
 | Impure target | `E_INVALID_CONVERSION_METADATA` | 1 | The entry | The impure field |
@@ -112,12 +112,13 @@ No code is added but `E_IMPORT_CYCLE`, as the [scrutiny ruling](decisions.md#scr
 
 | Specimen | Contract | Why |
 | --- | --- | --- |
+| A Markdown target with a `prosiform` frontmatter wrapper | A settings-only `.yaml` file with presets at the top level | [YAML import targets](decisions.md#yaml-import-targets-2026-12-02) |
 | `subst` written as a list | `subst: {pairs: [...]}` | pf 0.39.0 reads the nested form alone |
 | `group`, `choice`, `stub`, `brief` and `level` make a target impure | So does a `subst` stating `scope` | The receiver owns scope, as the scoped-substitution design states |
 | A receiving preset's scope unstated | Document scope, or the run scope its own `subst` states | Scope landed after the specimens were accepted |
 | Ledger `build.version` `0.36.0` | The version the build reports | The specimen ledger stays the frozen record |
 | An equal local and imported pair: `diagnostics-proposed.txt` names `worker.md` first, `shared/settings.md` under `also` | `shared/settings.md` first, `worker.md` under `also` | **Origins** under Build ledger orders equal declarations by path, then declaration order |
-| `E_IMPORT_CYCLE` in `refusals/diagnostics.txt`: location `cycle-a.md:9:9`, related `cycle-b.md:5:9` | The same coordinates, stated as a rule: the returned-to identity's import as location, each later import as related | It matches `E_DISPATCH_CYCLE`'s placement |
+| `E_IMPORT_CYCLE` in `refusals/diagnostics.txt`: location `cycle-a.md:9:9`, related `cycle-b.md:5:9` | The returned-to YAML preset's import as location, each later import as related | It matches `E_DISPATCH_CYCLE`'s placement |
 | Imported pairs warn as unused where no importer names the key | That rule for document-scoped receivers; run-scoped and stub receivers warn where no reference of the set used the pair | A run pair serves documents that never import it |
 
 ## Frozen Controls
