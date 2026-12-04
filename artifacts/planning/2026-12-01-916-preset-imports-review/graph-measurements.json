@@ -1,15 +1,15 @@
 {
-  "head": "6d5b00ace2b5b9ce981cb736759a83143d823b45",
+  "head": "03e581e82b39f78f0bcbb341729924c0c0423435",
   "base": "65bac1019d001924b13c518ae254a429197bbed7",
   "tool": "GitNexus 1.6.12",
   "surface": {
-    "changed_files": 199,
+    "changed_files": 205,
     "changed_symbols": 363,
     "affected_processes": 77
   },
   "indexed": {
     "nodes": 9010,
-    "edges": 22863,
+    "edges": 22866,
     "clusters": 344,
     "flows": 618
   },
@@ -30,7 +30,7 @@
           "filePath": "src/prosiform/cli.py"
         },
         {
-          "uid": "Function:src/prosiform/cli.py:traverse.flattened@3326:4",
+          "uid": "Function:src/prosiform/cli.py:traverse.flattened@3332:4",
           "name": "flattened",
           "filePath": "src/prosiform/cli.py"
         },
@@ -295,6 +295,105 @@
           "uid": "Function:src/prosiform/ledger.py:mapping",
           "name": "mapping",
           "filePath": "src/prosiform/ledger.py"
+        }
+      ]
+    },
+    "listing": {
+      "symbol": {
+        "uid": "Function:src/prosiform/cli.py:list_presets",
+        "name": "list_presets",
+        "kind": "Function",
+        "filePath": "src/prosiform/cli.py",
+        "startLine": 1831,
+        "endLine": 1893
+      },
+      "incoming": [
+        {
+          "uid": "Function:src/prosiform/cli.py:execute",
+          "name": "execute",
+          "filePath": "src/prosiform/cli.py"
+        }
+      ],
+      "outgoing": [
+        {
+          "uid": "Function:src/prosiform/cli.py:budgets",
+          "name": "budgets",
+          "filePath": "src/prosiform/cli.py"
+        },
+        {
+          "uid": "Function:src/prosiform/cli.py:delimiting",
+          "name": "delimiting",
+          "filePath": "src/prosiform/cli.py"
+        },
+        {
+          "uid": "Function:src/prosiform/cli.py:entered",
+          "name": "entered",
+          "filePath": "src/prosiform/cli.py"
+        },
+        {
+          "uid": "Function:src/prosiform/cli.py:entry",
+          "name": "entry",
+          "filePath": "src/prosiform/cli.py"
+        },
+        {
+          "uid": "Function:src/prosiform/cli.py:importing",
+          "name": "importing",
+          "filePath": "src/prosiform/cli.py"
+        },
+        {
+          "uid": "Function:src/prosiform/cli.py:input_failure",
+          "name": "input_failure",
+          "filePath": "src/prosiform/cli.py"
+        },
+        {
+          "uid": "Function:src/prosiform/cli.py:publish",
+          "name": "publish",
+          "filePath": "src/prosiform/cli.py"
+        },
+        {
+          "uid": "Function:src/prosiform/cli.py:read_declaration",
+          "name": "read_declaration",
+          "filePath": "src/prosiform/cli.py"
+        },
+        {
+          "uid": "Function:src/prosiform/cli.py:reading",
+          "name": "reading",
+          "filePath": "src/prosiform/cli.py"
+        },
+        {
+          "uid": "Function:src/prosiform/cli.py:stated_once",
+          "name": "stated_once",
+          "filePath": "src/prosiform/cli.py"
+        },
+        {
+          "uid": "Function:src/prosiform/cli.py:substs",
+          "name": "substs",
+          "filePath": "src/prosiform/cli.py"
+        },
+        {
+          "uid": "Function:src/prosiform/cli.py:usage_failure",
+          "name": "usage_failure",
+          "filePath": "src/prosiform/cli.py"
+        },
+        {
+          "uid": "Function:src/prosiform/entry.py:published",
+          "name": "published",
+          "filePath": "src/prosiform/entry.py"
+        },
+        {
+          "uid": "Function:src/prosiform/listing.py:render",
+          "name": "render",
+          "filePath": "src/prosiform/listing.py"
+        },
+        {
+          "uid": "Function:src/prosiform/profile.py:is_markdown",
+          "name": "is_markdown",
+          "filePath": "src/prosiform/profile.py"
+        },
+        {
+          "uid": "Method:src/prosiform/imports.py:Resolver.flatten#6",
+          "name": "flatten",
+          "filePath": "src/prosiform/imports.py"
         }
       ]
     }

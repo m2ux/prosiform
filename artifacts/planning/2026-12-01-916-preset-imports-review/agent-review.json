@@ -120,5 +120,34 @@
     "criteria": "AC1: the pinned contract and fixture matrix state the admitted shapes and refusal boundaries. AC2: the real resolver fixture and build checks cover exact names, ambiguity, byte capture and purity. AC3: nested lexical origins and receiver scope hold through the chain, conflict, cycle, access and publication fixtures. AC4: ledger checks cover metadata source hashes and origin chains, and verification reports an edited settings file. AC5: imported and inline examples produce identical bundles. AC6: the listing fixtures show imported declarations and their origins. AC7 and AC8: YAML settings, wrong suffixes and reserved default have explicit positive and negative corpus coverage.",
     "validation": "make check completed at task head e3c18e23310c5c33953660098f250f134d06b247 with 2397 build tests, 1612 check-harness tests and all 985 corpus fixtures passing. Git reports identical trees for the tested task head and this merged epic head. Checks passed on both PRs, with exact epic head CI at https://github.com/m2ux/prosiform/actions/runs/47317363337/job/144987705344. W04, AC7 and AC8 are recorded as delivered in issue #869.",
     "findings": []
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/916",
+    "head": "03e581e82b39f78f0bcbb341729924c0c0423435",
+    "base": "65bac1019d001924b13c518ae254a429197bbed7",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-01-916-preset-imports-review/agent-review.json",
+    "reviewer": "Codex delivery coordinator",
+    "reviewed_at": "2026-12-04",
+    "scope": "Re-reviewed the fix delta from 6d5b00ace2b5b9ce981cb736759a83143d823b45. The preset listing validates the local substitution pairs of its receiving presets through the build's existing syntax and identity checks before flattening. The conflict formatter identifies the YAML declaration's source and preset. Confirmed the actual merged tree matches the tested fix head and refreshed the review's measured call paths.",
+    "criteria": "AC6 is verified by two new listing refusals and the successful import and origin listings. AC3 is verified by the strengthened conflict fixture, which checks source and preset names and the YAML declaration location. All eight epic criteria are recorded in issue #869.",
+    "validation": "At PR #932 head f635e9114447fb04dba4eac4e602444a9de32c97: 987 corpus fixtures and 174 focused tests passed. The two new listing fixtures and strengthened conflict fixture fail against the prior review head and pass against the fix. Git confirms the reviewed merge has the same source tree as the tested fix head, whose full CI passed.",
+    "findings": [
+      {
+        "description": "Listing an importing preset could report an internal error for a malformed local substitution or accept duplicate keys.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "file": "src/prosiform/cli.py",
+        "line": 1872,
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-01-916-preset-imports-review/fix-4/validation.md#preset-listing"
+      },
+      {
+        "description": "An import conflict described top-level YAML presets with a prosiform frontmatter prefix.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "file": "src/prosiform/imports.py",
+        "line": 666,
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-01-916-preset-imports-review/fix-4/validation.md#conflict-diagnostics"
+      }
+    ]
   }
 ]

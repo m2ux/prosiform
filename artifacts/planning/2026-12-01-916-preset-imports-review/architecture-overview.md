@@ -35,20 +35,20 @@ The resolver and reader edges come from the indexed contexts for `flatten`, `tar
 ### Source capture
 
 - **Import location.**
-  [`located`](https://github.com/m2ux/prosiform/blob/6d5b00ace2b5b9ce981cb736759a83143d823b45/src/prosiform/imports.py#L145) resolves the path relative to the file naming it. The settings extension and reserved name are held at the import entry.
+  [`located`](https://github.com/m2ux/prosiform/blob/03e581e82b39f78f0bcbb341729924c0c0423435/src/prosiform/imports.py#L145) resolves the path relative to the file naming it. The settings extension and reserved name are held at the import entry.
 - **Settings decoder.**
-  [`settings`](https://github.com/m2ux/prosiform/blob/6d5b00ace2b5b9ce981cb736759a83143d823b45/src/prosiform/metadata.py#L687) parses one mapping and locates each top-level preset in the YAML file. The existing YAML reader holds the same duplicate-key and nesting rules.
+  [`settings`](https://github.com/m2ux/prosiform/blob/03e581e82b39f78f0bcbb341729924c0c0423435/src/prosiform/metadata.py#L687) parses one mapping and locates each top-level preset in the YAML file. The existing YAML reader holds the same duplicate-key and nesting rules.
 - **Bounded input.**
-  [`read`](https://github.com/m2ux/prosiform/blob/6d5b00ace2b5b9ce981cb736759a83143d823b45/src/prosiform/imports.py#L190) captures the target's bytes and holds them to the source limits. The build includes the capture in [publication rechecks](https://github.com/m2ux/prosiform/blob/6d5b00ace2b5b9ce981cb736759a83143d823b45/src/prosiform/cli.py#L1980).
+  [`read`](https://github.com/m2ux/prosiform/blob/03e581e82b39f78f0bcbb341729924c0c0423435/src/prosiform/imports.py#L190) captures the target's bytes and holds them to the source limits. The build includes the capture in [publication rechecks](https://github.com/m2ux/prosiform/blob/03e581e82b39f78f0bcbb341729924c0c0423435/src/prosiform/cli.py#L1986).
 
 ### Effective settings
 
 - **Preset resolution.**
-  [`Resolver`](https://github.com/m2ux/prosiform/blob/6d5b00ace2b5b9ce981cb736759a83143d823b45/src/prosiform/imports.py#L407) walks nested imports by source and preset identity, verifies each selected declaration and combines its values with those of the receiver.
+  [`Resolver`](https://github.com/m2ux/prosiform/blob/03e581e82b39f78f0bcbb341729924c0c0423435/src/prosiform/imports.py#L407) walks nested imports by source and preset identity, verifies each selected declaration and combines its values with those of the receiver.
 - **Scope and origins.**
-  [`combined`](https://github.com/m2ux/prosiform/blob/6d5b00ace2b5b9ce981cb736759a83143d823b45/src/prosiform/imports.py#L556) preserves the chain of importing presets. Substitution keys resolve from the file declaring the pair, and the receiving preset determines where the pair applies.
+  [`combined`](https://github.com/m2ux/prosiform/blob/03e581e82b39f78f0bcbb341729924c0c0423435/src/prosiform/imports.py#L556) preserves the chain of importing presets. Substitution keys resolve from the file declaring the pair, and the receiving preset determines where the pair applies.
 - **Listing and ledger.**
-  [`listing.details`](https://github.com/m2ux/prosiform/blob/6d5b00ace2b5b9ce981cb736759a83143d823b45/src/prosiform/listing.py#L24) prints declarations and effective settings with their origins. [`ledger.originated`](https://github.com/m2ux/prosiform/blob/6d5b00ace2b5b9ce981cb736759a83143d823b45/src/prosiform/ledger.py#L435) writes the effective declarations and the importing presets.
+  [`list_presets`](https://github.com/m2ux/prosiform/blob/03e581e82b39f78f0bcbb341729924c0c0423435/src/prosiform/cli.py#L1831) validates receiving substitutions before flattening. [`listing.details`](https://github.com/m2ux/prosiform/blob/03e581e82b39f78f0bcbb341729924c0c0423435/src/prosiform/listing.py#L24) prints declarations and effective settings with their origins. [`ledger.originated`](https://github.com/m2ux/prosiform/blob/03e581e82b39f78f0bcbb341729924c0c0423435/src/prosiform/ledger.py#L435) writes the effective declarations and the importing presets.
 
 ## Behaviour
 
@@ -114,11 +114,11 @@ sequenceDiagram
 
 ## Reading Order
 
-1. [`metadata.settings`](https://github.com/m2ux/prosiform/blob/6d5b00ace2b5b9ce981cb736759a83143d823b45/src/prosiform/metadata.py#L687) decodes the input shape and reserved-name boundary.
-2. [`imports.Resolver`](https://github.com/m2ux/prosiform/blob/6d5b00ace2b5b9ce981cb736759a83143d823b45/src/prosiform/imports.py#L407) owns the import walk, capture and combination.
-3. [`cli.traverse.flattened`](https://github.com/m2ux/prosiform/blob/6d5b00ace2b5b9ce981cb736759a83143d823b45/src/prosiform/cli.py#L3327) adds import captures to the build.
-4. [`cli.list_presets`](https://github.com/m2ux/prosiform/blob/6d5b00ace2b5b9ce981cb736759a83143d823b45/src/prosiform/cli.py#L1831) shows how the informational command shares that resolver.
-5. [`ledger.project`](https://github.com/m2ux/prosiform/blob/6d5b00ace2b5b9ce981cb736759a83143d823b45/src/prosiform/ledger.py#L739) and [the paired example](https://github.com/m2ux/prosiform/blob/6d5b00ace2b5b9ce981cb736759a83143d823b45/example/preset-imports/README.md#L1) show what the operator can verify.
+1. [`metadata.settings`](https://github.com/m2ux/prosiform/blob/03e581e82b39f78f0bcbb341729924c0c0423435/src/prosiform/metadata.py#L687) decodes the input shape and reserved-name boundary.
+2. [`imports.Resolver`](https://github.com/m2ux/prosiform/blob/03e581e82b39f78f0bcbb341729924c0c0423435/src/prosiform/imports.py#L407) owns the import walk, capture and combination.
+3. [`cli.traverse.flattened`](https://github.com/m2ux/prosiform/blob/03e581e82b39f78f0bcbb341729924c0c0423435/src/prosiform/cli.py#L3333) adds import captures to the build.
+4. [`cli.list_presets`](https://github.com/m2ux/prosiform/blob/03e581e82b39f78f0bcbb341729924c0c0423435/src/prosiform/cli.py#L1831) shows how the informational command shares that resolver.
+5. [`ledger.project`](https://github.com/m2ux/prosiform/blob/03e581e82b39f78f0bcbb341729924c0c0423435/src/prosiform/ledger.py#L739) and [the paired example](https://github.com/m2ux/prosiform/blob/03e581e82b39f78f0bcbb341729924c0c0423435/example/preset-imports/README.md#L1) show what the operator can verify.
 
 ## Risks and Watch Points
 
