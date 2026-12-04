@@ -13,6 +13,7 @@ This unit carries AC1 and AC2 of the stable workflow epic. The delivery scope is
 | Artifact | What it holds |
 | --- | --- |
 | [W01](w01.md) | Declared files, design, and required tests |
+| [Validation](validation.md) | Tag gate, exact-wheel smoke, and repository checks |
 
 ## Links
 
