@@ -13,6 +13,7 @@ The release check reference also describes where tags are validated. W03 brings 
 | Artifact | What it holds |
 | --- | --- |
 | [W03](w03.md) | Declared files, design, and required tests |
+| [Validation](validation.md) | Runbook walkthrough and repository checks |
 
 ## Links
 
