@@ -28,7 +28,7 @@ Leaving retrieval to the agent costs:
 
 ### How It Works
 
-Here, `SKILL.md` is the skill’s bootstrap. It points to `procedure.md`, which declares `prosiform`. Running `pf procedure.md` bundles the procedure, its tips, and its shared rules.
+_SKILL.md_ points to _procedure.md_, which declares _prosiform_ metadata. An agent loading the skill follows the instruction to run pf, acquires the returned grammar guide and interprets the _↳_ to bundle the procedure, its tips, and its shared rules (`pf procedure.md`).
 
 ![SKILL.md links to procedure.md. Both Rules links in Review point to the Rules heading, which contains a Tests subsection. Amber links point to deferred harness rules.](docs/images/run.svg)
 
