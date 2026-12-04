@@ -13,8 +13,9 @@ The package's `__init__` names the [**profile**](../glossary.md#the-act-and-the-
 | `cli` | Reads the command line and its budgets, builds the entry's bundle and each dispatched one, puts presets and `subst` pairs in force, refuses misplaced operators and directives, and publishes the run folder. |
 | `access` | Reads a source, or its frontmatter alone, through a rooted, no-follow directory walk, never past its budget. |
 | `source` | Holds one source: removes its byte-order mark and frontmatter, indexes its headings and their slugs, and lists its regions and the links it uses. |
-| `metadata` | Decodes a frontmatter block's YAML into conversion settings: each preset's `group` pair, `subst` pairs, `choice`, `stub`, `brief`, `level` and `levels`. |
-| `listing` | Renders decoded presets, local choice groups and stubs as a readable declaration listing. |
+| `metadata` | Decodes YAML declarations from document frontmatter and settings files into presets. |
+| `imports` | Resolves settings files and flattens their effective values into receiving presets before selection. |
+| `listing` | Renders decoded presets, choice groups, stubs and imported values with their origins. |
 | `choice_groups` | Resolves local alternative cardinality, selector requests and entry picks before selected presets are combined. |
 | `entry` | Reads the command-line entry: a published Markdown link, `click` line or class diagram `link` line, through the readers that read an authored link, or a plain path. |
 | `tags` | Normalizes complete preset-name lists, identifies selector requests and validates printable single-line names. |

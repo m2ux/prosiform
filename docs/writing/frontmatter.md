@@ -25,7 +25,7 @@ prosiform:
   A document carrying `prosiform` is bundled where a link names it ([Sources](sources.md#the-basics)). An empty `prosiform: {}` declares and sets nothing.
 - **Each key names a preset.**
   Every key in `prosiform` is a [**preset**](../glossary.md#sources) name, and its value is a mapping of that preset's fields ([Presets](presets.md)).
-- **A preset holds seven optional fields.**
+- **A preset holds eight optional fields.**
   A field outside them is refused. Each row links the page stating what its field does.
 
 | Field | Holds | Use |
@@ -37,6 +37,7 @@ prosiform:
 | [`brief`](#brief) | A fragment naming a heading of the same document | [Briefs](briefs.md) |
 | [`level`](#level-and-levels) | A capability level's name | [Models](models.md) |
 | [`levels`](#level-and-levels) | Each capability level's model name | [Models](models.md#the-level-map) |
+| [`imports`](#imports) | A list of `path` and `preset` mappings | [Presets](presets.md#shared-settings) |
 
 ## In depth
 
@@ -126,6 +127,10 @@ recorded:
 - `level` is the capability [**level**](../glossary.md#sources) the document's work needs, in a word the workflow chooses, as `level: judgement`.
 - `levels` may be empty, and reads as `levels: {retrieval: haiku, judgement: opus}`. Each key, each value and a `level` is a nonempty string holding no line break.
 
+### `imports`
+
+Each entry is a mapping of exactly `path` and `preset`. Both values are nonempty strings on one line. The list may be empty. [Shared settings](presets.md#shared-settings) describes the files an import names.
+
 ## What is refused
 
 Each row is refused where the field is declared, whether or not a link selects its preset.
@@ -137,7 +142,9 @@ Each row is refused where the field is declared, whether or not a link selects i
 | The block holds, anywhere, a key written twice in one mapping, an alias, a merge key or a custom tag | `E_INVALID_FRONTMATTER` | Write each key once, each value in place. |
 | `prosiform` is null, a scalar or a list, or holds a key that is no string | `E_INVALID_CONVERSION_METADATA` | Write a mapping of preset names. |
 | A key of `prosiform` holds a value that is no mapping | `E_INVALID_CONVERSION_METADATA` | Write the field inside a preset. |
-| A preset holds a field outside the seven, a budget or a caller's option among them | `E_INVALID_CONVERSION_METADATA` | Remove it; budgets and options go on the command line. |
+| A preset holds a field outside the eight, a budget or a caller's option among them | `E_INVALID_CONVERSION_METADATA` | Remove it. Budgets and options go on the command line. |
+| An `imports` value is not a list of mappings with string `path` and `preset` values | `E_INVALID_CONVERSION_METADATA` | Write a list of import entries. |
+| A settings file's root or a named preset is not a mapping | `E_INVALID_CONVERSION_METADATA` | Write one mapping of preset names to settings mappings. |
 | `root` is declared, under `prosiform` or within a preset | `E_INVALID_CONVERSION_METADATA` | Remove it. |
 | A preset's trimmed name begins with `?` | `E_INVALID_CONVERSION_METADATA` | Rename it. |
 | `group` is no mapping of one pair, its name is malformed, or its depth is no integer from `1` to `6` | `E_INVALID_CONVERSION_METADATA` | Write one pair, as `{modes: 1}`. |
@@ -156,7 +163,7 @@ Each row is refused where the field is declared, whether or not a link selects i
 
 ## Contract
 
-The design states these rules in [Frontmatter policy](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#frontmatter-policy), [Conversion metadata](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#conversion-metadata) and [Metadata failures](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#metadata-failures). These fixtures hold a build to them:
+The design states these rules in [Frontmatter policy](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#frontmatter-policy), [Conversion metadata](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#conversion-metadata) and [Metadata failures](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#metadata-failures). These fixtures hold a build to them:
 [`fixtures/frontmatter`](../../fixtures/frontmatter),
 [dot-terminated](../../fixtures/frontmatter/dot-terminated),
 [leading-blank-line](../../fixtures/frontmatter/leading-blank-line),

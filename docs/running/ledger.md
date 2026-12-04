@@ -92,10 +92,12 @@ The ledger is projected from the run's own records, and no run reads one. It is 
 
 | Part | Records |
 | --- | --- |
-| The run | The build and its version, the entry and each `--pick` as written, every budget in force, and the level map with the document and preset declaring each capability level |
-| Sources | Each source the run opened, with the SHA-256 of its raw bytes and its use: `content` where a bundle carries its bytes, `metadata` where the run read only its declaration, as it does a deferred target's |
+| The run | The build and its version, the entry and each `--pick` as written, every budget in force, and the level map with the source and preset declaring each capability level |
+| Sources | Each source the run opened, with the SHA-256 of its raw bytes and its use. Bundled sources have `content`. Deferred declarations and imported settings files have `metadata`. |
 | Bundles | Each bundle written, with its SHA-256, its role, `entry` or `dispatched`, the document and presets it bundles, and a dispatched bundle's capability level and model |
 | Under each bundle | The source lines it carries with the presets they were carried under, and a row for each `subst` pair it used, each dispatch and deferral it writes, and each dispatch carrying a brief |
+
+An effective capability level or substitution reached through an [import](../writing/presets.md#shared-settings) records the supplying source and preset. Its `imports` list names the presets along the chains that reached that declaration, and `also` holds further equal declarations.
 
 `ledger.yaml.sha256` is the line `sha256sum` writes, so `sha256sum -c ledger.yaml.sha256` checks the ledger from the run folder. Standing beside the ledger, it reports a ledger changed by accident, and a caller guarding against deliberate change keeps the line somewhere else.
 
@@ -154,7 +156,7 @@ Verification states nothing about who wrote the ledger: the caller trusts the se
 
 ## Contract
 
-Design rules: [Build ledger](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger), [What the ledger records](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#what-the-ledger-records), [Outside the ledger](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#outside-the-ledger) and [Verification](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#verification). The [ledger schema](../../fixtures/ledger.schema.json) admits each field a ledger writes, and a test holds the [build-ledger example](../../example/build-ledger/README.md)'s ledger to the schema and to the files the run writes.
+Design rules: [Build ledger](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger), [What the ledger records](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#what-the-ledger-records), [Outside the ledger](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#outside-the-ledger) and [Verification](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#verification). The [ledger schema](../../fixtures/ledger.schema.json) admits each field a ledger writes, and a test holds the [build-ledger example](../../example/build-ledger/README.md)'s ledger to the schema and to the files the run writes.
 
 The fixtures are [a-requested-ledger-is-published-with-its-digest](../../fixtures/ledger/a-requested-ledger-is-published-with-its-digest),
 [a-ledger-leaves-the-bundles-unchanged](../../fixtures/ledger/a-ledger-leaves-the-bundles-unchanged),

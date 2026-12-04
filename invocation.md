@@ -43,7 +43,7 @@ Flags are case-sensitive. `pf -h` and these tables agree, and `make invocation` 
 | `--verify FOLDER` | hold one published run folder to its ledger and report each source or bundle that differs; publish nothing |
 | `--pick ALTERNATIVE` | one alternative for each requested entry group; repeatable |
 
-A conformance run's fault is not an option. The run reads it from its environment, as the design's [Conformance faults](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section states.
+A conformance run's fault is not an option. The run reads it from its environment, as the design's [Conformance faults](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section states.
 
 The entry reference, `REF`, takes one of two forms:
 
@@ -139,7 +139,9 @@ presets  each selected by name, any number together
 - **Scope describes the declaration.**
   The scope printed is the one declared, not an applied selection.
 - **What it reads.**
-  The listing reads frontmatter alone, through the same rooted access and metadata checks as a declaration probe. It selects nothing and follows no body links. It writes no files or folders, even with `-c` or `-o DIR`.
+  The listing reads the document's frontmatter through the same rooted access and metadata checks as a declaration probe. It also reads the YAML files named by its [imports](docs/writing/presets.md#shared-settings). It follows no body links and writes no files or folders.
+- **Imported settings.**
+  Each import prints its path and preset, followed by each setting and the file and preset declaring it.
 - **A document that declares nothing.**
   An empty `prosiform` mapping lists default. A document without that mapping is refused.
 - **What may stand beside it.**
@@ -147,7 +149,7 @@ presets  each selected by name, any number together
 - **Its budget.**
   The `output-bytes` budget bounds the complete UTF-8 listing, with its alignment and line endings. A listing that crosses it is refused before any listing text is written.
 
-The [scope listing fixture](fixtures/presets-scope-listing/manifest.toml) inspects unresolved choices and missing targets without producing a bundle set.
+The [scope listing fixture](fixtures/presets-scope-listing/manifest.toml) inspects unresolved choices and missing targets without producing a bundle set. The [import listing fixture](fixtures/listing/imported-presets-retain-origins/manifest.toml) shows the imported settings and their origins.
 
 ## Examples
 

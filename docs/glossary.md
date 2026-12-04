@@ -2,7 +2,7 @@
 
 Every term the contract uses, defined once.
 
-Each term means the same in the [design](https://github.com/m2ux/prosiform/blob/d7e89248c882b6b424ad742063d0ae3e183cc3cc/artifacts/planning/2026-10-17-prosiform-v1/design.md), the acceptance criteria, the fixture corpus and the diagnostics. Each row links the page stating the term's rules in full.
+Each term means the same in the [design](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md), the acceptance criteria, the fixture corpus and the diagnostics. Each row links the page stating the term's rules in full.
 
 The tool is `prosiform`. It bundles; what it produces is a bundle.
 
@@ -39,7 +39,8 @@ The tool is `prosiform`. It bundles; what it produces is a bundle.
 | **region** | A contiguous span of a source document a run selects: a whole document, or a section. | [Selection](internals/selection.md#consolidation) |
 | **preamble** | Content above a source document's first heading, belonging to no section. | [Hierarchy](writing/hierarchy.md#preamble-groups) |
 | **frontmatter** | A leading delimited YAML block, validated, kept as source metadata and out of Markdown content and dependency discovery. | [Frontmatter](writing/frontmatter.md#the-block) |
-| **preset** | A named mapping of conversion settings a document declares in `prosiform`, distinct from the profile. | [Presets](writing/presets.md) |
+| **preset** | A named mapping of conversion settings, declared under a document's `prosiform` or in a settings file. | [Presets](writing/presets.md) |
+| **import** | An entry naming one preset of a YAML settings file so its values are available to the receiving preset. | [Shared settings](writing/presets.md#shared-settings) |
 | **alternative** | A preset holding `choice`, one member of a local choice group. | [Choices](writing/choices.md#choice-groups) |
 | **local choice group** | The exclusive set of alternatives one document declares: the unnamed group its string choices share, or one a `choice` mapping names. | [Choices](writing/choices.md#choice-groups) |
 | **choice line** | An alternative's one-line statement of when to pick it, held in a string `choice` or its mapping's `states`. | [Frontmatter](writing/frontmatter.md#choice) |
