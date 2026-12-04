@@ -1,0 +1,9 @@
+Prosiform Python build v0.40.0
+
+Implements contract/v0.40.0 under profile prosiform-markdown.
+Package metadata and the locked package version report 0.40.0.
+
+The required checks, current corpus and installed-wheel smoke tests pass.
+The installed package lists the YAML preset import and its declaration
+origin. The release-tag check holds the build and contract tags to the
+main release merge.

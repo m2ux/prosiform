@@ -1,0 +1,10 @@
+Prosiform contract v0.40.0
+
+Preset imports read pure settings from named YAML presets and retain
+the lexical origins of imported values. Bundle sets preserve source
+subfolders and resolve links from the containing bundle. The References
+guide states where preset and fragment errors are reported.
+
+The current corpus has 988 fixtures, all passing. The contract/v0.39.0
+corpus has 943 fixtures: 883 pass and 60 differ in published bundle
+paths or contents against this build.
