@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Assert the documentation keeps its countable writing limits.
 
-The pages held are every document under `docs/` and the invocation guide,
-`invocation.md`, found as `documents.documents` finds them, so a page added
-later is held by being committed. A page present and untracked, which
-`documents.unread` defines, is named as unread and fails nothing.
+The sentence and paragraph limits hold every document under `docs/` and
+the invocation guide, `invocation.md`. The design revision is checked across
+every document `documents.documents` finds. A page present and untracked,
+which `documents.unread` defines, is named as unread and fails nothing.
 
 Each limit is stated by the function that applies it: `long_sentences`,
 `long_paragraphs`, `long_definitions`, `stray_revisions` and `unreachable`.
@@ -32,7 +32,6 @@ DOCS = ROOT / "docs"
 INDEX = DOCS / "README.md"
 GLOSSARY = DOCS / "glossary.md"
 GUIDE = ROOT / "invocation.md"
-README = ROOT / "README.md"
 
 SENTENCE_WORDS = 40
 PARAGRAPH_WORDS = 120
@@ -245,9 +244,9 @@ def unreachable(index: Path, pages: list[Path]) -> list[Path]:
     return sorted(known - reached)
 
 
-def held() -> list[Path]:
-    """Every page the limits hold: each document under `docs/`, and the guide."""
-    return [path for path in documents() if path.is_relative_to(DOCS) or path == GUIDE]
+def held(pages: list[Path]) -> list[Path]:
+    """The documents held to sentence and paragraph limits."""
+    return [path for path in pages if path.is_relative_to(DOCS) or path == GUIDE]
 
 
 def shown(path: Path) -> str:
@@ -270,7 +269,8 @@ def main() -> int:
     )
     arguments = parser.parse_args()
     named = [page.resolve() for page in arguments.pages]
-    pages = named or held()
+    owned = [] if named else documents()
+    pages = named or held(owned)
 
     failures: list[str] = []
     counted = 0
@@ -286,7 +286,7 @@ def main() -> int:
             shown(GLOSSARY), GLOSSARY.read_text(encoding="utf-8")
         )
         pinned = design_reference()[0]
-        for page in [*pages, README]:
+        for page in owned:
             failures += stray_revisions(
                 shown(page), page.read_text(encoding="utf-8"), pinned
             )
@@ -295,9 +295,7 @@ def main() -> int:
             f"{shown(page)} — no chain of links from {shown(INDEX)} reaches it"
             for page in unreachable(INDEX, under_docs)
         ]
-        skipped = [
-            path for path in unread() if path.is_relative_to(DOCS) or path == GUIDE
-        ]
+        skipped = unread()
         for path in skipped:
             print(f"unread {shown(path)} — present and untracked")
 

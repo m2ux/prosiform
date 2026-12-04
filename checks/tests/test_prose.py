@@ -10,6 +10,7 @@ their own.
 from pathlib import Path
 
 import prose
+from pytest import CaptureFixture, MonkeyPatch
 
 PINNED = "1111111111111111111111111111111111111111"
 OTHER = "2222222222222222222222222222222222222222"
@@ -122,6 +123,24 @@ def test_a_design_link_in_a_code_span_names_no_revision() -> None:
     assert prose.stray_revisions("page.md", text, PINNED) == []
 
 
+def test_design_revision_is_checked_outside_the_docs_tree(
+    tmp_path: Path, monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]
+) -> None:
+    [fixture_index] = tree(
+        tmp_path, {"fixtures/README.md": f"[Design]({DESIGN.format(OTHER)})\n"}
+    )
+    monkeypatch.setattr("sys.argv", ["prose.py"])
+    monkeypatch.setattr(prose, "ROOT", tmp_path)
+    monkeypatch.setattr(prose, "documents", lambda: [fixture_index])
+    monkeypatch.setattr(prose, "unread", lambda: [])
+    monkeypatch.setattr(prose, "design_reference", lambda: (PINNED, "design.md"))
+
+    assert prose.main() == 1
+    assert f"fixtures/README.md:1 links the contract design at {OTHER}" in (
+        capsys.readouterr().err
+    )
+
+
 def tree(root: Path, pages: dict[str, str]) -> list[Path]:
     """A tree of pages written under one root, each beside its text."""
     written: list[Path] = []
@@ -173,7 +192,7 @@ def test_a_page_linked_only_from_outside_the_pages_is_unreachable(
 
 
 def test_the_held_pages_are_the_docs_tree_and_the_guide() -> None:
-    held = prose.held()
+    held = prose.held(prose.documents())
     assert prose.GUIDE in held
     assert prose.INDEX in held
     assert all(page == prose.GUIDE or page.is_relative_to(prose.DOCS) for page in held)
