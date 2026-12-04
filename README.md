@@ -7,7 +7,7 @@
 A bundler for instruction sets written as linked Markdown. Give it a document or a section; it returns that content and the linked sources it reaches as validated bundles.
 
 ---
-**[Documentation](docs/README.md)** • **[Getting Started](docs/getting-started.md)** • **[Concepts](docs/concepts.md)** • **[Invocation](invocation.md)** • **[Architecture](docs/internals/architecture.md)** • **[Glossary](docs/glossary.md)** • **[Fixtures](fixtures/README.md)** • **[Engineering](https://github.com/users/m2ux/projects/18/views/4)**
+**[Documentation](docs/README.md)** • **[Concepts](docs/concepts.md)** • **[Invocation](invocation.md)** • **[Architecture](docs/internals/architecture.md)** • **[Glossary](docs/glossary.md)** • **[Fixtures](fixtures/README.md)** • **[Engineering](https://github.com/users/m2ux/projects/18/views/4)**
 
 ---
 
@@ -43,10 +43,10 @@ pf -v
 
 ## Usage
 
+Read: [Getting Started](docs/getting-started.md).
+
 Run `pf` with no arguments for the agent guide.
 
 Markdown sources declare `prosiform` in [YAML frontmatter](docs/writing/frontmatter.md).
 
 A completed run writes a `.bundles` folder containing the entry Markdown bundle and any dispatched bundles, as [Bundles](docs/running/bundles.md) states.
-
-[Concepts](docs/concepts.md) explains how a run works, on one page.
