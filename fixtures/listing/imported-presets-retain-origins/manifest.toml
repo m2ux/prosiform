@@ -8,5 +8,5 @@ arguments = ["--presets", "worker.md"]
 
 [expected]
 exit_status = 0
-stdout_contains = ["worker.md\n\ndefault\n  level  judgement\n  import  shared/settings.md strict\n  subst  document\n  rules.md -> strict-rules.md  shared/settings.md strict\n"]
+stdout_contains = ["worker.md\n\ndefault\n  level  judgement\n  import  shared/settings.yaml strict\n  subst  document\n  rules.md -> strict-rules.md  shared/settings.yaml strict\n"]
 diagnostics = []

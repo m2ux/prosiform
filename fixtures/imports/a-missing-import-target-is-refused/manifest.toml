@@ -1,4 +1,4 @@
-description = "An import naming a document that does not exist is refused at the import entry with E_TARGET_NOT_FOUND, and the run publishes nothing."
+description = "An import naming a settings file that does not exist is refused at the import entry with E_TARGET_NOT_FOUND, and the run publishes nothing."
 
 clauses = ["Preset imports — Failures"]
 
@@ -12,5 +12,5 @@ exit_status = 1
 [[expected.diagnostics]]
 severity = "error"
 code = "E_TARGET_NOT_FOUND"
-reference = "absent.md"
+reference = "absent.yaml"
 location = {file = "missing-source.md", line = 5, column = 9}

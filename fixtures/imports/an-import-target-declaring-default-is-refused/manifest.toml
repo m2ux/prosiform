@@ -1,0 +1,17 @@
+description = "A settings file declaring default is refused at the import entry even when the entry asks for another preset."
+
+clauses = ["Preset imports — An import names one preset"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_CONVERSION_METADATA"
+reference = "settings.yaml"
+message_contains = ["declares default","reserved for documents"]
+location = {file = "entry.md", line = 5, column = 9}

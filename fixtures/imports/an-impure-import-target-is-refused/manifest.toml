@@ -12,5 +12,5 @@ exit_status = 1
 [[expected.diagnostics]]
 severity = "error"
 code = "E_INVALID_CONVERSION_METADATA"
-message_contains = ["prosiform.routed.group"]
+message_contains = ["routed.group"]
 location = {file = "impure-target.md", line = 5, column = 9}

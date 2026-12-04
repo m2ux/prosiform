@@ -1,13 +1,8 @@
 """Capture the presets imports name and flatten them into the presets receiving them.
 
-`capture` resolves an import entry from its declaring document's
-directory, reads the target through `access.read_source` within the byte
-budgets, and returns the named declaration with the document declaring it
-and the capture the run rechecks before publication; `read_frontmatter`
-reads a listed document's target by its frontmatter alone. `Resolver`
-flattens a receiving preset: its own `levels` and `subst` pairs together
-with those of every preset it imports, transitively, each identity
-resolved once, equal values coalescing and unequal ones refused. A
+`Resolver` reads the YAML settings file an import names and flattens
+each receiving preset's levels and substitution pairs with the settings
+it imports. Equal values coalesce and unequal ones are refused. A
 refusal is `Refused`: `refusal` locates it at the import entry,
 `conflict` at the first declaration, and `declared` and the resolver's
 `check` at the value in the target, naming the import's target as its
@@ -23,7 +18,7 @@ from dataclasses import dataclass, field, replace
 from itertools import pairwise
 from pathlib import Path
 
-from prosiform.access import Absent, Symlinked, opened, read_head, read_source
+from prosiform.access import Absent, Symlinked, opened, read_source
 from prosiform.closure import (
     OutsideRoot,
     Reference,
@@ -52,6 +47,7 @@ from prosiform.limits import (
 from prosiform.metadata import (
     BRIEF,
     CHOICE,
+    DEFAULT,
     GROUP,
     INVALID_CONVERSION_METADATA,
     LEVEL,
@@ -65,21 +61,16 @@ from prosiform.metadata import (
     Origin,
     Preset,
     Subst,
+    settings,
 )
-from prosiform.profile import is_markdown
 from prosiform.source import (
-    CLOSERS,
     INVALID_ENCODING,
     SOURCE_ACCESS,
     SOURCE_OUTSIDE_ROOT,
     SOURCE_SYMLINK,
     TARGET_NOT_FOUND,
-    UNTERMINATED_FRONTMATTER,
     Capture,
-    Unterminated,
     capture_of,
-    closes_head,
-    declaration,
     decode,
 )
 
@@ -118,35 +109,11 @@ class Crossing(Exception):
 
 @dataclass(frozen=True)
 class Target:
-    """One document an import reads: its declared `presets` and its `capture`.
-
-    `size` is the bytes read for its presets alone that count toward
-    `input-bytes`.
-    """
+    """One settings file an import reads: its `presets`, `capture` and byte `size`."""
 
     presets: tuple[Preset, ...]
     capture: Capture
     size: int
-
-
-@dataclass(frozen=True)
-class Imported:
-    """One captured import.
-
-    `preset` is the named declaration as its document states it, settings
-    alone. `document` is that document's canonical path, the lexical
-    origin of every setting the preset holds. `capture` records the read
-    the run rechecks before publication.
-    """
-
-    preset: Preset
-    document: str
-    capture: Capture
-
-    @property
-    def identity(self) -> tuple[str, str]:
-        """The captured canonical source and the normalized preset name."""
-        return (self.capture.identity, self.preset.selector)
 
 
 def refusal(
@@ -170,39 +137,15 @@ def refusal(
     )
 
 
-def capture(
-    root: Path,
-    declaring: str,
-    entry: Import,
-    limits: Limits,
-    *,
-    total: int = 0,
-    chain: tuple[str, ...] = (),
-) -> Imported:
-    """Capture the preset `entry` names, reading its whole target.
-
-    The preset comes from the target's frontmatter; the target's bytes are
-    read whole and counted, so a bundling run holds them to its budgets
-    and recheck. `located` owns the path, `read` the bounded read within `file-bytes`
-    and, with the `total` bytes the caller has already read,
-    `input-bytes`. `selected` owns the name match and `pure` the field
-    check. A budget crossing raises `Crossing`, every other refusal
-    `Refused`.
-    """
-    found = located(declaring, entry)
-    target = read(root, found, entry, limits, total, chain)
-    return Imported(chosen(found.path, target, entry), found.path, target.capture)
-
-
 def written(entry: Import) -> str:
     """An import entry as a refusal names it."""
     return f"the import of {entry.preset!r} from {entry.path!r}"
 
 
 def located(declaring: str, entry: Import) -> Reference:
-    """The document one import entry names, resolved from its declaring document.
+    """The YAML settings file an import names, resolved from the declaring source.
 
-    `declaring` is the canonical path of the document writing the entry,
+    `declaring` is the canonical path of the source writing the entry,
     whose directory the path resolves from; no substitution redirects it.
     """
     try:
@@ -212,28 +155,34 @@ def located(declaring: str, entry: Import) -> Reference:
             SOURCE_OUTSIDE_ROOT,
             f"{written(entry)} {outside}",
             entry,
-            "name the target by a path relative to the declaring document",
+            "name the target by a path relative to the declaring source",
         ) from outside
     except Unresolvable as malformed:
         raise refusal(
             INVALID_CONVERSION_METADATA,
             f"{written(entry)} {malformed}",
             entry,
-            "name a local Markdown document",
+            "name a local .yaml settings file",
         ) from malformed
     if (
         found.external
         or components(entry.path).fragment is not None
         or posixpath.basename(found.walk or "") in FOLDERS
-        or not is_markdown(found.path)
+        or not found.path.endswith(".yaml")
     ):
         raise refusal(
             INVALID_CONVERSION_METADATA,
-            f"{written(entry)} names no local Markdown document: an import path "
-            "carries no scheme, authority or fragment and ends in a "
-            "document's name",
+            f"{written(entry)} names no local .yaml settings file: an import path "
+            "carries no scheme, authority, query or fragment and ends in .yaml",
             entry,
-            "name a local Markdown document by its relative path",
+            "name a local .yaml settings file by its relative path",
+        )
+    if entry.preset.strip().casefold() == DEFAULT:
+        raise refusal(
+            INVALID_CONVERSION_METADATA,
+            f"{written(entry)} names default, which is reserved for documents",
+            entry,
+            "name a preset other than default",
         )
     return found
 
@@ -243,26 +192,26 @@ def read(
     found: Reference,
     entry: Import,
     limits: Limits,
-    total: int,
+    total: int | None,
     chain: tuple[str, ...],
 ) -> Target:
-    """Read the whole target and decode its frontmatter, within the byte budgets.
+    """Read the whole settings file within the byte budgets.
 
-    Its bytes count toward `input-bytes` with the `total` read before it;
-    `chain` reaches the importing document. `declared` owns the decode.
+    Its bytes count toward `input-bytes` when `total` supplies the bytes
+    read before it. `chain` reaches the importing source. `declared` owns
+    decoding.
     """
     observed: list[tuple[str, int, int]] = []
     walk = found.walk or found.path
+    limit = limits.of(FILE_BYTES)
+    if total is not None:
+        limit = min(limit, limits.of(INPUT_BYTES) - total)
     with reaching(entry):
-        data = read_source(
-            root,
-            walk,
-            limit=min(limits.of(FILE_BYTES), limits.of(INPUT_BYTES) - total),
-            observed=observed,
-        )
+        data = read_source(root, walk, limit=limit, observed=observed)
     try:
         limits.hold(FILE_BYTES, len(data))
-        limits.hold(INPUT_BYTES, total + len(data))
+        if total is not None:
+            limits.hold(INPUT_BYTES, total + len(data))
     except Crossed as crossed:
         raise Crossing(crossed, found.path, (*chain, found.path)) from crossed
     return Target(
@@ -272,84 +221,42 @@ def read(
     )
 
 
-def read_frontmatter(
-    root: Path,
-    found: Reference,
-    entry: Import,
-    limits: Limits,
-    _total: int,
-    chain: tuple[str, ...],
-) -> Target:
-    """Read the target's frontmatter alone, as a declaration probe reads a document's.
-
-    `access.read_head` stops at `source.closes_head`, within `file-bytes`;
-    the head counts toward no `input-bytes` total. `chain` reaches the
-    importing document. `declared` owns the decode.
-    """
-    observed: list[tuple[str, int, int]] = []
-    walk = found.walk or found.path
-    with reaching(entry):
-        data = read_head(
-            root,
-            walk,
-            limit=limits.of(FILE_BYTES),
-            ended=closes_head,
-            observed=observed,
-        )
-    try:
-        limits.hold(FILE_BYTES, len(data))
-    except Crossed as crossed:
-        raise Crossing(crossed, found.path, (*chain, found.path)) from crossed
-    return Target(
-        declared(found, entry, data, limits),
-        capture_of(data, observed, chain, walk),
-        0,
-    )
-
-
 def declared(
     found: Reference, entry: Import, data: bytes, limits: Limits
 ) -> tuple[Preset, ...]:
-    """The presets the target's bytes declare in their frontmatter.
-
-    A target declaring no `prosiform` names no preset to import.
-    """
+    """Decode the target's settings, keeping YAML declaration and import locations."""
     try:
         text = decode(data)
     except UnicodeDecodeError as undecodable:
         raise refusal(
             INVALID_ENCODING,
-            f"{written(entry)} names a document that is not valid UTF-8: byte "
+            f"{written(entry)} names a settings file that is not valid UTF-8: byte "
             f"{undecodable.start}, {undecodable.reason}",
             entry,
-            "save the document as UTF-8",
+            "save the settings file as UTF-8",
         ) from undecodable
     try:
-        settings = declaration(
+        return settings(
             text,
             file=found.path,
-            max_bytes=limits.of(FILE_BYTES),
             max_depth=limits.of(NESTING),
+            importing=entry.location,
         )
     except InvalidMetadata as invalid:
-        raise Refused(replace(invalid.diagnostic, reference=entry.path)) from invalid
-    except Unterminated as unclosed:
-        raise refusal(
-            UNTERMINATED_FRONTMATTER,
-            f"{written(entry)} names a document whose frontmatter opener is "
-            f"closed by no later line of exactly {' or '.join(CLOSERS)}",
-            entry,
-            f"close the block with a line of exactly {' or '.join(CLOSERS)}",
-        ) from unclosed
-    if not settings.declared:
-        raise refusal(
-            TARGET_NOT_FOUND,
-            f"{written(entry)} names a document declaring no prosiform, so it "
-            "has no preset to import",
-            entry,
-            "declare the preset in the target's prosiform mapping",
-        )
-    return settings.presets
+        diagnostic = invalid.diagnostic
+        related = diagnostic.related or ()
+        if diagnostic.location != entry.location:
+            related += (
+                RelatedLocation(
+                    entry.location.file,
+                    entry.location.line,
+                    entry.location.column,
+                    written(entry),
+                ),
+            )
+        raise Refused(
+            replace(diagnostic, reference=entry.path, related=related or None)
+        ) from invalid
 
 
 @contextmanager
@@ -362,14 +269,14 @@ def reaching(entry: Import) -> Iterator[None]:
             SOURCE_SYMLINK,
             f"{written(entry)} reaches its target through {linked}, a symbolic link",
             entry,
-            "name the document the symbolic link points at",
+            "name the settings file the symbolic link points at",
         ) from linked
     except Absent as absent:
         raise refusal(
             TARGET_NOT_FOUND,
-            f"{written(entry)} names no document",
+            f"{written(entry)} names no settings file",
             entry,
-            "name a document that exists",
+            "name a settings file that exists",
         ) from absent
     except OSError as error:
         raise refusal(
@@ -403,12 +310,11 @@ def selected(
 ) -> Preset:
     """The one declaration whose complete name the entry's trimmed, folded name is.
 
-    No preset is synthesized, `default` among them, and no other preset
-    is read. A name two declarations match is ambiguous, each declaration
-    `related`.
+    A name that matches two declarations is ambiguous, with each
+    declaration `related`.
     """
     name = entry.preset.strip().casefold()
-    matched = [preset for preset in presets if preset.selector == name]
+    matched = [preset for preset in presets if preset.name.strip().casefold() == name]
     if not matched:
         declared = ", ".join(repr(preset.name) for preset in presets) or "none"
         raise refusal(
@@ -442,7 +348,7 @@ def pure(document: str, preset: Preset, entry: Import, written: str) -> None:
         if name in IMPURE:
             raise refusal(
                 INVALID_CONVERSION_METADATA,
-                f"{written} names a preset stating prosiform.{preset.name}.{name}, "
+                f"{written} names a preset stating {preset.name}.{name}, "
                 "and an imported preset holds levels, imports and subst pairs "
                 "alone; that role belongs to the receiving preset",
                 entry,
@@ -453,7 +359,7 @@ def pure(document: str, preset: Preset, entry: Import, written: str) -> None:
                         at.file,
                         at.line,
                         at.column,
-                        f"prosiform.{preset.name}.{name}",
+                        f"{preset.name}.{name}",
                     ),
                 ),
             )
@@ -503,22 +409,13 @@ class Resolver:
 
     `check` validates the `subst` pairs of each preset an import selects,
     as the run validates a document's own; its first argument is the
-    target the import entry names. `reader` reads a target: `read`,
-    whole, for a traversal bundling content, or `read_frontmatter`, its
-    frontmatter alone, for a listing. `seed` records a document the
-    traversal read as content, so an import of one of its presets reads
-    it no second time. `sizes` holds the bytes of each document read for
-    its presets alone that count toward `input-bytes`.
+    settings file the import entry names.
     """
 
     root: Path
     limits: Limits
     check: Callable[[Reference, Preset], None]
-    reader: Callable[
-        [Path, Reference, Import, Limits, int, tuple[str, ...]], Target
-    ] = read
     targets: dict[str, Target] = field(default_factory=dict)
-    sizes: dict[str, int] = field(default_factory=dict)
     flattened: dict[tuple[str, str, Location | None], Preset] = field(
         default_factory=dict
     )
@@ -528,25 +425,14 @@ class Resolver:
     @property
     def size(self) -> int:
         """The bytes read for presets alone, counted toward `input-bytes`."""
-        return sum(self.sizes.values())
-
-    def seed(
-        self, document: str, presets: tuple[Preset, ...], capture: Capture
-    ) -> None:
-        """Record a document the traversal read as content, its presets as declared.
-
-        Its bytes count as content's from here on, not as a target's.
-        """
-        self.targets.setdefault(document, Target(presets, capture, 0))
-        self.walks.add(capture.walk)
-        self.sizes.pop(document, None)
+        return sum(target.size for target in self.targets.values())
 
     def flatten(
         self,
         document: str,
         conversion: Conversion,
         known: Collection[str],
-        total: int,
+        total: int | None,
         chain: tuple[str, ...],
         resolving: Callable[[Preset], bool] = lambda _preset: True,
     ) -> Conversion:
@@ -554,8 +440,7 @@ class Resolver:
 
         `known` names the documents the traversal holds and `total` the
         bytes it has read, so a target counts toward `files` and
-        `input-bytes`; `chain` is the reference chain reaching the
-        document.
+        `input-bytes` when `total` is supplied; `chain` reaches the document.
         """
         return replace(
             conversion,
@@ -572,10 +457,10 @@ class Resolver:
         document: str,
         entry: Import,
         known: Collection[str],
-        total: int,
+        total: int | None,
         chain: tuple[str, ...],
     ) -> tuple[str, Preset]:
-        """The document and pure preset one entry names, its document read once.
+        """The settings file and pure preset one entry names, its file read once.
 
         `chain` reaches `document`, the importing document.
         """
@@ -586,11 +471,9 @@ class Resolver:
                 self.limits.hold(FILES, len({*known, *self.targets, found.path}))
             except Crossed as crossed:
                 raise Crossing(crossed, found.path, (*chain, found.path)) from crossed
-            held = self.reader(
-                self.root, found, entry, self.limits, total + self.size, chain
-            )
+            before = None if total is None else total + self.size
+            held = read(self.root, found, entry, self.limits, before, chain)
             self.targets[found.path] = held
-            self.sizes[found.path] = held.size
         elif (found.walk or found.path) not in self.walks:
             walked(self.root, found, entry)
         self.walks.add(found.walk or found.path)
@@ -605,7 +488,7 @@ class Resolver:
         document: str,
         preset: Preset,
         known: Collection[str],
-        total: int,
+        total: int | None,
         chain: tuple[str, ...],
     ) -> Preset:
         """One preset flattened: its own settings and those of each preset it imports.
@@ -638,20 +521,19 @@ class Resolver:
             if flat is None:
                 frames.append(child)
                 continue
-            frame.resolved.append((path, named, flat))
+            frame.resolved.append(flat)
         return self.flattened[(document, preset.selector, preset.location)]
 
 
 @dataclass
 class Frame:
     """One preset on the walk: its document, the chain reaching it, and each
-    import it holds that the walk has resolved, as the target's document,
-    named preset and flattened preset."""
+    import it holds that the walk has resolved, as a flattened preset."""
 
     document: str
     preset: Preset
     steps: tuple[Step, ...]
-    resolved: list[tuple[str, Preset, Preset]] = field(default_factory=list)
+    resolved: list[Preset] = field(default_factory=list)
 
     @property
     def declared(self) -> tuple[str, str, Location | None]:
@@ -681,9 +563,8 @@ def combined(frame: Frame) -> Preset:
     receiving = (frame.document, preset.name)
     pairs = list(stated_pairs(preset))
     levels = list(stated_levels(preset))
-    imported: list[tuple[str, str]] = list(preset.imported)
     through = False
-    for path, named, flat in frame.resolved:
+    for flat in frame.resolved:
         for one in (*stated_pairs(flat), *stated_levels(flat)):
             one = replace(
                 one,
@@ -694,9 +575,6 @@ def combined(frame: Frame) -> Preset:
                 through = True
             else:
                 levels.append(one)
-        imported.extend(
-            one for one in ((path, named.name), *flat.imported) if one not in imported
-        )
     if preset.stub is not None and preset.subst_scope != "run" and through:
         raise refusal(
             INVALID_CONVERSION_METADATA,
@@ -706,8 +584,9 @@ def combined(frame: Frame) -> Preset:
             preset.imports[0],
             f"state subst: {{scope: run, pairs: []}} in prosiform.{preset.name}",
         )
-    merged_pairs = merged(pairs, f"prosiform.{preset.name}.{SUBST}")
-    merged_levels = merged(levels, f"prosiform.{preset.name}.{LEVELS}")
+    label = preset.name if frame.steps else f"prosiform.{preset.name}"
+    merged_pairs = merged(pairs, f"{label}.{SUBST}")
+    merged_levels = merged(levels, f"{label}.{LEVELS}")
     return replace(
         preset,
         substs=tuple(
@@ -721,7 +600,6 @@ def combined(frame: Frame) -> Preset:
         level_origins=tuple(
             tuple(one.origin for one in group) for group in merged_levels
         ),
-        imported=tuple(imported),
     )
 
 

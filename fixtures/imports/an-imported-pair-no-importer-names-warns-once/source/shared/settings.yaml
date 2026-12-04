@@ -1,0 +1,5 @@
+strict:
+  subst:
+    pairs:
+      - rules.md: strict-rules.md
+      - notes.md: strict-notes.md
