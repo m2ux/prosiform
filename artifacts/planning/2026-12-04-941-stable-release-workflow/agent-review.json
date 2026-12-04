@@ -1,0 +1,34 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/941",
+    "head": "57f644738a55bf22511019f3c66bd25d9e814765",
+    "base": "c1089263254e100797478aaf6057faee523ae355",
+    "base_ref": "main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-04-941-stable-release-workflow/agent-review.json",
+    "reviewer": "Codex integration coordinator and independent release-gate reviewer",
+    "reviewed_at": "2026-12-04T14:16:19Z",
+    "scope": "Reviewed the complete eight-file integration diff at b518cab0 and the corrective diff through 57f644738. Inspected the Release Python workflow, tag identity and exact-SHA CI gates, wheel installation, local and remote digest checks, draft creation and promotion, Latest selection, release notes, test double, and maintainer instructions. Read the repository checks and hosted rehearsal artifacts against the corrected head.",
+    "criteria": "Verified AC1 through AC6 using the three merged task PRs, the corrected publication regression tests, the final read-only Linux/macOS rehearsal, and the documented operator walkthrough.",
+    "validation": "49 focused tests passed in independent re-review. Full make check passed with 2,397 compiler tests, 1,637 checker tests and 988 fixtures. The hosted release rehearsal passed Linux and macOS wheel smoke on the identical downloadable artifact, with publication skipped. The exact final diff passes git diff --check.",
+    "findings": [
+      {
+        "description": "A partial draft retry recomputed its notes from an editable merged PR and current release history, so a valid draft could not resume after those inputs changed.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-04-941-stable-release-workflow/validation.md#review-regression-checks"
+      },
+      {
+        "description": "Draft notes could lose the explicit changelog link between asset validation and publication. Promotion now sends and reads back the verified notes body.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-04-941-stable-release-workflow/validation.md#review-regression-checks"
+      },
+      {
+        "description": "Two stable tag jobs could select Latest independently. A shared publication queue and a fresh release list before promotion preserve the newest stable selection.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-04-941-stable-release-workflow/validation.md#review-regression-checks"
+      }
+    ]
+  }
+]
