@@ -9,6 +9,8 @@ A bundler for instruction sets written as linked Markdown. Give it a document or
 ---
 **[Documentation](docs/README.md)** • **[Concepts](docs/concepts.md)** • **[Invocation](invocation.md)** • **[Architecture](docs/internals/architecture.md)** • **[Glossary](docs/glossary.md)** • **[Fixtures](fixtures/README.md)** • **[Engineering](https://github.com/users/m2ux/projects/18/views/4)**
 
+We recommend [MarkSpec](https://github.com/m2ux/markspec) for reading Prosiform’s linked Markdown files locally.
+
 ---
 
 ## 🎯 Overview
