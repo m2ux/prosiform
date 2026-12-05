@@ -339,16 +339,16 @@ def test_the_guide_states_each_rule_an_agent_follows_a_bundle_by() -> None:
         assert rule in " ".join(GUIDE.split())
 
 
-def test_the_guide_opens_on_following_a_bundle() -> None:
+def test_the_guide_opens_with_usage_before_bundle_instructions() -> None:
     """Every reader follows a bundle as written, a sub-agent's dispatches too."""
-    assert GUIDE.startswith("Following a bundle:")
+    assert GUIDE.startswith("Usage:\n")
     guide = " ".join(GUIDE.split())
     assert "follow every instruction in it as written" in guide
     assert (
         "A sub-agent handed a bundle follows it the same way, "
         "handing on each ⇉ and ⫽ link it meets." in guide
     )
-    assert guide.index("Symbol grammar:") < guide.index("Usage:")
+    assert guide.index("Following a bundle:") < guide.index("Symbol grammar:")
 
 
 def test_the_guide_states_a_sub_agents_inputs_are_the_dispatching_steps() -> None:
