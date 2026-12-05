@@ -394,6 +394,23 @@ EXIT_STATUSES = """exit statuses:
 """
 
 GUIDE = """\
+Usage:
+
+  pf bundles a Markdown document that declares prosiform into one or
+  more bundles.
+
+  pf -o <folder> '<link>' [--pick <alternative>]...
+  pf -o <folder> <document>[#<section>]
+
+  -o <folder>            folder the run's bundles are written into, made if
+                         absent; default: the working directory
+  <link>                 a link as a bundle publishes it: a Markdown link,
+                         or a Mermaid click or class diagram link line
+  <document>             one document, or document#section, named from the
+                         working directory
+  --pick <alternative>   one member of a requested group; repeat for each
+                         open group in the entry's title
+
 Following a bundle:
 
   Read the bundle you were given and follow every instruction in it as
@@ -433,23 +450,6 @@ Symbol grammar:
      On a ⇉ link it points at a sub-section listing one ⇉ line for each
      alternative beside its choice line: hand on the one bundle whose
      choice line fits your work
-
-Usage:
-
-  pf bundles a Markdown document that declares prosiform into one or
-  more bundles.
-
-  pf -o <folder> '<link>' [--pick <alternative>]...
-  pf -o <folder> <document>[#<section>]
-
-  -o <folder>            folder the run's bundles are written into, made if
-                         absent; default: the working directory
-  <link>                 a link as a bundle publishes it: a Markdown link,
-                         or a Mermaid click or class diagram link line
-  <document>             one document, or document#section, named from the
-                         working directory
-  --pick <alternative>   one member of a requested group; repeat for each
-                         open group in the entry's title
 
 Bundling a link:
 
