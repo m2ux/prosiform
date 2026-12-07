@@ -18,6 +18,7 @@ from prosiform.marks import (
     BLANKS,
     DEFERRAL_MARK,
     DISPATCH_MARK,
+    FOLLOW_MARK,
     INLINE_MARK,
     OPERATORS,
     PARALLEL_MARK,
@@ -64,6 +65,7 @@ FRAGMENT_PART = "fragment"
 ADMITTED = (
     (DEFERRAL_MARK,),
     (DISPATCH_MARK,),
+    (FOLLOW_MARK,),
     (PARALLEL_MARK,),
     (INLINE_MARK,),
     (DEFERRAL_MARK, INLINE_MARK),
@@ -545,7 +547,10 @@ def operators(opening: str) -> tuple[str, ...]:
 def gapped(opening: str) -> bool:
     """Whether a `marks.opened` operator is followed by another mark after spacing."""
     found = opened(opening)
-    return found is not None and opening[found.after : found.after + 1] in OPERATORS
+    if found is None:
+        return False
+    rest = opening[found.after :]
+    return rest[:1] in OPERATORS and rest != FOLLOW_MARK
 
 
 def arrowed(label: str) -> bool:
@@ -555,11 +560,8 @@ def arrowed(label: str) -> bool:
     and composition marks alone are exempt; `arrow` classifies the
     remaining scalar.
     """
-    rest = (
-        label.lstrip(BLANKS + "".join(OPERATORS))
-        if label.startswith(OPERATORS)
-        else label
-    )
+    prefix = BLANKS + "".join(mark for mark in OPERATORS if mark != FOLLOW_MARK)
+    rest = label.lstrip(prefix) if label.startswith(OPERATORS) else label
     return len(rest) == 1 and rest not in MARKS and arrow(rest)
 
 
@@ -799,9 +801,19 @@ def parallel(opening: str) -> bool:
     return PARALLEL_MARK in operators(opening)
 
 
+def followed(opening: str) -> bool:
+    """Whether a link names a bundle for the current agent to read."""
+    return FOLLOW_MARK in operators(opening)
+
+
+def prebuilds(opening: str) -> bool:
+    """Whether a link produces a separate bundle in this run."""
+    return dispatched(opening) or followed(opening)
+
+
 def withholding(opening: str) -> bool:
-    """Whether `deferred` or `dispatched` recognizes the link's operation."""
-    return deferred(opening) or dispatched(opening)
+    """Whether a link keeps its target outside the current bundle."""
+    return deferred(opening) or prebuilds(opening)
 
 
 def unmarked(text: str) -> str:

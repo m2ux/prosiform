@@ -33,9 +33,12 @@ from prosiform.closure import (
     directive,
     dispatched,
     filed,
+    followed,
     model_of,
+    operators,
     parallel,
     picking,
+    prebuilds,
     published_text,
     rebased,
     resolvable,
@@ -294,12 +297,19 @@ def pointing(
     none points at a file, and `alone` states that a `⫽` link's set holds
     one target, which is published as a dispatch to its file.
     """
+    if followed(opening):
+        return True
     if picking(opening, target.tags):
         return False
     together = parallel(opening)
     if dispatched_to is None:
         return not lifted and (alone or not together)
-    given = dispatched_to.get(((target.path, target.fragment), target.tags, together))
+    mark = operators(opening)
+    given = (
+        dispatched_to.get(((target.path, target.fragment), target.tags, mark[0]))
+        if mark
+        else None
+    )
     if given is None:
         return not together
     return filed(given)
@@ -579,7 +589,7 @@ def rewrite(
                 )
                 if given is not None:
                     prepared.append((click, given))
-                    if (
+                    if followed(click.opening) or (
                         (dispatched(click.opening) or directive(click.opening))
                         and isinstance(given, str)
                         and not filed(given)
@@ -606,9 +616,9 @@ def rewrite(
 
 
 def diagram_labels(
-    fence: Token, local: Collection[str]
+    fence: Token, unmarked_nodes: Collection[str]
 ) -> tuple[list[str], dict[int, list[tuple[int, str, str]]]]:
-    """Publish diagram labels whose nodes navigate to local generated sections.
+    """Publish labels for diagram nodes that lose their authoring marks.
 
     Labels come from `source.element_texts`; `source.Click` owns diagram-use
     interpretation. `source.label_span` supplies each edit's original offset
@@ -620,7 +630,7 @@ def diagram_labels(
     held = lines(fence.content)
     edits: dict[int, list[tuple[int, str, str]]] = {}
     for line, label in element_texts(fence.content, diagram_type(fence.content)):
-        if label.node not in local:
+        if label.node not in unmarked_nodes:
             continue
         text = published_text(label.text, file=False)
         if text == label.text:
@@ -751,14 +761,19 @@ def target(
     )
     if withheld is None:
         return None
-    if dispatched(opening):
+    if prebuilds(opening):
         held = {} if dispatched_to is None else dispatched_to
-        served = ((withheld.path, withheld.fragment), withheld.tags, parallel(opening))
+        served = (
+            (withheld.path, withheld.fragment),
+            withheld.tags,
+            operators(opening)[0],
+        )
         if served not in held:
             raise Unplaced(path, line, destination, opening, composing=False)
         model = (
             model_of(withheld, conversions[withheld.path])
-            if filed(held[served])
+            if dispatched(opening)
+            and filed(held[served])
             and conversions is not None
             and withheld.path in conversions
             else None
@@ -900,7 +915,7 @@ def placing_in(tokens: Sequence[Token], token: Token) -> tuple[str, str, bool] |
             opened = opening_text(children, at)
             if directive(opening_text(children, at)):
                 return destination, opened, True
-            if dispatched(opened):
+            if prebuilds(opened):
                 return destination, opened, False
     return None
 

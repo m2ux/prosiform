@@ -2,7 +2,7 @@
 
 Every term the contract uses, defined once.
 
-Each term means the same in the [design](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md), the acceptance criteria, the fixture corpus and the diagnostics. Each row links the page stating the term's rules in full.
+Each term means the same in the [design](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md), the acceptance criteria, the fixture corpus and the diagnostics. Each row links the page stating the term's rules in full.
 
 The tool is `prosiform`. It bundles; what it produces is a bundle.
 
@@ -16,7 +16,7 @@ The tool is `prosiform`. It bundles; what it produces is a bundle.
 | **declaration** | A `prosiform` mapping in a document's leading frontmatter, which makes the document one a bundle carries. | [Sources](writing/sources.md) |
 | **reference** | An authored Markdown link to a local document or section, or a `mermaid` diagram link naming one. | [References](writing/references.md) |
 | **section** | A heading and its subsections, ending before the next heading of equal or higher level: the smallest unit a reference selects. | [References](writing/references.md#whole-documents-and-sections) |
-| **bundle** (n.) | One validated Markdown document of a run's bundle set: the entry's, or one dispatched target's. | [Bundles](running/bundles.md) |
+| **bundle** (n.) | One validated Markdown document of a run's bundle set: the entry's or a generated target's. | [Bundles](running/bundles.md) |
 | **run folder** | Where a run publishes its bundles: its effective entry selection's name with the `.bundles` suffix, under the output folder `-o` names. | [Bundles](running/bundles.md#derived-names) |
 | **entry reference** | The one published link, or plain `document` or `document#fragment` path, given as the positional argument, where traversal starts. | [Invocation](../invocation.md#options) |
 
@@ -25,7 +25,7 @@ The tool is `prosiform`. It bundles; what it produces is a bundle.
 | Term | Definition | Stated in |
 | --- | --- | --- |
 | **bundle** (v.) | To resolve a reference closure into one self-contained Markdown document. | [Concepts](concepts.md#bundle) |
-| **bundle set** | The bundles one run produces, the entry's and each distinct dispatched selection's, validated whole and published together. | [Bundles](running/bundles.md) |
+| **bundle set** | The bundles one run produces, the entry's and each distinct generated selection's, validated whole and published together. | [Bundles](running/bundles.md) |
 | **candidate** | A bundle before it has passed validation. | [Validation](internals/validation.md) |
 | **profile** | The named, versioned Markdown grammar and option set a run declares. | [Sources](writing/sources.md#the-profile) |
 | **ledger** | The YAML record of what one build read, selected and wrote, published as `ledger.yaml` by `--ledger`. | [Ledger](running/ledger.md) |
@@ -59,9 +59,10 @@ The [two-axis example](../example/local-choice-groups/README.md) shows independe
 | --- | --- | --- |
 | **link entry** | An entry reference given as a published link, quoted as one argument. | [Invocation](../invocation.md#options) |
 | **target** | The document or section a reference resolves to, after path and fragment normalization. | [References](writing/references.md) |
-| **dependency** | A target whose document declares `prosiform`, unless its author withholds it with a deferral, a dispatch operator or a parallel dispatch mark. | [References](writing/references.md) |
+| **dependency** | A target whose document declares `prosiform`, unless an operator withholds it from the bundle carrying the link. | [References](writing/references.md) |
 | **operator** | A mark opening a link's text, followed by a space, stating how the link's material is bundled: `¬`, `⇉`, `⫽` or `↳`. | [Operators](writing/operators.md) |
 | **deferral** | An author's statement that a reference is bundled in a run of its own, written `¬`, or `¬↳` against the composition mark. | [Operators](writing/operators.md#what-each-mark-publishes) |
+| **same-agent bundle link** | An authored `→` link that generates a separate bundle and publishes as a plain link to that file. | [Operators](writing/operators.md#what-each-mark-publishes) |
 | **dispatch operator** | An author's statement that a sub-agent follows a link's material, written `⇉`. The run bundles the target on its own. | [Operators](writing/operators.md#what-each-mark-publishes) |
 | **dispatched bundle** | The bundle a run writes for each distinct effective selection of document, fragment and matching named presets its dispatches reach, transitively. | [Dispatch](writing/dispatch.md#what-a-dispatch-changes) |
 | **parallel dispatch mark** | The `⫽` operator for a dispatch that belongs to a dispatch set. | [Operators](writing/operators.md#what-each-mark-publishes) |

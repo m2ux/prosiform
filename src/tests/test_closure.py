@@ -578,10 +578,14 @@ def test_a_text_not_opening_with_the_composition_mark_is_no_directive(
 
 
 def test_a_mark_written_against_other_text_opens_no_operator() -> None:
-    assert operators("¬→ the rules") == ()
+    assert operators("¬→the rules") == ()
     assert operators("⇉→") == ()
     assert operators("¬↳Inputs") == ()
     assert operators("¬A") == ()
+
+
+def test_a_same_agent_bundle_link_cannot_combine_with_deferral() -> None:
+    assert conflicting("¬→ the rules")
 
 
 @pytest.mark.parametrize(

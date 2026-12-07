@@ -79,7 +79,7 @@ Each check ends the run before anything is written. The page owning its rule sta
 | A parser limit suppressing a reference lookup | `E_PARSER_REFERENCE_LIMIT` | `1` |
 | A heading beyond H6 | `E_HEADING_DEPTH_OVERFLOW` | `1` |
 | Distinct dispatch selections using one heading, or an authored child heading equal to a composed destination section | `E_HEADING_COLLISION` | `1` |
-| A chain of dispatches returning to a bundle already on it | `E_DISPATCH_CYCLE` | `1` |
+| A chain of generated bundles returning to a bundle already on it | `E_DISPATCH_CYCLE` | `1` |
 | A budget crossed, or a numeric scalar beyond its ceiling | `E_RESOURCE_LIMIT` | `1` |
 | A boundary that absorbs one region into another | `E_UNSAFE_BUNDLE_BOUNDARY` | `1` |
 | A source that changed before publication | `E_SOURCE_CHANGED` | `1` |
@@ -98,7 +98,7 @@ Each warning leaves the run published at exit `0`, and the page beside it owns t
 | --- | --- | --- |
 | Two file headings, or two member headings of one merged group, read alike | `W_COINCIDENT_HEADING` | [Hierarchy](../writing/hierarchy.md#two-headings-that-read-alike) |
 | A composition directive names a section of its own document, closing no cycle | `W_COMPOSE_SELF` | [Composition](../writing/composition.md#cycles-and-self-composition) |
-| A chain of dispatches reaches a fourth hop | `W_DISPATCH_DEPTH` | [Dispatch](../writing/dispatch.md#depth-and-cycles) |
+| A chain of generated bundles reaches a fourth hop | `W_DISPATCH_DEPTH` | [Dispatch](../writing/dispatch.md#depth-and-cycles) |
 | A dispatched link names its own document, closing no cycle | `W_DISPATCH_SELF` | [Dispatch](../writing/dispatch.md#depth-and-cycles) |
 | The earlier set, moved aside, could not be removed | `W_EARLIER_SET_RETAINED` | [Bundles](bundles.md#publication) |
 | A carried document's preset is selected by no reference reaching it, an alternative aside | `W_PRESET_UNUSED` | [Presets](../writing/presets.md#unused-presets) |
@@ -126,7 +126,7 @@ Each warning leaves the run published at exit `0`, and the page beside it owns t
 
 ## Contract
 
-Design rules: [Validation and failure contract](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract), [Exit status and JSON diagnostics](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) and [Resource limits](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#resource-limits). The fixture corpus's [catalogues](../../fixtures/README.md#the-catalogues) state the design clause behind each code.
+Design rules: [Validation and failure contract](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract), [Exit status and JSON diagnostics](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) and [Resource limits](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#resource-limits). The fixture corpus's [catalogues](../../fixtures/README.md#the-catalogues) state the design clause behind each code.
 
 The fixtures are [a-failing-run-publishes-no-bundle](../../fixtures/publication/a-failing-run-publishes-no-bundle),
 [a-run-that-fails-in-itself](../../fixtures/diagnostics/a-run-that-fails-in-itself),

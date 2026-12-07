@@ -16,7 +16,7 @@ A reference from one source's division to another is spelled like a reference wi
 
 The bundle adds no HTML elements and no identifiers to mark a destination: a renderer indexes the headings it already emits.
 
-[Hierarchy](../writing/hierarchy.md#two-headings-that-read-alike) states the warning for two file headings that read alike. Design rule: [Bundle destinations](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#bundle-destinations).
+[Hierarchy](../writing/hierarchy.md#two-headings-that-read-alike) states the warning for two file headings that read alike. Design rule: [Bundle destinations](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#bundle-destinations).
 
 ## Ordinals
 
@@ -44,14 +44,14 @@ A fragment is resolved against the original document before anything is arranged
 
 A source heading's own fragment is the slug its visible text produces. Nothing numbers two headings of one source apart, so the run refuses a fragment naming a slug two of them produce, and the author retitles one. [References](../writing/references.md#what-is-refused) carries its code.
 
-Design rule: [Source-heading resolution](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#source-heading-resolution). Fixtures: [source heading fragments](../../fixtures/destinations/source-heading-fragments), [two headings sharing a slug](../../fixtures/identity/two-headings-sharing-a-slug) and [an ordinal names no source heading](../../fixtures/identity/an-ordinal-names-no-source-heading).
+Design rule: [Source-heading resolution](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#source-heading-resolution). Fixtures: [source heading fragments](../../fixtures/destinations/source-heading-fragments), [two headings sharing a slug](../../fixtures/identity/two-headings-sharing-a-slug) and [an ordinal names no source heading](../../fixtures/identity/an-ordinal-names-no-source-heading).
 
 ## Rewriting
 
 [**Rewriting**](../glossary.md#addressing) repoints a bundled reference at the destination of the target it resolved to. Every other link is published by a rule another page states:
 
 - A link the run does not follow keeps the bytes its author wrote, as [References](../writing/references.md#what-is-carried-as-text) states.
-- A deferred link, a dispatched link and a link of a dispatch set are published as [Operators](../writing/operators.md#what-each-mark-publishes) states.
+- A deferral, same-agent bundle link or dispatch is published as [Operators](../writing/operators.md#what-each-mark-publishes) states.
 - A composition directive, deferred or not, points at the contribution heading it places, as [Composition](../writing/composition.md#where-it-lands) states.
 
 [Validation](validation.md#the-invariants) holds each rewritten link to the destination of what it named. Fixtures: [no link names a source path](../../fixtures/rewriting/no-link-names-a-source-path) and [a destination a coinciding slug would reach elsewhere](../../fixtures/candidate-validation/a-destination-a-coinciding-slug-would-reach-elsewhere).
@@ -62,7 +62,7 @@ Reference-style links resolve against their own source's definitions alone: `[ru
 
 Selected content's reference-style uses are converted to inline links, and every definition is removed from the emitted content, the unused ones too.
 
-Design rule: [Source-local reference interpretation](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#source-local-reference-interpretation). Fixtures: [a reference-style link](../../fixtures/rewriting/a-reference-style-link), [an unused definition is removed](../../fixtures/reference/an-unused-definition-is-removed) and [a bracket another source defines](../../fixtures/literal-bracket/a-bracket-another-source-defines).
+Design rule: [Source-local reference interpretation](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#source-local-reference-interpretation). Fixtures: [a reference-style link](../../fixtures/rewriting/a-reference-style-link), [an unused definition is removed](../../fixtures/reference/an-unused-definition-is-removed) and [a bracket another source defines](../../fixtures/literal-bracket/a-bracket-another-source-defines).
 
 ## What validation holds
 

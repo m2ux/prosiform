@@ -89,7 +89,7 @@ Claude:
 - A choice group belongs to one document. Its name selects no source and no preset of another document, and two documents declaring one name declare two choice groups, each counted on its own.
 - A choice group's name grants no reach and loads nothing. An alternative does what its own fields state, and its `subst` pairs keep the substitution scope its preset declares.
 - The run trims the whitespace around a name and compares the complete name with Unicode case folding. Whitespace and punctuation inside it are kept.
-- A name is one nonblank line of printable characters. Slashes, backslashes, colons and hashes are literal. Commas, question marks, control characters and the operator marks `↳`, `⇉`, `⫽` and `¬` are reserved.
+- A name is one nonblank line of printable characters. Slashes, backslashes, colons and hashes are literal. Commas, question marks, control characters and the operator marks `↳`, `→`, `⇉`, `⫽` and `¬` are reserved.
 - The unnamed choice group has no name to write: one declared as `unnamed` is an ordinary named one.
 
 Each relevant choice group takes exactly one member:
@@ -99,7 +99,7 @@ Each relevant choice group takes exactly one member:
 - Layout alone is not relevant to a composed copy: a `group` pair places no section a [**composition directive**](../glossary.md#references) composes ([Composition](composition.md#presets-and-substitution)).
 - A choice group of the run's entry holding an alternative with run [substitution scope](substitution.md#scope) always needs one member, even where no link uses its pairs or its `pairs` list is empty.
 - The run counts over the union of the references carrying a document into one bundle, so two links choosing different alternatives of one choice group are refused.
-- A section a directive composes, a [brief](briefs.md) and a dispatched bundle each count their own choice groups.
+- A section a directive composes, a [brief](briefs.md) and a generated target bundle each count their own choice groups.
 - Several selected members of one choice group fail, even where it is not relevant.
 - One diagnostic lists each choice group missing a member or holding several, in declared order, with each alternative and its choice line.
 
@@ -184,7 +184,7 @@ The [worker](../../example/local-choice-groups/worker.md) of the [local-choice-g
 | A relevant choice group has no member in force, in a source or at the entry | `E_ALTERNATIVE_UNRESOLVED` | Name one of its alternatives in the title. |
 | A choice group has several members in force, in one title or across links to its document | `E_ALTERNATIVE_UNRESOLVED` | Name one, alike in every link. |
 | A picking dispatch leaves several choice groups open | `E_ALTERNATIVE_UNRESOLVED` | Fix all but one in the title. |
-| A pick token stands in the title of an ordinary link, a `↳` directive or a `⫽` link | `E_UNSUPPORTED_CONSTRUCT` | Name the alternative, or write a deferral or a `⇉` dispatch. |
+| A pick token stands in the title of an ordinary link, a `↳` directive, a `→` link or a `⫽` link | `E_UNSUPPORTED_CONSTRUCT` | Name the alternative, or write a deferral or a `⇉` dispatch. |
 | A pick token in a source is malformed, or names a choice group the target does not declare, one not relevant to the selected content, or one the same title fixes, as `"codex, ?harness"` does | `E_UNSUPPORTED_CONSTRUCT` | Request a relevant open choice group by its complete name. |
 | A bare `?` in a source opens nothing: every relevant choice group is fixed, or the target declares none | `E_UNSUPPORTED_CONSTRUCT` | Remove the token. |
 | A pick token of the entry's title has one of those faults | `E_INVALID_USAGE` | Correct the token. |
@@ -195,7 +195,7 @@ The [worker](../../example/local-choice-groups/worker.md) of the [local-choice-g
 
 ## Contract
 
-The design states these rules in [Presets](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets), [Local choice groups](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#local-choice-groups) and [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling). These fixtures hold a build to them:
+The design states these rules in [Presets](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets), [Local choice groups](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#local-choice-groups) and [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling). These fixtures hold a build to them:
 [`fixtures/choice-groups`](../../fixtures/choice-groups),
 [`fixtures/public-choice-examples`](../../fixtures/public-choice-examples),
 [one-alternative-in-each-group-bundles](../../fixtures/choice-groups/one-alternative-in-each-group-bundles),

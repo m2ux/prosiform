@@ -48,7 +48,7 @@ Every rule the stand-in states.
 - **A pair is in force when its preset is.**
   `default` always applies. A named preset applies where a link's title selects it ([Presets](presets.md#layering)).
 - **A pair reaches the links its own document writes.**
-  A linked document, a substitute and a dispatched document each resolve their links under their own presets. Only the run's entry reaches further ([Scope](#scope)).
+  A linked document, a substitute and a generated target document each resolve their links under their own presets. Only the run's entry reaches further ([Scope](#scope)).
 - **The substitute is the target outright.**
   The run uses its title, [**layout group**](../glossary.md#selection-and-arrangement), declaration and links.
 - **The pairs in force form one mapping.**
@@ -92,7 +92,7 @@ flowchart TD
 - A reference is redirected once: a substitute that is itself a key is read as it stands.
 - A redirected link keeps its title, whose tags select presets the substitute declares.
 - The mapping is asked before anything else about the link is decided, so a key may name a document that declares nothing or does not exist. The reference is a [**dependency**](../glossary.md#references) on the substitute either way.
-- A deferred, a dispatched and a composing link are redirected as an ordinary one is. A fragment-only link is looked up by the section it resolves to, and one in a substitute names a section of that substitute.
+- A link with an operator is redirected as an ordinary one is. A fragment-only link is looked up by the section it resolves to, and one in a substitute names a section of that substitute.
 - The run's entry is never redirected: no document writes the entry reference.
 - Presets one title selects that map one key to two substitutes in one layer are refused, and the diagnostic names both declarations. Two mapping it to one substitute both apply, and the run records each declaration.
 
@@ -110,7 +110,7 @@ Run substitution scope belongs to the run's entry:
 
 - A named preset of the entry may state `scope: run`. Its [**routing pairs**](../glossary.md#sources) are the run's configuration.
 - It applies when the entry's title names it, or when it is an [alternative](choices.md#choice-groups) the entry's title or a `--pick` selects.
-- The run settles the entry's choices, then fixes the trial and configuration pairs once. They reach ordinary links, composed sections, briefs and every dispatched bundle, however deep. `pf -c` applies them too, and publishes nothing.
+- The run settles the entry's choices, then fixes the trial and configuration pairs once. They reach ordinary links, composed sections, briefs and every generated bundle, however deep. `pf -c` applies them too, and publishes nothing.
 - A selected run-scoped preset no link uses is accepted ([Warnings](#warnings)).
 - Off the entry, a declared run-scoped preset or stub does nothing. A name in the entry's title selects no same-named preset of another document.
 - A link inside a source selecting a run-scoped preset or a stub of its target is refused, even a link to the entry's own document or to a document the run has already read.
@@ -174,7 +174,7 @@ The [project-lifecycle example](../../example/project-lifecycle/README.md) and t
 
 ## Contract
 
-The design states these rules in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Presets](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets). Fixtures under [`fixtures/mock`](../../fixtures/mock), [`fixtures/run-substitution-scope`](../../fixtures/run-substitution-scope) and [`fixtures/run-substitution-refusals`](../../fixtures/run-substitution-refusals) hold a build to them, among them:
+The design states these rules in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Presets](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets). Fixtures under [`fixtures/mock`](../../fixtures/mock), [`fixtures/run-substitution-scope`](../../fixtures/run-substitution-scope) and [`fixtures/run-substitution-refusals`](../../fixtures/run-substitution-refusals) hold a build to them, among them:
 [a-substitute-resolves-from-its-keys-folder](../../fixtures/inclusion/a-substitute-resolves-from-its-keys-folder),
 [a-fragment-key-redirects-one-section](../../fixtures/mock/a-fragment-key-redirects-one-section),
 [a-document-key-and-a-section-key-together](../../fixtures/mock/a-document-key-and-a-section-key-together),

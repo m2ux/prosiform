@@ -1,0 +1,19 @@
+description = "Prose and a Mermaid node open the same separately built stage, with the entry's run mappings in force. The stage links to a follow-up that the entry also dispatches."
+
+clauses = [
+  "Link classification and resource handling — Same-agent bundle links",
+  "Build ledger — Order",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "-o", "bundles", "[Workflow](workflow.md \"codex, fixture\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/workflow-codex+fixture.bundle.md", "expected/stages/codex__prepare.bundle.md", "expected/verify.bundle.md"]
+diagnostics = []
+
+[expected.ledger]
+file = "expected/ledger.yaml"
+to = "folder"

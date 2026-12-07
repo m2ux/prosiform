@@ -31,11 +31,13 @@ from prosiform.closure import (
     Substitution,
     alternatives_of,
     briefing,
-    dispatched,
+    followed,
     identity,
     model_of,
+    operators,
     parallel,
     picking,
+    prebuilds,
     unmarked,
 )
 from prosiform.closure import withholding_target as withheld
@@ -138,10 +140,11 @@ class Refused(Exception):
 
 @dataclass(frozen=True)
 class Hop:
-    """One dispatched link: the target it names and where it is written."""
+    """One prebuilt link's target, source location and same-agent flag."""
 
     target: Reference
     location: Location
+    follow: bool = False
 
     @property
     def own(self) -> bool:
@@ -249,7 +252,7 @@ def reported(
                 hop.location.file,
                 hop.location.line,
                 hop.location.column,
-                f"dispatches {hop.name!r}",
+                f"{'links to' if hop.follow else 'dispatches'} {hop.name!r}",
             )
             for hop in later
         ),
@@ -261,7 +264,7 @@ def cycle(
     entries: Collection[BundleSelection],
     onward: Onward,
 ) -> None:
-    """Refuse the first dispatch whose `returning` search finds a cycle.
+    """Refuse the first prebuilt link whose `returning` search finds a cycle.
 
     Search the supplied hops in their mapping order and report the first
     cycle through `reported`.
@@ -271,14 +274,26 @@ def cycle(
         if loop is None:
             continue
         entry = first.target.chain[0] if first.target.chain else first.name
+        if any(hop.follow for hop in loop):
+            message = (
+                f"the link to {first.target.original!r} starts a chain that "
+                f"reaches {loop[-1].name!r} again, so following the bundles "
+                "would repeat without end"
+            )
+            remedy = "cite one target of the cycle without a bundle-link operator"
+        else:
+            message = (
+                f"the dispatch {first.target.original!r} starts a chain that "
+                f"dispatches {loop[-1].name!r} again, so its sub-agents would "
+                "dispatch one another without end"
+            )
+            remedy = CYCLE_REMEDY
         raise Refused(
             reported(
                 ERROR,
                 DISPATCH_CYCLE,
-                f"the dispatch {first.target.original!r} starts a chain that "
-                f"dispatches {loop[-1].name!r} again, so its sub-agents would "
-                f"dispatch one another without end",
-                CYCLE_REMEDY,
+                message,
+                remedy,
                 entry,
                 loop,
             )
@@ -300,14 +315,26 @@ def analysed(
         if deep is None:
             continue
         entry = first.target.chain[0] if first.target.chain else first.name
+        if any(hop.follow for hop in deep):
+            message = (
+                f"the link to {first.target.original!r} starts a chain reaching "
+                f"{len(deep)} bundle links, deeper than the {LIMIT} a chain is "
+                "held to"
+            )
+            remedy = "bundle an intermediate target into the bundle that links it"
+        else:
+            message = (
+                f"the dispatch {first.target.original!r} starts a chain reaching "
+                f"{len(deep)} dispatches, deeper than the {LIMIT} a chain is "
+                "held to"
+            )
+            remedy = DEPTH_REMEDY
         found.append(
             reported(
                 WARNING,
                 DISPATCH_DEPTH,
-                f"the dispatch {first.target.original!r} starts a chain reaching "
-                f"{len(deep)} dispatches, deeper than the {LIMIT} a chain is "
-                f"held to",
-                DEPTH_REMEDY,
+                message,
+                remedy,
                 entry,
                 deep,
             )
@@ -333,7 +360,7 @@ def selfward(hop: Hop) -> Diagnostic:
 
 @dataclass(frozen=True)
 class Link:
-    """One dispatched link a region writes: its target, text and position.
+    """One prebuilt link a region writes: its target, text and position.
 
     `title` holds the link's title as written, absent where it has none.
     """
@@ -355,7 +382,12 @@ class Link:
     @property
     def served(self) -> Served:
         """Where the occurrence points, as its target, requested tags and operator."""
-        return (self.target, self.reference.tags, self.parallel)
+        return (self.target, self.reference.tags, operators(self.opening)[0])
+
+    @property
+    def follow(self) -> bool:
+        """Whether the current agent reads the prebuilt target."""
+        return followed(self.opening)
 
     @property
     def picking(self) -> bool:
@@ -365,7 +397,7 @@ class Link:
 
 @dataclass(frozen=True)
 class Dispatched:
-    """One dispatched link a bundle carries and the bundle files it reaches.
+    """One prebuilt link a bundle carries and the bundle files it reaches.
 
     `files` names the bundle of the link's target, or of each alternative
     of a picking dispatch in declaration order.
@@ -494,7 +526,7 @@ def written_in(
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
 ) -> list[Link]:
-    """Collect dispatched links in one region, in source order.
+    """Collect prebuilt links in one region, in source order.
 
     `links_in` reads the region's links and `dispatched_link` owns target
     classification.
@@ -532,11 +564,11 @@ def dispatched_link(
 ) -> Link | None:
     """Build a link for a target accepted by `closure.withholding_target`.
 
-    `closure.dispatched` selects its operation, `closure.parallel` its
+    `closure.prebuilds` selects its operation, `closure.parallel` its
     parallel flag, and `tags.read` its requested presets. Other uses
     yield none.
     """
-    if not dispatched(opening):
+    if not prebuilds(opening):
         return None
     target = withheld(
         path,
@@ -743,8 +775,10 @@ class Placing:
     def brief_of(self, link: Link) -> Reference | None:
         """Cache the brief reference selected by `closure.briefing`."""
         if link.served not in self.briefs:
-            self.briefs[link.served] = briefing(
-                link.reference, self.read[link.reference.path].conversion
+            self.briefs[link.served] = (
+                None
+                if link.follow
+                else briefing(link.reference, self.read[link.reference.path].conversion)
             )
         return self.briefs[link.served]
 
@@ -1081,10 +1115,6 @@ class Placing:
                 self.headings.extend(one.record.headings[at : at + held])
                 at += held
                 key = (part.path, part.lines[0], ())
-                if preamble:
-                    self.emitted.append(text)
-                    self.parts.append(part)
-                    continue
                 for link in written_in(
                     part.path,
                     self.read[part.path],
@@ -1093,6 +1123,8 @@ class Placing:
                     self.declarations,
                     self.substitution,
                 ):
+                    if preamble and not link.follow:
+                        continue
                     self.pending.setdefault(link.served, link)
                     if (key, link.served) not in self.serving:
                         self.serving.append((key, link.served))

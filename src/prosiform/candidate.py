@@ -43,7 +43,9 @@ from prosiform.closure import (
     directive,
     dispatched,
     filed,
-    parallel,
+    followed,
+    operators,
+    prebuilds,
     published_text,
     rebased,
     resolve,
@@ -51,6 +53,7 @@ from prosiform.closure import (
     withholding_target,
 )
 from prosiform.dispatch import file_destination
+from prosiform.marks import FOLLOW_MARK, PARALLEL_MARK
 from prosiform.metadata import Conversion
 from prosiform.profile import HTML_INLINE, REFERENCES, command_block, parse
 from prosiform.provenance import (
@@ -388,10 +391,14 @@ def intended(
         )
         if withheld is None:
             return one
-        if dispatched(opening):
+        if prebuilds(opening):
             served = {} if dispatched_to is None else dispatched_to
             given = served.get(
-                ((withheld.path, withheld.fragment), withheld.tags, parallel(opening))
+                (
+                    (withheld.path, withheld.fragment),
+                    withheld.tags,
+                    operators(opening)[0],
+                )
             )
             if given is None:
                 raise Invalid(
@@ -402,7 +409,7 @@ def intended(
             return Use(
                 one.kind,
                 one.text
-                if one.kind == CLICK and filed(given)
+                if one.kind == CLICK and filed(given) and dispatched(opening)
                 else published_text(one.text, filed(given)),
                 one.title,
                 given if one.kind == CLICK else normalizeLink(given),
@@ -1168,7 +1175,7 @@ def preserved(
         if fence.type != FENCE:
             continue
         for click in clicks(fence):
-            if directive(click.opening):
+            if directive(click.opening) or followed(click.opening):
                 local.setdefault(id(fence), set()).add(click.node)
                 continue
             if not dispatched(click.opening):
@@ -1238,8 +1245,19 @@ def dispatches(
     classified by `closure.filed`.
     """
     for (path, _line, _placing), served in dispatching.items():
-        for (target, tags, together), destination in served.items():
+        for (target, tags, mark), destination in served.items():
             reference = Reference(target[0], target[0], target[1], tags=tags)
+            if mark == FOLLOW_MARK:
+                expected = file_destination(bundle_file(reference))
+                if destination != expected:
+                    raise Invalid(
+                        TARGET_INTEGRITY,
+                        f"the link to {target!r} in {path!r} points at "
+                        f"{destination!r}, whose bundle selection differs from "
+                        f"{expected!r}",
+                    )
+                continue
+            together = mark == PARALLEL_MARK
             briefed = briefing(reference, conversions[target[0]]) is not None
             kinds = (
                 (PICK_SECTION,)
@@ -1340,13 +1358,13 @@ def parallel_sets(
 
     expected: dict[str, set[str]] = {}
     for served in dispatching.values():
-        for (target, tags, together), destination in served.items():
+        for (target, tags, mark), destination in served.items():
             if filed(destination):
                 continue
             reference = Reference(target[0], target[0], target[1], tags=tags)
             listed = (
                 [reference]
-                if together or not picks(tags)
+                if mark == PARALLEL_MARK or not picks(tags)
                 else [
                     one
                     for one, _alternative in alternatives_of(

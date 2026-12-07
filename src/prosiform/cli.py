@@ -98,6 +98,7 @@ from prosiform.closure import (
     deferred_title,
     deferring_dispatch,
     directive,
+    followed,
     gapped,
     identity,
     inside,
@@ -200,6 +201,7 @@ from prosiform.listing import render as preset_listing
 from prosiform.marks import (
     DEFERRAL_MARK,
     DISPATCH_MARK,
+    FOLLOW_MARK,
     INLINE_MARK,
     PARALLEL_MARK,
 )
@@ -325,6 +327,7 @@ OPERATOR_NAMES = {
     DISPATCH_MARK: "the dispatch mark",
     PARALLEL_MARK: "the parallel dispatch mark",
     INLINE_MARK: "the composition mark",
+    FOLLOW_MARK: "the same-agent bundle mark",
 }
 
 CODES = tuple(
@@ -401,6 +404,10 @@ Following a bundle:
   written, taking each link by the symbol grammar below. A sub-agent
   handed a bundle follows it the same way, handing on each ⇉ and ⫽ link
   it meets.
+
+  An ordinary link to a generated .bundle.md file names material to read
+  yourself. Open that file directly and follow its instructions at the
+  step containing the link.
 
 Symbol grammar:
 
@@ -2376,7 +2383,11 @@ def refusals_of_operators(
                     f"{OPERATOR_NAMES[mark]} {mark!r}"
                     for mark in operators(use.opening)
                 )
-                + ", which state two ways for one sub-agent to run",
+                + (
+                    ", which state conflicting operations"
+                    if followed(use.opening)
+                    else ", which state two ways for one sub-agent to run"
+                ),
                 code=UNSUPPORTED_CONSTRUCT,
                 remedy="open the link's text with the one operator that states how "
                 "the material is bundled",
@@ -2641,7 +2652,7 @@ def dispatches(
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
 ) -> Iterator[Hop]:
-    """Dispatch hops in the selected regions, with source locations and routes.
+    """Prebuilt bundle hops in selected regions, with source locations and routes.
 
     `dispatched_links` supplies each occurrence and `hop_of` its hop.
     """
@@ -2660,10 +2671,10 @@ def dispatched_links(
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
 ) -> Iterator[Link]:
-    """Dispatched links in the selected regions, in source order.
+    """Prebuilt bundle links in selected regions, in source order.
 
-    `dispatch.written_in` supplies recognized dispatch occurrences. A
-    recognized dispatch with empty text is refused at its occurrence.
+    `dispatch.written_in` supplies occurrences. An occurrence with empty
+    text is refused.
     `source.Click` owns diagram-link text and title interpretation.
     """
     selected = tuple(regions(tokens)) if chosen is None else chosen.regions
@@ -2672,8 +2683,9 @@ def dispatched_links(
             path, source, tokens, region, declarations, substitution
         ):
             if not link.text:
+                action = "links to" if link.follow else "dispatches"
                 raise input_failure(
-                    f"the link {link.opening!r} dispatches {link.written!r} with "
+                    f"the link {link.opening!r} {action} {link.written!r} with "
                     f"no text after its mark, so it names nothing for its "
                     f"reader",
                     code=UNSUPPORTED_CONSTRUCT,
@@ -2686,7 +2698,7 @@ def dispatched_links(
 
 
 def hop_of(link: Link, path: str, chain: Sequence[str]) -> Hop:
-    """The hop one dispatched link `path` writes takes, its chain extended."""
+    """The hop one prebuilt link `path` writes takes, its chain extended."""
     return Hop(
         replace(
             link.reference,
@@ -2694,6 +2706,7 @@ def hop_of(link: Link, path: str, chain: Sequence[str]) -> Hop:
             chain=(*chain, identity(link.reference)),
         ),
         link.location,
+        link.follow,
     )
 
 
@@ -2794,6 +2807,8 @@ def briefed(hop: Hop, conversion: Conversion) -> Reference | None:
     A returned brief inherits the dispatch's
     origin and replaces its final chain hop with the brief identity.
     """
+    if hop.follow:
+        return None
     target = hop.target
     conversion = replace(conversion, run_entry=False)
     try:
@@ -2930,6 +2945,8 @@ def checked_models(hops: Sequence[Hop], read: Mapping[str, Source]) -> None:
     dispatch from its captured resolution.
     """
     for hop in hops:
+        if hop.follow:
+            continue
         conversion = replace(read[hop.target.path].conversion, run_entry=False)
         targets = (
             [one for one, _alternative in alternatives_of(hop.target, conversion)]
@@ -5255,6 +5272,7 @@ class Bundled:
     placed: Mapping[str, tuple[Reference, ...]] = field(default_factory=dict)
     dispatches: tuple[Dispatched, ...] = ()
     deferrals: tuple[Deferral, ...] = ()
+    follows: tuple[Dispatched, ...] = ()
 
     def mapping(self) -> Substitution:
         """The mapping the bundle's links resolved by, as `governed` makes it."""
@@ -5371,6 +5389,7 @@ def bundle_one(
     dispatching: dict[BundleSelection, Hop] = {}
     own: list[Hop] = []
     sent: list[Dispatched] = []
+    follows: list[Dispatched] = []
     for link, hop in carried:
         conversion = replace(read[hop.target.path].conversion, run_entry=False)
         targets = (
@@ -5378,13 +5397,14 @@ def bundle_one(
             if picks(hop.target.tags)
             else [hop.target]
         )
-        sent.append(Dispatched(link, tuple(dispatched_file(one) for one in targets)))
+        rows = follows if link.follow else sent
+        rows.append(Dispatched(link, tuple(dispatched_file(one) for one in targets)))
         for target in targets:
             selection = bundle_selection(target, conversion)
             if selection in dispatching:
                 continue
             dispatching[selection] = replace(hop, target=target)
-            if hop.own and (not own or own[-1] is not hop):
+            if not hop.follow and hop.own and (not own or own[-1] is not hop):
                 own.append(hop)
     trailing: list[Diagnostic] = []
     if resourced(bundled, limits.of(NESTING)):
@@ -5449,6 +5469,7 @@ def bundle_one(
         },
         tuple(sent),
         deferring,
+        tuple(follows),
     )
 
 

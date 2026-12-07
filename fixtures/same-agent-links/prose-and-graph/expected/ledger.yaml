@@ -1,0 +1,99 @@
+schema: 1
+build:
+  tool: "pf"
+  version: "0.40.2"
+  profile: "prosiform-markdown"
+invocation:
+  entry: "[Workflow](workflow.md \"codex, fixture\")"
+  picks: []
+  budgets:
+    files: 256
+    file-bytes: 1048576
+    input-bytes: 16777216
+    output-bytes: 262144
+    targets: 4096
+    links: 32768
+    nesting: 64
+    depth: 8
+sources:
+  - path: "workflow.md"
+    sha256: "132de05eeb8a240f338cbfe6832929aa20ce71864de04ca70719ca755a44bccf"
+    use: "content"
+  - path: "stages/codex.md"
+    sha256: "93eed15419919a8682d8346fd9b2d99d4d6dba42079d21c8ed9151cf5fde2a18"
+    use: "content"
+  - path: "verify.md"
+    sha256: "0f92089596c45a91822203b162f91bb2171f0684ba45ff2003ba7215e1742ac8"
+    use: "content"
+  - path: "profiles/fixture.md"
+    sha256: "e04427114405ee0a8778f82ae0c7dc54b70df67f0dd09d3cbf4ce088d8a0006d"
+    use: "content"
+bundles:
+  - file: "workflow-codex+fixture.bundle.md"
+    sha256: "6dc2567697152e3c92ce73a576f9b30695f7c8ab627367eca934b232cf47e34a"
+    role: "entry"
+    document: "workflow.md"
+    selected: ["codex", "fixture"]
+    content:
+      - source: "workflow.md"
+        lines: [17, 27]
+        presets: ["default", "codex", "fixture"]
+        choices:
+          - group: "harness"
+            alternative: "codex"
+          - group: "profile"
+            alternative: "fixture"
+    substitutions:
+      - key: "stages/harness.md"
+        substitute: "stages/codex.md"
+        kind: "routing"
+        declared: "workflow.md"
+        preset: "codex"
+        scope: "run"
+    dispatches:
+      - target: "verify.md"
+        source: "workflow.md"
+        title: ""
+        bundle: "verify.bundle.md"
+    follows:
+      - target: "stages/codex.md#prepare"
+        source: "workflow.md"
+        title: ""
+        bundle: "stages/codex__prepare.bundle.md"
+      - target: "stages/codex.md#prepare"
+        source: "workflow.md"
+        title: ""
+        bundle: "stages/codex__prepare.bundle.md"
+  - file: "stages/codex__prepare.bundle.md"
+    sha256: "4af0abb3f078f945a23ecd2342bf15fa3472e68ee27aa38ba8b10e5644bc3ff9"
+    role: "linked"
+    document: "stages/codex.md#prepare"
+    selected: []
+    content:
+      - source: "stages/codex.md"
+        lines: [5, 9]
+        presets: ["default"]
+      - source: "profiles/fixture.md"
+        lines: [5, 7]
+        presets: ["default"]
+    substitutions:
+      - key: "profiles/current.md"
+        substitute: "profiles/fixture.md"
+        kind: "routing"
+        declared: "workflow.md"
+        preset: "fixture"
+        scope: "run"
+    follows:
+      - target: "verify.md"
+        source: "stages/codex.md"
+        title: ""
+        bundle: "verify.bundle.md"
+  - file: "verify.bundle.md"
+    sha256: "c3369d883c01169c7f89c2af6b0c32c639572d5e8913e7b0b1f15024f4331747"
+    role: "dispatched"
+    document: "verify.md"
+    selected: []
+    content:
+      - source: "verify.md"
+        lines: [5, 7]
+        presets: ["default"]
