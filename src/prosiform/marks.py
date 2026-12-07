@@ -28,7 +28,7 @@ def opened(text: str) -> Opened | None:
     Symbols are written together and an ASCII space follows the last
     one. Leading spaces and tabs, and spaces and tabs after that required
     space, are padding. A mark followed directly by text or a tab opens
-    nothing.
+    nothing. The same-agent mark also requires text after the padding.
     """
     at = 0
     while at < len(text) and text[at] in BLANKS:
@@ -41,7 +41,10 @@ def opened(text: str) -> Opened | None:
     after = end
     while after < len(text) and text[after] in BLANKS:
         after += 1
-    return Opened(text[at:end], after)
+    marks = text[at:end]
+    if after == len(text) and FOLLOW_MARK in marks:
+        return None
+    return Opened(marks, after)
 
 
 def marked(text: str) -> bool:
