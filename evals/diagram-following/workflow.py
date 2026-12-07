@@ -158,6 +158,7 @@ from prosiform.cli import (
     entry as command_entry,
 )
 from prosiform.closure import UNSUBSTITUTED, BundleSelection, Declarations
+from prosiform.diagnostics import CHOICE_REQUIRED, PICKS_REQUIRED
 from prosiform.limits import NESTING, in_force
 from prosiform.profile import parse
 from prosiform.tags import PICK, picks
@@ -400,10 +401,8 @@ FEWER = re.compile(
     r"^`trace\.log` holds the line `(\w+)` fewer times than the number in "
     r"`inputs/([^`]+)`$"
 )
-DIAGNOSTIC = re.compile(r"^([EW]_[A-Z_]+):", re.MULTILINE)
+DIAGNOSTIC = re.compile(r"^([EIW]_[A-Z_]+):", re.MULTILINE)
 """The code opening each diagnostic `pf` writes to its standard error."""
-UNRESOLVED = "E_ALTERNATIVE_UNRESOLVED"
-"""The refusal a run on a `?` line answers with, listing the alternatives."""
 NAMED_INPUT = re.compile(r"`inputs/([^`]+)`")
 """An input file a step names."""
 
@@ -1679,7 +1678,9 @@ def picked(
     """
     stderr = made.stderr.decode()
     command = shlex.join(("pf", *request.args))
-    if made.returncode != 2 or UNRESOLVED not in reported(made.stderr):
+    if made.returncode != PICKS_REQUIRED or CHOICE_REQUIRED not in reported(
+        made.stderr
+    ):
         raise CorpusError(f"{command} lists no alternatives: {stderr}")
     selected = []
     for group in _run_choices(root, request).groups:

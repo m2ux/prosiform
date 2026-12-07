@@ -36,14 +36,14 @@ Flags are case-sensitive. `pf -h` and these tables agree, and `make invocation` 
 | `--ledger` | write the run's ledger.yaml and its digest beside its bundles; with -c, write the ledger to stdout; never beside -C, -v or -h |
 | `-d {text,json}` | stderr diagnostics; default text |
 | `--budget NAME=VALUE` | set the budget NAME to VALUE, a positive decimal integer, given once per budget; repeatable; the budgets, their defaults and what each counts are listed below |
-| `-C, --codes` | list this build's error and warning codes |
+| `-C, --codes` | list this build's diagnostic codes |
 | `-v, --version` | tool version and profile identifier |
 | `-h, --help` | usage, defaults and exit statuses |
-| `--presets DOC` | list one document's presets, choice groups and stubs; publish nothing |
+| `--presets DOC` | list one document's selectable presets as JSON; publish nothing |
 | `--verify FOLDER` | hold one published run folder to its ledger and report each source or bundle that differs; publish nothing |
 | `--pick ALTERNATIVE` | one alternative for each requested entry group; repeatable |
 
-A conformance run's fault is not an option. The run reads it from its environment, as the design's [Conformance faults](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section states.
+A conformance run's fault is not an option. The run reads it from its environment, as the design's [Conformance faults](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section states.
 
 The entry reference, `REF`, takes one of two forms:
 
@@ -101,55 +101,25 @@ Each of these `--budget` entries is invalid usage:
 
 ## Preset Listing
 
-`pf --presets DOC` lists what one document declares, and publishes nothing. This is the listing of the worker in the [local choice groups example](example/local-choice-groups/README.md):
+`pf --presets DOC` writes a JSON object to standard output. The worker in the [local choice groups example](example/local-choice-groups/README.md) produces this listing:
 
 ```text
 $ pf --presets example/local-choice-groups/worker.md
-example/local-choice-groups/worker.md
-
-default
-  brief  #contract
-
-component  one in force wherever the bundled content depends on it
-  alpha  The requested component is alpha.
-         subst  document
-         component.md -> component-alpha.md
-  beta   The requested component is beta.
-         subst  document
-         component.md -> component-beta.md
-
-test  one in force wherever the bundled content depends on it
-  small  The requested test is small.
-         subst  document
-         test.md -> test-small.md
-  large  The requested test is large.
-         subst  document
-         test.md -> test-large.md
-
-presets  each selected by name, any number together
-  grouped  group  checks -> 1
+{"groups": [{"name": "component", "alternatives": [{"name": "alpha", "choice": "The requested component is alpha."}, {"name": "beta", "choice": "The requested component is beta."}]}, {"name": "test", "alternatives": [{"name": "small", "choice": "The requested test is small."}, {"name": "large", "choice": "The requested test is large."}]}], "presets": ["grouped"]}
 ```
 
-- **What it prints.**
-  The listing prints the implicit or declared default. Alternatives follow, grouped by their local identifiers and choice lines. Ordinary presets and stubs come last. Each name carries its declared settings.
-- **Order and names.**
-  Names and choice groups retain declaration order. A normalized choice group name matches the suffix of its `?group` selector. The unnamed choice group is headed `alternatives`.
-- **Substitution settings.**
-  A declared substitution setting prints `subst  document` or `subst  run` before its ordered pairs. An omitted scope prints `document`, its default. An explicitly declared empty `pairs: []` still prints its scope. A preset without substitution settings prints no substitution line.
-- **Scope describes the declaration.**
-  The scope printed is the one declared, not an applied selection.
+- **Choice groups.**
+  `groups` lists each group in declaration order. Its `name` is the normalized selector name, or null for the unnamed group. Each alternative has its authored `name` and `choice` line.
+- **Other selectable presets.**
+  `presets` lists ordinary names, and `stubs` lists each entry stub's `name` and `stub` line. Default applies implicitly.
+- **Empty categories.**
+  The response omits empty categories. A document with only the implicit default returns `{}`.
 - **What it reads.**
-  The listing reads the document's frontmatter through the same rooted access and metadata checks as a declaration probe. It also reads the YAML files named by its [imports](docs/writing/presets.md#shared-settings). It follows no body links and writes no files or folders.
-- **Imported settings.**
-  Each import prints its path and preset, followed by each setting and the file and preset declaring it.
-- **A document that declares nothing.**
-  An empty `prosiform` mapping lists default. A document without that mapping is refused.
+  The listing reads frontmatter and validates its [imports](docs/writing/presets.md#shared-settings). A document that declares no `prosiform` mapping is refused. The listing follows no body links and writes nothing to disk.
 - **What may stand beside it.**
   A fragment, a published link, a repeated listing option, a positional entry or `--pick` beside the listing is invalid usage. Diagnostic and budget options retain their meanings.
 - **Its budget.**
-  The `output-bytes` budget bounds the complete UTF-8 listing, with its alignment and line endings. A listing that crosses it is refused before any listing text is written.
-
-The [scope listing fixture](fixtures/presets-scope-listing/manifest.toml) inspects unresolved choices and missing targets without producing a bundle set. The [import listing fixture](fixtures/listing/imported-presets-retain-origins/manifest.toml) shows the imported settings and their origins.
+  The `output-bytes` budget bounds the complete UTF-8 response, including the final line feed. A listing that crosses it is refused before any output is written.
 
 ## Examples
 
@@ -175,16 +145,14 @@ A link whose title carries `?` leaves a choice open, as [Choices](docs/writing/c
 
 ```text
 $ cd fixtures/deferral/the-pick-token-command-lists-the-kind-routers-alternatives/source
-$ pf modes/plan.md
-$ cd modes_plan.bundles/modes
-$ pf '[Populate the body](../../work-kind.md#populate-body "?")'
-E_ALTERNATIVE_UNRESOLVED: missing alternative for choice group (initiative: States a goal and lists its epics.; epic: Lists its tasks in a Work Breakdown table.; task: One pull request's worth of work.)
-  reference: ../../work-kind.md#populate-body
-  resolved: ../../work-kind.md
-  source: ../../work-kind.md
-  chain: ../../work-kind.md#populate-body
-  remedy: Select one alternative for choice group (initiative: States a goal and lists its epics.; epic: Lists its tasks in a Work Breakdown table.; task: One pull request's worth of work.) with one --pick.
-$ pf '[Populate the body](../../work-kind.md#populate-body "?")' --pick epic
+$ pf '[Populate the body](work-kind.md#populate-body "?")'
+I_CHOICE_REQUIRED: Give one --pick per required group.
+  source: work-kind.md
+  alternatives (pick one):
+    initiative: States a goal and lists its epics.
+    epic: Lists its tasks in a Work Breakdown table.
+    task: One pull request's worth of work.
+$ pf '[Populate the body](work-kind.md#populate-body "?")' --pick epic
 ```
 
 ## Writing sources
@@ -231,6 +199,7 @@ Use exit status to determine the outcome:
 | `2` | invalid usage or option combination |
 | `3` | output publication or delivery failure, a broken pipe among them |
 | `4` | unexpected internal error |
+| `5` | entry choices required; rerun with one --pick per required group |
 
 See [what a failed run writes](docs/running/diagnostics.md#failure). Reading the sources itself is unsupported.
 

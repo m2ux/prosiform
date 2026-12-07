@@ -1,0 +1,16 @@
+description = "A valid harness pick leaves only the requested profile awaiting a pick."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"?harness,?profile\")", "--pick", "Codex"]
+
+[expected]
+exit_status = 5
+
+[[expected.diagnostics]]
+severity = "info"
+code = "I_CHOICE_REQUIRED"
+source = "workflow.md"
+required_groups = ["profile"]

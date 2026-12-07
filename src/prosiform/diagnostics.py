@@ -6,7 +6,7 @@ writes records to the supplied stream.
 
 import json
 from dataclasses import asdict, dataclass
-from typing import IO, Any
+from typing import IO, Any, TypedDict
 
 TEXT = "text"
 JSON = "json"
@@ -14,6 +14,10 @@ FORMATS = (TEXT, JSON)
 
 ERROR = "error"
 WARNING = "warning"
+INFO = "info"
+
+CHOICE_REQUIRED = "I_CHOICE_REQUIRED"
+PICKS_REQUIRED = 5
 
 INVALID_USAGE = "E_INVALID_USAGE"
 """A command line or a preset rule the run cannot apply as written."""
@@ -40,6 +44,21 @@ class RelatedLocation(Location):
     message: str
 
 
+class ChoiceOptions(TypedDict):
+    """One local choice group and its selectable alternatives."""
+
+    name: str | None
+    alternatives: list[dict[str, str | None]]
+
+
+class PresetListing(TypedDict, total=False):
+    """One document's choice groups, ordinary preset names and entry stubs."""
+
+    groups: list[ChoiceOptions]
+    presets: list[str]
+    stubs: list[dict[str, str]]
+
+
 @dataclass(frozen=True)
 class Diagnostic:
     """One diagnostic record.
@@ -48,7 +67,8 @@ class Diagnostic:
     holds the authored reference, `resolved` its resolved identity and
     `source` the source designator. `chain` holds the inclusion route,
     `remedy` a suggested action, `location` the primary coordinate and
-    `related` further annotated coordinates.
+    `related` further annotated coordinates. `presets` lists the source's
+    selectable presets, and `required_groups` names the groups awaiting picks.
     """
 
     severity: str
@@ -61,6 +81,8 @@ class Diagnostic:
     remedy: str | None = None
     location: Location | None = None
     related: tuple[RelatedLocation, ...] | None = None
+    presets: PresetListing | None = None
+    required_groups: list[str | None] | None = None
 
     def fields(self) -> dict[str, Any]:
         """The populated fields in declaration order, with sequence data as lists.
@@ -89,6 +111,8 @@ class Diagnostic:
         carried.pop("severity")
         carried.pop("location", None)
         carried.pop("related", None)
+        carried.pop("presets", None)
+        carried.pop("required_groups", None)
         lines = [f"{heading}: {message}"]
         lines += [
             f"{INDENT}{name}: {HOP.join(value) if name == CHAIN else value}"
@@ -101,6 +125,26 @@ class Diagnostic:
             lines.append(
                 f"{INDENT}related: {at.file}:{at.line}:{at.column}: {at.message}"
             )
+        if self.presets is not None:
+            for group in self.presets.get("groups", []):
+                name = group["name"] or "alternatives"
+                pick = (
+                    " (pick one)"
+                    if group["name"] in (self.required_groups or [])
+                    else ""
+                )
+                lines.append(f"{INDENT}{name}{pick}:")
+                lines.extend(
+                    f"{INDENT * 2}{one['name']}: {one['choice']}"
+                    for one in group["alternatives"]
+                )
+            if presets := self.presets.get("presets"):
+                lines.append(f"{INDENT}presets: {', '.join(presets)}")
+            if stubs := self.presets.get("stubs"):
+                lines.append(f"{INDENT}stubs:")
+                lines.extend(
+                    f"{INDENT * 2}{one['name']}: {one['stub']}" for one in stubs
+                )
         return "\n".join(lines)
 
     def as_json(self) -> str:

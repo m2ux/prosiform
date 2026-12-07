@@ -1,6 +1,5 @@
 """Empty generated wrappers yield to preserved author and target identities."""
 
-import json
 from pathlib import Path
 
 import pytest
@@ -19,7 +18,7 @@ from prosiform.provenance import (
 from prosiform.pruning import prune
 
 
-def test_empty_generated_preamble_subtrees_warn_and_disappear(tmp_path: Path) -> None:
+def test_empty_generated_preamble_subtrees_disappear_silently(tmp_path: Path) -> None:
     written(
         tmp_path,
         "guide.md",
@@ -34,18 +33,7 @@ def test_empty_generated_preamble_subtrees_warn_and_disappear(tmp_path: Path) ->
     assert run.status == 0, run.stderr
     assert "## References" not in run.bundle and "### Contract\n" not in run.bundle
     assert "## Contracts\n\n### Rules\n\nAnswer alone." in run.bundle
-    warnings = [json.loads(line) for line in run.stderr.splitlines()]
-    assert [d["code"] for d in warnings] == ["W_EMPTY_SECTION", "W_EMPTY_SECTION"]
-    assert [d["message"] for d in warnings] == [
-        "the empty group heading 'References' in 'references' was pruned from the "
-        "bundle",
-        "the empty preamble subsection 'Contract' in 'references' was pruned from the "
-        "bundle",
-    ]
-    assert all(
-        d["location"] == {"file": "references/contract.md", "line": 6, "column": 1}
-        for d in warnings
-    )
+    assert run.stderr == ""
     assert (tmp_path / "references/contract.md").read_text() == source
 
 
@@ -147,9 +135,8 @@ def test_pruned_wrapper_positions_leave_dispatch_destinations_addressable() -> N
             (overview, empty, pick, instruction),
         ),
     )
-    kept, removed, positions = prune([group], {}, set())
+    kept, positions = prune([group], {}, set())
     assert kept[0].parts == ("# Guide", "## Dispatch Pick", instruction.text)
-    assert [one.heading.text for one in removed] == ["Overview", "Empty"]
     assert positions == {0: 0, 3: 1}
 
 
@@ -161,5 +148,5 @@ def test_a_protected_empty_generated_wrapper_keeps_its_ancestors() -> None:
         ("# Guide", "## Overview", "### Member"),
         Record("guide.md", None, (wrapper, overview, address), (overview, address)),
     )
-    kept, removed, positions = prune([group], {}, {id(address)})
-    assert kept == [group] and removed == [] and positions == {0: 0, 1: 1, 2: 2}
+    kept, positions = prune([group], {}, {id(address)})
+    assert kept == [group] and positions == {0: 0, 1: 1, 2: 2}

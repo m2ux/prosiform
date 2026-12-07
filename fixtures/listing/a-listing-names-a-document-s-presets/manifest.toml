@@ -1,4 +1,4 @@
-description = "A listing names a document s presets."
+description = "The JSON listing carries selectable names and their authored descriptions."
 
 clauses = ["CLI contract — --presets DOC", "Preset listing", "Preset listing — Declarations alone", "Preset listing — Declared roles and order"]
 
@@ -8,5 +8,5 @@ arguments = ["--presets", "worker.md"]
 
 [expected]
 exit_status = 0
-stdout_contains = ["worker.md\n\ndefault\n  brief  #contract\n  level  judgement", "component  one in force wherever the bundled content depends on it\n  alpha  The requested component is alpha.\n         subst  document\n         component.md -> alpha.md\n  beta   The requested component is beta.\n         subst  document\n         component.md -> beta.md", "test  one in force wherever the bundled content depends on it\n  small  The test is small.\n         subst  document\n         test.md -> small.md\n  large  The test is large.\n         subst  document\n         test.md -> large.md", "presets  each selected by name, any number together\n  grouped  group  checks -> 1", "stubs  selected by the run's entry title\n  recorded  Reads the recorded check.\n            subst  run\n            check.md -> recorded-check.md"]
+stdout_json = '{"groups":[{"name":"component","alternatives":[{"name":"alpha","choice":"The requested component is alpha."},{"name":"beta","choice":"The requested component is beta."}]},{"name":"test","alternatives":[{"name":"small","choice":"The test is small."},{"name":"large","choice":"The test is large."}]}],"presets":["grouped"],"stubs":[{"name":"recorded","stub":"Reads the recorded check."}]}'
 diagnostics = []

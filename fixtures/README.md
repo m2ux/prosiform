@@ -125,9 +125,10 @@ chain = ["guide.md", "../guidelines.md"]
 | `clauses` | The design clauses it encodes, named as [The clause form](#the-clause-form) states, so every clause maps to the fixtures that cover it. |
 | `invocation.cwd` | Optional existing fixture-relative working directory; absent means the fixture directory. It resolves explicit entry references and the paths diagnostics name. |
 | `invocation.arguments` | The arguments of the invocation, in order. None declares the bare command. |
-| `expected.exit_status` | The process exit status: one of the five categories the contract declares. |
+| `expected.exit_status` | The process exit status the contract declares. |
 | `expected.bundles` | Optional. The fixture-relative files under `expected/` holding the bytes of each bundle the run writes into its folder, each named as the run names the bundle. A run writing no bundle declares none. |
-| `expected.stdout_contains` | Optional. The text standard output must carry, where the whole of the response is a build's own. Standard output carries no bundle, so a fixture declaring none declares an empty stream. |
+| `expected.stdout_contains` | Optional. The text standard output must carry, where the whole response is a build's own. |
+| `expected.stdout_json` | Optional. One JSON value, written as a TOML string. Use it for a structured response such as a preset listing. It occupies standard output on its own. |
 | `expected.ledger` | Optional. The ledger the run must write: `file`, the fixture-relative file under `expected/` holding it, and `to`, `folder` where the run publishes it and its digest into its folder beside its bundles, or `stdout` where a check run writes it to standard output. A fixture declaring none declares a run writing no ledger. |
 | `expected.diagnostics` | The diagnostics standard error must carry, in order, each with a severity and a code drawn from the catalogue that severity selects, and optionally the `message_contains`, `reference`, `resolved`, `source`, `chain` and `location` a diagnostic carries. `location` is the source coordinate a diagnostic standing at a link names: a fixture-relative `file`, and a one-based `line` and `column`. A run emitting none declares an empty list. |
 | `awaiting` | Optional. The work that delivers the behaviour the fixture declares, written as an initiative and an epic and optionally the task within it, such as `I00:E03`. A fixture carrying it declares behaviour the build does not yet meet. |
@@ -137,7 +138,7 @@ The runner uses the working directory the manifest names and asks for diagnostic
 
 ## The clause form
 
-A clause is a heading of the [design](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md), or an enumerated rule under one: a bold-led bullet, a step of a numbered sequence, or a row of a table. A heading names the rule its own prose states, and a rule under it is named by both, separated by an em dash:
+A clause is a heading of the [design](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md), or an enumerated rule under one: a bold-led bullet, a step of a numbered sequence, or a row of a table. A heading names the rule its own prose states, and a rule under it is named by both, separated by an em dash:
 
 ```toml
 clauses = [
@@ -190,7 +191,7 @@ stdout_contains = ["prosiform ", "(prosiform-markdown)"]
 diagnostics = []
 ```
 
-The response reports the tool and the profile identifier, and the version between them belongs to the build. Standard output carries no bundle, so a fixture declaring no `stdout_contains` declares an empty stream, and no run goes uncompared.
+The response reports the tool and profile identifier. The version between them belongs to the build. Standard output is empty when the fixture declares neither a response nor a ledger there.
 
 A diagnostic declares the same thing about its message, which is how two faults sharing one error code are told apart:
 
@@ -235,7 +236,7 @@ The marker lives in the manifest because the expectation is the fixture's own. A
 
 ## A fault the run performs on itself
 
-Three of the outcomes the contract declares are facts about the run rather than about any document it reads: a source that changes during bundling, a run that fails in itself, and an earlier set the run cannot remove once its own stands. A fixture declares a source tree, an invocation and a result, so none arises from that declaration. The contract's [Conformance faults](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section declares how a conformance run asks the build to perform one, and the runner is what asks, so a fixture names the fault and no means of reaching it. A manifest names the fault its run meets:
+Three of the outcomes the contract declares are facts about the run rather than about any document it reads: a source that changes during bundling, a run that fails in itself, and an earlier set the run cannot remove once its own stands. A fixture declares a source tree, an invocation and a result, so none arises from that declaration. The contract's [Conformance faults](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section declares how a conformance run asks the build to perform one, and the runner is what asks, so a fixture names the fault and no means of reaching it. A manifest names the fault its run meets:
 
 ```toml
 fault = "source-changed"
@@ -324,11 +325,13 @@ A warning accompanies a successful run, so a fixture declaring one states what a
 | `W_SUBST_UNUSED` | Exit status and JSON diagnostics — a `subst` pair no reference used, which substitutes nothing; a routing pair only where no link of its document names its key. |
 | `W_SUBST_USED` | Exit status and JSON diagnostics — a reference a stub's `subst` pair redirected, named once per pair at the first reference that used it. |
 
-The two catalogues stay distinct: an error diagnostic naming a warning code, and a warning diagnostic naming an error code, each fail validation. A fixture that confuses them has declared a different run.
+An informational diagnostic can give the caller what it needs for a subsequent run.
 
-A test holds each catalogue to the design's own text: it collects every code the design carries under a prefix — `E_` for an error and `W_` for a warning — and requires the schema to enumerate exactly those, so neither catalogue can drift from the contract it is derived from.
+| Code | Declared by |
+| --- | --- |
+| `I_CHOICE_REQUIRED` | Exit status and JSON diagnostics — valid entry requests await picks. |
 
-Each code either catalogue holds is declared by a fixture, which a further test requires of each severity. A code states a run — an error the failing run it decides, a warning the successful one it accompanies — and a fixture is where that statement is made; a code the catalogue carries and no manifest names is a claim nothing exercises. A fixture awaiting later work counts, because a manifest declares its diagnostics whatever the build under test currently produces.
+Each severity accepts the codes in its catalogue. The tests derive those catalogues from the design's `E_`, `W_` and `I_` prefixes and verify that a fixture declares each code, including fixtures awaiting later work.
 
 ## Running a fixture
 
@@ -340,12 +343,13 @@ export PROSIFORM_BUILD=pf
 
 The value is a command line, split as a shell splits one, so a build reached through a wrapper is named in full. A run's working directory is the fixture's own, so a build named by path is named absolutely and one named by a bare name is found on `PATH`. There is no default and no fallback: with nothing configured the runner refuses to produce a verdict, because a fixture that never ran has not held.
 
-The runner uses `invocation.cwd`, appends `-d json`, then the manifest's `arguments`; a manifest declaring no argument runs the bare command with nothing appended. It asks for the fault a manifest names by the means the [Conformance faults](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section declares, and a manifest naming none runs a build asked for no fault. The bundles the run writes, its standard output, exit status and diagnostics are each compared with what the manifest declares, and a mismatch names the expectation that differed and locates the difference inside it.
+The runner uses `invocation.cwd`, appends `-d json`, then the manifest's `arguments`; a manifest declaring no argument runs the bare command with nothing appended. It asks for the fault a manifest names by the means the [Conformance faults](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section declares, and a manifest naming none runs a build asked for no fault. The bundles the run writes, its standard output, exit status and diagnostics are each compared with what the manifest declares, and a mismatch names the expectation that differed and locates the difference inside it.
 
 | Expectation | Compared | Located by |
 | --- | --- | --- |
 | `expected.bundles` | Every file the run creates under the fixture or its working directory, by its name within the run's folder against the bundles declared, then byte for byte, the folder named for one of them with the `.bundles` suffix. Each is removed with its folder once read, so the directory a fixture leaves behind is the one its manifest declares. | A declared bundle the run did not write; a file no bundle names, with the bytes it holds; a file written outside a folder of the run's own; a folder named for no declared bundle; and, for a bundle that differs, the offset of the first differing byte, the line and byte column it falls on, and a window of each side whose control bytes are spelled out, so a CRLF against an LF is visible. |
-| `expected.stdout_contains` | For each declared entry, that standard output carries it; with none declared, that standard output is empty. | Each entry the output is missing, or the bytes an empty stream carried, and the output it produced. |
+| `expected.stdout_contains` | Whether standard output carries each declared text. | Each missing entry and the output the run produced. |
+| `expected.stdout_json` | The parsed JSON value on standard output. Whitespace and object property order are ignored. Array order matters. | Invalid JSON or the first path where a value differs. |
 | `expected.ledger` | The run folder's `ledger.yaml`, or standard output where the ledger is declared there, held to the [ledger schema](ledger.schema.json) and compared as data with the declared file, the build's version set aside since the version belongs to the build; and, for a published ledger, `ledger.yaml.sha256` against the one line the standard checksum tool writes for the ledger's bytes. A ledger no declaration names is a file no bundle names, or output on a stream declared empty. | Each of the two files the run did not write; each place the ledger departs from the schema; the first path, with both values, where the ledger differs; and both digest lines where they differ. |
 | `expected.exit_status` | As the integer the contract's categories declare. | The status expected and the status the run returned. |
 | `expected.diagnostics` | In order, each on the fields the manifest declares, so a diagnostic carrying a remedy the manifest does not name still matches. A declared `message_contains` holds the message to the text it names, and a diagnostic declaring none is matched without reading its message. | The position of a diagnostic missing, extra or carrying another code; both orders when the expected diagnostics arrive in another one; the field, with both values, when one differs; and each text a message is missing, with the message it carried. |

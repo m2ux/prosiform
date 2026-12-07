@@ -128,6 +128,7 @@ from prosiform.composition import (
     owned,
 )
 from prosiform.diagnostics import (
+    CHOICE_REQUIRED,
     ERROR,
     FORMATS,
     INVALID_USAGE,
@@ -242,7 +243,7 @@ from prosiform.provenance import (
     Served,
     Target,
 )
-from prosiform.pruning import Removed, prune
+from prosiform.pruning import prune
 from prosiform.rewrite import Definition, definitions
 from prosiform.source import (
     AMBIGUOUS_SOURCE_HEADING,
@@ -313,7 +314,6 @@ UNSUPPORTED_ENTRY_SUFFIX = "E_UNSUPPORTED_ENTRY_SUFFIX"
 
 RESOURCE_PORTABILITY = "W_RESOURCE_PORTABILITY"
 COINCIDENT_HEADING = "W_COINCIDENT_HEADING"
-EMPTY_SECTION = "W_EMPTY_SECTION"
 EARLIER_SET_RETAINED = "W_EARLIER_SET_RETAINED"
 SUBST_USED = "W_SUBST_USED"
 SUBST_UNUSED = "W_SUBST_UNUSED"
@@ -331,6 +331,7 @@ CODES = tuple(
     sorted(
         {
             ALTERNATIVE_UNRESOLVED,
+            CHOICE_REQUIRED,
             INVALID_ENCODING,
             GROUP_CONFLICT,
             INVALID_USAGE,
@@ -349,7 +350,6 @@ CODES = tuple(
             UNSUPPORTED_ENTRY_SUFFIX,
             RESOURCE_PORTABILITY,
             COINCIDENT_HEADING,
-            EMPTY_SECTION,
             EARLIER_SET_RETAINED,
             SUBST_USED,
             SUBST_UNUSED,
@@ -391,6 +391,7 @@ EXIT_STATUSES = """exit statuses:
   2  invalid usage or option combination
   3  output publication or delivery failure, a broken pipe among them
   4  unexpected internal error
+  5  entry choices required; rerun with one --pick per required group
 """
 
 GUIDE = """\
@@ -468,6 +469,7 @@ Exit status:
   0  the bundles were written
   1  a failure stopped the run: report its diagnostics and go no further
   2  invalid usage or option combination
+  5  choose one alternative per required group and rerun with --pick
 """
 
 
@@ -1048,6 +1050,8 @@ def local_choices(
             location=None if reference.origin is None else located(reference.origin),
         )
     except UnresolvedChoice as refused:
+        if refused.diagnostic.code == CHOICE_REQUIRED:
+            raise ChoiceFailure(refused, refused.diagnostic) from refused
         raise ChoiceFailure(
             refused,
             replace(
@@ -1450,7 +1454,7 @@ def parser() -> Parser:
         "--codes",
         dest="codes",
         action="store_true",
-        help="list this build's error and warning codes",
+        help="list this build's diagnostic codes",
     )
     grammar.add_argument(
         "-v",
@@ -1470,7 +1474,7 @@ def parser() -> Parser:
         "--presets",
         metavar="DOC",
         action="append",
-        help="list one document's presets, choice groups and stubs; publish nothing",
+        help="list one document's selectable presets as JSON; publish nothing",
     )
     grammar.add_argument(
         "entry",
@@ -1834,7 +1838,8 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
     Listing accepts no fragment, published link, positional entry or entry
     pick. `entry` owns path normalization and confinement; `read_declaration`
     supplies the decoded settings, `imports.Resolver` flattens each preset's
-    imports from YAML settings files, and `listing.render` owns their text.
+    imports from YAML settings files for validation, and `listing.render`
+    owns the JSON response.
     """
     if len(options.presets) != 1:
         raise usage_failure("--presets names exactly one document; give it once")
@@ -1881,7 +1886,7 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
             found.path, settings, (found.path,), None, found.chain
         )
     try:
-        text = preset_listing(found.path, settings, limits)
+        text = preset_listing(settings, limits)
     except Crossed as crossed:
         raise input_failure(
             f"the preset listing reached {crossed.counted} bytes, which crosses "
@@ -4589,48 +4594,6 @@ def protected_headings(
     return {owners[target] for target in requested if target in owners}
 
 
-def empty_sections(
-    removed: Sequence[Removed],
-    read: Mapping[str, Source],
-    parsed: Mapping[str, Sequence[Token]],
-    chains: Mapping[str, Sequence[str]],
-) -> list[Diagnostic]:
-    """Warn for `pruning.prune` removals in their original bundle order.
-
-    A generated heading locates the title of the first source it answers
-    or its group carries.
-    Where the generated structure supplies no source, its heading and
-    group name still identify what the bundle omitted.
-    """
-    warnings = []
-    for one in removed:
-        heading = one.heading
-        candidates = [
-            *(path for path, _fragment in heading.answers),
-            one.record.path,
-            *(path for each in one.record.headings for path, _fragment in each.answers),
-            *one.record.paths(),
-        ]
-        path = next((path for path in candidates if path in read), None)
-        at = None
-        if path is not None:
-            title = document_title(parsed[path])
-            line = None if title is None or title.map is None else title.map[0] + 1
-            at = Location(path, read[path].line(line) or 1, 1)
-        warnings.append(
-            Diagnostic(
-                WARNING,
-                f"the empty {heading.kind} {heading.text!r} in {one.record.path!r} "
-                "was pruned from the bundle",
-                code=EMPTY_SECTION,
-                source=path,
-                chain=None if path is None else tuple(chains.get(path, ())) or None,
-                location=at,
-            )
-        )
-    return warnings
-
-
 def compose(
     read: dict[str, Source],
     parsed: dict[str, list[Token]],
@@ -4669,7 +4632,7 @@ def compose(
     Published dispatches and self-composition warnings are read from
     `emitted_regions`, using `dispatched_links` and `composing_itself`:
     each written link once for each target it reaches, with its hop.
-    `empty_sections` and `coincident` supply heading warnings. `folder`
+    `coincident` supplies heading warnings. `folder`
     is the publication context passed to the builders. The groups are
     the ones the bundle text is assembled from, with their provenance,
     and `published_deferrals` reads the deferrals they publish.
@@ -4722,7 +4685,7 @@ def compose(
         protected = protected_headings(
             headed, read, parsed, entries, chains, declarations, substitution
         )
-        headed, removed, positions = prune(headed, parsed, protected)
+        headed, positions = prune(headed, parsed, protected)
     except Refused as refusal:
         raise Failure(INPUT_FAILURE, refusal.diagnostic) from refusal
     # `bundle.opened` adds a heading after dispatch positions are recorded.
@@ -4783,7 +4746,7 @@ def compose(
     protected = protected_headings(
         groups, read, parsed, entries, chains, declarations, substitution
     )
-    groups, _removed, _positions = prune(groups, parsed, protected)
+    groups, _positions = prune(groups, parsed, protected)
     groups = opened(groups)
     bundled = assemble(groups)
     try:
@@ -4823,8 +4786,7 @@ def compose(
             itself.setdefault((warning.location, warning.reference), warning)
     return (
         bundled,
-        empty_sections(removed, read, parsed, chains)
-        + coincident(groups, selected, joins, read, parsed, declarations, substitution),
+        coincident(groups, selected, joins, read, parsed, declarations, substitution),
         list(links.values()),
         list(itself.values()),
         tuple(groups),
