@@ -26,3 +26,11 @@ Revision `490c1932182f3f41b60393bab5b0f6d6d7ecabbd` publishes a bold prose label
 A dispatch and a same-agent link may share the same target. With each link order, a dispatch whose capability level lacks a model returns `E_LEVEL_UNMAPPED`. [Dispatch validation fixture](https://github.com/m2ux/prosiform/tree/490c1932182f3f41b60393bab5b0f6d6d7ecabbd/fixtures/same-agent-links/a-dispatch-after-a-follow-validates-its-model)
 
 The review revision regenerated all six native evaluation bundle sets byte for byte. The local repository checks passed, including all 992 corpus fixtures.
+
+## Final review fixes
+
+Revision `28dd1e75a09fbffac6eaf243f8cf1fe32543cec1` publishes Markdown links from the parsed label. A character reference can supply the same-agent mark, and an image inside the label keeps its authored markup. A label with only an arrow and an image keeps its arrow and ordinary destination. [Encoded and image label fixture](https://github.com/m2ux/prosiform/tree/28dd1e75a09fbffac6eaf243f8cf1fe32543cec1/fixtures/same-agent-links/encoded-and-image-labels)
+
+A deferral and same-agent mark separated by a blank in a grouped introduction returns `E_UNSUPPORTED_CONSTRUCT` before publication. A self-dispatch retains `W_DISPATCH_SELF` in either link order when a same-agent link shares its stage. [Mixed operator fixture](https://github.com/m2ux/prosiform/tree/28dd1e75a09fbffac6eaf243f8cf1fe32543cec1/fixtures/same-agent-links/grouped-introduction-refuses-mixed-marks) and [Self-dispatch fixture](https://github.com/m2ux/prosiform/tree/28dd1e75a09fbffac6eaf243f8cf1fe32543cec1/fixtures/same-agent-links/follow-before-self-dispatch)
+
+All 995 corpus fixtures passed. The rebuilt bundles match the six native evaluation inputs byte for byte.
