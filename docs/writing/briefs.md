@@ -177,7 +177,7 @@ The [local-choice-groups example](../../example/local-choice-groups/README.md#di
 
 ## Contract
 
-The design states these rules in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/5e03ad63c7aefa6591499785d19732b8986e07c8/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Conversion metadata](https://github.com/m2ux/prosiform/blob/5e03ad63c7aefa6591499785d19732b8986e07c8/artifacts/planning/2026-10-17-prosiform-v1/design.md#conversion-metadata). The fixtures under [`fixtures/dispatch-brief`](../../fixtures/dispatch-brief) hold a build to them:
+The design states these rules in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/3df640b34de16e10f6d65e3eaf4d7f51133ea9d1/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Conversion metadata](https://github.com/m2ux/prosiform/blob/3df640b34de16e10f6d65e3eaf4d7f51133ea9d1/artifacts/planning/2026-10-17-prosiform-v1/design.md#conversion-metadata). The fixtures under [`fixtures/dispatch-brief`](../../fixtures/dispatch-brief) hold a build to them:
 [a-brief-in-a-named-preset-is-carried-by-the-dispatch-selecting-it](../../fixtures/dispatch-brief/a-brief-in-a-named-preset-is-carried-by-the-dispatch-selecting-it),
 [a-set-of-one-briefed-target-is-lifted-as-a-dispatch](../../fixtures/dispatch-brief/a-set-of-one-briefed-target-is-lifted-as-a-dispatch),
 [each-brief-follows-its-own-dispatch-s-presets](../../fixtures/dispatch-brief/each-brief-follows-its-own-dispatch-s-presets),

@@ -146,7 +146,7 @@ Every refusal below publishes nothing, in a dispatched bundle as in the entry's,
 
 ## Contract
 
-The design's [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/5e03ad63c7aefa6591499785d19732b8986e07c8/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) states these rules, held by these [fixtures](../../fixtures/README.md):
+The design's [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/3df640b34de16e10f6d65e3eaf4d7f51133ea9d1/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) states these rules, held by these [fixtures](../../fixtures/README.md):
 [a-dispatched-target-is-a-bundle-of-its-own](../../fixtures/dispatch/a-dispatched-target-is-a-bundle-of-its-own),
 [each-section-keeps-its-own-dispatch-link-inline](../../fixtures/dispatch/each-section-keeps-its-own-dispatch-link-inline),
 [several-joined-entries-each-dispatching](../../fixtures/dispatch/several-joined-entries-each-dispatching),
