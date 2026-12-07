@@ -18,3 +18,11 @@ Each fresh Codex session received the generated bundle set and an instruction to
 | Mermaid node | 3 | 3 |
 
 All six used Codex `gpt-6.1-sol` at medium reasoning. The final revision regenerated all six input bundle sets byte for byte. These results cover one stage reached from each authoring form, with three independent sessions per form. [Eval runner and usage](https://github.com/m2ux/prosiform/blob/7c04130a79b868526d9441dee88f76daede8afb1/evals/diagram-following/README.md#same-agent-bundle-links)
+
+## Review fixes
+
+Revision `490c1932182f3f41b60393bab5b0f6d6d7ecabbd` publishes a bold prose label and a Mermaid node as plain links to one stage from a grouped introduction. The ledger records both links and verifies the generated set. [Grouped introduction fixture](https://github.com/m2ux/prosiform/tree/490c1932182f3f41b60393bab5b0f6d6d7ecabbd/fixtures/same-agent-links/grouped-introduction)
+
+A dispatch and a same-agent link may share the same target. With each link order, a dispatch whose capability level lacks a model returns `E_LEVEL_UNMAPPED`. [Dispatch validation fixture](https://github.com/m2ux/prosiform/tree/490c1932182f3f41b60393bab5b0f6d6d7ecabbd/fixtures/same-agent-links/a-dispatch-after-a-follow-validates-its-model)
+
+The review revision regenerated all six native evaluation bundle sets byte for byte. The local repository checks passed, including all 992 corpus fixtures.
