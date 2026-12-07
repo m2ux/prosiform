@@ -15,17 +15,8 @@ from prosiform.provenance import (
     Emitted,
     Generated,
     Range,
-    Record,
 )
 from prosiform.source import HEADING_OPEN, regions
-
-
-@dataclass(frozen=True)
-class Removed:
-    """One omitted generated heading and the group that supplied it."""
-
-    record: Record
-    heading: Generated
 
 
 @dataclass(frozen=True)
@@ -89,7 +80,7 @@ def prune(
     groups: Sequence[Group],
     parsed: Mapping[str, Sequence[Token]],
     protected: Collection[int],
-) -> tuple[list[Group], list[Removed], dict[int, int]]:
+) -> tuple[list[Group], dict[int, int]]:
     """Remove empty, unreferenced generated group, overview and preamble wrappers.
 
     Authored headings, document identities and dispatch/composition sections
@@ -125,12 +116,9 @@ def prune(
     kept: dict[int, list[int]] = {}
     headings: dict[int, list[Emitted]] = {}
     positions: dict[int, int] = {}
-    removed = []
     all_headings = [heading for group in groups for heading in group.record.headings]
     for block in flattened:
         if block.heading is not None and block.first not in occupied:
-            assert isinstance(block.heading, Generated)
-            removed.append(Removed(groups[block.group].record, block.heading))
             continue
         kept.setdefault(block.group, []).append(block.part)
         for at in range(block.first, block.first + block.count):
@@ -156,4 +144,4 @@ def prune(
                 wrapped=group.wrapped and 0 in retained,
             )
         )
-    return rebuilt, removed, positions
+    return rebuilt, positions

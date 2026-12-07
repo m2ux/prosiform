@@ -2,7 +2,7 @@
 
 Every term the contract uses, defined once.
 
-Each term means the same in the [design](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md), the acceptance criteria, the fixture corpus and the diagnostics. Each row links the page stating the term's rules in full.
+Each term means the same in the [design](https://github.com/m2ux/prosiform/blob/5e03ad63c7aefa6591499785d19732b8986e07c8/artifacts/planning/2026-10-17-prosiform-v1/design.md), the acceptance criteria, the fixture corpus and the diagnostics. Each row links the page stating the term's rules in full.
 
 The tool is `prosiform`. It bundles; what it produces is a bundle.
 

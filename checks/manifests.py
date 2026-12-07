@@ -29,7 +29,7 @@ SCHEMA = CORPUS / "manifest.schema.json"
 LEDGER_SCHEMA = CORPUS / "ledger.schema.json"
 MANIFEST_NAME = "manifest.toml"
 
-CATALOGUES = {"error": "errorCode", "warning": "warningCode"}
+CATALOGUES = {"error": "errorCode", "warning": "warningCode", "info": "infoCode"}
 
 
 @cache
@@ -70,8 +70,7 @@ def catalogue(severity: str) -> set[str]:
     """The codes a diagnostic of one severity may name.
 
     A diagnostic is named by its severity and its code together, so the
-    severity selects the catalogue: an error decides a failing run and a
-    warning accompanies a successful one.
+    severity selects the catalogue.
     """
     codes: list[str] = schema()["$defs"][CATALOGUES[severity]]["enum"]
     return set(codes)

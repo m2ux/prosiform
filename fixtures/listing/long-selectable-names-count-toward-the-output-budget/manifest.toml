@@ -1,0 +1,15 @@
+description = "The output budget counts the bytes of long selectable names."
+
+clauses = ["Preset listing — Bounded listing output"]
+
+[invocation]
+cwd = "source"
+arguments = ["--presets", "worker.md", "--budget", "output-bytes=2048"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_RESOURCE_LIMIT"
+message_contains = ["output-bytes budget of 2048"]

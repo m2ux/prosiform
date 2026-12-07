@@ -1551,7 +1551,7 @@ def test_picked_run_profile_relevance_matches_the_cli(tmp_path: Path, key: str) 
         ({"alpha", "?test"}, ("small",), 0, None),
         ({"?", "?test"}, (" ALPHA ", "Small"), 0, None),
         ({"alpha", "small"}, (), 0, None),
-        ({"?component", "?test"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
+        ({"?component", "?test"}, ("alpha",), 5, "I_CHOICE_REQUIRED"),
         ({"?component", "?test"}, ("alpha", "alpha", "small"), 2, "E_INVALID_USAGE"),
         ({"?component", "?test"}, ("alpha", "beta", "small"), 2, "E_INVALID_USAGE"),
         ({"?component", "?test"}, ("alpha,small",), 2, "E_INVALID_USAGE"),

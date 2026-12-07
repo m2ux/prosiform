@@ -85,14 +85,15 @@
       ],
       "properties": {
         "exit_status": {
-          "description": "The process exit status, one of the five categories the contract declares: 0 success, 1 input, dependency, policy, safety or resource-limit failure, 2 invalid usage, 3 publication or delivery failure, 4 unexpected internal error.",
+          "description": "The process exit status: 0 success, 1 input, dependency, policy, safety or resource-limit failure, 2 invalid usage, 3 publication or delivery failure, 4 unexpected internal error, 5 entry choices required.",
           "type": "integer",
           "enum": [
             0,
             1,
             2,
             3,
-            4
+            4,
+            5
           ]
         },
         "bundles": {
@@ -138,7 +139,7 @@
       }
     },
     "diagnostic": {
-      "description": "One message the run emits to standard error. Its severity and its code name it together, and the severity decides which catalogue the code is drawn from: an error decides a failing run and a warning accompanies a successful one, so neither catalogue admits the other's codes.",
+      "description": "One message the run emits to standard error. Its severity and its code name it together, and the severity selects the code catalogue.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -183,14 +184,34 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              }
+            },
+            "required": [
+              "severity"
+            ]
+          },
+          "then": {
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/infoCode"
+              }
+            }
+          }
         }
       ],
       "properties": {
         "severity": {
-          "description": "Whether the message fails the run or accompanies it.",
+          "description": "Whether the message reports a failure, a warning or information for the next run.",
           "enum": [
             "error",
-            "warning"
+            "warning",
+            "info"
           ]
         },
         "code": {
@@ -229,6 +250,14 @@
         "location": {
           "description": "The original source coordinate the diagnostic names, for a diagnostic whose defect stands at a link rather than at a whole document. A coordinate is a file, a line and a column, each compared as declared.",
           "$ref": "#/$defs/coordinate"
+        },
+        "required_groups": {
+          "description": "The choice groups that still need a pick, in declaration order.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": ["string", "null"]
+          }
         }
       }
     },
@@ -328,11 +357,16 @@
         "W_DISPATCH_DEPTH",
         "W_DISPATCH_SELF",
         "W_EARLIER_SET_RETAINED",
-        "W_EMPTY_SECTION",
         "W_PRESET_UNUSED",
         "W_RESOURCE_PORTABILITY",
         "W_SUBST_UNUSED",
         "W_SUBST_USED"
+      ]
+    },
+    "infoCode": {
+      "description": "The stable informational codes the design declares, each prefixed I_.",
+      "enum": [
+        "I_CHOICE_REQUIRED"
       ]
     }
   }

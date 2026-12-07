@@ -120,7 +120,14 @@ DIAGNOSTICS = "expected.diagnostics"
 IN_ITSELF = frozenset({MANIFEST, INVOCATION})
 INTERNAL_ERROR_STATUS = 4
 
-DECLARED_FIELDS = ("reference", "resolved", "source", "chain", "location")
+DECLARED_FIELDS = (
+    "reference",
+    "resolved",
+    "source",
+    "chain",
+    "location",
+    "required_groups",
+)
 MESSAGE_TEXT = "message_contains"
 MESSAGE = "message"
 EXCERPT = 96

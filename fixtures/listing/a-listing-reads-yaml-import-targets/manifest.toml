@@ -1,6 +1,6 @@
-description = "A listing reads the complete YAML settings file and displays each imported setting with its source. Listing reads are independent of the input-bytes budget."
+description = "A listing validates a complete YAML settings file within its source budget. Listing reads are independent of the input-bytes budget."
 
-clauses = ["Preset listing — Imports with origins"]
+clauses = ["Preset listing — Import validation"]
 
 [invocation]
 cwd = "source"
@@ -8,5 +8,5 @@ arguments = ["--presets", "entry.md", "--budget", "file-bytes=200", "--budget", 
 
 [expected]
 exit_status = 0
-stdout_contains = ["entry.md\n\ndefault\n  import  settings.yaml strict\n  subst  document\n  rules.md -> strict-rules.md  settings.yaml strict\n"]
+stdout_contains = ["{\"groups\": [], \"presets\": [], \"stubs\": []}\n"]
 diagnostics = []

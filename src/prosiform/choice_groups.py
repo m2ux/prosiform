@@ -11,7 +11,15 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
-from prosiform.diagnostics import ERROR, Diagnostic, Location
+from prosiform.diagnostics import (
+    CHOICE_REQUIRED,
+    ERROR,
+    INFO,
+    PICKS_REQUIRED,
+    Diagnostic,
+    Location,
+    PresetListing,
+)
 from prosiform.tags import single_line
 
 if TYPE_CHECKING:
@@ -106,6 +114,34 @@ def collect(declarations: Iterable[tuple[Preset, str | None]]) -> tuple[Group, .
         normalized = None if name is None else group_identity(name)
         found.setdefault(normalized, []).append(preset)
     return tuple(Group(name, tuple(members)) for name, members in found.items())
+
+
+def available(
+    declarations: Sequence[tuple[Preset, str | None]],
+) -> PresetListing:
+    """The names and authored descriptions needed to choose from a document."""
+    return {
+        "groups": [
+            {
+                "name": group.name,
+                "alternatives": [
+                    {"name": one.name, "choice": one.choice}
+                    for one in group.alternatives
+                ],
+            }
+            for group in collect(declarations)
+        ],
+        "presets": [
+            one.name
+            for one, _ in declarations
+            if one.name != "default" and one.choice is None and one.stub is None
+        ],
+        "stubs": [
+            {"name": one.name, "stub": one.stub}
+            for one, _ in declarations
+            if one.stub is not None
+        ],
+    }
 
 
 def _label(group: Group) -> str:
@@ -264,9 +300,10 @@ def resolve(
     `_requests` runs before `_picks`, then cardinality and dispatch limits run
     together. Every relevant group needs one member, or an open request in
     defer/dispatch mode. Multiple members fail even for irrelevant groups.
-    Dispatch permits one open group. All group failures aggregate in first-
-    alternative order with individual remedies. Returned presets retain their
-    declaration spelling and order; ordinary presets and stubs stay additive.
+    Dispatch permits one open group. An entry whose only choice issue is
+    unanswered requests supplies its available presets and the groups needing
+    a pick. Group failures aggregate in first-alternative order. Returned
+    presets retain declaration spelling and order.
     """
     groups = collect(declarations)
     fixed = {
@@ -279,6 +316,7 @@ def resolve(
     chosen = _picks(groups, requested, picks, mode, target, location)
     problems: list[str] = []
     remedies: list[str] = []
+    missing: list[str | None] = []
     selections: list[Selection] = []
     for group in groups:
         members = fixed[group.name]
@@ -291,6 +329,8 @@ def resolve(
             remedies.append(f"Select exactly one alternative in {label} in the title.")
         elif selected is None and group.name in relevant:
             if not open_group or mode == "entry":
+                if open_group:
+                    missing.append(group.name)
                 problems.append(f"missing alternative for {label}")
                 where = "with one --pick" if open_group else "in the title"
                 remedies.append(f"Select one alternative for {label} {where}.")
@@ -308,6 +348,18 @@ def resolve(
                 group.name in relevant,
                 group.name in requested,
             )
+        )
+    if missing and len(missing) == len(problems):
+        raise Unresolved(
+            Diagnostic(
+                INFO,
+                "Give one --pick per required group.",
+                CHOICE_REQUIRED,
+                source=target,
+                presets=available(declarations),
+                required_groups=missing,
+            ),
+            PICKS_REQUIRED,
         )
     if problems:
         raise _refused(

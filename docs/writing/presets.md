@@ -183,7 +183,7 @@ strict:
 - **Combine settings before selection.**
   The receiving preset holds its own settings and those reached through imports. Equal values combine with all their origins. Two different values for the same capability level or substitution key are refused.
 - **Inspect what was read.**
-  The [preset listing](../../invocation.md#preset-listing) shows imports and their origins. The [ledger](../running/ledger.md#what-the-ledger-records) records settings files and the import chains that supplied effective values.
+  The [ledger](../running/ledger.md#what-the-ledger-records) records settings files and the import chains that supplied effective values.
 
 ### Group pairs
 
@@ -247,7 +247,7 @@ The last row is a warning: the run publishes.
 
 ## Contract
 
-The design's [Presets](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets) section states these rules. These fixtures hold a build to them:
+The design's [Presets](https://github.com/m2ux/prosiform/blob/5e03ad63c7aefa6591499785d19732b8986e07c8/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets) section states these rules. These fixtures hold a build to them:
 [a-link-title-selects-its-preset](../../fixtures/inclusion/a-link-title-selects-its-preset),
 [a-link-title-selecting-two-complete-preset-names](../../fixtures/inclusion/a-link-title-selecting-two-complete-preset-names),
 [unknown-preset-names-select-default](../../fixtures/cli/unknown-preset-names-select-default),
@@ -272,7 +272,7 @@ The design's [Presets](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd
 [a-run-naming-no-stub-raises-no-warning-for-it](../../fixtures/inclusion/a-run-naming-no-stub-raises-no-warning-for-it),
 and [a-deferred-target-keeps-its-preset](../../fixtures/inclusion/a-deferred-target-keeps-its-preset).
 
-The design's [Preset imports](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#preset-imports) section governs shared settings. See [the inline control](../../fixtures/imports/an-imported-preset-bundles-as-its-inline-control), [the import cycle](../../fixtures/imports/an-import-cycle-is-refused) and [conflicting imports](../../fixtures/imports/conflicting-imported-values-are-refused).
+The design's [Preset imports](https://github.com/m2ux/prosiform/blob/5e03ad63c7aefa6591499785d19732b8986e07c8/artifacts/planning/2026-10-17-prosiform-v1/design.md#preset-imports) section governs shared settings. See [the inline control](../../fixtures/imports/an-imported-preset-bundles-as-its-inline-control), [the import cycle](../../fixtures/imports/an-import-cycle-is-refused) and [conflicting imports](../../fixtures/imports/conflicting-imported-values-are-refused).
 
 ## Next
 

@@ -38,7 +38,7 @@ What an author's sources can break is refused while the bundle is built, under t
 | The reparse finds a region inside the container the region above it opens; the diagnostic names both regions and the container | `E_UNSAFE_BUNDLE_BOUNDARY` |
 | The candidate fails any other invariant, a defect of the build | `E_UNEXPECTED_INTERNAL_ERROR` |
 
-Design rules: [Validation and failure contract](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract) and [Post-bundling invariants](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#post-bundling-invariants). Fixtures: [repeated identical prose in two regions](../../fixtures/candidate-validation/repeated-identical-prose-in-two-regions), [a nested list and the list below it](../../fixtures/boundary/a-nested-list-and-the-list-below-it), [a run that fails in itself](../../fixtures/diagnostics/a-run-that-fails-in-itself).
+Design rules: [Validation and failure contract](https://github.com/m2ux/prosiform/blob/5e03ad63c7aefa6591499785d19732b8986e07c8/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract) and [Post-bundling invariants](https://github.com/m2ux/prosiform/blob/5e03ad63c7aefa6591499785d19732b8986e07c8/artifacts/planning/2026-10-17-prosiform-v1/design.md#post-bundling-invariants). Fixtures: [repeated identical prose in two regions](../../fixtures/candidate-validation/repeated-identical-prose-in-two-regions), [a nested list and the list below it](../../fixtures/boundary/a-nested-list-and-the-list-below-it), [a run that fails in itself](../../fixtures/diagnostics/a-run-that-fails-in-itself).
 
 ## Two modes
 
@@ -64,7 +64,7 @@ flowchart TD
 
 *Figure 1. The Steps in Order, and the Two That End a Run.*
 
-Design rule: [Source and candidate validation modes](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#source-and-candidate-validation-modes).
+Design rule: [Source and candidate validation modes](https://github.com/m2ux/prosiform/blob/5e03ad63c7aefa6591499785d19732b8986e07c8/artifacts/planning/2026-10-17-prosiform-v1/design.md#source-and-candidate-validation-modes).
 
 ## The corpus
 

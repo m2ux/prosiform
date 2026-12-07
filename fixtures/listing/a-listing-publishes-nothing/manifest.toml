@@ -8,5 +8,5 @@ arguments = ["--presets", "empty.md", "-c", "-o", "absent/out"]
 
 [expected]
 exit_status = 0
-stdout_contains = ["empty.md\n\ndefault\n"]
+stdout_contains = ["{\"groups\": [], \"presets\": [], \"stubs\": []}\n"]
 diagnostics = []

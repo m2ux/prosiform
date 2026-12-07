@@ -179,7 +179,7 @@ def test_an_unknown_field_fails() -> None:
 
 def test_an_exit_status_outside_the_declared_categories_fails() -> None:
     manifest = complete()
-    manifest["expected"]["exit_status"] = 5
+    manifest["expected"]["exit_status"] = 6
     assert errors(manifest)
 
 

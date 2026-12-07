@@ -1,6 +1,6 @@
 description = "A preset listing reports a malformed substitution pair in the preset that imports settings."
 
-clauses = ["Preset listing — Imports with origins"]
+clauses = ["Preset listing — Import validation"]
 
 [invocation]
 cwd = "source"

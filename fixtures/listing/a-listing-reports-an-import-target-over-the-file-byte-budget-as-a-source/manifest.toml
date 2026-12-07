@@ -1,7 +1,7 @@
 description = "A listing reports a YAML settings file crossing file-bytes as a source crossing, naming the target and inclusion chain. The listing publishes nothing."
 
 clauses = [
-  "Preset listing — Imports with origins",
+  "Preset listing — Import validation",
   "Resource limits — file-bytes",
 ]
 

@@ -1,18 +1,19 @@
-"""The human-readable layout of decoded declaration listings."""
+"""The JSON projection of selectable preset declarations."""
 
+import json
 from pathlib import Path
 
 from test_cli import invoke, written
-from test_preset_imports import tree
 
 from prosiform.diagnostics import Location
+from prosiform.limits import in_force
 from prosiform.listing import render
 from prosiform.metadata import Conversion, Membership, Preset, Subst
 
 HERE = Location("worker.md", 1, 1)
 
 
-def test_listing_layout_keeps_each_role_and_its_declared_setting_lines() -> None:
+def test_the_listing_carries_selectable_names_and_authored_descriptions() -> None:
     settings = Conversion(
         declared=True,
         presets=(
@@ -40,72 +41,26 @@ def test_listing_layout_keeps_each_role_and_its_declared_setting_lines() -> None
             ),
         ),
     )
-    assert render("worker.md", settings) == (
-        "worker.md\n\ndefault\n  brief  #contract\n  level  judgement\n\n"
-        "component  one in force wherever the bundled content depends on it\n"
-        "  Alpha  The component is alpha.\n"
-        "         subst  document\n"
-        "         component.md -> alpha.md\n"
-        "  Beta   The component is beta.\n\n"
-        "test  one in force wherever the bundled content depends on it\n"
-        "  Small  The test is small.\n"
-        "  Large  The test is large.\n\n"
-        "presets  each selected by name, any number together\n"
-        "  grouped  group  Checks -> 2\n"
-        "           levels  retrieval -> reader\n"
-        "           levels  judgement -> judge\n"
-        "  empty\n\n"
-        "stubs  selected by the run's entry title\n"
-        "  recorded  Reads recorded data.\n"
-        "            subst  run\n"
-        "            service.md -> recorded.md\n"
-    )
-
-
-def test_the_unnamed_group_has_a_role_heading_and_no_invented_identifier() -> None:
-    settings = Conversion(
-        declared=True,
-        presets=(Preset("A", choice="The work is A."),),
-    )
-    assert render("worker.md", settings) == (
-        "worker.md\n\ndefault\n\n"
-        "alternatives  one in force wherever the bundled content depends on it\n"
-        "  A  The work is A.\n"
-    )
-
-
-def test_an_implicit_default_has_no_empty_role_sections() -> None:
-    assert render("empty.md", Conversion(declared=True)) == "empty.md\n\ndefault\n"
-
-
-def test_a_listing_names_each_import_and_the_settings_held_through_it(
-    tmp_path: Path,
-) -> None:
-    tree(tmp_path, "proposed")
-    written(
-        tmp_path,
-        "worker.md",
-        "---\nprosiform:\n  default:\n    level: judgement\n"
-        "    subst: {pairs: [{subject.md: shared/rules.md}]}\n"
-        "    imports:\n"
-        "      - {path: shared/settings.yaml, preset: strict}\n"
-        "      - {path: shared/settings.yaml, preset: models}\n---\n# Worker\n",
-    )
-    before = sorted(path.name for path in tmp_path.iterdir())
-    run = invoke("--presets", "worker.md", cwd=tmp_path)
-    assert run.status == 0, run.stderr
-    assert run.stderr == ""
-    assert run.stdout == (
-        "worker.md\n\ndefault\n"
-        "  subst  document\n"
-        "  subject.md -> shared/rules.md\n"
-        "  level  judgement\n"
-        "  import  shared/settings.yaml strict\n"
-        "  import  shared/settings.yaml models\n"
-        "  levels  judgement -> gpt-6.1-sol  shared/settings.yaml models\n"
-        "  rules.md -> strict-rules.md  shared/settings.yaml strict\n"
-    )
-    assert sorted(path.name for path in tmp_path.iterdir()) == before
+    assert json.loads(render(settings, in_force({}))) == {
+        "groups": [
+            {
+                "name": "component",
+                "alternatives": [
+                    {"name": "Alpha", "choice": "The component is alpha."},
+                    {"name": "Beta", "choice": "The component is beta."},
+                ],
+            },
+            {
+                "name": "test",
+                "alternatives": [
+                    {"name": "Small", "choice": "The test is small."},
+                    {"name": "Large", "choice": "The test is large."},
+                ],
+            },
+        ],
+        "presets": ["grouped", "empty"],
+        "stubs": [{"name": "recorded", "stub": "Reads recorded data."}],
+    }
 
 
 def test_a_listing_refuses_an_import_as_a_run_does(tmp_path: Path) -> None:
@@ -121,25 +76,3 @@ def test_a_listing_refuses_an_import_as_a_run_does(tmp_path: Path) -> None:
     [refusal] = run.diagnostics()
     assert refusal["code"] == "E_TARGET_NOT_FOUND"
     assert refusal["location"] == {"file": "worker.md", "line": 5, "column": 9}
-
-
-def test_a_setting_stated_alike_locally_and_through_an_import_lists_each_declaration(
-    tmp_path: Path,
-) -> None:
-    tree(tmp_path, "proposed")
-    written(
-        tmp_path,
-        "worker.md",
-        "---\nprosiform:\n  default:\n"
-        "    subst: {pairs: [{shared/rules.md: strict-rules.md}]}\n"
-        "    imports: [{path: shared/settings.yaml, preset: strict}]\n---\n# Worker\n",
-    )
-    run = invoke("--presets", "worker.md", cwd=tmp_path)
-    assert run.status == 0, run.stderr
-    assert run.stdout == (
-        "worker.md\n\ndefault\n"
-        "  subst  document\n"
-        "  shared/rules.md -> strict-rules.md\n"
-        "  import  shared/settings.yaml strict\n"
-        "  rules.md -> strict-rules.md  shared/settings.yaml strict\n"
-    )

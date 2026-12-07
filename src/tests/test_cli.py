@@ -59,7 +59,6 @@ from prosiform.cli import (
     COINCIDENT_HEADING,
     COMPOSE_SELF,
     EARLIER_SET_RETAINED,
-    EMPTY_SECTION,
     FAULT_VARIABLE,
     FAULTS,
     GROUP_CONFLICT,
@@ -97,7 +96,16 @@ from prosiform.cli import (
     recheck,
 )
 from prosiform.closure import BundleSelection, Probed, resolve
-from prosiform.diagnostics import INVALID_USAGE, WARNING, Diagnostic, Location, Reporter
+from prosiform.diagnostics import (
+    CHOICE_REQUIRED,
+    INFO,
+    INVALID_USAGE,
+    PICKS_REQUIRED,
+    WARNING,
+    Diagnostic,
+    Location,
+    Reporter,
+)
 from prosiform.dispatch import CODES as DISPATCH_CODES
 from prosiform.dispatch import (
     DISPATCH_CYCLE,
@@ -288,7 +296,7 @@ def test_the_help_response_shows_usage_defaults_and_exit_statuses() -> None:
     assert "default text" in run.stdout
     assert "--ledger" in run.stdout
     assert "exit statuses:" in run.stdout
-    for status in ("0", "1", "2", "3", "4"):
+    for status in ("0", "1", "2", "3", "4", "5"):
         assert f"\n  {status}  " in run.stdout
     assert run.stderr == ""
 
@@ -416,7 +424,7 @@ def test_the_codes_reported_are_the_codes_the_build_declares() -> None:
         UNSUPPORTED_ENTRY_SUFFIX,
         RESOURCE_PORTABILITY,
         COINCIDENT_HEADING,
-        EMPTY_SECTION,
+        CHOICE_REQUIRED,
         EARLIER_SET_RETAINED,
         SUBST_USED,
         SUBST_UNUSED,
@@ -1707,15 +1715,38 @@ def test_a_pick_naming_no_alternative_is_invalid_usage(kinds: Path, pick: str) -
     assert run.status == SUCCESS, run.stderr
 
 
-def test_a_pick_after_the_listing_bundles_the_named_alternative(kinds: Path) -> None:
-    """The listing names --pick, and the rerun on the same link bundles."""
+def test_a_pick_from_the_first_response_bundles_the_named_alternative(
+    kinds: Path,
+) -> None:
     link = '[¬ Body](work-kind.md "?")'
-    diagnostic = unresolved_of(invoke("-d", "json", link, cwd=kinds))
-    assert diagnostic["remedy"] == (
-        "Select one alternative for choice group "
-        "(Epic: Lists its tasks.; Task: One pull request.) with one --pick."
-    )
-    run = invoke(link, "--pick", "epic", cwd=kinds)
+    prompt = invoke("-d", "json", "--ledger", link, cwd=kinds)
+    assert prompt.status == PICKS_REQUIRED
+    assert prompt.bundles == {} and prompt.stdout == ""
+    [diagnostic] = prompt.diagnostics()
+    assert diagnostic == {
+        "severity": INFO,
+        "code": CHOICE_REQUIRED,
+        "message": "Give one --pick per required group.",
+        "source": "work-kind.md",
+        "required_groups": [None],
+        "presets": {
+            "groups": [
+                {
+                    "name": None,
+                    "alternatives": [
+                        {"name": "Epic", "choice": "Lists its tasks."},
+                        {"name": "Task", "choice": "One pull request."},
+                    ],
+                }
+            ],
+            "presets": ["Checks"],
+            "stubs": [],
+        },
+    }
+    listing = invoke("--presets=work-kind.md", cwd=kinds)
+    assert json.loads(listing.stdout) == diagnostic["presets"]
+    pick = diagnostic["presets"]["groups"][0]["alternatives"][0]["name"]
+    run = invoke(link, "--pick", pick, cwd=kinds)
     assert run.status == SUCCESS, run.stderr
     assert "# Epic-Body" in run.bundle
 

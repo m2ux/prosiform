@@ -130,10 +130,10 @@ flowchart TD
 
 ### Picks at the entry
 
-`--pick ALTERNATIVE` answers a pick token in the entry's title ([Invocation](../../invocation.md#options)). In [the-pick-token-command-lists-the-kind-routers-alternatives](../../fixtures/deferral/the-pick-token-command-lists-the-kind-routers-alternatives), a bundle's deferral carrying a bare `?` is run with no pick and refused. Run with `--pick epic`, it publishes the bundle of [the-epic-pick-bundles-the-kind-router](../../fixtures/deferral/the-epic-pick-bundles-the-kind-router).
+`--pick ALTERNATIVE` answers a pick token in the entry's title ([Invocation](../../invocation.md#options)). With no pick, [the-pick-token-command-lists-the-kind-routers-alternatives](../../fixtures/deferral/the-pick-token-command-lists-the-kind-routers-alternatives) asks the caller to choose. With `--pick epic`, it publishes the bundle of [the-epic-pick-bundles-the-kind-router](../../fixtures/deferral/the-epic-pick-bundles-the-kind-router).
 
 - Each `--pick` names one complete alternative, compared as a title's names are, and answers that alternative's choice group. The order of several picks decides nothing, and a pick may be given on the link's first run.
-- The diagnostic for a requested choice group with no pick lists its alternatives.
+- [Diagnostics](../running/diagnostics.md#entry-choices-required) describes the response for unanswered requests.
 - Every fixed and picked alternative joins the entry's selection and the bundle's file name ([Bundles](../running/bundles.md#derived-names)).
 - The [preset listing](../../invocation.md#preset-listing) prints a document's choice groups and alternatives.
 
@@ -183,7 +183,6 @@ The [worker](../../example/local-choice-groups/worker.md) of the [local-choice-g
 | --- | --- | --- |
 | A relevant choice group has no member in force, in a source or at the entry | `E_ALTERNATIVE_UNRESOLVED` | Name one of its alternatives in the title. |
 | A choice group has several members in force, in one title or across links to its document | `E_ALTERNATIVE_UNRESOLVED` | Name one, alike in every link. |
-| A requested choice group of the entry has no `--pick` | `E_ALTERNATIVE_UNRESOLVED` | Give a `--pick` for it. |
 | A picking dispatch leaves several choice groups open | `E_ALTERNATIVE_UNRESOLVED` | Fix all but one in the title. |
 | A pick token stands in the title of an ordinary link, a `↳` directive or a `⫽` link | `E_UNSUPPORTED_CONSTRUCT` | Name the alternative, or write a deferral or a `⇉` dispatch. |
 | A pick token in a source is malformed, or names a choice group the target does not declare, one not relevant to the selected content, or one the same title fixes, as `"codex, ?harness"` does | `E_UNSUPPORTED_CONSTRUCT` | Request a relevant open choice group by its complete name. |
@@ -196,7 +195,7 @@ The [worker](../../example/local-choice-groups/worker.md) of the [local-choice-g
 
 ## Contract
 
-The design states these rules in [Presets](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets), [Local choice groups](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#local-choice-groups) and [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling). These fixtures hold a build to them:
+The design states these rules in [Presets](https://github.com/m2ux/prosiform/blob/5e03ad63c7aefa6591499785d19732b8986e07c8/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets), [Local choice groups](https://github.com/m2ux/prosiform/blob/5e03ad63c7aefa6591499785d19732b8986e07c8/artifacts/planning/2026-10-17-prosiform-v1/design.md#local-choice-groups) and [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/5e03ad63c7aefa6591499785d19732b8986e07c8/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling). These fixtures hold a build to them:
 [`fixtures/choice-groups`](../../fixtures/choice-groups),
 [`fixtures/public-choice-examples`](../../fixtures/public-choice-examples),
 [one-alternative-in-each-group-bundles](../../fixtures/choice-groups/one-alternative-in-each-group-bundles),

@@ -125,7 +125,7 @@ Generated headings take title case: each word and each part of a hyphenated word
 
 ### Empty generated headings
 
-A generated group, `Overview` or preamble heading is left out where nothing stands beneath it and no reference or entry names it, and the run warns once for each. Authored headings and structural ancestors stay, and no link is redirected or left without a target.
+A generated group, `Overview` or preamble heading is silently omitted where nothing stands beneath it and no reference or entry names it. Authored headings and structural ancestors stay, and every link keeps its target.
 
 ## What is refused
 
@@ -134,11 +134,10 @@ A generated group, `Overview` or preamble heading is left out where nothing stan
 | A heading would land beyond H6, through the level shift or a nested group | `E_HEADING_DEPTH_OVERFLOW` | Flatten the outline, or place the group's first member through a shallower document |
 | Members of one group declare different grouping depths | `E_GROUP_CONFLICT` | Declare one depth in every member |
 | Two file headings, or two member headings of one group, carry one text | `W_COINCIDENT_HEADING` | A warning; retitle or rename one |
-| A generated group, `Overview` or preamble heading would hold nothing | `W_EMPTY_SECTION` | A warning; write its content |
 
 ## Contract
 
-The design's [File-scoped hierarchy](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#file-scoped-hierarchy) and [Grouping](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#grouping) state these rules, held by these fixtures:
+The design's [File-scoped hierarchy](https://github.com/m2ux/prosiform/blob/5e03ad63c7aefa6591499785d19732b8986e07c8/artifacts/planning/2026-10-17-prosiform-v1/design.md#file-scoped-hierarchy) and [Grouping](https://github.com/m2ux/prosiform/blob/5e03ad63c7aefa6591499785d19732b8986e07c8/artifacts/planning/2026-10-17-prosiform-v1/design.md#grouping) state these rules, held by these fixtures:
 [every-level-moves-down-one](../../fixtures/hierarchy/every-level-moves-down-one),
 [a-setext-heading-becomes-atx](../../fixtures/hierarchy/a-setext-heading-becomes-atx),
 [a-setext-heading-an-absorbed-title-leaves](../../fixtures/hierarchy/a-setext-heading-an-absorbed-title-leaves),
