@@ -9,4 +9,4 @@ arguments = ["--presets","entry.md"]
 [expected]
 exit_status = 0
 diagnostics = []
-stdout_contains = ["{\"groups\": [], \"presets\": [], \"stubs\": []}\n"]
+stdout_contains = ["{}\n"]

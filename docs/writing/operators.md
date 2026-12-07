@@ -154,7 +154,7 @@ A [brief](../glossary.md#sources), a [pick token](../glossary.md#references) or 
 
 ## Contract
 
-The design's [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/3df640b34de16e10f6d65e3eaf4d7f51133ea9d1/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Section composition](https://github.com/m2ux/prosiform/blob/3df640b34de16e10f6d65e3eaf4d7f51133ea9d1/artifacts/planning/2026-10-17-prosiform-v1/design.md#section-composition) state these rules, held by these [fixtures](../../fixtures/README.md):
+The design's [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Section composition](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#section-composition) state these rules, held by these [fixtures](../../fixtures/README.md):
 [a-deferral-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/deferral/a-deferral-mark-with-no-space-after-it-opens-an-ordinary-link),
 [a-dispatch-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/dispatch/a-dispatch-mark-with-no-space-after-it-opens-an-ordinary-link),
 [a-parallel-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/parallel-dispatch/a-parallel-mark-with-no-space-after-it-opens-an-ordinary-link),

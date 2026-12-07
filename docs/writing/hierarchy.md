@@ -137,7 +137,7 @@ A generated group, `Overview` or preamble heading is silently omitted where noth
 
 ## Contract
 
-The design's [File-scoped hierarchy](https://github.com/m2ux/prosiform/blob/3df640b34de16e10f6d65e3eaf4d7f51133ea9d1/artifacts/planning/2026-10-17-prosiform-v1/design.md#file-scoped-hierarchy) and [Grouping](https://github.com/m2ux/prosiform/blob/3df640b34de16e10f6d65e3eaf4d7f51133ea9d1/artifacts/planning/2026-10-17-prosiform-v1/design.md#grouping) state these rules, held by these fixtures:
+The design's [File-scoped hierarchy](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#file-scoped-hierarchy) and [Grouping](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#grouping) state these rules, held by these fixtures:
 [every-level-moves-down-one](../../fixtures/hierarchy/every-level-moves-down-one),
 [a-setext-heading-becomes-atx](../../fixtures/hierarchy/a-setext-heading-becomes-atx),
 [a-setext-heading-an-absorbed-title-leaves](../../fixtures/hierarchy/a-setext-heading-an-absorbed-title-leaves),

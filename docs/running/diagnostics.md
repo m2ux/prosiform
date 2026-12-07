@@ -126,7 +126,7 @@ Each warning leaves the run published at exit `0`, and the page beside it owns t
 
 ## Contract
 
-Design rules: [Validation and failure contract](https://github.com/m2ux/prosiform/blob/3df640b34de16e10f6d65e3eaf4d7f51133ea9d1/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract), [Exit status and JSON diagnostics](https://github.com/m2ux/prosiform/blob/3df640b34de16e10f6d65e3eaf4d7f51133ea9d1/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) and [Resource limits](https://github.com/m2ux/prosiform/blob/3df640b34de16e10f6d65e3eaf4d7f51133ea9d1/artifacts/planning/2026-10-17-prosiform-v1/design.md#resource-limits). The fixture corpus's [catalogues](../../fixtures/README.md#the-catalogues) state the design clause behind each code.
+Design rules: [Validation and failure contract](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract), [Exit status and JSON diagnostics](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) and [Resource limits](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#resource-limits). The fixture corpus's [catalogues](../../fixtures/README.md#the-catalogues) state the design clause behind each code.
 
 The fixtures are [a-failing-run-publishes-no-bundle](../../fixtures/publication/a-failing-run-publishes-no-bundle),
 [a-run-that-fails-in-itself](../../fixtures/diagnostics/a-run-that-fails-in-itself),

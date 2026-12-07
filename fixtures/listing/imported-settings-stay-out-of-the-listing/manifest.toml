@@ -8,5 +8,5 @@ arguments = ["--presets", "worker.md"]
 
 [expected]
 exit_status = 0
-stdout_contains = ["{\"groups\": [], \"presets\": [], \"stubs\": []}\n"]
+stdout_contains = ["{}\n"]
 diagnostics = []

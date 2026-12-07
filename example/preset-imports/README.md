@@ -26,13 +26,13 @@ pf -o ../out-inline entry.md
 
 The first run writes `out/entry.bundles/` holding `entry.bundle.md`, `worker.bundle.md`, `ledger.yaml` and `ledger.yaml.sha256`, and warns of nothing. Its entry bundle publishes the dispatch as `[⇉ Review the Change](worker.bundle.md) on opus`, and its worker bundle carries the subject and the strict rules, the review rules' link pointing at `#strict-review-rules`.
 
-The listing returns empty arrays for choice groups, ordinary presets and stubs. The worker declares only `default`, which applies implicitly.
+The listing returns `{}`. The worker declares only `default`, which applies implicitly.
 
 The third run, from `inline/`, writes `out-inline/entry.bundles/` holding the same two bundles, and its `entry.bundle.md` and `worker.bundle.md` are the bytes of the first run's.
 
 ## What the Ledger States
 
-The first run's ledger traces each imported setting to its declaration, as the design's [Build ledger](https://github.com/m2ux/prosiform/blob/3df640b34de16e10f6d65e3eaf4d7f51133ea9d1/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger) section states:
+The first run's ledger traces each imported setting to its declaration, as the design's [Build ledger](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger) section states:
 
 - **Levels:** one row, `judgement` to `opus`, `declared: settings.yaml` and `preset: models`, with `imports` naming `entry.md` and its `default`.
 - **Substitutions:** the worker bundle's one row, key `rules.md` and substitute `strict-rules.md`, `kind: routing` and `scope: document`, `declared: settings.yaml` and `preset: strict`, with `imports` naming `worker.md` and its `default`.

@@ -167,7 +167,7 @@ def test_the_listing_of_an_importing_default_has_no_selectable_presets(
     before = files(root)
     result = pf(root, "--presets", "worker.md")
     assert result.returncode == 0, result.stderr.decode()
-    assert json.loads(result.stdout) == {"groups": [], "presets": [], "stubs": []}
+    assert json.loads(result.stdout) == {}
     assert files(root) == before
 
 

@@ -1740,7 +1740,6 @@ def test_a_pick_from_the_first_response_bundles_the_named_alternative(
                 }
             ],
             "presets": ["Checks"],
-            "stubs": [],
         },
     }
     listing = invoke("--presets=work-kind.md", cwd=kinds)

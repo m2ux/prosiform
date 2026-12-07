@@ -4,7 +4,7 @@ clauses = ["Preset listing — Bounded listing output"]
 
 [invocation]
 cwd = "source"
-arguments = ["--presets", "empty.md", "--budget", "output-bytes=42"]
+arguments = ["--presets", "empty.md", "--budget", "output-bytes=2"]
 
 [expected]
 exit_status = 1
@@ -12,4 +12,4 @@ exit_status = 1
 [[expected.diagnostics]]
 severity = "error"
 code = "E_RESOURCE_LIMIT"
-message_contains = ["output-bytes budget of 42"]
+message_contains = ["output-bytes budget of 2"]

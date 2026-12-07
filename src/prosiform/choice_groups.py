@@ -119,9 +119,10 @@ def collect(declarations: Iterable[tuple[Preset, str | None]]) -> tuple[Group, .
 def available(
     declarations: Sequence[tuple[Preset, str | None]],
 ) -> PresetListing:
-    """The names and authored descriptions needed to choose from a document."""
-    return {
-        "groups": [
+    """The names and authored descriptions in each populated preset category."""
+    listing: PresetListing = {}
+    if groups := collect(declarations):
+        listing["groups"] = [
             {
                 "name": group.name,
                 "alternatives": [
@@ -129,19 +130,23 @@ def available(
                     for one in group.alternatives
                 ],
             }
-            for group in collect(declarations)
-        ],
-        "presets": [
-            one.name
-            for one, _ in declarations
-            if one.name != "default" and one.choice is None and one.stub is None
-        ],
-        "stubs": [
-            {"name": one.name, "stub": one.stub}
-            for one, _ in declarations
-            if one.stub is not None
-        ],
-    }
+            for group in groups
+        ]
+    presets = [
+        one.name
+        for one, _ in declarations
+        if one.name != "default" and one.choice is None and one.stub is None
+    ]
+    if presets:
+        listing["presets"] = presets
+    stubs = [
+        {"name": one.name, "stub": one.stub}
+        for one, _ in declarations
+        if one.stub is not None
+    ]
+    if stubs:
+        listing["stubs"] = stubs
+    return listing
 
 
 def _label(group: Group) -> str:

@@ -43,7 +43,7 @@ Flags are case-sensitive. `pf -h` and these tables agree, and `make invocation` 
 | `--verify FOLDER` | hold one published run folder to its ledger and report each source or bundle that differs; publish nothing |
 | `--pick ALTERNATIVE` | one alternative for each requested entry group; repeatable |
 
-A conformance run's fault is not an option. The run reads it from its environment, as the design's [Conformance faults](https://github.com/m2ux/prosiform/blob/3df640b34de16e10f6d65e3eaf4d7f51133ea9d1/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section states.
+A conformance run's fault is not an option. The run reads it from its environment, as the design's [Conformance faults](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section states.
 
 The entry reference, `REF`, takes one of two forms:
 
@@ -105,13 +105,15 @@ Each of these `--budget` entries is invalid usage:
 
 ```text
 $ pf --presets example/local-choice-groups/worker.md
-{"groups": [{"name": "component", "alternatives": [{"name": "alpha", "choice": "The requested component is alpha."}, {"name": "beta", "choice": "The requested component is beta."}]}, {"name": "test", "alternatives": [{"name": "small", "choice": "The requested test is small."}, {"name": "large", "choice": "The requested test is large."}]}], "presets": ["grouped"], "stubs": []}
+{"groups": [{"name": "component", "alternatives": [{"name": "alpha", "choice": "The requested component is alpha."}, {"name": "beta", "choice": "The requested component is beta."}]}, {"name": "test", "alternatives": [{"name": "small", "choice": "The requested test is small."}, {"name": "large", "choice": "The requested test is large."}]}], "presets": ["grouped"]}
 ```
 
 - **Choice groups.**
   `groups` lists each group in declaration order. Its `name` is the normalized selector name, or null for the unnamed group. Each alternative has its authored `name` and `choice` line.
 - **Other selectable presets.**
   `presets` lists ordinary names, and `stubs` lists each entry stub's `name` and `stub` line. Default applies implicitly.
+- **Empty categories.**
+  The response omits empty categories. A document with only the implicit default returns `{}`.
 - **What it reads.**
   The listing reads frontmatter and validates its [imports](docs/writing/presets.md#shared-settings). A document that declares no `prosiform` mapping is refused. The listing follows no body links and writes nothing to disk.
 - **What may stand beside it.**

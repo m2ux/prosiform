@@ -51,12 +51,12 @@ class ChoiceOptions(TypedDict):
     alternatives: list[dict[str, str | None]]
 
 
-class PresetListing(TypedDict):
+class PresetListing(TypedDict, total=False):
     """One document's choice groups, ordinary preset names and entry stubs."""
 
     groups: list[ChoiceOptions]
     presets: list[str]
-    stubs: list[dict[str, str | None]]
+    stubs: list[dict[str, str]]
 
 
 @dataclass(frozen=True)
@@ -126,7 +126,7 @@ class Diagnostic:
                 f"{INDENT}related: {at.file}:{at.line}:{at.column}: {at.message}"
             )
         if self.presets is not None:
-            for group in self.presets["groups"]:
+            for group in self.presets.get("groups", []):
                 name = group["name"] or "alternatives"
                 pick = (
                     " (pick one)"
@@ -138,13 +138,12 @@ class Diagnostic:
                     f"{INDENT * 2}{one['name']}: {one['choice']}"
                     for one in group["alternatives"]
                 )
-            if self.presets["presets"]:
-                lines.append(f"{INDENT}presets: {', '.join(self.presets['presets'])}")
-            if self.presets["stubs"]:
+            if presets := self.presets.get("presets"):
+                lines.append(f"{INDENT}presets: {', '.join(presets)}")
+            if stubs := self.presets.get("stubs"):
                 lines.append(f"{INDENT}stubs:")
                 lines.extend(
-                    f"{INDENT * 2}{one['name']}: {one['stub']}"
-                    for one in self.presets["stubs"]
+                    f"{INDENT * 2}{one['name']}: {one['stub']}" for one in stubs
                 )
         return "\n".join(lines)
 
