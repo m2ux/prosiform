@@ -1,0 +1,20 @@
+# Same-agent bundle link validation
+
+Implementation revision `7c04130a79b868526d9441dee88f76daede8afb1`, targeting Prosiform `main`.
+
+## Compiler and ledger
+
+The prose link and Mermaid node select the same stage section. The entry publishes both as plain links to the one generated stage file. The selected harness routes both links to the Codex stage, and the selected profile supplies settings inside that stage. Both the entry and the stage reach one verification bundle. The ledger records each link, its authoring source, and its generated destination. From the fixture's source directory, `pf --verify` accepted the published set. [Prose and graph fixture](https://github.com/m2ux/prosiform/tree/7c04130a79b868526d9441dee88f76daede8afb1/fixtures/same-agent-links/prose-and-graph)
+
+A cycle containing a same-agent link and a dispatch returns `E_DISPATCH_CYCLE` before publication. [Cycle fixture](https://github.com/m2ux/prosiform/tree/7c04130a79b868526d9441dee88f76daede8afb1/fixtures/same-agent-links/a-cycle-is-refused)
+
+## Native agent evaluation
+
+Each fresh Codex session received the generated bundle set and an instruction to follow its entry to completion. Only the linked stage supplied the unique receipt the agent had to write. A pass required an ordered entry read and stage read, the exact receipt bytes, one agent thread, and no compiling invocation.
+
+| Entry | Passed | Sessions |
+| --- | --- | --- |
+| Markdown prose | 3 | 3 |
+| Mermaid node | 3 | 3 |
+
+All six used Codex `gpt-6.1-sol` at medium reasoning. The final revision regenerated all six input bundle sets byte for byte. These results cover one stage reached from each authoring form, with three independent sessions per form. [Eval runner and usage](https://github.com/m2ux/prosiform/blob/7c04130a79b868526d9441dee88f76daede8afb1/evals/diagram-following/README.md#same-agent-bundle-links)
