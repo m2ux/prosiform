@@ -892,6 +892,12 @@ Use stable diagnostic codes and the following exit-status categories. Prefix err
 
 `I_CHOICE_REQUIRED` answers an entry whose only unresolved choices are valid requests awaiting picks. Exit `5` publishes neither bundles nor a ledger and preserves any earlier output. The diagnostic has severity `info`, names the entry file once as `source`, includes the [preset listing](#preset-listing) as `presets` and identifies each unanswered group in `required_groups`. A required unnamed group is identified by null. Rerun the same entry with one `--pick` for each of those groups.
 
+For example, the entry `[Populate the body](work-kind.md#populate-body "?")` reports:
+
+```json
+{"severity": "info", "message": "Give one --pick per required group.", "code": "I_CHOICE_REQUIRED", "source": "work-kind.md", "presets": {"groups": [{"name": null, "alternatives": [{"name": "initiative", "choice": "States a goal and lists its epics."}, {"name": "epic", "choice": "Lists its tasks in a Work Breakdown table."}, {"name": "task", "choice": "One pull request's worth of work."}]}], "presets": [], "stubs": []}, "required_groups": [null]}
+```
+
 `W_COINCIDENT_HEADING` reports generated headings that coincide: two file headings, or two member headings of one merged group, whose texts are one text but for capitalization. One warning names each coinciding set, carrying the shared text, the first heading's source as `location` and every other as `related`, in bundle order. A heading an author repeats raises none.
 
 `W_DISPATCH_DEPTH` reports a chain of dispatches reaching a fourth hop, and `E_DISPATCH_CYCLE` refuses a chain returning to a bundle already on it. Each distinct effective bundle selection the entry dispatches raises at most one depth warning, at the first link dispatching it, and the run refuses the first cycle it finds: each carries that link as `location`, each later hop's link as `related` with the target it dispatches, and the entry followed by every hop's target as `chain`, each chain in the order the bundles write their dispatches. `W_DISPATCH_SELF` reports a dispatched link naming the document that writes it, naming the link as `location`, the reference, and the target as `resolved`. `W_COMPOSE_SELF` reports a composition directive naming a section of the document that writes it, with the same fields.
