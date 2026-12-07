@@ -8,5 +8,5 @@ arguments = ["--presets", "empty.md", "-c", "-o", "absent/out"]
 
 [expected]
 exit_status = 0
-stdout_contains = ["{}\n"]
+stdout_json = '{}'
 diagnostics = []

@@ -111,6 +111,7 @@ DESCRIPTION = "description"
 DIAGNOSTICS = "diagnostics"
 EXPECTED = "expected"
 STDOUT_CARRIED = "stdout_contains"
+STDOUT_JSON = "stdout_json"
 
 
 UNNAMED = "is a term the contract does not name"
@@ -269,11 +270,14 @@ def claims(manifest: dict[str, Any], where: str) -> list[str]:
     """Every claim one fixture's declaration makes, its own identity among them.
 
     A fixture states what it establishes, the clauses it encodes and the
-    text an output must carry. Its paths, its reference texts and its
+    data or text an output must carry. Its paths, its reference texts and its
     arguments name the tree it carries, which the run consumes rather than
     the contract binds.
     """
     expected = manifest.get(EXPECTED, {})
+    output = list(expected.get(STDOUT_CARRIED, []))
+    if STDOUT_JSON in expected:
+        output.append(expected[STDOUT_JSON])
     carried = [
         text
         for diagnostic in expected.get(DIAGNOSTICS, [])
@@ -282,7 +286,7 @@ def claims(manifest: dict[str, Any], where: str) -> list[str]:
     return (
         [where, manifest.get(DESCRIPTION, "")]
         + list(manifest.get("clauses", []))
-        + list(expected.get(STDOUT_CARRIED, []))
+        + output
         + carried
     )
 

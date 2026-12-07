@@ -127,7 +127,8 @@ chain = ["guide.md", "../guidelines.md"]
 | `invocation.arguments` | The arguments of the invocation, in order. None declares the bare command. |
 | `expected.exit_status` | The process exit status the contract declares. |
 | `expected.bundles` | Optional. The fixture-relative files under `expected/` holding the bytes of each bundle the run writes into its folder, each named as the run names the bundle. A run writing no bundle declares none. |
-| `expected.stdout_contains` | Optional. The text standard output must carry, where the whole of the response is a build's own. Standard output carries no bundle, so a fixture declaring none declares an empty stream. |
+| `expected.stdout_contains` | Optional. The text standard output must carry, where the whole response is a build's own. |
+| `expected.stdout_json` | Optional. One JSON value, written as a TOML string. Use it for a structured response such as a preset listing. It occupies standard output on its own. |
 | `expected.ledger` | Optional. The ledger the run must write: `file`, the fixture-relative file under `expected/` holding it, and `to`, `folder` where the run publishes it and its digest into its folder beside its bundles, or `stdout` where a check run writes it to standard output. A fixture declaring none declares a run writing no ledger. |
 | `expected.diagnostics` | The diagnostics standard error must carry, in order, each with a severity and a code drawn from the catalogue that severity selects, and optionally the `message_contains`, `reference`, `resolved`, `source`, `chain` and `location` a diagnostic carries. `location` is the source coordinate a diagnostic standing at a link names: a fixture-relative `file`, and a one-based `line` and `column`. A run emitting none declares an empty list. |
 | `awaiting` | Optional. The work that delivers the behaviour the fixture declares, written as an initiative and an epic and optionally the task within it, such as `I00:E03`. A fixture carrying it declares behaviour the build does not yet meet. |
@@ -190,7 +191,7 @@ stdout_contains = ["prosiform ", "(prosiform-markdown)"]
 diagnostics = []
 ```
 
-The response reports the tool and the profile identifier, and the version between them belongs to the build. Standard output carries no bundle, so a fixture declaring no `stdout_contains` declares an empty stream, and no run goes uncompared.
+The response reports the tool and profile identifier. The version between them belongs to the build. Standard output is empty when the fixture declares neither a response nor a ledger there.
 
 A diagnostic declares the same thing about its message, which is how two faults sharing one error code are told apart:
 
@@ -347,7 +348,8 @@ The runner uses `invocation.cwd`, appends `-d json`, then the manifest's `argume
 | Expectation | Compared | Located by |
 | --- | --- | --- |
 | `expected.bundles` | Every file the run creates under the fixture or its working directory, by its name within the run's folder against the bundles declared, then byte for byte, the folder named for one of them with the `.bundles` suffix. Each is removed with its folder once read, so the directory a fixture leaves behind is the one its manifest declares. | A declared bundle the run did not write; a file no bundle names, with the bytes it holds; a file written outside a folder of the run's own; a folder named for no declared bundle; and, for a bundle that differs, the offset of the first differing byte, the line and byte column it falls on, and a window of each side whose control bytes are spelled out, so a CRLF against an LF is visible. |
-| `expected.stdout_contains` | For each declared entry, that standard output carries it; with none declared, that standard output is empty. | Each entry the output is missing, or the bytes an empty stream carried, and the output it produced. |
+| `expected.stdout_contains` | Whether standard output carries each declared text. | Each missing entry and the output the run produced. |
+| `expected.stdout_json` | The parsed JSON value on standard output. Whitespace and object property order are ignored. Array order matters. | Invalid JSON or the first path where a value differs. |
 | `expected.ledger` | The run folder's `ledger.yaml`, or standard output where the ledger is declared there, held to the [ledger schema](ledger.schema.json) and compared as data with the declared file, the build's version set aside since the version belongs to the build; and, for a published ledger, `ledger.yaml.sha256` against the one line the standard checksum tool writes for the ledger's bytes. A ledger no declaration names is a file no bundle names, or output on a stream declared empty. | Each of the two files the run did not write; each place the ledger departs from the schema; the first path, with both values, where the ledger differs; and both digest lines where they differ. |
 | `expected.exit_status` | As the integer the contract's categories declare. | The status expected and the status the run returned. |
 | `expected.diagnostics` | In order, each on the fields the manifest declares, so a diagnostic carrying a remedy the manifest does not name still matches. A declared `message_contains` holds the message to the text it names, and a diagnostic declaring none is matched without reading its message. | The position of a diagnostic missing, extra or carrying another code; both orders when the expected diagnostics arrive in another one; the field, with both values, when one differs; and each text a message is missing, with the message it carried. |

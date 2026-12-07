@@ -76,13 +76,23 @@
       }
     },
     "expected": {
-      "description": "The complete result the run must produce. A comparison that reads one part of it passes a run that failed in another, so every part is declared: the bundles the run writes, its exit status and its diagnostics. Every file the run creates under the fixture or its working directory is compared by name with the bundles declared, so a run writing a file no bundle names fails. Standard output carries no bundle: it is empty unless the text it carries is declared.",
+      "description": "The complete result the run must produce. Every file the run creates under the fixture or its working directory is compared by name with the bundles declared. Standard output is empty unless the manifest declares a response or a ledger there.",
       "type": "object",
       "additionalProperties": false,
       "required": [
         "exit_status",
         "diagnostics"
       ],
+      "not": {
+        "required": ["stdout_json"],
+        "anyOf": [
+          {"required": ["stdout_contains"]},
+          {
+            "required": ["ledger"],
+            "properties": {"ledger": {"properties": {"to": {"const": "stdout"}}}}
+          }
+        ]
+      },
       "properties": {
         "exit_status": {
           "description": "The process exit status: 0 success, 1 input, dependency, policy, safety or resource-limit failure, 2 invalid usage, 3 publication or delivery failure, 4 unexpected internal error, 5 entry choices required.",
@@ -108,6 +118,11 @@
         "stdout_contains": {
           "description": "The text standard output must carry, where the whole of the response is a build's own. An informational response reporting a version is such a run: the version belongs to the implementation, and what the contract states is the rest. Declared absent, standard output carries nothing.",
           "$ref": "#/$defs/carriedText"
+        },
+        "stdout_json": {
+          "description": "One JSON value encoded as text in the manifest. Standard output is compared as JSON data, preserving array order and ignoring object property order and whitespace.",
+          "type": "string",
+          "minLength": 1
         },
         "ledger": {
           "description": "The ledger the run must write, and where. Held to the ledger schema beside the corpus and compared as data with the file named, the build's version set aside, since the version belongs to the implementation. Written to the folder, the run's folder holds ledger.yaml and ledger.yaml.sha256, the digest line the standard checksum tool writes for it. Written to stdout, standard output is the ledger and the run's folder holds neither file. Declared absent, the run writes no ledger.",

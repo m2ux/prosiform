@@ -39,6 +39,7 @@ from runner import (
     INVOCATION,
     LEDGER,
     MANIFEST,
+    STDOUT_JSON,
     STDOUT_TEXT,
     BuildNotConfigured,
     Result,
@@ -96,6 +97,7 @@ def write_fixture(
     exit_status: int = 0,
     bundle: bytes | None = None,
     stdout_contains: tuple[str, ...] = (),
+    stdout_json: str | None = None,
     diagnostics: tuple[dict[str, Any], ...] = (),
     complete: bool = True,
     source: bool = True,
@@ -140,6 +142,8 @@ def write_fixture(
     if stdout_contains:
         declared_text = ", ".join(json.dumps(entry) for entry in stdout_contains)
         lines.append(f"stdout_contains = [{declared_text}]")
+    if stdout_json is not None:
+        lines.append(f"stdout_json = {json.dumps(stdout_json)}")
     if bundle is not None:
         lines.append(f'bundles = ["expected/{BUNDLE_NAME}"]')
     if complete:
@@ -618,6 +622,40 @@ def test_an_output_declared_as_text_is_not_held_to_bytes(
         monkeypatch, replaying(tmp_path, b"prosiform 17.0.3-rc4 (a build)\n", b"", 0)
     )
     assert run_fixture(fixture).passed
+
+
+def test_json_stdout_accepts_a_different_layout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fixture = write_fixture(
+        tmp_path / "fixture", stdout_json='{"groups": [null], "presets": ["A"]}'
+    )
+    configure(
+        monkeypatch,
+        replaying(tmp_path, b'{ "presets":["A"],\n"groups":[null] }\n', b"", 0),
+    )
+    result = run_fixture(fixture)
+    assert result.passed, result.report()
+
+
+@pytest.mark.parametrize(
+    ("output", "message"),
+    [
+        (b'{"groups":[null,"Profile"]}', "groups.0: expected 'Profile', written None"),
+        (
+            b'{"groups":["Profile",null]}\nextra',
+            "standard output is not one UTF-8 JSON value",
+        ),
+    ],
+)
+def test_json_stdout_locates_a_difference(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, output: bytes, message: str
+) -> None:
+    fixture = write_fixture(
+        tmp_path / "fixture", stdout_json='{"groups": ["Profile", null]}'
+    )
+    configure(monkeypatch, replaying(tmp_path, output, b"", 0))
+    assert message in detail_of(run_fixture(fixture), STDOUT_JSON)
 
 
 def test_a_message_carrying_the_declared_text_passes(

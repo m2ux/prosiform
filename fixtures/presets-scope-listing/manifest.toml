@@ -7,5 +7,5 @@ arguments = ["--presets", "entry.md", "-c", "-o", "absent/out"]
 
 [expected]
 exit_status = 0
-stdout_contains = ["{\"groups\": [{\"name\": \"harness\", \"alternatives\": [{\"name\": \"codex\", \"choice\": \"Uses the selected harness.\"}]}, {\"name\": \"profile\", \"alternatives\": [{\"name\": \"fixture\", \"choice\": \"Uses fixture settings.\"}]}], \"presets\": [\"empty-run\", \"explicit-document\", \"absent\"], \"stubs\": [{\"name\": \"recorded\", \"stub\": \"Reads recorded data.\"}]}\n"]
+stdout_json = '{"groups":[{"name":"harness","alternatives":[{"name":"codex","choice":"Uses the selected harness."}]},{"name":"profile","alternatives":[{"name":"fixture","choice":"Uses fixture settings."}]}],"presets":["empty-run","explicit-document","absent"],"stubs":[{"name":"recorded","stub":"Reads recorded data."}]}'
 diagnostics = []

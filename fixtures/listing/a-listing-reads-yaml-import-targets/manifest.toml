@@ -8,5 +8,5 @@ arguments = ["--presets", "entry.md", "--budget", "file-bytes=200", "--budget", 
 
 [expected]
 exit_status = 0
-stdout_contains = ["{}\n"]
+stdout_json = '{}'
 diagnostics = []

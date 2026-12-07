@@ -8,5 +8,5 @@ arguments = ["--presets", "worker.md"]
 
 [expected]
 exit_status = 0
-stdout_contains = ["{\"groups\": [{\"name\": \"component\", \"alternatives\": [{\"name\": \"alpha\", \"choice\": \"The requested component is alpha.\"}, {\"name\": \"beta\", \"choice\": \"The requested component is beta.\"}]}, {\"name\": \"test\", \"alternatives\": [{\"name\": \"small\", \"choice\": \"The test is small.\"}, {\"name\": \"large\", \"choice\": \"The test is large.\"}]}], \"presets\": [\"grouped\"], \"stubs\": [{\"name\": \"recorded\", \"stub\": \"Reads the recorded check.\"}]}\n"]
+stdout_json = '{"groups":[{"name":"component","alternatives":[{"name":"alpha","choice":"The requested component is alpha."},{"name":"beta","choice":"The requested component is beta."}]},{"name":"test","alternatives":[{"name":"small","choice":"The test is small."},{"name":"large","choice":"The test is large."}]}],"presets":["grouped"],"stubs":[{"name":"recorded","stub":"Reads the recorded check."}]}'
 diagnostics = []

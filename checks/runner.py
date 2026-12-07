@@ -34,8 +34,8 @@ output. A bundle is compared as bytes and
 located by byte offset, since the preservation invariant turns on newline
 spelling and the trailing newline; each rendered window spells its control
 bytes, so a CRLF against an LF is visible rather than invisible. Standard
-output carries no bundle, so it is empty unless the manifest declares the
-text it carries. Diagnostics are compared in order on the fields the
+output carries no bundle, so it is empty unless the manifest declares a
+response. Diagnostics are compared in order on the fields the
 manifest declares, so one that is missing, extra or out of order is
 reported as what it is.
 
@@ -54,8 +54,8 @@ text it must carry instead: `expected.stdout_contains` for a response such
 as the one reporting a version, and a diagnostic's `message_contains` where
 one error code names several distinct faults. Each entry is a substring the
 output must contain, so what identifies the outcome is compared and the
-wording around it is left to the build. A declaration absent compares
-nothing.
+wording around it is left to the build. `expected.stdout_json` compares a
+JSON response as data through `compare_json_stdout`.
 
 A run asked for its ledger writes it into its folder beside its bundles,
 with its digest, or to standard output under `-c`; `expected.ledger`
@@ -111,6 +111,7 @@ BUNDLES = "expected.bundles"
 BUNDLE_SUFFIX = ".bundle.md"
 RUN_FOLDER_SUFFIX = ".bundles"
 STDOUT_TEXT = "expected.stdout_contains"
+STDOUT_JSON = "expected.stdout_json"
 LEDGER = "expected.ledger"
 LEDGER_FILE = "ledger.yaml"
 DIGEST_FILE = "ledger.yaml.sha256"
@@ -342,6 +343,26 @@ def compare_stdout(declared: Sequence[str], produced: bytes) -> list[Difference]
     return [Difference(STDOUT_TEXT, summary, tuple(detail))]
 
 
+def compare_json_stdout(declared: str, produced: bytes) -> list[Difference]:
+    """Standard output against a JSON expectation validated by `manifests.errors`."""
+    try:
+        written = json.loads(produced.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as unreadable:
+        return [
+            Difference(
+                STDOUT_JSON,
+                "standard output is not one UTF-8 JSON value",
+                (str(unreadable), f"produced {excerpt(produced)}"),
+            )
+        ]
+    found = divergence(json.loads(declared), written)
+    return (
+        [Difference(STDOUT_JSON, "the JSON response differs", (found,))]
+        if found
+        else []
+    )
+
+
 def entries(*directories: Path) -> set[Path]:
     """Every file and folder under the directories, a linked one left unentered."""
     return {
@@ -456,7 +477,7 @@ def versionless(ledger: Any) -> Any:
 
 
 def divergence(expected: Any, produced: Any, path: str = "") -> str | None:
-    """The first path where two ledgers' data differ, with both values."""
+    """The first path where two structured values differ, with both values."""
     if isinstance(expected, dict) and isinstance(produced, dict):
         for key in [*expected, *(one for one in produced if one not in expected)]:
             if key not in produced:
@@ -478,7 +499,9 @@ def divergence(expected: Any, produced: Any, path: str = "") -> str | None:
                 f"{len(produced)} written"
             )
         return None
-    if expected == produced:
+    if expected == produced and isinstance(expected, bool) == isinstance(
+        produced, bool
+    ):
         return None
     where = path.rstrip(".") or "(root)"
     return f"{where}: expected {expected!r}, written {produced!r}"
@@ -807,6 +830,14 @@ def run_fixture(fixture: Path, corpus: Path = CORPUS) -> Result:
             if published and one.folder is not None and one.name in LEDGER_FILES
         ]
         bundles = [one for one in written if one not in beside]
+        if ledger is not None and not published:
+            stdout = compare_ledger(fixture, ledger["file"], completed.stdout)
+        elif "stdout_json" in expected:
+            stdout = compare_json_stdout(expected["stdout_json"], completed.stdout)
+        else:
+            stdout = compare_stdout(
+                expected.get("stdout_contains", []), completed.stdout
+            )
         differences = [
             *failed_in_itself(expected["exit_status"], completed.returncode),
             *compare_exit_status(expected["exit_status"], completed.returncode),
@@ -816,13 +847,7 @@ def run_fixture(fixture: Path, corpus: Path = CORPUS) -> Result:
                 if published
                 else []
             ),
-            *(
-                compare_ledger(fixture, ledger["file"], completed.stdout)
-                if ledger is not None and not published
-                else compare_stdout(
-                    expected.get("stdout_contains", []), completed.stdout
-                )
-            ),
+            *stdout,
             *compare_diagnostics(expected["diagnostics"], completed.stderr),
         ]
     return Result(

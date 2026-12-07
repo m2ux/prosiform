@@ -97,13 +97,19 @@ def read(manifest_path: Path) -> dict[str, Any]:
 
 
 def errors(manifest: dict[str, Any]) -> list[str]:
-    """Every way the manifest departs from the schema, each naming its field."""
+    """Schema and JSON expectation errors, each naming its field."""
     validator = Draft202012Validator(schema())
-    return [
+    found = [
         f"{'.'.join(str(part) for part in error.absolute_path) or '(root)'}: "
         f"{error.message}"
         for error in validator.iter_errors(manifest)
     ]
+    if not found and "stdout_json" in manifest["expected"]:
+        try:
+            json.loads(manifest["expected"]["stdout_json"])
+        except json.JSONDecodeError as invalid:
+            found.append(f"expected.stdout_json: {invalid}")
+    return found
 
 
 def missing_files(fixture: Path, manifest: dict[str, Any]) -> list[str]:
