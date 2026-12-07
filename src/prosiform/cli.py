@@ -99,7 +99,7 @@ from prosiform.closure import (
     deferring_dispatch,
     directive,
     followed,
-    gapped,
+    gapped_marks,
     identity,
     inside,
     level_map,
@@ -2314,7 +2314,7 @@ def refusals_of_operators(
 ) -> None:
     """Report operator combinations or targets that cannot be bundled.
 
-    `closure.operators`, `closure.gapped`, `closure.arrowed`,
+    `closure.operators`, `closure.gapped_marks`, `closure.arrowed`,
     `closure.deferring_dispatch`, `closure.contradicting` and
     `closure.conflicting` own operator recognition and contradictions.
     `closure.Declarations.answer` supplies the target state. The refusal
@@ -2324,18 +2324,32 @@ def refusals_of_operators(
     """
     for use in links:
         at = location(path, source.line(use.line))
-        if gapped(use.opening):
-            raise input_failure(
-                f"the link {use.name!r} writes a blank between "
-                + " and ".join(
-                    f"{OPERATOR_NAMES[mark]} {mark!r}"
-                    for mark in operators(use.opening)
+        gap = gapped_marks(use.opening)
+        if gap:
+            if FOLLOW_MARK in gap:
+                message = (
+                    f"the link {use.name!r} combines the same-agent bundle mark "
+                    "with another operator"
                 )
-                + " and the symbol after it, which state one operation only "
-                "when written together",
+                remedy = "keep one operator, followed by a space and the link's text"
+            else:
+                message = (
+                    f"the link {use.name!r} writes a blank between "
+                    + " and ".join(
+                        f"{OPERATOR_NAMES[mark]} {mark!r}"
+                        for mark in operators(use.opening)
+                    )
+                    + " and the symbol after it, which state one operation only "
+                    "when written together"
+                )
+                remedy = (
+                    "write the symbols with no space between them, and one "
+                    "space between the last of them and the link's text"
+                )
+            raise input_failure(
+                message,
                 code=UNSUPPORTED_CONSTRUCT,
-                remedy="write the symbols with no space between them, and one "
-                "space between the last of them and the link's text",
+                remedy=remedy,
                 reference=use.name,
                 source=at,
                 chain=(*chain, use.destination),
@@ -3674,7 +3688,15 @@ def traverse(
                 )
             )
         links_here = tuple(
-            one for one in uses(tokens, introduction.regions) if followed(one.opening)
+            one
+            for one in uses(tokens, introduction.regions)
+            if followed(one.opening)
+            or FOLLOW_MARK in gapped_marks(one.opening)
+            or (
+                one.label is not None
+                and FOLLOW_MARK in one.label
+                and arrowed(one.label)
+            )
         )
         if not links_here:
             continue
@@ -5439,6 +5461,7 @@ def bundle_one(
         folder,
     )
     dispatching: dict[BundleSelection, Hop] = {}
+    dispatched: set[BundleSelection] = set()
     own: list[Hop] = []
     sent: list[Dispatched] = []
     follows: list[Dispatched] = []
@@ -5453,10 +5476,11 @@ def bundle_one(
         rows.append(Dispatched(link, tuple(dispatched_file(one) for one in targets)))
         for target in targets:
             selection = bundle_selection(target, conversion)
-            if selection in dispatching:
+            dispatching.setdefault(selection, replace(hop, target=target))
+            if hop.follow or selection in dispatched:
                 continue
-            dispatching[selection] = replace(hop, target=target)
-            if not hop.follow and hop.own and (not own or own[-1] is not hop):
+            dispatched.add(selection)
+            if hop.own and (not own or own[-1] is not hop):
                 own.append(hop)
     trailing: list[Diagnostic] = []
     if resourced(bundled, limits.of(NESTING)):

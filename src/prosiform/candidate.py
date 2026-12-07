@@ -49,11 +49,10 @@ from prosiform.closure import (
     published_text,
     rebased,
     resolve,
-    unmarked,
     withholding_target,
 )
 from prosiform.dispatch import file_destination
-from prosiform.marks import FOLLOW_MARK, PARALLEL_MARK
+from prosiform.marks import FOLLOW_MARK, PARALLEL_MARK, Opened
 from prosiform.metadata import Conversion
 from prosiform.profile import HTML_INLINE, REFERENCES, command_block, parse
 from prosiform.provenance import (
@@ -102,6 +101,7 @@ from prosiform.source import (
     inlines,
     level,
     lines,
+    link_operator,
     opening_text,
     regions,
     runs,
@@ -410,7 +410,11 @@ def intended(
                 one.kind,
                 one.text
                 if one.kind == CLICK and filed(given) and dispatched(opening)
-                else published_text(one.text, filed(given)),
+                else published_text(
+                    one.text,
+                    filed(given),
+                    None if one.kind == CLICK else link_operator(children, at),
+                ),
                 one.title,
                 given if one.kind == CLICK else normalizeLink(given),
             )
@@ -418,7 +422,11 @@ def intended(
         if names:
             title = deferred_title(one.title, names) or ""
             one = Use(one.kind, one.text, title, one.destination)
-        return withdrawn(one, rebased(withheld, one.destination, folder))
+        return withdrawn(
+            one,
+            rebased(withheld, one.destination, folder),
+            None if one.kind == CLICK else link_operator(children, at),
+        )
     assigned = targets.get((found.path, found.fragment))
     if assigned is None:
         raise Invalid(
@@ -435,8 +443,8 @@ def intended(
     )
 
 
-def withdrawn(one: Use, destination: str) -> Use:
-    """One use with a supplied destination and `closure.unmarked` label.
+def withdrawn(one: Use, destination: str, lead: Opened | None = None) -> Use:
+    """One use with a supplied destination and `closure.published_text` label.
 
     Its kind and title are carried into the result.
     """
@@ -444,7 +452,7 @@ def withdrawn(one: Use, destination: str) -> Use:
         return Use(one.kind, one.text, one.title, destination)
     return Use(
         one.kind,
-        unmarked(one.text),
+        published_text(one.text, False, lead),
         one.title,
         destination if one.kind == CLICK else normalizeLink(destination),
     )
@@ -1117,7 +1125,11 @@ def references(
                 folder,
             )
             if anchor is None
-            else withdrawn(one, f"{ANCHOR}{anchor}")
+            else withdrawn(
+                one,
+                f"{ANCHOR}{anchor}",
+                None if one.kind == CLICK else link_operator(children, at),
+            )
         )
     found = [
         one

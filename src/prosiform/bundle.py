@@ -90,6 +90,7 @@ from prosiform.source import (
     label_span,
     level,
     lines,
+    link_operator,
     opening_markers,
     opening_text,
     regions,
@@ -424,8 +425,8 @@ def emitted_visible(
                     alone,
                     briefs(target, conversions),
                 )
-                shown_label = (
-                    published_text(opening, file) if opening == child.content else ""
+                shown_label = published_text(
+                    child.content, file, link_operator(children, at - 1)
                 )
                 model = None
                 if (

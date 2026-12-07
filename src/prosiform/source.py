@@ -28,7 +28,7 @@ from ruamel.yaml.tokens import (
 )
 
 from prosiform.limits import FILE_BYTES, NESTING
-from prosiform.marks import FOLLOW_MARK, opened
+from prosiform.marks import FOLLOW_MARK, Opened, opened
 from prosiform.metadata import (
     INVALID_CONVERSION_METADATA,
     INVALID_FRONTMATTER,
@@ -620,6 +620,18 @@ def opening_text(children: Sequence[Token], at: int) -> str:
     if lead is not None and lead.after == len(text) and FOLLOW_MARK in lead.marks:
         return link_text(children, at)
     return text
+
+
+def link_operator(children: Sequence[Token], at: int) -> Opened | None:
+    """The parsed operator and its extent in the link's first text event.
+
+    `opening_text` can include label text past an inline boundary for
+    recognition. Only the first event's prefix belongs to the mark.
+    """
+    lead = opened(opening_text(children, at))
+    if lead is None:
+        return None
+    return Opened(lead.marks, min(lead.after, len(children[at + 1].content)))
 
 
 def plain_label(children: Sequence[Token], at: int) -> str | None:

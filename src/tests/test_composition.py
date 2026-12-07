@@ -20,7 +20,7 @@ from prosiform.closure import (
     deferred,
     deferring_dispatch,
     directive,
-    gapped,
+    gapped_marks,
 )
 from prosiform.profile import parse
 from prosiform.source import Use, regions, uses
@@ -188,7 +188,7 @@ def test_a_text_opening_with_the_composition_mark_is_a_directive(written: str) -
     use = first(written)
     assert directive(use.opening)
     assert not deferred(use.opening)
-    assert not gapped(use.opening)
+    assert not gapped_marks(use.opening)
 
 
 @pytest.mark.parametrize(
@@ -267,7 +267,7 @@ def test_the_deferral_mark_against_the_composition_mark_defers_a_directive() -> 
     use = first("[¬↳ Inputs](a.md#out)")
     assert directive(use.opening)
     assert deferred(use.opening)
-    assert not gapped(use.opening)
+    assert not gapped_marks(use.opening)
     assert not conflicting(use.opening)
 
 
@@ -275,7 +275,7 @@ def test_an_ordinary_deferred_label_is_a_deferral_and_no_directive() -> None:
     use = first("[¬ the rules](a.md#out)")
     assert deferred(use.opening)
     assert not directive(use.opening)
-    assert not gapped(use.opening)
+    assert not gapped_marks(use.opening)
 
 
 @pytest.mark.parametrize(
@@ -285,7 +285,7 @@ def test_an_ordinary_deferred_label_is_a_deferral_and_no_directive() -> None:
 )
 def test_a_blank_between_two_marks_is_refused_and_no_directive(written: str) -> None:
     use = first(written)
-    assert gapped(use.opening)
+    assert gapped_marks(use.opening)
     assert not (directive(use.opening) and deferred(use.opening))
 
 
@@ -315,7 +315,7 @@ def test_a_dispatch_mark_written_against_the_composition_mark_is_refused(
     use = first(written)
     assert contradicting(use.opening)
     assert conflicting(use.opening)
-    assert not gapped(use.opening)
+    assert not gapped_marks(use.opening)
 
 
 @pytest.mark.parametrize(

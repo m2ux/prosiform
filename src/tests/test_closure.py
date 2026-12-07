@@ -30,7 +30,7 @@ from prosiform.closure import (
     deferring_dispatch,
     directive,
     dispatched,
-    gapped,
+    gapped_marks,
     identity,
     inside,
     operators,
@@ -491,7 +491,7 @@ def test_the_parallel_mark_beside_a_deferral_is_refused() -> None:
 def test_a_blank_between_the_marks_of_a_compound_operator_is_refused(
     opening: str,
 ) -> None:
-    assert gapped(opening)
+    assert gapped_marks(opening)
 
 
 def probing(answers: dict[str, Probed]) -> tuple[Declarations, list[Reference]]:
