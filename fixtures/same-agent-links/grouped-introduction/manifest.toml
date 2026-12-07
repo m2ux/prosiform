@@ -1,0 +1,19 @@
+description = "A formatted prose link and a Mermaid node in a grouped document's introduction publish plain links to one separately built stage."
+
+clauses = [
+  "Link classification and resource handling — Same-agent bundle links",
+  "Grouping — Document content above the grouping depth",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "-o", "bundles", "modes/plan.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/modes/plan.bundle.md", "expected/artifacts/stage.bundle.md"]
+diagnostics = []
+
+[expected.ledger]
+file = "expected/ledger.yaml"
+to = "folder"

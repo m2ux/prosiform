@@ -2307,8 +2307,7 @@ def required(
 def refusals_of_operators(
     path: str,
     source: Source,
-    tokens: Sequence[Token],
-    chosen: Selection | None,
+    links: Iterable[Use],
     chain: Sequence[str],
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
@@ -2323,8 +2322,7 @@ def refusals_of_operators(
     fails as not found, and an operated nondeclaring or non-Markdown
     target fails as an unsupported construct.
     """
-    selected = tuple(regions(tokens)) if chosen is None else chosen.regions
-    for use in uses(tokens, selected):
+    for use in links:
         at = location(path, source.line(use.line))
         if gapped(use.opening):
             raise input_failure(
@@ -2445,8 +2443,7 @@ def refusals_of_operators(
 def refusals_of_picks(
     path: str,
     source: Source,
-    tokens: Sequence[Token],
-    chosen: Selection | None,
+    links: Iterable[Use],
     chain: Sequence[str],
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
@@ -2456,8 +2453,7 @@ def refusals_of_picks(
     Only a declaring target is checked. The diagnostic locates the
     use, extends its chain and suggests a permitted placement.
     """
-    selected = tuple(regions(tokens)) if chosen is None else chosen.regions
-    for use in uses(tokens, selected):
+    for use in links:
         if use.resource or not bundled_pick(use.opening, use.tags):
             continue
         at = location(path, source.line(use.line))
@@ -2670,11 +2666,13 @@ def dispatched_links(
     chain: Sequence[str],
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
+    *,
+    only_followed: bool = False,
 ) -> Iterator[Link]:
     """Prebuilt bundle links in selected regions, in source order.
 
     `dispatch.written_in` supplies occurrences. An occurrence with empty
-    text is refused.
+    text is refused. A folder preamble selects same-agent links alone.
     `source.Click` owns diagram-link text and title interpretation.
     """
     selected = tuple(regions(tokens)) if chosen is None else chosen.regions
@@ -2682,6 +2680,8 @@ def dispatched_links(
         for link in written_in(
             path, source, tokens, region, declarations, substitution
         ):
+            if only_followed and not link.follow:
+                continue
             if not link.text:
                 action = "links to" if link.follow else "dispatches"
                 raise input_failure(
@@ -3330,7 +3330,7 @@ def traverse(
     postponed: dict[
         tuple[str, str | None, str | None, bool, frozenset[str], bool], Reference
     ] = {}
-    dispatching: dict[tuple[str, frozenset[str]], Hop] = {}
+    dispatching: dict[tuple[str, frozenset[str], bool], Hop] = {}
     composed_itself: dict[tuple[Location | None, str | None], Diagnostic] = {}
     total = 0
     inherited_mapping = substitution.entry is not None
@@ -3531,11 +3531,16 @@ def traverse(
             ]
             for references, reading in readings:
                 part = selection(path, parsed[path], references, requested)
+                links_here = tuple(
+                    uses(
+                        parsed[path],
+                        tuple(regions(parsed[path])) if part is None else part.regions,
+                    )
+                )
                 refusals_of_operators(
                     path,
                     read[path],
-                    parsed[path],
-                    part,
+                    links_here,
                     reached,
                     declarations,
                     reading,
@@ -3543,8 +3548,7 @@ def traverse(
                 refusals_of_picks(
                     path,
                     read[path],
-                    parsed[path],
-                    part,
+                    links_here,
                     reached,
                     declarations,
                     reading,
@@ -3595,7 +3599,9 @@ def traverse(
                     declarations,
                     reading,
                 ):
-                    dispatching.setdefault((link.name, link.target.tags), link)
+                    dispatching.setdefault(
+                        (link.name, link.target.tags, link.follow), link
+                    )
                     load(link.target)
                     if validate_withheld:
                         dispatch_choices(
@@ -3646,6 +3652,51 @@ def traverse(
         if discovery is not None:
             discovery[:] = found
         frontier = [*discovered, *reselecting]
+    for path, references in contributing(included(found, parsed, read)).items():
+        source = read[path]
+        tokens = parsed[path]
+        paired = any(
+            pair(source.conversion, one.tags) is not None for one in references
+        )
+        if not preambled(path, tokens, references, paired, requested):
+            continue
+        introduction = preamble_selection(tokens, path)
+        if introduction is None:
+            continue
+        chosen = selection(path, tokens, references, requested)
+        if chosen is not None:
+            seen_regions = {id(token) for token in chosen.regions}
+            introduction = Selection(
+                tuple(
+                    token
+                    for token in introduction.regions
+                    if id(token) not in seen_regions
+                )
+            )
+        links_here = tuple(
+            one for one in uses(tokens, introduction.regions) if followed(one.opening)
+        )
+        if not links_here:
+            continue
+        reached = min((one.chain for one in references), key=len)
+        counted[path] += len(links_here)
+        limits.hold(LINKS, sum(counted.values()))
+        refusals_of_operators(path, source, links_here, reached, declarations, mapping)
+        refusals_of_picks(path, source, links_here, reached, declarations, mapping)
+        for written_link in dispatched_links(
+            path,
+            source,
+            tokens,
+            introduction,
+            reached,
+            declarations,
+            mapping,
+            only_followed=True,
+        ):
+            hop = hop_of(written_link, path, reached)
+            load(hop.target)
+            confirm(parsed[hop.target.path], hop.target)
+            dispatching.setdefault((hop.name, hop.target.tags, hop.follow), hop)
     for one in postponed.values():
         if one.path not in read:
             opened = read_document(root, one, limits, opening(one))
@@ -4389,6 +4440,7 @@ def assembled(
                 declarations,
                 substitution,
                 conversions=conversions,
+                dispatching=dispatching,
             )
             if built_preamble is not None:
                 preamble_divisions.append(built_preamble)

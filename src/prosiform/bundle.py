@@ -34,6 +34,7 @@ from prosiform.closure import (
     dispatched,
     filed,
     followed,
+    inside,
     model_of,
     operators,
     parallel,
@@ -406,10 +407,11 @@ def emitted_visible(
             following = ""
             continue
         if child.type == TEXT and before is not None and before.type == LINK_OPEN:
+            opening = opening_text(children, at - 1)
             target = withholding_target(
                 path,
                 str(before.attrGet(HREF) or ""),
-                child.content,
+                opening,
                 declarations,
                 substitution,
                 tags=read_tags(str(before.attrGet("title") or "")),
@@ -417,16 +419,18 @@ def emitted_visible(
             if target is not None:
                 file = pointing(
                     target,
-                    child.content,
+                    opening,
                     dispatched_to,
                     alone,
                     briefs(target, conversions),
                 )
-                shown_label = published_text(child.content, file)
+                shown_label = (
+                    published_text(opening, file) if opening == child.content else ""
+                )
                 model = None
                 if (
                     file
-                    and dispatched(child.content)
+                    and dispatched(opening)
                     and conversions is not None
                     and target.path in conversions
                 ):
@@ -502,6 +506,7 @@ def rewrite(
     *,
     conversions: Mapping[str, Conversion] | None = None,
     folder: BundleFolder = WORKING_FOLDER,
+    contextual: bool = False,
 ) -> list[str]:
     """The source's physical lines after rewriting selected references.
 
@@ -514,7 +519,8 @@ def rewrite(
     raises `Unplaced`. Composition destinations come from the link-position map,
     and `unplaced` checks an emitted heading whose contribution is absent.
     Deferred destinations use `closure.rebased` and titles use
-    `closure.deferred_title`.
+    `closure.deferred_title`. A contextual preamble uses `target` for
+    inline destinations and rewrites diagram links that prebuild for the reader.
     """
     written = list(physical)
     served = {} if dispatching is None else dispatching
@@ -554,6 +560,7 @@ def rewrite(
                     tags=tags,
                     conversions=conversions,
                     folder=folder,
+                    contextual=contextual,
                 )
                 for at, (one, opening, tags) in enumerate(found)
             ]
@@ -568,6 +575,8 @@ def rewrite(
             prepared: list[tuple[Click, str | Titled | Followed]] = []
             local: set[str] = set()
             for click in clicks(fence):
+                if contextual and not followed(click.opening):
+                    continue
                 located = click_at(path, click)
                 given = (
                     f"{click.anchor}{contributing[located]}"
@@ -742,6 +751,7 @@ def target(
     tags: frozenset[str] = frozenset(),
     conversions: Mapping[str, Conversion] | None = None,
     folder: BundleFolder = WORKING_FOLDER,
+    contextual: bool = False,
 ) -> str | Titled | Followed | None:
     """The published destination for a source use, or none for an unbundled use.
 
@@ -752,7 +762,17 @@ def target(
     `closure.deferred_title`. Dispatch destinations come from the region's
     dispatch map, with `closure.model_of` supplying their model suffix.
     A resolved dispatch missing from that map raises `Unplaced`.
+    In a contextual preamble, links other than same-agent bundle links
+    address already carried headings where one is assigned.
     """
+    if contextual and not followed(opening):
+        reference = inside(path, destination, substitution.unrecorded().writing(path))
+        given = (
+            None
+            if reference.external
+            else assigned.get((reference.path, reference.fragment))
+        )
+        return None if given is None else f"{anchor}{given}"
     found = bundled(path, destination, opening, declarations, substitution)
     if found is not None:
         return f"{anchor}{assigned[(found.path, found.fragment)]}"

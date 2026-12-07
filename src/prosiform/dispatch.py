@@ -79,10 +79,10 @@ from prosiform.source import (
     Source,
     clicks,
     events,
+    link_text,
     opening_text,
     regions,
     section,
-    shown,
     within,
 )
 from prosiform.tags import read as read_tags
@@ -433,21 +433,6 @@ def fits(depth: int, first: Link) -> None:
             location=first.location,
         )
     )
-
-
-def link_text(children: Sequence[Token], at: int) -> str:
-    """The text a reader reads in the link opened at one position."""
-    depth = 0
-    shows: list[str] = []
-    for child in children[at + 1 :]:
-        if child.type == LINK_OPEN:
-            depth += 1
-        elif child.type == LINK_CLOSE:
-            if depth == 0:
-                break
-            depth -= 1
-        shows.append(shown(child))
-    return "".join(shows)
 
 
 def element_text(click: Click) -> str:

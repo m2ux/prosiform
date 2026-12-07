@@ -22,13 +22,14 @@ class Opened:
     after: int
 
 
-def opened(text: str) -> Opened | None:
+def opened(text: str, *, continued: bool = False) -> Opened | None:
     """The operator marks one link's text opens with, where it states any.
 
     Symbols are written together and an ASCII space follows the last
     one. Leading spaces and tabs, and spaces and tabs after that required
     space, are padding. A mark followed directly by text or a tab opens
-    nothing. The same-agent mark also requires text after the padding.
+    nothing. The same-agent mark also requires label text after the padding.
+    `continued` accepts its prefix while reading the first piece of a label.
     """
     at = 0
     while at < len(text) and text[at] in BLANKS:
@@ -42,7 +43,7 @@ def opened(text: str) -> Opened | None:
     while after < len(text) and text[after] in BLANKS:
         after += 1
     marks = text[at:end]
-    if after == len(text) and FOLLOW_MARK in marks:
+    if after == len(text) and FOLLOW_MARK in marks and not continued:
         return None
     return Opened(marks, after)
 

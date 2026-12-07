@@ -28,6 +28,7 @@ from ruamel.yaml.tokens import (
 )
 
 from prosiform.limits import FILE_BYTES, NESTING
+from prosiform.marks import FOLLOW_MARK, opened
 from prosiform.metadata import (
     INVALID_CONVERSION_METADATA,
     INVALID_FRONTMATTER,
@@ -589,16 +590,36 @@ class Use:
     tags: frozenset[str] = frozenset()
 
 
+def link_text(children: Sequence[Token], at: int) -> str:
+    """The visible text of the link opening at `at`."""
+    depth = 0
+    shows: list[str] = []
+    for child in children[at + 1 :]:
+        if child.type == LINK_OPEN:
+            depth += 1
+        elif child.type == LINK_CLOSE:
+            if depth == 0:
+                break
+            depth -= 1
+        shows.append(shown(child))
+    return "".join(shows)
+
+
 def opening_text(children: Sequence[Token], at: int) -> str:
-    """Return the text event immediately following a link opening, or empty text.
+    """Return the text opening the link, including a same-agent label's continuation.
 
     A code span, formatting delimiter or image at that position contributes
-    no opening text.
+    no opening text. Where the first text event holds only a same-agent
+    prefix, `link_text` supplies the text that follows it.
     """
     following = children[at + 1] if at + 1 < len(children) else None
     if following is None or following.type != TEXT:
         return ""
-    return following.content
+    text = following.content
+    lead = opened(text, continued=True) if FOLLOW_MARK in text else None
+    if lead is not None and lead.after == len(text) and FOLLOW_MARK in lead.marks:
+        return link_text(children, at)
+    return text
 
 
 def plain_label(children: Sequence[Token], at: int) -> str | None:

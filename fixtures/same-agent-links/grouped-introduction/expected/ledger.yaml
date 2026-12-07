@@ -1,0 +1,67 @@
+schema: 1
+build:
+  tool: "pf"
+  version: "0.40.2"
+  profile: "prosiform-markdown"
+invocation:
+  entry: "modes/plan.md"
+  picks: []
+  budgets:
+    files: 256
+    file-bytes: 1048576
+    input-bytes: 16777216
+    output-bytes: 262144
+    targets: 4096
+    links: 32768
+    nesting: 64
+    depth: 8
+sources:
+  - path: "modes/plan.md"
+    sha256: "13466b9dbcc1c80ea53d1e9a066f3f11f11a9557e428410453150063a63ea5f8"
+    use: "content"
+  - path: "artifacts/delivery.md"
+    sha256: "ae7fd1428b5b5bf97384fb7fa1cdaf03c50f18a1d56e670aa9d4423e40f562ce"
+    use: "content"
+  - path: "artifacts/stage.md"
+    sha256: "924cbb42a576fb0ab2ffe98cbea2108b99ab451dce8a5357018f37a890528bcb"
+    use: "content"
+bundles:
+  - file: "modes/plan.bundle.md"
+    sha256: "875c3f6dd1fd87ee431e9ec392ec95207395ae49d06b247fe4a29a1a46830c66"
+    role: "entry"
+    document: "modes/plan.md"
+    selected: []
+    content:
+      - source: "modes/plan.md"
+        lines: [5, 7]
+        presets: ["default"]
+      - source: "artifacts/delivery.md"
+        lines: [19, 21]
+        presets: ["default"]
+        group:
+          name: "operations"
+          depth: 3
+      - source: "artifacts/delivery.md"
+        lines: [9, 15]
+        presets: ["default"]
+        group:
+          name: "artifacts"
+          depth: 2
+    follows:
+      - target: "artifacts/stage.md"
+        source: "artifacts/delivery.md"
+        title: ""
+        bundle: "artifacts/stage.bundle.md"
+      - target: "artifacts/stage.md"
+        source: "artifacts/delivery.md"
+        title: ""
+        bundle: "artifacts/stage.bundle.md"
+  - file: "artifacts/stage.bundle.md"
+    sha256: "25858736512d4e7491b799b65d19d06654148c5e7e0c9f57c639a1e68c07b430"
+    role: "linked"
+    document: "artifacts/stage.md"
+    selected: []
+    content:
+      - source: "artifacts/stage.md"
+        lines: [5, 7]
+        presets: ["default"]
