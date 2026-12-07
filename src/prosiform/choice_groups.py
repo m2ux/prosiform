@@ -20,6 +20,7 @@ from prosiform.diagnostics import (
     Location,
     PresetListing,
 )
+from prosiform.marks import OPERATORS
 from prosiform.tags import single_line
 
 if TYPE_CHECKING:
@@ -95,7 +96,7 @@ def group_identity(name: str) -> str:
     whitespace and punctuation retain their meaning. Commas, question marks
     and operator marks are forbidden in the written name.
     """
-    if not single_line(name) or any(char in name for char in ",?↳⇉⫽¬"):
+    if not single_line(name) or any(char in name for char in (",", "?", *OPERATORS)):
         raise ValueError(f"invalid choice group identifier {name!r}")
     return name.strip().casefold()
 

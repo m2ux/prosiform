@@ -371,6 +371,29 @@ The Claude harness also passes `--max-budget-usd` to its CLI, which caps dollars
 
 The run's guard reads each session's reported tokens when it settles: a session starts only when the recorded tokens, plus the cap reserved for each session in flight, plus its own cap, fit the budget, and a run that cannot fit another lists the rest as not started. A session's tokens are every model's its CLI reports, its sub-agents' among them. A session can record more than its cap, since its own CLI checks between calls, and the guard holds the budget against that by reserving caps in flight.
 
+### Same-agent bundle links
+
+The [focused Codex eval](same_agent_links.py) compiles a prose link and a
+Mermaid node marked `→`. Each fresh session receives the generated bundles
+and the entry path. A pass requires the entry and linked bundle to be
+opened in order, the exact receipt stated in the linked bundle to be
+written, and the session to complete with one agent. Bare `pf` is allowed
+for the guide. A compilation command fails the session.
+
+Use an eval root outside the repository with a Codex login in
+`config/codex/` and provide the local `pf` executable.
+
+```bash
+uv run --project src --frozen python evals/diagram-following/same_agent_links.py \
+  --pf src/.venv/bin/pf --eval-root /path/to/eval-root
+```
+
+The defaults are three repetitions per form on `gpt-6.1-sol` with medium
+reasoning, a 60,000-token per-session interrupt threshold, and a
+180-second timeout. `--compile-only --repetitions 1` checks both bundle
+forms without starting Codex. The runner prints the evidence directory,
+which holds the authored and generated files, transcripts and verdicts.
+
 ## Reading the report
 
 A run writes its records under `results/<run-id>/`, which git ignores: per session, `<model>/<workflow>/<scenario>/<form>/<repetition>/` with its transcript, its own `trace.log`, each dispatched sub-agent's `trace-<section>.log`, actions, sub-agent record and `session.json`; and `run.json`, the run's options, each form's command line, harness, managed configuration, tokens, state and sessions not started. `subagents.json` holds the session's commands, the files it read and the sub-agent starts the transcript records, one per entry, in order, each with its parent and its commands, so a reader sees what the agent dispatched and ran; `session.json` also holds the scenario's dispatch trace, so a reader sees the sub-agents a correct run starts beside the verdict on the one that ran. The runner then writes `report.md` and `report.json` beside `run.json`. To write them again, against another baseline:

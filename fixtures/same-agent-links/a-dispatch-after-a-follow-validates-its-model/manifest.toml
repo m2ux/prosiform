@@ -1,0 +1,19 @@
+description = "A dispatch sharing a target with an earlier same-agent link must still resolve its capability level to a model."
+
+clauses = [
+  "Link classification and resource handling — Same-agent bundle links",
+  "Link classification and resource handling — Dispatch models",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_LEVEL_UNMAPPED"
+reference = "stage.md"
+chain = ["entry.md", "stage.md"]

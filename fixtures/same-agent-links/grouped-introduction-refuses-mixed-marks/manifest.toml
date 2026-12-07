@@ -1,0 +1,16 @@
+description = "A blank between the deferral and same-agent marks is refused in a grouped document's introduction."
+
+clauses = ["Link classification and resource handling — Same-agent bundle links"]
+
+[invocation]
+cwd = "source"
+arguments = ["modes/plan.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_UNSUPPORTED_CONSTRUCT"
+reference = "¬ → Prepare"
+chain = ["modes/plan.md", "artifacts/delivery.md#inspect", "stage.md"]

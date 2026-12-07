@@ -247,7 +247,8 @@
           "role": {
             "enum": [
               "entry",
-              "dispatched"
+              "dispatched",
+              "linked"
             ]
           },
           "document": {
@@ -542,6 +543,38 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          },
+          "follows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "target",
+                "source",
+                "title",
+                "bundle"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "target": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The source writing the link."
+                },
+                "title": {
+                  "type": "string"
+                },
+                "bundle": {
+                  "type": "string",
+                  "pattern": "^(?:(?!\\.{1,2}/)[^/]+/)*[^/]+\\.bundle\\.md$",
+                  "description": "A bundle path relative to the run folder."
                 }
               }
             }

@@ -15,12 +15,13 @@ from markdown_it.common.utils import (
     UNESCAPE_ALL_RE,
     normalizeReference,
     replaceEntityPattern,
+    unescapeAll,
 )
 from markdown_it.rules_block.table import escapedSplit
 from markdown_it.token import Token
 
-from prosiform.closure import filed, published_text
-from prosiform.marks import opened
+from prosiform.closure import filed, published_mark
+from prosiform.marks import Opened
 from prosiform.profile import (
     COLUMN,
     COMMAND_CLOSE,
@@ -39,6 +40,7 @@ from prosiform.source import (
     LINK_OPEN,
     TEXT,
     events,
+    link_operator,
     opening_markers,
     opening_text,
 )
@@ -547,14 +549,29 @@ def published(
     return f"{TARGET_OPEN}{target}{shown}{TARGET_CLOSE}"
 
 
+def written_prefix(text: str, width: int) -> int:
+    """Locate the end of a decoded label prefix in its authored spelling."""
+    end = width
+    for match in UNESCAPE_ALL_RE.finditer(text):
+        if match.start() >= end:
+            break
+        written = match.group()
+        end += len(written) - len(unescapeAll(written))
+    return end
+
+
 def edits(
-    one: Use, destination: str | Titled | Followed | None, label: str, text: str = ""
+    one: Use,
+    destination: str | Titled | Followed | None,
+    lead: Opened | None,
+    text: str,
 ) -> list[tuple[int, int, str]]:
     """The replacement spans for one use and its supplied publication data.
 
     `published` supplies reference-style targets. Inline targets receive their
     destination and any `Titled` names through `gained` or `title_names`.
-    `closure.published_text` supplies the label prefix to edit. A `Followed`
+    `source.link_operator` supplies the prefix to edit and
+    `closure.published_mark` its replacement. A `Followed`
     suffix joins an edit already ending at the use's end, or occupies its own
     empty span there. Keep these spans disjoint so nested uses remain editable.
     """
@@ -578,12 +595,15 @@ def edits(
             start, end = one.title
             titled = gained(text[start:end], names)
             found.append((start, end, titled))
-    shown = None if destination is None else published_text(label, filed(destination))
-    if shown is not None and shown != label:
-        lead = opened(label)
-        assert lead is not None
-        prefix = shown[: len(shown) - (len(label) - lead.after)]
-        found.append((one.label[0], one.label[0] + lead.after, prefix))
+    if destination is not None and lead is not None:
+        start, end = one.label
+        found.append(
+            (
+                start,
+                start + written_prefix(text[start:end], lead.after),
+                published_mark(lead.marks, filed(destination)),
+            )
+        )
     if after:
         ending = next((at for at, edit in enumerate(found) if edit[1] == one.end), None)
         if ending is None:
@@ -671,17 +691,24 @@ def unwrapped(
     return [(start, start + len(STRONG), ""), (end - len(STRONG), end, "")]
 
 
-def references(text: str, found: Sequence[Use]) -> list[tuple[int, int, str]]:
+def references(
+    text: str, found: Sequence[Use], replaced: Sequence[tuple[int, int]]
+) -> list[tuple[int, int, str]]:
     """Each character reference the parser decodes, as its span and its character.
 
     The scan is the parser's own unescaping pattern, so a backslash
     escape is read where it stands and the reference it escapes stays
     text, and a reference naming no character is the text it is.
+    `replaced` holds spans covered by publication edits.
     """
-    spans = code_spans(text) + [
-        (one.opening, one.end) if one.autolink else (one.label[1], one.end)
-        for one in found
-    ]
+    spans = (
+        list(replaced)
+        + code_spans(text)
+        + [
+            (one.opening, one.end) if one.autolink else (one.label[1], one.end)
+            for one in found
+        ]
+    )
     held: list[tuple[int, int, str]] = []
     for written in UNESCAPE_ALL_RE.finditer(text):
         name = written.group(2)
@@ -694,10 +721,13 @@ def references(text: str, found: Sequence[Use]) -> list[tuple[int, int, str]]:
 
 
 def compacted(
-    text: str, inline: Token, found: Sequence[Use]
+    text: str,
+    inline: Token,
+    found: Sequence[Use],
+    replaced: Sequence[tuple[int, int]],
 ) -> list[tuple[int, int, str]]:
     """The edits that publish one command block as its content."""
-    applied = wrapper(text) + references(text, found)
+    applied = wrapper(text) + references(text, found, replaced)
     for one, (children, at, _child) in zip(
         found, events(inline.children or []), strict=True
     ):
@@ -811,18 +841,30 @@ def rewritten(
             f"the run resolved {len(assigned)} link(s) against {len(links)} the "
             f"emission can edit in place"
         )
-    targets = dict(zip((id(one) for one in links), assigned, strict=True))
-    labels = {id(one): text[one.label[0] : one.label[1]] for one in links}
+    openings = (
+        link_operator(children, at)
+        for children, at, child in events(inline.children or [])
+        if child.type == LINK_OPEN
+    )
+    targets = dict(
+        zip(
+            (id(one) for one in links),
+            zip(assigned, openings, strict=True),
+            strict=True,
+        )
+    )
     written = text
     bounds = list(accumulate(len(line) for line in physical))
     applied = [
         edit
         for one in found
-        for edit in edits(one, targets.get(id(one)), labels.get(id(one), ""), text)
+        for edit in edits(one, *targets.get(id(one), (None, None)), text)
     ]
     starts: list[int] = []
     if command_block(inline.children or []):
-        applied.extend(compacted(text, inline, found))
+        applied.extend(
+            compacted(text, inline, found, [(start, end) for start, end, _ in applied])
+        )
         starts = [len(opening_markers(physical[0]))] + [
             opening + len(continuing_markers(line))
             for opening, line in zip(bounds, physical[1:], strict=False)

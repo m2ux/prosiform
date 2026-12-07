@@ -27,7 +27,7 @@ from prosiform.closure import (
     conflicting,
     contradicting,
     deferring_dispatch,
-    gapped,
+    gapped_marks,
     operators,
 )
 from prosiform.profile import parse
@@ -698,7 +698,13 @@ def test_a_node_s_marks_are_accepted_and_refused_as_a_link_s_text_marks(
     clicked = diagram_use('click A "a.md"', drawn=f"    A[{marks} Text]\n").opening
     [linked] = selected(f"[{marks} Text](a.md)\n")
     assert clicked == linked.opening
-    for reader in (operators, gapped, deferring_dispatch, contradicting, conflicting):
+    for reader in (
+        operators,
+        gapped_marks,
+        deferring_dispatch,
+        contradicting,
+        conflicting,
+    ):
         assert reader(clicked) == reader(linked.opening), reader.__name__
 
 

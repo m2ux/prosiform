@@ -98,7 +98,8 @@ from prosiform.closure import (
     deferred_title,
     deferring_dispatch,
     directive,
-    gapped,
+    followed,
+    gapped_marks,
     identity,
     inside,
     level_map,
@@ -200,6 +201,7 @@ from prosiform.listing import render as preset_listing
 from prosiform.marks import (
     DEFERRAL_MARK,
     DISPATCH_MARK,
+    FOLLOW_MARK,
     INLINE_MARK,
     PARALLEL_MARK,
 )
@@ -325,6 +327,7 @@ OPERATOR_NAMES = {
     DISPATCH_MARK: "the dispatch mark",
     PARALLEL_MARK: "the parallel dispatch mark",
     INLINE_MARK: "the composition mark",
+    FOLLOW_MARK: "the same-agent bundle mark",
 }
 
 CODES = tuple(
@@ -401,6 +404,10 @@ Following a bundle:
   written, taking each link by the symbol grammar below. A sub-agent
   handed a bundle follows it the same way, handing on each ⇉ and ⫽ link
   it meets.
+
+  An ordinary link to a generated .bundle.md file names material to read
+  yourself. Open that file directly and follow its instructions at the
+  step containing the link.
 
 Symbol grammar:
 
@@ -2300,15 +2307,14 @@ def required(
 def refusals_of_operators(
     path: str,
     source: Source,
-    tokens: Sequence[Token],
-    chosen: Selection | None,
+    links: Iterable[Use],
     chain: Sequence[str],
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
 ) -> None:
     """Report operator combinations or targets that cannot be bundled.
 
-    `closure.operators`, `closure.gapped`, `closure.arrowed`,
+    `closure.operators`, `closure.gapped_marks`, `closure.arrowed`,
     `closure.deferring_dispatch`, `closure.contradicting` and
     `closure.conflicting` own operator recognition and contradictions.
     `closure.Declarations.answer` supplies the target state. The refusal
@@ -2316,21 +2322,34 @@ def refusals_of_operators(
     fails as not found, and an operated nondeclaring or non-Markdown
     target fails as an unsupported construct.
     """
-    selected = tuple(regions(tokens)) if chosen is None else chosen.regions
-    for use in uses(tokens, selected):
+    for use in links:
         at = location(path, source.line(use.line))
-        if gapped(use.opening):
-            raise input_failure(
-                f"the link {use.name!r} writes a blank between "
-                + " and ".join(
-                    f"{OPERATOR_NAMES[mark]} {mark!r}"
-                    for mark in operators(use.opening)
+        gap = gapped_marks(use.opening)
+        if gap:
+            if FOLLOW_MARK in gap:
+                message = (
+                    f"the link {use.name!r} combines the same-agent bundle mark "
+                    "with another operator"
                 )
-                + " and the symbol after it, which state one operation only "
-                "when written together",
+                remedy = "keep one operator, followed by a space and the link's text"
+            else:
+                message = (
+                    f"the link {use.name!r} writes a blank between "
+                    + " and ".join(
+                        f"{OPERATOR_NAMES[mark]} {mark!r}"
+                        for mark in operators(use.opening)
+                    )
+                    + " and the symbol after it, which state one operation only "
+                    "when written together"
+                )
+                remedy = (
+                    "write the symbols with no space between them, and one "
+                    "space between the last of them and the link's text"
+                )
+            raise input_failure(
+                message,
                 code=UNSUPPORTED_CONSTRUCT,
-                remedy="write the symbols with no space between them, and one "
-                "space between the last of them and the link's text",
+                remedy=remedy,
                 reference=use.name,
                 source=at,
                 chain=(*chain, use.destination),
@@ -2376,7 +2395,11 @@ def refusals_of_operators(
                     f"{OPERATOR_NAMES[mark]} {mark!r}"
                     for mark in operators(use.opening)
                 )
-                + ", which state two ways for one sub-agent to run",
+                + (
+                    ", which state conflicting operations"
+                    if followed(use.opening)
+                    else ", which state two ways for one sub-agent to run"
+                ),
                 code=UNSUPPORTED_CONSTRUCT,
                 remedy="open the link's text with the one operator that states how "
                 "the material is bundled",
@@ -2434,8 +2457,7 @@ def refusals_of_operators(
 def refusals_of_picks(
     path: str,
     source: Source,
-    tokens: Sequence[Token],
-    chosen: Selection | None,
+    links: Iterable[Use],
     chain: Sequence[str],
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
@@ -2445,8 +2467,7 @@ def refusals_of_picks(
     Only a declaring target is checked. The diagnostic locates the
     use, extends its chain and suggests a permitted placement.
     """
-    selected = tuple(regions(tokens)) if chosen is None else chosen.regions
-    for use in uses(tokens, selected):
+    for use in links:
         if use.resource or not bundled_pick(use.opening, use.tags):
             continue
         at = location(path, source.line(use.line))
@@ -2641,7 +2662,7 @@ def dispatches(
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
 ) -> Iterator[Hop]:
-    """Dispatch hops in the selected regions, with source locations and routes.
+    """Prebuilt bundle hops in selected regions, with source locations and routes.
 
     `dispatched_links` supplies each occurrence and `hop_of` its hop.
     """
@@ -2659,11 +2680,13 @@ def dispatched_links(
     chain: Sequence[str],
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
+    *,
+    only_followed: bool = False,
 ) -> Iterator[Link]:
-    """Dispatched links in the selected regions, in source order.
+    """Prebuilt bundle links in selected regions, in source order.
 
-    `dispatch.written_in` supplies recognized dispatch occurrences. A
-    recognized dispatch with empty text is refused at its occurrence.
+    `dispatch.written_in` supplies occurrences. An occurrence with empty
+    text is refused. A folder preamble selects same-agent links alone.
     `source.Click` owns diagram-link text and title interpretation.
     """
     selected = tuple(regions(tokens)) if chosen is None else chosen.regions
@@ -2671,9 +2694,12 @@ def dispatched_links(
         for link in written_in(
             path, source, tokens, region, declarations, substitution
         ):
+            if only_followed and not link.follow:
+                continue
             if not link.text:
+                action = "links to" if link.follow else "dispatches"
                 raise input_failure(
-                    f"the link {link.opening!r} dispatches {link.written!r} with "
+                    f"the link {link.opening!r} {action} {link.written!r} with "
                     f"no text after its mark, so it names nothing for its "
                     f"reader",
                     code=UNSUPPORTED_CONSTRUCT,
@@ -2686,7 +2712,7 @@ def dispatched_links(
 
 
 def hop_of(link: Link, path: str, chain: Sequence[str]) -> Hop:
-    """The hop one dispatched link `path` writes takes, its chain extended."""
+    """The hop one prebuilt link `path` writes takes, its chain extended."""
     return Hop(
         replace(
             link.reference,
@@ -2694,6 +2720,7 @@ def hop_of(link: Link, path: str, chain: Sequence[str]) -> Hop:
             chain=(*chain, identity(link.reference)),
         ),
         link.location,
+        link.follow,
     )
 
 
@@ -2794,6 +2821,8 @@ def briefed(hop: Hop, conversion: Conversion) -> Reference | None:
     A returned brief inherits the dispatch's
     origin and replaces its final chain hop with the brief identity.
     """
+    if hop.follow:
+        return None
     target = hop.target
     conversion = replace(conversion, run_entry=False)
     try:
@@ -2930,6 +2959,8 @@ def checked_models(hops: Sequence[Hop], read: Mapping[str, Source]) -> None:
     dispatch from its captured resolution.
     """
     for hop in hops:
+        if hop.follow:
+            continue
         conversion = replace(read[hop.target.path].conversion, run_entry=False)
         targets = (
             [one for one, _alternative in alternatives_of(hop.target, conversion)]
@@ -3313,7 +3344,7 @@ def traverse(
     postponed: dict[
         tuple[str, str | None, str | None, bool, frozenset[str], bool], Reference
     ] = {}
-    dispatching: dict[tuple[str, frozenset[str]], Hop] = {}
+    dispatching: dict[tuple[str, frozenset[str], bool], Hop] = {}
     composed_itself: dict[tuple[Location | None, str | None], Diagnostic] = {}
     total = 0
     inherited_mapping = substitution.entry is not None
@@ -3514,11 +3545,16 @@ def traverse(
             ]
             for references, reading in readings:
                 part = selection(path, parsed[path], references, requested)
+                links_here = tuple(
+                    uses(
+                        parsed[path],
+                        tuple(regions(parsed[path])) if part is None else part.regions,
+                    )
+                )
                 refusals_of_operators(
                     path,
                     read[path],
-                    parsed[path],
-                    part,
+                    links_here,
                     reached,
                     declarations,
                     reading,
@@ -3526,8 +3562,7 @@ def traverse(
                 refusals_of_picks(
                     path,
                     read[path],
-                    parsed[path],
-                    part,
+                    links_here,
                     reached,
                     declarations,
                     reading,
@@ -3578,7 +3613,9 @@ def traverse(
                     declarations,
                     reading,
                 ):
-                    dispatching.setdefault((link.name, link.target.tags), link)
+                    dispatching.setdefault(
+                        (link.name, link.target.tags, link.follow), link
+                    )
                     load(link.target)
                     if validate_withheld:
                         dispatch_choices(
@@ -3629,6 +3666,59 @@ def traverse(
         if discovery is not None:
             discovery[:] = found
         frontier = [*discovered, *reselecting]
+    for path, references in contributing(included(found, parsed, read)).items():
+        source = read[path]
+        tokens = parsed[path]
+        paired = any(
+            pair(source.conversion, one.tags) is not None for one in references
+        )
+        if not preambled(path, tokens, references, paired, requested):
+            continue
+        introduction = preamble_selection(tokens, path)
+        if introduction is None:
+            continue
+        chosen = selection(path, tokens, references, requested)
+        if chosen is not None:
+            seen_regions = {id(token) for token in chosen.regions}
+            introduction = Selection(
+                tuple(
+                    token
+                    for token in introduction.regions
+                    if id(token) not in seen_regions
+                )
+            )
+        links_here = tuple(
+            one
+            for one in uses(tokens, introduction.regions)
+            if followed(one.opening)
+            or FOLLOW_MARK in gapped_marks(one.opening)
+            or (
+                one.label is not None
+                and FOLLOW_MARK in one.label
+                and arrowed(one.label)
+            )
+        )
+        if not links_here:
+            continue
+        reached = min((one.chain for one in references), key=len)
+        counted[path] += len(links_here)
+        limits.hold(LINKS, sum(counted.values()))
+        refusals_of_operators(path, source, links_here, reached, declarations, mapping)
+        refusals_of_picks(path, source, links_here, reached, declarations, mapping)
+        for written_link in dispatched_links(
+            path,
+            source,
+            tokens,
+            introduction,
+            reached,
+            declarations,
+            mapping,
+            only_followed=True,
+        ):
+            hop = hop_of(written_link, path, reached)
+            load(hop.target)
+            confirm(parsed[hop.target.path], hop.target)
+            dispatching.setdefault((hop.name, hop.target.tags, hop.follow), hop)
     for one in postponed.values():
         if one.path not in read:
             opened = read_document(root, one, limits, opening(one))
@@ -4372,6 +4462,7 @@ def assembled(
                 declarations,
                 substitution,
                 conversions=conversions,
+                dispatching=dispatching,
             )
             if built_preamble is not None:
                 preamble_divisions.append(built_preamble)
@@ -5255,6 +5346,7 @@ class Bundled:
     placed: Mapping[str, tuple[Reference, ...]] = field(default_factory=dict)
     dispatches: tuple[Dispatched, ...] = ()
     deferrals: tuple[Deferral, ...] = ()
+    follows: tuple[Dispatched, ...] = ()
 
     def mapping(self) -> Substitution:
         """The mapping the bundle's links resolved by, as `governed` makes it."""
@@ -5369,8 +5461,10 @@ def bundle_one(
         folder,
     )
     dispatching: dict[BundleSelection, Hop] = {}
+    dispatched: set[BundleSelection] = set()
     own: list[Hop] = []
     sent: list[Dispatched] = []
+    follows: list[Dispatched] = []
     for link, hop in carried:
         conversion = replace(read[hop.target.path].conversion, run_entry=False)
         targets = (
@@ -5378,12 +5472,14 @@ def bundle_one(
             if picks(hop.target.tags)
             else [hop.target]
         )
-        sent.append(Dispatched(link, tuple(dispatched_file(one) for one in targets)))
+        rows = follows if link.follow else sent
+        rows.append(Dispatched(link, tuple(dispatched_file(one) for one in targets)))
         for target in targets:
             selection = bundle_selection(target, conversion)
-            if selection in dispatching:
+            dispatching.setdefault(selection, replace(hop, target=target))
+            if hop.follow or selection in dispatched:
                 continue
-            dispatching[selection] = replace(hop, target=target)
+            dispatched.add(selection)
             if hop.own and (not own or own[-1] is not hop):
                 own.append(hop)
     trailing: list[Diagnostic] = []
@@ -5449,6 +5545,7 @@ def bundle_one(
         },
         tuple(sent),
         deferring,
+        tuple(follows),
     )
 
 

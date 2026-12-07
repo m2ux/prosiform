@@ -1,0 +1,19 @@
+description = "A cycle through a same-agent bundle link and a dispatch is refused before the run publishes any file."
+
+clauses = [
+  "Link classification and resource handling — Same-agent bundle links",
+  "Link classification and resource handling — Dispatch cycles",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_DISPATCH_CYCLE"
+reference = "stage.md"
+chain = ["entry.md", "stage.md", "entry.md"]

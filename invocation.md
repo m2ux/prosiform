@@ -9,7 +9,7 @@ pf --verify FOLDER
 pf
 ```
 
-The first form bundles one local Markdown entry and its dependencies into a validated bundle, and each selection the entry dispatches into a bundle of its own. The other three publish nothing.
+The first form bundles one local Markdown entry and its dependencies into a validated bundle, and each selection reached by a same-agent bundle link or dispatch into a bundle of its own. The other three publish nothing.
 
 ## Guide
 
@@ -43,7 +43,7 @@ Flags are case-sensitive. `pf -h` and these tables agree, and `make invocation` 
 | `--verify FOLDER` | hold one published run folder to its ledger and report each source or bundle that differs; publish nothing |
 | `--pick ALTERNATIVE` | one alternative for each requested entry group; repeatable |
 
-A conformance run's fault is not an option. The run reads it from its environment, as the design's [Conformance faults](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section states.
+A conformance run's fault is not an option. The run reads it from its environment, as the design's [Conformance faults](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section states.
 
 The entry reference, `REF`, takes one of two forms:
 

@@ -4,7 +4,7 @@ What a run writes, where it writes it, and how the set reaches its reader.
 
 ## Why
 
-A dispatching run writes more than one bundle, and a reader must see one run's whole set or none of it.
+A run can write more than one bundle. A reader sees one run's whole set or none of it.
 
 ## Example
 
@@ -19,7 +19,7 @@ A dispatching run writes more than one bundle, and a reader must see one run's w
 ## The basics
 
 - **A run writes a bundle set.**
-  A [**bundle set**](../glossary.md#the-act-and-the-artifact) is one bundle for the entry, and one for each selection its dispatches reach that [Dispatch](../writing/dispatch.md#what-a-dispatch-changes) holds distinct.
+  A [**bundle set**](../glossary.md#the-act-and-the-artifact) is one bundle for the entry, and one for each distinct selection reached by a [same-agent bundle link](../writing/operators.md#what-each-mark-publishes) or a [dispatch](../writing/dispatch.md#what-a-dispatch-changes).
 - **The set stands in a run folder.**
   The [**run folder**](../glossary.md#day-one-terms) is named for the entry.
 - **See [the bundle's opening](#the-bundles-opening) for its first heading and instruction.**
@@ -81,7 +81,7 @@ A selection carries the effective named presets its destination declares. Those 
 
 The run folder uses its entry's derived name, with path separators written as `_` and `.bundles` appended: `modes/plan-mode.md` gives `modes_plan-mode.bundles`.
 
-A dispatched bundle's name describes its own selection, and the entry's presets qualify the run folder and the entry's bundle alone, as [Shared profile binding](../writing/substitution.md#shared-profile-binding) walks through.
+A generated target bundle's name describes its own selection, and the entry's presets qualify the run folder and the entry's bundle alone, as [Shared profile binding](../writing/substitution.md#shared-profile-binding) walks through.
 
 A link between bundles is the relative path from the bundle writing it, with the file name URL-encoded: `my rules__run.bundle.md` is linked as `../shared/my%20rules__run.bundle.md`.
 
@@ -142,7 +142,7 @@ Completion counts, warnings and diagnostics belong to the caller's structured re
 
 ## Contract
 
-Design rules: [Automatic output names](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#automatic-output-names), *Publication* under [Validation and failure contract](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract), *The instruction heading* and *The run-pf line* under [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling), and [Agent delivery contract](https://github.com/m2ux/prosiform/blob/7dbc91eb9f8b9a319132680eb696cace15cc90bb/artifacts/planning/2026-10-17-prosiform-v1/design.md#agent-delivery-contract).
+Design rules: [Automatic output names](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#automatic-output-names), *Publication* under [Validation and failure contract](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract), *The instruction heading* and *The run-pf line* under [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling), and [Agent delivery contract](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#agent-delivery-contract).
 
 The fixtures are [a-bundle-using-neither-operator-opens-with-the-run-pf-line](../../fixtures/prosiform/a-bundle-using-neither-operator-opens-with-the-run-pf-line),
 [an-entry-opening-on-content-above-its-title-opens-with-the-run-pf-line](../../fixtures/prosiform/an-entry-opening-on-content-above-its-title-opens-with-the-run-pf-line),

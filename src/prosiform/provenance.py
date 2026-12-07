@@ -30,8 +30,8 @@ COMPOSED_HEADINGS = (DESTINATION_SECTION, CONTRIBUTION_HEADING)
 
 Target = tuple[str, str | None]
 
-Served = tuple[Target, frozenset[str], bool]
-"""A dispatched occurrence's destination, requested tags and parallel operator."""
+Served = tuple[Target, frozenset[str], str]
+"""A prebuilt link's destination, requested tags and operator."""
 
 Located = tuple[str, int, int, int]
 """A link identity: source path, content line, column and occurrence position.

@@ -30,7 +30,7 @@ from prosiform.closure import (
     deferring_dispatch,
     directive,
     dispatched,
-    gapped,
+    gapped_marks,
     identity,
     inside,
     operators,
@@ -491,7 +491,7 @@ def test_the_parallel_mark_beside_a_deferral_is_refused() -> None:
 def test_a_blank_between_the_marks_of_a_compound_operator_is_refused(
     opening: str,
 ) -> None:
-    assert gapped(opening)
+    assert gapped_marks(opening)
 
 
 def probing(answers: dict[str, Probed]) -> tuple[Declarations, list[Reference]]:
@@ -578,10 +578,14 @@ def test_a_text_not_opening_with_the_composition_mark_is_no_directive(
 
 
 def test_a_mark_written_against_other_text_opens_no_operator() -> None:
-    assert operators("¬→ the rules") == ()
+    assert operators("¬→the rules") == ()
     assert operators("⇉→") == ()
     assert operators("¬↳Inputs") == ()
     assert operators("¬A") == ()
+
+
+def test_a_same_agent_bundle_link_cannot_combine_with_deferral() -> None:
+    assert conflicting("¬→ the rules")
 
 
 @pytest.mark.parametrize(
