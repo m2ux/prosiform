@@ -148,7 +148,7 @@ The run checks an entry's choices in a fixed order, and the first fault found en
 
 Steps 1 and 2 report one fault each. Step 3 reports conflicts between selections. An entry whose choices can be answered by picks lists the groups it needs.
 
-A choice prompt lists alternatives that agree with the fixed and picked presets. The run checks whether further picks can complete the entry's dependency traversal, including choices that affect which groups are relevant.
+A choice prompt lists alternatives that agree with the fixed and picked presets. The run checks whether further picks can complete the entry's dependency traversal. A pick can change which groups are relevant.
 If every completion fails, the run reports the failure. The target budget also limits how many trial selections this check makes. If the check reaches that ceiling first, the run returns the prompt.
 
 ### A picking dispatch
