@@ -13,6 +13,8 @@ from typing import Any
 
 from markdown_it import MarkdownIt
 from markdown_it.parser_inline import ParserInline
+from markdown_it.rules_core.state_core import StateCore
+from markdown_it.rules_core.text_join import text_join
 from markdown_it.rules_inline import backtick
 from markdown_it.rules_inline.state_inline import StateInline
 from markdown_it.token import Token
@@ -132,7 +134,11 @@ class Watched(ParserInline):
     def parse(
         self, src: str, md: MarkdownIt, env: EnvType, tokens: list[Token]
     ) -> list[Token]:
-        """Read an inline run and attach the links read within its code spans."""
+        """Read an inline run and attach the links read within its code spans.
+
+        A break in a span's surrounding text reads as a space. A link label
+        keeps its inline breaks.
+        """
         self.reading.append(src)
         try:
             super().parse(src, md, env, tokens)
@@ -142,7 +148,19 @@ class Watched(ParserInline):
                 token = pending.pop()
                 body = token.meta.pop(CODE_CONTENT, None)
                 if body is not None:
-                    token.children = super().parse(body, md, env, [])
+                    inline = Token(INLINE, "", 0)
+                    inline.children = super().parse(body, md, env, [])
+                    links = 0
+                    for part in inline.children:
+                        if part.type == LINK_OPEN:
+                            links += 1
+                        elif part.type == LINK_CLOSE:
+                            links -= 1
+                        elif links == 0 and part.type in ("softbreak", "hardbreak"):
+                            part.type = TEXT
+                            part.content = " "
+                    text_join(StateCore(body, md, env, [inline]))
+                    token.children = inline.children
                     spans.append(token)
                 pending.extend(token.children or [])
             for span in reversed(spans):
@@ -181,8 +199,18 @@ def code_span(state: StateInline, silent: bool) -> bool:
         width = len(token.markup)
         body = state.src[start + width : state.pos - width]
         if "[" in body or "<" in body:
-            token.meta[CODE_CONTENT] = body
+            padding = code_padding(body)
+            token.meta[CODE_CONTENT] = body[padding : len(body) - padding]
     return matched
+
+
+def code_padding(body: str) -> int:
+    """The number of padding characters per end that CommonMark trims."""
+    return int(
+        body.startswith((" ", "\n"))
+        and body.endswith((" ", "\n"))
+        and bool(body.strip())
+    )
 
 
 @cache

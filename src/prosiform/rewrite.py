@@ -5,7 +5,7 @@ and `rewritten` applies edits without re-rendering surrounding source text.
 """
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from itertools import accumulate, pairwise
 from string import punctuation
@@ -14,11 +14,14 @@ from typing import Any
 from markdown_it.common.html_re import HTML_TAG_RE
 from markdown_it.common.utils import (
     UNESCAPE_ALL_RE,
+    isLinkClose,
+    isLinkOpen,
     normalizeReference,
     replaceEntityPattern,
     unescapeAll,
 )
 from markdown_it.rules_block.table import escapedSplit
+from markdown_it.rules_inline import StateInline, backtick
 from markdown_it.token import Token
 
 from prosiform.closure import filed, published_mark
@@ -35,6 +38,7 @@ from prosiform.profile import (
     reader,
 )
 from prosiform.source import (
+    CODE_INLINE,
     HREF,
     LINE_FEED,
     LINK_CLOSE,
@@ -44,10 +48,15 @@ from prosiform.source import (
     link_operator,
     opening_markers,
     opening_text,
+    shown,
+)
+from prosiform.source import (
+    IMAGE as IMAGE_TOKEN,
 )
 from prosiform.tags import read as read_tags
 
 BACKTICK = "`"
+BACKTICK_RUN = re.compile(r"`+")
 BACKTICK_ESCAPE = re.compile(r"\\[\\`]|`")
 ESCAPE = "\\"
 IMAGE = "!"
@@ -69,6 +78,7 @@ PARAGRAPH = (PARAGRAPH_OPEN, INLINE, "paragraph_close")
 TEXT_LINE = "text"
 ESCAPABLE = re.compile(r"[ \t]*(?:\d{1,9}(?=[.)]))?")
 CONTINUING = re.compile(r"(?:[ \t]*>)*[ \t]*")
+HEADING_LITERAL = re.compile(rf"[{re.escape(punctuation)}]|^[ \t]+|[ \t]+$", re.M)
 
 
 TITLE_CLOSERS = {'"': '"', "'": "'", TARGET_OPEN: TARGET_CLOSE}
@@ -321,41 +331,8 @@ def inline_target(
     return (opening, ending), title, scan + 1
 
 
-def autolink_end(text: str, at: int, spans: Sequence[tuple[int, int]]) -> int | None:
-    """Where the autolink at one position closes, or nothing where it opens none.
-
-    An autolink is an absolute URI — a scheme, a colon, and no further
-    whitespace or angle bracket — or an email address, each written
-    between angle brackets as CommonMark spells it. A bracketed run
-    spelling neither is the literal text the author wrote, so raw HTML
-    opens no use here. A code span is read before an autolink is, so a
-    run of backticks the brackets enclose leaves them the text they are.
-    """
-    found = AUTOLINK.match(text, at)
-    if found is None:
-        return None
-    if any(masked(spans, index) for index in range(at, found.end())):
-        return None
-    return found.end()
-
-
-def label_close(text: str, at: int, spans: Sequence[tuple[int, int]]) -> int | None:
-    """Where the reference label opening at one position closes.
-
-    A link label holds no unescaped bracket of its own, so the label
-    ends at the first closing bracket the scan reads as one.
-    """
-    for index in range(at + 1, len(text)):
-        if escaped(text, index) or masked(spans, index):
-            continue
-        if text[index] in (LABEL_OPEN, LABEL_CLOSE):
-            return index if text[index] == LABEL_CLOSE else None
-    return None
-
-
 def formed(
-    text: str,
-    spans: Sequence[tuple[int, int]],
+    state: StateInline,
     opening: int,
     closing: int,
     image: bool,
@@ -368,6 +345,7 @@ def formed(
     source defines, is a reference-style use. Everything else is literal
     text. `published` supplies the reference-style publication target.
     """
+    text = state.src
     kind = RESOURCE if image else LINK
     label = (opening + 1, closing)
     after = closing + 1
@@ -376,8 +354,8 @@ def formed(
         if found is not None:
             return Use(kind, opening, label, found[0], found[2], title=found[1])
     if after < len(text) and text[after] == LABEL_OPEN:
-        ending = label_close(text, after, spans)
-        if ending is not None:
+        ending = state.md.helpers.parseLinkLabel(state, after)
+        if ending >= 0:
             spelled = text[after + 1 : ending]
             named = spelled if spelled.strip() else text[label[0] : label[1]]
             held = defined.get(normalizeReference(named))
@@ -456,33 +434,41 @@ def inline_uses(
 ) -> tuple[list[Use], list[tuple[int, int, int]]]:
     """Locate direct uses and code span bodies in one inline run.
 
-    Use `code_spans` for code boundaries, `autolink_end` for angle-bracket uses,
-    and `formed` for bracket pairs. Escaped brackets are literal text. Pair
+    Read backticks with the inline parser's rule when reached, after earlier
+    uses and HTML tags have been consumed. Use `formed` for bracket pairs.
+    Escaped brackets are literal text. Pair
     each closing bracket with its nearest open bracket; a link enclosing
     another link is literal unless `alternative` places that use inside an
     image's alternative content. Pass over each completed use whole.
     """
-    spans = code_spans(text)
-    closings = dict(spans)
-    nested: list[tuple[int, int, int]] = []
-    stack: list[tuple[int, bool]] = []
+    state = StateInline(text, reader(), {}, [])
+    nested: list[tuple[int, int, int, int]] = []
+    stack: list[tuple[int, bool, int]] = []
     found: list[Use] = []
+    images: dict[int, int] = {}
     at = 0
+    html_links = 0
     while at < len(text):
-        if at in closings:
-            end = closings[at]
-            width = len(text[at:end]) - len(text[at:end].lstrip(BACKTICK))
-            start, body_end = at + width, end - width
-            if "[" in text[start:body_end] or "<" in text[start:body_end]:
-                nested.append((start, body_end, width))
-            at = end
-            continue
-        if escaped(text, at) or masked(spans, at):
+        if escaped(text, at):
             at += 1
             continue
+        opening_ticks = BACKTICK_RUN.match(text, at)
+        if opening_ticks is not None:
+            state.pos = at
+            backtick(state, True)
+            start = opening_ticks.end()
+            width = start - at
+            body_end = state.pos - width
+            if state.pos > start:
+                body = text[start:body_end]
+                if "[" in body or "<" in body:
+                    nested.append((start, body_end, width, html_links))
+            at = state.pos
+            continue
         if text[at] == ANGLE_OPEN:
-            closing = autolink_end(text, at, spans)
-            if closing is not None:
+            autolink = AUTOLINK.match(text, at)
+            if autolink is not None:
+                closing = autolink.end()
                 label = (at + 1, closing - 1)
                 found.append(
                     Use(
@@ -498,16 +484,18 @@ def inline_uses(
                 continue
             tag = HTML_TAG_RE.match(text[at:])
             if tag is not None:
+                html = tag.group()
+                html_links += isLinkOpen(html) - isLinkClose(html)
                 at += tag.end()
                 continue
         if text[at] == LABEL_OPEN:
             image = at > 0 and text[at - 1] == IMAGE and not escaped(text, at - 1)
-            stack.append((at, image))
+            stack.append((at, image, html_links))
             at += 1
             continue
         if text[at] == LABEL_CLOSE and stack:
-            opening, image = stack.pop()
-            one = formed(text, spans, opening, at, image, defined)
+            opening, image, opening_html_links = stack.pop()
+            one = formed(state, opening, at, image, defined)
             if one is None:
                 at += 1
                 continue
@@ -521,17 +509,23 @@ def inline_uses(
                 at += 1
                 continue
             found.append(one)
+            if one.kind == RESOURCE:
+                images[opening] = opening_html_links
+                html_links = opening_html_links
             at = one.end
             continue
         at += 1
     active = []
-    for start, end, width in nested:
+    for start, end, width, span_html_links in nested:
         enclosing = max(
             (one for one in found if one.label[0] <= start and end <= one.label[1]),
             key=lambda one: one.opening,
             default=None,
         )
-        if enclosing is None or enclosing.kind != LINK:
+        if enclosing is not None and enclosing.kind == LINK:
+            continue
+        scope = 0 if enclosing is None else images[enclosing.opening]
+        if span_html_links == scope:
             active.append((start, end, width))
     return found, active
 
@@ -885,6 +879,78 @@ def moved(at: int, start: int, end: int, width: int) -> int:
     return start + width
 
 
+def heading_parts(children: Sequence[Token]) -> Iterator[str | None]:
+    """A heading span's display text, with a boundary for each outer reference."""
+    links = 0
+    for child in children:
+        if child.type == LINK_OPEN:
+            if links == 0:
+                yield None
+            links += 1
+        elif child.type == LINK_CLOSE:
+            links -= 1
+        elif links == 0:
+            if child.type == IMAGE_TOKEN:
+                yield None
+            elif child.type == CODE_INLINE and child.children:
+                yield from heading_parts(child.children)
+            else:
+                yield shown(child)
+
+
+def heading_spans(
+    inline: Token, code: Sequence[tuple[int, int, int]], found: Sequence[Use]
+) -> Iterator[tuple[int, int, str]]:
+    """Publish heading links amid literal display text from their code spans.
+
+    Pair the parser's outermost active code spans with their source extents.
+    Keep each reference's syntax available to `edits`, including image
+    alternatives. Encode literal text between references so it cannot change
+    the surrounding heading's Markdown.
+    """
+    held = []
+    end_of_previous = 0
+    for start, end, width in sorted(code):
+        if start < end_of_previous or any(
+            one.kind == RESOURCE and one.label[0] <= start < one.label[1]
+            for one in found
+        ):
+            continue
+        if any(start <= one.opening < end for one in found):
+            held.append((start, end, width))
+            end_of_previous = end
+    spans = (
+        child
+        for child in inline.children or []
+        if child.type == CODE_INLINE and child.children
+    )
+    for span, (start, end, width) in zip(spans, held, strict=True):
+        chunks: list[list[str]] = [[]]
+        for part in heading_parts(span.children or []):
+            if part is None:
+                chunks.append([])
+            else:
+                chunks[-1].append(part)
+        gaps = []
+        cursor = start - width
+        for one in found:
+            if not (start <= one.opening < end) or one.opening < cursor:
+                continue
+            opening = one.opening - int(one.kind == RESOURCE)
+            gaps.append((cursor, opening))
+            cursor = one.end
+        gaps.append((cursor, end + width))
+        for (left, right), chunk in zip(gaps, chunks, strict=True):
+            yield (
+                left,
+                right,
+                HEADING_LITERAL.sub(
+                    lambda match: "".join(f"&#{ord(char)};" for char in match[0]),
+                    "".join(chunk),
+                ),
+            )
+
+
 def rewritten(
     physical: Sequence[str],
     inline: Token,
@@ -962,9 +1028,7 @@ def rewritten(
             for opening, line in zip(bounds, physical[1:], strict=False)
         ]
     if heading:
-        for start, end, width in code:
-            if any(start <= one.opening < end for one in found):
-                applied.extend(((start - width, start, ""), (end, end + width, "")))
+        applied.extend(heading_spans(inline, code, found))
     for start, end, replacement in sorted(applied, reverse=True):
         written = f"{written[:start]}{replacement}{written[end:]}"
         bounds = [moved(at, start, end, len(replacement)) for at in bounds]

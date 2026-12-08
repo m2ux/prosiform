@@ -14,7 +14,13 @@ Read [the folder check](#run-check).
 
 `cd '[<classifier folder>](#classifier-folder "○")' && python3 scripts/review.py --roster '[<roster>](#template "○")'`
 
-`printf '<span title="[example](example.md)">' '[<roster>](#template "○")'`
+``printf '<span title="[example](example.md) `">' '[<roster>](#template "○")' '`'``
+
+## *Keep [check](#classifier-folder)&#32;&#42;literal &#35;&#35; intact*
+
+Run [check
+folder](#classifier-folder)&#32;&#32;and finish
+----
 
 This example shows how to write a link.
 

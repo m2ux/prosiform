@@ -1,4 +1,4 @@
-description = "Links in commands and headings enclosed in backticks carry their dependencies and publish bundle-local destinations. The heading retains its source fragment and publishes a rendered link. A fenced example and a link spelling inside a quoted HTML attribute carry no dependency."
+description = "Links in commands and headings enclosed in backticks carry their dependencies and publish bundle-local destinations. Heading publication preserves visible text and authored fragments. A fenced example and a link spelling inside an HTML attribute carry no dependency."
 
 clauses = [
   "Link classification and resource handling — Examples",
