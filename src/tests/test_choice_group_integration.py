@@ -298,6 +298,30 @@ def test_inert_menu_excludes_a_run_folder_that_contains_an_input_source(
     assert [one["name"] for one in group["alternatives"]] == ["alpha"]
 
 
+def test_partial_pick_can_repair_an_output_folder_that_would_contain_its_source(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    original, _, _ = invocation("a-pick-can-repair-a-provisionally-fixed-group")
+    root = tmp_path / "source"
+    shutil.copytree(original, root)
+    for name in ("need-a.md", "need-b.md"):
+        path = root / name
+        path.write_text(path.read_text() + "\n## Part\n")
+    check = root / "check-b.md"
+    check.write_text(
+        check.read_text() + "\nRead [Protected](entry__start-a.bundles/child.md).\n"
+    )
+    protected = root / "entry__start-a.bundles"
+    protected.mkdir()
+    (protected / "child.md").write_text("---\nprosiform: {}\n---\n# Child\n")
+    monkeypatch.chdir(root)
+    diagnostics = StringIO()
+    args = ["-c", "-d", "json", "--pick", "a", "entry.md#start"]
+    assert cli.main(args, stderr=diagnostics) == 5
+    assert json.loads(diagnostics.getvalue())["required_groups"] == ["beta"]
+    assert cli.main(["--pick", "b", *args]) == 0
+
+
 @pytest.mark.parametrize(
     "identity",
     [

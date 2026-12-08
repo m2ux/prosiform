@@ -502,6 +502,10 @@ class CaptureFailure(Failure):
     """A captured input's bytes, access route or filesystem identity is invalid."""
 
 
+class BundleOutputFailure(Failure):
+    """A bundle set exceeds a limit or has incompatible derived names."""
+
+
 class ChoiceFailure(Failure):
     """A located diagnostic and the typed local-service refusal it represents."""
 
@@ -5460,7 +5464,8 @@ def hold_bundle_sizes(texts: Iterable[str], limits: Limits) -> None:
         try:
             limits.hold(OUTPUT_BYTES, len(text.encode(ENCODING)))
         except Crossed as crossed:
-            raise crossing(crossed) from crossed
+            failure = crossing(crossed)
+            raise BundleOutputFailure(failure.status, failure.diagnostic) from crossed
 
 
 def named_bundles(bundles: Iterable[Bundle]) -> dict[str, Bundle]:
@@ -5585,9 +5590,9 @@ def occupied_failure(folder: Path, held: str) -> Failure:
     )
 
 
-def overlong(one: Bundle, name: str, longest: int) -> Failure:
+def overlong(one: Bundle, name: str, longest: int) -> BundleOutputFailure:
     """A name the run derives for one selection that its filesystem refuses."""
-    return Failure(
+    return BundleOutputFailure(
         PUBLICATION_FAILURE,
         Diagnostic(
             ERROR,
@@ -5600,9 +5605,9 @@ def overlong(one: Bundle, name: str, longest: int) -> Failure:
     )
 
 
-def colliding(name: str, earlier: str, later: str) -> Failure:
+def colliding(name: str, earlier: str, later: str) -> BundleOutputFailure:
     """Two bundles that require the same output path."""
-    return Failure(
+    return BundleOutputFailure(
         PUBLICATION_FAILURE,
         Diagnostic(
             ERROR,
@@ -6476,6 +6481,23 @@ def unpicked_choices(
     return None
 
 
+def entry_resolution_failure(
+    root: Path, reference: Reference, options: argparse.Namespace, failure: Failure
+) -> Failure:
+    """Return the menu for an unfinished entry or its surviving refusal."""
+    initial = unpicked_choices(root, reference, options)
+    if isinstance(failure, EntryChoiceRequest):
+        open_groups = (
+            () if initial is None else initial.diagnostic.required_groups or ()
+        )
+        return entry_choice_outcome(
+            root, reference, options, failure, initially_open=open_groups
+        )
+    if initial is not None:
+        return entry_choice_outcome(root, reference, options, initial, failure)
+    return failure
+
+
 def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> int:
     """One invocation, from its command line to the status its outcome returns."""
     if not arguments:
@@ -6545,34 +6567,21 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
     output = output_folder(options)
     try:
         first, built = bundle_graph(root, requested, options, mapping)
+        folder = run_folder(output, first.selection)
+        captured = captured_once(one.captured for one in (first, *built.values()))
+        hold_output_sources(root, captured, folder)
     except CaptureFailure:
         raise
     except Failure as failure:
-        reference = requested[0]
-        initial = unpicked_choices(root, reference, options)
-        if isinstance(failure, EntryChoiceRequest):
-            raise entry_choice_outcome(
-                root,
-                reference,
-                options,
-                failure,
-                initially_open=()
-                if initial is None
-                else initial.diagnostic.required_groups or (),
-            ) from failure
-        if initial is not None:
-            raise entry_choice_outcome(
-                root, reference, options, initial, failure
-            ) from failure
+        resolved = entry_resolution_failure(root, requested[0], options, failure)
+        if resolved is not failure:
+            raise resolved from failure
         raise
-    folder = run_folder(output, first.selection)
     single = {first.selection}
 
     def onward(target: BundleSelection) -> Mapping[BundleSelection, Hop]:
         return first.hops if target in single else built[target].hops
 
-    captured = captured_once(one.captured for one in (first, *built.values()))
-    hold_output_sources(root, captured, folder)
     if fault == SOURCE_CHANGED_FAULT:
         rewrite_sources(root, captured)
     recheck(root, captured)
@@ -6601,22 +6610,31 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
         if options.ledger
         else None
     )
-    publication(
-        bundles,
-        folder,
-        budgets(options),
-        reporter,
-        options.check,
-        fault == CLEANUP_FAULT,
-        [
-            *substituted(mapping, routes((first, *built.values()))),
-            *unused_pairs((first, *built.values()), mapping),
-            *unused_presets((first, *built.values())),
-        ],
-        ()
-        if ledger is None or options.check
-        else ((LEDGER_FILE, ledger), (DIGEST_FILE, digest(ledger.encode(ENCODING)))),
-    )
+    try:
+        publication(
+            bundles,
+            folder,
+            budgets(options),
+            reporter,
+            options.check,
+            fault == CLEANUP_FAULT,
+            [
+                *substituted(mapping, routes((first, *built.values()))),
+                *unused_pairs((first, *built.values()), mapping),
+                *unused_presets((first, *built.values())),
+            ],
+            ()
+            if ledger is None or options.check
+            else (
+                (LEDGER_FILE, ledger),
+                (DIGEST_FILE, digest(ledger.encode(ENCODING))),
+            ),
+        )
+    except BundleOutputFailure as failure:
+        resolved = entry_resolution_failure(root, requested[0], options, failure)
+        if resolved is not failure:
+            raise resolved from failure
+        raise
     if ledger is not None and options.check:
         publish_encoded(ledger, stdout)
     return SUCCESS
