@@ -65,20 +65,34 @@ def refused(edges: Mapping[str, Sequence[str]]) -> list[str] | None:
 
 
 def test_a_chain_of_exactly_the_limit_raises_nothing() -> None:
-    edges = {"entry.md": ["a"], "a": ["b"], "b": ["c"]}
+    edges = {"entry.md": ["a"], "a": ["b"], "b": ["c"], "c": ["d"], "d": ["e"]}
     assert codes(edges) == []
     assert refused(edges) is None
 
 
 def test_a_chain_past_the_limit_warns() -> None:
-    assert codes({"entry.md": ["a"], "a": ["b"], "b": ["c"], "c": ["d"]}) == [
-        DISPATCH_DEPTH
-    ]
+    edges = {
+        "entry.md": ["a"],
+        "a": ["b"],
+        "b": ["c"],
+        "c": ["d"],
+        "d": ["e"],
+        "e": ["f"],
+    }
+    assert codes(edges) == [DISPATCH_DEPTH]
 
 
 def test_a_cycle_longer_than_the_limit_is_refused() -> None:
-    edges = {"entry.md": ["a"], "a": ["b"], "b": ["c"], "c": ["d"], "d": ["a"]}
-    assert refused(edges) == ["entry.md", "a", "b", "c", "d", "a"]
+    edges = {
+        "entry.md": ["a"],
+        "a": ["b"],
+        "b": ["c"],
+        "c": ["d"],
+        "d": ["e"],
+        "e": ["f"],
+        "f": ["a"],
+    }
+    assert refused(edges) == ["entry.md", "a", "b", "c", "d", "e", "f", "a"]
 
 
 def test_a_dispatch_of_the_entry_is_refused() -> None:
@@ -147,7 +161,7 @@ def test_a_chain_returns_only_when_the_effective_selection_repeats() -> None:
 
 def test_distinct_selections_of_one_document_count_as_distinct_depth_hops() -> None:
     entry = selected("entry.md")
-    variants = [selected("task.md", str(at)) for at in range(4)]
+    variants = [selected("task.md", str(at)) for at in range(6)]
     edges = {entry: variants[:1]}
     edges.update((one, variants[at + 1 : at + 2]) for at, one in enumerate(variants))
     onward = selected_graph(edges)
@@ -161,7 +175,7 @@ def test_each_effective_entry_dispatch_keeps_its_own_first_warning_location() ->
     entry = selected("entry.md")
     checks = selected("task.md", "checks")
     draft = selected("task.md", "draft")
-    following = [selected(f"step{at}.md") for at in range(3)]
+    following = [selected(f"step{at}.md") for at in range(5)]
     edges = {checks: following[:1], draft: following[:1]}
     edges.update((one, following[at + 1 : at + 2]) for at, one in enumerate(following))
     first = {

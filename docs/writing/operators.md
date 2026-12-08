@@ -161,7 +161,7 @@ A [brief](../glossary.md#sources), a [pick token](../glossary.md#references) or 
 
 [Prose and graph links](../../fixtures/same-agent-links/prose-and-graph) holds publication and the ledger to the same-agent bundle rule.
 
-The design's [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Section composition](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#section-composition) state these rules, held by these [fixtures](../../fixtures/README.md):
+The design's [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/808962f6df0f795f17a79b8415613950c93e6c8f/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Section composition](https://github.com/m2ux/prosiform/blob/808962f6df0f795f17a79b8415613950c93e6c8f/artifacts/planning/2026-10-17-prosiform-v1/design.md#section-composition) state these rules, held by these [fixtures](../../fixtures/README.md):
 [a-deferral-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/deferral/a-deferral-mark-with-no-space-after-it-opens-an-ordinary-link),
 [a-dispatch-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/dispatch/a-dispatch-mark-with-no-space-after-it-opens-an-ordinary-link),
 [a-parallel-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/parallel-dispatch/a-parallel-mark-with-no-space-after-it-opens-an-ordinary-link),

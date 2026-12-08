@@ -36,7 +36,7 @@ flowchart LR
 
 *Figure 1. Two Paths to One Target Carry It Once.*
 
-Design rule: [Explicitly linked source structure](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#explicitly-linked-source-structure). Fixtures: [a second reference to one document](../../fixtures/traversal/a-second-reference-to-one-document), [a cycle of dependencies](../../fixtures/traversal/a-cycle-of-dependencies), [a link to another section of the same file](../../fixtures/self-reference/a-link-to-another-section-of-the-same-file).
+Design rule: [Explicitly linked source structure](https://github.com/m2ux/prosiform/blob/808962f6df0f795f17a79b8415613950c93e6c8f/artifacts/planning/2026-10-17-prosiform-v1/design.md#explicitly-linked-source-structure). Fixtures: [a second reference to one document](../../fixtures/traversal/a-second-reference-to-one-document), [a cycle of dependencies](../../fixtures/traversal/a-cycle-of-dependencies), [a link to another section of the same file](../../fixtures/self-reference/a-link-to-another-section-of-the-same-file).
 
 ## Consolidation
 
@@ -88,7 +88,7 @@ flowchart LR
 - **A title the file heading names is not emitted.**
   The [**file heading**](../glossary.md#selection-and-arrangement) stands in its place.
 
-Design rule: [Heading-only structural ancestors](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#heading-only-structural-ancestors). Fixtures: [an ancestor carries no body or sibling](../../fixtures/structural-ancestors/an-ancestor-carries-no-body-or-sibling), [a link to a heading-only ancestor](../../fixtures/ancestor-promotion/a-link-to-a-heading-only-ancestor), [a title the file heading already names](../../fixtures/structural-ancestors/a-title-the-file-heading-already-names).
+Design rule: [Heading-only structural ancestors](https://github.com/m2ux/prosiform/blob/808962f6df0f795f17a79b8415613950c93e6c8f/artifacts/planning/2026-10-17-prosiform-v1/design.md#heading-only-structural-ancestors). Fixtures: [an ancestor carries no body or sibling](../../fixtures/structural-ancestors/an-ancestor-carries-no-body-or-sibling), [a link to a heading-only ancestor](../../fixtures/ancestor-promotion/a-link-to-a-heading-only-ancestor), [a title the file heading already names](../../fixtures/structural-ancestors/a-title-the-file-heading-already-names).
 
 ## Boundaries
 

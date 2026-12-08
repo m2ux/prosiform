@@ -65,7 +65,7 @@ Each dispatched section states an action, a file under `actions/` and the value 
 
 The trace is held to the source: [`dispatch_walk()`](workflow.py) walks each state's steps in path order, following a dispatched section's own steps and the dispatches of the material each deferred composition a step reaches bundles, and the test asserts the corpus states that walk and no other. The bundle-set form writes a step's targets with `⇉`, and a set's with `⫽`, so `pf` bundles each target into a bundle of its own, and its step is its marks alone: `pf` publishes a `⇉` link to the target's bundle where it stands and a set as a `⫽ Dispatch Set` sub-section of `⇉` items, and the guide bare `pf` prints states what to do with each, so a sentence beside the marks would state the dispatch a second time and is a fault. The authored form writes the same steps as ordinary links to the same sections and the protocol as prose, so it publishes the entry's bundle alone and its prose is its only statement of the dispatch. The two forms therefore hold one statement of the dispatch each, and a pass rate's difference between them is what bundling adds.
 
-`dispatch-depth`, written in the `bundle-set` form alone, dispatches three hops below the session, the depth `pf` publishes with no `W_DISPATCH_DEPTH`. A sub-agent's own dispatch starts before it returns, so each hop is listed after the one that started it.
+`dispatch-depth`, written in the `bundle-set` form alone, dispatches three hops below the session with no `W_DISPATCH_DEPTH`. A sub-agent's own dispatch starts before it returns, so each hop is listed after the one that started it.
 
 | Workflow | Scenario | What it dispatches |
 | --- | --- | --- |

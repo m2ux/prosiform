@@ -1,0 +1,16 @@
+description = "A chain of five dispatches publishes one bundle for the entry and one for each target, with no depth warning."
+
+clauses = [
+  "Link classification and resource handling — Dispatched bundles",
+  "Link classification and resource handling — Dispatch links",
+  "Link classification and resource handling — Dispatch depth",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/guide.bundle.md", "expected/plan.bundle.md", "expected/publish.bundle.md", "expected/record.bundle.md", "expected/review.bundle.md", "expected/verify.bundle.md"]
+diagnostics = []

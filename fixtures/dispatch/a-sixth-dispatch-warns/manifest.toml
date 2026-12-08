@@ -1,0 +1,20 @@
+description = "A chain of six dispatches publishes every bundle and raises a depth warning naming the chain from the entry to the sixth hop."
+
+clauses = [
+  "Link classification and resource handling — Dispatch depth",
+  "Adversarial acceptance fixtures — Dispatch",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/archive.bundle.md", "expected/guide.bundle.md", "expected/plan.bundle.md", "expected/publish.bundle.md", "expected/record.bundle.md", "expected/review.bundle.md", "expected/verify.bundle.md"]
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_DISPATCH_DEPTH"
+reference = "plan.md"
+chain = ["guide.md", "plan.md", "review.md", "record.md", "publish.md", "verify.md", "archive.md"]

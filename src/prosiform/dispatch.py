@@ -105,7 +105,7 @@ TOGETHER = ""
 
 LINK_CLOSE = "link_close"
 
-LIMIT = 3
+LIMIT = 5
 
 DEPTH_REMEDY = (
     "bundle an intermediate target into the bundle that dispatches it, or "

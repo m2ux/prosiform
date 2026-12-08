@@ -112,7 +112,7 @@ flowchart TD
 
 [**Dispatch depth**](../glossary.md#references) counts `→`, `⇉` and `⫽` hops to generated bundles along one chain from the run's entry.
 
-- A chain reaching a fourth hop publishes with a warning. The limit is fixed.
+- A chain reaching a sixth hop publishes with a warning. The threshold is fixed at five.
 - A chain returning to a bundle already on it is a cycle. The run publishes nothing and names the chain. A link naming its own bundle closes the shortest cycle.
 - Neither the depth search nor the cycle search follows a target already on its chain, so the analysis ends on any graph.
 - A dispatched link naming a section of the document that writes it, by fragment alone or through that document's own path, publishes with a warning where it closes no cycle.
@@ -141,12 +141,12 @@ Every refusal below publishes nothing, in a dispatched bundle as in the entry's,
 | A dispatch stands in a heading emitted as text alone | `E_UNSUPPORTED_CONSTRUCT` | Write it in the body beneath |
 | A dispatched link has no text after its mark, as `[⇉ ](plan.md)` | `E_UNSUPPORTED_CONSTRUCT` | Write text after the mark and its space |
 | A dispatched bundle crosses a budget | `E_RESOURCE_LIMIT` | Dispatch less into it, or raise the budget |
-| A chain of generated bundles reaches a fourth hop | `W_DISPATCH_DEPTH` | Flatten the chain |
+| A chain of generated bundles reaches a sixth hop | `W_DISPATCH_DEPTH` | Flatten the chain |
 | A dispatch names a section of the document writing it and closes no cycle | `W_DISPATCH_SELF` | A warning; move the procedure out, or drop the operator |
 
 ## Contract
 
-The design's [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) states these rules, held by these [fixtures](../../fixtures/README.md):
+The design's [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/808962f6df0f795f17a79b8415613950c93e6c8f/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) states these rules, held by these [fixtures](../../fixtures/README.md):
 [a-dispatched-target-is-a-bundle-of-its-own](../../fixtures/dispatch/a-dispatched-target-is-a-bundle-of-its-own),
 [each-section-keeps-its-own-dispatch-link-inline](../../fixtures/dispatch/each-section-keeps-its-own-dispatch-link-inline),
 [several-joined-entries-each-dispatching](../../fixtures/dispatch/several-joined-entries-each-dispatching),
@@ -169,8 +169,8 @@ and [a-parallel-link-in-a-heading-of-a-set-of-one-publishes-as-a-dispatch](../..
 
 Other fixtures are [a-set-in-a-level-six-section-is-refused](../../fixtures/parallel-dispatch/a-set-in-a-level-six-section-is-refused),
 [a-chain-of-two-dispatches](../../fixtures/dispatch/a-chain-of-two-dispatches),
-[a-chain-of-three-dispatches](../../fixtures/dispatch/a-chain-of-three-dispatches),
-[a-fourth-dispatch-warns](../../fixtures/dispatch/a-fourth-dispatch-warns),
+[a-chain-of-five-dispatches](../../fixtures/dispatch/a-chain-of-five-dispatches),
+[a-sixth-dispatch-warns](../../fixtures/dispatch/a-sixth-dispatch-warns),
 [a-cycle-of-dispatches-is-refused](../../fixtures/dispatch/a-cycle-of-dispatches-is-refused),
 [a-dispatch-of-its-own-whole-document-is-a-cycle](../../fixtures/dispatch/a-dispatch-of-its-own-whole-document-is-a-cycle),
 [a-dispatch-of-a-section-of-its-own-document-by-fragment-warns](../../fixtures/dispatch/a-dispatch-of-a-section-of-its-own-document-by-fragment-warns),
