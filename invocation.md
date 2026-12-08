@@ -41,9 +41,9 @@ Flags are case-sensitive. `pf -h` and these tables agree, and `make invocation` 
 | `-h, --help` | usage, defaults and exit statuses |
 | `--presets DOC` | list one document's selectable presets as JSON; publish nothing |
 | `--verify FOLDER` | hold one published run folder to its ledger and report each source or bundle that differs; publish nothing |
-| `--pick ALTERNATIVE` | one alternative for each requested entry group; repeatable |
+| `--pick ALTERNATIVE` | one alternative for each open entry group; repeatable |
 
-A conformance run's fault is not an option. The run reads it from its environment, as the design's [Conformance faults](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section states.
+A conformance run's fault is not an option. The run reads it from its environment, as the design's [Conformance faults](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section states.
 
 The entry reference, `REF`, takes one of two forms:
 
@@ -65,7 +65,7 @@ The entry reference, `REF`, takes one of two forms:
 Four options are stated in full on the pages that own them:
 
 - **`--pick`.**
-  `--pick` answers a choice group the entry's title leaves open, and [Choices](docs/writing/choices.md#picks-at-the-entry) states which picks a run admits.
+  `--pick` answers an open choice group at the entry. [Choices](docs/writing/choices.md#picks-at-the-entry) states which picks a run admits.
 - **`-c`.**
   A check run holds every check a publishing run holds and writes no bundle, as [Bundles](docs/running/bundles.md#the-output-folder) states.
 - **`--ledger`.**
@@ -141,18 +141,18 @@ pf 'click Rules "rules.md" "checks"'
 - **A link taken from a bundle.**
   A link a bundle publishes names its target from the bundle's own folder, and `pf` resolves it from the working directory. [Operators](docs/writing/operators.md#what-each-mark-publishes) states what a published link names.
 
-A link whose title carries `?` leaves a choice open, as [Choices](docs/writing/choices.md#the-pick-token) states. The mode of the [kind router fixture](fixtures/deferral/the-pick-token-command-lists-the-kind-routers-alternatives/manifest.toml) publishes one. Run as published, the link lists the alternatives and exits `2`. Run with `--pick`, it bundles and exits `0`:
+An entry with an open choice group lists its alternatives and exits `5`. The [kind router fixture](fixtures/deferral/the-pick-token-command-lists-the-kind-routers-alternatives/manifest.toml) shows the same choice on a published link. The entry can be run by path and section, then rerun with a pick:
 
 ```text
 $ cd fixtures/deferral/the-pick-token-command-lists-the-kind-routers-alternatives/source
-$ pf '[Populate the body](work-kind.md#populate-body "?")'
+$ pf work-kind.md#populate-body
 I_CHOICE_REQUIRED: Give one --pick per required group.
   source: work-kind.md
   alternatives (pick one):
     initiative: States a goal and lists its epics.
     epic: Lists its tasks in a Work Breakdown table.
     task: One pull request's worth of work.
-$ pf '[Populate the body](work-kind.md#populate-body "?")' --pick epic
+$ pf work-kind.md#populate-body --pick epic
 ```
 
 ## Writing sources

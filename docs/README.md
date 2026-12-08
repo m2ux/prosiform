@@ -20,7 +20,7 @@ A topic groups pages that answer one question. The [writing instructions](../AGE
 - **Operator.**
   Runs `pf` and reads what comes back. Read [Getting Started](getting-started.md), then [Running](#topic-5-running) and [Operators](writing/operators.md).
 - **Implementer.**
-  Builds or changes a bundler. Read [Concepts](concepts.md) and [Internals](#topic-6-internals), then the [contract design](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md) and the [fixture corpus](../fixtures/README.md).
+  Builds or changes a bundler. Read [Concepts](concepts.md) and [Internals](#topic-6-internals), then the [contract design](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md) and the [fixture corpus](../fixtures/README.md).
 
 ```mermaid
 flowchart LR
@@ -100,7 +100,7 @@ Pages read by looking something up, on any path.
 | --- | --- |
 | [Glossary](glossary.md) | What does this term mean, and which page states its rules? |
 | [Fixture corpus](../fixtures/README.md) | What must a build do, stated as cases? |
-| [Contract design](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md) | What is the contract a build implements? |
+| [Contract design](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md) | What is the contract a build implements? |
 
 ## Maintaining
 

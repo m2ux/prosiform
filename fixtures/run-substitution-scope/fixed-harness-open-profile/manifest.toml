@@ -1,10 +1,10 @@
-description = "fixed harness open profile"
+description = "A pick supplies the open profile at an entry whose title fixes the harness."
 
 clauses = ["Conversion metadata — subst holds colon pairs", "Link classification and resource handling — The substitution mapping", "Presets — Stubs"]
 
 [invocation]
 cwd = "source"
-arguments = ["[Entry](entry.md \"codex, ?profile\")", "--pick", "fixture"]
+arguments = ["[Entry](entry.md \"codex\")", "--pick", "fixture"]
 
 [expected]
 exit_status = 0

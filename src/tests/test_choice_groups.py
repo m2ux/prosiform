@@ -98,9 +98,8 @@ def test_ordinary_presets_and_stubs_are_additive_without_supplying_a_choice() ->
     assert collect(((ORDINARY, "harness"), (STUB, "harness"))) == ()
     with pytest.raises(Unresolved) as caught:
         resolve(DECLARATIONS, read("small, offline, fixture"), RELEVANT, target=TARGET)
-    assert caught.value.diagnostic.code == "E_ALTERNATIVE_UNRESOLVED"
-    assert "group 'harness'" in caught.value.diagnostic.message
-    assert "group 'profile'" not in caught.value.diagnostic.message
+    assert caught.value.diagnostic.code == "I_CHOICE_REQUIRED"
+    assert caught.value.diagnostic.required_groups == ["harness"]
 
 
 def test_returned_presets_retain_ordinary_and_stub_key_matching() -> None:
@@ -138,8 +137,8 @@ def test_unnamed_group_has_no_textual_alias_and_can_coexist_with_named_unnamed()
             picks=("Fixture",),
             target=TARGET,
         )
-    assert "missing alternative for choice group" in caught.value.diagnostic.message
-    assert "group 'unnamed'" not in caught.value.diagnostic.message
+    assert caught.value.diagnostic.code == "I_CHOICE_REQUIRED"
+    assert caught.value.diagnostic.required_groups == [None]
 
 
 @pytest.mark.parametrize(
@@ -189,8 +188,9 @@ def test_distinct_complete_names_and_local_documents_do_not_share_membership() -
             frozenset({"harness"}),
             target="other.md",
         )
-    assert "Claude" in caught.value.diagnostic.message
-    assert caught.value.diagnostic.resolved == "other.md"
+    assert caught.value.diagnostic.code == "I_CHOICE_REQUIRED"
+    assert caught.value.diagnostic.source == "other.md"
+    assert caught.value.diagnostic.required_groups == ["harness"]
 
 
 @pytest.mark.parametrize(
@@ -269,7 +269,6 @@ def test_selector_failures_name_the_target_and_writing_location(
         ("?", ("Codex", "Codex"), "duplicate pick 'Codex'"),
         ("codex,?profile", ("Claude",), "is not requested"),
         ("codex,fixture", ("Codex",), "is not requested"),
-        ("?harness", ("Fixture",), "is not requested"),
     ],
 )
 def test_wrong_picks_preempt_missing_group_reports(
@@ -323,19 +322,13 @@ def test_selector_refusal_returns_its_token_and_reason(
     assert caught.value.diagnostic.code == "E_INVALID_USAGE"
 
 
-def test_missing_groups_follow_declaration_order_with_own_remedies() -> None:
+def test_unanswered_entry_groups_follow_declaration_order() -> None:
     with pytest.raises(Unresolved) as caught:
         resolve(DECLARATIONS, read("?harness"), RELEVANT, target=TARGET)
     diagnostic = caught.value.diagnostic
-    assert diagnostic.code == "E_ALTERNATIVE_UNRESOLVED"
+    assert diagnostic.code == "I_CHOICE_REQUIRED"
     assert diagnostic.source == TARGET
-    assert diagnostic.message.index("harness") < diagnostic.message.index("profile")
-    assert diagnostic.remedy is not None
-    harness, profile = diagnostic.remedy.splitlines()
-    assert "--pick" in harness and "harness" in harness
-    assert "in the title" in profile and "profile" in profile
-    assert "Codex: Run Codex; Claude: Run Claude" in diagnostic.message
-    assert "Fixture: Use fixtures; Production: Use production" in diagnostic.message
+    assert diagnostic.required_groups == ["harness", "profile"]
 
 
 def test_conflicts_aggregate_even_for_irrelevant_groups() -> None:

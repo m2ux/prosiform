@@ -1,0 +1,16 @@
+description = "An untitled link entry discloses its open run-scoped choice before resolving a withheld target supplied by that choice."
+
+clauses = ["Local choice groups", "Exit status and JSON diagnostics — 5, entry choices required"]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "[Choose](workflow.md)"]
+
+[expected]
+exit_status = 5
+
+[[expected.diagnostics]]
+severity = "info"
+code = "I_CHOICE_REQUIRED"
+source = "workflow.md"
+required_groups = ["harness"]

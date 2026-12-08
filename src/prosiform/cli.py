@@ -448,7 +448,7 @@ Usage:
   more bundles.
 
   pf -o <folder> '<link>' [--pick <alternative>]...
-  pf -o <folder> <document>[#<section>]
+  pf -o <folder> <document>[#<section>] [--pick <alternative>]...
 
   -o <folder>            folder the run's bundles are written into, made if
                          absent; default: the working directory
@@ -456,15 +456,15 @@ Usage:
                          or a Mermaid click or class diagram link line
   <document>             one document, or document#section, named from the
                          working directory
-  --pick <alternative>   one member of a requested group; repeat for each
-                         open group in the entry's title
+  --pick <alternative>   one member of an open choice group; repeat for each
+                         required group at the entry
 
 Bundling a link:
 
   Run pf on a link in a bundle as written, quoted as one argument, from
-  the folder that bundle is in, never on a ⇉ or ⫽ link. When its title
-  carries ? or ?group, add one --pick naming the alternative that fits
-  each requested group if you know it, or when pf lists the groups:
+  the folder that bundle is in, never on a ⇉ or ⫽ link. Give one --pick
+  for each required group if you know the alternatives, or when pf
+  lists the groups:
 
     pf -o out '[¬ Review](modes/review.md#review "checks, final draft")'
     pf -o out 'click Intake "activities/intake.md" "?"' --pick Epic
@@ -1022,7 +1022,7 @@ def local_choices(
     entries: Collection[Reference],
     grouped: bool = True,
     substitution: Substitution = UNSUBSTITUTED,
-    mode: ChoiceMode = "entry",
+    mode: ChoiceMode = "include",
     picks: Sequence[str] = (),
 ) -> ChoiceResolution:
     """Resolve one local scope through `choice_groups.resolve` and `routed`.
@@ -1494,7 +1494,7 @@ def parser() -> Parser:
         metavar="ALTERNATIVE",
         action="append",
         default=[],
-        help="one alternative for each requested entry group; repeatable",
+        help="one alternative for each open entry group; repeatable",
     )
     return grammar
 
@@ -1530,8 +1530,8 @@ def entry(text: str, pick: Sequence[str] | None) -> Reference:
 
     `entry.published` reads an authored link, `tags.read` reads its
     title and `closure.resolve` owns destination normalization. A tag
-    `profile.marked_tag` rejects is invalid usage. Picks require selector
-    requests and remain separate until `traverse` validates them against
+    `profile.marked_tag` rejects is invalid usage. Picks remain separate
+    until `traverse` validates them against
     the entry's loaded metadata. An external entry is refused as outside the source
     root. `execute` owns selection of the invocation root.
     """
@@ -1549,13 +1549,6 @@ def entry(text: str, pick: Sequence[str] | None) -> Reference:
             f"states operator marks, and a title names presets alone",
             reference=text,
         )
-    if pick:
-        if not picks(tags):
-            raise usage_failure(
-                f"--pick names the alternative for an entry whose title carries "
-                f"{PICK!r}, and the entry {text!r} carries none",
-                reference=text,
-            )
     if link is not None:
         text = link.destination
     try:
@@ -3094,16 +3087,21 @@ def staked(
             (one, one.choice_group) for one in conversion.presets
         )
     ):
-        local_choices(
-            entry.path,
-            conversion,
-            tokens,
-            [entry],
-            [entry],
-            substitution=substitution,
-            mode=mode,
-            picks=entry.entry_picks,
-        )
+        try:
+            local_choices(
+                entry.path,
+                conversion,
+                tokens,
+                [entry],
+                [entry],
+                substitution=substitution,
+                mode=mode,
+                picks=entry.entry_picks,
+            )
+        except ChoiceFailure as failure:
+            if conflict is not None and failure.diagnostic.code == CHOICE_REQUIRED:
+                raise conflict from failure
+            raise
     if conflict is not None:
         raise conflict
     return substitution.stubbed(
@@ -3180,7 +3178,9 @@ def choice_context(
     selector tokens excluded and withheld request validation disabled.
 
     `mode` gives discovery its responsibility. Entry and dispatch keep current
-    build failures; deferral retains known valid target references when a
+    build failures; when entry discovery encounters a missing target it
+    retains the failure until the caller resolves applicable presets.
+    Deferral retains known valid target references when a
     future body or resource boundary ends exploration. Its target metadata,
     captured input and initial fragment are authoritative before exploration.
     Captured-input integrity failures propagate in every mode. Local target
@@ -3251,7 +3251,10 @@ def choice_context(
             and failure.diagnostic.location is not None
             and failure.diagnostic.location.file == reference.path
         )
-        if (local_group or local_union) or (
+        missing_entry_target = (
+            mode == "entry" and failure.diagnostic.code == TARGET_NOT_FOUND
+        )
+        if (local_group or local_union or missing_entry_target) or (
             mode != "defer" and isinstance(failure, (ChoiceFailure, PresetDisagreement))
         ):
             pending = failure
@@ -3454,7 +3457,11 @@ def traverse(
         if not entered_choices:
             normalized: list[Reference] = []
             for one in requested:
-                if not picks(one.tags) and not one.entry_picks:
+                if not (entry_owned and validate_withheld) or not (
+                    read[one.path].conversion.alternatives
+                    or picks(one.tags)
+                    or one.entry_picks
+                ):
                     normalized.append(one)
                     continue
                 context = choice_context(
@@ -3476,6 +3483,7 @@ def traverse(
                     context.references,
                     [one],
                     substitution=substitution,
+                    mode="entry",
                     picks=one.entry_picks,
                 )
                 if context.pending is not None:

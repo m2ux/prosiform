@@ -174,7 +174,7 @@ The [project-lifecycle example](../../example/project-lifecycle/README.md) and t
 
 ## Contract
 
-The design states these rules in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Presets](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets). Fixtures under [`fixtures/mock`](../../fixtures/mock), [`fixtures/run-substitution-scope`](../../fixtures/run-substitution-scope) and [`fixtures/run-substitution-refusals`](../../fixtures/run-substitution-refusals) hold a build to them, among them:
+The design states these rules in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Presets](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets). Fixtures under [`fixtures/mock`](../../fixtures/mock), [`fixtures/run-substitution-scope`](../../fixtures/run-substitution-scope) and [`fixtures/run-substitution-refusals`](../../fixtures/run-substitution-refusals) hold a build to them, among them:
 [a-substitute-resolves-from-its-keys-folder](../../fixtures/inclusion/a-substitute-resolves-from-its-keys-folder),
 [a-fragment-key-redirects-one-section](../../fixtures/mock/a-fragment-key-redirects-one-section),
 [a-document-key-and-a-section-key-together](../../fixtures/mock/a-document-key-and-a-section-key-together),

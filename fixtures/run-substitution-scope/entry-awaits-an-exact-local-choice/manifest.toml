@@ -1,4 +1,4 @@
-description = "An effective exact local choice is required above a whole-document run mapping."
+description = "An entry asks for an exact document-scoped choice above a whole-document run mapping."
 
 clauses = ["Local choice groups", "Link classification and resource handling — The substitution mapping"]
 
@@ -7,9 +7,10 @@ cwd = "source"
 arguments = ["[Entry](entry.md \"fixture\")"]
 
 [expected]
-exit_status = 2
+exit_status = 5
 
 [[expected.diagnostics]]
-severity = "error"
-code = "E_ALTERNATIVE_UNRESOLVED"
-message_contains = ["detail"]
+severity = "info"
+code = "I_CHOICE_REQUIRED"
+source = "entry.md"
+required_groups = ["detail"]

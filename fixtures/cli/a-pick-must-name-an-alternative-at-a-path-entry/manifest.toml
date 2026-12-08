@@ -1,7 +1,8 @@
-description = "A --pick beside a link entry whose title carries no ? fails with E_INVALID_USAGE without publication: a fixed title is a pick its author made."
+description = "A CLI pick naming an ordinary preset at a plain entry path is invalid usage."
 
 clauses = [
   "Link entries — The pick",
+  "Link entries — A plain path",
   "CLI contract — --pick ALTERNATIVE",
   "Presets — The agent's pick",
   "Exit status and JSON diagnostics — 2, invalid CLI usage or option combination",
@@ -9,7 +10,7 @@ clauses = [
 
 [invocation]
 cwd = "source"
-arguments = ["[Release Checks](guide.md \"Checks\")", "--pick", "Checks"]
+arguments = ["guide.md", "--pick", "Checks"]
 
 [expected]
 exit_status = 2
@@ -17,4 +18,4 @@ exit_status = 2
 [[expected.diagnostics]]
 severity = "error"
 code = "E_INVALID_USAGE"
-message_contains = ["--pick", "guide.md"]
+message_contains = ["invalid pick 'Checks'"]

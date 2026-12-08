@@ -314,20 +314,20 @@ def test_a_bare_command_prints_the_guide(tmp_path: Path) -> None:
 def test_the_guide_states_each_rule_an_agent_follows_a_bundle_by() -> None:
     for rule in (
         "pf -o <folder> '<link>' [--pick <alternative>]...",
-        "pf -o <folder> <document>[#<section>]",
+        "pf -o <folder> <document>[#<section>] [--pick <alternative>]...",
         "-o <folder> folder the run's bundles are written into",
         "<link> a link as a bundle publishes it: a Markdown link, "
         "or a Mermaid click or class diagram link line",
         "<document> one document, or document#section, "
         "named from the working directory",
-        "--pick <alternative> one member of a requested group; repeat for each "
-        "open group in the entry's title",
+        "--pick <alternative> one member of an open choice group; repeat for each "
+        "required group at the entry",
         "1 a failure stopped the run: report its diagnostics and go no further",
         "2 invalid usage or option combination",
         "Run pf on a link in a bundle as written, quoted as one argument, "
         "from the folder that bundle is in, never on a ⇉ or ⫽ link.",
-        "When its title carries ? or ?group, add one --pick naming the alternative "
-        "that fits each requested group if you know it, or when pf lists the groups",
+        "Give one --pick for each required group if you know the alternatives, "
+        "or when pf lists the groups",
         "\u21b3 names a section to inline",
         "keep it in context",
         "Do not open its source yourself: read the bundle pf writes.",
@@ -1424,38 +1424,26 @@ def test_a_document_with_no_alternative_in_force_is_refused(
     unresolved_of(invoke("-d", "json", "guide.md", cwd=kinds))
 
 
-@pytest.mark.parametrize(
-    ("entry", "named"),
-    [
-        ("work-kind.md", '[Body](work-kind.md "epic")'),
-        ("guide.md", "guide.md"),
-    ],
-)
-def test_an_entry_carrying_no_pick_token_is_refused_with_a_remedy_the_run_accepts(
-    kinds: Path, entry: str, named: str
+def test_a_reached_document_needs_its_alternative_in_the_link_title(
+    kinds: Path,
 ) -> None:
-    """The remedy names the alternative in the links reaching the document.
-
-    `--pick` beside such an entry is invalid usage, so the remedy does
-    not name it, and the run bundles once the links name the alternative.
-    """
     written(
         kinds,
         "guide.md",
         DECLARED + "# Guide\n\n## Plan\n\nPopulate [the body](work-kind.md).\n",
     )
-    diagnostic = unresolved_of(invoke("-d", "json", entry, cwd=kinds))
+    diagnostic = unresolved_of(invoke("-d", "json", "guide.md", cwd=kinds))
     assert diagnostic["remedy"] == (
         "Select one alternative for choice group "
         "(Epic: Lists its tasks.; Task: One pull request.) in the title."
     )
-    assert invoke(entry, "--pick", "epic", cwd=kinds).status == USAGE_FAILURE
+    assert invoke("guide.md", "--pick", "epic", cwd=kinds).status == USAGE_FAILURE
     written(
         kinds,
         "guide.md",
         DECLARED + '# Guide\n\n## Plan\n\nPopulate [the body](work-kind.md "epic").\n',
     )
-    run = invoke(named, cwd=kinds)
+    run = invoke("guide.md", cwd=kinds)
     assert run.status == SUCCESS, run.stderr
     assert "# Epic-Body" in run.bundle
 

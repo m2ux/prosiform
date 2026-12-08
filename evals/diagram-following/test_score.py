@@ -1558,8 +1558,8 @@ def test_picked_run_profile_relevance_matches_the_cli(tmp_path: Path, key: str) 
         ({"?component", "?test"}, ("missing", "small"), 2, "E_INVALID_USAGE"),
         ({"alpha", "?test"}, ("alpha", "small"), 2, "E_INVALID_USAGE"),
         ({"alpha", "?missing"}, ("small",), 2, "E_INVALID_USAGE"),
-        ({"?component"}, ("alpha",), 2, "E_ALTERNATIVE_UNRESOLVED"),
-        (set(), ("alpha", "small"), 2, "E_INVALID_USAGE"),
+        ({"?component"}, ("alpha",), 5, "I_CHOICE_REQUIRED"),
+        (set(), ("alpha", "small"), 0, None),
     ],
 )
 def test_named_and_repeated_picks_match_actual_cli_selection(

@@ -1,0 +1,16 @@
+description = "A selected section needs a choice from its layout-only group even when it writes no routed link."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md#body)"]
+
+[expected]
+exit_status = 5
+
+[[expected.diagnostics]]
+severity = "info"
+code = "I_CHOICE_REQUIRED"
+source = "workflow.md"
+required_groups = ["layout-axis"]
