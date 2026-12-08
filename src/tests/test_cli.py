@@ -1687,6 +1687,41 @@ def test_a_first_run_pick_bundles_the_named_alternative(
     assert f"# {body}" in run.bundle
 
 
+def test_entry_choices_exclude_an_alternative_conflicting_with_a_fixed_preset(
+    root: Path,
+) -> None:
+    written(
+        root,
+        "entry.md",
+        """---
+prosiform:
+  fixed:
+    subst: {pairs: [{body.md: shared.md}]}
+  alpha:
+    choice: {group: profile, states: Use alpha.}
+    subst: {pairs: [{body.md: alpha.md}]}
+  beta:
+    choice: {group: profile, states: Use beta.}
+    subst: {pairs: [{body.md: shared.md}]}
+---
+# Entry
+
+Follow [Body](body.md).
+""",
+    )
+    written(root, "shared.md", DECLARED + "# Shared\n")
+    entry = '[Entry](entry.md "fixed")'
+    prompt = invoke("-d", "json", entry, cwd=root)
+    assert prompt.status == PICKS_REQUIRED, prompt.stderr
+    [diagnostic] = prompt.diagnostics()
+    assert diagnostic["presets"]["groups"] == [
+        {"name": "profile", "alternatives": [{"name": "beta", "choice": "Use beta."}]}
+    ]
+    run = invoke(entry, "--pick", "beta", cwd=root)
+    assert run.status == SUCCESS, run.stderr
+    assert "# Shared" in run.bundle
+
+
 @pytest.mark.parametrize("pick", ["bogus", "checks"])
 def test_a_pick_naming_no_alternative_is_invalid_usage(kinds: Path, pick: str) -> None:
     """The entry still carries `?`, so the rerun names another pick."""

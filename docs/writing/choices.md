@@ -148,7 +148,8 @@ The run checks an entry's choices in a fixed order, and the first fault found en
 
 Steps 1 and 2 report one fault each. Step 3 reports conflicts between selections. An entry whose choices can be answered by picks lists the groups it needs.
 
-A conflict between fixed presets is reported before the choice prompt. A missing link target can wait for a pick if an open alternative can route that link.
+A choice prompt lists alternatives that agree with the fixed and picked presets. The run reports a conflict if any required group has no compatible alternative.
+A reference error can wait for a pick if an open alternative changes the dependency traversal that produces it.
 
 ### A picking dispatch
 

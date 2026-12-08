@@ -65,6 +65,7 @@ from prosiform.choice_groups import Mode as ChoiceMode
 from prosiform.choice_groups import Resolution as ChoiceResolution
 from prosiform.choice_groups import SelectorRefusal
 from prosiform.choice_groups import Unresolved as UnresolvedChoice
+from prosiform.choice_groups import available as available_choices
 from prosiform.choice_groups import collect as choice_groups
 from prosiform.choice_groups import resolve as resolve_choices
 from prosiform.closure import (
@@ -1014,6 +1015,43 @@ def routed(
     return False
 
 
+def compatible_entry_options(
+    conversion: Conversion,
+    reference: Reference,
+    picks: Sequence[str],
+    diagnostic: Diagnostic,
+) -> Diagnostic:
+    """List open alternatives that `agreed` admits with the fixed selection."""
+    selected = reference.tags | frozenset(value.strip().casefold() for value in picks)
+    agreed(conversion, selected, reference)
+    declarations = [(preset, preset.choice_group) for preset in conversion.presets]
+    excluded: set[str] = set()
+    for axis in choice_groups(declarations):
+        if axis.name not in (diagnostic.required_groups or ()):
+            continue
+        conflict: PresetDisagreement | None = None
+        for option in axis.alternatives:
+            try:
+                agreed(conversion, selected | {option.selector}, reference)
+            except PresetDisagreement as failure:
+                conflict = conflict or failure
+                excluded.add(option.selector)
+        if conflict is not None and all(
+            option.selector in excluded for option in axis.alternatives
+        ):
+            raise conflict
+    return replace(
+        diagnostic,
+        presets=available_choices(
+            [
+                (preset, name)
+                for preset, name in declarations
+                if preset.selector not in excluded
+            ]
+        ),
+    )
+
+
 def local_choices(
     path: str,
     conversion: Conversion,
@@ -1058,12 +1096,12 @@ def local_choices(
         )
     except UnresolvedChoice as refused:
         if refused.diagnostic.code == CHOICE_REQUIRED:
-            agreed(
-                conversion,
-                reference.tags | frozenset(value.strip().casefold() for value in picks),
-                reference,
-            )
-            raise ChoiceFailure(refused, refused.diagnostic) from refused
+            raise ChoiceFailure(
+                refused,
+                compatible_entry_options(
+                    conversion, reference, picks, refused.diagnostic
+                ),
+            ) from refused
         raise ChoiceFailure(
             refused,
             replace(
@@ -3015,25 +3053,25 @@ def entry_pairs(
     return pairs
 
 
-def prospective_run_entry(entry: Reference, conversion: Conversion) -> Reference:
-    """Bind valid picks within each run-affecting group for entry-map discovery.
+def prospective_entry(entry: Reference, conversion: Conversion) -> Reference:
+    """Bind syntactically valid picks within each group for entry discovery.
 
-    Each such group is relevant at the entry independently of its consumed
-    links. `choice_groups.resolve` validates its projected requests and picks;
-    a refused projection contributes no name. The complete selection still
-    resolves against the resulting map in `local_choices`, which owns all
-    selector, pick and cardinality diagnostics. Independent projections keep
-    a missing group from hiding another group's selected run binding.
+    `choice_groups.resolve` validates each projected pick and its requests.
+    An unanswered group or a refused projection contributes no name.
+    `local_choices` owns validation against the discovered selection.
     """
     if not entry.entry_picks:
         return entry
     tags = entry.tags
     for axis in choice_groups((one, one.choice_group) for one in conversion.presets):
-        if not any(one.subst_scope == "run" for one in axis.alternatives):
-            continue
-        alternatives = frozenset(
-            one.name.strip().casefold() for one in axis.alternatives
+        alternatives = frozenset(one.selector for one in axis.alternatives)
+        values = tuple(
+            value
+            for value in entry.entry_picks
+            if value.strip().casefold() in alternatives
         )
+        if not values:
+            continue
         selectors = frozenset(
             tag
             for tag in entry.tags
@@ -3045,15 +3083,11 @@ def prospective_run_entry(entry: Reference, conversion: Conversion) -> Reference
                 tag_names(entry.tags) | selectors,
                 frozenset({axis.name}),
                 target=entry.path,
-                picks=tuple(
-                    value
-                    for value in entry.entry_picks
-                    if value.strip().casefold() in alternatives
-                ),
+                picks=values,
             )
         except UnresolvedChoice:
             continue
-        tags |= frozenset(one.name.strip().casefold() for one in resolution.presets)
+        tags |= frozenset(one.selector for one in resolution.presets)
     return replace(entry, tags=tags)
 
 
@@ -3069,7 +3103,7 @@ def staked(
 
     An inherited mapping stays fixed across child builds. Entry selection
     resolves before the caller retains the captured mapping.
-    `prospective_run_entry` supplies picked run bindings for relevance.
+    `prospective_entry` supplies picked bindings for discovery.
     `local_choices` validates requests, picks and cardinality before a
     run-layer conflict is reported. `mode` supplies the caller's selection context.
     """
@@ -3080,7 +3114,7 @@ def staked(
     configuration: dict[tuple[str, str | None], Governed] = {}
     conflict: PresetDisagreement | None = None
     try:
-        candidate = prospective_run_entry(entry, conversion)
+        candidate = prospective_entry(entry, conversion)
         trial = entry_pairs(candidate, conversion, True)
         configuration = entry_pairs(candidate, conversion, False)
     except PresetDisagreement as failure:
@@ -3164,60 +3198,79 @@ class ChoiceContext:
     pending: Failure | None = None
 
 
-def can_route_missing_target(
-    diagnostic: Diagnostic,
-    entry: Reference,
-    conversion: Conversion,
-    substitution: Substitution,
-    groups: Sequence[str | None],
-) -> bool:
-    """Whether an unanswered entry choice can route the failed source link.
+def choice_discovery_entry(reference: Reference, conversion: Conversion) -> Reference:
+    """The prospective entry as a source root for choice discovery."""
+    selected = prospective_entry(reference, conversion)
+    return replace(
+        selected,
+        tags=tag_names(selected.tags),
+        entry_picks=(),
+        choices=None,
+        origin=None,
+        chain=(identity(reference),),
+        composes=False,
+        defers=False,
+    )
 
-    Compare the destination with and without a candidate using
-    `Substitution.redirect` and its normal layer precedence. A candidate's
-    pairs must agree with the fixed pairs in its own layer.
+
+def choice_can_clear_failure(
+    root: Path,
+    reference: Reference,
+    opened: Opened,
+    declarations: Declarations,
+    substitution: Substitution,
+    run: frozenset[str],
+    limits: Limits,
+    pending: Diagnostic,
+    choices: Diagnostic,
+) -> bool:
+    """Whether an open alternative changes the provisional dependency failure.
+
+    `traverse` applies each available routing or layout choice under its own
+    entry map. A choice that reaches a different failure can require a further
+    pick. Integrity failures remain authoritative during exploration.
     """
-    if diagnostic.source is None or diagnostic.reference is None:
-        return False
-    writer = located(diagnostic.source).file
-    target = named(writer, diagnostic.reference)
-    if target is None:
-        return False
-    mapping = substitution.unrecorded().writing(writer)
-    tags = entry.tags | frozenset(pick.strip().casefold() for pick in entry.entry_picks)
-    fixed = {
-        subst_identity(pair): subst_reference(pair)
-        for preset in matching_presets(conversion, tags)
-        if preset.subst_scope == "document"
-        for pair in preset.substs
+    available = {
+        option["name"]
+        for group in (choices.presets or {}).get("groups", [])
+        if group["name"] in (choices.required_groups or ())
+        for option in group["alternatives"]
     }
-    local = {key: pair.substitute for key, pair in defaults(conversion).items()} | fixed
-    if writer == entry.path:
-        mapping = mapping.governed(
-            {**mapping.documents, writer: local}, mapping.contributions
-        )
-    original = identity(mapping.redirect(target))
+    conversion = opened.source.conversion
+    entry = choice_discovery_entry(reference, conversion)
+    if conversion.run_entry:
+        substitution = replace(substitution, entry=None, stubs={}, configuration={})
     for option in conversion.alternatives:
-        run_scoped = option.subst_scope == "run"
-        if option.choice_group not in groups or (
-            not run_scoped and writer != entry.path
+        if option.name not in available or (
+            not option.substs and option.membership is None
         ):
             continue
-        pairs = {subst_identity(pair): subst_reference(pair) for pair in option.substs}
-        held = mapping.configuration if run_scoped else fixed
-        if any(
-            key in held and identity(held[key]) != identity(value)
-            for key, value in pairs.items()
-        ):
-            continue
-        candidate = (
-            replace(mapping, configuration={**mapping.configuration, **pairs})
-            if run_scoped
-            else mapping.governed(
-                {**mapping.documents, writer: local | pairs}, mapping.contributions
+        candidate = replace(entry, tags=entry.tags | {option.selector})
+        try:
+            traverse(
+                root,
+                [candidate],
+                limits,
+                declarations,
+                substitution,
+                run | run_names(candidate),
+                validate_withheld=False,
+                captured_entry=(entry.path, opened),
+                entry_owned=conversion.run_entry,
             )
-        )
-        if identity(candidate.redirect(target)) != original:
+        except CaptureFailure:
+            raise
+        except Crossed:
+            continue
+        except Failure as failure:
+            reported = failure.diagnostic
+            if reported != pending and (
+                pending.source is None
+                or (reported.source, reported.reference)
+                != (pending.source, pending.reference)
+            ):
+                return True
+        else:
             return True
     return False
 
@@ -3240,16 +3293,17 @@ def choice_context(
     selector refusals before discovery. Otherwise `traverse` discovers with
     selector tokens excluded and withheld request validation disabled.
 
-    `mode` gives discovery its responsibility. Entry and dispatch keep current
-    build failures. Entry discovery records a missing target for the caller
-    to check against the open choices.
+    `mode` gives discovery its responsibility. Entry discovery records a
+    provisional link failure for `choice_can_clear_failure`. Dispatch validates
+    its current build.
     Deferral retains known valid target references when a
     future body or resource boundary ends exploration. Its target metadata,
     captured input and initial fragment are authoritative before exploration.
     Captured-input integrity failures propagate in every mode. Local target
     group and union failures remain pending until authored requests, picks and
     cardinality are validated by the caller. `limits` supplies caller ceilings,
-    and `traverse.load` owns captured-entry reuse. Discovery chooses no member.
+    and `traverse.load` owns captured-entry reuse. `prospective_entry` binds
+    supplied picks during discovery.
     """
     direct = replace(reference, composes=False)
     if mode != "defer":
@@ -3274,16 +3328,7 @@ def choice_context(
     else:
         if all(one.selected is not None or one.requested for one in proof.groups):
             return ChoiceContext((direct,))
-    entry = replace(
-        reference,
-        tags=tag_names(reference.tags),
-        entry_picks=(),
-        choices=None,
-        origin=None,
-        chain=(identity(reference),),
-        composes=False,
-        defers=False,
-    )
+    entry = choice_discovery_entry(reference, source.conversion)
     discovered: list[Reference] = []
     pending: Failure | None = None
     try:
@@ -3293,7 +3338,7 @@ def choice_context(
             limits,
             declarations,
             substitution,
-            run,
+            run | run_names(entry) if mode == "entry" else run,
             validate_withheld=False,
             discovery=discovered,
             captured_entry=(reference.path, Opened(source, capture.size, capture)),
@@ -3314,10 +3359,11 @@ def choice_context(
             and failure.diagnostic.location is not None
             and failure.diagnostic.location.file == reference.path
         )
-        missing_entry_target = (
-            mode == "entry" and failure.diagnostic.code == TARGET_NOT_FOUND
+        entry_link_failure = mode == "entry" and failure.diagnostic.code in (
+            TARGET_NOT_FOUND,
+            UNSUPPORTED_CONSTRUCT,
         )
-        if (local_group or local_union or missing_entry_target) or (
+        if (local_group or local_union or entry_link_failure) or (
             mode != "defer" and isinstance(failure, (ChoiceFailure, PresetDisagreement))
         ):
             pending = failure
@@ -3527,11 +3573,13 @@ def traverse(
                 ):
                     normalized.append(one)
                     continue
+                capture = captured[one.path]
+                source = read[one.path]
                 context = choice_context(
                     root,
-                    read[one.path],
+                    source,
                     parsed[one.path],
-                    captured[one.path],
+                    capture,
                     one,
                     declarations,
                     substitution,
@@ -3539,11 +3587,10 @@ def traverse(
                     limits,
                     "entry",
                 )
-                conversion = read[one.path].conversion
                 try:
                     choices = local_choices(
                         one.path,
-                        conversion,
+                        source.conversion,
                         parsed[one.path],
                         context.references,
                         [one],
@@ -3560,15 +3607,16 @@ def traverse(
                         if (
                             isinstance(pending, PresetDisagreement)
                             and pending.diagnostic.chain == one.chain
-                        ) or (
-                            pending.diagnostic.code == TARGET_NOT_FOUND
-                            and not can_route_missing_target(
-                                pending.diagnostic,
-                                one,
-                                conversion,
-                                substitution,
-                                failure.diagnostic.required_groups or (),
-                            )
+                        ) or not choice_can_clear_failure(
+                            root,
+                            one,
+                            Opened(source, capture.size, capture),
+                            declarations,
+                            substitution,
+                            run,
+                            limits,
+                            pending.diagnostic,
+                            failure.diagnostic,
                         ):
                             raise pending from failure
                     raise

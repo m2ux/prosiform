@@ -1,0 +1,16 @@
+description = "The entry reports an operated link when every alternative leaves it without a declaring target."
+
+clauses = ["Local choice groups", "Link classification and resource handling — A withheld link's target"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_UNSUPPORTED_CONSTRUCT"
+reference = "profile.md"
+source = "entry.md:12"
