@@ -408,7 +408,10 @@ def content(
 
 def visible(inline: Token) -> str:
     """The text an inline token shows, which is what its fragment comes from."""
-    return "".join(shown(child) for child in inline.children or [])
+    return "".join(
+        child.content if child.type == CODE_INLINE else shown(child)
+        for child in inline.children or []
+    )
 
 
 def shown(child: Token) -> str:

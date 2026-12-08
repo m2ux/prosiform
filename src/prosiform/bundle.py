@@ -582,7 +582,13 @@ def rewrite(
                 )
                 for at, (one, opening, tags) in enumerate(found)
             ]
-            written[start:end] = rewritten(written[start:end], inline, targets, defined)
+            written[start:end] = rewritten(
+                written[start:end],
+                inline,
+                targets,
+                defined,
+                heading=id(inline) in titles,
+            )
     for region in selected:
         here = served.get((path, (region.map or (0, 0))[0], placing), {})
         for fence in within(tokens, [region]):

@@ -171,11 +171,12 @@ def code_span(state: StateInline, silent: bool) -> bool:
 
     The CommonMark rule owns delimiter matching and display text. Reference
     parsing needs the authored body because it distinguishes line breaks.
+    A span in a link label remains literal as a link cannot contain a link.
     """
     start = state.pos
     count = len(state.tokens)
     matched = backtick(state, silent)
-    if matched and not silent and len(state.tokens) > count:
+    if matched and not silent and not state.linkLevel and len(state.tokens) > count:
         token = state.tokens[-1]
         width = len(token.markup)
         body = state.src[start + width : state.pos - width]

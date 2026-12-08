@@ -43,7 +43,7 @@ Flags are case-sensitive. `pf -h` and these tables agree, and `make invocation` 
 | `--verify FOLDER` | hold one published run folder to its ledger and report each source or bundle that differs; publish nothing |
 | `--pick ALTERNATIVE` | one alternative for each open entry group; repeatable |
 
-A conformance run's fault is not an option. The run reads it from its environment, as the design's [Conformance faults](https://github.com/m2ux/prosiform/blob/d505142ce07d5f4cf08b15b15c2c5104f0340147/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section states.
+A conformance run's fault is not an option. The run reads it from its environment, as the design's [Conformance faults](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section states.
 
 The entry reference, `REF`, takes one of two forms:
 

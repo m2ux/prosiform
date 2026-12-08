@@ -1,4 +1,4 @@
-description = "A shortcut reference in a code span publishes as an inline link. Delimiters enclose the backticks in the published title. The fenced example stays as written and the source definition is removed."
+description = "A shortcut reference in a multiline code span publishes as an inline link. Escaped backticks in the title keep the span inline. The fenced example stays as written and the source definition is removed."
 
 clauses = [
   "Source-local reference interpretation — step 5",

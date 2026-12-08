@@ -4,12 +4,19 @@ Run `pf`, then follow the guidance it prints. Follow [Guide](#guide) next.
 
 # Guide
 
-The guide names [the runner](#run "Open with `pf`") and ``[runner](#run "Open with `pf`")`` in a backtick span.
+The guide names [the runner](#run "Open with `pf` or ``uvx pf``").
+
+`open command
+[runner](#run "Open with &#96;pf&#96; or &#96;&#96;uvx pf&#96;&#96;")
+then continue`
+
+> `open [runner](#run
+> "Runner")`
 
 ```markdown
 A [runner] use and its definition:
 
-[runner]: run.md "Open with `pf`"
+[runner]: run.md "Open with `pf` or ``uvx pf``"
 ```
 
 # Run

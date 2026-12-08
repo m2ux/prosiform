@@ -11,6 +11,7 @@ from itertools import accumulate, pairwise
 from string import punctuation
 from typing import Any
 
+from markdown_it.common.html_re import HTML_TAG_RE
 from markdown_it.common.utils import (
     UNESCAPE_ALL_RE,
     normalizeReference,
@@ -47,7 +48,7 @@ from prosiform.source import (
 from prosiform.tags import read as read_tags
 
 BACKTICK = "`"
-BACKTICK_RUN = re.compile(r"`+")
+BACKTICK_ESCAPE = re.compile(r"\\[\\`]|`")
 ESCAPE = "\\"
 IMAGE = "!"
 LABEL_OPEN = "["
@@ -110,7 +111,8 @@ class Use:
     `label` spans its visible content and `target` its destination syntax.
     `definition` holds a resolved reference definition, `autolink` identifies
     an angle-bracket use, and `title` spans an inline title with its delimiters,
-    or is absent when the use has none.
+    or is absent when the use has none. `in_code` identifies a use whose
+    publication edits sit within code-span delimiters.
     """
 
     kind: str
@@ -121,6 +123,7 @@ class Use:
     definition: Definition | None = None
     autolink: bool = False
     title: tuple[int, int] | None = None
+    in_code: bool = False
 
 
 @dataclass(frozen=True)
@@ -444,6 +447,7 @@ def shifted(one: Use, offset: int) -> Use:
         title=None
         if one.title is None
         else (one.title[0] + offset, one.title[1] + offset),
+        in_code=offset != 0,
     )
 
 
@@ -492,6 +496,10 @@ def inline_uses(
                 )
                 at = closing
                 continue
+            tag = HTML_TAG_RE.match(text[at:])
+            if tag is not None:
+                at += tag.end()
+                continue
         if text[at] == LABEL_OPEN:
             image = at > 0 and text[at - 1] == IMAGE and not escaped(text, at - 1)
             stack.append((at, image))
@@ -516,7 +524,16 @@ def inline_uses(
             at = one.end
             continue
         at += 1
-    return found, nested
+    active = []
+    for start, end, width in nested:
+        enclosing = max(
+            (one for one in found if one.label[0] <= start and end <= one.label[1]),
+            key=lambda one: one.opening,
+            default=None,
+        )
+        if enclosing is None or enclosing.kind != LINK:
+            active.append((start, end, width))
+    return found, active
 
 
 def destinations(inline: Token) -> list[tuple[str, str, frozenset[str]]]:
@@ -622,7 +639,9 @@ def edits(
     `source.link_operator` supplies the prefix to edit and
     `closure.published_mark` its replacement. A `Followed`
     suffix joins an edit already ending at the use's end, or occupies its own
-    empty span there. Keep these spans disjoint so nested uses remain editable.
+    empty span there. Encode backticks in replacements inside a code span so
+    their Markdown values survive within the authored delimiters. Keep these
+    spans disjoint so nested uses remain editable.
     """
     names: tuple[str, ...] = ()
     found: list[tuple[int, int, str]] = []
@@ -660,6 +679,18 @@ def edits(
         else:
             start, end, written = found[ending]
             found[ending] = (start, end, written + after)
+    if one.in_code:
+        found = [
+            (
+                start,
+                end,
+                BACKTICK_ESCAPE.sub(
+                    lambda match: "&#96;" if match[0].endswith(BACKTICK) else match[0],
+                    replacement,
+                ),
+            )
+            for start, end, replacement in found
+        ]
     return found
 
 
@@ -854,30 +885,13 @@ def moved(at: int, start: int, end: int, width: int) -> int:
     return start + width
 
 
-def protect_spans(
-    text: str, code: Sequence[tuple[int, int, int]], applied: list[tuple[int, int, str]]
-) -> None:
-    """Widen a code span's delimiters when a rewritten link would close it."""
-    if not any(BACKTICK in replacement for _, _, replacement in applied):
-        return
-    for start, end, width in sorted(code, reverse=True):
-        contained = [edit for edit in applied if start <= edit[0] <= edit[1] <= end]
-        if not contained:
-            continue
-        body = text[start:end]
-        for left, right, replacement in sorted(contained, reverse=True):
-            body = body[: left - start] + replacement + body[right - start :]
-        widths = {len(match.group()) for match in BACKTICK_RUN.finditer(body)}
-        if width in widths:
-            marker = BACKTICK * (max(widths) + 1)
-            applied.extend(((start - width, start, marker), (end, end + width, marker)))
-
-
 def rewritten(
     physical: Sequence[str],
     inline: Token,
     assigned: Sequence[str | Titled | Followed | None],
     defined: Mapping[str, Definition],
+    *,
+    heading: bool = False,
 ) -> list[str]:
     """Apply publication edits to one inline token's original physical lines.
 
@@ -885,7 +899,8 @@ def rewritten(
     destination authored. `cell` limits a table token to its own row extent.
     `uses` locates spans, `edits` supplies reference replacements, and
     `compacted` supplies command-block edits. Apply them last to first so
-    earlier spans keep their coordinates.
+    earlier spans keep their coordinates. Heading links publish as visible
+    Markdown so their rendered labels name the heading.
 
     The result has one entry per original physical line. Inserted line feeds
     remain inside the entry receiving them; a line boundary swallowed by an
@@ -894,11 +909,19 @@ def rewritten(
     text = "".join(physical)
     column = inline.meta.get(COLUMN)
     scanned = text
+    if physical and ">" in opening_markers(physical[0]):
+        scanned = "".join(
+            markers.replace(">", SPACE) + line[len(markers) :]
+            for line in physical
+            for markers in (continuing_markers(line),)
+        )
     if column is not None:
         start, end = cell(text, column)
-        scanned = f"{SPACE * start}{text[start:end]}{SPACE * (len(text) - end)}"
+        scanned = f"{SPACE * start}{scanned[start:end]}{SPACE * (len(text) - end)}"
     code: list[tuple[int, int, int]] = []
-    found = uses(scanned, defined, bool(inline.meta.get(MARKER)), code=code)
+    found = uses(
+        scanned, defined, bool(inline.meta.get(MARKER)), code=code if heading else None
+    )
     if len(found) != carried(inline.children):
         raise Unrewritable(
             f"the parser read {carried(inline.children)} use(s) against the "
@@ -938,7 +961,10 @@ def rewritten(
             opening + len(continuing_markers(line))
             for opening, line in zip(bounds, physical[1:], strict=False)
         ]
-    protect_spans(text, code, applied)
+    if heading:
+        for start, end, width in code:
+            if any(start <= one.opening < end for one in found):
+                applied.extend(((start - width, start, ""), (end, end + width, "")))
     for start, end, replacement in sorted(applied, reverse=True):
         written = f"{written[:start]}{replacement}{written[end:]}"
         bounds = [moved(at, start, end, len(replacement)) for at in bounds]
