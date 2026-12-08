@@ -148,7 +148,7 @@ The run checks an entry's choices in a fixed order, and the first fault found en
 
 Steps 1 and 2 report one fault each. Step 3 reports conflicts between selections. An entry whose choices can be answered by picks lists the groups it needs.
 
-The run checks dependencies and dispatch models across generated bundles under possible picks. The prompt offers groups together when every combination of the listed alternatives has a valid completion. When no single group can start every viable route, the prompt lists the next picks together in one unnamed menu.
+The run checks the bundles each selection builds, including their output byte limit. A partial selection may need another pick to reach a valid route. The prompt offers groups together when every combination of the listed alternatives has a valid completion. When no single group can start every viable route, the prompt lists the next picks together in one unnamed menu.
 
 If every completion fails, the run reports the failure. The search has its own limit on trial selections. When that limit ends the search early, the prompt asks for one next pick and identifies alternatives whose completion is unchecked.
 

@@ -1,0 +1,16 @@
+description = "An ordinary dispatch with no preset-dependent behavior leaves eight independent groups in one prompt."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 5
+
+[[expected.diagnostics]]
+severity = "info"
+code = "I_CHOICE_REQUIRED"
+source = "entry.md"
+required_groups = ["axis0", "axis1", "axis2", "axis3", "axis4", "axis5", "axis6", "axis7"]

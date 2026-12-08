@@ -9,6 +9,7 @@ import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from enum import Enum
+from functools import lru_cache
 from types import MappingProxyType
 from unicodedata import category, name
 from urllib.parse import quote
@@ -863,6 +864,7 @@ def directive(opening: str) -> bool:
     return INLINE_MARK in operators(opening)
 
 
+@lru_cache(maxsize=4096)
 def resolve(
     text: str, base: str = "", *, tags: frozenset[str] = frozenset()
 ) -> Reference:

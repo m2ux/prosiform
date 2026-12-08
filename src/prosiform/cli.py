@@ -17,7 +17,9 @@ import uuid
 from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
+from functools import lru_cache
 from importlib.metadata import version
+from itertools import product
 from math import prod
 from pathlib import Path
 from typing import IO, Any, NoReturn
@@ -265,6 +267,7 @@ from prosiform.source import (
     Nested,
     Selection,
     Source,
+    SourceTokens,
     Unterminated,
     Use,
     capture_of,
@@ -1636,6 +1639,16 @@ def sources(root: Path, read: Collection[str]) -> set[Path]:
     return {Path(os.path.normpath(root / path)) for path in read}
 
 
+def hold_output_sources(root: Path, reads: Collection[str], folder: Path) -> None:
+    """Keep captured source paths outside the run's replaceable output folder."""
+    for held in sources(root, reads):
+        if held.is_relative_to(folder):
+            raise usage_failure(
+                f"the output folder {str(folder)!r} holds the input source "
+                f"{str(held)!r}"
+            )
+
+
 def location(name: str, at: int | None) -> str:
     """One source location: the document, and the line where the parser knows one."""
     return name if at is None else f"{name}:{at}"
@@ -1650,6 +1663,20 @@ class Opened:
     capture: Capture
 
 
+@lru_cache(maxsize=128)
+def parsed_document(
+    _path: str, text: str, budget: int
+) -> tuple[SourceTokens, dict[str, Definition], int]:
+    """Reuse one source's parse while its contents and nesting budget agree."""
+    environment: dict[str, Any] = {}
+    tokens = SourceTokens(parse(text, budget, environment))
+    return (
+        tokens,
+        definitions(environment.get(REFERENCES, {}), lines(text)),
+        nesting(tokens),
+    )
+
+
 class EntryChoiceRequest(ChoiceFailure):
     """A choice prompt with the captured entry and its discovery result."""
 
@@ -1658,13 +1685,11 @@ class EntryChoiceRequest(ChoiceFailure):
         failure: ChoiceFailure,
         opened: Opened,
         source: Source,
-        tokens: Sequence[Token],
         pending: Failure | None,
     ) -> None:
         super().__init__(failure.refused, failure.diagnostic)
         self.opened = opened
         self.conversion = source.conversion
-        self.has_links = next(uses(tokens, tuple(regions(tokens))), None) is not None
         self.pending = pending
 
 
@@ -3323,6 +3348,7 @@ def completed_choice_prompt(
 # A trial can inspect the full graph, so its count is bounded separately from each
 # bundle's source and target budgets.
 CHOICE_TRIAL_LIMIT = 128
+CHOICE_BUNDLE_CACHE_LIMIT = 128
 
 
 def entry_choice_outcome(
@@ -3330,18 +3356,23 @@ def entry_choice_outcome(
     reference: Reference,
     settings: argparse.Namespace,
     prompt: EntryChoiceRequest,
+    repair: Failure | None = None,
+    initially_open: Sequence[str | None] = (),
 ) -> Failure:
     """Check generated bundle graphs and track viable and unchecked first picks.
 
-    An incomplete branch supplies its next picks. Every edge adds a pick,
-    permitting completion and cutoff states to be propagated to the first
-    menu. A link-free entry with inert open presets needs one build witness
-    because the alternatives affect only its selection names.
+    Every edge adds a pick, permitting completion and cutoff states to
+    propagate to the first menu. Initial groups can contribute to a repair
+    even when a provisional route fixes them.
     """
     conversion = prompt.conversion
-    options, conflict = compatible_entry_options(
-        conversion, reference, prompt.diagnostic
+    diagnostic = replace(
+        prompt.diagnostic,
+        required_groups=list(
+            dict.fromkeys((*(prompt.diagnostic.required_groups or ()), *initially_open))
+        ),
     )
+    options, conflict = compatible_entry_options(conversion, reference, diagnostic)
     names = {option.selector: option.name for option in conversion.alternatives}
 
     def groups(diagnostic: Diagnostic) -> dict[str | None, frozenset[str]]:
@@ -3362,36 +3393,58 @@ def entry_choice_outcome(
             picked | {name} for members in grouped.values() for name in sorted(members)
         )
 
-    alternatives = groups(options)
+    already_picked = {one.strip().casefold() for one in reference.entry_picks}
+    picked_groups = {
+        option.choice_group
+        for option in conversion.alternatives
+        if option.selector in already_picked
+    }
+    if repair is not None and len(picked_groups) != len(reference.entry_picks):
+        return repair
+    alternatives = {
+        group: members
+        for group, members in groups(options).items()
+        if group not in picked_groups
+    }
+    if not alternatives and repair is not None:
+        return repair
+    options = replace(options, required_groups=list(alternatives))
     disclosed = frozenset[str]().union(*alternatives.values())
     flat_count = prod(map(len, alternatives.values()))
-    independent = (
-        bool(alternatives)
-        and not prompt.has_links
-        and all(
-            not (
-                option.membership
-                or option.substs
-                or option.stub
-                or option.brief
-                or option.level
-                or option.levels
-                or option.imports
-            )
-            for option in conversion.alternatives
-            if option.selector in disclosed
+    inert = bool(alternatives) and all(
+        not (
+            option.membership
+            or option.substs
+            or option.stub
+            or option.brief
+            or option.level
+            or option.levels
+            or option.imports
         )
+        for option in conversion.alternatives
+        if option.selector in disclosed
     )
-    remaining = [
-        iter((frozenset(min(members) for members in alternatives.values()),))
-        if independent
-        else next_picks(frozenset(), alternatives)
-    ]
+    witness = frozenset(min(group) for group in alternatives.values())
+    remaining = [next_picks(frozenset(), alternatives)]
+    preflight: Iterator[frozenset[str]] | None = None
+    if alternatives and flat_count <= CHOICE_TRIAL_LIMIT:
+        combinations = product(*(sorted(members) for members in alternatives.values()))
+        preflight = map(frozenset, combinations)
+    elif inert:
+        preflight = iter((witness,))
+    if preflight is not None:
+        remaining.append(preflight)
     seen: set[frozenset[str]] = set()
     completions: set[frozenset[str]] = set()
     followups: dict[frozenset[str], tuple[frozenset[str], ...]] = {}
     blocker: Failure | None = None
     exhausted = False
+    limits = budgets(settings)
+    output = output_folder(settings)
+    output_ancestor = next(path for path in (output, *output.parents) if path.is_dir())
+    longest = os.pathconf(output_ancestor, "PC_NAME_MAX")
+    trial_bundles: dict[BundleSelection, TrialBundle] = {}
+    captures: dict[str, Capture] = {}
     while remaining:
         key = next(remaining[-1], None)
         if key is None:
@@ -3411,45 +3464,90 @@ def entry_choice_outcome(
             ),
         )
         try:
-            check_choice_graph(root, candidate, settings, prompt.opened)
+            first, built = bundle_graph(
+                root,
+                [candidate],
+                settings,
+                Substitution(),
+                captured_entry=(candidate.path, prompt.opened),
+                trial_bundles=trial_bundles,
+            )
+            bundles = (first, *built.values())
+            selected_sources = captured_once(one.captured for one in bundles)
+            captures = captured_once(iter((captures, selected_sources)))
+            folder = run_folder(output, first.selection)
+            hold_output_sources(root, selected_sources, folder)
+            hold_bundle_sizes((one.text for one in bundles), limits)
+            outputs = tuple(
+                Bundle(one.text, one.name, (), selection_text(one.selection))
+                for one in bundles
+            )
+            named = named_bundles(outputs)
+            hold_bundle_lengths(outputs, folder, longest)
+            hold_bundle_parents(named)
         except CaptureFailure:
             raise
-        except EntryChoiceRequest as failure:
-            next_options, clash = compatible_entry_options(
-                conversion, candidate, failure.diagnostic
-            )
-            conflict = conflict or clash
-            children = tuple(next_picks(key, groups(next_options)))
-            followups[key] = children
-            remaining.append(iter(children))
-        except ChoiceFailure as failure:
-            if (
-                failure.diagnostic.code != INVALID_USAGE
+        except Failure as failure:
+            children = {}
+            requested_groups: set[str | None] = set()
+            if remaining[-1] is preflight:
+                # Preserve the first refusal from the ordinary choice order.
+                seen.remove(key)
+                remaining.pop()
+                continue
+            if isinstance(failure, EntryChoiceRequest):
+                requested_groups.update(failure.diagnostic.required_groups or ())
+                next_options, clash = compatible_entry_options(
+                    conversion, candidate, failure.diagnostic
+                )
+                conflict = conflict or clash
+                children = groups(next_options)
+            elif (
+                not isinstance(failure, ChoiceFailure)
+                or failure.diagnostic.code != INVALID_USAGE
                 or failure.diagnostic.resolved != reference.path
             ):
                 blocker = blocker or failure
-        except Failure as failure:
-            blocker = blocker or failure
         else:
             completions.add(key)
             projected = {completion & disclosed for completion in completions}
-            if independent or (
+            if (
+                inert
+                and key == witness
+                and inert_choice_witness(first, built.values(), limits)
+                and separate_choice_folders(
+                    root, selected_sources, output, first.selection
+                )
+                and widest_choice_names(first.selection, options, key, longest)
+            ) or (
                 len(projected) == flat_count
                 and all(
                     len(completion) == len(alternatives) for completion in projected
                 )
             ):
+                recheck(root, captures)
                 return ChoiceFailure(prompt.refused, options)
+            continue
+
+        children.update(
+            (group, members)
+            for group, members in alternatives.items()
+            if group not in requested_groups and not members & key
+        )
+        next_keys = tuple(next_picks(key, children))
+        followups[key] = next_keys
+        remaining.append(iter(next_keys))
 
     if exhausted or completions:
+        recheck(root, captures)
         paths = {key: {key} for key in completions}
         incomplete: set[frozenset[str]] = set()
         for key in sorted(followups, key=len, reverse=True):
-            children = followups[key]
+            next_keys = followups[key]
             paths[key] = set[frozenset[str]]().union(
-                *(paths[child] for child in children if child in paths)
+                *(paths[child] for child in next_keys if child in paths)
             )
-            if any(child not in seen or child in incomplete for child in children):
+            if any(child not in seen or child in incomplete for child in next_keys):
                 incomplete.add(key)
         verified = {
             name: paths[key]
@@ -3470,6 +3568,8 @@ def entry_choice_outcome(
             prompt.refused,
             completed_choice_prompt(options, alternatives, completions, verified),
         )
+    if repair is not None:
+        return repair
     blocker = blocker or conflict
     pending = prompt.pending
     if pending is not None and (
@@ -3754,10 +3854,11 @@ def traverse(
             run,
             entry_owned and one.path == entry,
         )
-        environment: dict[str, Any] = {}
         try:
-            tokens = parse(source.text, limits.of(NESTING), environment)
-            limits.hold(NESTING, nesting(tokens))
+            tokens, references, depth = parsed_document(
+                one.path, source.text, limits.of(NESTING)
+            )
+            limits.hold(NESTING, depth)
         except Crossed as crossed:
             raise unindexable(crossed, one.path, one.chain) from crossed
         except Suppressed as suppressed:
@@ -3765,9 +3866,7 @@ def traverse(
         total += opened.size
         read[one.path] = source
         parsed[one.path] = tokens
-        defined[one.path] = definitions(
-            environment.get(REFERENCES, {}), lines(source.text)
-        )
+        defined[one.path] = references
 
     frontier = list(requested)
     entered_choices = False
@@ -3819,7 +3918,6 @@ def traverse(
                             failure,
                             entry_opened,
                             source,
-                            parsed[one.path],
                             context.pending,
                         ) from failure
                     raise
@@ -4066,8 +4164,10 @@ def traverse(
         if one.path not in read:
             opened = read_document(root, one, limits, opening(one))
             try:
-                tokens = parse(opened.source.text, limits.of(NESTING), {})
-                limits.hold(NESTING, nesting(tokens))
+                tokens, _, depth = parsed_document(
+                    one.path, opened.source.text, limits.of(NESTING)
+                )
+                limits.hold(NESTING, depth)
             except Crossed as crossed:
                 raise unindexable(crossed, one.path, one.chain) from crossed
             except Suppressed as suppressed:
@@ -5354,6 +5454,46 @@ class Bundle:
     selection: str
 
 
+def hold_bundle_sizes(texts: Iterable[str], limits: Limits) -> None:
+    """Apply the output-byte ceiling to each complete rendered bundle."""
+    for text in texts:
+        try:
+            limits.hold(OUTPUT_BYTES, len(text.encode(ENCODING)))
+        except Crossed as crossed:
+            raise crossing(crossed) from crossed
+
+
+def named_bundles(bundles: Iterable[Bundle]) -> dict[str, Bundle]:
+    """Index the publication set by unique output file path."""
+    named: dict[str, Bundle] = {}
+    for one in bundles:
+        earlier = named.setdefault(one.name, one)
+        if earlier is not one:
+            raise colliding(one.name, earlier.selection, one.selection)
+    return named
+
+
+def hold_bundle_parents(named: Mapping[str, Bundle]) -> None:
+    """Require each output bundle's parent paths to be free for directories."""
+    for one in named.values():
+        for parent in Path(one.name).parents:
+            if (parent_bundle := named.get(parent.as_posix())) is not None:
+                raise colliding(
+                    parent.as_posix(), parent_bundle.selection, one.selection
+                )
+
+
+def hold_bundle_lengths(bundles: Sequence[Bundle], folder: Path, longest: int) -> None:
+    """Check each derived directory and filename against the filesystem limit."""
+    for one, path_parts in [
+        (bundles[0], (folder.name,)),
+        *((one, Path(one.name).parts) for one in bundles),
+    ]:
+        for component in path_parts:
+            if len(os.fsencode(component)) > longest:
+                raise overlong(one, component, longest)
+
+
 def publication(
     bundles: Sequence[Bundle],
     folder: Path,
@@ -5377,16 +5517,8 @@ def publication(
     name and text, and the `retained` request are passed to
     `publish_folder`, so the folder that stands holds them all.
     """
-    for one in bundles:
-        try:
-            limits.hold(OUTPUT_BYTES, len(one.text.encode(ENCODING)))
-        except Crossed as crossed:
-            raise crossing(crossed) from crossed
-    named: dict[str, Bundle] = {}
-    for one in bundles:
-        earlier = named.setdefault(one.name, one)
-        if earlier is not one:
-            raise colliding(one.name, earlier.selection, one.selection)
+    hold_bundle_sizes((one.text for one in bundles), limits)
+    named = named_bundles(bundles)
     if not folder.parent.is_dir():
         try:
             folder.parent.mkdir(parents=True)
@@ -5402,19 +5534,8 @@ def publication(
                 ),
             ) from error
     longest = os.pathconf(folder.parent, "PC_NAME_MAX")
-    for one, path_parts in [
-        (bundles[0], (folder.name,)),
-        *((one, Path(one.name).parts) for one in bundles),
-    ]:
-        for component in path_parts:
-            if len(os.fsencode(component)) > longest:
-                raise overlong(one, component, longest)
-    for one in bundles:
-        for parent in Path(one.name).parents:
-            if (parent_bundle := named.get(parent.as_posix())) is not None:
-                raise colliding(
-                    parent.as_posix(), parent_bundle.selection, one.selection
-                )
+    hold_bundle_lengths(bundles, folder, longest)
+    hold_bundle_parents(named)
     held = occupied(folder)
     if held is not None:
         raise occupied_failure(folder, held)
@@ -6076,12 +6197,84 @@ def unused_pairs(bundles: Iterable[Bundled], mapping: Substitution) -> list[Diag
     ]
 
 
+@lru_cache(maxsize=128)
+def trial_links(
+    path: str, text: str, budget: int
+) -> frozenset[tuple[str, str | None]] | None:
+    """Authored destinations, or None when a link can open independent discovery."""
+    tokens, _, _ = parsed_document(path, text, budget)
+    destinations: set[tuple[str, str | None]] = set()
+    for use in uses(tokens, tuple(regions(tokens))):
+        if deferred(use.opening) or picks(use.tags):
+            return None
+        try:
+            target = inside(path, use.destination)
+        except Unresolvable:
+            continue
+        if not target.external:
+            destinations.add((target.path, target.fragment))
+    return frozenset(destinations)
+
+
+@dataclass(frozen=True)
+class TrialBundle:
+    """A trial's rendered bundle and the inherited inputs that can affect it."""
+
+    target: Reference
+    bundle: Bundled
+    links: frozenset[tuple[str, str | None]]
+    levels: frozenset[str]
+
+    @classmethod
+    def hold(
+        cls, target: Reference, bundle: Bundled, budget: int
+    ) -> "TrialBundle | None":
+        """Keep a trial when its inputs cover every route and model it can read."""
+        links: set[tuple[str, str | None]] = set()
+        for path, source in bundle.read.items():
+            reached = trial_links(path, source.text, budget)
+            if reached is None:
+                return None
+            links.update(reached)
+        levels = frozenset(
+            preset.level
+            for source in bundle.read.values()
+            for preset in source.conversion.presets
+            if preset.level is not None
+        )
+        return cls(target, bundle, frozenset(links), levels)
+
+    def accepts(
+        self,
+        target: Reference,
+        substitution: Substitution,
+        models: tuple[tuple[str, str], ...],
+    ) -> bool:
+        """Whether a trial shares this target's run routes and available models."""
+        original = self.bundle.substitution
+        if target != self.target or substitution.entry != original.entry:
+            return False
+        for old, new in (
+            (original.stubs, substitution.stubs),
+            (original.configuration, substitution.configuration),
+        ):
+            if any(
+                old.get(key) != new.get(key) and names(self.links, key)
+                for key in old.keys() | new.keys()
+            ):
+                return False
+        return {key: value for key, value in models if key in self.levels} == {
+            key: value for key, value in self.bundle.models if key in self.levels
+        }
+
+
 def dispatched_set(
     root: Path,
     entry: Bundled,
     single: Collection[BundleSelection],
     options: argparse.Namespace,
     run: frozenset[str] = frozenset(),
+    trial_bundles: dict[BundleSelection, TrialBundle] | None = None,
 ) -> dict[BundleSelection, Bundled]:
     """Bundle each distinct dispatched selection once, transitively.
 
@@ -6090,21 +6283,38 @@ def dispatched_set(
     `bundle_one` under the entry's mapping, names and model map.
     """
     built: dict[BundleSelection, Bundled] = {}
+    budget = budgets(options).of(NESTING)
     pending = list(entry.hops.items())
     while pending:
         selected, hop = pending.pop(0)
         if selected in built or selected in single:
             continue
         target = replace(hop.target, origin=None, chain=(hop.name,))
-        one = bundle_one(
-            root,
-            [target],
-            options,
-            entry.substitution,
-            run,
-            entry.selection,
-            entry.models,
-        )
+        prior = None if trial_bundles is None else trial_bundles.get(selected)
+        if prior is not None and prior.accepts(
+            target, entry.substitution, entry.models
+        ):
+            one = prior.bundle
+        else:
+            one = bundle_one(
+                root,
+                [target],
+                options,
+                entry.substitution,
+                run,
+                entry.selection,
+                entry.models,
+            )
+            if (
+                trial_bundles is not None
+                and (held := TrialBundle.hold(target, one, budget)) is not None
+            ):
+                if (
+                    len(trial_bundles) == CHOICE_BUNDLE_CACHE_LIMIT
+                    and selected not in trial_bundles
+                ):
+                    del trial_bundles[next(iter(trial_bundles))]
+                trial_bundles[selected] = held
         built[selected] = one
         pending.extend(one.hops.items())
     return built
@@ -6151,6 +6361,7 @@ def bundle_graph(
     mapping: Substitution,
     *,
     captured_entry: tuple[str, Opened] | None = None,
+    trial_bundles: dict[BundleSelection, TrialBundle] | None = None,
 ) -> tuple[Bundled, dict[BundleSelection, Bundled]]:
     """Build the entry and its generated bundles in memory, checking their graph."""
     run = run_names(requested[0])
@@ -6159,7 +6370,7 @@ def bundle_graph(
     )
     run = run | frozenset(name.strip().casefold() for name in first.selection.presets)
     single = {first.selection}
-    built = dispatched_set(root, first, single, options, run)
+    built = dispatched_set(root, first, single, options, run, trial_bundles)
     try:
         cycle(
             first.hops,
@@ -6171,75 +6382,98 @@ def bundle_graph(
     return first, built
 
 
-def check_choice_graph(
-    root: Path,
-    candidate: Reference,
-    options: argparse.Namespace,
-    opened: Opened,
-) -> None:
-    """Check each reachable bundle's inputs under a trial entry selection.
+def inert_choice_witness(
+    first: Bundled,
+    others: Collection[Bundled],
+    limits: Limits,
+) -> bool:
+    """Whether inert picks can share a build witness.
 
-    Discovery can retain hops whose links are absent after placement. Confirm
-    a nested refusal with `bundle_graph`, which sees the placed links. The
-    entry's inputs are checked in the same order as `bundle_one`.
+    Deferrals can carry run names into their titles. A dispatch back to the
+    entry can also distinguish its selected names through graph identity, and
+    another output path can collide with a possible entry bundle name.
     """
-    limits = budgets(options)
-    declarations = Declarations(lambda found: probe(root, found, limits))
-    run = run_names(candidate)
-    capture = (candidate.path, opened)
-    read, _, _, captured, found, hops, mapping, models, _ = bundle_inputs(
-        root,
-        [candidate],
-        limits,
-        declarations,
-        Substitution(),
-        run,
-        None,
-        capture,
-        entry_owned=True,
-    )
-    entry = bundle_selection(found[0], read[candidate.path].conversion)
-    run |= frozenset(name.strip().casefold() for name in entry.presets)
+    base = bundle_file(replace(first.selection, presets=frozenset()))
+    prefix = base.removesuffix(BUNDLE_SUFFIX) + "-"
+    if any(
+        first.selection.path in one.read or one.name.startswith(prefix)
+        for one in others
+    ):
+        return False
+    for one in (first, *others):
+        if any(hop.path == first.selection.path for hop in one.hops):
+            return False
+        if any(
+            trial_links(path, source.text, limits.of(NESTING)) is None
+            for path, source in one.read.items()
+        ):
+            return False
+    return True
 
-    def discovered(
-        hops: Sequence[Hop], sources: Mapping[str, Source]
-    ) -> dict[BundleSelection, Hop]:
-        children: dict[BundleSelection, Hop] = {}
-        for hop in hops:
-            conversion = replace(sources[hop.target.path].conversion, run_entry=False)
-            for target in hop_targets(hop, conversion):
-                identity = bundle_selection(target, conversion)
-                children.setdefault(identity, replace(hop, target=target))
-        return children
 
-    graph = {entry: discovered(hops, read)}
-    captures = [captured]
-    pending = list(graph[entry].items())
-    try:
-        for selected, hop in pending:
-            if selected in graph:
-                continue
-            target = replace(hop.target, origin=None, chain=(hop.name,))
-            children, _, _, captured, _, hops, _, _, _ = bundle_inputs(
-                root,
-                [target],
-                limits,
-                declarations,
-                mapping,
-                run,
-                models,
-                None,
-                entry_owned=False,
+def widest_choice_names(
+    selected: BundleSelection,
+    options: Diagnostic,
+    witness: frozenset[str],
+    longest: int,
+) -> bool:
+    """Check the longest entry names that can be derived from this choice menu."""
+    assert options.presets is not None
+    widest = replace(
+        selected,
+        presets=frozenset(
+            name for name in selected.presets if name.strip().casefold() not in witness
+        )
+        | frozenset(
+            max(alternatives, key=lambda name: len(quote(name, safe="")))
+            for group in options.presets.get("groups", [])
+            if group["name"] in (options.required_groups or ())
+            and (
+                alternatives := [
+                    one["name"]
+                    for one in group["alternatives"]
+                    if one["name"] is not None
+                ]
             )
-            graph[selected] = discovered(hops, children)
-            pending.extend(graph[selected].items())
-            captures.append(captured)
-        cycle(graph[entry], {entry}, graph.__getitem__)
-        captured_once(iter(captures))
-    except CaptureFailure:
-        raise
-    except (Failure, Refused):
-        bundle_graph(root, [candidate], options, Substitution(), captured_entry=capture)
+        ),
+    )
+    return (
+        max(
+            len(os.fsencode(selection_name(widest) + RUN_FOLDER_SUFFIX)),
+            len(os.fsencode(Path(bundle_file(widest)).name)),
+        )
+        <= longest
+    )
+
+
+def separate_choice_folders(
+    root: Path, reads: Collection[str], output: Path, selected: BundleSelection
+) -> bool:
+    """Rule out source paths inside any run folder derived by changing presets."""
+    prefix = selection_name(replace(selected, presets=frozenset())) + "-"
+    for source in sources(root, reads):
+        if source.is_relative_to(output) and (path := source.relative_to(output).parts):
+            if path[0].startswith(prefix) and path[0].endswith(RUN_FOLDER_SUFFIX):
+                return False
+    return True
+
+
+def unpicked_choices(
+    root: Path, reference: Reference, options: argparse.Namespace
+) -> EntryChoiceRequest | None:
+    """Recover groups a provisional entry route may have fixed after a pick."""
+    if reference.entry_picks:
+        try:
+            bundle_graph(
+                root, [replace(reference, entry_picks=())], options, Substitution()
+            )
+        except EntryChoiceRequest as prompt:
+            return prompt
+        except CaptureFailure:
+            raise
+        except Failure:
+            pass
+    return None
 
 
 def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> int:
@@ -6311,8 +6545,26 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
     output = output_folder(options)
     try:
         first, built = bundle_graph(root, requested, options, mapping)
-    except EntryChoiceRequest as prompt:
-        raise entry_choice_outcome(root, requested[0], options, prompt) from prompt
+    except CaptureFailure:
+        raise
+    except Failure as failure:
+        reference = requested[0]
+        initial = unpicked_choices(root, reference, options)
+        if isinstance(failure, EntryChoiceRequest):
+            raise entry_choice_outcome(
+                root,
+                reference,
+                options,
+                failure,
+                initially_open=()
+                if initial is None
+                else initial.diagnostic.required_groups or (),
+            ) from failure
+        if initial is not None:
+            raise entry_choice_outcome(
+                root, reference, options, initial, failure
+            ) from failure
+        raise
     folder = run_folder(output, first.selection)
     single = {first.selection}
 
@@ -6320,12 +6572,7 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
         return first.hops if target in single else built[target].hops
 
     captured = captured_once(one.captured for one in (first, *built.values()))
-    for held in sources(root, captured):
-        if held == folder or folder in held.parents:
-            raise usage_failure(
-                f"the output folder {str(folder)!r} holds the input source "
-                f"{str(held)!r}"
-            )
+    hold_output_sources(root, captured, folder)
     if fault == SOURCE_CHANGED_FAULT:
         rewrite_sources(root, captured)
     recheck(root, captured)
