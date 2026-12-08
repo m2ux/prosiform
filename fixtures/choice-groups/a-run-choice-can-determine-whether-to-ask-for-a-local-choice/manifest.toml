@@ -4,7 +4,7 @@ clauses = ["Local choice groups", "Link classification and resource handling —
 
 [invocation]
 cwd = "source"
-arguments = ["entry.md"]
+arguments = ["--budget", "targets=2", "entry.md"]
 
 [expected]
 exit_status = 5

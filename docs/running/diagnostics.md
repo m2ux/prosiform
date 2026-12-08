@@ -31,7 +31,7 @@ An agent cannot notice a broken link or a dropped section in a bundle. So a run 
 
 An entry awaiting picks for open relevant groups exits with status `5`. It writes no bundle or ledger. The info response names the entry file in `source`, lists [selectable presets](../writing/choices.md#picks-at-the-entry) in `presets`, and identifies unanswered groups in `required_groups`.
 
-Rerun the same entry with one `--pick` for each unanswered group. The unnamed group is represented by null.
+Rerun the same entry with one `--pick` for each unanswered group. An unnamed group or a [menu of next picks](../writing/choices.md#picks-at-the-entry) is represented by null.
 
 | Outcome | Code | Exit |
 | --- | --- | --- |

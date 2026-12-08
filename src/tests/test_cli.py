@@ -1722,7 +1722,12 @@ Follow [Body](body.md).
     assert "# Shared" in run.bundle
 
 
-def test_entry_choices_exclude_a_route_with_no_valid_completion(root: Path) -> None:
+@pytest.mark.parametrize("bounded", [False, True])
+def test_entry_choices_distinguish_rejected_and_unchecked_routes(
+    root: Path, monkeypatch: pytest.MonkeyPatch, bounded: bool
+) -> None:
+    if bounded:
+        monkeypatch.setattr("prosiform.cli.CHOICE_TRIAL_LIMIT", 1)
     written(
         root,
         "entry.md",
@@ -1744,9 +1749,76 @@ Follow [¬ Body](body.md).
     prompt = invoke("-d", "json", "entry.md", cwd=root)
     assert prompt.status == PICKS_REQUIRED, prompt.stderr
     [diagnostic] = prompt.diagnostics()
-    assert diagnostic["presets"]["groups"] == [
-        {"name": "profile", "alternatives": [{"name": "alpha", "choice": "Use alpha."}]}
-    ]
+    [group] = diagnostic["presets"]["groups"]
+    assert group["name"] == (None if bounded else "profile")
+    alternatives = [{"name": "alpha", "choice": "Use alpha."}]
+    if bounded:
+        alternatives.append(
+            {"name": "beta", "choice": "Use beta. Completion unchecked."}
+        )
+    assert group["alternatives"] == alternatives
+
+
+def test_a_next_pick_can_start_either_of_two_routes(root: Path) -> None:
+    source = (
+        Path(__file__).resolve().parents[2]
+        / "fixtures/choice-groups/a-next-pick-can-start-either-of-two-routes/source"
+    )
+    shutil.copytree(source, root, dirs_exist_ok=True)
+    prompt = invoke("-d", "json", "entry.md", cwd=root)
+    assert prompt.status == PICKS_REQUIRED, prompt.stderr
+    [diagnostic] = prompt.diagnostics()
+    assert diagnostic["required_groups"] == [None]
+    [group] = diagnostic["presets"]["groups"]
+    assert [option["name"] for option in group["alternatives"]] == ["a", "b"]
+    for pick in ("a", "b"):
+        run = invoke("entry.md", "--pick", pick, cwd=root)
+        assert run.status == SUCCESS, run.stderr
+
+
+def test_a_menu_excludes_a_profile_with_an_unmapped_generated_dispatch(
+    root: Path,
+) -> None:
+    source = (
+        Path(__file__).resolve().parents[2]
+        / "fixtures/choice-groups/a-generated-phase-can-block-every-entry-choice/source"
+    )
+    shutil.copytree(source, root, dirs_exist_ok=True)
+    entry = root / "entry.md"
+    entry.write_text(
+        entry.read_text().replace(
+            "  alpha:\n", "  alpha:\n    levels: {deep: alpha-model}\n"
+        )
+    )
+    prompt = invoke("-d", "json", "entry.md", cwd=root)
+    assert prompt.status == PICKS_REQUIRED, prompt.stderr
+    [diagnostic] = prompt.diagnostics()
+    [group] = diagnostic["presets"]["groups"]
+    assert [option["name"] for option in group["alternatives"]] == ["alpha"]
+
+
+def test_independent_entry_choices_need_only_one_trial(
+    root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("prosiform.cli.CHOICE_TRIAL_LIMIT", 1)
+    axes = [f"axis{number}" for number in range(9)]
+    choices = "".join(
+        f"  {axis}-{name}:\n"
+        f"    choice: {{group: {axis}, states: Use {name}.}}\n"
+        "    subst: {scope: run, pairs: []}\n"
+        for axis in axes
+        for name in ("a", "b")
+    )
+    written(root, "entry.md", f"---\nprosiform:\n{choices}---\n# Entry\n")
+    prompt = invoke("-d", "json", "--budget", "targets=1", "entry.md", cwd=root)
+    assert prompt.status == PICKS_REQUIRED, prompt.stderr
+    [diagnostic] = prompt.diagnostics()
+    assert diagnostic["required_groups"] == axes
+    for axis, group in zip(axes, diagnostic["presets"]["groups"], strict=True):
+        assert [option["name"] for option in group["alternatives"]] == [
+            f"{axis}-a",
+            f"{axis}-b",
+        ]
 
 
 @pytest.mark.parametrize("pick", ["bogus", "checks"])
