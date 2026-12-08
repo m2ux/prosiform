@@ -1,15 +1,16 @@
 """In-process choice origins, resolution transport and group remedies."""
 
 import argparse
+import json
 import shutil
 import tomllib
 from dataclasses import replace
+from io import StringIO
 from pathlib import Path
 
 import pytest
 
 from prosiform import cli
-from prosiform.choice_groups import Mode as ChoiceMode
 from prosiform.choice_groups import SelectorRefusal
 from prosiform.closure import Declarations, Reference, Substitution
 from prosiform.limits import EXPANSION_DEPTH, NESTING, Crossed, in_force
@@ -127,7 +128,7 @@ def test_cli_bridge_retains_the_typed_selector_refusal_record() -> None:
     assert failure.diagnostic.code == "E_INVALID_USAGE"
 
 
-def test_future_resource_crossing_retains_only_the_deferred_known_context() -> None:
+def test_choice_discovery_retains_known_context_at_a_depth_crossing() -> None:
     root, _, references = invocation(
         "a-named-entry-request-honours-raised-resource-budgets"
     )
@@ -136,7 +137,7 @@ def test_future_resource_crossing_retains_only_the_deferred_known_context() -> N
     opened = cli.read_document(root, reference, limits)
     tokens = parse(opened.source.text, limits.of(NESTING))
     declarations = Declarations(lambda found: cli.probe(root, found, limits))
-    context = cli.choice_context(
+    context_args = (
         root,
         opened.source,
         tokens,
@@ -144,10 +145,10 @@ def test_future_resource_crossing_retains_only_the_deferred_known_context() -> N
         reference,
         declarations,
         Substitution(),
-        frozenset(),
+        frozenset[str](),
         limits,
-        "defer",
     )
+    context = cli.choice_context(*context_args, "defer")
     assert context.references[0] == reference and context.pending is None
     with pytest.raises(cli.ChoiceFailure):
         cli.local_choices(
@@ -158,21 +159,11 @@ def test_future_resource_crossing_retains_only_the_deferred_known_context() -> N
             [reference],
             mode="defer",
         )
-    modes: tuple[ChoiceMode, ...] = ("entry", "dispatch")
-    for mode in modes:
-        with pytest.raises(Crossed):
-            cli.choice_context(
-                root,
-                opened.source,
-                tokens,
-                opened.capture,
-                reference,
-                declarations,
-                Substitution(),
-                frozenset(),
-                limits,
-                mode,
-            )
+    entry = cli.choice_context(*context_args, "entry")
+    assert entry.references[0] == reference and entry.pending is not None
+    assert entry.pending.diagnostic.code == "E_RESOURCE_LIMIT"
+    with pytest.raises(Crossed):
+        cli.choice_context(*context_args, "dispatch")
 
 
 def test_deferred_discovery_preserves_captured_target_integrity(tmp_path: Path) -> None:
@@ -203,3 +194,150 @@ def test_deferred_discovery_preserves_captured_target_integrity(tmp_path: Path) 
             "defer",
         )
     assert caught.value.diagnostic.code == "E_SOURCE_CHANGED"
+
+
+def test_entry_menu_can_offer_two_picks_that_repair_each_others_routes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root, _, _ = invocation("a-pick-can-repair-a-provisionally-fixed-group")
+    monkeypatch.chdir(root)
+    diagnostics = StringIO()
+    args = ["-c", "-d", "json", "entry.md#start"]
+    assert cli.main(args, stderr=diagnostics) == 5
+    prompt = json.loads(diagnostics.getvalue())
+    assert {
+        group["name"]: [alternative["name"] for alternative in group["alternatives"]]
+        for group in prompt["presets"]["groups"]
+    } == {"alpha": ["a"], "beta": ["b"]}
+    assert cli.main(["--pick", "a", "--pick", "b", *args]) == 0
+
+
+def test_partial_pick_can_recover_from_a_downstream_choice_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    original, _, _ = invocation("a-pick-can-repair-a-provisionally-fixed-group")
+    root = tmp_path / "source"
+    shutil.copytree(original, root)
+    path = root / "entry.md"
+    path.write_text(path.read_text().replace("[¬ ", "[→ "))
+    for name in ("need-a.md", "need-b.md"):
+        (root / name).write_text(
+            "---\nprosiform:\n  local:\n"
+            "    choice: {group: detail, states: Use local output.}\n"
+            "    group: {detail.md: 1}\n---\n# Stage\n\n## Part\n"
+        )
+    monkeypatch.chdir(root)
+    diagnostics = StringIO()
+    assert (
+        cli.main(
+            ["-c", "-d", "json", "--pick", "a", "entry.md#start"], stderr=diagnostics
+        )
+        == 5
+    )
+    assert json.loads(diagnostics.getvalue())["required_groups"] == ["beta"]
+
+
+def test_partial_pick_keeps_a_provisionally_fixed_group_among_open_groups(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    original, _, _ = invocation("a-pick-can-repair-a-provisionally-fixed-group")
+    root = tmp_path / "source"
+    shutil.copytree(original, root)
+    entry = root / "entry.md"
+    frontmatter, body = entry.read_text().split("\n---\n", 1)
+    entry.write_text(
+        frontmatter + "\n  c:\n    choice: {group: gamma, states: Use gamma.}\n"
+        "    subst: {scope: run, pairs: []}\n---\n" + body
+    )
+    monkeypatch.chdir(root)
+    diagnostics = StringIO()
+    args = ["-c", "-d", "json", "--pick", "a", "entry.md#start"]
+    assert cli.main(args, stderr=diagnostics) == 5
+    assert set(json.loads(diagnostics.getvalue())["required_groups"]) == {
+        "beta",
+        "gamma",
+    }
+    assert cli.main(["--pick", "b", "--pick", "c", *args]) == 0
+
+
+def test_inert_menu_excludes_a_choice_whose_derived_name_is_overlong(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    (tmp_path / "entry.md").write_text(
+        "---\nprosiform:\n"
+        "  alpha:\n    choice: {group: profile, states: Use alpha.}\n"
+        "    subst: {scope: run, pairs: []}\n"
+        f"  {'z' * 255}:\n    choice: {{group: profile, states: Use the long name.}}\n"
+        "    subst: {scope: run, pairs: []}\n---\n# Entry\n"
+    )
+    monkeypatch.chdir(tmp_path)
+    diagnostics = StringIO()
+    assert cli.main(["-c", "-d", "json", "entry.md"], stderr=diagnostics) == 5
+    [group] = json.loads(diagnostics.getvalue())["presets"]["groups"]
+    assert [one["name"] for one in group["alternatives"]] == ["alpha"]
+
+
+def test_inert_menu_excludes_a_run_folder_that_contains_an_input_source(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    (tmp_path / "entry.md").write_text(
+        "---\nprosiform:\n"
+        "  alpha:\n    choice: {group: profile, states: Use alpha.}\n"
+        "    subst: {scope: run, pairs: []}\n"
+        "  beta:\n    choice: {group: profile, states: Use beta.}\n"
+        "    subst: {scope: run, pairs: []}\n---\n# Entry\n\n"
+        "Read [Child](entry-beta.bundles/child.md).\n"
+    )
+    protected = tmp_path / "entry-beta.bundles"
+    protected.mkdir()
+    (protected / "child.md").write_text("---\nprosiform: {}\n---\n# Child\n")
+    monkeypatch.chdir(tmp_path)
+    diagnostics = StringIO()
+    assert cli.main(["-c", "-d", "json", "entry.md"], stderr=diagnostics) == 5
+    [group] = json.loads(diagnostics.getvalue())["presets"]["groups"]
+    assert [one["name"] for one in group["alternatives"]] == ["alpha"]
+
+
+def test_partial_pick_can_repair_an_output_folder_that_would_contain_its_source(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    original, _, _ = invocation("a-pick-can-repair-a-provisionally-fixed-group")
+    root = tmp_path / "source"
+    shutil.copytree(original, root)
+    for name in ("need-a.md", "need-b.md"):
+        path = root / name
+        path.write_text(path.read_text() + "\n## Part\n")
+    check = root / "check-b.md"
+    check.write_text(
+        check.read_text() + "\nRead [Protected](entry__start-a.bundles/child.md).\n"
+    )
+    protected = root / "entry__start-a.bundles"
+    protected.mkdir()
+    (protected / "child.md").write_text("---\nprosiform: {}\n---\n# Child\n")
+    monkeypatch.chdir(root)
+    diagnostics = StringIO()
+    args = ["-c", "-d", "json", "--pick", "a", "entry.md#start"]
+    assert cli.main(args, stderr=diagnostics) == 5
+    assert json.loads(diagnostics.getvalue())["required_groups"] == ["beta"]
+    assert cli.main(["--pick", "b", *args]) == 0
+
+
+@pytest.mark.parametrize(
+    "identity",
+    [
+        "an-oversized-dispatch-filters-an-entry-choice",
+        "colliding-dispatches-filter-an-entry-choice",
+    ],
+)
+def test_entry_menu_excludes_a_route_with_invalid_bundles(
+    identity: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root, _, _ = invocation(identity)
+    monkeypatch.chdir(root)
+    diagnostics = StringIO()
+    args = ["-c", "-d", "json", "--budget", "output-bytes=250", "entry.md"]
+    assert cli.main(args, stderr=diagnostics) == 5
+    prompt = json.loads(diagnostics.getvalue())
+    [group] = prompt["presets"]["groups"]
+    assert [one["name"] for one in group["alternatives"]] == ["alpha"]

@@ -1,0 +1,12 @@
+description = "A pick on an untitled link entry selects the run-scoped substitution for its withheld target."
+
+clauses = ["Local choice groups", "Link entries — The pick", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Choose](workflow.md)", "--pick", "beta"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/workflow-beta.bundle.md"]
+diagnostics = []

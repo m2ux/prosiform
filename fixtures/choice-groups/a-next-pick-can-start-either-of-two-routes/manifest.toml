@@ -1,0 +1,16 @@
+description = "An entry offers next picks from two groups when each route selects a member of the other group."
+
+clauses = ["Local choice groups", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 5
+
+[[expected.diagnostics]]
+severity = "info"
+code = "I_CHOICE_REQUIRED"
+source = "entry.md"
+message_contains = ["Give one --pick to choose the next alternative."]

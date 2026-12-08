@@ -32,7 +32,7 @@ The third run, from `inline/`, writes `out-inline/entry.bundles/` holding the sa
 
 ## What the Ledger States
 
-The first run's ledger traces each imported setting to its declaration, as the design's [Build ledger](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger) section states:
+The first run's ledger traces each imported setting to its declaration, as the design's [Build ledger](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger) section states:
 
 - **Levels:** one row, `judgement` to `opus`, `declared: settings.yaml` and `preset: models`, with `imports` naming `entry.md` and its `default`.
 - **Substitutions:** the worker bundle's one row, key `rules.md` and substitute `strict-rules.md`, `kind: routing` and `scope: document`, `declared: settings.yaml` and `preset: strict`, with `imports` naming `worker.md` and its `default`.

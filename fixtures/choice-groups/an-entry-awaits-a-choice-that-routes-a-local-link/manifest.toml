@@ -1,0 +1,16 @@
+description = "The entry asks for a document-scoped choice that supplies an unresolved local link target."
+
+clauses = ["Local choice groups", "Exit status and JSON diagnostics — 5, entry choices required"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 5
+
+[[expected.diagnostics]]
+severity = "info"
+code = "I_CHOICE_REQUIRED"
+source = "entry.md"
+required_groups = ["profile"]

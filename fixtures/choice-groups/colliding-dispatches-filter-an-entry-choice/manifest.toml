@@ -1,0 +1,16 @@
+description = "The choice prompt filters a route whose dispatches require the same bundle filename."
+
+clauses = ["Local choice groups", "Exit status and JSON diagnostics"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 5
+
+[[expected.diagnostics]]
+severity = "info"
+code = "I_CHOICE_REQUIRED"
+source = "entry.md"
+required_groups = ["profile"]

@@ -138,7 +138,7 @@ The runner uses the working directory the manifest names and asks for diagnostic
 
 ## The clause form
 
-A clause is a heading of the [design](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md), or an enumerated rule under one: a bold-led bullet, a step of a numbered sequence, or a row of a table. A heading names the rule its own prose states, and a rule under it is named by both, separated by an em dash:
+A clause is a heading of the [design](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md), or an enumerated rule under one: a bold-led bullet, a step of a numbered sequence, or a row of a table. A heading names the rule its own prose states, and a rule under it is named by both, separated by an em dash:
 
 ```toml
 clauses = [
@@ -214,8 +214,8 @@ The following fixtures illustrate invalid usage. The single-entry grammar also r
 | An entry reference naming a fragment alone | [`cli/a-bare-fragment-is-invalid-usage`](cli/a-bare-fragment-is-invalid-usage/manifest.toml) |
 | A pick without an entry | [`cli/a-pick-without-an-entry-is-invalid-usage`](cli/a-pick-without-an-entry-is-invalid-usage/manifest.toml) |
 | A repeated pick | [`cli/a-repeated-pick-is-invalid-usage`](cli/a-repeated-pick-is-invalid-usage/manifest.toml) |
-| A pick beside a link whose title carries no `?` | [`cli/a-pick-beside-a-link-carrying-no-pick-token-is-invalid-usage`](cli/a-pick-beside-a-link-carrying-no-pick-token-is-invalid-usage/manifest.toml) |
-| A pick beside a plain path | [`cli/a-pick-beside-a-plain-path-is-invalid-usage`](cli/a-pick-beside-a-plain-path-is-invalid-usage/manifest.toml) |
+| An ordinary preset passed as a pick at a link entry | [`cli/a-pick-must-name-an-alternative-at-a-link-entry`](cli/a-pick-must-name-an-alternative-at-a-link-entry/manifest.toml) |
+| An ordinary preset passed as a pick at a plain entry path | [`cli/a-pick-must-name-an-alternative-at-a-path-entry`](cli/a-pick-must-name-an-alternative-at-a-path-entry/manifest.toml) |
 | A run folder holding an input source | [`cli/run-folder-holding-a-dependency-source`](cli/run-folder-holding-a-dependency-source/manifest.toml) |
 | Standard output named as the output folder | [`cli/standard-output-named-as-the-output-folder`](cli/standard-output-named-as-the-output-folder/manifest.toml) |
 | A conformance fault outside the three the contract names | [`cli/an-unknown-fault-is-invalid-usage`](cli/an-unknown-fault-is-invalid-usage/manifest.toml) |
@@ -236,7 +236,7 @@ The marker lives in the manifest because the expectation is the fixture's own. A
 
 ## A fault the run performs on itself
 
-Three of the outcomes the contract declares are facts about the run rather than about any document it reads: a source that changes during bundling, a run that fails in itself, and an earlier set the run cannot remove once its own stands. A fixture declares a source tree, an invocation and a result, so none arises from that declaration. The contract's [Conformance faults](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section declares how a conformance run asks the build to perform one, and the runner is what asks, so a fixture names the fault and no means of reaching it. A manifest names the fault its run meets:
+Three of the outcomes the contract declares are facts about the run rather than about any document it reads: a source that changes during bundling, a run that fails in itself, and an earlier set the run cannot remove once its own stands. A fixture declares a source tree, an invocation and a result, so none arises from that declaration. The contract's [Conformance faults](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section declares how a conformance run asks the build to perform one, and the runner is what asks, so a fixture names the fault and no means of reaching it. A manifest names the fault its run meets:
 
 ```toml
 fault = "source-changed"
@@ -329,7 +329,7 @@ An informational diagnostic can give the caller what it needs for a subsequent r
 
 | Code | Declared by |
 | --- | --- |
-| `I_CHOICE_REQUIRED` | Exit status and JSON diagnostics — valid entry requests await picks. |
+| `I_CHOICE_REQUIRED` | Exit status and JSON diagnostics — open relevant entry groups await picks. |
 
 Each severity accepts the codes in its catalogue. The tests derive those catalogues from the design's `E_`, `W_` and `I_` prefixes and verify that a fixture declares each code, including fixtures awaiting later work.
 
@@ -343,7 +343,7 @@ export PROSIFORM_BUILD=pf
 
 The value is a command line, split as a shell splits one, so a build reached through a wrapper is named in full. A run's working directory is the fixture's own, so a build named by path is named absolutely and one named by a bare name is found on `PATH`. There is no default and no fallback: with nothing configured the runner refuses to produce a verdict, because a fixture that never ran has not held.
 
-The runner uses `invocation.cwd`, appends `-d json`, then the manifest's `arguments`; a manifest declaring no argument runs the bare command with nothing appended. It asks for the fault a manifest names by the means the [Conformance faults](https://github.com/m2ux/prosiform/blob/dbdae309cebcc6b1d9ace53f1a9d24da3960ab0d/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section declares, and a manifest naming none runs a build asked for no fault. The bundles the run writes, its standard output, exit status and diagnostics are each compared with what the manifest declares, and a mismatch names the expectation that differed and locates the difference inside it.
+The runner uses `invocation.cwd`, appends `-d json`, then the manifest's `arguments`; a manifest declaring no argument runs the bare command with nothing appended. It asks for the fault a manifest names by the means the [Conformance faults](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#conformance-faults) section declares, and a manifest naming none runs a build asked for no fault. The bundles the run writes, its standard output, exit status and diagnostics are each compared with what the manifest declares, and a mismatch names the expectation that differed and locates the difference inside it.
 
 | Expectation | Compared | Located by |
 | --- | --- | --- |

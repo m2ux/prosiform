@@ -77,9 +77,18 @@ def test_equivalent_requests_bundle_once_under_the_contract_name(
         run: frozenset[str],
         entry: BundleSelection | None = None,
         models: tuple[tuple[str, str], ...] | None = None,
+        *,
+        captured_entry: tuple[str, cli.Opened] | None = None,
     ) -> cli.Bundled:
         result = build_bundle(
-            root, requested, options, substitution, run, entry, models
+            root,
+            requested,
+            options,
+            substitution,
+            run,
+            entry,
+            models,
+            captured_entry=captured_entry,
         )
         observed.append(result.selection)
         return result
