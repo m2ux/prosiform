@@ -1722,6 +1722,33 @@ Follow [Body](body.md).
     assert "# Shared" in run.bundle
 
 
+def test_entry_choices_exclude_a_route_with_no_valid_completion(root: Path) -> None:
+    written(
+        root,
+        "entry.md",
+        """---
+prosiform:
+  alpha:
+    choice: {group: profile, states: Use alpha.}
+    subst: {pairs: [{body.md: alpha.md}]}
+  beta:
+    choice: {group: profile, states: Use beta.}
+    subst: {pairs: [{body.md: absent.md}]}
+---
+# Entry
+
+Follow [¬ Body](body.md).
+""",
+    )
+    written(root, "alpha.md", DECLARED + "# Alpha\n")
+    prompt = invoke("-d", "json", "entry.md", cwd=root)
+    assert prompt.status == PICKS_REQUIRED, prompt.stderr
+    [diagnostic] = prompt.diagnostics()
+    assert diagnostic["presets"]["groups"] == [
+        {"name": "profile", "alternatives": [{"name": "alpha", "choice": "Use alpha."}]}
+    ]
+
+
 @pytest.mark.parametrize("pick", ["bogus", "checks"])
 def test_a_pick_naming_no_alternative_is_invalid_usage(kinds: Path, pick: str) -> None:
     """The entry still carries `?`, so the rerun names another pick."""

@@ -18,6 +18,7 @@ from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, S
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from importlib.metadata import version
+from math import prod
 from pathlib import Path
 from typing import IO, Any, NoReturn
 from urllib.parse import quote
@@ -2938,16 +2939,6 @@ def stubbed(source: Source, run: frozenset[str], entry: bool = True) -> Source:
     )
 
 
-def levelled(
-    read: Mapping[str, Source], models: tuple[tuple[str, str], ...]
-) -> dict[str, Source]:
-    """Each source as a run reads it: its settings holding the run's level map."""
-    return {
-        path: replace(source, conversion=replace(source.conversion, models=models))
-        for path, source in read.items()
-    }
-
-
 def presets_disagreeing(two: Levels, reference: Reference, what: str) -> Failure:
     """Two presets one reference selects stating different levels or models."""
     return Failure(
@@ -2991,12 +2982,20 @@ def entry_models(
     return models
 
 
-def checked_models(hops: Sequence[Hop], read: Mapping[str, Source]) -> None:
-    """Refuse a dispatch whose level the run's level map names no model for.
+def checked_models(
+    hops: Sequence[Hop],
+    sources: Mapping[str, Source],
+    models: tuple[tuple[str, str], ...],
+) -> dict[str, Source]:
+    """Attach the level map and check that dispatches have a model for their level.
 
     `closure.alternatives_of` supplies each child selection of a picking
     dispatch from its captured resolution.
     """
+    read = {
+        path: replace(source, conversion=replace(source.conversion, models=models))
+        for path, source in sources.items()
+    }
     for hop in hops:
         if hop.follow:
             continue
@@ -3028,6 +3027,7 @@ def checked_models(hops: Sequence[Hop], read: Mapping[str, Source]) -> None:
                         location=hop.location,
                     ),
                 ) from unmapped
+    return read
 
 
 def run_names(entry: Reference) -> frozenset[str]:
@@ -3216,6 +3216,58 @@ def choice_discovery_entry(reference: Reference, conversion: Conversion) -> Refe
     )
 
 
+def completed_choice_prompt(
+    options: Diagnostic,
+    alternatives: Mapping[str | None, frozenset[str]],
+    completions: set[frozenset[str]],
+) -> Diagnostic:
+    """Offer groups together when every pairing has a verified completion.
+
+    Where a pick affects the remaining groups or their alternatives, ask
+    first for one group present in every completion where possible.
+    """
+    viable = frozenset[str]().union(*completions)
+    offered = {
+        name: members & viable
+        for name, members in alternatives.items()
+        if members & viable
+    }
+    if len(completions) != prod(map(len, offered.values())) or any(
+        len(completion) != len(offered) for completion in completions
+    ):
+        first = next(
+            (
+                name
+                for name, members in offered.items()
+                if all(members & completion for completion in completions)
+            ),
+            next(iter(offered)),
+        )
+        offered = {first: offered[first]}
+    listing = options.presets
+    assert listing is not None
+    filtered = listing.copy()
+    filtered["groups"] = [
+        {
+            "name": group["name"],
+            "alternatives": [
+                option
+                for option in group["alternatives"]
+                if option["name"] is not None
+                and option["name"].strip().casefold() in offered[group["name"]]
+            ],
+        }
+        if group["name"] in offered
+        else group
+        for group in listing.get("groups", [])
+    ]
+    return replace(
+        options,
+        required_groups=list(offered),
+        presets=filtered,
+    )
+
+
 def entry_choice_outcome(
     root: Path,
     reference: Reference,
@@ -3227,13 +3279,14 @@ def entry_choice_outcome(
     prompt: ChoiceFailure,
     pending: Failure | None,
 ) -> Failure:
-    """Keep the prompt if supplied picks can complete the entry's selection.
+    """Find entry choice completions for `completed_choice_prompt`.
 
-    `traverse` and `resolved` validate the branches. An incomplete branch
-    supplies its own remaining groups because a pick can change relevance.
+    `traverse`, `checked_models` and `resolved` validate the branches.
+    An incomplete branch supplies its own remaining groups.
     The search tries each pick set once and uses the target ceiling for
-    speculative selections. If that ceiling is reached, the prompt remains
-    available. Captured-input integrity failures propagate.
+    speculative selections. A search stopped by that ceiling keeps the
+    prompt if it has yet to verify a completion. Captured-input integrity
+    failures propagate.
     """
     if opened.source.conversion.run_entry:
         substitution = replace(substitution, entry=None, stubs={}, configuration={})
@@ -3253,8 +3306,20 @@ def entry_choice_outcome(
     options, conflict = compatible_entry_options(
         conversion, reference, prompt.diagnostic
     )
+    alternatives = {
+        group["name"]: frozenset(
+            name.strip().casefold()
+            for option in group["alternatives"]
+            if (name := option["name"]) is not None
+        )
+        for group in (options.presets or {}).get("groups", [])
+        if group["name"] in (options.required_groups or ())
+    }
+    disclosed = frozenset[str]().union(*alternatives.values())
+    flat_count = prod(map(len, alternatives.values()))
     remaining = [next_picks(reference.entry_picks, options)]
     seen: set[frozenset[str]] = set()
+    completions: set[frozenset[str]] = set()
     blocker: Failure | None = None
     while remaining:
         trial = next(remaining[-1], None)
@@ -3265,7 +3330,9 @@ def entry_choice_outcome(
         if key in seen:
             continue
         if len(seen) >= limits.of(TARGETS):
-            return ChoiceFailure(prompt.refused, options)
+            if not completions:
+                return ChoiceFailure(prompt.refused, options)
+            break
         seen.add(key)
         candidate = replace(reference, entry_picks=trial)
         try:
@@ -3280,6 +3347,8 @@ def entry_choice_outcome(
                 check_entry_choices=False,
             )
             mapping = staked(substitution, found[0], read, parsed[reference.path])
+            models = entry_models(found[0], read[reference.path].conversion)
+            read = checked_models(hops, read, models)
             resolved(read, parsed, contributing(found), found[:1], hops, mapping)
         except CaptureFailure:
             raise
@@ -3292,27 +3361,24 @@ def entry_choice_outcome(
                 )
                 conflict = conflict or clash
                 remaining.append(next_picks(trial, next_options))
-            else:
+            elif (
+                failure.diagnostic.code != INVALID_USAGE
+                or failure.diagnostic.resolved != reference.path
+            ):
                 blocker = blocker or failure
         except Failure as failure:
             blocker = blocker or failure
         else:
-            resolution = found[0].choices
-            assert resolution is not None
-            picked_groups = {
-                choice.group.name
-                for choice in resolution.groups
-                if choice.origin == "pick"
-            }
-            needed = [
-                name
-                for name in (options.required_groups or ())
-                if name in picked_groups
-            ]
-            return ChoiceFailure(
-                prompt.refused, replace(options, required_groups=needed)
-            )
+            completions.add(key & disclosed)
+            if len(completions) == flat_count and all(
+                len(completion) == len(alternatives) for completion in completions
+            ):
+                return ChoiceFailure(prompt.refused, options)
 
+    if completions:
+        return ChoiceFailure(
+            prompt.refused, completed_choice_prompt(options, alternatives, completions)
+        )
     blocker = blocker or conflict
     if pending is not None and (
         blocker is None
@@ -3323,7 +3389,9 @@ def entry_choice_outcome(
         )
     ):
         return pending
-    return blocker or prompt
+    return blocker or usage_failure(
+        "the entry's choices have no compatible selection", reference=reference.original
+    )
 
 
 def choice_context(
@@ -3396,8 +3464,10 @@ def choice_context(
             entry_owned=mode == "defer"
             or (mode == "entry" and source.conversion.run_entry),
         )
-    except Crossed:
-        if mode != "defer":
+    except Crossed as crossed:
+        if mode == "entry":
+            pending = crossing(crossed)
+        elif mode != "defer":
             raise
     except CaptureFailure:
         raise
@@ -5609,8 +5679,7 @@ def bundle_one(
     substitution = staked(substitution, requested[0], read, parsed[requested[0].path])
     if models is None:
         models = entry_models(requested[0], read[requested[0].path].conversion)
-    read = levelled(read, models)
-    checked_models(hops, read)
+    read = checked_models(hops, read, models)
     choices = resolved(read, parsed, contributing(found), requested, hops, substitution)
     selected = bundle_selection(requested[0], read[requested[0].path].conversion)
     name = bundle_file(selected)

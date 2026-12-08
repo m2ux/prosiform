@@ -9,7 +9,6 @@ from pathlib import Path
 import pytest
 
 from prosiform import cli
-from prosiform.choice_groups import Mode as ChoiceMode
 from prosiform.choice_groups import SelectorRefusal
 from prosiform.closure import Declarations, Reference, Substitution
 from prosiform.limits import EXPANSION_DEPTH, NESTING, Crossed, in_force
@@ -127,7 +126,7 @@ def test_cli_bridge_retains_the_typed_selector_refusal_record() -> None:
     assert failure.diagnostic.code == "E_INVALID_USAGE"
 
 
-def test_future_resource_crossing_retains_only_the_deferred_known_context() -> None:
+def test_choice_discovery_retains_known_context_at_a_depth_crossing() -> None:
     root, _, references = invocation(
         "a-named-entry-request-honours-raised-resource-budgets"
     )
@@ -136,7 +135,7 @@ def test_future_resource_crossing_retains_only_the_deferred_known_context() -> N
     opened = cli.read_document(root, reference, limits)
     tokens = parse(opened.source.text, limits.of(NESTING))
     declarations = Declarations(lambda found: cli.probe(root, found, limits))
-    context = cli.choice_context(
+    context_args = (
         root,
         opened.source,
         tokens,
@@ -144,10 +143,10 @@ def test_future_resource_crossing_retains_only_the_deferred_known_context() -> N
         reference,
         declarations,
         Substitution(),
-        frozenset(),
+        frozenset[str](),
         limits,
-        "defer",
     )
+    context = cli.choice_context(*context_args, "defer")
     assert context.references[0] == reference and context.pending is None
     with pytest.raises(cli.ChoiceFailure):
         cli.local_choices(
@@ -158,21 +157,11 @@ def test_future_resource_crossing_retains_only_the_deferred_known_context() -> N
             [reference],
             mode="defer",
         )
-    modes: tuple[ChoiceMode, ...] = ("entry", "dispatch")
-    for mode in modes:
-        with pytest.raises(Crossed):
-            cli.choice_context(
-                root,
-                opened.source,
-                tokens,
-                opened.capture,
-                reference,
-                declarations,
-                Substitution(),
-                frozenset(),
-                limits,
-                mode,
-            )
+    entry = cli.choice_context(*context_args, "entry")
+    assert entry.references[0] == reference and entry.pending is not None
+    assert entry.pending.diagnostic.code == "E_RESOURCE_LIMIT"
+    with pytest.raises(Crossed):
+        cli.choice_context(*context_args, "dispatch")
 
 
 def test_deferred_discovery_preserves_captured_target_integrity(tmp_path: Path) -> None:
