@@ -1,0 +1,16 @@
+description = "A fixed run-scoped pair routes a link to a missing target and shadows the local pairs of an open group. The missing target is reported."
+
+clauses = ["Local choice groups", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Entry](entry.md \"fixed\")"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_TARGET_NOT_FOUND"
+reference = "target.md"
+chain = ["entry.md", "missing.md"]

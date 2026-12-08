@@ -3168,13 +3168,14 @@ def can_route_missing_target(
     diagnostic: Diagnostic,
     entry: Reference,
     conversion: Conversion,
+    substitution: Substitution,
     groups: Sequence[str | None],
 ) -> bool:
     """Whether an unanswered entry choice can route the failed source link.
 
-    `named` and `subst_identity` compare the authored destination and
-    declaration key. A document-scoped pair acts only in the entry's own
-    document. A run-scoped pair can also reach links written downstream.
+    Compare the destination with and without a candidate using
+    `Substitution.redirect` and its normal layer precedence. A candidate's
+    pairs must agree with the fixed pairs in its own layer.
     """
     if diagnostic.source is None or diagnostic.reference is None:
         return False
@@ -3182,14 +3183,43 @@ def can_route_missing_target(
     target = named(writer, diagnostic.reference)
     if target is None:
         return False
-    keys = ((target.path, target.fragment), (target.path, None))
-    return any(
-        subst_identity(pair) in keys
-        for option in conversion.alternatives
-        if option.choice_group in groups
-        and (option.subst_scope == "run" or writer == entry.path)
-        for pair in option.substs
-    )
+    mapping = substitution.unrecorded().writing(writer)
+    tags = entry.tags | frozenset(pick.strip().casefold() for pick in entry.entry_picks)
+    fixed = {
+        subst_identity(pair): subst_reference(pair)
+        for preset in matching_presets(conversion, tags)
+        if preset.subst_scope == "document"
+        for pair in preset.substs
+    }
+    local = {key: pair.substitute for key, pair in defaults(conversion).items()} | fixed
+    if writer == entry.path:
+        mapping = mapping.governed(
+            {**mapping.documents, writer: local}, mapping.contributions
+        )
+    original = identity(mapping.redirect(target))
+    for option in conversion.alternatives:
+        run_scoped = option.subst_scope == "run"
+        if option.choice_group not in groups or (
+            not run_scoped and writer != entry.path
+        ):
+            continue
+        pairs = {subst_identity(pair): subst_reference(pair) for pair in option.substs}
+        held = mapping.configuration if run_scoped else fixed
+        if any(
+            key in held and identity(held[key]) != identity(value)
+            for key, value in pairs.items()
+        ):
+            continue
+        candidate = (
+            replace(mapping, configuration={**mapping.configuration, **pairs})
+            if run_scoped
+            else mapping.governed(
+                {**mapping.documents, writer: local | pairs}, mapping.contributions
+            )
+        )
+        if identity(candidate.redirect(target)) != original:
+            return True
+    return False
 
 
 def choice_context(
@@ -3536,6 +3566,7 @@ def traverse(
                                 pending.diagnostic,
                                 one,
                                 conversion,
+                                substitution,
                                 failure.diagnostic.required_groups or (),
                             )
                         ):
