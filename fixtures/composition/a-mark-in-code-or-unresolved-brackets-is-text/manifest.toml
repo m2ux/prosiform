@@ -1,4 +1,4 @@
-description = "A link written inside a code span and bracketed text no definition resolves are no links, so neither is a composition directive, and the preamble carrying them is bundled as written."
+description = "An escaped bracket inside a backtick span and an unresolved shortcut reference are literal text. The preamble carrying them is bundled as written."
 
 clauses = [
   "Section composition — Recognition",

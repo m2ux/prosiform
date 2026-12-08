@@ -247,7 +247,7 @@ The last row is a warning: the run publishes.
 
 ## Contract
 
-The design's [Presets](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets) section states these rules. These fixtures hold a build to them:
+The design's [Presets](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets) section states these rules. These fixtures hold a build to them:
 [a-link-title-selects-its-preset](../../fixtures/inclusion/a-link-title-selects-its-preset),
 [a-link-title-selecting-two-complete-preset-names](../../fixtures/inclusion/a-link-title-selecting-two-complete-preset-names),
 [unknown-preset-names-select-default](../../fixtures/cli/unknown-preset-names-select-default),
@@ -272,7 +272,7 @@ The design's [Presets](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86d
 [a-run-naming-no-stub-raises-no-warning-for-it](../../fixtures/inclusion/a-run-naming-no-stub-raises-no-warning-for-it),
 and [a-deferred-target-keeps-its-preset](../../fixtures/inclusion/a-deferred-target-keeps-its-preset).
 
-The design's [Preset imports](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#preset-imports) section governs shared settings. See [the inline control](../../fixtures/imports/an-imported-preset-bundles-as-its-inline-control), [the import cycle](../../fixtures/imports/an-import-cycle-is-refused) and [conflicting imports](../../fixtures/imports/conflicting-imported-values-are-refused).
+The design's [Preset imports](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#preset-imports) section governs shared settings. See [the inline control](../../fixtures/imports/an-imported-preset-bundles-as-its-inline-control), [the import cycle](../../fixtures/imports/an-import-cycle-is-refused) and [conflicting imports](../../fixtures/imports/conflicting-imported-values-are-refused).
 
 ## Next
 

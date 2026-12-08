@@ -110,7 +110,7 @@ An `<a>` element Mermaid draws as text is carried as written. Mermaid draws none
 
 ## Contract
 
-The design states these rules in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Presets](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets). These fixtures hold a build to them:
+The design states these rules in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Presets](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets). These fixtures hold a build to them:
 [a-diagram-click-destination](../../fixtures/rewriting/a-diagram-click-destination),
 [a-flowchart-click-in-each-form](../../fixtures/rewriting/a-flowchart-click-in-each-form),
 [a-class-diagram-link-destination](../../fixtures/rewriting/a-class-diagram-link-destination),

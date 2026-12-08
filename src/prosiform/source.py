@@ -408,15 +408,21 @@ def content(
 
 def visible(inline: Token) -> str:
     """The text an inline token shows, which is what its fragment comes from."""
-    return "".join(shown(child) for child in inline.children or [])
+    return "".join(
+        child.content if child.type == CODE_INLINE else shown(child)
+        for child in inline.children or []
+    )
 
 
 def shown(child: Token) -> str:
     """Return the visible characters one inline event contributes.
 
-    Text and code supply their content, and a soft or hard break supplies
-    a line feed. Formatting events, HTML and images contribute no text.
+    Text and literal code supply their content. A code span with references
+    shows its inline content. A soft or hard break supplies a line feed.
+    Formatting events, HTML and images contribute no text.
     """
+    if child.type == CODE_INLINE and child.children:
+        return "".join(shown(each) for each in child.children)
     if child.type in (TEXT, CODE_INLINE):
         return child.content
     if child.type in BREAKS:
@@ -1498,9 +1504,8 @@ def events(
     A use arrives with the run that carries it and its position in that
     run, because what a use opens with is the event following it.
 
-    An image's alternative content is a run of its own, so the walk
-    descends into it where the image sits and a use written there is
-    read where a use written beside the image is. This is the one walk
+    Image alternative content and code span content are inline runs of
+    their own. The walk descends into each where it sits. This is the one walk
     over a run of inline events, so discovery, the budget, the
     emission and the candidate comparison each read the same uses in
     the same order.
@@ -1508,7 +1513,7 @@ def events(
     for at, child in enumerate(children):
         if child.type in REFERENCE_USES:
             yield children, at, child
-        if child.type == IMAGE:
+        if child.type in (IMAGE, CODE_INLINE):
             yield from events(child.children or [])
 
 

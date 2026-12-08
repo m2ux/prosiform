@@ -90,7 +90,9 @@ A wrapper spelled any other way is raw HTML: `<pre>` or `<big>` alone, one left 
 
 ### Text that is not a source
 
-A link in a code span, a fenced block or an indented block is not followed, except a diagram's link lines ([Diagram Links](diagram-links.md)). The run infers no dependency from a bare path in prose.
+Links in a backtick span resolve as ordinary Markdown links. The bundle escapes backticks introduced during rewriting to keep the span inline. A heading publishes links outside the enclosing backticks so its rendered text supplies its bundle fragment.
+
+Fenced and indented blocks carry literal text, except for a diagram's link lines ([Diagram Links](diagram-links.md)). The run infers no dependency from a bare path in prose.
 
 ### Why a source is read whole
 
@@ -116,7 +118,7 @@ What a file holds fails the run only where the run needed it, so an unselected s
 
 ## Contract
 
-The design states these rules under [Explicitly linked source structure](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#explicitly-linked-source-structure), [Reference normalization and path identity](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#reference-normalization-and-path-identity), [Source consistency](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#source-consistency), [Markdown and source-heading profile](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#markdown-and-source-heading-profile) and [Validation scope](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-scope), held by these [fixtures](../../fixtures/README.md):
+The design states these rules under [Explicitly linked source structure](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#explicitly-linked-source-structure), [Reference normalization and path identity](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#reference-normalization-and-path-identity), [Source consistency](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#source-consistency), [Markdown and source-heading profile](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#markdown-and-source-heading-profile) and [Validation scope](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-scope), held by these [fixtures](../../fixtures/README.md):
 [an-empty-block-declares](../../fixtures/inclusion/an-empty-block-declares),
 [no-block-does-not-declare](../../fixtures/inclusion/no-block-does-not-declare),
 [a-declaring-target-is-bundled](../../fixtures/inclusion/a-declaring-target-is-bundled),

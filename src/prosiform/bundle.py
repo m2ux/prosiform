@@ -71,6 +71,7 @@ from prosiform.provenance import (
 from prosiform.rewrite import Definition, Followed, Titled, destinations, rewritten
 from prosiform.source import (
     ANCHOR,
+    CODE_INLINE,
     FENCE,
     HREF,
     LINE_FEED,
@@ -386,6 +387,8 @@ def emitted_visible(
     dispatched_to: Mapping[Served, str] | None = None,
     alone: bool = False,
     conversions: Mapping[str, Conversion] | None = None,
+    *,
+    children: Sequence[Token] | None = None,
 ) -> str:
     """The visible text one inline token publishes after link rewriting.
 
@@ -398,10 +401,24 @@ def emitted_visible(
     headings; selected reference rewriting records uses at their positions.
     """
     substitution = substitution.unrecorded()
-    children = inline.children or []
+    children = (inline.children or []) if children is None else children
     carried: list[str] = []
     following = ""
     for at, child in enumerate(children):
+        if child.type == CODE_INLINE and child.children:
+            carried.append(
+                emitted_visible(
+                    path,
+                    inline,
+                    declarations,
+                    substitution,
+                    dispatched_to,
+                    alone,
+                    conversions,
+                    children=child.children,
+                )
+            )
+            continue
         before = children[at - 1] if at else None
         if child.type == LINK_CLOSE and following:
             carried.extend((shown(child), following))
@@ -565,7 +582,13 @@ def rewrite(
                 )
                 for at, (one, opening, tags) in enumerate(found)
             ]
-            written[start:end] = rewritten(written[start:end], inline, targets, defined)
+            written[start:end] = rewritten(
+                written[start:end],
+                inline,
+                targets,
+                defined,
+                heading=id(inline) in titles,
+            )
     for region in selected:
         here = served.get((path, (region.map or (0, 0))[0], placing), {})
         for fence in within(tokens, [region]):

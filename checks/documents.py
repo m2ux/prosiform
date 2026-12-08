@@ -24,10 +24,8 @@ links are spelled from the folder its run started in, not from the bundle.
 Literal content holds examples rather than content, so it is blanked out
 before a document is read. A code block, fenced or indented, goes before a
 document is read for references, headings or tables; a reference scan blanks
-code spans beside it, because a link form written in one is the spelling of a
-link rather than a link, which is the rule the product applies to the same
-bytes. A heading's slug and a table's cell reduce a code span to its code
-instead, since that is what the rendering leaves behind.
+code spans beside it to check links visible in rendered repository documents.
+A heading's slug and a table's cell reduce a code span to its displayed code.
 """
 
 import re
