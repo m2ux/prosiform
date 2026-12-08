@@ -1,0 +1,12 @@
+description = "A pick on a plain entry path supplies the document-scoped substitute for a withheld link."
+
+clauses = ["Local choice groups", "Link entries — The pick", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md", "--pick", "alpha"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry-alpha.bundle.md"]
+diagnostics = []

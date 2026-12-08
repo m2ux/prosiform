@@ -148,6 +148,8 @@ The run checks an entry's choices in a fixed order, and the first fault found en
 
 Steps 1 and 2 report one fault each. Step 3 reports conflicts between selections. An entry whose choices can be answered by picks lists the groups it needs.
 
+A conflict between fixed presets is reported before the choice prompt. A missing link target can wait for a pick if an open alternative can route that link.
+
 ### A picking dispatch
 
 A `⇉` link whose title carries a pick token is a picking dispatch. `[⇉ Choose](workflow.md "Codex, ?")`, written in a `Plan` section, fixes the harness of the `workflow.md` under [Choice groups](#choice-groups) and publishes:

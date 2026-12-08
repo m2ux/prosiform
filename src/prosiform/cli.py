@@ -1058,6 +1058,11 @@ def local_choices(
         )
     except UnresolvedChoice as refused:
         if refused.diagnostic.code == CHOICE_REQUIRED:
+            agreed(
+                conversion,
+                reference.tags | frozenset(value.strip().casefold() for value in picks),
+                reference,
+            )
             raise ChoiceFailure(refused, refused.diagnostic) from refused
         raise ChoiceFailure(
             refused,
@@ -3159,6 +3164,34 @@ class ChoiceContext:
     pending: Failure | None = None
 
 
+def can_route_missing_target(
+    diagnostic: Diagnostic,
+    entry: Reference,
+    conversion: Conversion,
+    groups: Sequence[str | None],
+) -> bool:
+    """Whether an unanswered entry choice can route the failed source link.
+
+    `named` and `subst_identity` compare the authored destination and
+    declaration key. A document-scoped pair acts only in the entry's own
+    document. A run-scoped pair can also reach links written downstream.
+    """
+    if diagnostic.source is None or diagnostic.reference is None:
+        return False
+    writer = located(diagnostic.source).file
+    target = named(writer, diagnostic.reference)
+    if target is None:
+        return False
+    keys = ((target.path, target.fragment), (target.path, None))
+    return any(
+        subst_identity(pair) in keys
+        for option in conversion.alternatives
+        if option.choice_group in groups
+        and (option.subst_scope == "run" or writer == entry.path)
+        for pair in option.substs
+    )
+
+
 def choice_context(
     root: Path,
     source: Source,
@@ -3178,8 +3211,8 @@ def choice_context(
     selector tokens excluded and withheld request validation disabled.
 
     `mode` gives discovery its responsibility. Entry and dispatch keep current
-    build failures; when entry discovery encounters a missing target it
-    retains the failure until the caller resolves applicable presets.
+    build failures. Entry discovery records a missing target for the caller
+    to check against the open choices.
     Deferral retains known valid target references when a
     future body or resource boundary ends exploration. Its target metadata,
     captured input and initial fragment are authoritative before exploration.
@@ -3476,18 +3509,38 @@ def traverse(
                     limits,
                     "entry",
                 )
-                choices = local_choices(
-                    one.path,
-                    read[one.path].conversion,
-                    parsed[one.path],
-                    context.references,
-                    [one],
-                    substitution=substitution,
-                    mode="entry",
-                    picks=one.entry_picks,
-                )
-                if context.pending is not None:
-                    raise context.pending
+                conversion = read[one.path].conversion
+                try:
+                    choices = local_choices(
+                        one.path,
+                        conversion,
+                        parsed[one.path],
+                        context.references,
+                        [one],
+                        substitution=substitution,
+                        mode="entry",
+                        picks=one.entry_picks,
+                    )
+                except ChoiceFailure as failure:
+                    pending = context.pending
+                    if (
+                        failure.diagnostic.code == CHOICE_REQUIRED
+                        and pending is not None
+                    ):
+                        if (
+                            isinstance(pending, PresetDisagreement)
+                            and pending.diagnostic.chain == one.chain
+                        ) or (
+                            pending.diagnostic.code == TARGET_NOT_FOUND
+                            and not can_route_missing_target(
+                                pending.diagnostic,
+                                one,
+                                conversion,
+                                failure.diagnostic.required_groups or (),
+                            )
+                        ):
+                            raise pending from failure
+                    raise
                 tags = tag_names(one.tags) | frozenset(
                     choice.selected.name.strip().casefold()
                     for choice in choices.groups
