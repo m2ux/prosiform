@@ -28,7 +28,7 @@ Leaving retrieval to the agent costs:
 
 ### How It Works
 
-In this example, _SKILL.md_ points to _procedure.md_, which declares _prosiform_ metadata. An agent loading the skill follows the instruction to run pf, acquires the returned grammar guide and interprets the _↳_ to bundle the procedure, its tips, and its shared rules (`pf procedure.md`).
+In this example, _SKILL.md_ points to _procedure.md_, which declares _prosiform_ metadata. An agent loading the skill follows the instruction to run pf (`pf procedure.md`), acquires the returned grammar guide and interprets the _↳_ to bundle the procedure, its tips, and its shared rules.
 
 ![SKILL.md links to procedure.md. Both Rules links in Review point to the Rules heading, which contains a Tests subsection. Amber links point to deferred harness rules.](docs/images/run.svg)
 
