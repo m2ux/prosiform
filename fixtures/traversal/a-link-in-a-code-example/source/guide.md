@@ -5,10 +5,10 @@ prosiform: {}
 
 Require [the shared rules](rules.md).
 
-A dependency is written `[the draft](draft.md)` inline, and
+`cd '[<classifier folder>](classification-run.md#classifier-folder "○")' && python3 scripts/review.py --roster '[<roster>](finding-roster.md#template "○")'`
+
+This example shows how to write a link.
 
 ```markdown
-[the draft](draft.md)
+[the example](example.md)
 ```
-
-in a fenced example. Neither is a link, so neither names a dependency.

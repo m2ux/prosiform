@@ -13,6 +13,7 @@ from typing import Any
 
 from markdown_it import MarkdownIt
 from markdown_it.parser_inline import ParserInline
+from markdown_it.rules_inline import backtick
 from markdown_it.rules_inline.state_inline import StateInline
 from markdown_it.token import Token
 from markdown_it.utils import EnvType
@@ -20,7 +21,7 @@ from markdown_it.utils import EnvType
 from prosiform import PROFILE
 from prosiform.limits import NESTING
 from prosiform.marks import marked
-from prosiform.source import FENCE, external, linking
+from prosiform.source import FENCE, events, external, linking
 from prosiform.tags import read as read_tags
 
 PRESET = "commonmark"
@@ -56,6 +57,7 @@ MARKER_LABELS = ("x", "X")
 MARKER = "marker"
 MARKER_CHILDREN = 3
 COLUMN = "column"
+CODE_CONTENT = "code_content"
 
 UNESCAPED = r"(?<!\\)"
 WIKI_LINK = re.compile(rf"{UNESCAPED}(!?)\[\[[^\[\]\n]+\]\]")
@@ -122,6 +124,7 @@ class Watched(ParserInline):
 
     def __init__(self) -> None:
         super().__init__()
+        self.ruler.at("backticks", code_span)
         self.reading: list[str] = []
         self.declined: str | None = None
         self.abandoned: str | None = None
@@ -129,10 +132,23 @@ class Watched(ParserInline):
     def parse(
         self, src: str, md: MarkdownIt, env: EnvType, tokens: list[Token]
     ) -> list[Token]:
-        """One run of inline content, recorded while the parser reads it."""
+        """Read an inline run and attach the links read within its code spans."""
         self.reading.append(src)
         try:
-            return super().parse(src, md, env, tokens)
+            super().parse(src, md, env, tokens)
+            pending = list(tokens)
+            spans = []
+            while pending:
+                token = pending.pop()
+                body = token.meta.pop(CODE_CONTENT, None)
+                if body is not None:
+                    token.children = super().parse(body, md, env, [])
+                    spans.append(token)
+                pending.extend(token.children or [])
+            for span in reversed(spans):
+                if not any(events(span.children or [])):
+                    span.children = None
+            return tokens
         finally:
             self.reading.pop()
 
@@ -148,6 +164,24 @@ class Watched(ParserInline):
             self.declined = self.reading[0]
             self.abandoned = state.src[state.pos : state.posMax]
         super().skipToken(state)
+
+
+def code_span(state: StateInline, silent: bool) -> bool:
+    """Capture the raw body of a code span that may contain a reference.
+
+    The CommonMark rule owns delimiter matching and display text. Reference
+    parsing needs the authored body because it distinguishes line breaks.
+    """
+    start = state.pos
+    count = len(state.tokens)
+    matched = backtick(state, silent)
+    if matched and not silent and len(state.tokens) > count:
+        token = state.tokens[-1]
+        width = len(token.markup)
+        body = state.src[start + width : state.pos - width]
+        if "[" in body or "<" in body:
+            token.meta[CODE_CONTENT] = body
+    return matched
 
 
 @cache
@@ -391,7 +425,7 @@ def inline_refusals(inline: Token, heading: bool, paragraph: bool) -> Iterator[R
     if markup is not None:
         yield html_refusal(markup.content, at)
 
-    for child in children:
+    for _, _, child in events(children):
         title = child.attrGet(TITLE) if child.type == LINK_OPEN else None
         if not title or external(str(child.attrGet(HREF) or "")):
             continue

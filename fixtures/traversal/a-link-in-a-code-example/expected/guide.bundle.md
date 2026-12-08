@@ -6,14 +6,26 @@ Run `pf`, then follow the guidance it prints. Follow [Guide](#guide) next.
 
 Require [the shared rules](#rules).
 
-A dependency is written `[the draft](draft.md)` inline, and
+`cd '[<classifier folder>](#classifier-folder "○")' && python3 scripts/review.py --roster '[<roster>](#template "○")'`
+
+This example shows how to write a link.
 
 ```markdown
-[the draft](draft.md)
+[the example](example.md)
 ```
-
-in a fenced example. Neither is a link, so neither names a dependency.
 
 # Rules
 
 Every rule this guide requires.
+
+# Classification Run
+
+### Classifier Folder
+
+The folder containing the classifier's scripts.
+
+# Finding Roster
+
+### Template
+
+The path to the run's roster file.

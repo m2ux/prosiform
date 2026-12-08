@@ -172,7 +172,7 @@ Every refusal below publishes nothing, under `-c` as without it, and in a dispat
 
 ## Contract
 
-The design's [Section composition](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#section-composition) states these rules, held by these [fixtures](../../fixtures/README.md):
+The design's [Section composition](https://github.com/m2ux/prosiform/blob/d505142ce07d5f4cf08b15b15c2c5104f0340147/artifacts/planning/2026-10-17-prosiform-v1/design.md#section-composition) states these rules, held by these [fixtures](../../fixtures/README.md):
 [a-reference-style-directive-is-a-directive](../../fixtures/composition/a-reference-style-directive-is-a-directive),
 [a-composition-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/composition/a-composition-mark-with-no-space-after-it-opens-an-ordinary-link),
 [local-diagram-labels-follow-their-published-destinations](../../fixtures/composition/local-diagram-labels-follow-their-published-destinations),

@@ -6,7 +6,7 @@ and `rewritten` applies edits without re-rendering surrounding source text.
 
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import accumulate, pairwise
 from string import punctuation
 from typing import Any
@@ -47,6 +47,7 @@ from prosiform.source import (
 from prosiform.tags import read as read_tags
 
 BACKTICK = "`"
+BACKTICK_RUN = re.compile(r"`+")
 ESCAPE = "\\"
 IMAGE = "!"
 LABEL_OPEN = "["
@@ -402,23 +403,76 @@ def alternative(one: Use, found: Sequence[Use]) -> bool:
 
 
 def uses(
-    text: str, defined: Mapping[str, Definition], marker: bool = False
+    text: str,
+    defined: Mapping[str, Definition],
+    marker: bool = False,
+    *,
+    code: list[tuple[int, int, int]] | None = None,
 ) -> list[Use]:
     """Locate link and image spans in one inline text run, in written order.
 
-    Use `code_spans` to mask examples, `autolink_end` for angle-bracket uses,
+    Read code span bodies as separate inline runs. The supplied marker flag
+    identifies a task opening recognized by `profile.linked_marker`. Supply
+    `code` to collect the start, end and delimiter width of each parsed body.
+    """
+    pending = [(0, text)]
+    found: list[Use] = []
+    while pending:
+        offset, run = pending.pop()
+        direct, nested = inline_uses(run, defined)
+        found.extend(shifted(one, offset) for one in direct)
+        for start, end, width in nested:
+            pending.append((offset + start, run[start:end]))
+            if code is not None:
+                code.append((offset + start, offset + end, width))
+    found.sort(key=lambda one: one.opening)
+    if marker and found:
+        first = found[0]
+        if text[first.label[0] : first.label[1]] in MARKER_LABELS:
+            return found[1:]
+    return found
+
+
+def shifted(one: Use, offset: int) -> Use:
+    """Translate a use's spans from one inline run to the surrounding text."""
+    return replace(
+        one,
+        opening=one.opening + offset,
+        label=(one.label[0] + offset, one.label[1] + offset),
+        target=(one.target[0] + offset, one.target[1] + offset),
+        end=one.end + offset,
+        title=None
+        if one.title is None
+        else (one.title[0] + offset, one.title[1] + offset),
+    )
+
+
+def inline_uses(
+    text: str, defined: Mapping[str, Definition]
+) -> tuple[list[Use], list[tuple[int, int, int]]]:
+    """Locate direct uses and code span bodies in one inline run.
+
+    Use `code_spans` for code boundaries, `autolink_end` for angle-bracket uses,
     and `formed` for bracket pairs. Escaped brackets are literal text. Pair
     each closing bracket with its nearest open bracket; a link enclosing
     another link is literal unless `alternative` places that use inside an
     image's alternative content. Pass over each completed use whole.
-    The supplied marker flag identifies a task opening recognized by
-    `profile.linked_marker`.
     """
     spans = code_spans(text)
+    closings = dict(spans)
+    nested: list[tuple[int, int, int]] = []
     stack: list[tuple[int, bool]] = []
     found: list[Use] = []
     at = 0
     while at < len(text):
+        if at in closings:
+            end = closings[at]
+            width = len(text[at:end]) - len(text[at:end].lstrip(BACKTICK))
+            start, body_end = at + width, end - width
+            if "[" in text[start:body_end] or "<" in text[start:body_end]:
+                nested.append((start, body_end, width))
+            at = end
+            continue
         if escaped(text, at) or masked(spans, at):
             at += 1
             continue
@@ -462,12 +516,7 @@ def uses(
             at = one.end
             continue
         at += 1
-    found.sort(key=lambda one: one.opening)
-    if marker and found:
-        first = found[0]
-        if text[first.label[0] : first.label[1]] in MARKER_LABELS:
-            return found[1:]
-    return found
+    return found, nested
 
 
 def destinations(inline: Token) -> list[tuple[str, str, frozenset[str]]]:
@@ -805,6 +854,25 @@ def moved(at: int, start: int, end: int, width: int) -> int:
     return start + width
 
 
+def protect_spans(
+    text: str, code: Sequence[tuple[int, int, int]], applied: list[tuple[int, int, str]]
+) -> None:
+    """Widen a code span's delimiters when a rewritten link would close it."""
+    if not any(BACKTICK in replacement for _, _, replacement in applied):
+        return
+    for start, end, width in sorted(code, reverse=True):
+        contained = [edit for edit in applied if start <= edit[0] <= edit[1] <= end]
+        if not contained:
+            continue
+        body = text[start:end]
+        for left, right, replacement in sorted(contained, reverse=True):
+            body = body[: left - start] + replacement + body[right - start :]
+        widths = {len(match.group()) for match in BACKTICK_RUN.finditer(body)}
+        if width in widths:
+            marker = BACKTICK * (max(widths) + 1)
+            applied.extend(((start - width, start, marker), (end, end + width, marker)))
+
+
 def rewritten(
     physical: Sequence[str],
     inline: Token,
@@ -829,7 +897,8 @@ def rewritten(
     if column is not None:
         start, end = cell(text, column)
         scanned = f"{SPACE * start}{text[start:end]}{SPACE * (len(text) - end)}"
-    found = uses(scanned, defined, bool(inline.meta.get(MARKER)))
+    code: list[tuple[int, int, int]] = []
+    found = uses(scanned, defined, bool(inline.meta.get(MARKER)), code=code)
     if len(found) != carried(inline.children):
         raise Unrewritable(
             f"the parser read {carried(inline.children)} use(s) against the "
@@ -869,6 +938,7 @@ def rewritten(
             opening + len(continuing_markers(line))
             for opening, line in zip(bounds, physical[1:], strict=False)
         ]
+    protect_spans(text, code, applied)
     for start, end, replacement in sorted(applied, reverse=True):
         written = f"{written[:start]}{replacement}{written[end:]}"
         bounds = [moved(at, start, end, len(replacement)) for at in bounds]

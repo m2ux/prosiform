@@ -158,7 +158,7 @@ flowchart LR
 
 ## Contract
 
-The design states these rules under *Dispatch models* in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling), and the fields in [Conversion metadata](https://github.com/m2ux/prosiform/blob/aaee815ef7cde3f86dbabd93804818595d2d677a/artifacts/planning/2026-10-17-prosiform-v1/design.md#conversion-metadata). These fixtures under [`fixtures/dispatch`](../../fixtures/dispatch) hold a build to them:
+The design states these rules under *Dispatch models* in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/d505142ce07d5f4cf08b15b15c2c5104f0340147/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling), and the fields in [Conversion metadata](https://github.com/m2ux/prosiform/blob/d505142ce07d5f4cf08b15b15c2c5104f0340147/artifacts/planning/2026-10-17-prosiform-v1/design.md#conversion-metadata). These fixtures under [`fixtures/dispatch`](../../fixtures/dispatch) hold a build to them:
 [a-dispatch-below-a-dispatch-takes-the-entry-s-map](../../fixtures/dispatch/a-dispatch-below-a-dispatch-takes-the-entry-s-map),
 [an-unmapped-level-fails](../../fixtures/dispatch/an-unmapped-level-fails),
 [a-level-on-the-entry-fails](../../fixtures/dispatch/a-level-on-the-entry-fails),

@@ -1,7 +1,7 @@
 ---
 prosiform: {}
 ---
-Read `[↳ Output](step.md#output)` and [↳ Output] before the guide.
+Read `\[↳ Output](step.md#output)` and [↳ Output] before the guide.
 
 # Guide
 
