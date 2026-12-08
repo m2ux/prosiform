@@ -30,5 +30,43 @@
         "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-08-973-f55-links-in-code-spans/README.md#review-fixes"
       }
     ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/974",
+    "head": "196a6c6d2eb02661197d498105abdb76e156dd88",
+    "base": "acd82148447e87768224b72b3b2379b681348a0a",
+    "base_ref": "main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-08-973-f55-links-in-code-spans/agent-review.json",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-08T12:03:58Z",
+    "scope": "Re-reviewed the hotfix after 8128c3661 in five passes. Inspected Markdown parser boundaries, HTML links and image alternatives, heading serialization, emitted fragments, and candidate comparison. Replayed 49 focused compiler cases on the final code. The last review found no unresolved issues.",
+    "criteria": "AC1 and AC2 are exercised by the classifier test and the heading, command, multiline label, HTML attribute, and image caption corpus cases. AC3 is exercised by the fenced example and the complete corpus.",
+    "validation": "The final local make -j3 check passed 2,408 build tests, 1,717 harness tests, all 1,022 corpus fixtures, and the installation and documentation checks. The classifier review, amend and confirm test passed with mock GitHub metadata at revision c432c62d1394c82092569cc17a938723f8628c2f.",
+    "findings": [
+      {
+        "description": "Removing code delimiters exposed heading padding, closing hashes, and literal emphasis to Markdown.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-08-973-f55-links-in-code-spans/README.md#follow-up-review"
+      },
+      {
+        "description": "Scanning backticks before HTML tokens could hide a real command link.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-08-973-f55-links-in-code-spans/README.md#follow-up-review"
+      },
+      {
+        "description": "Removing a line occupied by an HTML token could split a Setext heading, and multiline link labels need their original inline breaks.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-08-973-f55-links-in-code-spans/README.md#follow-up-review"
+      },
+      {
+        "description": "An HTML anchor around an image could suppress code-span links inside the image caption.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-08-973-f55-links-in-code-spans/README.md#follow-up-review"
+      }
+    ]
   }
 ]

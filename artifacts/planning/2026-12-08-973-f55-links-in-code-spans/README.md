@@ -2,15 +2,15 @@
 
 [Hotfix #973](https://github.com/m2ux/prosiform/issues/973) · [PR #974](https://github.com/m2ux/prosiform/pull/974)
 
-The reviewed Prosiform head is [`8128c3661c82`](https://github.com/m2ux/prosiform/commit/8128c3661c8247c7530faff897d8374d5a93ced7).
+The reviewed Prosiform head is [`196a6c6d2eb0`](https://github.com/m2ux/prosiform/commit/196a6c6d2eb02661197d498105abdb76e156dd88).
 
 ## Prosiform checks
 
 `make -j3 check` passed with the locked environment and the hotfix's console entry point. It passed 2,408 build tests, 1,717 harness tests, and all 1,022 corpus fixtures. The installed-wheel smoke check, lint, formatting, type checking, documentation, and conformance checks passed.
 
-- [Review command fixture](https://github.com/m2ux/prosiform/blob/8128c3661c8247c7530faff897d8374d5a93ced7/fixtures/traversal/a-link-in-a-code-example/expected/guide.bundle.md) shows both command definitions included, the two destinations rewritten, and a fenced example carried literally.
-- [Reference-style fixture](https://github.com/m2ux/prosiform/blob/8128c3661c8247c7530faff897d8374d5a93ced7/fixtures/literal-bracket/brackets-in-examples-stay-as-written/expected/guide.bundle.md) shows a multiline command span and a quoted command with a link title continued on a second line.
-- [Missing heading fixture](https://github.com/m2ux/prosiform/blob/8128c3661c8247c7530faff897d8374d5a93ced7/fixtures/reference/a-reference-naming-no-heading-of-a-declaring-document/manifest.toml) requires the normal missing-target diagnostic from a link in a code span.
+- [Review command fixture](https://github.com/m2ux/prosiform/blob/196a6c6d2eb02661197d498105abdb76e156dd88/fixtures/traversal/a-link-in-a-code-example/expected/guide.bundle.md) shows both definitions bundled, the command destinations rewritten, and a fenced example carried literally.
+- [Reference-style fixture](https://github.com/m2ux/prosiform/blob/196a6c6d2eb02661197d498105abdb76e156dd88/fixtures/literal-bracket/brackets-in-examples-stay-as-written/expected/guide.bundle.md) shows a multiline command span and a quoted command with a link title continued on a second line.
+- [Missing heading fixture](https://github.com/m2ux/prosiform/blob/196a6c6d2eb02661197d498105abdb76e156dd88/fixtures/reference/a-reference-naming-no-heading-of-a-declaring-document/manifest.toml) requires the normal missing-target diagnostic from a link in a code span.
 
 ## Review fixes
 
@@ -18,9 +18,16 @@ The reviewed Prosiform head is [`8128c3661c82`](https://github.com/m2ux/prosifor
 - **Multiline delimiters.** The reference-style fixture checks that single and double backticks in a published title remain part of the title within the original inline span.
 - **HTML attributes.** The review command fixture includes a genuine command link adjacent to an HTML attribute containing link-shaped text. Only the command link supplies a destination.
 
+## Follow-up review
+
+Five review passes found and resolved regressions in heading publication and the order of inline scanning. The final pass replayed 49 focused compiler cases on the final code and found no unresolved issues.
+
+- The [review command fixture](https://github.com/m2ux/prosiform/blob/196a6c6d2eb02661197d498105abdb76e156dd88/fixtures/traversal/a-link-in-a-code-example/expected/guide.bundle.md) covers padded spans, literal emphasis and hashes, a multiline link label, and a backtick in an HTML attribute beside a genuine command link.
+- The [resource fixture](https://github.com/m2ux/prosiform/blob/196a6c6d2eb02661197d498105abdb76e156dd88/fixtures/traversal/resources-are-not-dependencies/expected/guide.bundle.md) covers an image caption with a code-span link inside an HTML anchor. The caption's link resolves through its own inline context.
+
 ## Classifier fixture workflow
 
-The hotfix was checked with the classifier's Codex fixture workflow at `4a417341f352`. Its review bundle contains the Classifier Folder section and the Finding Roster template. The review command uses both bundle fragments.
+The hotfix was checked with the classifier's Codex fixture workflow at `c432c62d1394`. Its review bundle contains the Classifier Folder section and the Finding Roster template. The review command uses both bundle fragments.
 
 ```markdown
 `cd '[<classifier folder>](#classifier-folder)' && python3 scripts/review.py --roster '[<roster>](#template-1)'`
