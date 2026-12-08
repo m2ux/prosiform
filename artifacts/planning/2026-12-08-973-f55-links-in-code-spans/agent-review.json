@@ -1,0 +1,34 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/974",
+    "head": "8128c3661c8247c7530faff897d8374d5a93ced7",
+    "base": "acd82148447e87768224b72b3b2379b681348a0a",
+    "base_ref": "main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-08-973-f55-links-in-code-spans/agent-review.json",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-08T11:41:43Z",
+    "scope": "Reviewed the initial hotfix against main and re-reviewed the changes from 6293acb9384b. Inspected the profile's code-span and link parsing, reference scan and edits, authored heading identity, emitted heading records, and candidate checks. Reproduced the original failures and verified each regression fixture on this head.",
+    "criteria": "AC1 and AC2 are observed by the classifier fixture workflow and the corpus cases for command links, headings, multiline reference titles, quoted commands and missing destinations. AC3 is observed by the fenced example in the review command fixture and the full corpus.",
+    "validation": "make -j3 check passed with 2,408 build tests, 1,717 harness tests, and all 1,022 corpus fixtures. The classifier review, amend and confirm test passed from fresh bundle folders at classifier revision 4a417341f35294eed3014bc0aa193ba946f8e8a7 with fixture data and mocked GitHub metadata.",
+    "findings": [
+      {
+        "description": "Links to authored headings with code-span links failed, and published fragments differed from displayed heading text.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-08-973-f55-links-in-code-spans/README.md#review-fixes"
+      },
+      {
+        "description": "Widened delimiters turned a multiline code span into a fenced block.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-08-973-f55-links-in-code-spans/README.md#review-fixes"
+      },
+      {
+        "description": "Link-shaped text in an HTML attribute caused a mismatch between parser and rewriter.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-08-973-f55-links-in-code-spans/README.md#review-fixes"
+      }
+    ]
+  }
+]

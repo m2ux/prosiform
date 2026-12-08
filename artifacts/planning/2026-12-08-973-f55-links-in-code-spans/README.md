@@ -1,20 +1,26 @@
 # F55 Links in Backtick Spans
 
-[Hotfix #973](https://github.com/m2ux/prosiform/issues/973) · [Draft PR #974](https://github.com/m2ux/prosiform/pull/974)
+[Hotfix #973](https://github.com/m2ux/prosiform/issues/973) · [PR #974](https://github.com/m2ux/prosiform/pull/974)
 
-The tested Prosiform head is [`6293acb9384b`](https://github.com/m2ux/prosiform/commit/6293acb9384b7318710609f43493eafa762c57d3).
+The reviewed Prosiform head is [`8128c3661c82`](https://github.com/m2ux/prosiform/commit/8128c3661c8247c7530faff897d8374d5a93ced7).
 
 ## Prosiform checks
 
 `make -j3 check` passed with the locked environment and the hotfix's console entry point. It passed 2,408 build tests, 1,717 harness tests, and all 1,022 corpus fixtures. The installed-wheel smoke check, lint, formatting, type checking, documentation, and conformance checks passed.
 
-- [Review command fixture](https://github.com/m2ux/prosiform/blob/6293acb9384b7318710609f43493eafa762c57d3/fixtures/traversal/a-link-in-a-code-example/expected/guide.bundle.md) shows both command definitions included, the two destinations rewritten, and a fenced example carried literally.
-- [Reference-style fixture](https://github.com/m2ux/prosiform/blob/6293acb9384b7318710609f43493eafa762c57d3/fixtures/literal-bracket/brackets-in-examples-stay-as-written/expected/guide.bundle.md) shows an inline link whose title contains backticks safely enclosed in a longer span.
-- [Missing heading fixture](https://github.com/m2ux/prosiform/blob/6293acb9384b7318710609f43493eafa762c57d3/fixtures/reference/a-reference-naming-no-heading-of-a-declaring-document/manifest.toml) requires the normal missing-target diagnostic from a link in a code span.
+- [Review command fixture](https://github.com/m2ux/prosiform/blob/8128c3661c8247c7530faff897d8374d5a93ced7/fixtures/traversal/a-link-in-a-code-example/expected/guide.bundle.md) shows both command definitions included, the two destinations rewritten, and a fenced example carried literally.
+- [Reference-style fixture](https://github.com/m2ux/prosiform/blob/8128c3661c8247c7530faff897d8374d5a93ced7/fixtures/literal-bracket/brackets-in-examples-stay-as-written/expected/guide.bundle.md) shows a multiline command span and a quoted command with a link title continued on a second line.
+- [Missing heading fixture](https://github.com/m2ux/prosiform/blob/8128c3661c8247c7530faff897d8374d5a93ced7/fixtures/reference/a-reference-naming-no-heading-of-a-declaring-document/manifest.toml) requires the normal missing-target diagnostic from a link in a code span.
+
+## Review fixes
+
+- **Heading fragments.** A link to the original heading fragment resolves. The published heading renders the Markdown link and the rewritten reference uses the fragment of its displayed text. The review command fixture also covers a literal code span inside a link label.
+- **Multiline delimiters.** The reference-style fixture checks that single and double backticks in a published title remain part of the title within the original inline span.
+- **HTML attributes.** The review command fixture includes a genuine command link adjacent to an HTML attribute containing link-shaped text. Only the command link supplies a destination.
 
 ## Classifier fixture workflow
 
-The hotfix compiled the classifier's Codex fixture workflow at `ee7ab93a592e`. Its review bundle contains the Classifier Folder section and the Finding Roster template. The published review command is:
+The hotfix was checked with the classifier's Codex fixture workflow at `4a417341f352`. Its review bundle contains the Classifier Folder section and the Finding Roster template. The review command uses both bundle fragments.
 
 ```markdown
 `cd '[<classifier folder>](#classifier-folder)' && python3 scripts/review.py --roster '[<roster>](#template-1)'`
