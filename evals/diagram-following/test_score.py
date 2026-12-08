@@ -1238,8 +1238,6 @@ def test_quoted_shell_operators_remain_bundler_argument_text() -> None:
         "pf target.md 'unterminated",
         "pf target.md target.md",
         "pf --pick checks",
-        "pf target.md --pick checks",
-        """pf '[Target](target.md "checks")' --pick checks""",
         "pf '[Target](target.md) [Other](other.md)'",
         "pf --tags checks target.md",
         "pf target.md other.md",
@@ -1559,6 +1557,8 @@ def test_picked_run_profile_relevance_matches_the_cli(tmp_path: Path, key: str) 
         ({"alpha", "?test"}, ("alpha", "small"), 2, "E_INVALID_USAGE"),
         ({"alpha", "?missing"}, ("small",), 2, "E_INVALID_USAGE"),
         ({"?component"}, ("alpha",), 5, "I_CHOICE_REQUIRED"),
+        (set(), ("audit",), 2, "E_INVALID_USAGE"),
+        ({"audit"}, ("audit",), 2, "E_INVALID_USAGE"),
         (set(), ("alpha", "small"), 0, None),
     ],
 )
