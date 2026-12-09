@@ -141,7 +141,7 @@ An agent meets a link in a bundle and bundles it by running `pf` on that link as
 
 ### Guide
 
-`pf` with no arguments prints the *guide* to standard output and exits `0`. The guide is the one home of the rules an agent follows a bundle by — the three marks a bundle carries, `↳`, `⇉` and `⫽`, ordinary links to generated bundle files, the sub-section `⫽` heads, and the bare `?` or named `?group` request a deferred link's or a `⇉` link's title may carry, with the sub-section a `⇉` link carrying it heads — and a bundle states none of them, and opens with the run-pf line [The run-pf line](#link-classification-and-resource-handling) fixes, so its reader holds them before it meets any mark or section they govern. The guide opens on following a bundle: its reader follows every instruction in the bundle as written, and a sub-agent handed a bundle follows it the same way, handing on each `⇉` and `⫽` link it meets. Where a `⇉` link points at a sub-section rather than at a bundle file, that sub-section holds the bundle's brief: what it asks of the dispatching agent the agent does before handing the bundle on; the work the brief states the bundle leaves or answers is the sub-agent's. The guide states how a bundle is handed over: a sub-agent is given the path of the bundle file and reads it there, with the inputs the dispatching step states as given, and the dispatching agent hands on one fixed line naming the path, `Follow the bundle at <path>`, and those inputs alone, adding no other instruction, framing or reply form, without opening the bundle, and takes its answer as given, neither checking nor redoing its work. Where `on <model>` follows a `⇉` link, or a diagram's `%% <node> on <model>` comment stands beneath its node's link, the dispatching agent starts the sub-agent on that model, and where neither does, as its harness does by default, as **Dispatch models** under [Link classification and resource handling](#link-classification-and-resource-handling) states. The guide is the build's own text, so a document's bootstrap is one instruction: run `pf` and follow it. No option prints it, and `-h` states that a bare `pf` does.
+`pf` with no arguments prints the *guide* to standard output and exits `0`. The guide is the one home of the rules an agent follows a bundle by — the three marks a bundle carries, `↳`, `⇉` and `⫽`, ordinary links to generated bundle files, the sub-section `⫽` heads, and the bare `?` or named `?group` request a deferred link's or a `⇉` link's title may carry, with the sub-section a `⇉` link carrying it heads — and a bundle states none of them, and opens with the run-pf line [The run-pf line](#link-classification-and-resource-handling) fixes, so its reader holds them before it meets any mark or section they govern. The guide opens on its usage, then on following a bundle: its reader follows every instruction in the bundle as written, and a sub-agent handed a bundle follows it the same way, handing on each `⇉` and `⫽` link it meets. Where a `⇉` link points at a sub-section rather than at a bundle file, that sub-section holds the bundle's brief: what it asks of the dispatching agent the agent does before handing the bundle on; the work the brief states the bundle leaves or answers is the sub-agent's. The guide states how a bundle is handed over: a sub-agent is given the path of the bundle file and reads it there, with the inputs the dispatching step states as given, and the dispatching agent hands on one fixed line naming the path, `Follow the bundle at <path>`, and those inputs alone, adding no other instruction, framing or reply form, without opening the bundle, and takes its answer as given, neither checking nor redoing its work. Where `on <model>` follows a `⇉` link, or a diagram's `%% <node> on <model>` comment stands beneath its node's link, the dispatching agent starts the sub-agent on that model, and where neither does, as its harness does by default, as **Dispatch models** under [Link classification and resource handling](#link-classification-and-resource-handling) states. The guide is the build's own text, so a document's bootstrap is one instruction: run `pf` and follow it. No option prints it, and `-h` states that a bare `pf` does.
 
 The build names no requirement that a source document be a skill: any Markdown document declaring `prosiform` is a valid entry, and an entry reference naming a document that declares nothing fails with `E_TARGET_NOT_FOUND`. `SKILL.md` is therefore one filename among many, and the guide names none.
 
@@ -149,6 +149,23 @@ The build names no requirement that a source document be a skill: any Markdown d
 - **The text:** The guide prints these bytes, each paragraph ending in a line feed and one blank line between paragraphs:
 
   ```text
+  Usage:
+
+    pf bundles a Markdown document that declares prosiform into one or
+    more bundles.
+
+    pf -o <folder> '<link>' [--pick <alternative>]...
+    pf -o <folder> <document>[#<section>] [--pick <alternative>]...
+
+    -o <folder>            folder the run's bundles are written into, made if
+                           absent; default: the working directory
+    <link>                 a link as a bundle publishes it: a Markdown link,
+                           or a Mermaid click or class diagram link line
+    <document>             one document, or document#section, named from the
+                           working directory
+    --pick <alternative>   one member of an open choice group; repeat for each
+                           required group at the entry
+
   Following a bundle:
 
     Read the bundle you were given and follow every instruction in it as
@@ -168,10 +185,13 @@ The build names no requirement that a source document be a skill: any Markdown d
     ⇉  names a bundle to hand on: give a sub-agent the path of its file,
        which it reads there, with the inputs the dispatching step states as
        given, and continue with its answer. Do not open the bundle
-       yourself: hand on its link. Do not check or redo its work: take
-       its answer as given. Hand over one line, Follow the bundle at
-       <path>, and those inputs alone: add no other instruction, framing
-       or reply form.
+       yourself. Do not check or redo its work: take its answer as given.
+       Hand over this one line, <path> being the bundle file's path, and
+       those inputs alone, adding no other instruction, framing or reply
+       form:
+
+         Follow the bundle at <path>
+
        Where on <model> follows a ⇉ link, or a diagram's %% <node> on
        <model> comment stands beneath its node's link, start its sub-agent
        on that model; where neither does, start it as your harness does
@@ -184,8 +204,8 @@ The build names no requirement that a source document be a skill: any Markdown d
        sub-agent's work
     ⫽  marks a dispatch set: its section holds one set of bundles, listed as
        ⇉ lines.
-       Hand each bundle to its own sub-agent at once, as a ⇉ link's, with
-       the inputs the dispatching step states as given, one per value where
+       Hand each bundle to its own sub-agent at once, as ⇉ states, with the
+       inputs the dispatching step states as given, one per value where
        that step applies to several.
        A failure cancels nothing; all failures return together.
     ?  among a link's title tags leaves each unresolved relevant group to you;
@@ -193,23 +213,6 @@ The build names no requirement that a source document be a skill: any Markdown d
        On a ⇉ link it points at a sub-section listing one ⇉ line for each
        alternative beside its choice line: hand on the one bundle whose
        choice line fits your work
-
-  Usage:
-
-    pf bundles a Markdown document that declares prosiform into one or
-    more bundles.
-
-    pf -o <folder> '<link>' [--pick <alternative>]...
-    pf -o <folder> <document>[#<section>] [--pick <alternative>]...
-
-    -o <folder>            folder the run's bundles are written into, made if
-                           absent; default: the working directory
-    <link>                 a link as a bundle publishes it: a Markdown link,
-                           or a Mermaid click or class diagram link line
-    <document>             one document, or document#section, named from the
-                           working directory
-    --pick <alternative>   one member of an open choice group; repeat for each
-                           required group at the entry
 
   Bundling a link:
 
