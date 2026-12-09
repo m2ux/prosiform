@@ -112,7 +112,7 @@ flowchart TD
 
 [**Dispatch depth**](../glossary.md#references) counts `→`, `⇉` and `⫽` hops to generated bundles along one chain from the run's entry.
 
-- A chain reaching a sixth hop publishes with a warning. The threshold is fixed at five.
+- A chain longer than five hops publishes with a warning. Five is the depth limit, and it is fixed.
 - A chain returning to a bundle already on it is a cycle. The run publishes nothing and names the chain. A link naming its own bundle closes the shortest cycle.
 - Neither the depth search nor the cycle search follows a target already on its chain, so the analysis ends on any graph.
 - A dispatched link naming a section of the document that writes it, by fragment alone or through that document's own path, publishes with a warning where it closes no cycle.
@@ -141,7 +141,7 @@ Every refusal below publishes nothing, in a dispatched bundle as in the entry's,
 | A dispatch stands in a heading emitted as text alone | `E_UNSUPPORTED_CONSTRUCT` | Write it in the body beneath |
 | A dispatched link has no text after its mark, as `[⇉ ](plan.md)` | `E_UNSUPPORTED_CONSTRUCT` | Write text after the mark and its space |
 | A dispatched bundle crosses a budget | `E_RESOURCE_LIMIT` | Dispatch less into it, or raise the budget |
-| A chain of generated bundles reaches a sixth hop | `W_DISPATCH_DEPTH` | Flatten the chain |
+| A chain of generated bundles passes the depth limit | `W_DISPATCH_DEPTH` | Flatten the chain |
 | A dispatch names a section of the document writing it and closes no cycle | `W_DISPATCH_SELF` | A warning; move the procedure out, or drop the operator |
 
 ## Contract
@@ -169,8 +169,8 @@ and [a-parallel-link-in-a-heading-of-a-set-of-one-publishes-as-a-dispatch](../..
 
 Other fixtures are [a-set-in-a-level-six-section-is-refused](../../fixtures/parallel-dispatch/a-set-in-a-level-six-section-is-refused),
 [a-chain-of-two-dispatches](../../fixtures/dispatch/a-chain-of-two-dispatches),
-[a-chain-of-five-dispatches](../../fixtures/dispatch/a-chain-of-five-dispatches),
-[a-sixth-dispatch-warns](../../fixtures/dispatch/a-sixth-dispatch-warns),
+[a-chain-at-the-depth-limit-publishes-without-warning](../../fixtures/dispatch/a-chain-at-the-depth-limit-publishes-without-warning),
+[a-chain-past-the-depth-limit-warns](../../fixtures/dispatch/a-chain-past-the-depth-limit-warns),
 [a-cycle-of-dispatches-is-refused](../../fixtures/dispatch/a-cycle-of-dispatches-is-refused),
 [a-dispatch-of-its-own-whole-document-is-a-cycle](../../fixtures/dispatch/a-dispatch-of-its-own-whole-document-is-a-cycle),
 [a-dispatch-of-a-section-of-its-own-document-by-fragment-warns](../../fixtures/dispatch/a-dispatch-of-a-section-of-its-own-document-by-fragment-warns),

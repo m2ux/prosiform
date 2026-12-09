@@ -98,7 +98,7 @@ Each warning leaves the run published at exit `0`, and the page beside it owns t
 | --- | --- | --- |
 | Two file headings, or two member headings of one merged group, read alike | `W_COINCIDENT_HEADING` | [Hierarchy](../writing/hierarchy.md#two-headings-that-read-alike) |
 | A composition directive names a section of its own document, closing no cycle | `W_COMPOSE_SELF` | [Composition](../writing/composition.md#cycles-and-self-composition) |
-| A chain of generated bundles reaches a sixth hop | `W_DISPATCH_DEPTH` | [Dispatch](../writing/dispatch.md#depth-and-cycles) |
+| A chain of generated bundles passes the depth limit | `W_DISPATCH_DEPTH` | [Dispatch](../writing/dispatch.md#depth-and-cycles) |
 | A dispatched link names its own document, closing no cycle | `W_DISPATCH_SELF` | [Dispatch](../writing/dispatch.md#depth-and-cycles) |
 | The earlier set, moved aside, could not be removed | `W_EARLIER_SET_RETAINED` | [Bundles](bundles.md#publication) |
 | A carried document's preset is selected by no reference reaching it, an alternative aside | `W_PRESET_UNUSED` | [Presets](../writing/presets.md#unused-presets) |

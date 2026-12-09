@@ -1,4 +1,4 @@
-description = "A chain of five dispatches publishes one bundle for the entry and one for each target, with no depth warning."
+description = "A chain of dispatches as deep as the depth limit publishes one bundle for the entry and one for each target, with no depth warning."
 
 clauses = [
   "Link classification and resource handling — Dispatched bundles",

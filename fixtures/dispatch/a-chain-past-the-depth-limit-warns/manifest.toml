@@ -1,4 +1,4 @@
-description = "A chain of six dispatches publishes every bundle and raises a depth warning naming the chain from the entry to the sixth hop."
+description = "A chain of dispatches one hop past the depth limit publishes every bundle and raises a depth warning naming the chain from the entry to that hop."
 
 clauses = [
   "Link classification and resource handling — Dispatch depth",
