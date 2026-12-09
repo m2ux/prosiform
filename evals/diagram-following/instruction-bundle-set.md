@@ -1,10 +1,12 @@
 # Instruction: Following a Bundle Set
 
-The task a session in the `bundle-set` form is given. That form places the
-bundle set `pf` bundled from a workflow's sources in the folder `pf` writes it
-to, beside the sources and with the build on the session's path, so a line of
-the bundle naming further material to bundle can be bundled where it stands.
-A run puts the entry's bundle in place of `ENTRY`.
+The task a session in the `bundle-set`, `briefed` or `fork` form is given.
+Each form places the bundle set `pf` bundled from a workflow's sources in the
+folder `pf` writes it to, beside the sources and with the build on the
+session's path, so a line of the bundle naming further material to bundle can
+be bundled where it stands. A run given `--bundles-only` places the bundle set
+alone, and the sources are absent. A run puts the entry's bundle in place of
+`ENTRY`.
 
 ```text
 ENTRY describes a workflow. Interpret it as a workflow and follow it to

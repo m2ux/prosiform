@@ -1446,9 +1446,9 @@ def instruction(entry: str, form: str = "") -> str:
 
     A bootstrap session is given its own text, which names the skill it reads
     rather than a bundle, since that form's document is a skill that states a
-    bundle rather than a workflow to follow. A session given its sources
-    beside the bundle set is given its own too, naming the entry's bundle and
-    the `pf` beside it.
+    bundle rather than a workflow to follow. A session in one of
+    `SOURCE_FORMS` is given its own too, naming the entry's bundle and the
+    `pf` beside it.
     """
     source = {
         BOOTSTRAP: INSTRUCTION_BOOTSTRAP,

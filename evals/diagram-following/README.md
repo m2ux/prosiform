@@ -24,7 +24,7 @@ The linked form's entry draws the diagram's flowchart with no branch label, and 
 
 Each form's entry is held to what it may carry: a prose entry draws no diagram, and a linked entry draws the diagram's edges and no label on any of them.
 
-Every session is given the same [instruction](instruction.md), naming only the entry document; a `bootstrap` session takes [its own](instruction-bootstrap.md), telling it a skill is available to find, and a `bundle-set` session [its own](instruction-bundle-set.md), naming the entry's bundle where `pf` wrote it and telling it to run each `pf` command from its working directory. Each `[[scenario]]` table in a workflow's `scenarios.toml` declares one scenario:
+Every session is given the same [instruction](instruction.md), naming only the entry document; a `bootstrap` session takes [its own](instruction-bootstrap.md), telling it a skill is available to find, and a `bundle-set`, `briefed` or `fork` session [its own](instruction-bundle-set.md), naming the entry's bundle where `pf` wrote it and telling it to run each `pf` command from its working directory. Each `[[scenario]]` table in a workflow's `scenarios.toml` declares one scenario:
 
 | Field | Meaning |
 | --- | --- |
