@@ -8,10 +8,11 @@ Run `pf`, then follow the guidance it prints. Follow [Triage](#triage) next.
 flowchart LR
     Roster[Roster] -- finding row --> Fan@{ shape: fork }
     click Roster href "#roster"
-    click Fan href "#parallel"
+    click Fan href "#fork"
     Fan --> Classify["⇉ Classify"]
     click Classify href "classify.bundle.md"
     Classify -- severity --> Gathered@{ shape: join }
+    click Gathered href "#join"
     Gathered --> Report[Report]
     click Report href "#report"
 ```
@@ -26,4 +27,10 @@ Write one line per finding, naming its severity.
 
 # Parallel
 
-Start every branch leaving the fork at once, one per value its incoming edge carries. A failure cancels nothing. Go on from the join once every branch has answered.
+### Fork
+
+Start every branch leaving the fork at once, one per value its incoming edge carries. A failure cancels nothing.
+
+### Join
+
+Go on once every branch reaching the join has answered.
