@@ -539,12 +539,14 @@ class Claude:
         the `Bash` calls in messages naming its own `Agent` call that way,
         which its sub-agent made.
 
-        The stream prints messages two levels down: a sub-agent's sub-agent
-        prints none. Its start reaches the stream as a `task_started` event
-        naming its `Agent` call, its prompt and its parent's task, and its
-        report as a `task_notification` event's summary, so such a start
-        is read from those, in the order they arrive. Its commands and
-        whether it started beside another stay unrecorded.
+        The stream prints the messages of the session and of its sub-agents,
+        so a start their `Agent` calls make is read from those messages. A
+        sub-agent's sub-agent prints none, so a start it makes reaches the
+        stream only as a `task_started` event naming its `Agent` call, its
+        prompt and its parent's task, and its report as a
+        `task_notification` event's summary, and is read from those, in the
+        order they arrive. Its commands and whether it started beside
+        another stay unrecorded.
         """
         found: dict[str, tuple[str, bool, str | None]] = {}
         returned: dict[str, str] = {}
