@@ -563,7 +563,7 @@ def bundle_set_faults(
 
     The walk runs `pf` on each `↳` line an element's steps reach, as a correct
     session does, so the session's stated runs are the walk's, and the path
-    is the one the entry's bundle and the bundles those runs write element. A
+    is the one the entry's bundle and the bundles those runs write state. A
     scenario states a pick once, met with or without the listing before it,
     so the walk's listing, a run on a `?` line naming no pick, is no stated
     run.

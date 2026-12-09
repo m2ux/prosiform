@@ -806,8 +806,8 @@ def outcome(
     A run is refused when it started a session and every session it
     started took the `errored` verdict, whether or not its budget stopped
     it before the rest: no session entered an element, so the matrix is no
-    result. A run where some sessions errored beside others that entered a
-    state is a completed run whose failures are the result. The reason is
+    result. A run where some sessions errored beside others that entered an
+    element is a completed run whose failures are the result. The reason is
     the first errored session's own `result` text, so a reader sees the
     limit the agent reported.
     """
