@@ -3,4 +3,4 @@ prosiform: {}
 ---
 # Record
 
-1. Publish the record.
+1. Apply: [⇉ publish](publish.md).

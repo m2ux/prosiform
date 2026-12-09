@@ -3,4 +3,4 @@ prosiform: {}
 ---
 # Safe
 
-Safe.
+1. Apply: [⇉ verify](verify.md).

@@ -1,107 +1,40 @@
 #!/usr/bin/env python3
 """Assert the glossary, the contract and the documentation carry one vocabulary.
 
-The design italicises a contract term where it first uses it, so the
-contract carries its own inventory of its vocabulary. The design and each
-epic's Acceptance Criteria are the text that uses that vocabulary, and
+The design, `docs/design.md`, italicises a contract term where it first
+uses it, so the contract carries its own inventory of its vocabulary, and
 `docs/glossary.md` is the one glossary the repository holds.
 
-Both sources are read from the branch and path the README's Design link
-names, so no path into a dated planning folder is written here: superseding
-that folder changes the link, and the link check holds that link to
-resolving. Reading them needs git and no network.
-
 A term the design marks that `docs/glossary.md` does not define fails the
-check, and so does a definition that neither the design marks nor an
-acceptance criterion uses.
+check, and so does a definition the design neither marks nor uses.
 
 The glossary also names the terms it deliberately does not use, each with
-the reason it was refused. The pages under `docs/` are what a user reads, so
-the reasons hold for them: a page stating such a term, in its prose, fails
-the check with the glossary's reason. A term a page quotes in a code span is
-the word under discussion rather than a use of it.
+the reason it was refused. The pages under `docs/` other than the design are
+what a user reads, so the reasons hold for them: a page stating such a term,
+in its prose, fails the check with the glossary's reason. A term a page
+quotes in a code span is the word under discussion rather than a use of it.
 """
 
 import argparse
 import re
-import subprocess
 import sys
 from collections.abc import Iterator
 from pathlib import Path
 
 from documents import ROOT, documents, strip_code_blocks
 
-README = ROOT / "README.md"
 DOCS = ROOT / "docs"
+DESIGN = DOCS / "design.md"
 SHIPPED_GLOSSARY = DOCS / "glossary.md"
-
-DESIGN_LINK = re.compile(
-    r"https://github\.com/m2ux/prosiform/blob/([^/\s)]+)/(\S*design\.md)\b"
-)
-EPIC_PATTERN = re.compile(r"^i\d\d-e\d\d\.md$")
 
 SECTION = re.compile(r"^##\s+(.*)$", re.MULTILINE)
 TABLE_TERM = re.compile(r"^\|\s*\*\*([^*]+)\*\*", re.MULTILINE)
-CRITERIA_SECTION = re.compile(
-    r"^## Acceptance Criteria\s*$(.*?)(?=^## |\Z)", re.MULTILINE | re.DOTALL
-)
 AVOIDED_ROW = re.compile(r"^\|\s*\*\*([^*]+)\*\*\s*\|\s*(.*?)\s*\|\s*$", re.MULTILINE)
 MARKED_TERM = re.compile(r"(?<![*\w])\*([^*\n]+)\*(?![*\w])")
 CODE_SPAN = re.compile(r"`[^`\n]*`")
 LINK_DESTINATION = re.compile(r"\]\([^)\n]*\)")
 AVOIDED_SECTION = "Terms deliberately not used"
 PARENTHETICAL = re.compile(r"\s*\([^)]*\)\s*$")
-
-
-def design_reference() -> tuple[str, str]:
-    """The git ref and path the README's Design link names."""
-    match = DESIGN_LINK.search(README.read_text())
-    if match is None:
-        raise SystemExit(
-            "vocabulary check: README.md carries no link to the design, which is "
-            "where the contract's terms are marked"
-        )
-    return match.group(1), match.group(2)
-
-
-def git_ref(name: str) -> str:
-    for candidate in (f"origin/{name}", name):
-        result = subprocess.run(
-            ["git", "rev-parse", "--verify", "--quiet", f"{candidate}^{{commit}}"],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-        )
-        if result.returncode == 0:
-            return candidate
-    raise SystemExit(
-        f"vocabulary check: no ref named {name} or origin/{name}; the branch the "
-        "contract is stated on is out of reach"
-    )
-
-
-def git_show(ref: str, path: str) -> str:
-    result = subprocess.run(
-        ["git", "show", f"{ref}:{path}"], cwd=ROOT, capture_output=True, text=True
-    )
-    if result.returncode != 0:
-        raise SystemExit(f"vocabulary check: {path} is absent from {ref}")
-    return result.stdout
-
-
-def epic_paths(ref: str, directory: str) -> list[str]:
-    result = subprocess.run(
-        ["git", "ls-tree", "--name-only", f"{ref}:{directory}"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return [
-        f"{directory}/{name}"
-        for name in result.stdout.splitlines()
-        if EPIC_PATTERN.match(name)
-    ]
 
 
 def strip_code(text: str) -> str:
@@ -192,8 +125,10 @@ def avoided_uses(page: str, avoided: dict[str, str]) -> Iterator[tuple[int, str,
 
 
 def pages() -> list[Path]:
-    """Every document under `docs/`, as `documents.documents` finds them."""
-    return [path for path in documents() if path.is_relative_to(DOCS)]
+    """Every document under `docs/` but the design, as `documents` finds them."""
+    return [
+        path for path in documents() if path.is_relative_to(DOCS) and path != DESIGN
+    ]
 
 
 def forms(term: str) -> set[str]:
@@ -216,10 +151,6 @@ def usage_pattern(term: str) -> re.Pattern[str]:
     return re.compile(r"\b" + r"\s+".join(words) + r"\b", re.IGNORECASE)
 
 
-def criteria_text(body: str) -> str:
-    return "\n".join(CRITERIA_SECTION.findall(body))
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -229,26 +160,13 @@ def main() -> int:
     )
     arguments = parser.parse_args()
 
-    branch, design_path = design_reference()
-    ref = git_ref(branch)
-    directory = design_path.rsplit("/", 1)[0]
-
-    design = git_show(ref, design_path)
-    sources = {design_path: design}
-    for path in epic_paths(ref, directory):
-        sources[f"{path} (Acceptance Criteria)"] = criteria_text(git_show(ref, path))
-
+    design = DESIGN.read_text()
     inventory = marked_terms(design)
     defined, avoided = glossary_terms(SHIPPED_GLOSSARY.read_text())
 
-    used: dict[str, list[str]] = {}
-    for term in inventory:
-        pattern = usage_pattern(term)
-        used[term] = [name for name, text in sources.items() if pattern.search(text)]
-
     if arguments.list:
-        for term, where in used.items():
-            print(f"{term}: {len(where)} source(s)")
+        for term in inventory:
+            print(f"{term}: {len(usage_pattern(term).findall(design))} use(s)")
 
     failures = []
     for term in inventory:
@@ -268,11 +186,10 @@ def main() -> int:
         if term in marked:
             continue
         pattern = usage_pattern(term)
-        if any(pattern.search(text) for text in sources.values()):
+        if pattern.search(design):
             continue
         failures.append(
-            f"{term} — docs/glossary.md defines it, and neither the design nor an "
-            "acceptance criterion carries it"
+            f"{term} — docs/glossary.md defines it, and the design does not carry it"
         )
 
     read = pages()
@@ -295,9 +212,9 @@ def main() -> int:
         return 1
     print(
         f"vocabulary check: {len(inventory)} contract term(s) marked in "
-        f"{design_path} on {ref}, every one defined in docs/glossary.md, and every "
-        f"definition carried by the contract across {len(sources)} source(s), and "
-        f"no avoided term stated across {len(read)} page(s) under docs/"
+        "docs/design.md, every one defined in docs/glossary.md, every definition "
+        "carried by the design, and no avoided term stated across "
+        f"{len(read)} page(s) under docs/"
     )
     return 0
 
