@@ -367,6 +367,18 @@ def test_the_guide_states_a_sub_agents_inputs_are_the_dispatching_steps() -> Non
     assert "the step that led there" not in guide
 
 
+def test_the_guide_states_the_one_line_handed_over_with_a_bundle() -> None:
+    """Every hop hands its sub-agent the same line naming the bundle as its work."""
+    guide = " ".join(GUIDE.split())
+    assert (
+        "Hand over this one line, <path> being the bundle file's path, and "
+        "those inputs alone, adding no other instruction, framing or reply "
+        "form:" in guide
+    )
+    assert "\n       Follow the bundle at <path>\n" in GUIDE
+    assert "Hand each bundle to its own sub-agent at once, as ⇉ states" in guide
+
+
 def test_the_guide_is_plain_text() -> None:
     """A link a command quotes is its argument, not a link the guide carries."""
     prose = "\n".join(

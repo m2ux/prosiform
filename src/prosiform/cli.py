@@ -439,9 +439,13 @@ Symbol grammar:
   ⇉  names a bundle to hand on: give a sub-agent the path of its file,
      which it reads there, with the inputs the dispatching step states as
      given, and continue with its answer. Do not open the bundle
-     yourself: hand on its link. Do not check or redo its work: take
-     its answer as given. Hand over the path and those inputs alone:
-     add no instruction, framing or reply form.
+     yourself. Do not check or redo its work: take its answer as given.
+     Hand over this one line, <path> being the bundle file's path, and
+     those inputs alone, adding no other instruction, framing or reply
+     form:
+
+       Follow the bundle at <path>
+
      Where on <model> follows a ⇉ link, or a diagram's %% <node> on
      <model> comment stands beneath its node's link, start its sub-agent
      on that model; where neither does, start it as your harness does
@@ -454,7 +458,7 @@ Symbol grammar:
      sub-agent's work
   ⫽  marks a dispatch set: its section holds one set of bundles, listed as
      ⇉ lines.
-     Give each bundle's file path to its own sub-agent at once, with the
+     Hand each bundle to its own sub-agent at once, as ⇉ states, with the
      inputs the dispatching step states as given, one per value where
      that step applies to several.
      A failure cancels nothing; all failures return together.
