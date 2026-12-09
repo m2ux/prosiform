@@ -45,10 +45,14 @@ from workflow import (
     ENTRY,
     FENCE,
     FEWER,
+    FORK_FORM,
     FORMS,
     FRONTMATTER,
     LINKED_FORM,
     MARKED_FORMS,
+    PARALLEL_DOCUMENT,
+    PARALLEL_OPERATOR,
+    PARALLEL_TEXT,
     PROSE,
     SHELL_FORMS,
     SKILL_ENTRY,
@@ -66,6 +70,7 @@ from workflow import (
     Scenario,
     StatedRun,
     Workflow,
+    acted,
     activated,
     authored,
     bundle,
@@ -78,6 +83,7 @@ from workflow import (
     dispatch_starts,
     dispatch_walk,
     dispatched,
+    drawn_dispatches,
     effective_presets,
     entry_bundle,
     fragment_links,
@@ -642,7 +648,7 @@ def sub_agent_faults(
             bodies = text + bundled
             if f"`actions/{name}`" not in bodies:
                 faults.append(f"{entry.section}'s runs write no actions/{name}")
-        elif stated != expected:
+        elif not acted(stated, expected, scenario.inputs):
             faults.append(f"{entry.section}'s runs bundle the actions {list(stated)}")
     for section, ran in made.items():
         stated_runs = [
@@ -658,9 +664,12 @@ def sub_agent_faults(
     links = [
         (bundle, target)
         for bundle in sorted(output.rglob("*.bundle.md"))
-        for link in markdown_links(bundle.read_text())
-        if link.label.startswith("⇉ ")
-        for target in (link.destination,)
+        for target in [
+            link.destination
+            for link in markdown_links(bundle.read_text())
+            if link.label.startswith("⇉ ")
+        ]
+        + drawn_dispatches(bundle.read_text())
     ]
     faults += [
         f"{bundle.name} links {target}, which no run writes"
@@ -759,6 +768,7 @@ def test_the_corpus_holds_the_graded_workflows() -> None:
         "dispatch-brief",
         "dispatch-chain",
         "dispatch-depth",
+        "dispatch-per-value",
         "dispatch-question",
         "dispatch-set",
         "group-placement",
@@ -1460,15 +1470,17 @@ def test_a_hop_missing_from_a_deep_trace_is_a_fault(tmp_path: Path) -> None:
         '[[scenario.trace]]\ndispatch = "line/tally#count"\n',
         "",
     )
-    [fault] = [
+    faults = [
         fault
         for scenario in workflow.scenarios
         for fault in scenario_faults(workflow, scenario)
     ]
-    assert fault.startswith(
-        "three-hop-chain: the bundle-set form dispatches"
-        " ['line/scope#frame', 'line/detail#expand', 'line/tally#count']"
-    )
+    assert len(faults) == 2
+    for form, fault in zip((BUNDLE_SET_FORM, FORK_FORM), faults, strict=True):
+        assert fault.startswith(
+            f"three-hop-chain: the {form} form dispatches"
+            " ['line/scope#frame', 'line/detail#expand', 'line/tally#count']"
+        ), fault
 
 
 def test_a_first_hop_bundle_runs_pf_first_and_its_line_states_its_action(
@@ -1979,6 +1991,152 @@ def brief_faults(workflow: Workflow) -> list[str]:
     return faults
 
 
+FORK_CHART = re.compile(
+    r"^```mermaid\n(?:(?!^```).)*?shape: fork.*?^```\n?", re.M | re.S
+)
+"""A Mermaid block a fork form's section draws a set with."""
+FORKING = [workflow for workflow in CORPUS if FORK_FORM in workflow.forms]
+
+
+def unmarked(text: str) -> str:
+    """A document with its blank-line runs collapsed, for comparing two forms."""
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+CHART_SECTION = re.compile(r'click \w+ href "#([^"]+)"')
+"""A fork chart node linking a section of the document drawing the chart."""
+
+
+def charted(text: str) -> str:
+    """A fork form document less its fork charts and the sections they link."""
+    linked: set[str] = set()
+    for chart in FORK_CHART.findall(text):
+        linked |= set(CHART_SECTION.findall(chart))
+    kept: list[str] = []
+    dropping = False
+    for line in FORK_CHART.sub("", text).splitlines(keepends=True):
+        if heading := re.match(r"^#+ (.+)$", line):
+            dropping = slug(heading.group(1).strip()) in linked
+        if not dropping:
+            kept.append(line)
+    return "".join(kept)
+
+
+def fork_faults(workflow: Workflow) -> list[str]:
+    """How a workflow's fork form differs from its bundle-set form beyond its sets.
+
+    The fork form holds the bundle-set form's documents and its
+    `parallel.md`. Each bundle-set step writing `⫽` is, in the fork form, a
+    chart drawing its set, with any section a chart node links, and every
+    other line is the same, so the two forms differ only in how a set is
+    stated. The fork form writes no `⫽`.
+    """
+    bundled, drawn = workflow.form(BUNDLE_SET_FORM), workflow.form(FORK_FORM)
+    documents = sorted(path.relative_to(bundled) for path in bundled.rglob("*.md"))
+    shipped = Path(PARALLEL_DOCUMENT)
+    held = sorted(path.relative_to(drawn) for path in drawn.rglob("*.md"))
+    if sorted([*documents, shipped]) != held:
+        return ["the forms hold different documents"]
+    faults = []
+    if (drawn / shipped).read_text() != PARALLEL_TEXT:
+        faults.append(f"the fork {shipped} is not the shared text")
+    for document in documents:
+        marked = "\n".join(
+            line
+            for line in (bundled / document).read_text().splitlines()
+            if not (BUNDLE_SET_STEP.match(line) and PARALLEL_OPERATOR in line)
+        )
+        text = (drawn / document).read_text()
+        if unmarked(marked) != unmarked(charted(text)):
+            faults.append(f"{document} differs beyond its sets")
+        if PARALLEL_OPERATOR in text:
+            faults.append(f"the fork {document} writes {PARALLEL_OPERATOR}")
+    if not any(
+        FORK_CHART.search((drawn / document).read_text()) for document in documents
+    ):
+        faults.append("the fork form draws no set")
+    return faults
+
+
+@pytest.mark.parametrize("workflow", FORKING, ids=lambda item: item.name)
+def test_the_fork_form_differs_from_the_bundle_set_form_only_in_its_sets(
+    workflow: Workflow,
+) -> None:
+    """#978 AC1: each set is drawn as a fork chart, and nothing else differs."""
+    assert fork_faults(workflow) == []
+
+
+def test_the_fork_form_is_written_by_the_set_workflows() -> None:
+    assert [workflow.name for workflow in FORKING] == [
+        "dispatch-beside",
+        "dispatch-depth",
+        "dispatch-per-value",
+        "dispatch-set",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "fault"),
+    [
+        ('["⇉ tests"]', '["⫽ tests"]', "Survey: a fork chart writes ⫽"),
+        (
+            "Fan@{ shape: fork } -->",
+            'Fan["fork"] -->',
+            "Survey: a fork chart's Source follows no fork",
+        ),
+        (
+            'click Fan href "../parallel.md#fork"',
+            'click Fan href "../review.md#tests"',
+            "Survey: a fork chart's fork bar Fan links ../review.md#tests",
+        ),
+        (
+            '    click Gathered href "../parallel.md#join"\n',
+            "",
+            "Survey: a fork chart's Gathered links nothing",
+        ),
+        (
+            '["⇉ tests"]',
+            '["⇉ review the tests and report"]',
+            "Survey: a fork chart labels Tests 'review the tests and report'",
+        ),
+        (
+            "    Tests -->|tested| Gathered\n",
+            "",
+            "Survey: a fork chart's Tests leads into no join",
+        ),
+        (
+            '    Fan --> Tests["⇉ tests"]\n',
+            '    Fan --> Tests["⇉ tests"]\n    Start[Start] --> Tests\n',
+            "Survey: a fork chart's Start links nothing",
+        ),
+    ],
+)
+def test_a_fork_chart_outside_its_construction_is_a_fault(
+    tmp_path: Path, old: str, new: str, fault: str
+) -> None:
+    """A set is a linked fork bar, a named `⇉` flow per target, a linked join."""
+    workflow = broken(
+        tmp_path, "dispatch-set", f"{FORK_FORM}/{document('Survey')}", old, new
+    )
+    [found] = step_faults(workflow, FORK_FORM)
+    assert found.startswith(fault), found
+
+
+def test_a_set_over_rows_starts_its_one_target_once_per_row() -> None:
+    """#978 AC2: both forms fan the finding out over the three rows, together."""
+    workflow = CORPUS_BY_NAME["dispatch-per-value"]
+    [scenario] = workflow.scenarios
+    for form in (BUNDLE_SET_FORM, FORK_FORM):
+        assert dispatch_walk(workflow, form, scenario.path, scenario.inputs) == (
+            ("classify#finding", False),
+            ("classify#finding", True),
+            ("classify#finding", True),
+        ), form
+    assert [entry.action for entry in scenario.trace] == [
+        (f"{row}.txt", "classified") for row in ("alpha", "beta", "gamma")
+    ]
+
+
 def test_the_dispatch_brief_forms_differ_only_in_the_brief() -> None:
     """AC9: the briefed form declares the section the bundle-set form composes."""
     assert brief_faults(CORPUS_BY_NAME["dispatch-brief"]) == []
@@ -2331,7 +2489,7 @@ def test_a_scenario_naming_no_trace_is_a_fault(tmp_path: Path) -> None:
     assert faults == [
         f"parallel-set: the {form} form dispatches ['review#source', 'review#tests'],"
         " not the [section, set] pairs the trace names: []"
-        for form in (BUNDLE_SET_FORM, AUTHORED_FORM)
+        for form in (BUNDLE_SET_FORM, FORK_FORM, AUTHORED_FORM)
     ]
 
 

@@ -32,6 +32,7 @@ from run import (
     BUNDLE,
     BUNDLE_SET,
     BUNDLED,
+    DEFAULT_FORMS,
     FORMS,
     LINKED_TREE,
     PROSE_BUNDLE,
@@ -331,8 +332,8 @@ def test_the_readme_states_every_form_the_runner_offers_and_its_default() -> Non
     """
     assert [row[0] for row in readme_rows("Form")] == list(FORMS)
     forms = [row for row in readme_rows("Option") if row[0] == "--forms"]
-    assert [row[1] for row in forms] == [",".join(FORMS)]
-    assert options(["--budget-tokens", "1"]).forms == ",".join(FORMS)
+    assert [row[1] for row in forms] == [",".join(DEFAULT_FORMS)]
+    assert options(["--budget-tokens", "1"]).forms == ",".join(DEFAULT_FORMS)
 
 
 def test_a_bundle_set_session_receives_its_sources_the_bundle_set_and_the_build(
@@ -534,10 +535,14 @@ def test_each_session_starts_in_a_fresh_workspace_of_its_form_and_inputs(
         tmp_path, "--repetitions", "2", "--budget-tokens", "200000", "--parallel", "3"
     )
     sessions = matrix(
-        list(CORPUS.values()), ["stub-model"], list(FORMS), 2, HARNESSES["claude"]
+        list(CORPUS.values()),
+        ["stub-model"],
+        list(DEFAULT_FORMS),
+        2,
+        HARNESSES["claude"],
     )
     workspaces = (tmp_path / "eval" / "workspaces" / "test").resolve()
-    expected = every_session(["stub-model"], list(FORMS), 2)
+    expected = every_session(["stub-model"], list(DEFAULT_FORMS), 2)
     assert record["started"] == len(sessions) == expected
     entries = seen(log)
     assert len(entries) == len(sessions)
@@ -697,7 +702,7 @@ def test_each_session_records_its_transcript_usage_cost_and_verdict(
     monkeypatch.setenv("STUB_AGENT_TOKENS", "125")
     eval_run(tmp_path, "--repetitions", "1", "--budget-tokens", "200000")
     written = records(tmp_path)
-    assert len(written) == every_session(["stub-model"], list(FORMS), 1)
+    assert len(written) == every_session(["stub-model"], list(DEFAULT_FORMS), 1)
     for record in written:
         session = Session(
             record["model"],
@@ -795,7 +800,11 @@ def test_a_run_whose_sessions_pass_their_cap_stops_starting_sessions(
     """
     monkeypatch.setenv("STUB_AGENT_TOKENS", "500")
     sessions = matrix(
-        list(CORPUS.values()), ["stub-model"], list(FORMS), 1, HARNESSES["claude"]
+        list(CORPUS.values()),
+        ["stub-model"],
+        list(DEFAULT_FORMS),
+        1,
+        HARNESSES["claude"],
     )
     budget = 250 * len(sessions)
     record = eval_run(

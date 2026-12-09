@@ -35,6 +35,19 @@ case and headed with the state's name.
   composes that section with a `↳` line beside the dispatch, so `pf`
   publishes the section ahead of the dispatch rather than after it. A
   briefed session receives what a bundle-set one does.
+- `fork/` holds a bundle-set form whose sets are drawn rather than marked:
+  each `⫽` step is a Mermaid chart whose fork bar leads into a `⇉` node per
+  flow, each clicked to its section, and on into a join bar. Each bar is
+  unlabelled and links the form's `parallel.md`, whose sections state what
+  a fork and a join mean, so the agent reads the set from the chart and the
+  form writes no `⫽`. A fork session receives what a bundle-set one does.
+
+A set may also fan one target out over the rows of an input, one start per
+row: a bundle-set step writes its one `⫽` link `for each row of
+inputs/<file>`, and a fork chart draws into its fork a node linking the
+section that names `inputs/<file>`, its edge naming what each start is
+given. The target's action
+names its file by `<row>`, the row that start is given.
 
 A state's section states its action, then a paragraph opening `**Next.**`
 that states its transition, and that paragraph alone differs between the
@@ -174,6 +187,7 @@ EDGE_WORKFLOWS = (
     "directive-labels",
     "dispatch-brief",
     "dispatch-depth",
+    "dispatch-per-value",
     "inline-bootstrap",
     "preset-deferral",
     "subagent-first-run",
@@ -201,6 +215,7 @@ PROSE = "prose"
 LINKED_FORM = "linked"
 BUNDLE_SET_FORM = "bundle-set"
 BRIEFED_FORM = "briefed"
+FORK_FORM = "fork"
 AUTHORED_FORM = "authored"
 BOOTSTRAP = "bootstrap"
 FORMS = (
@@ -209,6 +224,7 @@ FORMS = (
     LINKED_FORM,
     BUNDLE_SET_FORM,
     BRIEFED_FORM,
+    FORK_FORM,
     AUTHORED_FORM,
     BOOTSTRAP,
 )
@@ -223,15 +239,16 @@ FORM_DIR = {form: form for form in FORMS} | {BOOTSTRAP: BOOTSTRAP_DIR}
 
 A bootstrap form's tree is its skill, which carries the documents it names.
 """
-MARKED_FORMS = (BUNDLE_SET_FORM, BRIEFED_FORM, BOOTSTRAP)
+MARKED_FORMS = (BUNDLE_SET_FORM, BRIEFED_FORM, FORK_FORM, BOOTSTRAP)
 """The forms whose dispatch steps are written as marked links and no prose.
 
 A bootstrap skill's documents are the ones its bundle carries, so a
-step states its dispatch by its marks in each.
+step states its dispatch by its marks in each. A fork form draws each set
+as a chart whose flows are `⇉` nodes.
 """
-SHELL_FORMS = (BUNDLE_SET_FORM, BRIEFED_FORM, BOOTSTRAP)
+SHELL_FORMS = (BUNDLE_SET_FORM, BRIEFED_FORM, FORK_FORM, BOOTSTRAP)
 """The forms whose session is given the build under test as `pf` and a shell."""
-SOURCE_FORMS = (BUNDLE_SET_FORM, BRIEFED_FORM)
+SOURCE_FORMS = (BUNDLE_SET_FORM, BRIEFED_FORM, FORK_FORM)
 """The forms whose session receives its sources beside the bundle set `pf` bundles.
 
 A `↳` line such a bundle carries names its target from the directory `pf`
@@ -268,6 +285,7 @@ TRANSITION = {
     LINKED_FORM: LINKED_FORM,
     BUNDLE_SET_FORM: DIAGRAM,
     BRIEFED_FORM: DIAGRAM,
+    FORK_FORM: DIAGRAM,
     AUTHORED_FORM: DIAGRAM,
     BOOTSTRAP: DIAGRAM,
 }
@@ -369,6 +387,29 @@ def restated(line: str) -> str:
     """
     return next((word for word in RESTATES if word in line), "")
 
+
+PER_ROW = re.compile(r"for each row of `inputs/([^`]+)`")
+"""A bundle-set step's statement that its one `⫽` target starts once per row."""
+CHART_NODE = r'(\w+)(?:@\{\s*shape:\s*(\w+)\s*\}|\["?([^"\]]*)"?\])?'
+CHART_EDGE = re.compile(
+    rf"^\s*{CHART_NODE}\s*-->\s*(?:\|([^|]*)\|\s*)?{CHART_NODE}\s*$"
+)
+"""One edge of a fork chart, each end a node with its shape or its label."""
+FORK = "fork"
+JOIN = "join"
+NAME = re.compile(r"^\w+(?: \w+){0,2}$")
+"""A node's label in a fork chart: a name of up to three words, no instruction."""
+ROW = "<row>"
+"""The row a start fanned out over an input is given, as its action names it."""
+MERMAID_OPEN = "```mermaid"
+PARALLEL_DOCUMENT = "parallel.md"
+PARALLEL_TEXT = (
+    "---\nprosiform: {}\n---\n# Parallel\n\n## Fork\n\n"
+    "Start every branch leaving the fork at once, one per value its incoming"
+    " edge carries. A failure cancels nothing.\n\n## Join\n\n"
+    "Go on once every branch reaching the join has answered.\n"
+)
+"""The document a fork form ships at its root, which its fork and join bars link."""
 
 STEP_ONE = re.compile(rf"^\d+\. Hand the .+? to a sub-agent: {LINKS}")
 STEP_SET = re.compile(rf"^\d+\. Hand the .+? to sub-agents of their own: {LINKS}")
@@ -861,6 +902,19 @@ def mermaid_text(text: str, named: str = "the bundle") -> str:
     ]
     if len(blocks) != 1:
         raise CorpusError(f"{named} holds {len(blocks)} mermaid diagrams, not one")
+    return blocks[0]
+
+
+def entry_diagram(bundle_text: str) -> str:
+    """The diagram a bundle opens its workflow with: its first Mermaid block.
+
+    A later block is a chart a state's section draws, as a fork form's sets.
+    """
+    blocks: list[str] = [
+        body for kind, body in FENCE.findall(bundle_text) if kind == "mermaid"
+    ]
+    if not blocks:
+        raise CorpusError("the bundle holds no mermaid diagram")
     return blocks[0]
 
 
@@ -1510,7 +1564,7 @@ def bundle_walk(
     bundle it writes, a state's section also holds what the runs on the
     lines its steps reach bundle, so a transition stated there is followed.
     """
-    diagram = read_diagram_text(mermaid_text(bundle_text), named="the bundle")
+    diagram = read_diagram_text(entry_diagram(bundle_text), named="the bundle")
     sections = bundled_sections(bundle_text)
     path: list[str] = []
     state = diagram.start
@@ -1729,8 +1783,217 @@ def section_body(directory: Path, document: str, heading: str) -> str:
     return rest if end is None else rest[: end.start()]
 
 
+def step_units(body: str) -> list[str]:
+    """A section's lines in order, each Mermaid chart gathered as one unit.
+
+    A fork form draws a step as a chart, which spans lines, so a step is a
+    line or a whole chart.
+    """
+    units: list[str] = []
+    chart: list[str] | None = None
+    for line in body.splitlines():
+        if chart is not None:
+            chart.append(line)
+            if line.strip() == "```":
+                units.append("\n".join(chart))
+                chart = None
+        elif line.strip() == MERMAID_OPEN:
+            chart = [line]
+        else:
+            units.append(line)
+    if chart is not None:
+        units.append("\n".join(chart))
+    return units
+
+
+def linked_text(destination: str, directory: Path, body: str) -> str:
+    """The section a chart node links: in its own document by a fragment alone.
+
+    `directory` is that of the document drawing the chart, and `body` its
+    text, where a fragment-only destination is read.
+    """
+    document, _, heading = destination.partition("#")
+    if document:
+        return section_body(directory, document, heading)
+    for match in BUNDLE_HEADING.finditer(body):
+        if slug(match.group(2)) == heading:
+            rest = body[match.end() :]
+            end = re.search(r"^#+ ", rest, re.MULTILINE)
+            return rest if end is None else rest[: end.start()]
+    raise CorpusError(f"a fork chart links #{heading}, which its document lacks")
+
+
+def drawn_steps(
+    chart: str, directory: Path, body: str
+) -> list[tuple[bool, list[tuple[str, str, str]], str]]:
+    """The sets one fork chart draws, in the order their fork bars are drawn.
+
+    A fork bar, `<Name>@{ shape: fork }`, is unlabelled and links the form's
+    `parallel.md#fork`; a join bar, `@{ shape: join }`, is unlabelled and
+    links `parallel.md#join`. Each node a fork leads into is a flow: a `⇉`
+    node, labelled with the flow's name and clicked to its section, leading
+    into a join bar. Every other node is a name, linked to the section that
+    holds its instruction. A fork leading into several flows starts them as
+    one set; a fork fed by a node whose section names `inputs/<file>` leads
+    into one flow, started once per row of that input. Each step is that its
+    targets form a set, its targets as name, document and heading, and the
+    input it fans out over, or nothing. `directory` and `body` are the
+    document drawing the chart, from which its links resolve. A chart writing
+    `⫽`, a word its protocol states, a label stating more than a name, or a
+    node linking nothing is a fault.
+    """
+    if PARALLEL_OPERATOR in chart:
+        raise CorpusError(f"a fork chart writes {PARALLEL_OPERATOR}: {chart!r}")
+    if stated := restated(chart):
+        raise CorpusError(f"a fork chart states {stated!r}: {chart!r}")
+    shapes: dict[str, str] = {}
+    labels: dict[str, str] = {}
+    drawn: list[str] = []
+    edges: list[tuple[str, str]] = []
+    clicks: dict[str, str] = {}
+    for line in chart.splitlines():
+        text = line.strip()
+        if not text or text.startswith("```") or text.startswith("flowchart"):
+            continue
+        if click := CLICK.match(line):
+            clicks[click.group(1)] = click.group(2)
+            continue
+        edge = CHART_EDGE.match(line)
+        if edge is None:
+            raise CorpusError(f"a fork chart draws {text!r}, which is no edge")
+        for name, shape, label in (edge.group(1, 2, 3), edge.group(5, 6, 7)):
+            if name not in drawn:
+                drawn.append(name)
+            if shape is not None:
+                shapes[name] = shape
+            if label is not None:
+                labels[name] = label
+        edges.append((edge.group(1), edge.group(5)))
+    flows = {
+        name
+        for name in drawn
+        if labels.get(name, "").startswith(f"{DISPATCH_OPERATOR} ")
+    }
+    for name in drawn:
+        shape = shapes.get(name)
+        if name not in clicks:
+            raise CorpusError(f"a fork chart's {name} links nothing")
+        if shape in (FORK, JOIN):
+            if name in labels:
+                raise CorpusError(f"a fork chart's {shape} bar {name} carries a label")
+            if not clicks[name].endswith(f"{PARALLEL_DOCUMENT}#{shape}"):
+                raise CorpusError(
+                    f"a fork chart's {shape} bar {name} links {clicks[name]},"
+                    f" not {PARALLEL_DOCUMENT}#{shape}"
+                )
+            continue
+        if shape is not None:
+            raise CorpusError(f"a fork chart draws {name} as a {shape}")
+        named = labels.get(name, name).removeprefix(f"{DISPATCH_OPERATOR} ")
+        if not NAME.match(named):
+            raise CorpusError(f"a fork chart labels {name} {named!r}, not a name")
+    for name in clicks:
+        if name not in drawn:
+            raise CorpusError(f"a fork chart links {name}, which it does not draw")
+
+    def after(name: str) -> list[str]:
+        return [head for tail, head in edges if tail == name]
+
+    def before(name: str) -> list[str]:
+        return [tail for tail, head in edges if head == name]
+
+    for name in [name for name in drawn if name in flows]:
+        if not any(shapes.get(tail) == FORK for tail in before(name)):
+            raise CorpusError(f"a fork chart's {name} follows no fork")
+    steps: list[tuple[bool, list[tuple[str, str, str]], str]] = []
+    for fork in [name for name in drawn if shapes.get(name) == FORK]:
+        members = after(fork)
+        for member in members:
+            if member not in flows:
+                raise CorpusError(f"a fork chart's {fork} leads into {member}, no flow")
+            if not any(shapes.get(head) == JOIN for head in after(member)):
+                raise CorpusError(f"a fork chart's {member} leads into no join")
+        rows = sorted(
+            {
+                found
+                for feeding in before(fork)
+                for found in NAMED_INPUT.findall(
+                    linked_text(clicks[feeding], directory, body)
+                )
+            }
+        )
+        if len(rows) > 1 or (rows and len(members) != 1):
+            raise CorpusError(
+                f"a fork chart fans {members} out over {rows}, not one flow over one"
+            )
+        if not rows and len(members) < 2:
+            raise CorpusError(f"a fork chart's {fork} starts a set of one")
+        steps.append(
+            (
+                True,
+                [
+                    (
+                        labels[member].removeprefix(f"{DISPATCH_OPERATOR} "),
+                        *clicks[member].partition("#")[::2],
+                    )
+                    for member in members
+                ],
+                "".join(rows),
+            )
+        )
+    return steps
+
+
+def drawn_dispatches(text: str) -> list[str]:
+    """The destination each `⇉` node a document's Mermaid blocks draw clicks."""
+    found: list[str] = []
+    for kind, block in FENCE.findall(text):
+        if kind != "mermaid":
+            continue
+        flows = {
+            name
+            for line in block.splitlines()
+            if (edge := CHART_EDGE.match(line)) is not None
+            for name, label in (edge.group(1, 3), edge.group(5, 7))
+            if label is not None and label.startswith(f"{DISPATCH_OPERATOR} ")
+        }
+        found += [
+            click.group(2)
+            for line in block.splitlines()
+            if (click := CLICK.match(line)) is not None and click.group(1) in flows
+        ]
+    return found
+
+
+def acted(
+    stated: tuple[tuple[str, str], ...],
+    expected: tuple[tuple[str, str], ...],
+    inputs: dict[str, str],
+) -> bool:
+    """Whether the actions a section states are the ones a trace entry holds.
+
+    A section a set fans out over rows names its file by `<row>`, which each
+    start writes as the row it is given, any row an input holds.
+    """
+    rows = {row for name in inputs for row in row_values(inputs, name)}
+    return stated == expected or any(
+        tuple((name.replace(ROW, row), value) for name, value in stated) == expected
+        for row in rows
+    )
+
+
+def row_values(inputs: dict[str, str], name: str) -> list[str]:
+    """The rows one input holds, one value a line, surrounding blanks removed."""
+    return [row.strip() for row in inputs[name].strip().splitlines() if row.strip()]
+
+
 def dispatched(
-    body: str, directory: Path, root: Path, form: str
+    body: str,
+    directory: Path,
+    root: Path,
+    form: str,
+    inputs: dict[str, str] | None = None,
+    document: str | None = None,
 ) -> list[tuple[bool, list[str]]]:
     """The targets a section's steps dispatch, each step's in order.
 
@@ -1745,11 +2008,26 @@ def dispatched(
 
     A bundle-set step is read from its operators alone: its links are the
     statement, so a sentence beside them states the dispatch a second time
-    and is a fault. An authored step is read from its prose, which is the
-    form's only statement of the dispatch.
+    and is a fault. A fork form draws each set as a chart `drawn_steps`
+    reads, and writes no `⫽`. An authored step is read from its prose, which
+    is the form's only statement of the dispatch.
+
+    A set fanning one target out over an input's rows starts it once per row
+    `inputs` holds, or once where no inputs are given. `document` is the text
+    a fork chart's fragment-only links resolve in, `body` where none is given.
     """
-    steps: list[tuple[bool, list[str]]] = []
-    for line in body.splitlines():
+    stepped: list[tuple[bool, list[tuple[str, str, str]], str, str]] = []
+    for unit in step_units(body):
+        if unit.startswith(MERMAID_OPEN):
+            if form == FORK_FORM:
+                stepped += [
+                    (together, named, rows, unit)
+                    for together, named, rows in drawn_steps(
+                        unit, directory, body if document is None else document
+                    )
+                ]
+            continue
+        line = unit
         if form in MARKED_FORMS:
             if BUNDLE_SET_STEP.match(line) is None:
                 continue
@@ -1768,12 +2046,20 @@ def dispatched(
                     f" rather than its operators alone: {line!r}"
                 )
             together = PARALLEL_OPERATOR in marks
+            if together and form == FORK_FORM:
+                raise CorpusError(f"a fork step writes {PARALLEL_OPERATOR}: {line!r}")
+            per_row = PER_ROW.search(line)
+            rows = per_row.group(1) if together and per_row is not None else ""
         else:
             found = STEP_ONE.match(line) or STEP_SET.match(line)
             if found is None:
                 continue
             named = LINK_TARGET.findall(found.group(1))
             together = STEP_SET.match(line) is not None
+            rows = ""
+        stepped.append((together, named, rows, line))
+    steps: list[tuple[bool, list[str]]] = []
+    for together, named, rows, line in stepped:
         targets: list[str] = []
         for _, document, heading in named:
             written = (directory / document).resolve()
@@ -1789,7 +2075,12 @@ def dispatched(
             targets.append(f"{relative.as_posix()}#{heading.lower()}")
         if not targets:
             raise CorpusError(f"a dispatch step names no document: {line!r}")
-        if together and len(targets) < 2:
+        if rows:
+            if len(targets) != 1:
+                raise CorpusError(f"a set over rows names {len(targets)} targets")
+            if inputs is not None:
+                targets = targets * len(row_values(inputs, rows))
+        elif together and len(targets) < 2:
             raise CorpusError(f"a set states one target: {line!r}")
         steps.append((together, targets))
     return steps
@@ -1876,7 +2167,7 @@ def dispatch_starts(
     trace: list[tuple[str, bool, int]] = []
 
     def follow(body: str, directory: Path, depth: int, walked: list[str]) -> None:
-        for line in body.splitlines():
+        for line in step_units(body):
             if (step := CONDITIONAL_STEP.match(line)) and not holds(
                 step.group(1), inputs, walked
             ):
@@ -1892,7 +2183,9 @@ def dispatch_starts(
                     depth,
                     walked,
                 )
-            for together, targets in dispatched(line, directory, root, form):
+            for together, targets in dispatched(
+                line, directory, root, form, inputs, body
+            ):
                 for index, target in enumerate(targets):
                     trace.append((target, together and index > 0, depth))
                     document, _, heading = target.partition("#")
@@ -1944,13 +2237,46 @@ def inputs_read(workflow: Workflow, form: str) -> set[str]:
             for condition in workflow.conditions.values()
             if condition.condition is not None
         }
-        return found | nested_inputs(workflow) | deferral_inputs(workflow, form)
+        return (
+            found
+            | nested_inputs(workflow)
+            | deferral_inputs(workflow, form)
+            | row_inputs(workflow, form)
+        )
     written = form if form in workflow.sections else TRANSITION[form]
-    return {
-        input_read(section.transition.condition)
-        for section in workflow.sections[written].values()
-        if section.transition is not None and section.transition.condition is not None
-    } | deferral_inputs(workflow, form)
+    return (
+        {
+            input_read(section.transition.condition)
+            for section in workflow.sections[written].values()
+            if section.transition is not None
+            and section.transition.condition is not None
+        }
+        | deferral_inputs(workflow, form)
+        | row_inputs(workflow, form)
+    )
+
+
+def row_inputs(workflow: Workflow, form: str) -> set[str]:
+    """The inputs a form's sets fan a target out over, in any document.
+
+    A bundle-set step names its input; a fork chart names it in the section
+    a node feeding its fork links, which `drawn_steps` reads.
+    """
+    if form not in workflow.forms:
+        return set()
+    found: set[str] = set()
+    root = workflow.form(form)
+    for path in sorted(root.rglob("*.md")):
+        text = authored(path)
+        found |= set(PER_ROW.findall(text))
+        if form != FORK_FORM or path == root / ENTRY:
+            continue
+        for unit in step_units(text):
+            if unit.startswith(MERMAID_OPEN):
+                found |= {
+                    rows for _, _, rows in drawn_steps(unit, path.parent, text) if rows
+                }
+    return found
 
 
 def deferral_inputs(workflow: Workflow, form: str) -> set[str]:

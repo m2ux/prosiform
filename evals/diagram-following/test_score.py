@@ -35,6 +35,7 @@ from score import (
     record_calls,
     score,
 )
+from score import dispatched as dispatch_check
 from workflow import (
     AUTHORED_FORM,
     BUNDLE_SET_FORM,
@@ -1803,3 +1804,20 @@ def test_the_record_holds_the_files_a_shell_session_read(tmp_path: Path) -> None
     authored.mkdir()
     record_calls(stream, authored, Claude(), AUTHORED_FORM)
     assert read_reads(authored) is None
+
+
+def test_a_set_over_rows_needs_a_start_for_each_row() -> None:
+    """#978: a set naming one section per row takes one start per row.
+
+    Each member of the set takes a start of its own, so one start handing the
+    section over stands for one row, not every row it is listed for.
+    """
+    workflow = CORPUS["dispatch-per-value"]
+    [scenario] = workflow.scenarios
+    handed = "Follow workflow.bundles/classify__finding.bundle.md for row {row}."
+    starts = tuple(
+        Start(handed.format(row=row), "done", index > 0)
+        for index, row in enumerate(("alpha", "beta", "gamma"))
+    )
+    assert dispatch_check(scenario, starts) is None
+    assert dispatch_check(scenario, starts[:1]) == Failure.UNDISPATCHED

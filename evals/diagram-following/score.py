@@ -814,11 +814,12 @@ def dispatched(
             )
             if index is None:
                 return Failure.UNDISPATCHED
+            # A set may name one section once per value it fans out over, so
+            # each member takes a start of its own.
+            taken.add(index)
             found.append((index, starts[index], due))
         matched.extend(found)
         cursor = max(index for index, _, _ in found) + 1
-        for index, _, _ in found:
-            taken.add(index)
         if len(found) > 1:
             native = [(start.actor, start.group) for _, start, _ in found]
             if any(group is not None for _, group in native):

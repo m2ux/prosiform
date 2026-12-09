@@ -16,11 +16,11 @@ import pytest
 from harness import HARNESSES
 from report import BASELINE, DISPOSITION_NAMES
 from run import (
+    DEFAULT_FORMS,
     DEFAULT_HARNESS,
     DEFAULT_MODELS,
     DEFAULT_REPETITIONS,
     DEFAULT_SESSION_BUDGET,
-    FORMS,
     matrix,
     options,
 )
@@ -67,7 +67,14 @@ def test_the_rubric_gives_the_dispositions_the_report_reads() -> None:
 
 
 @pytest.mark.parametrize(
-    "runbook", ["## MVP Proof", "## Baseline", "## Edge Run", "## Dispatch-Brief Run"]
+    "runbook",
+    [
+        "## MVP Proof",
+        "## Baseline",
+        "## Edge Run",
+        "## Fork-Dispatch Run",
+        "## Dispatch-Brief Run",
+    ],
 )
 def test_each_runbook_passes_only_options_the_runner_accepts(
     runbook: str, capsys: pytest.CaptureFixture[str]
@@ -128,7 +135,7 @@ def test_the_token_budget_covers_the_default_matrix_at_that_cap() -> None:
         matrix(
             list(baseline_workflows()),
             list(DEFAULT_MODELS),
-            list(FORMS),
+            list(DEFAULT_FORMS),
             1,
             HARNESSES[DEFAULT_HARNESS],
         )
