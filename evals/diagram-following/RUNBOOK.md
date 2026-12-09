@@ -256,13 +256,13 @@ The `dispatch-set`, `dispatch-beside`, `dispatch-depth` and `dispatch-per-value`
 | Forms | `bundle-set,fork` |
 | Repetitions | 5 |
 | Sessions | 60: six scenarios, two forms, five repetitions. |
-| Session cap | Set by the shakedown: its largest session, doubled and rounded up to the next 10 000. |
-| Token budget | 60 times the session cap. |
-| Cost cap | Set by the shakedown: 60 times its mean session cost, doubled and rounded up to the next dollar, approved by the user before the run. |
+| Session cap | 750 000 tokens: the shakedown's largest session, 370 423 tokens, doubled and rounded up to the next 10 000. |
+| Token budget | 45 000 000 tokens: 60 times the session cap. |
+| Cost cap | USD 2: 60 times the shakedown's mean session cost of USD 0.011326, doubled and rounded up to the next dollar; the user approves it before the run. |
 | Committed | `report.json` as `evals/diagram-following/fork-dispatch.json`, with its `dispositions.json` read into it, and its `report.md` as `evals/diagram-following/fork-dispatch.md`; each form's pass rate and failure classes, and the run's measured cost, in the README. |
 
 ```bash
-make eval-diagrams HARNESS=claude ARGS='--models claude-haiku-5-5 --workflows dispatch-set,dispatch-beside,dispatch-depth,dispatch-per-value --forms bundle-set,fork --repetitions 5 --session-budget-tokens <session cap> --budget-tokens <token budget> --run-id fork-dispatch'
+make eval-diagrams HARNESS=claude ARGS='--models claude-haiku-5-5 --workflows dispatch-set,dispatch-beside,dispatch-depth,dispatch-per-value --forms bundle-set,fork --repetitions 5 --session-budget-tokens 750000 --budget-tokens 45000000 --run-id fork-dispatch'
 ```
 
 ### Shakedown
@@ -277,6 +277,8 @@ One repetition of each scenario in each form, on the run's harness and model, at
 | Session cap | 400 000 tokens: the MVP proof shakedown's cap on this harness and model. |
 | Token budget | 4 800 000 tokens: 12 times the session cap. |
 | Spending cap | The Claude harness's USD 0.50 a session, USD 6 at most for the 12. |
+| Run | `fork-dispatch-shakedown`, 2026-12-09, at `449b6c189`: `completed`, all 12 sessions started, 4 passed, each failure triaged `miss`. Every set started together in both forms: `review__source` and `review__tests`, beside `plan__work`'s own start, and one `classify__finding` start per row, alpha, beta and gamma. `bundle-set` passed `parallel-set` and `per-row-set`; `set-beside-a-dispatch` took `unstated_run`, its source sub-agent running `pf` on its own bundle file. `fork` passed `parallel-set` and `set-beside-a-dispatch`, tracing the bars as `Fork` and `Join`; `per-row-set` took `read_source`, its session opening the form's sources beside the bundle. `dispatch-depth` failed in both forms on the agent's chains: a sub-agent at the second or third hop returned without starting the next, `undispatched`, or the session stopped at `Query` asking for the answer `answers.txt` holds, `unfinished`; the fork form's divide sub-agent started `east` and `west` together from its chart. |
+| Measured | USD 0.135911 in all, USD 0.011326 a session; 3 233 842 tokens, 269 487 a session, the largest 370 423. These set the run's session cap, token budget and cost cap above. |
 
 ```bash
 make eval-diagrams HARNESS=claude ARGS='--models claude-haiku-5-5 --workflows dispatch-set,dispatch-beside,dispatch-depth,dispatch-per-value --forms bundle-set,fork --repetitions 1 --session-budget-tokens 400000 --budget-tokens 4800000 --run-id fork-dispatch-shakedown'
