@@ -5,16 +5,12 @@ prosiform: {}
 
 ## Classify Each Finding
 
-1. Read the roster at `roster.csv`. Each row is one finding.
-2. For each row, dispatch [⫽ Classify the finding](classify.md), handing it that row.
-3. Collect every answer before moving on. A failed classification is recorded against its row and does not stop the others.
+1. [⫽ Classify the finding](classify.md) for each row of `roster.csv`.
 
 ## Review Each Change
 
-1. Read the change list at `changes.csv`. Each row is one change.
-2. For each row, dispatch [⫽ Check the source](review.md#source) and [⫽ Check the tests](review.md#tests), handing each that row.
-3. Collect every answer before moving on.
+1. [⫽ Check the source](review.md#source) and [⫽ Check the tests](review.md#tests) for each row of `changes.csv`.
 
 ## Report
 
-1. Write one line per roster row and per change row, naming its result.
+1. Write one line per row of `roster.csv` and `changes.csv`, naming its result.

@@ -6,9 +6,7 @@ Run `pf`, then follow the guidance it prints. Follow [Triage](#triage) next.
 
 ## Classify Each Finding
 
-1. Read the roster at `roster.csv`. Each row is one finding.
-2. For each row, dispatch [Classify the finding](#⫽-dispatch-set), handing it that row.
-3. Collect every answer before moving on. A failed classification is recorded against its row and does not stop the others.
+1. [Classify the finding](#⫽-dispatch-set) for each row of `roster.csv`.
 
 ### ⫽ Dispatch Set
 
@@ -16,9 +14,7 @@ Run `pf`, then follow the guidance it prints. Follow [Triage](#triage) next.
 
 ## Review Each Change
 
-1. Read the change list at `changes.csv`. Each row is one change.
-2. For each row, dispatch [Check the source](#⫽-dispatch-set-1) and [Check the tests](#⫽-dispatch-set-1), handing each that row.
-3. Collect every answer before moving on.
+1. [Check the source](#⫽-dispatch-set-1) and [Check the tests](#⫽-dispatch-set-1) for each row of `changes.csv`.
 
 ### ⫽ Dispatch Set
 
@@ -27,4 +23,4 @@ Run `pf`, then follow the guidance it prints. Follow [Triage](#triage) next.
 
 ## Report
 
-1. Write one line per roster row and per change row, naming its result.
+1. Write one line per row of `roster.csv` and `changes.csv`, naming its result.
