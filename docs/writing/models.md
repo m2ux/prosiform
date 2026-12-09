@@ -158,7 +158,7 @@ flowchart LR
 
 ## Contract
 
-The design states these rules under *Dispatch models* in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/design/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling), and the fields in [Conversion metadata](https://github.com/m2ux/prosiform/blob/design/artifacts/planning/2026-10-17-prosiform-v1/design.md#conversion-metadata). These fixtures under [`fixtures/dispatch`](../../fixtures/dispatch) hold a build to them:
+The design states these rules under *Dispatch models* in [Link classification and resource handling](../design.md#link-classification-and-resource-handling), and the fields in [Conversion metadata](../design.md#conversion-metadata). These fixtures under [`fixtures/dispatch`](../../fixtures/dispatch) hold a build to them:
 [a-dispatch-below-a-dispatch-takes-the-entry-s-map](../../fixtures/dispatch/a-dispatch-below-a-dispatch-takes-the-entry-s-map),
 [an-unmapped-level-fails](../../fixtures/dispatch/an-unmapped-level-fails),
 [a-level-on-the-entry-fails](../../fixtures/dispatch/a-level-on-the-entry-fails),

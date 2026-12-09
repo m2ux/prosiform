@@ -29,6 +29,7 @@ from markdown_it.token import Token
 DOCS = ROOT / "docs"
 INDEX = DOCS / "README.md"
 GLOSSARY = DOCS / "glossary.md"
+DESIGN = DOCS / "design.md"
 GUIDE = ROOT / "invocation.md"
 
 SENTENCE_WORDS = 40
@@ -227,8 +228,12 @@ def unreachable(index: Path, pages: list[Path]) -> list[Path]:
 
 
 def held(pages: list[Path]) -> list[Path]:
-    """The documents held to sentence and paragraph limits."""
-    return [path for path in pages if path.is_relative_to(DOCS) or path == GUIDE]
+    """The documents held to sentence and paragraph limits: the design is not."""
+    return [
+        path
+        for path in pages
+        if (path.is_relative_to(DOCS) and path != DESIGN) or path == GUIDE
+    ]
 
 
 def shown(path: Path) -> str:

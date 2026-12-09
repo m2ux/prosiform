@@ -7,9 +7,6 @@ code spans, fenced examples and an underscore inside a word, and a glossary
 whose sections tell a definition from a term it names as deliberately not used.
 """
 
-from pathlib import Path
-
-import pytest
 import vocabulary
 
 DESIGN = """\
@@ -33,10 +30,6 @@ A *fenced term* is an example of the marking rather than a mark.
   ```
 
 The *Source Root* is marked under the case the design writes it in.
-
-## Acceptance Criteria
-
-- **AC1.** A bundle names every entry reference its source roots carry.
 """
 
 GLOSSARY = """\
@@ -152,9 +145,10 @@ def test_a_page_stating_no_avoided_term_reports_nothing() -> None:
     assert list(vocabulary.avoided_uses(page, AVOIDED)) == []
 
 
-def test_the_pages_read_are_those_under_docs() -> None:
+def test_the_pages_read_are_those_under_docs_but_the_design() -> None:
     read = vocabulary.pages()
     assert vocabulary.SHIPPED_GLOSSARY in read
+    assert vocabulary.DESIGN not in read
     assert all(page.is_relative_to(vocabulary.DOCS) for page in read)
 
 
@@ -174,34 +168,3 @@ def test_a_term_is_used_in_its_plural_and_in_any_case() -> None:
     assert pattern.search("Every Entry References resolves.")
     assert pattern.search("the entry reference")
     assert not pattern.search("the entry  is a reference")
-
-
-def test_the_criteria_are_the_text_their_section_carries() -> None:
-    criteria = vocabulary.criteria_text(DESIGN)
-    assert "A bundle names every entry reference" in criteria
-    assert "the bundler emits" not in criteria
-
-
-def test_the_design_is_read_from_the_link_the_readme_names(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    readme = tmp_path / "README.md"
-    readme.write_text(
-        "The [Design](https://github.com/m2ux/prosiform/blob/engineering/"
-        "artifacts/planning/2026-10-17-prosiform-v1/design.md) states it.\n"
-    )
-    monkeypatch.setattr(vocabulary, "README", readme)
-    assert vocabulary.design_reference() == (
-        "engineering",
-        "artifacts/planning/2026-10-17-prosiform-v1/design.md",
-    )
-
-
-def test_a_readme_naming_no_design_stops_the_check(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    readme = tmp_path / "README.md"
-    readme.write_text("# Prosiform\n\nNothing links the design.\n")
-    monkeypatch.setattr(vocabulary, "README", readme)
-    with pytest.raises(SystemExit):
-        vocabulary.design_reference()
