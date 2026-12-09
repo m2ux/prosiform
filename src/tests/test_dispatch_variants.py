@@ -4,11 +4,11 @@ import argparse
 from pathlib import Path
 
 import pytest
-from test_cli import DECLARED, invoke, written
+from test_cli import DECLARED, dispatching, invoke, steps, written
 
 from prosiform import cli
 from prosiform.closure import BundleSelection, Reference, Substitution
-from prosiform.dispatch import file_destination
+from prosiform.dispatch import LIMIT, file_destination
 
 PRESETS = (
     "---\nprosiform:\n"
@@ -153,10 +153,9 @@ def test_a_distinct_variant_of_the_entry_is_a_new_hop(tmp_path: Path) -> None:
 
 
 def test_depth_counts_distinct_variants_of_one_destination(tmp_path: Path) -> None:
-    branching(tmp_path, "[⇉ Tail](tail.md)\n")
-    written(tmp_path, "tail.md", DECLARED + "# Tail\n\n[⇉ More](more.md)\n")
-    written(tmp_path, "more.md", DECLARED + "# More\n\n[⇉ Done](done.md)\n")
-    written(tmp_path, "done.md", DECLARED + "# Done\n")
+    tail = steps(LIMIT - 2)
+    branching(tmp_path, f"[⇉ Tail]({tail[0]})\n")
+    dispatching(tmp_path, tail)
     run = invoke("-d", "json", "task.md", cwd=tmp_path)
     assert run.status == 0, run.stderr
     warnings = [one for one in run.diagnostics() if one["code"] == "W_DISPATCH_DEPTH"]
@@ -166,11 +165,9 @@ def test_depth_counts_distinct_variants_of_one_destination(tmp_path: Path) -> No
         "default-next.md",
         "task.md",
         "selected-next.md",
-        "tail.md",
-        "more.md",
-        "done.md",
+        *tail,
     ]
-    assert len(run.bundles) == 7
+    assert len(run.bundles) == 4 + len(tail)
 
 
 def test_a_return_to_an_equivalent_entry_selection_is_a_cycle(tmp_path: Path) -> None:
@@ -218,20 +215,16 @@ def test_each_effective_entry_dispatch_can_raise_one_depth_warning(
     written(
         tmp_path,
         "task.md",
-        "---\nprosiform:\n  checks: {}\n  draft: {}\n---\n# Task\n\n[⇉ Next](a.md)\n",
+        "---\nprosiform:\n  checks: {}\n  draft: {}\n---\n"
+        "# Task\n\n[⇉ Next](step0.md)\n",
     )
-    for source, target in (("a", "b"), ("b", "c"), ("c", "d"), ("d", "e")):
-        written(
-            tmp_path,
-            source + ".md",
-            DECLARED + f"# {source.upper()}\n\n[⇉ Next]({target}.md)\n",
-        )
-    written(tmp_path, "e.md", DECLARED + "# E\n")
+    following = steps(LIMIT)
+    dispatching(tmp_path, following)
     run = invoke("-d", "json", "entry.md", cwd=tmp_path)
     assert run.status == 0, run.stderr
     warnings = [one for one in run.diagnostics() if one["code"] == "W_DISPATCH_DEPTH"]
     assert len(warnings) == 2
-    assert len(run.bundles) == 8
+    assert len(run.bundles) == 3 + len(following)
 
 
 def test_variants_count_the_file_budget_from_their_own_closures(tmp_path: Path) -> None:
