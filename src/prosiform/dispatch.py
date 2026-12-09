@@ -35,7 +35,6 @@ from prosiform.closure import (
     identity,
     model_of,
     operators,
-    parallel,
     picking,
     prebuilds,
     unmarked,
@@ -52,7 +51,6 @@ from prosiform.marks import DISPATCH_MARK
 from prosiform.provenance import (
     BRIEF_SECTION,
     COMPOSED_HEADINGS,
-    PARALLEL_SECTION,
     PICK_SECTION,
     Ancestor,
     Dispatching,
@@ -94,14 +92,8 @@ HEADING_COLLISION = "E_HEADING_COLLISION"
 
 CODES = (DISPATCH_DEPTH, DISPATCH_SELF, DISPATCH_CYCLE, HEADING_COLLISION)
 
-PARALLEL = "\u2afd Dispatch Set"
-"""The heading of a parallel dispatch set's subsection."""
-
 CHOICE_SEPARATOR = "—"
 """What stands between a picking dispatch's line and its choice line."""
-
-TOGETHER = ""
-"""The instruction text emitted with a dispatch set."""
 
 LINK_CLOSE = "link_close"
 
@@ -369,7 +361,6 @@ class Link:
     text: str
     written: str
     location: Location
-    parallel: bool
     opening: str
     at: Located
     title: str | None
@@ -549,9 +540,8 @@ def dispatched_link(
 ) -> Link | None:
     """Build a link for a target accepted by `closure.withholding_target`.
 
-    `closure.prebuilds` selects its operation, `closure.parallel` its
-    parallel flag, and `tags.read` its requested presets. Other uses
-    yield none.
+    `closure.prebuilds` selects its operation and `tags.read` its
+    requested presets. Other uses yield none.
     """
     if not prebuilds(opening):
         return None
@@ -570,7 +560,6 @@ def dispatched_link(
         text,
         destination,
         Location(path, 1 if line is None else line, 1),
-        parallel(opening),
         opening,
         at,
         title,
@@ -583,13 +572,12 @@ def file_destination(bundle_file: str) -> str:
 
 
 def listing(entries: Sequence[tuple[str, str, str | None]]) -> str:
-    """The lines a set's sub-section carries, one `⇉` link to a bundle each.
+    """The dispatch lines a sub-section carries, one `⇉` link to a bundle each.
 
     The mark stands where a bullet would: every line opens with `⇉`, so a
-    reader meets the dispatch symbol first and no second list marker is
-    needed to tell the members apart. Each entry is a bundle file, its
-    link text and the model its sub-agent starts on, which `started_on`
-    writes after the link.
+    reader meets the dispatch symbol first and no list marker is needed.
+    Each entry is a bundle file, its link text and the model its sub-agent
+    starts on, which `started_on` writes after the link.
     """
     return "\n".join(
         f"[{DISPATCH_MARK} {escaped(text)}]({file_destination(file)})"
@@ -918,13 +906,9 @@ class Placing:
     ) -> None:
         """Say where one section's dispatched links point, emitting its sub-sections.
 
-        Parallel links share a set when they name more than one bundle
-        file; each file retains its first member's label. The set takes
-        the supplied depth, and its links point at its heading. When any
-        member has a brief, `lifted` places every member below the set;
-        otherwise `listing` supplies its lines. Other links point at
-        their files, `picked` subsections, or `lifted` subsections as their
-        selections require. Matching text and bundle files share a lift.
+        Links point at their files, `picked` subsections, or `lifted`
+        subsections as their selections require. Matching text and bundle
+        files share a lift.
         Record every supplied occurrence's destination in `placed`.
         """
         writing: dict[Served, Chain] = {}
@@ -937,41 +921,15 @@ class Placing:
         }
         for link in pending.values():
             self.brief_of(link)
-        together: dict[str, Link] = {}
-        for served, link in pending.items():
-            if link.parallel:
-                together.setdefault(files[served], link)
         serving: dict[Served, int | str] = {
             served: file_destination(file) for served, file in files.items()
         }
-        if len(together) > 1:
-            for link in together.values():
-                self.looping(link)
-            fits(depth, next(iter(together.values())))
-            at = self.heading(PARALLEL, depth, PARALLEL_SECTION)
-            if any(self.briefs[link.served] is not None for link in together.values()):
-                for file, link in together.items():
-                    self.lifted(link, file, depth + 1, writing.get(link.served, ()))
-            else:
-                self.say(
-                    Instruction(
-                        listing(
-                            [
-                                (file, link.text, self.model(link.reference))
-                                for file, link in together.items()
-                            ]
-                        )
-                    )
-                )
-            serving.update(
-                (served, at) for served, link in pending.items() if link.parallel
-            )
         lifts: dict[tuple[str, str], int] = {}
         for served, link in pending.items():
             if link.picking:
                 serving[served] = self.picked(link, depth, writing.get(served, ()))
                 continue
-            if self.briefs[served] is None or (link.parallel and len(together) > 1):
+            if self.briefs[served] is None:
                 continue
             lift = (link.text, files[served])
             if lift not in lifts:

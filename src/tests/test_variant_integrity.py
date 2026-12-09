@@ -61,14 +61,14 @@ def test_a_pair_used_by_one_variant_routes_another_variants_pair_alike(
     assert run.diagnostics() == []
 
 
-def test_an_unselected_heading_with_parallel_links_needs_no_target_capture(
+def test_an_unselected_heading_with_dispatch_links_needs_no_target_capture(
     tmp_path: Path,
 ) -> None:
     written(
         tmp_path,
         "guide.md",
         DECLARED + "# Guide\n\n## Kept\n\nSelected body.\n\n"
-        '## [⫽ First](task.md "checks") [⫽ Second](task.md "draft")\n\nUnselected.\n',
+        '## [⇉ First](task.md "checks") [⇉ Second](task.md "draft")\n\nUnselected.\n',
     )
     written(
         tmp_path, "task.md", "---\nprosiform:\n  checks: {}\n  draft: {}\n---\n# Task\n"
@@ -80,13 +80,13 @@ def test_an_unselected_heading_with_parallel_links_needs_no_target_capture(
     assert len(run.bundles) == 1
 
 
-def test_a_parallel_link_in_an_unselected_title_is_refused_as_unplaced(
+def test_a_dispatch_link_in_an_unselected_title_is_refused_as_unplaced(
     tmp_path: Path,
 ) -> None:
     written(
         tmp_path,
         "guide.md",
-        DECLARED + '# Top [⫽ First](task.md "checks") [⫽ Second](task.md "draft")\n\n'
+        DECLARED + '# Top [⇉ First](task.md "checks") [⇉ Second](task.md "draft")\n\n'
         "## Kept\n\nSelected body.\n",
     )
     written(

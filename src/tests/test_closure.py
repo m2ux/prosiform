@@ -34,11 +34,11 @@ from prosiform.closure import (
     identity,
     inside,
     operators,
-    parallel,
     published_text,
     rebased,
     resolvable,
     resolve,
+    retired,
     unmarked,
     withholding,
     withholding_target,
@@ -194,20 +194,14 @@ def test_a_mark_opening_the_text_with_no_space_after_it_is_no_operator() -> None
     assert not deferred("¬\tRecord Epic Delivery")
 
 
-def test_two_dispatch_marks_opening_one_text_conflict() -> None:
-    assert conflicting("⇉⫽ the rules")
-    assert conflicting("⫽⇉ the rules")
-    assert conflicting(" ⇉⫽⇉ the rules")
-
-
-@pytest.mark.parametrize("opening", ["¬⇉ the rules", "¬⫽ the rules", "¬⇉⫽ the rules"])
+@pytest.mark.parametrize("opening", ["¬⇉ the rules"])
 def test_a_deferral_written_against_a_dispatch_mark_is_refused(opening: str) -> None:
     """A dispatch is bundled up front, so no bundle publishes a deferred one."""
     assert deferring_dispatch(opening)
     assert conflicting(opening)
 
 
-@pytest.mark.parametrize("opening", ["⇉↳ the rules", "⫽↳ the rules", "¬⇉↳ the rules"])
+@pytest.mark.parametrize("opening", ["⇉↳ the rules", "¬⇉↳ the rules"])
 def test_a_dispatch_mark_written_against_the_composition_mark_contradicts(
     opening: str,
 ) -> None:
@@ -448,34 +442,25 @@ def test_a_link_text_opening_with_a_guillemet_states_no_operator() -> None:
     assert operators("» the rules") == ()
 
 
-def test_a_link_opening_with_the_parallel_mark_states_a_parallel_dispatch() -> None:
-    assert parallel("⫽ the reviews")
-    assert dispatched("⫽ the reviews")
+@pytest.mark.parametrize(
+    "opening", ["⫽ the reviews", "⫽⇉ the reviews", "⇉⫽ the reviews", "¬⫽ the reviews"]
+)
+def test_a_text_opening_with_the_parallel_mark_states_a_retired_mark(
+    opening: str,
+) -> None:
+    assert retired(opening)
+
+
+def test_the_parallel_mark_states_no_dispatch() -> None:
+    assert not dispatched("⫽ the reviews")
     assert operators("⫽ the reviews") == ("⫽",)
-    assert not parallel("⇉ the reviews")
-
-
-def test_a_parallel_dispatch_withholds_its_target() -> None:
-    assert withholding("⫽ the reviews")
-    assert bundled("guide.md", "plan.md#reviews", "⫽ the reviews") is None
-    found = withholding_target("guide.md", "plan.md#reviews", "⫽ the reviews")
-    assert found is not None
-    assert (found.path, found.fragment) == ("plan.md", "reviews")
+    assert not retired("⇉ the reviews")
 
 
 def test_a_parallel_mark_with_no_space_after_it_is_no_operator() -> None:
-    assert not parallel("⫽the reviews")
-    assert not parallel("the ⫽ reviews")
+    assert not retired("⫽the reviews")
+    assert not retired("the ⫽ reviews")
     assert operators("⫽⇉the reviews") == ()
-
-
-@pytest.mark.parametrize("opening", ["⫽⇉ the reviews", "⇉⫽ the reviews"])
-def test_the_parallel_mark_conflicts_with_the_dispatch_mark(opening: str) -> None:
-    assert conflicting(opening)
-
-
-def test_the_parallel_mark_beside_a_deferral_is_refused() -> None:
-    assert conflicting("¬⫽ the reviews")
 
 
 @pytest.mark.parametrize(
@@ -607,8 +592,6 @@ def test_any_other_label_is_no_arrow_label(label: str) -> None:
     [
         ("\u21c9 plan", True, "\u21c9 plan"),
         ("  \u21c9   plan", True, "\u21c9 plan"),
-        ("\u2afd plan", True, "\u21c9 plan"),
-        ("\u2afd plan", False, "plan"),
         ("\u00ac\u21c9 plan", True, "plan"),
         ("\u00ac plan", False, "plan"),
         ("plan", True, "plan"),

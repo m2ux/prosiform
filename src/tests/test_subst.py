@@ -775,31 +775,6 @@ def test_a_dispatched_target_is_redirected_and_its_substitute_bundled(
     )
 
 
-def test_a_parallel_dispatched_target_is_redirected_and_listed_once(
-    tmp_path: Path,
-) -> None:
-    """The set a parallel mark publishes lists the substitute's bundle."""
-    (tmp_path / "out").mkdir()
-    (tmp_path / "guide.md").write_text(
-        DECLARED
-        + "# Guide\n\n## Steps\n\nRun [\u2afd the rules](rules.md) beside the rest.\n"
-    )
-    (tmp_path / "rules.md").write_text(
-        DECLARED + "# Rules\n\nEvery rule the tree holds.\n"
-    )
-    (tmp_path / "stand-in.md").write_text(
-        DECLARED + "# Stand-in\n\nEvery rule the stand-in holds.\n"
-    )
-    stating(tmp_path / "guide.md", "[{rules.md: stand-in.md}]")
-    status, said = voices(tmp_path, "-o", str(tmp_path / "out"), "guide.md")
-    assert status == 0
-    assert said == []
-    folder = tmp_path / "out" / "guide.bundles"
-    assert (folder / "stand-in.bundle.md").is_file()
-    listed = (folder / "guide.bundle.md").read_text()
-    assert "[\u21c9 the rules](stand-in.bundle.md)" in listed
-
-
 def test_the_candidate_comparison_reads_the_same_substitute() -> None:
     """A substituted bundle's expected destination is the one the bundle published.
 
@@ -1127,7 +1102,7 @@ def test_a_copys_selection_leaves_another_documents_links_to_its_group() -> None
 def test_a_copy_routing_its_dispatches_apart_from_the_group_places_its_own(
     tmp_path: Path,
 ) -> None:
-    """A copy routed as the group is shares its set; one routed apart takes its own.
+    """A copy routed apart from the group dispatches its own routed bundle.
 
     The group takes no copy's presets, so the untagged copy routes as it does.
     """
@@ -1141,7 +1116,7 @@ def test_a_copy_routing_its_dispatches_apart_from_the_group_places_its_own(
     (tmp_path / "stage.md").write_text(
         "---\nprosiform:\n  task:\n    subst: {pairs: [{run.md: task-run.md}]}\n---\n"
         "# Stage\n\n## Given\n\n"
-        "Hand on [⫽ Run](run.md) and [⫽ Other](other.md).\n"
+        "Hand on [⇉ Run](run.md) and [⇉ Other](other.md).\n"
     )
     for name, title in [("run", "Run"), ("task-run", "Task Run"), ("other", "Other")]:
         (tmp_path / f"{name}.md").write_text(DECLARED + f"# {title}\n\n{title}.\n")
@@ -1149,9 +1124,8 @@ def test_a_copy_routing_its_dispatches_apart_from_the_group_places_its_own(
     assert status == 0
     plan, review = published.split("## Review", 1)
     review, read = review.split("## Read", 1)
-    assert "[Run](#⫽-dispatch-set)" in plan
     assert "[⇉ Run](task-run.bundle.md)" in plan
-    assert "[Run](#⫽-dispatch-set-1)" in review
+    assert "[⇉ Run](run.bundle.md)" in review
     assert "[⇉ Run](run.bundle.md)" in read
 
 

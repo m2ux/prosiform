@@ -1,6 +1,0 @@
----
-prosiform: {}
----
-# Rules
-
-Every rule.

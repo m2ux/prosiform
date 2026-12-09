@@ -546,7 +546,6 @@ INSTRUCTIONS = "\u00a7 Instructions"
 """The heading every bundle opens on."""
 LINE = "Run `pf`, then follow the guidance it prints."
 """The run-pf sentence, before the follow link."""
-IN_PARALLEL = "\u2afd Dispatch Set"
 
 
 def opening(heading: str) -> str:
@@ -680,48 +679,6 @@ def test_a_dispatch_in_a_nested_section_stays_inline(tmp_path: Path) -> None:
     )
 
 
-def test_a_set_of_two_points_at_one_in_parallel_sub_section(
-    tmp_path: Path,
-) -> None:
-    status, bundles, _ = built(
-        tmp_path,
-        {
-            "guide.md": DECLARED
-            + "# Guide\n\nRun [\u2afd plan](plan.md) and [\u2afd check](check.md).\n",
-            "plan.md": DECLARED + "# Plan\n",
-            "check.md": DECLARED + "# Check\n",
-        },
-        "guide.md",
-    )
-    assert status == SUCCESS
-    assert bundles["guide.bundle.md"] == (
-        f"{opening('Guide')}# Guide\n\nRun [plan](#\u2afd-dispatch-set) and "
-        f"[check](#\u2afd-dispatch-set).\n\n"
-        f"## {IN_PARALLEL}\n\n"
-        "[\u21c9 plan](plan.bundle.md)\n[\u21c9 check](check.bundle.md)\n"
-    )
-
-
-def test_a_set_of_one_target_publishes_as_an_inline_dispatch(
-    tmp_path: Path,
-) -> None:
-    status, bundles, _ = built(
-        tmp_path,
-        {
-            "guide.md": DECLARED + "# Guide\n\nRun [\u2afd plan](plan.md) then "
-            "[\u2afd the plan again](plan.md).\n",
-            "plan.md": DECLARED + "# Plan\n",
-        },
-        "guide.md",
-    )
-    assert status == SUCCESS
-    assert bundles["guide.bundle.md"] == (
-        f"{opening('Guide')}# Guide\n\n"
-        "Run [\u21c9 plan](plan.bundle.md) then "
-        "[\u21c9 the plan again](plan.bundle.md).\n"
-    )
-
-
 def test_a_dispatch_link_publishes_with_its_mark_and_one_blank(
     tmp_path: Path,
 ) -> None:
@@ -737,35 +694,12 @@ def test_a_dispatch_link_publishes_with_its_mark_and_one_blank(
     assert bundles["guide.bundle.md"].endswith("Run [\u21c9 plan](plan.bundle.md).\n")
 
 
-def test_a_bundle_using_both_operators_carries_no_protocol(
-    tmp_path: Path,
-) -> None:
-    status, bundles, _ = built(
-        tmp_path,
-        {
-            "guide.md": DECLARED
-            + "# Guide\n\n## One\n\nRun [\u21c9 plan](plan.md).\n\n"
-            "## Two\n\nRun [\u2afd plan](plan.md) and [\u2afd check](check.md).\n",
-            "plan.md": DECLARED + "# Plan\n",
-            "check.md": DECLARED + "# Check\n",
-        },
-        "guide.md",
-    )
-    assert status == SUCCESS
-    bundle = bundles["guide.bundle.md"]
-    assert bundle.startswith(f"{opening('Guide')}# Guide\n")
-    assert "# Prosiform" not in bundle
-    assert bundle.count("\u2afd Dispatch Set\n") == 1
-
-
 @pytest.mark.parametrize(
     ("operator", "heading"),
     [
         ("\u21c9", "Prosiform"),
         ("\u21c9", "Dispatch"),
         ("\u21c9", "Dispatch plan"),
-        ("\u2afd", "Prosiform"),
-        ("\u2afd", "Parallel dispatch"),
         ("\u21c9", "In parallel"),
         ("", "In parallel"),
     ],

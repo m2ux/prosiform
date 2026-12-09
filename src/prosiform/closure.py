@@ -68,7 +68,6 @@ ADMITTED = (
     (DEFERRAL_MARK,),
     (DISPATCH_MARK,),
     (FOLLOW_MARK,),
-    (PARALLEL_MARK,),
     (INLINE_MARK,),
     (DEFERRAL_MARK, INLINE_MARK),
 )
@@ -570,16 +569,21 @@ def arrowed(label: str) -> bool:
     return len(rest) == 1 and rest not in MARKS and arrow(rest)
 
 
+def retired(opening: str) -> bool:
+    """Whether recognized operators include the parallel mark, which opens none."""
+    return PARALLEL_MARK in operators(opening)
+
+
 def deferring_dispatch(opening: str) -> bool:
-    """Whether recognized operators combine deferral with either dispatch mark."""
+    """Whether recognized operators combine deferral with the dispatch mark."""
     found = operators(opening)
-    return DEFERRAL_MARK in found and (DISPATCH_MARK in found or PARALLEL_MARK in found)
+    return DEFERRAL_MARK in found and DISPATCH_MARK in found
 
 
 def contradicting(opening: str) -> bool:
-    """Whether recognized operators combine composition with either dispatch mark."""
+    """Whether recognized operators combine composition with the dispatch mark."""
     found = operators(opening)
-    return INLINE_MARK in found and (DISPATCH_MARK in found or PARALLEL_MARK in found)
+    return INLINE_MARK in found and DISPATCH_MARK in found
 
 
 def conflicting(opening: str) -> bool:
@@ -602,7 +606,7 @@ def bundled_pick(opening: str, tags: frozenset[str]) -> bool:
 
 def picking(opening: str, tags: frozenset[str]) -> bool:
     """Whether a link is a `⇉` dispatch leaving its pick to the dispatching agent."""
-    return picks(tags) and dispatched(opening) and not parallel(opening)
+    return picks(tags) and dispatched(opening)
 
 
 def alternatives_of(
@@ -796,14 +800,8 @@ def briefing(target: Reference, conversion: Conversion) -> Reference | None:
 
 
 def dispatched(opening: str) -> bool:
-    """Whether recognized operators include either dispatch mark."""
-    found = operators(opening)
-    return DISPATCH_MARK in found or PARALLEL_MARK in found
-
-
-def parallel(opening: str) -> bool:
-    """Whether a link states that its dispatch runs beside its section's others."""
-    return PARALLEL_MARK in operators(opening)
+    """Whether recognized operators include the dispatch mark."""
+    return DISPATCH_MARK in operators(opening)
 
 
 def followed(opening: str) -> bool:
@@ -838,18 +836,14 @@ def filed(destination: str) -> bool:
 
 def published_mark(marks: str, file: bool) -> str:
     """The prefix that `marks` takes on at its published destination."""
-    return (
-        f"{DISPATCH_MARK}{SPACE}"
-        if file and marks in (DISPATCH_MARK, PARALLEL_MARK)
-        else ""
-    )
+    return f"{DISPATCH_MARK}{SPACE}" if file and marks == DISPATCH_MARK else ""
 
 
 def published_text(text: str, file: bool, lead: Opened | None = None) -> str:
     """Return the link label for its published destination.
 
-    A recognized dispatch or parallel mark becomes a dispatch mark and
-    one space when `file` is true. Other recognized marks and their
+    A recognized dispatch mark keeps itself and one space when `file`
+    is true. Other recognized marks and their
     spacing are removed. Text without an operator stays as written.
     `marks.opened` owns recognition when no parsed `lead` is supplied.
     """

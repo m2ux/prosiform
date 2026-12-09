@@ -112,7 +112,6 @@ from prosiform.dispatch import (
     DISPATCH_DEPTH,
     DISPATCH_SELF,
     LIMIT,
-    TOGETHER,  # noqa: F401 - re-exported for tests that assert the set heading
 )
 from prosiform.imports import CODES as IMPORT_CODES
 from prosiform.limits import (
@@ -326,19 +325,13 @@ def test_the_guide_states_each_rule_an_agent_follows_a_bundle_by() -> None:
         "1 a failure stopped the run: report its diagnostics and go no further",
         "2 invalid usage or option combination",
         "Run pf on a link in a bundle as written, quoted as one argument, "
-        "from the folder that bundle is in, never on a ⇉ or ⫽ link.",
+        "from the folder that bundle is in, never on a ⇉ link.",
         "Give one --pick for each required group if you know the alternatives, "
         "or when pf lists the groups",
         "\u21b3 names a section to inline",
         "keep it in context",
         "Do not open its source yourself: read the bundle pf writes.",
         "\u21c9 names a bundle to hand on",
-        "\u2afd marks a dispatch set",
-        "its section holds one set of bundles, listed as \u21c9 lines.",
-        "to its own sub-agent at once",
-        "one per value where that step applies to several.",
-        "A failure cancels nothing; all",
-        "failures return together.",
         "? among a link's title tags leaves each unresolved relevant group to you; "
         "?group names one local group. Give one --pick per requested group.",
         "On a ⇉ link it points at a sub-section listing one ⇉ line for each "
@@ -355,8 +348,9 @@ def test_the_guide_opens_with_usage_before_bundle_instructions() -> None:
     assert "follow every instruction in it as written" in guide
     assert (
         "A sub-agent handed a bundle follows it the same way, "
-        "handing on each ⇉ and ⫽ link it meets." in guide
+        "handing on each ⇉ link it meets." in guide
     )
+    assert "\u2afd" not in guide
     assert guide.index("Following a bundle:") < guide.index("Symbol grammar:")
 
 
@@ -364,7 +358,7 @@ def test_the_guide_states_a_sub_agents_inputs_are_the_dispatching_steps() -> Non
     """The inputs travelling with a bundle are those its dispatching step gives."""
     guide = " ".join(GUIDE.split())
     stated = "with the inputs the dispatching step states as given"
-    assert guide.count(stated) == 2
+    assert guide.count(stated) == 1
     assert "the step that led there" not in guide
 
 
@@ -2761,26 +2755,6 @@ def test_an_arrow_label_names_the_link_and_points_at_the_composition_mark(
     assert "\u21b3" in reported["remedy"]
 
 
-def test_a_set_above_the_first_heading_takes_its_level(root: Path) -> None:
-    written(
-        root,
-        "guide.md",
-        DECLARED + "Run [\u2afd plan](plan.md) and [\u2afd check](check.md).\n\n"
-        "# Guide\n\nBody.\n",
-    )
-    written(root, "plan.md", DECLARED + "# Plan\n\n1. Go.\n")
-    written(root, "check.md", DECLARED + "# Check\n\n1. Go.\n")
-    run = invoke("guide.md", cwd=root)
-    assert run.status == SUCCESS
-    assert run.bundle == (
-        f"{opening('Guide')}Run [plan](#\u2afd-dispatch-set) and "
-        "[check](#\u2afd-dispatch-set).\n\n"
-        f"## \u2afd Dispatch Set\n\n"
-        "[\u21c9 plan](plan.bundle.md)\n[\u21c9 check](check.bundle.md)\n\n"
-        "# Guide\n\nBody.\n"
-    )
-
-
 def test_a_dispatch_in_a_linked_document_sits_under_its_shifted_section(
     root: Path,
 ) -> None:
@@ -2853,7 +2827,7 @@ def test_an_empty_dispatch_reached_through_a_link_names_the_route(root: Path) ->
     assert diagnostic["chain"] == ["guide.md", "steps.md", "plan.md"]
 
 
-@pytest.mark.parametrize("mark", ["\u21c9", "\u2afd"])
+@pytest.mark.parametrize("mark", ["\u21c9"])
 def test_a_dispatch_in_an_absorbed_title_is_refused(root: Path, mark: str) -> None:
     """A title the file heading absorbs is no section, so it places no sub-section."""
     written(root, "guide.md", DECLARED + "# Guide\n\nRead [the note](note.md).\n")
@@ -3610,99 +3584,6 @@ def test_an_operator_naming_no_document_under_the_root_is_refused(
     assert diagnostic["source"] == "guide.md:6"
 
 
-def test_a_section_carrying_both_operators_keeps_its_dispatches_inline(
-    root: Path,
-) -> None:
-    written(
-        root,
-        "guide.md",
-        DECLARED + "# Guide\n\n1. Plan [⇉ plan](plan.md).\n"
-        "2. Review [⫽ code](code.md) and [⫽ tests](tests.md).\n"
-        "3. Plan again [⇉ plan](plan.md) and also [⫽ plan](plan.md).\n",
-    )
-    for name in ("plan", "code", "tests"):
-        written(root, f"{name}.md", f"{DECLARED}# {name}\n\nBody.\n")
-    run = invoke("-d", "json", "guide.md", cwd=root)
-    assert run.status == SUCCESS
-    assert run.diagnostics() == []
-    assert sorted(run.bundles) == [
-        "code.bundle.md",
-        "guide.bundle.md",
-        "plan.bundle.md",
-        "tests.bundle.md",
-    ]
-    assert run.bundle == (
-        f"{opening('Guide')}# Guide\n\n1. Plan [⇉ plan](plan.bundle.md).\n"
-        "2. Review [code](#\u2afd-dispatch-set) and "
-        "[tests](#\u2afd-dispatch-set).\n"
-        "3. Plan again [⇉ plan](plan.bundle.md) and also "
-        "[plan](#\u2afd-dispatch-set).\n\n"
-        f"## \u2afd Dispatch Set\n\n"
-        "[⇉ code](code.bundle.md)\n[\u21c9 tests](tests.bundle.md)\n"
-        "[⇉ plan](plan.bundle.md)\n"
-    )
-
-
-@pytest.mark.parametrize(
-    "body",
-    [
-        "- [A](a.md)\n  - [B](https://example.test/b.md)\n",
-    ],
-)
-def test_a_parallel_target_of_any_shape_publishes_with_no_diagnostic(
-    root: Path, body: str
-) -> None:
-    written(
-        root,
-        "guide.md",
-        DECLARED + "# Guide\n\nRun [⫽ the reviews](plan.md#reviews).\n",
-    )
-    written(root, "plan.md", DECLARED + f"# Plan\n\n## Reviews\n\n{body}")
-    written(root, "a.md", DECLARED + "# A\n\nA.\n")
-    run = invoke("-d", "json", "guide.md", cwd=root)
-    assert run.status == SUCCESS
-    assert run.diagnostics() == []
-    assert "Run [\u21c9 the reviews](plan__reviews.bundle.md)." in run.bundle
-    assert "Reviews" not in run.bundle
-    assert sorted(run.bundles) == ["guide.bundle.md", "plan__reviews.bundle.md"]
-
-
-@pytest.mark.parametrize("destination", ["image.png"])
-def test_a_parallel_link_naming_no_markdown_under_the_root_is_refused(
-    root: Path, destination: str
-) -> None:
-    written(
-        root, "guide.md", f"{DECLARED}# Guide\n\nRun [⫽ the reviews]({destination}).\n"
-    )
-    run = invoke("-d", "json", "guide.md", cwd=root)
-    assert run.status == INPUT_FAILURE
-    [diagnostic] = run.diagnostics()
-    assert diagnostic["code"] == UNSUPPORTED_CONSTRUCT
-    assert diagnostic["reference"] == destination
-
-
-def test_a_parallel_dispatch_is_a_hop_of_a_chain(root: Path) -> None:
-    written(root, "guide.md", DECLARED + "# Guide\n\nRun [⫽ a](step0.md).\n")
-    chain = ["guide.md", *steps(LIMIT + 1)]
-    dispatching(root, chain[1:])
-    run = invoke("-d", "json", "guide.md", cwd=root)
-    assert run.status == SUCCESS
-    [warning] = run.diagnostics()
-    assert warning["code"] == DISPATCH_DEPTH
-    assert warning["chain"] == chain
-    assert warning["location"] == {"file": "guide.md", "line": 6, "column": 1}
-
-
-def test_a_parallel_dispatch_closing_a_cycle_is_refused(root: Path) -> None:
-    written(root, "guide.md", DECLARED + "# Guide\n\nRun [⫽ plan](plan.md).\n")
-    written(root, "plan.md", DECLARED + "# Plan\n\nRun [⫽ guide](guide.md).\n")
-    run = invoke("-d", "json", "guide.md", cwd=root)
-    assert run.status == INPUT_FAILURE
-    assert run.bundles == {}
-    [diagnostic] = run.diagnostics()
-    assert diagnostic["code"] == DISPATCH_CYCLE
-
-
 def test_each_diagram_fence_is_read_once_per_parse_of_a_run(
     root: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -3738,7 +3619,7 @@ def test_each_diagram_fence_is_read_once_per_parse_of_a_run(
     assert len(sources) == 2
 
 
-@pytest.mark.parametrize("mark", ["¬", "⇉", "⫽"])
+@pytest.mark.parametrize("mark", ["¬", "⇉"])
 def test_an_operator_naming_no_document_is_a_missing_target(
     root: Path, mark: str
 ) -> None:
@@ -3756,7 +3637,7 @@ def test_an_operator_naming_no_document_is_a_missing_target(
     assert "names no document" in reported["message"]
 
 
-@pytest.mark.parametrize("mark", ["¬", "⇉", "⫽"])
+@pytest.mark.parametrize("mark", ["¬", "⇉"])
 def test_an_operator_naming_a_silent_document_is_refused(root: Path, mark: str) -> None:
     written(root, "rules.md", "# Rules\n")
     written(root, "guide.md", DECLARED + f"# Guide\n\nRun [{mark} Rules](rules.md).\n")
@@ -3935,42 +3816,6 @@ def test_a_dispatching_click_carrying_the_pick_token_points_at_its_pick(
     )
     assert '    click Kind "#kind" "?"\n' in run.bundle
     assert f"[⇉ Kind]({epic}) — An epic.\n[⇉ Kind]({task}) — A task.\n" in run.bundle
-
-
-def test_a_parallel_click_carrying_the_pick_token_is_refused(root: Path) -> None:
-    written(
-        root,
-        "kinds.md",
-        "---\nprosiform:\n  epic:\n    choice: An epic.\n"
-        "  task:\n    choice: A task.\n---\n# Kinds\n\nKinds.\n",
-    )
-    flow(root, "Kind[⫽ Kind]", 'click Kind "kinds.md" "?"')
-    run = invoke("-d", "json", "guide.md", cwd=root)
-    assert run.status == INPUT_FAILURE
-    assert run.bundles == {}
-    [reported] = run.diagnostics()
-    assert reported["code"] == UNSUPPORTED_CONSTRUCT
-    assert "pick token" in reported["message"]
-
-
-def test_parallel_clicks_join_their_section_s_set(root: Path) -> None:
-    written(root, "intake.md", DECLARED + "# Intake\n\nTake it in.\n")
-    written(root, "review.md", DECLARED + "# Review\n\nReview it.\n")
-    flow(
-        root,
-        "Intake[⫽ Take it in] --> Review(⫽ Review the draft)",
-        'click Intake href "intake.md"',
-        'click Review "review.md"',
-    )
-    run = invoke("guide.md", cwd=root)
-    assert run.status == SUCCESS, run.stderr
-    assert '    click Intake href "#⫽-dispatch-set"\n' in run.bundle
-    assert '    click Review "#⫽-dispatch-set"\n' in run.bundle
-    assert run.bundle.endswith(
-        "### ⫽ Dispatch Set\n\n"
-        "[⇉ Take it in](intake.bundle.md)\n"
-        "[⇉ Review the draft](review.bundle.md)\n"
-    )
 
 
 def test_a_composing_click_points_at_its_contribution(root: Path) -> None:

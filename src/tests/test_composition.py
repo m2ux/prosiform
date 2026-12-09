@@ -306,8 +306,8 @@ def test_a_deferral_mark_beside_no_text_is_no_directive(written: str) -> None:
 
 @pytest.mark.parametrize(
     "written",
-    ["[⇉↳ Inputs](a.md#out)", "[⫽↳ Inputs](a.md#out)", "[¬⇉↳ Inputs](a.md#out)"],
-    ids=["a dispatch mark", "a parallel mark", "a deferred dispatch mark"],
+    ["[⇉↳ Inputs](a.md#out)", "[¬⇉↳ Inputs](a.md#out)"],
+    ids=["a dispatch mark", "a deferred dispatch mark"],
 )
 def test_a_dispatch_mark_written_against_the_composition_mark_is_refused(
     written: str,
@@ -320,8 +320,8 @@ def test_a_dispatch_mark_written_against_the_composition_mark_is_refused(
 
 @pytest.mark.parametrize(
     "written",
-    ["[¬⇉ the rules](a.md#out)", "[¬⫽ the rules](a.md#out)"],
-    ids=["a dispatch", "a parallel dispatch"],
+    ["[¬⇉ the rules](a.md#out)"],
+    ids=["a dispatch"],
 )
 def test_the_deferral_mark_written_against_a_dispatch_mark_is_refused(
     written: str,

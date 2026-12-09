@@ -114,6 +114,7 @@ from prosiform.closure import (
     operators,
     rebased,
     resolve,
+    retired,
     subst_identity,
     subst_reference,
     withholding,
@@ -330,7 +331,7 @@ COMPOSE_SELF = "W_COMPOSE_SELF"
 OPERATOR_NAMES = {
     DEFERRAL_MARK: "the deferral mark",
     DISPATCH_MARK: "the dispatch mark",
-    PARALLEL_MARK: "the parallel dispatch mark",
+    PARALLEL_MARK: "the parallel mark",
     INLINE_MARK: "the composition mark",
     FOLLOW_MARK: "the same-agent bundle mark",
 }
@@ -424,8 +425,8 @@ Following a bundle:
 
   Read the bundle you were given and follow every instruction in it as
   written, taking each link by the symbol grammar below. A sub-agent
-  handed a bundle follows it the same way, handing on each ⇉ and ⫽ link
-  it meets.
+  handed a bundle follows it the same way, handing on each ⇉ link it
+  meets.
 
   An ordinary link to a generated .bundle.md file names material to read
   yourself. Open that file directly and follow its instructions at the
@@ -452,12 +453,6 @@ Symbol grammar:
      you hand the bundle on. What it states the bundle takes is what
      you hand over; what it states the bundle leaves or answers is the
      sub-agent's work
-  ⫽  marks a dispatch set: its section holds one set of bundles, listed as
-     ⇉ lines.
-     Give each bundle's file path to its own sub-agent at once, with the
-     inputs the dispatching step states as given, one per value where
-     that step applies to several.
-     A failure cancels nothing; all failures return together.
   ?  among a link's title tags leaves each unresolved relevant group to you;
      ?group names one local group. Give one --pick per requested group.
      On a ⇉ link it points at a sub-section listing one ⇉ line for each
@@ -467,7 +462,7 @@ Symbol grammar:
 Bundling a link:
 
   Run pf on a link in a bundle as written, quoted as one argument, from
-  the folder that bundle is in, never on a ⇉ or ⫽ link. Give one --pick
+  the folder that bundle is in, never on a ⇉ link. Give one --pick
   for each required group if you know the alternatives, or when pf
   lists the groups:
 
@@ -2401,8 +2396,8 @@ def refusals_of_operators(
 ) -> None:
     """Report operator combinations or targets that cannot be bundled.
 
-    `closure.operators`, `closure.gapped_marks`, `closure.arrowed`,
-    `closure.deferring_dispatch`, `closure.contradicting` and
+    `closure.operators`, `closure.retired`, `closure.gapped_marks`,
+    `closure.arrowed`, `closure.deferring_dispatch`, `closure.contradicting` and
     `closure.conflicting` own operator recognition and contradictions.
     `closure.Declarations.answer` supplies the target state. The refusal
     names the authored use and its route; an operated absent target
@@ -2411,6 +2406,17 @@ def refusals_of_operators(
     """
     for use in links:
         at = location(path, source.line(use.line))
+        if retired(use.opening):
+            raise input_failure(
+                f"the link {use.name!r} opens with {OPERATOR_NAMES[PARALLEL_MARK]} "
+                f"{PARALLEL_MARK!r}, which states no operation",
+                code=UNSUPPORTED_CONSTRUCT,
+                remedy=f"write the dispatch mark {DISPATCH_MARK!r}, and draw "
+                "parallel work as a Mermaid fork",
+                reference=use.name,
+                source=at,
+                chain=(*chain, use.destination),
+            )
         gap = gapped_marks(use.opening)
         if gap:
             if FOLLOW_MARK in gap:
