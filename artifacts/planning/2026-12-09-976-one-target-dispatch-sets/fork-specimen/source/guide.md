@@ -5,8 +5,7 @@ prosiform: {}
 
 ```mermaid
 flowchart LR
-    Roster[roster.csv] -- finding row --> Fan@{ shape: fork }
-    Fan --> Classify["⇉ Classify the finding"]
+    Roster[roster.csv] -- finding row --> Classify@{ shape: fork }
     click Classify href "classify.md"
     Classify -- severity --> Gathered@{ shape: join }
     Gathered --> Report[Report one line per finding]
