@@ -90,7 +90,7 @@ from manifests import (
     statuses,
 )
 from runner import BuildNotConfigured
-from vocabulary import SHIPPED_GLOSSARY, design_reference, git_ref, git_show
+from vocabulary import DESIGN, SHIPPED_GLOSSARY
 
 INVOCATION = ROOT / "invocation.md"
 OPTION = "Option"
@@ -432,8 +432,7 @@ def report_references(
 @cache
 def sources() -> tuple[str, str]:
     """The design the contract is stated on, and the path it is read from."""
-    branch, path = design_reference()
-    return git_show(git_ref(branch), path), path
+    return DESIGN.read_text(), DESIGN.relative_to(ROOT).as_posix()
 
 
 def check() -> tuple[list[str], list[Reference]]:

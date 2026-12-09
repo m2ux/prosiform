@@ -149,7 +149,6 @@ __all__ = [
 ]
 from workflow import (
     BOOTSTRAP,
-    BUNDLE_SET_FORM,
     FEWER,
     SHELL_FORMS,
     SOURCE_DIR,
@@ -418,13 +417,15 @@ def read_reads(workspace: Path) -> tuple[str, ...] | None:
     return _texts(reads) if isinstance(reads, list) else None
 
 
-def sources_read(workflow: Workflow, reads: tuple[str, ...]) -> tuple[str, ...]:
-    """The reads naming a document of the workflow's shell-form sources.
+def sources_read(
+    workflow: Workflow, form: str, reads: tuple[str, ...]
+) -> tuple[str, ...]:
+    """The reads naming a source of the session's corpus form, `form`.
 
-    The sources are the documents of its `bundle-set` form, or of the skill's
-    `sources/` for a bootstrap workflow, each named by its path within them.
+    The sources are that form's documents, a bootstrap skill's among them,
+    each named by its path within the form. A form the workflow does not
+    hold has none.
     """
-    form = BUNDLE_SET_FORM if BUNDLE_SET_FORM in workflow.forms else BOOTSTRAP
     if form not in workflow.forms:
         return ()
     root = workflow.form(form)
@@ -929,7 +930,7 @@ def score(
             if order is not None:
                 return Verdict(False, order, None, expected, actual, actions)
             picks = pick_paths(scenario, commands, starts, source_directory, root)
-        if reads is not None and sources_read(workflow, reads):
+        if reads is not None and sources_read(workflow, form, reads):
             return Verdict(
                 False, Failure.READ_SOURCE, None, expected, actual, actions, picks
             )

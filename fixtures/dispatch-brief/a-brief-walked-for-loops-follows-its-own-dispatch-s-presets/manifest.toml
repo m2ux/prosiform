@@ -1,4 +1,4 @@
-description = "A dispatch selecting inv.md's task preset, which redirects safe.md to loop.md, carries the brief whose dispatch reaches loop.md, and loop.md's brief dispatches inv.md with no preset. The untagged brief copy follows its own dispatch's presets, so its dispatch names safe.md and closes no loop: the run publishes every brief nested in turn and warns that the chain reaches a fourth dispatch."
+description = "A dispatch selecting inv.md's task preset redirects safe.md to loop.md in its brief. The loop brief dispatches inv.md with no preset, so that brief dispatches safe.md. The run publishes every bundle and reports the six-hop chain through safe.md."
 
 clauses = [
   "Link classification and resource handling — Dispatch briefs",
@@ -14,15 +14,17 @@ arguments = ["guide.md"]
 [expected]
 exit_status = 0
 bundles = [
+  "expected/archive.bundle.md",
   "expected/guide.bundle.md",
   "expected/inv-task.bundle.md",
   "expected/inv.bundle.md",
   "expected/loop.bundle.md",
   "expected/safe.bundle.md",
+  "expected/verify.bundle.md",
 ]
 
 [[expected.diagnostics]]
 severity = "warning"
 code = "W_DISPATCH_DEPTH"
 reference = "inv.md"
-chain = ["guide.md", "inv.md", "loop.md", "inv.md", "safe.md"]
+chain = ["guide.md", "inv.md", "loop.md", "inv.md", "safe.md", "verify.md", "archive.md"]

@@ -4,4 +4,4 @@ Run `pf` with no arguments, then follow the guidance it prints. Follow the Recor
 
 # Record
 
-1. Publish the record.
+1. Apply: [⇉ publish](publish.bundle.md).

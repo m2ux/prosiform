@@ -342,8 +342,8 @@ def test_a_bundles_only_session_receives_its_bundle_set_and_no_source(
     """#978: `--bundles-only` gives a source form's session its bundle set alone.
 
     Its sources stay out of the workspace, which holds the folder `pf` wrote
-    and the scenario's inputs; a workflow whose bundles name sources to bundle
-    from is refused.
+    and the scenario's inputs, and a session walking its form's path passes;
+    a workflow whose bundles name sources to bundle from is refused.
     """
     eval_run(
         tmp_path,
@@ -358,6 +358,8 @@ def test_a_bundles_only_session_receives_its_bundle_set_and_no_source(
         "inputs/rows.txt",
     } <= held
     assert all(name.startswith(("workflow.bundles/", "inputs/")) for name in held), held
+    [record] = records(tmp_path)
+    assert record["verdict"]["passed"] is True, record["verdict"]
     with pytest.raises(CorpusError, match="--bundles-only leaves out the sources"):
         eval_run(
             tmp_path,

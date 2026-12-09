@@ -14,6 +14,7 @@ from prosiform.diagnostics import ERROR, Location
 from prosiform.dispatch import (
     DISPATCH_CYCLE,
     DISPATCH_DEPTH,
+    LIMIT,
     Hop,
     Onward,
     Refused,
@@ -64,21 +65,26 @@ def refused(edges: Mapping[str, Sequence[str]]) -> list[str] | None:
     return None
 
 
+def chained(hops: int) -> dict[str, list[str]]:
+    """A chain of that many dispatches from the entry, each dispatching the next."""
+    names = ["entry.md", *(f"n{at}" for at in range(hops))]
+    return {name: [then] for name, then in zip(names, names[1:], strict=False)}
+
+
 def test_a_chain_of_exactly_the_limit_raises_nothing() -> None:
-    edges = {"entry.md": ["a"], "a": ["b"], "b": ["c"]}
+    edges = chained(LIMIT)
     assert codes(edges) == []
     assert refused(edges) is None
 
 
 def test_a_chain_past_the_limit_warns() -> None:
-    assert codes({"entry.md": ["a"], "a": ["b"], "b": ["c"], "c": ["d"]}) == [
-        DISPATCH_DEPTH
-    ]
+    assert codes(chained(LIMIT + 1)) == [DISPATCH_DEPTH]
 
 
 def test_a_cycle_longer_than_the_limit_is_refused() -> None:
-    edges = {"entry.md": ["a"], "a": ["b"], "b": ["c"], "c": ["d"], "d": ["a"]}
-    assert refused(edges) == ["entry.md", "a", "b", "c", "d", "a"]
+    edges = chained(LIMIT + 1)
+    edges[f"n{LIMIT}"] = ["n0"]
+    assert refused(edges) == [*edges, "n0"]
 
 
 def test_a_dispatch_of_the_entry_is_refused() -> None:
@@ -147,7 +153,7 @@ def test_a_chain_returns_only_when_the_effective_selection_repeats() -> None:
 
 def test_distinct_selections_of_one_document_count_as_distinct_depth_hops() -> None:
     entry = selected("entry.md")
-    variants = [selected("task.md", str(at)) for at in range(4)]
+    variants = [selected("task.md", str(at)) for at in range(LIMIT + 1)]
     edges = {entry: variants[:1]}
     edges.update((one, variants[at + 1 : at + 2]) for at, one in enumerate(variants))
     onward = selected_graph(edges)
@@ -161,7 +167,7 @@ def test_each_effective_entry_dispatch_keeps_its_own_first_warning_location() ->
     entry = selected("entry.md")
     checks = selected("task.md", "checks")
     draft = selected("task.md", "draft")
-    following = [selected(f"step{at}.md") for at in range(3)]
+    following = [selected(f"step{at}.md") for at in range(LIMIT)]
     edges = {checks: following[:1], draft: following[:1]}
     edges.update((one, following[at + 1 : at + 2]) for at, one in enumerate(following))
     first = {

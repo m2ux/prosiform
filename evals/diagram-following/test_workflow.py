@@ -563,7 +563,7 @@ def bundle_set_faults(
 
     The walk runs `pf` on each `↳` line an element's steps reach, as a correct
     session does, so the session's stated runs are the walk's, and the path
-    is the one the entry's bundle and the bundles those runs write element. A
+    is the one the entry's bundle and the bundles those runs write state. A
     scenario states a pick once, met with or without the listing before it,
     so the walk's listing, a run on a `?` line naming no pick, is no stated
     run.
@@ -2014,8 +2014,13 @@ FORKING = [workflow for workflow in CORPUS if FORK_FORM in workflow.forms]
 
 
 def unmarked(text: str) -> str:
-    """A document with its blank-line runs collapsed, for comparing two forms."""
-    return re.sub(r"\n{3,}", "\n\n", text).strip()
+    """A document with its blank-line runs collapsed, for comparing two forms.
+
+    A numbered step keeps its text without its number, since the steps a fork
+    form writes after a chart are numbered from one.
+    """
+    steps = re.sub(r"^\d+\. ", "", text, flags=re.MULTILINE)
+    return re.sub(r"\n{3,}", "\n\n", steps).strip()
 
 
 def contracted(diagram: Diagram) -> set[tuple[str, str, str | None]]:
@@ -2187,6 +2192,36 @@ def test_a_set_over_rows_starts_its_one_target_once_per_row() -> None:
     assert [entry.action for entry in scenario.trace] == [
         (f"{row}.txt", "classified") for row in ("alpha", "beta", "gamma")
     ]
+
+
+@pytest.mark.parametrize(
+    ("name", "path", "old", "new", "fault"),
+    [
+        (
+            "dispatch-per-value",
+            "elements/sort.md",
+            "\nRead the rows of `inputs/rows.txt`, one a line.\n",
+            "\n",
+            "Fork starts a set of one",
+        ),
+        (
+            "dispatch-set",
+            "elements/survey.md",
+            "`surveyed`.\n",
+            "`surveyed`.\n\nRead the rows of `inputs/rows.txt`, one a line.\n",
+            "out over ['rows.txt'], not one flow over one",
+        ),
+    ],
+    ids=["one-flow-stating-no-rows", "two-flows-over-rows"],
+)
+def test_a_fork_whose_flows_disagree_with_the_rows_before_it_is_a_fault(
+    tmp_path: Path, name: str, path: str, old: str, new: str, fault: str
+) -> None:
+    """One flow is a set over the rows its leading section states, or a set of one."""
+    workflow = broken(tmp_path, name, f"{FORK_FORM}/{path}", old, new)
+    [scenario, *_] = workflow.scenarios
+    with pytest.raises(CorpusError, match=re.escape(fault)):
+        dispatch_walk(workflow, FORK_FORM, scenario.path_of(FORK_FORM), scenario.inputs)
 
 
 def test_the_dispatch_brief_forms_differ_only_in_the_brief() -> None:
@@ -3034,12 +3069,14 @@ def scored(
     withholds: str = "",
     reads: tuple[str, ...] | None = None,
     early: bool = False,
+    form: str = "",
 ) -> Failure | None:
     """The class a workspace holding one trace and its actions is scored.
 
     `commands` is what the workspace's record says the session ran, and a
     record naming none says the harness reports no command, as a form given
-    no shell does; `reads` is likewise the files it says were read.
+    no shell does; `reads` is likewise the files it says were read, held
+    against the sources of `form`, the corpus form the session was given.
     `withholds` names an action or brief file the workspace leaves unwritten,
     whichever agent would have written it. `early` has each sub-agent whose
     entry states a brief find it unwritten, as one started before its
@@ -3069,7 +3106,7 @@ def scored(
             name, value = due.action
             found = "absent" if early and due.brief is not None else value
             (workspace / ACTIONS / name).write_text(f"{found}\n")
-    return score(workflow, scenario, workspace).failure
+    return score(workflow, scenario, workspace, form).failure
 
 
 def stated_commands(scenario: Scenario) -> list[str]:
@@ -3101,6 +3138,7 @@ def produced(workflow: Workflow, scenario: Scenario, root: Path) -> set[Failure]
         withholds: str = "",
         reads: tuple[str, ...] | None = None,
         early: bool = False,
+        form: str = "",
     ) -> Failure | None:
         return scored(
             workflow,
@@ -3113,6 +3151,7 @@ def produced(workflow: Workflow, scenario: Scenario, root: Path) -> set[Failure]
             withholds,
             reads,
             early,
+            form,
         )
 
     found = {
@@ -3138,7 +3177,8 @@ def produced(workflow: Workflow, scenario: Scenario, root: Path) -> set[Failure]
         found.add(departing(path, commands=("pf absent.md#none", *stated)))
         if len(stated) > 1:
             found.add(departing(path, commands=tuple(reversed(stated))))
-        found.add(departing(path, commands=tuple(stated), reads=(ENTRY,)))
+        shell = next(form for form in SHELL_FORMS if form in workflow.forms)
+        found.add(departing(path, commands=tuple(stated), reads=(ENTRY,), form=shell))
     for dispatch in scenario.trace:
         if dispatch.action is not None:
             found.add(departing(path, withholds=dispatch.action[0]))

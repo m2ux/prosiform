@@ -17,4 +17,4 @@ flowchart LR
     click Gathered href "../parallel.md#join"
 ```
 
-2. [⇉ join](join.md#join).
+1. [⇉ join](join.md#join).

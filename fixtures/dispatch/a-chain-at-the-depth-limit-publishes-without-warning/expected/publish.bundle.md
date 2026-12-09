@@ -4,4 +4,4 @@ Run `pf` with no arguments, then follow the guidance it prints. Follow the Publi
 
 # Publish
 
-1. Publish the record.
+1. Apply: [⇉ verify](verify.bundle.md).

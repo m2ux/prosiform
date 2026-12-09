@@ -1,6 +1,6 @@
 """Assert each catalogue is the design's codes, and that fixtures state them.
 
-The design linked from the README specifies a prefix for each severity.
+The design, `docs/design.md`, specifies a prefix for each severity.
 Each schema catalogue holds exactly the codes the design names under
 that prefix. Each code appears in a corpus fixture.
 """
@@ -9,14 +9,13 @@ import re
 
 import pytest
 from manifests import CATALOGUES, catalogue, declared_codes, severities
-from vocabulary import design_reference, git_ref, git_show
+from vocabulary import DESIGN
 
 PREFIXES = {"error": "E_", "warning": "W_", "info": "I_"}
 
 
 def design() -> str:
-    branch, path = design_reference()
-    return git_show(git_ref(branch), path)
+    return DESIGN.read_text()
 
 
 def codes(prefix: str, text: str) -> set[str]:

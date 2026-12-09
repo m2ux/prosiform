@@ -4,8 +4,8 @@
 # sub-agent follows, in the order the walk dispatches it, what it returned, and
 # whether it started beside the entry above it.
 #
-# Each chain runs three hops below the session, the depth pf publishes with no
-# W_DISPATCH_DEPTH. A sub-agent's own dispatch starts before it returns, so
+# Each chain runs three hops below the session with no W_DISPATCH_DEPTH.
+# A sub-agent's own dispatch starts before it returns, so
 # each hop is listed after the one that started it and returns before its
 # caller continues.
 
