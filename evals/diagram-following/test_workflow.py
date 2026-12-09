@@ -600,9 +600,9 @@ def sub_agent_faults(
     scenario states `by` a section are those its sub-agents make, in order,
     and the actions a trace entry states are the ones the material those
     runs bundle states, none of them stated by the bundle itself. Each
-    dispatched bundle opens with the run-pf line, each `⇉` link it carries,
-    inline or as an dispatch-set item, names a file its run wrote beside it,
-    and each bundle a sub-agent follows is one a `⇉` link names.
+    dispatched bundle opens with the run-pf line, each `⇉` link it carries
+    names a file its run wrote beside it, and each bundle a sub-agent follows
+    is one a `⇉` link names.
     """
     walked, _, faults = bundle_set_walk(workflow, scenario.inputs, output, form)
     if faults:
@@ -940,7 +940,7 @@ def test_each_bundle_set_sub_agent_states_the_actions_its_runs_bundle(
 
 
 RETIRED = re.compile(r"\[¬⇉|⫽|\[¬?→\]\(")
-"""A deferred dispatch, the parallel mark, or an arrow-labelled link."""
+"""A deferred dispatch, the parallel dispatch mark, or an arrow-labelled link."""
 
 
 def test_no_edge_workflow_source_writes_a_retired_mark() -> None:

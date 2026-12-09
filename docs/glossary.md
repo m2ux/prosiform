@@ -66,7 +66,7 @@ The [two-axis example](../example/local-choice-groups/README.md) shows independe
 | **dispatch operator** | An author's statement that a sub-agent follows a link's material, written `⇉`. The run bundles the target on its own. | [Operators](writing/operators.md#what-each-mark-publishes) |
 | **dispatched bundle** | The bundle a run writes for each distinct effective selection of document, fragment and matching named presets its dispatches reach, transitively. | [Dispatch](writing/dispatch.md#what-a-dispatch-changes) |
 | **parallel dispatch mark** | `⫽`, which opens no operator: a link or diagram element opening with it is refused. | [Operators](writing/operators.md#the-basics) |
-| **set** | Dispatches run at once, which a diagram draws as a fork whose node carries a `⇉` link. pf publishes no structure for a set. | [Dispatch](writing/dispatch.md#parallel-work) |
+| **set** | Dispatches run at once, which a diagram draws as unlabelled fork and join bars, each linking the section stating its meaning, with a `⇉` dispatch per flow between them. pf publishes no structure for a set. | [Dispatch](writing/dispatch.md#parallel-work) |
 | **arrow** | A scalar stating no operation, which the run refuses as a link's whole label. | [Operators](writing/operators.md#arrow-labels) |
 | **composition directive** | A link opening with `↳`, alone or as `¬↳`, which places the section it names beneath the section writing it. | [Composition](writing/composition.md) |
 | **dispatch depth** | Hops along one chain of bundles, counted from the run's entry. | [Dispatch](writing/dispatch.md#depth-and-cycles) |
