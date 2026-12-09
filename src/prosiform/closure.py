@@ -570,7 +570,7 @@ def arrowed(label: str) -> bool:
 
 
 def retired(opening: str) -> bool:
-    """Whether the opening marks include the parallel dispatch mark, which opens none.
+    """Whether the opening marks hold the parallel dispatch mark, which opens none.
 
     The opening marks are the recognized operators and any run of marks
     `gapped_marks` reads beside them.
