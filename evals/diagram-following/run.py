@@ -15,6 +15,7 @@ forms are:
   in the folder `pf` writes it to and the build under test as `pf` on the
   session's path;
 - `briefed`: the briefed form's sources, laid out as `bundle-set`'s are;
+- `fork`: the fork form's sources, laid out as `bundle-set`'s are;
 - `authored`: the authored-protocol form's one bundle, as `workflow.md`;
 - `bootstrap`: a skill under `.claude/skills/<workflow>/` naming the sources
   it bundles.
@@ -81,7 +82,7 @@ state. Once `run.json` is written, `report.py` writes the run's report beside
 it, compared with the committed baseline.
 
 A run every session of which took the `errored` verdict is `refused`: no
-session entered a state, so the matrix is no result and its pass rates
+session entered an element, so the matrix is no result and its pass rates
 would read a spent login as a matrix of failing agents. The reason it
 records is one session's own `result` text, so a reader sees the limit the
 agent reported. The state is decided here, once the sessions have settled
@@ -112,6 +113,7 @@ when it reports none.
 import argparse
 import json
 import os
+import re
 import shlex
 import shutil
 import signal
@@ -157,6 +159,7 @@ from workflow import (
     BUNDLE_SET_FORM,
     DIAGRAM,
     ENTRY,
+    FORK_FORM,
     LINKED_FORM,
     PROSE,
     ROOT,
@@ -166,6 +169,7 @@ from workflow import (
     Scenario,
     StatedRun,
     Workflow,
+    authored,
     baseline_workflows,
     bundle_reference,
     bundled,
@@ -193,6 +197,7 @@ PROSE_BUNDLE = "prose"
 LINKED_TREE = "linked"
 BUNDLE_SET = "bundle-set"
 BRIEFED_SET = "briefed"
+FORK_SET = "fork"
 AUTHORED_SET = "authored"
 BOOTSTRAP_SET = "bootstrap"
 FORMS = {
@@ -202,10 +207,17 @@ FORMS = {
     LINKED_TREE: LINKED_FORM,
     BUNDLE_SET: BUNDLE_SET_FORM,
     BRIEFED_SET: BRIEFED_FORM,
+    FORK_SET: FORK_FORM,
     AUTHORED_SET: AUTHORED_FORM,
     BOOTSTRAP_SET: BOOTSTRAP,
 }
-BUNDLED = {BUNDLE, PROSE_BUNDLE, BUNDLE_SET, BRIEFED_SET, AUTHORED_SET}
+BUNDLED = {BUNDLE, PROSE_BUNDLE, BUNDLE_SET, BRIEFED_SET, FORK_SET, AUTHORED_SET}
+DEFAULT_FORMS = tuple(form for form in FORMS if form != FORK_SET)
+"""The forms a run gives where `--forms` names none.
+
+The fork form is measured against `bundle-set` by the fork-dispatch run
+alone, so the default matrix, and the baseline it records, holds no fork cell.
+"""
 PF_SETS = {form for form, written in FORMS.items() if written in SHELL_FORMS}
 """The forms whose session runs the build under test as `pf`."""
 SOURCE_SETS = {form for form, written in FORMS.items() if written in SOURCE_FORMS}
@@ -215,7 +227,15 @@ BUILD = "build"
 SKILL = "SKILL.md"
 SKILL_FILES = (SKILL,)
 """The files a bootstrap skill carries beside the documents it bundles."""
-SUMMARY = ("run_id", "harness", "state", "sessions", "started", "tokens", "not_started")
+SUMMARY = (
+    "run_id",
+    "harness",
+    "state",
+    "sessions",
+    "started",
+    "tokens",
+    "not_started",
+)
 
 DEFAULT_MODELS = ("openrouter/deepseek/deepseek-v4.1-flash-1017",)
 """The model the runbook records as the user's choice."""
@@ -238,7 +258,10 @@ class Session:
     repetition: int
 
     def directory(self, run_directory: Path) -> Path:
-        """Where this session's records go within its run's directory."""
+        """Where this session's records, or its workspace, go within a run's directory.
+
+        The folder holding the repetition's is named by the session's form.
+        """
         return (
             run_directory
             / self.model
@@ -247,6 +270,14 @@ class Session:
             / self.form
             / str(self.repetition)
         )
+
+
+def form_of(workspace: Path) -> str:
+    """The corpus form a session's workspace was laid out with.
+
+    It is read from the folder `Session.directory` names by the session's form.
+    """
+    return FORMS[workspace.parent.name]
 
 
 class Ledger:
@@ -329,7 +360,7 @@ def options(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--workflows", help="workflow names; baseline workflows by default"
     )
-    parser.add_argument("--forms", default=",".join(FORMS))
+    parser.add_argument("--forms", default=",".join(DEFAULT_FORMS))
     parser.add_argument("--parallel", type=int, default=DEFAULT_PARALLEL)
     parser.add_argument(
         "--harness",
@@ -347,6 +378,11 @@ def options(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="the directory holding the eval's configuration and workspaces",
     )
     parser.add_argument("--run-id", help="the results directory's name")
+    parser.add_argument(
+        "--bundles-only",
+        action="store_true",
+        help="give a source form's session its bundle set alone, no sources",
+    )
     return parser.parse_args(argv)
 
 
@@ -399,7 +435,9 @@ def observable(
         return False
     if harness.nested_starts:
         return True
-    starts = dispatch_starts(workflow, FORMS[form], scenario.path, scenario.inputs)
+    starts = dispatch_starts(
+        workflow, FORMS[form], scenario.path_of(FORMS[form]), scenario.inputs
+    )
     return len(scenario.trace) <= sum(1 for _, _, depth in starts if depth == 0)
 
 
@@ -439,6 +477,7 @@ def prepare(
     form: str,
     sets: dict[tuple[str, str], dict[str, bytes]],
     skill_home: Path = Path(SKILL_HOME),
+    bundles_only: bool = False,
 ) -> None:
     """Lay out a workspace with one form's material, a scenario's inputs and answers.
 
@@ -448,12 +487,14 @@ def prepare(
     A workspace of one of `SOURCE_SETS` is what a `pf` run over the form's
     sources leaves: the sources as they stand, as `SOURCE_FORMS` states, and
     the bundle set in the folder `pf` writes it to, with the build available
-    on the session path. A bootstrap skill is placed
+    on the session path. With `bundles_only` it holds the bundle set alone,
+    its sources kept out of the workspace. A bootstrap skill is placed
     where the run's harness discovers one, and the session's workspace is the
     root it walks up from.
     """
     if form in SOURCE_SETS:
-        shutil.copytree(workflow.form(FORMS[form]), workspace, dirs_exist_ok=True)
+        if not bundles_only:
+            shutil.copytree(workflow.form(FORMS[form]), workspace, dirs_exist_ok=True)
         folder = workspace / workflow.entry_bundle.parts[0]
         for name, content in sets[(workflow.name, form)].items():
             written = folder / name
@@ -485,7 +526,7 @@ def keep(workspace: Path, records: Path) -> None:
     """Copy what the scorer reads out of a finished workspace.
 
     A dispatching session's path is `trace.log`; a sub-agent's is
-    `trace-<section>.log`, so both are kept and a nested workflow's states are
+    `trace-<section>.log`, so both are kept and a nested workflow's elements are
     evidence rather than a file the run discards.
     """
     for path in sorted(workspace.glob(TRACES)):
@@ -614,13 +655,20 @@ def start(
     env: dict[str, str],
     timeout: float,
     harness: Harness,
+    bundles_only: bool = False,
 ) -> int | None:
     """Run one session in a fresh workspace, record it, and return its tokens."""
     records.mkdir(parents=True)
     workspace.mkdir(parents=True)
     try:
         prepare(
-            workspace, workflow, scenario, session.form, sets, Path(harness.skill_home)
+            workspace,
+            workflow,
+            scenario,
+            session.form,
+            sets,
+            Path(harness.skill_home),
+            bundles_only,
         )
         began = time.monotonic()
         with (records / TRANSCRIPT).open("wb") as transcript:
@@ -641,10 +689,10 @@ def start(
         result = harness.result(records / TRANSCRIPT)
         ran = read_trace(records)
         verdict = (
-            errored(workflow, scenario)
+            errored(workflow, scenario, FORMS[session.form])
             if (result is not None and result.get("is_error"))
             or (result is None and not ran)
-            else score(workflow, scenario, records)
+            else score(workflow, scenario, records, FORMS[session.form])
         )
     finally:
         shutil.rmtree(workspace)
@@ -668,6 +716,30 @@ def start(
     return tokens
 
 
+COMPOSING = re.compile(r"\[¬?↳ ")
+"""A link composing a target from the sources: a `↳` line or a deferred one."""
+
+
+def needs_sources(corpus: list[Workflow], forms: list[str]) -> list[str]:
+    """Each workflow and source form whose session bundles from its sources.
+
+    A `↳` line, deferred or not, names its target from the sources a bundle
+    was bundled from, so a session given its bundle set alone could not run
+    `pf` on one.
+    """
+    return [
+        f"{workflow.name}/{form}"
+        for workflow in corpus
+        for form in forms
+        if form in SOURCE_SETS
+        and FORMS[form] in workflow.forms
+        and any(
+            COMPOSING.search(authored(path))
+            for path in workflow.form(FORMS[form]).rglob("*.md")
+        )
+    ]
+
+
 def entry_named(workflow: Workflow, form: str) -> str:
     """The document a session's instruction names.
 
@@ -681,8 +753,8 @@ def entry_named(workflow: Workflow, form: str) -> str:
     return ENTRY
 
 
-def errored(workflow: Workflow, scenario: Scenario) -> Verdict:
-    """The verdict on a session that entered no state and reported an error.
+def errored(workflow: Workflow, scenario: Scenario, form: str) -> Verdict:
+    """The verdict on a session that entered no element and reported an error.
 
     An agent refused, cut off before it started, or one that printed no
     `result` message and left no trace, is no evidence of how it followed
@@ -690,7 +762,7 @@ def errored(workflow: Workflow, scenario: Scenario) -> Verdict:
     stopped, which is what `unfinished` names: a session ended at its
     timeout keeps whatever trace it wrote, and is scored from it.
     """
-    return Verdict(False, Failure.ERRORED, None, scenario.path, (), ())
+    return Verdict(False, Failure.ERRORED, None, scenario.path_of(form), (), ())
 
 
 def verdict_of(records: Path) -> dict[str, Any] | None:
@@ -733,9 +805,9 @@ def outcome(
 
     A run is refused when it started a session and every session it
     started took the `errored` verdict, whether or not its budget stopped
-    it before the rest: no session entered a state, so the matrix is no
-    result. A run where some sessions errored beside others that entered a
-    state is a completed run whose failures are the result. The reason is
+    it before the rest: no session entered an element, so the matrix is no
+    result. A run where some sessions errored beside others that entered an
+    element is a completed run whose failures are the result. The reason is
     the first errored session's own `result` text, so a reader sees the
     limit the agent reported.
     """
@@ -790,6 +862,10 @@ def run(arguments: argparse.Namespace) -> dict[str, object]:
         unknown = [form for form in forms if form not in FORMS]
         raise CorpusError(
             f"unknown form {', '.join(unknown)}; the forms are {', '.join(FORMS)}"
+        )
+    if arguments.bundles_only and (sourced := needs_sources(corpus, forms)):
+        raise CorpusError(
+            f"--bundles-only leaves out the sources {', '.join(sourced)} bundle from"
         )
     by_name = {workflow.name: workflow for workflow in corpus}
     sets = {
@@ -864,6 +940,7 @@ def run(arguments: argparse.Namespace) -> dict[str, object]:
                 env,
                 arguments.session_timeout_seconds,
                 harness,
+                arguments.bundles_only,
             )
         finally:
             ledger.settle(tokens)

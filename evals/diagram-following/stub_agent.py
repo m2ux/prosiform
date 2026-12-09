@@ -1,11 +1,12 @@
 """A stand-in for the agent command, which the runner's tests start instead.
 
 It runs in a session's workspace and takes the agent's options, which it
-records and otherwise ignores. It recognises the workflow by the state
+records and otherwise ignores. It recognises the workflow by the element
 headings its workspace's documents hold, at whatever level a group placed
-them, walks the path of the scenario whose inputs `inputs/` holds, or else
+them, walks the path of the scenario whose inputs `inputs/` holds, for the
+form `run.form_of` reads from its workspace, or else
 that workflow's diagram for those inputs, and writes the walk to
-`trace.log` with every state's action, as a correct agent would. A state
+`trace.log` with every element's action, as a correct agent would. An element
 deferring its transition is followed only through the scenario's path. It
 then prints a stream-json transcript ending in a `result` message carrying
 usage, each model's usage and a cost.
@@ -42,7 +43,7 @@ The environment scripts it:
 - `STUB_AGENT_COST`: the cost its `result` message reports, in USD;
 - `STUB_AGENT_TOKENS`: the tokens its `result` message reports, each kind set so
   their sum is this number;
-- `STUB_AGENT_STOP`: a number of states after which it stops walking;
+- `STUB_AGENT_STOP`: a number of elements after which it stops walking;
 - `STUB_AGENT_SCENARIO`: the name of a scenario of its workflow whose path
   and runs it takes in place of those its inputs name, as an agent that
   picked another alternative does;
@@ -97,6 +98,7 @@ from harness import (
     READ_TOOL,
     SHELL_TOOL,
 )
+from run import form_of
 from score import ACTIONS, SUB_AGENT_TRACE, TRACE, pf_runs
 from workflow import (
     SOURCE_DIR,
@@ -135,13 +137,13 @@ def held(workspace: Path) -> list[str]:
 def recognised(headings: set[str], corpus: list[Workflow]) -> Workflow:
     """The workflow a workspace holds, from the headings its documents carry.
 
-    It is the workflow with the most states, each heading a section there,
-    since one whose states are a subset of another's is headed in that one's
+    It is the workflow with the most elements, each heading a section there,
+    since one whose elements are a subset of another's is headed in that one's
     workspace too.
     """
     return max(
-        (item for item in corpus if item.diagram.states <= headings),
-        key=lambda item: len(item.diagram.states),
+        (item for item in corpus if item.diagram.elements <= headings),
+        key=lambda item: len(item.diagram.elements),
     )
 
 
@@ -377,7 +379,7 @@ def handed(section: str, instruction: str) -> str:
         return f"Follow {target}."
     document, _, heading = section.partition("#")
     trace = SUB_AGENT_TRACE.format(section=heading or document.replace("/", "_"))
-    return f"Follow {target}. Append each state you enter to {trace}."
+    return f"Follow {target}. Append each element you enter to {trace}."
 
 
 def write_sub_agent_traces(workspace: Path, prompts: list[str]) -> None:
@@ -385,7 +387,7 @@ def write_sub_agent_traces(workspace: Path, prompts: list[str]) -> None:
 
     A sub-agent writes the trace its prompt names and nothing else, so a
     prompt naming none leaves no trace. The path holds the section's name as
-    its one state; what a nested chart draws is the sub-agent's own material,
+    its one element; what a nested chart draws is the sub-agent's own material,
     which this stub does not read.
     """
     for prompt in prompts:
@@ -491,14 +493,18 @@ def main() -> int:
     item = scenario_of(workflow, inputs)
     if named := os.environ.get("STUB_AGENT_SCENARIO"):
         item = next(entry for entry in workflow.scenarios if entry.name == named)
-    path = item.path if item else walk(workflow, workflow.forms[0], inputs)
+    path = (
+        item.path_of(form_of(workspace))
+        if item
+        else walk(workflow, workflow.forms[0], inputs)
+    )
     if stop := os.environ.get("STUB_AGENT_STOP"):
         path = path[: int(stop)]
     (workspace / ACTIONS).mkdir()
     with (workspace / TRACE).open("w") as trace:
-        for state in path:
-            trace.write(f"{state}\n")
-            action = workflow.walked[state].action
+        for element in path:
+            trace.write(f"{element}\n")
+            action = workflow.action_of(element)
             if action is None:
                 continue
             name, value = action

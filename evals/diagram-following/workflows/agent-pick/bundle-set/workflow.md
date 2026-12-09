@@ -3,7 +3,7 @@ prosiform: {}
 ---
 # Triage
 
-The diagram is the workflow. Each state's section says what to do in that state and which transition to take out of it.
+The diagram is the workflow. Each element's section says what to do in that element and which transition to take out of it.
 
 ```mermaid
 flowchart TD
@@ -17,11 +17,11 @@ flowchart TD
     Change --> Exit
     Hold --> Exit
 
-    click Classify href "states/classify.md"
-    click Charter href "states/charter.md"
-    click Breakdown href "states/breakdown.md"
-    click Change href "states/change.md"
-    click Hold href "states/hold.md"
-    click Entry href "states/entry.md"
-    click Exit href "states/exit.md"
+    click Classify href "elements/classify.md"
+    click Charter href "elements/charter.md"
+    click Breakdown href "elements/breakdown.md"
+    click Change href "elements/change.md"
+    click Hold href "elements/hold.md"
+    click Entry href "elements/entry.md"
+    click Exit href "elements/exit.md"
 ```

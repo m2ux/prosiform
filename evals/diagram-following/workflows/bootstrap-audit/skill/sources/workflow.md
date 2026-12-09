@@ -3,7 +3,7 @@ prosiform: {}
 ---
 # Audit
 
-The diagram is the workflow. Each state's section says what to do there, each decision's section says what it weighs, and each condition's section says when its escape applies.
+The diagram is the workflow. Each element's section says what to do there, each decision's section says what it weighs, and each condition's section says when its escape applies.
 
 ```mermaid
 flowchart TD
@@ -23,18 +23,18 @@ flowchart TD
     Fix --> Publish
     Publish --> Exit((( )))
 
-    click Entry href "states/entry.md"
-    click Scope href "states/scope.md"
-    click Gather href "states/gather.md"
+    click Entry href "elements/entry.md"
+    click Scope href "elements/scope.md"
+    click Gather href "elements/gather.md"
     click halves href "decisions/halves.md"
     click two href "conditions/two-halves.md"
     click one href "conditions/one-half.md"
-    click Weigh href "states/weigh.md"
-    click Record href "states/record.md"
+    click Weigh href "elements/weigh.md"
+    click Record href "elements/record.md"
     click verdict href "decisions/verdict.md"
     click blocking href "conditions/blocking.md"
     click clean href "conditions/clean.md"
-    click Fix href "states/fix.md"
-    click Publish href "states/publish.md"
-    click Exit href "states/exit.md"
+    click Fix href "elements/fix.md"
+    click Publish href "elements/publish.md"
+    click Exit href "elements/exit.md"
 ```

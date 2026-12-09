@@ -3,7 +3,7 @@ prosiform: {}
 ---
 # Delivery
 
-The diagram is the workflow. Each state's section says what to do in that state and which transition to take out of it.
+The diagram is the workflow. Each element's section says what to do in that element and which transition to take out of it.
 
 ```mermaid
 flowchart TD
@@ -15,10 +15,10 @@ flowchart TD
     Liaise --> Archive
     Archive --> Exit((( )))
 
-    click Entry href "states/entry.md"
-    click Receive href "states/receive.md"
-    click Inspect href "states/inspect.md"
-    click Liaise href "states/liaise.md"
-    click Archive href "states/archive.md"
-    click Exit href "states/exit.md"
+    click Entry href "elements/entry.md"
+    click Receive href "elements/receive.md"
+    click Inspect href "elements/inspect.md"
+    click Liaise href "elements/liaise.md"
+    click Archive href "elements/archive.md"
+    click Exit href "elements/exit.md"
 ```

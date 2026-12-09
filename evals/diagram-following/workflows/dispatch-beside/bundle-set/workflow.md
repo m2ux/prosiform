@@ -3,7 +3,7 @@ prosiform: {}
 ---
 # Change
 
-The diagram is the workflow. Each state's section says what to do in that state and, by its marks, what it hands on.
+[Diagram](diagram.md)
 
 ```mermaid
 flowchart TD
@@ -11,8 +11,8 @@ flowchart TD
     Prepare --> Deliver
     Deliver --> Exit((( )))
 
-    click Entry href "states/entry.md"
-    click Prepare href "states/prepare.md"
-    click Deliver href "states/deliver.md"
-    click Exit href "states/exit.md"
+    click Entry href "elements/entry.md"
+    click Prepare href "elements/prepare.md"
+    click Deliver href "elements/deliver.md"
+    click Exit href "elements/exit.md"
 ```

@@ -3,7 +3,7 @@ prosiform: {}
 ---
 # Retrieval
 
-The diagram is the workflow. Each state's section says what to do in that state and which transition to take out of it.
+The diagram is the workflow. Each element's section says what to do in that element and which transition to take out of it.
 
 ```mermaid
 flowchart TD
@@ -14,10 +14,10 @@ flowchart TD
     Serve --> Exit((( )))
     Restore --> Exit
 
-    click Solicit href "states/solicit.md"
-    click Mirror href "states/mirror.md"
-    click Serve href "states/serve.md"
-    click Restore href "states/restore.md"
-    click Entry href "states/entry.md"
-    click Exit href "states/exit.md"
+    click Solicit href "elements/solicit.md"
+    click Mirror href "elements/mirror.md"
+    click Serve href "elements/serve.md"
+    click Restore href "elements/restore.md"
+    click Entry href "elements/entry.md"
+    click Exit href "elements/exit.md"
 ```

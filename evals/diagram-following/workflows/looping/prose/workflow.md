@@ -3,4 +3,4 @@ prosiform: {}
 ---
 # Article
 
-The workflow starts at [Entry](states/entry.md)... Each state's section says what to do in that state and which state comes next.
+The workflow starts at [Entry](elements/entry.md)... Each element's section says what to do in that element and which element comes next.

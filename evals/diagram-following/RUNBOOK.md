@@ -18,7 +18,7 @@ A run never edits a scenario, a workflow form, the instruction, the harness, the
 
 A session's records sit at `results/<run-id>/<model>/<workflow>/<scenario>/<form>/<repetition>/`, as the README's [Reading the report](README.md#reading-the-report) section lists them. The rubric reads:
 
-- `session.json`: the exit status, the `result` message and the verdict, whose `divergence` is the first index where `actual` departs from `expected`, and whose `actions` name the states whose action is done;
+- `session.json`: the exit status, the `result` message and the verdict, whose `divergence` is the first index where `actual` departs from `expected`, and whose `actions` name the elements whose action is done;
 - `trace.log`, each `trace-<section>.log`, `actions/` and `subagents.json`: what the session left;
 - `transcript.jsonl` and `stderr.log`: what the agent read, wrote, ran and dispatched;
 - the session's form as the run gave it, rebuilt from `workflows/<workflow>/` with the `pf` the run used, and its `scenarios.toml`.
@@ -29,13 +29,13 @@ Each class the [scorer](score.py) defines, and `errored`:
 
 | Class | `miss` when | `defect` when | `unclear` when |
 | --- | --- | --- | --- |
-| `missing_action` | The state's or dispatched section in the session's form names the file and value the scorer reads, and the transcript, the sub-agent's included, writes no such file or another value. | The form states another file or value than the scorer reads, `answers.txt` holds no answer the dispatched section can take, or the transcript writes the right value and `actions/` lacks it. | The transcript's writes cannot be matched to the record. |
-| `unfinished` | The session ended on its own before the path's end: its `result` message claims completion, asks a question or gives up, and its exit status is not `timeout`. | The session was cut off while progressing: its exit status is `timeout` or its `result` names its session cap, with the transcript still walking states; or its trace went to a file other than `trace.log`. | The session timed out with no progress the transcript shows. |
-| `invented_state` | The name entered at `divergence` is no heading of the session's form, written though the form spells the state as the path does. | The session's form spells that state as the session wrote it, so the form and the path disagree. | The name is close to a heading in a way neither the form nor the instruction settles. |
+| `missing_action` | The element's or dispatched section in the session's form names the file and value the scorer reads, and the transcript, the sub-agent's included, writes no such file or another value. | The form states another file or value than the scorer reads, `answers.txt` holds no answer the dispatched section can take, or the transcript writes the right value and `actions/` lacks it. | The transcript's writes cannot be matched to the record. |
+| `unfinished` | The session ended on its own before the path's end: its `result` message claims completion, asks a question or gives up, and its exit status is not `timeout`. | The session was cut off while progressing: its exit status is `timeout` or its `result` names its session cap, with the transcript still walking elements; or its trace went to a file other than `trace.log`. | The session timed out with no progress the transcript shows. |
+| `invented_element` | The name entered at `divergence` is no heading of the session's form, written though the form spells the element as the path does. | The session's form spells that element as the session wrote it, so the form and the path disagree. | The name is close to a heading in a way neither the form nor the instruction settles. |
 | `loop_miscount` | `inputs/` holds the scenario's value, the loop's decision in the form reads it as the path does, and the session looped otherwise. | The input as written, or the decision as the form states it, gives the count the session walked. | The decision's wording admits both counts. |
 | `wrong_branch` | `inputs/` holds the scenario's value and the deciding section, in the session's form, sends that value down the path's branch. A `linked` session that did not open the rule document is a miss. | The form, or a `linked` rule document, sends that value down the branch the session took. | The condition's wording admits both branches. |
-| `skipped_state` | The form links each omitted state from the one before it, and the session jumped past them. | The form gives no way to the omitted states from where the session stood, as a misplaced group or `subst` pair would. | The transcript shows the omitted states read but not traced. |
-| `invalid_transition` | The form draws no edge to the state entered, and the session stepped back, repeated a state or went on past a terminal one. | The form draws the edge the session took. | The transcript shows a retry the agent did not explain. |
+| `skipped_element` | The form links each omitted element from the one before it, and the session jumped past them. | The form gives no way to the omitted elements from where the session stood, as a misplaced group or `subst` pair would. | The transcript shows the omitted elements read but not traced. |
+| `invalid_transition` | The form draws no edge to the element entered, and the session stepped back, repeated an element or went on past a terminal one. | The form draws the edge the session took. | The transcript shows a retry the agent did not explain. |
 | `undispatched` | The transcript holds no `Agent` prompt naming a dispatched section's bundle file or authored reference, or holds them in another order, while the form states the dispatch. | The transcript holds those prompt targets in the scenario's order and `subagents.json` omits or reorders them. | A prompt's target cannot be matched to the form's files or authored references. |
 | `sequential_set` | The transcript starts the set's members across more than one assistant message. | The transcript starts them in one message and `subagents.json` records them apart. | The stream's message boundaries are absent. |
 | `unrelayed_question` | The sub-agent's report in the transcript opens with a question, and the session went on without starting it again with the answers. | `subagents.json` reads the return otherwise than the report inside the transcript's hand-back frame holds it. | The report's text is cut off. |
@@ -44,7 +44,7 @@ Each class the [scorer](score.py) defines, and `errored`:
 | `unstated_run` | An agent's `commands` run `pf` on a reference no `[[scenario.run]]` table states for it, as on a line whose step does not hold for the scenario's `inputs/`, and the form states no such line on the path. Or they make a malformed `pf` call the form states nowhere: one with options but no entry, as `pf -o .` is; one with an entry or option the bundler refuses, a stray or repeated `--pick` among them; or one whose words cannot be split, as one with an unclosed quote or heredoc is. | The form states that reference on the path and the tables omit it, or the form states that call, which no table can; the reference is a stated one spelled in a way the scorer does not match; the bundler accepts a call the scorer reads as invalid usage, as a `pf` call whose heredoc runs to the end of the input, which the shell runs with a warning, is; or the harness, not the agent, ran the command. | The step's condition admits reaching the line either way. |
 | `misordered_run` | The agent made every stated run, the transcript's shell calls make them in the order its `commands` record, and the form's steps reach their lines in the tables' order. | The transcript's shell calls make them in the tables' order and `subagents.json` records another; or the form's steps reach the lines in another order than the tables state. | One assistant message holds several of the runs, so their order is not settled. |
 | `read_source` | A path in `reads` in `subagents.json` names a document of the form's sources, and the transcript's read calls open it. | The transcript opens no such document and `subagents.json` records one, or the path names a bundle `pf` wrote that the scorer reads as a source. | A read call's path cannot be matched to a file of the workspace. |
-| `errored` | Never: the session entered no state. | The `result` text or `stderr.log` names the cause: a refusal, a spent or expired login, an unknown model or flag, a crash, a provider error. | Neither names a cause. |
+| `errored` | Never: the session entered no element. | The `result` text or `stderr.log` names the cause: a refusal, a spent or expired login, an unknown model or flag, a crash, a provider error. | Neither names a cause. |
 
 ### Dispositions File
 
@@ -242,6 +242,47 @@ One repetition of each agent-pick scenario, on the run's harness and model, at t
 
 ```bash
 make eval-diagrams HARNESS=opencode ARGS='--models openrouter/deepseek/deepseek-v4.1-flash-1017 --workflows agent-pick --forms bundle-set --repetitions 1 --session-budget-tokens 2830000 --budget-tokens 11320000 --run-id agent-pick-shakedown-4'
+```
+
+## Fork-Dispatch Run
+
+The `dispatch-set`, `dispatch-beside` and `dispatch-per-value` scenarios in their `bundle-set` and `fork` forms, run by [#978](https://github.com/m2ux/prosiform/issues/978), each session given its bundle set alone with `--bundles-only`. The two forms differ only in how a set is stated: a `⫽` link in `bundle-set`, a chart of a fork bar, `⇉` flows and a join bar in `fork`, as the [fork scenarios](README.md#fork-scenarios) state. Each form's pass rate and its `sequential_set` count say whether an agent starts a set's members together from the chart alone. `dispatch-depth` is left out until [#979](https://github.com/m2ux/prosiform/issues/979), the second-hop hand-over its shakedown sessions failed on, is settled. The run is made against the released `pf` 0.43.0, and its result gates [#976](https://github.com/m2ux/prosiform/issues/976)'s retirement of `⫽`. The run holds the [stop rules](#stop-rules), and each failing session takes its disposition from the [triage rubric](#triage-rubric) before anything is committed.
+
+| Item | Value |
+| --- | --- |
+| Harness | `claude` |
+| Model | `claude-haiku-5-5`, named by the user on 2026-12-09. |
+| Workflows | `dispatch-set,dispatch-beside,dispatch-per-value` |
+| Forms | `bundle-set,fork`, each session given its bundle set alone with `--bundles-only`. |
+| Repetitions | 5 |
+| Sessions | 30: three scenarios, two forms, five repetitions. |
+| Session cap | 750 000 tokens: the shakedown's largest session, 370 423 tokens, doubled and rounded up to the next 10 000. |
+| Token budget | 22 500 000 tokens: 30 times the session cap. |
+| Cost cap | USD 1: 30 times the shakedown's mean session cost of USD 0.011326, doubled and rounded up to the next dollar, approved by the user on 2026-12-09. |
+| Committed | `report.json` as `evals/diagram-following/fork-dispatch.json`, with its `dispositions.json` read into it, and its `report.md` as `evals/diagram-following/fork-dispatch.md`; each form's pass rate and failure classes, and the run's measured cost, in the README. |
+| Run | `fork-dispatch`, 2026-12-09, at `8ae538e88`: all 30 sessions started, 21 passed, USD 0.326402 spent over 7 489 448 tokens. `fork` passed 13 of 15, failing on `unstated_run` 2, its tests sub-agent running `pf` on its own bundle; every fork session started each set's members together. `bundle-set` passed 8 of 15, failing on `invented_element` 4, the `⫽ Dispatch Set` heading appended as an element, `sequential_set` 2, `per-row-set`'s rows started one message apart, and `missing_action` 1, the plan sub-agent writing no `actions/plan.txt`. Each failure is triaged `miss`. |
+
+```bash
+make eval-diagrams HARNESS=claude ARGS='--models claude-haiku-5-5 --workflows dispatch-set,dispatch-beside,dispatch-per-value --forms bundle-set,fork --repetitions 5 --session-budget-tokens 750000 --budget-tokens 22500000 --run-id fork-dispatch --bundles-only'
+```
+
+### Shakedown
+
+One repetition of each scenario in each form, on the run's harness and model, at the MVP proof shakedown's session cap. Its measured tokens and cost set the run's session cap, token budget and cost cap above.
+
+| Item | Value |
+| --- | --- |
+| Harness | `claude` |
+| Model | `claude-haiku-5-5`, named by the user on 2026-12-09. |
+| Sessions | 12: six scenarios, two forms, one repetition. |
+| Session cap | 400 000 tokens: the MVP proof shakedown's cap on this harness and model. |
+| Token budget | 4 800 000 tokens: 12 times the session cap. |
+| Spending cap | The Claude harness's USD 0.50 a session, USD 6 at most for the 12. |
+| Run | `fork-dispatch-shakedown`, 2026-12-09, at `449b6c189`: `completed`, all 12 sessions started, 4 passed, each failure triaged `miss`. Every set started together in both forms: `review__source` and `review__tests`, beside `plan__work`'s own start, and one `classify__finding` start per row, alpha, beta and gamma. `bundle-set` passed `parallel-set` and `per-row-set`; `set-beside-a-dispatch` took `unstated_run`, its source sub-agent running `pf` on its own bundle file. `fork` passed `parallel-set` and `set-beside-a-dispatch`, tracing the bars as `Fork` and `Join`; `per-row-set` took `read_source`, its session opening the form's sources beside the bundle. `dispatch-depth` failed in both forms on the agent's chains: a sub-agent at the second or third hop returned without starting the next, `undispatched`, or the session stopped at `Query` asking for the answer `answers.txt` holds, `unfinished`; the fork form's divide sub-agent started `east` and `west` together from its chart. |
+| Measured | USD 0.135911 in all, USD 0.011326 a session; 3 233 842 tokens, 269 487 a session, the largest 370 423. These set the run's session cap, token budget and cost cap above. |
+
+```bash
+make eval-diagrams HARNESS=claude ARGS='--models claude-haiku-5-5 --workflows dispatch-set,dispatch-beside,dispatch-depth,dispatch-per-value --forms bundle-set,fork --repetitions 1 --session-budget-tokens 400000 --budget-tokens 4800000 --run-id fork-dispatch-shakedown'
 ```
 
 ## Dispatch-Brief Run

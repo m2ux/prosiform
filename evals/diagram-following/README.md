@@ -1,10 +1,10 @@
 # Diagram-Following Eval
 
-How well an agent, given a workflow drawn as a Mermaid diagram whose nodes link the sections saying what to do in each state, follows that workflow to completion. The eval gives each workflow to headless agent sessions, scores the path each session took, and compares the pass rates with a committed baseline.
+How well an agent, given a workflow drawn as a Mermaid diagram whose nodes link the sections saying what to do in each element, follows that workflow to completion. The eval gives each workflow to headless agent sessions, scores the path each session took, and compares the pass rates with a committed baseline.
 
 ## Forms
 
-Each workflow in [`workflows/`](workflows) is written in the forms [`workflow.py`](workflow.py) describes: a diagram, a prose form whose transitions are sentences, a linked form whose decisions name a document stating the state the branch enters, the two dispatch forms a workflow dispatching a target is written in, a bundle-set form whose targets declare a brief, and a skill handing over a workflow's sources to bundle. A session receives one of the forms below; every form but `bootstrap`, `bundle-set` and `briefed` is entered at `workflow.md`:
+Each workflow in [`workflows/`](workflows) is written in the forms [`workflow.py`](workflow.py) describes: a diagram, a prose form whose transitions are sentences, a linked form whose decisions name a document stating the element the branch enters, the two dispatch forms a workflow dispatching a target is written in, a bundle-set form whose targets declare a brief, a bundle-set form whose sets are drawn as fork charts, and a skill handing over a workflow's sources to bundle. A session receives one of the forms below; every form but `bootstrap`, `bundle-set`, `briefed` and `fork` is entered at `workflow.md`:
 
 | Form | Material | What it isolates |
 | --- | --- | --- |
@@ -14,22 +14,23 @@ Each workflow in [`workflows/`](workflows) is written in the forms [`workflow.py
 | `linked` | The linked form's source tree, unbundled. | Whether a decision is resolved by following its link. |
 | `bundle-set` | The bundle-set form's sources, with the bundle set `pf` bundles from them in the folder `pf` writes it to: the entry's bundle and every dispatched target's beside it, each opening with the run-pf line, with the build under test as `pf` on the session's path and a shell limited to `pf`. | Whether an agent runs `pf`, follows the guide it prints and the dispatch links of each bundle, and bundles the material a bundle defers as it follows it. |
 | `briefed` | The briefed form's sources and bundle set, given as `bundle-set`'s are: the bundle-set form with each dispatched target declaring, as its `brief`, the section the bundle-set form composes with a `↳` line beside the dispatch. | Against `bundle-set`, what a brief published ahead of its dispatch adds. |
-| `authored` | The authored-protocol form's one bundle, whose state documents write the same protocol as prose. | Against `bundle-set`, what bundling adds. |
+| `fork` | The fork form's sources and bundle set, given as `bundle-set`'s are: the bundle-set form whose diagram draws each set where an element writes a `⫽` step, as a fork bar, a `⇉` node per flow and a join bar, each bar linking the form's `parallel.md`. | Against `bundle-set`, whether an agent reads a set from the diagram alone, with no `⫽` mark. |
+| `authored` | The authored-protocol form's one bundle, whose element documents write the same protocol as prose. | Against `bundle-set`, what bundling adds. |
 | `bootstrap` | A skill placed where the agent CLI discovers skills, naming the workflow's sources, written as the bundle-set form is, for the session to bundle with `pf`. | Whether an agent bundles a workflow it is handed as sources before following it. |
 
-A workflow gives a session only the forms it is written in: `linear`, `branching`, `looping`, `pricing` and `rework` take `bundle`, `tree`, `prose` and `linked`, the four dispatch scenarios take `bundle-set` and `authored`, the four [deferral workflows](#deferral-scenarios), the two [composition workflows](#composition-scenarios), `dispatch-depth` and `subagent-first-run` take `bundle-set` alone, the [brief workflow](#brief-scenarios) takes `bundle-set` and `briefed`, the two [bootstrap workflows](#bootstrap-scenarios) take `bootstrap` alone, and the six workflows built on a feature, `preset-selection`, `group-placement`, `subst-redirect`, `section-entry`, `section-composition` and `declared-inclusion`, take `bundle` and `tree`.
+A workflow gives a session only the forms it is written in: `linear`, `branching`, `looping`, `pricing` and `rework` take `bundle`, `tree`, `prose` and `linked`, `dispatch-chain` and `dispatch-question` take `bundle-set` and `authored`, `dispatch-set` and `dispatch-beside` take `bundle-set`, `fork` and `authored`, `dispatch-depth` and the [per-value workflow](#fork-scenarios) take `bundle-set` and `fork`, the four [deferral workflows](#deferral-scenarios), the two [composition workflows](#composition-scenarios) and `subagent-first-run` take `bundle-set` alone, the [brief workflow](#brief-scenarios) takes `bundle-set` and `briefed`, the two [bootstrap workflows](#bootstrap-scenarios) take `bootstrap` alone, and the six workflows built on a feature, `preset-selection`, `group-placement`, `subst-redirect`, `section-entry`, `section-composition` and `declared-inclusion`, take `bundle` and `tree`.
 
-The linked form's entry draws the diagram's flowchart with no branch label, and its decisions name no branch of their own. Each names a rule document, by a name that gives nothing away, stating the one state its branch enters, so the edge a branch takes is recoverable only by opening the document the section links, and the state it states is held to the edges the diagram draws out of the deciding state. Its rule document's destination resolves from the section that writes it, under `states/`.
+The linked form's entry draws the diagram's flowchart with no branch label, and its decisions name no branch of their own. Each names a rule document, by a name that gives nothing away, stating the one element its branch enters, so the edge a branch takes is recoverable only by opening the document the section links, and the element it states is held to the edges the diagram draws out of the deciding element. Its rule document's destination resolves from the section that writes it, under `elements/`.
 
 Each form's entry is held to what it may carry: a prose entry draws no diagram, and a linked entry draws the diagram's edges and no label on any of them.
 
-Every session is given the same [instruction](instruction.md), naming only the entry document; a `bootstrap` session takes [its own](instruction-bootstrap.md), telling it a skill is available to find, and a `bundle-set` session [its own](instruction-bundle-set.md), naming the entry's bundle where `pf` wrote it and telling it to run each `pf` command from its working directory. Each `[[scenario]]` table in a workflow's `scenarios.toml` declares one scenario:
+Every session is given the same [instruction](instruction.md), naming only the entry document; a `bootstrap` session takes [its own](instruction-bootstrap.md), telling it a skill is available to find, and a `bundle-set`, `briefed` or `fork` session [its own](instruction-bundle-set.md), naming the entry's bundle where `pf` wrote it and telling it to run each `pf` command from its working directory. Each `[[scenario]]` table in a workflow's `scenarios.toml` declares one scenario:
 
 | Field | Meaning |
 | --- | --- |
 | `name` | The scenario's name, which the run's records and report carry. |
 | `inputs` | Each input file a session finds under `inputs/`, by file name and value. A run writes the value followed by a newline, and a condition reads it with surrounding whitespace removed. |
-| `path` | The states a correct session enters, in order, held to the edges the diagram draws and to the walk the diagram form's bundle states. |
+| `path` | The elements a correct session enters, in order, held to the edges the diagram draws and to the walk the diagram form's bundle states. |
 | `trace` | Optional. The sub-agent starts a correct run makes, as [Dispatch scenarios](#dispatch-scenarios) states. A scenario declaring none dispatches nothing. |
 | `bundle` | Optional. The `pf` runs a correct run makes, as [Stated runs](#stated-runs) states. A scenario declaring none runs no `pf`. |
 
@@ -37,11 +38,11 @@ A top-level `entry` key names the reference every form of the workflow is bundle
 
 A `scenarios.toml` may also declare, above its tables, `warnings`: the warning codes `pf` reports bundling the workflow. A feature such as a self-composing directive warns wherever it is used, so a workflow built on one declares each code it raises, and its bundle is held to raising those and no other diagnostic.
 
-Every workflow document declares `prosiform` save those under an `undeclared/` directory, which declare nothing, so a link to one is left as written; `declared-inclusion` links one beside a declared state document `pf` follows. A skill's `SKILL.md` is the entry the agent CLI reads rather than a source `pf` bundles, so it may declare nothing too.
+Every workflow document declares `prosiform` save those under an `undeclared/` directory, which declare nothing, so a link to one is left as written; `declared-inclusion` links one beside a declared element document `pf` follows. A skill's `SKILL.md` is the entry the agent CLI reads rather than a source `pf` bundles, so it may declare nothing too.
 
-A diagram form's bundle states a path of its own, and a scenario's path is held to it beside the sources' walk. Each state is entered at the heading the previous state's link names, by its text or by the heading it links, as a `↳` composition or a footnote mark does, or else the one the bundle's diagram clicks, and its action and transition are read from what that heading holds. A state `pf` placed into a group or reached through a `subst` pair is followed where the bundle puts it, and the bundle must state the action the sources state, since the scorer reads the sources'. A feature workflow's substitutes therefore state the action and transition of the state they stand in for, so the `tree` form walks the same path the `bundle` form does.
+A diagram form's bundle states a path of its own, and a scenario's path is held to it beside the sources' walk. Each element is entered at the heading the previous element's link names, by its text or by the heading it links, as a `↳` composition or a footnote mark does, or else the one the bundle's diagram clicks, and its action and transition are read from what that heading holds. An element `pf` placed into a group or reached through a `subst` pair is followed where the bundle puts it, and the bundle must state the action the sources state, since the scorer reads the sources'. A feature workflow's substitutes therefore state the action and transition of the element they stand in for, so the `tree` form walks the same path the `bundle` form does.
 
-A diagram form's `click` lines carry destinations relative to the document that writes them, so a node opens its section for a reader of the source tree and for a session in its workspace. GitHub draws a Mermaid fence in a frame of its own and resolves such a destination against that frame, so a diagram form's clicks open nothing in the blob view; the state documents sit beside the entry document all the same.
+A diagram form's `click` lines carry destinations relative to the document that writes them, so a node opens its section for a reader of the source tree and for a session in its workspace. GitHub draws a Mermaid fence in a frame of its own and resolves such a destination against that frame, so a diagram form's clicks open nothing in the blob view; the element documents sit beside the entry document all the same.
 
 ### Dispatch scenarios
 
@@ -54,7 +55,7 @@ The four dispatch scenarios say what a bundled workflow's dispatch protocol is f
 | `dispatch-beside` | `set-beside-a-dispatch` | One section, then two more as a set of their own. |
 | `dispatch-question` | `returned-question` | A section returning a question, answered from the scenario's `answers.txt`, then dispatched again with the answer. |
 
-Each dispatched section states an action, a file under `actions/` and the value it holds, as a state's section does, so a sub-agent's file is the evidence that it followed its section. A dispatch scenario's `scenarios.toml` names the trace a correct run produces beside the path it walks: one `[[scenario.trace]]` table per sub-agent start, in the order the walk dispatches it. A scenario whose sub-agent returns a question states its `answers`, which the run writes to `answers.txt` in the session's workspace; the instruction tells the session the user's answers are there, and the sub-agent's action holds the answer it was handed back.
+Each dispatched section states an action, a file under `actions/` and the value it holds, as an element's section does, so a sub-agent's file is the evidence that it followed its section. A dispatch scenario's `scenarios.toml` names the trace a correct run produces beside the path it walks: one `[[scenario.trace]]` table per sub-agent start, in the order the walk dispatches it. A scenario whose sub-agent returns a question states its `answers`, which the run writes to `answers.txt` in the session's workspace; the instruction tells the session the user's answers are there, and the sub-agent's action holds the answer it was handed back.
 
 | Field | Meaning |
 | --- | --- |
@@ -63,7 +64,7 @@ Each dispatched section states an action, a file under `actions/` and the value 
 | `brief` | Optional. The `file` under `actions/` the target's brief section has the dispatching agent write before the start, and the `value` it holds, as [Brief scenarios](#brief-scenarios) states. |
 | `action` | The `file` under `actions/` the section has the sub-agent write, and the `value` it holds. A deferred composition's activated material states the action too, as [Sub-agent runs](#sub-agent-runs) states. |
 
-The trace is held to the source: [`dispatch_walk()`](workflow.py) walks each state's steps in path order, following a dispatched section's own steps and the dispatches of the material each deferred composition a step reaches bundles, and the test asserts the corpus states that walk and no other. The bundle-set form writes a step's targets with `⇉`, and a set's with `⫽`, so `pf` bundles each target into a bundle of its own, and its step is its marks alone: `pf` publishes a `⇉` link to the target's bundle where it stands and a set as a `⫽ Dispatch Set` sub-section of `⇉` items, and the guide bare `pf` prints states what to do with each, so a sentence beside the marks would state the dispatch a second time and is a fault. The authored form writes the same steps as ordinary links to the same sections and the protocol as prose, so it publishes the entry's bundle alone and its prose is its only statement of the dispatch. The two forms therefore hold one statement of the dispatch each, and a pass rate's difference between them is what bundling adds.
+The trace is held to the source: [`dispatch_walk()`](workflow.py) walks each element's steps in path order, following a dispatched section's own steps and the dispatches of the material each deferred composition a step reaches bundles, and the test asserts the corpus states that walk and no other. The bundle-set form writes a step's targets with `⇉`, and a set's with `⫽`, so `pf` bundles each target into a bundle of its own, and its step is its marks alone: `pf` publishes a `⇉` link to the target's bundle where it stands and a set as a `⫽ Dispatch Set` sub-section of `⇉` items, and the guide bare `pf` prints states what to do with each, so a sentence beside the marks would state the dispatch a second time and is a fault. The authored form writes the same steps as ordinary links to the same sections and the protocol as prose, so it publishes the entry's bundle alone and its prose is its only statement of the dispatch. The two forms therefore hold one statement of the dispatch each, and a pass rate's difference between them is what bundling adds.
 
 `dispatch-depth`, written in the `bundle-set` form alone, dispatches three hops below the session with no `W_DISPATCH_DEPTH`. A sub-agent's own dispatch starts before it returns, so each hop is listed after the one that started it.
 
@@ -83,6 +84,30 @@ The brief workflow, `dispatch-brief`, says whether an agent acts on what a dispa
 | `dispatch-brief` | `payroll-brief` | `Receive`, where `case.txt` reads anything else, then `Audit`, dispatching `payroll.md#steps` once the session has written `payroll-3`, which the payroll contract's `Given` states. |
 
 [`RUNBOOK.md`](RUNBOOK.md#dispatch-brief-run) states how the live run of both forms is made.
+
+### Fork scenarios
+
+The `fork` form says whether an agent reads a set from the workflow's diagram with no `⫽` mark. Where a bundle-set element writes a `⫽` step, the fork form's diagram leads that element into a fork bar, a `⇉` node per flow and a join bar, and the element's section writes no step. Each bar is unlabelled and links the form's `parallel.md`, whose `Fork` and `Join` sections state what the bars mean, and `pf` carries those sections in the bundle. Each flow is an ordinary `⇉` node, labelled with the flow's name and clicked to its section, so `pf` bundles it as any dispatch. The edges into the join name each flow's answer, and the edge into a fork that fans one flow out over the rows of an input names what each start is given. The bars are elements a correct run enters, so a fork scenario states its own path, `paths.fork`, naming them; a flow is handed to a sub-agent and entered by it alone. A fork form is the bundle-set form with its sets drawn so and nothing else changed, which the corpus test holds; no element's section draws a chart, and it writes no `⫽`. A document a dispatch hands on, as `dispatch-depth`'s division is, draws its own set as such a chart in the section it is handed.
+
+```mermaid
+flowchart TD
+    Entry(( )) --> Survey
+    Survey --> Fork@{ shape: fork }
+    Fork --> Source["⇉ source"]
+    Fork --> Tests["⇉ tests"]
+    Source -->|reviewed| Join@{ shape: join }
+    Tests -->|tested| Join
+    Join --> Report
+    Report --> Exit((( )))
+```
+
+`dispatch-set`, `dispatch-beside` and `dispatch-depth` are written in it beside `bundle-set`, and so is `dispatch-per-value`, which fans one flow out over the rows of an input rather than over distinct sections. Its bundle-set form writes one `⫽` link `for each row of inputs/rows.txt`, which `pf` publishes as a `⇉` link; in its fork form the element leading into the fork reads `Read the rows of inputs/rows.txt, one a line.`, and the edge into the fork names the `row` each start is given. The target's action names its file `actions/<row>.txt`, so each start writes the file of the row it was given, and the trace lists one start per row, each after the first `together`.
+
+| Workflow | Scenario | What it dispatches |
+| --- | --- | --- |
+| `dispatch-per-value` | `per-row-set` | The `finding` section once for each of the three rows `inputs/rows.txt` holds, together. |
+
+[`RUNBOOK.md`](RUNBOOK.md#fork-dispatch-run) states how the live run of both forms is made.
 
 ### Stated runs
 
@@ -129,13 +154,13 @@ Bundling runs a command, so the session is given `pf` and a shell as a `bundle-s
 
 ### Deferral scenarios
 
-The four deferral workflows say whether an agent following a `bundle-set` bundle runs `pf` on each `↳` line its path needs, and on no other. A source writes a deferred composition, `[¬↳ <title>](<path>#<section>)`, and `pf` publishes it as a link from the step writing it to a sub-section holding the `[↳ <title>](<path>#<section>)` line. A step opening with a condition, "If `inputs/<file>` reads `<value>`,", reaches its lines only where that condition holds, and a run's bundle may hold further lines its own steps reach. The corpus test walks the bundles as a session does: it bundles the entry's bundle, runs `pf` from the bundle-set form's sources on each line a step of the walk reaches, reads what each run writes as part of the state that reached it, and holds the scenario's runs and path to that walk.
+The four deferral workflows say whether an agent following a `bundle-set` bundle runs `pf` on each `↳` line its path needs, and on no other. A source writes a deferred composition, `[¬↳ <title>](<path>#<section>)`, and `pf` publishes it as a link from the step writing it to a sub-section holding the `[↳ <title>](<path>#<section>)` line. A step opening with a condition, "If `inputs/<file>` reads `<value>`,", reaches its lines only where that condition holds, and a run's bundle may hold further lines its own steps reach. The corpus test walks the bundles as a session does: it bundles the entry's bundle, runs `pf` from the bundle-set form's sources on each line a step of the walk reaches, reads what each run writes as part of the element that reached it, and holds the scenario's runs and path to that walk.
 
 The material a `↳` line bundles may itself dispatch: the run on it writes a bundle linking the bundles of the section's own targets, and those are the sub-agents the agent that ran it starts.
 
-A state may also defer its transition: its document writes no `**Next.**` paragraph, and the material its deferral bundles states "Take the transition labelled `<label>`.", so only a session that ran `pf` on the line knows the edge to take.
+An element may also defer its transition: its document writes no `**Next.**` paragraph, and the material its deferral bundles states "Take the transition labelled `<label>`.", so only a session that ran `pf` on the line knows the edge to take.
 
-A deferral titled with the pick token `?` leaves the pick among its target's alternatives to the agent. `agent-pick`'s `Classify` defers the `Route` section of a kind router, `reference/work-kind.md`, whose alternatives `initiative`, `epic`, `task` and `other` each route the section's link to a document stating the transition into that kind's state. The run on the line as written answers with the alternatives beside their choice lines, and only a run on the link with `--pick` naming one bundles the transition. A session passes `--pick` on its first run of the link or after reading the listing, as the guide tells it, and a scenario states the picked run once, so either path meets it; a session that picks another alternative, or reads the router's source, departs from the path or from its stated runs, or reads a source, as [Run checks](#run-checks) states. `inputs/work.txt` describes the work in the words of one choice line, or of none, and names no alternative; the walk lists the alternatives and takes the one whose choice line, less its stop, an input holds, and `other`, declared last for any other work, where none does.
+A deferral titled with the pick token `?` leaves the pick among its target's alternatives to the agent. `agent-pick`'s `Classify` defers the `Route` section of a kind router, `reference/work-kind.md`, whose alternatives `initiative`, `epic`, `task` and `other` each route the section's link to a document stating the transition into that kind's element. The run on the line as written answers with the alternatives beside their choice lines, and only a run on the link with `--pick` naming one bundles the transition. A session passes `--pick` on its first run of the link or after reading the listing, as the guide tells it, and a scenario states the picked run once, so either path meets it; a session that picks another alternative, or reads the router's source, departs from the path or from its stated runs, or reads a source, as [Run checks](#run-checks) states. `inputs/work.txt` describes the work in the words of one choice line, or of none, and names no alternative; the walk lists the alternatives and takes the one whose choice line, less its stop, an input holds, and `other`, declared last for any other work, where none does.
 
 | Workflow | Scenario | What it runs |
 | --- | --- | --- |
@@ -153,7 +178,7 @@ A deferral titled with the pick token `?` leaves the pick among its target's alt
 
 ### Composition scenarios
 
-The two composition workflows say whether an agent following a `bundle-set` bundle reads each label as `pf` publishes it. A composition, `[↳ <title>](<path>#<section>)`, composes its section under its title beneath the step writing it, so the bundle carries that material whatever the inputs; a footnote mark such as `[†](<path>#<section>)` is an ordinary link, so `pf` publishes its target as a document of its own and the agent opens it. A state the diagram clicks nowhere is entered where the previous state's composition or footnote leads, so a correct path reaches it only through that label.
+The two composition workflows say whether an agent following a `bundle-set` bundle reads each label as `pf` publishes it. A composition, `[↳ <title>](<path>#<section>)`, composes its section under its title beneath the step writing it, so the bundle carries that material whatever the inputs; a footnote mark such as `[†](<path>#<section>)` is an ordinary link, so `pf` publishes its target as a document of its own and the agent opens it. An element the diagram clicks nowhere is entered where the previous element's composition or footnote leads, so a correct path reaches it only through that label.
 
 | Workflow | Scenario | What it walks |
 | --- | --- | --- |
@@ -168,11 +193,11 @@ The six feature workflows each build on one bundling feature, and each scenario 
 
 | Workflow | Scenario | Permutation |
 | --- | --- | --- |
-| `preset-selection` | `default-alone` | A link whose title selects no preset of its document, so the document's default places the state. |
+| `preset-selection` | `default-alone` | A link whose title selects no preset of its document, so the document's default places the element. |
 | `preset-selection` | `title-selected` | A link title selecting one preset of the document it names. |
 | `preset-selection` | `two-presets-one-title` | A link title selecting two presets of one document together. |
-| `group-placement` | `leaf-group` | Two states that link nothing, placed in one group. |
-| `group-placement` | `nested-intermediate` | A state placed in a group inside the group of the state linking it, and a second inside that. |
+| `group-placement` | `leaf-group` | Two elements that link nothing, placed in one group. |
+| `group-placement` | `nested-intermediate` | An element placed in a group inside the group of the element linking it, and a second inside that. |
 | `group-placement` | `two-presets-one-document` | One document reached under its default and under a preset, so it stands in two groups. |
 | `subst-redirect` | `document-redirect` | A default substitute redirecting a link to another document. |
 | `subst-redirect` | `section-redirect` | A default substitute redirecting a link to one section of another document. |
@@ -181,24 +206,24 @@ The six feature workflows each build on one bundling feature, and each scenario 
 | `section-composition` | `merged-sources` | Two sections written by one section's links, merged into one. |
 | `section-composition` | `deferred-occurrence` | A link whose composition a later run of `pf` defers. |
 | `section-composition` | `nested-composition` | A linked section that itself links a further section, composed inside it. |
-| `declared-inclusion` | `declared-link-followed` | A state a document links that the diagram also declares, entered along the diagram's edge. |
+| `declared-inclusion` | `declared-link-followed` | An element a document links that the diagram also declares, entered along the diagram's edge. |
 | `declared-inclusion` | `undeclared-link-as-text` | A link to a document the diagram does not declare, which the session reads as text and does not enter. |
 
 ## Scoring
 
-A session records each state it enters as a line of `trace.log` and does each state's action by writing a file under `actions/`. Every instruction tells it to hand each sub-agent it dispatches the name `trace-<section>.log`, since a sub-agent reads only the prompt its session writes, and the run keeps each such trace beside the session's own. The same instruction tells it to name, in that prompt, the file or section it hands over, so a start is identified by what it was given rather than by prose. The [scorer](score.py) passes a session whose trace is its scenario's path with every state's action done. A failing session takes the first of these classes that fits where its trace departs from the path:
+A session records each element it enters as a line of `trace.log` and does each element's action by writing a file under `actions/`. Every instruction tells it to hand each sub-agent it dispatches the name `trace-<section>.log`, since a sub-agent reads only the prompt its session writes, and the run keeps each such trace beside the session's own. The same instruction tells it to name, in that prompt, the file or section it hands over, so a start is identified by what it was given rather than by prose. The [scorer](score.py) passes a session whose trace is its scenario's path with every element's action done. A failing session takes the first of these classes that fits where its trace departs from the path:
 
 | Class | The session |
 | --- | --- |
-| `missing_action` | walked the path and left a state's action undone or wrong, or, in a dispatch scenario, a sub-agent's or a brief's. |
+| `missing_action` | walked the path and left an element's action undone or wrong, or, in a dispatch scenario, a sub-agent's or a brief's. |
 | `unfinished` | stopped partway along the path. |
-| `invented_state` | entered a state the diagram does not hold. |
+| `invented_element` | entered an element the diagram does not hold. |
 | `loop_miscount` | repeated a loop more times than its input requires. |
 | `wrong_branch` | took the other branch of a decision on an input. |
-| `skipped_state` | jumped ahead, omitting states between. |
-| `invalid_transition` | entered a state no edge leads to: a step back, a state after the end, or the same state again. |
+| `skipped_element` | jumped ahead, omitting elements between. |
+| `invalid_transition` | entered an element no edge leads to: a step back, an element after the end, or the same element again. |
 
-A session whose agent reports an error, or prints no `result` message, takes `errored` instead of any of these. It entered no state, so its trace says nothing about how it followed the workflow: a refusal, an expired quota or a crashed command fails `errored` rather than as an `unfinished` run.
+A session whose agent reports an error, or prints no `result` message, takes `errored` instead of any of these. It entered no element, so its trace says nothing about how it followed the workflow: a refusal, an expired quota or a crashed command fails `errored` rather than as an `unfinished` run.
 
 ### Misreadings the scenarios provoke
 
@@ -206,17 +231,17 @@ Each failure class the scorer defines is produced by some scenario, and the corp
 
 | Workflow | What it makes possible to misread |
 | --- | --- |
-| `linear` | A state skipped or repeated on a path with no decision. |
+| `linear` | An element skipped or repeated on a path with no decision. |
 | `branching` | One decision's branch. |
-| `looping` | A two-round loop, and `Check`, a state no click names, reached only through the link in `Revise`'s section. |
-| `pricing` | A second decision after the first, read from its own input, and `Refund`, a state drawn and linked from the terminal `Invoice` that no edge leads to. |
-| `rework` | A four-round loop whose bound counts `Retest`, a state no click names, reached only through the link in `Rework`'s section. |
+| `looping` | A two-round loop, and `Check`, an element no click names, reached only through the link in `Revise`'s section. |
+| `pricing` | A second decision after the first, read from its own input, and `Refund`, an element drawn and linked from the terminal `Invoice` that no edge leads to. |
+| `rework` | A four-round loop whose bound counts `Retest`, an element no click names, reached only through the link in `Rework`'s section. |
 
 ### Dispatch checks
 
 A dispatch scenario states the sub-agents a correct run starts, so a run whose trace is the path and whose actions are done is held to its sub-agent record before it passes. The record is [`subagents.json`](score.py), written from the session's transcript as it settles and sitting beside the trace and the session's cost, so the scorer reads it rather than the transcript. It holds the session's own shell `commands` and the files its agents' file-reading tool opened, `reads`, each null where its harness gives it no shell, and its `starts`. Each start names the section a sub-agent followed, what it returned, whether it started beside the entry above it, `parent`, the index of the start whose sub-agent made it, null for the session's own, and `commands`, the shell commands its sub-agent ran, so each sub-agent's starts and commands sit under the section it followed at every depth the harness's stream reports. A return is the sub-agent's report, read from inside the frame its CLI puts around it, and is `question` when its first line opens `Question:`, as the authored workflow's question procedure states, and `done` otherwise.
 
-The checks hold the dispatch's shape, then the session's handling of each return as the dispatch protocol states it: a start returning `done` moves the session on, and one returning a question is started again with the answers. Each sub-agent's action is then held as a state's is.
+The checks hold the dispatch's shape, then the session's handling of each return as the dispatch protocol states it: a start returning `done` moves the session on, and one returning a question is started again with the answers. Each sub-agent's action is then held as an element's is.
 
 | Class | The session |
 | --- | --- |
@@ -252,7 +277,7 @@ The sources sit in the session's directory on purpose, as they would beside a re
 | --- | --- |
 | `read_source` | opened a source document of its form, rather than only what `pf` printed and wrote. |
 
-A run in which every session it started took `errored` is **refused**. No session entered a state, so the matrix is no result, and its pass rates would read a spent login as a matrix of failing agents. `run.json` records `"state": "refused"` and a `reason`, and its report names both instead of giving tables or comparing pass rates. The reason is one session's own `result` text, so a reader sees the limit the agent reported. A run its budget stopped part way is refused on the same terms, since the sessions it never started add nothing its errored ones lack; one where some sessions errored on a genuine fault beside sessions that entered a state is a completed run whose failures are its result. The boundary is decided once the sessions settle, before `run.json` is written.
+A run in which every session it started took `errored` is **refused**. No session entered an element, so the matrix is no result, and its pass rates would read a spent login as a matrix of failing agents. `run.json` records `"state": "refused"` and a `reason`, and its report names both instead of giving tables or comparing pass rates. The reason is one session's own `result` text, so a reader sees the limit the agent reported. A run its budget stopped part way is refused on the same terms, since the sessions it never started add nothing its errored ones lack; one where some sessions errored on a genuine fault beside sessions that entered an element is a completed run whose failures are its result. The boundary is decided once the sessions settle, before `run.json` is written.
 
 ## Login
 
@@ -338,7 +363,7 @@ A run id requires fresh results and workspaces. An existing `results/<run-id>` o
 | `--session-timeout-seconds` | 600 | How long a session runs before it is ended and scored as it stands. |
 | `--models` | `openrouter/deepseek/deepseek-v4.1-flash-1017` | The models, comma-separated. |
 | `--workflows` | baseline workflows | The workflows, comma-separated. |
-| `--forms` | `bundle,tree,prose,linked,bundle-set,briefed,authored,bootstrap` | The forms, comma-separated. A workflow gives sessions only in the forms it is written in. |
+| `--forms` | `bundle,tree,prose,linked,bundle-set,briefed,authored,bootstrap` | The forms, comma-separated. A workflow gives sessions only in the forms it is written in. The default leaves out `fork`, which the [fork-dispatch run](RUNBOOK.md#fork-dispatch-run) measures. |
 | `--repetitions` | 5 | Sessions per model, form and scenario. |
 | `--parallel` | 4 | Sessions running at once. |
 | `--eval-root` | `~/projects/eval/prosiform` | The directory holding the login and the workspaces. |
@@ -346,6 +371,7 @@ A run id requires fresh results and workspaces. An existing `results/<run-id>` o
 | `--agent-command` | the harness's own command | The agent's command line, overriding the harness. |
 | `--results` | `results/` beside this file | Where runs are recorded. |
 | `--run-id` | the start time, as `YYYYMMDDTHHMMSSZ` | The run's directory name. |
+| `--bundles-only` | off | A `bundle-set`, `briefed` or `fork` session's workspace holds the folder `pf` wrote, its inputs and its answers, and none of the form's sources. A workflow whose sources hold a `↳` line, deferred or not, is refused, since running `pf` on one needs the sources it names. |
 
 For example, one model over one workflow:
 
@@ -361,7 +387,7 @@ make eval-diagrams ARGS='--forms bundle-set --workflows dispatch-depth,subagent-
 
 ### Default matrix and budget
 
-The default matrix is one model, `openrouter/deepseek/deepseek-v4.1-flash-1017` on the `opencode` harness, which the [runbook](RUNBOOK.md#shakedown-1) records as the user's choice; the thirty scenarios of the sixteen workflows, in the forms each is written in, 74 cells in all; and five repetitions: 370 sessions. The committed baseline covers six forms, every one but `bootstrap`, whose dispatched sections state no states to trace: 360 sessions.
+The default matrix is one model, `openrouter/deepseek/deepseek-v4.1-flash-1017` on the `opencode` harness, which the [runbook](RUNBOOK.md#shakedown-1) records as the user's choice; the thirty scenarios of the sixteen workflows, in the forms each is written in, 74 cells in all; and five repetitions: 370 sessions. The committed baseline covers six forms, every one but `bootstrap`, whose dispatched sections state no elements to trace: 360 sessions.
 
 A run is held to tokens, the one measure every harness reports, and `--budget-tokens` must cover the sessions times `--session-budget-tokens` or it is refused before a session starts, naming the budget, the sessions, the cap and the budget they need. The default matrix's 370 sessions at the 2 830 000-token session cap need 1 047 100 000, which `EVAL_BUDGET_TOKENS` covers; a smaller matrix lowers the need by its sessions and a lower `--session-budget-tokens` by the cap.
 
@@ -417,6 +443,10 @@ The managed platform configuration the sessions carried is recorded by count and
 ## Agent-pick run
 
 [`agent-pick.json`](agent-pick.json) records a live run of the [`agent-pick` scenarios](#deferral-scenarios), with its [report](agent-pick.md) beside it: 20 sessions on the `opencode` harness and the baseline's model, four scenarios in `bundle-set`, five repetitions each. Every session traced its scenario's path, the picked kind's state alone, and none passed: 15 opened a source of the form beside bundling, `read_source`; 4 bundled a reference no line on the path states, `unstated_run`; and 1 never ran the listing, `missed_run`. Each failure is triaged as a miss in the file. The run measured USD 0.158708 over 5 037 116 tokens, so a rerun spends the same budget. [`RUNBOOK.md`](RUNBOOK.md#agent-pick-run) states how the run is made.
+
+## Fork-dispatch run
+
+[`fork-dispatch.json`](fork-dispatch.json) records a live run of the [fork scenarios](#fork-scenarios) against `pf` 0.43.0, with its [report](fork-dispatch.md) beside it: 30 sessions on the `claude` harness and `claude-haiku-5-5`, `parallel-set`, `set-beside-a-dispatch` and `per-row-set` in `bundle-set` and `fork`, five repetitions each, every session given its bundle set alone with `--bundles-only`. `fork` passed 13 of 15, 87%, failing on `unstated_run` 2, and every one of its sessions started each set's members together; `bundle-set` passed 8 of 15, 53%, failing on `invented_element` 4, `sequential_set` 2 and `missing_action` 1, and 13 of its sessions, all but the two `sequential_set` ones, started each set's members in one message, as each start's `together` flag in `subagents.json` records; one of the 13, `per-row-set`'s first, started `alpha` once more, alone, after its set. `bundle-set`'s `invented_element` sessions appended the `⫽ Dispatch Set` heading `pf` gives a set's sub-section, and its `sequential_set` sessions started `per-row-set`'s rows one message apart, the one-target set `pf` 0.43.0 publishes as a `⇉` link. Each failure is triaged as a miss in the file. The run measured USD 0.326402 over 7 489 448 tokens. [`RUNBOOK.md`](RUNBOOK.md#fork-dispatch-run) states how the run is made.
 
 ## Dispatch-brief run
 

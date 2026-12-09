@@ -3,7 +3,7 @@ prosiform: {}
 ---
 # Incident
 
-The diagram is the workflow. Each state's section says what to do in that state and which transition to take out of it.
+The diagram is the workflow. Each element's section says what to do in that element and which transition to take out of it.
 
 ```mermaid
 flowchart TD
@@ -16,12 +16,12 @@ flowchart TD
     Queue --> Resolve
     Resolve --> Exit((( )))
 
-    click Entry href "states/entry.md"
-    click Intake href "states/intake.md"
-    click Triage href "states/triage.md"
-    click Escalate href "states/escalate.md"
-    click Notify href "states/notify.md"
-    click Queue href "states/queue.md"
-    click Resolve href "states/resolve.md"
-    click Exit href "states/exit.md"
+    click Entry href "elements/entry.md"
+    click Intake href "elements/intake.md"
+    click Triage href "elements/triage.md"
+    click Escalate href "elements/escalate.md"
+    click Notify href "elements/notify.md"
+    click Queue href "elements/queue.md"
+    click Resolve href "elements/resolve.md"
+    click Exit href "elements/exit.md"
 ```

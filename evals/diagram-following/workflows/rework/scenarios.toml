@@ -1,6 +1,6 @@
 # A scenario is the inputs a run is given and the path a correct run walks.
 # Each input is a file under inputs/ holding the value written, then a newline.
-# The loop counts Retest, a state no click names and Rework's section
+# The loop counts Retest, an element no click names and Rework's section
 # links, and runs four rounds, so the count is kept across a long trace.
 
 [[scenario]]
