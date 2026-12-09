@@ -58,15 +58,6 @@
       "library/guide.md": "# Library Guide\n\nThe upstream library's own notes.\n"
     }
   },
-  "parallel": {
-    "entry": "modes/review.md",
-    "files": {
-      "modes/review.md": "---\nprosiform: {}\n---\n# Review Mode\n\n## Procedure\n\n1. Review [\u2afd Code](../protocols/code.md) and [\u2afd Tests](../protocols/tests.md) together.\n2. Follow [\u21c9 Publish](../protocols/publish.md).\n",
-      "protocols/code.md": "---\nprosiform:\n  default:\n    group: {protocols: 2}\n---\n# Code\n\n## Procedure\n\n1. Read the change.\n2. Note each departure.\n",
-      "protocols/tests.md": "---\nprosiform:\n  default:\n    group: {protocols: 2}\n---\n# Tests\n\n## Procedure\n\n1. Run the suite.\n2. Note each failure.\n",
-      "protocols/publish.md": "---\nprosiform:\n  default:\n    group: {protocols: 2}\n---\n# Publish\n\n## Procedure\n\n1. Commit the change.\n2. Push the branch.\n"
-    }
-  },
   "refused": {
     "entry": "SKILL.md",
     "files": {

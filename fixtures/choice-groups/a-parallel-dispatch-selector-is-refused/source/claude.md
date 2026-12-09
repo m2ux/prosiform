@@ -1,6 +1,0 @@
----
-prosiform: {}
----
-# Harness
-
-Claude harness.

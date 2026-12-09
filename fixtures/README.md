@@ -26,8 +26,8 @@ A family is a directory of fixtures sharing a subject. The design clauses each f
 | [`destinations/`](destinations/) | The destination each bundled heading takes. |
 | [`determinism/`](determinism/) | Bundle order independent of entry and discovery order. |
 | [`diagnostics/`](diagnostics/) | Diagnostic chains, JSON lines and a run that fails in itself. |
-| [`dispatch-brief/`](dispatch-brief/) | A dispatch carrying its target's brief: plain local section navigation, marked bundle hand-offs, a pick's and a set's brief, and the refusals. |
-| [`dispatch/`](dispatch/) | Dispatched selection variants, equivalent requests, inline/parallel links, chains, depth and cycles. |
+| [`dispatch-brief/`](dispatch-brief/) | A dispatch carrying its target's brief: plain local section navigation, marked bundle hand-offs, a pick's brief, and the refusals. |
+| [`dispatch/`](dispatch/) | Dispatched selection variants, equivalent requests, inline links, fork nodes, chains, depth and cycles. |
 | [`extraction/`](extraction/) | Section extraction: the headings a fragment names and where its section ends. |
 | [`file-wide-safety/`](file-wide-safety/) | A safety limit crossed in content no selection reaches. |
 | [`frontmatter/`](frontmatter/) | Frontmatter delimiters, YAML and the `prosiform` mapping. |
@@ -44,7 +44,7 @@ A family is a directory of fixtures sharing a subject. The design clauses each f
 | [`mock/`](mock/) | A `subst` pair redirecting a reference, and its warnings. |
 | [`normalization/`](normalization/) | The resolution sequence for a reference's spelling. |
 | [`ownership/`](ownership/) | Self and ancestor references after consolidation. |
-| [`parallel-dispatch/`](parallel-dispatch/) | The parallel dispatch mark and its dispatch-set sub-section. |
+| [`parallel-dispatch/`](parallel-dispatch/) | The parallel dispatch mark, which opens no operator and is refused. |
 | [`parser-limit/`](parser-limit/) | Parser viability gates: a reference lookup the parser suppresses or declines. |
 | [`profile/`](profile/) | The Markdown profile: suffixes, encoding, HTML and unsupported constructs. |
 | [`prosiform/`](prosiform/) | The run-pf line every bundle opens with, and the protocol paragraphs no bundle carries. |
@@ -285,7 +285,7 @@ An error decides a failing run.
 | `E_DISPATCH_CYCLE` | Link classification and resource handling, Dispatch cycles — a chain of dispatched bundles returning to one already on it. |
 | `E_GROUP_CONFLICT` | Grouping, Consistent depth — contributing files declare different depths for one group. |
 | `E_HEADING_COLLISION` | Link classification and resource handling, Generated heading collisions, and Section composition, Generated heading collisions — an authored heading whose text equals one pf emits in the same bundle, a destination section among them. |
-| `E_HEADING_DEPTH_OVERFLOW` | File-scoped hierarchy, Depth overflow; Link classification and resource handling, Parallel dispatch sub-sections; and Section composition, Heading depth — an emitted heading beyond H6, an dispatch-set sub-section or a composed heading among them. |
+| `E_HEADING_DEPTH_OVERFLOW` | File-scoped hierarchy, Depth overflow; and Section composition, Heading depth — an emitted heading beyond H6, a generated sub-section or a composed heading among them. |
 | `E_IMPORT_CYCLE` | Preset imports, One identity, one resolution — an import chain returning to a preset already on it. |
 | `E_INVALID_CONVERSION_METADATA` | Metadata failures — invalid conversion fields or metadata mapping, the refused `root` among them. |
 | `E_INVALID_ENCODING` | Markdown and source-heading profile, Encoding — a source that is not valid UTF-8. |
@@ -307,7 +307,7 @@ An error decides a failing run.
 | `E_TARGET_NOT_FOUND` | Link classification, and Section composition, The eligible target — an operator's reference or a composition directive naming no document, or a reference naming no heading in the document it resolves to. |
 | `E_UNEXPECTED_INTERNAL_ERROR` | Exit status and JSON diagnostics — an unexpected internal error, which is no source-document defect. |
 | `E_UNSAFE_BUNDLE_BOUNDARY` | Block boundaries — a boundary merging content into an unintended container. |
-| `E_UNSUPPORTED_CONSTRUCT` | Markdown and source-heading profile, Unsupported extensions — a recognized unsupported dependency or section-naming construct in selected content; Link classification and resource handling, Operators that combine and An operator's target — a link opening with two dispatch marks, a blank between two symbols, a deferral mark written against a dispatch mark, a dispatch mark written against the composition mark, an arrow label, or an operator naming no Markdown document or section; Dispatch links — a dispatched link with no text after its mark, or a dispatch in a heading the bundle emits as text alone: a title its file heading or a member's subsection absorbs, or a title above the selection; Section composition — a directive naming no eligible target, standing in no scope, naming a target with no parent heading or closing a cycle, a section one scope both composes and defers. |
+| `E_UNSUPPORTED_CONSTRUCT` | Markdown and source-heading profile, Unsupported extensions — a recognized unsupported dependency or section-naming construct in selected content; Link classification and resource handling, Operators that combine and An operator's target — a link whose opening marks hold the parallel dispatch mark, a blank between two symbols, a deferral mark written against a dispatch mark, a dispatch mark written against the composition mark, an arrow label, or an operator naming no Markdown document or section; Dispatch links — a dispatched link with no text after its mark, or a dispatch in a heading the bundle emits as text alone: a title its file heading or a member's subsection absorbs, or a title above the selection; Section composition — a directive naming no eligible target, standing in no scope, naming a target with no parent heading or closing a cycle, a section one scope both composes and defers. |
 | `E_UNSUPPORTED_ENTRY_SUFFIX` | Markdown and source-heading profile, File suffixes — an explicit entry whose suffix is outside the profile. |
 | `E_UNTERMINATED_FRONTMATTER` | Frontmatter policy — a recognized opener with no closing delimiter. |
 

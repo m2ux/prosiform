@@ -1,4 +1,4 @@
-description = "Two sections dispatch one briefed target whose brief dispatches a second briefed target, whose brief composes a section and holds a set; each copy of the outer brief carries its own copy of the inner one, whose composed section and set sub-section are its own, so each copy's links point within that copy."
+description = "Two sections dispatch one briefed target whose brief dispatches a second briefed target, whose brief composes a section and dispatches two more; each copy of the outer brief carries its own copy of the inner one, whose composed section is its own, so each copy's links point within that copy."
 
 clauses = [
   "Link classification and resource handling — Dispatch briefs",

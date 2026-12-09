@@ -6,8 +6,8 @@
 
 [[scenario]]
 name = "parallel-set"
-path = ["Entry", "Survey", "Report", "Exit"]
-paths = { fork = ["Entry", "Survey", "Fork", "Join", "Report", "Exit"] }
+path = ["Entry", "Survey", "Fork", "Join", "Report", "Exit"]
+paths = { authored = ["Entry", "Survey", "Report", "Exit"] }
 inputs = {}
 
 [[scenario.trace]]

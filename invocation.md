@@ -165,7 +165,7 @@ This page states the command line alone. The rules for what a source says stand 
 - [Operators](docs/writing/operators.md): the marks on a link's text.
 - [Hierarchy](docs/writing/hierarchy.md): file headings, layout groups and grouping depth.
 - [Composition](docs/writing/composition.md): composition directives and where a section lands.
-- [Dispatch](docs/writing/dispatch.md): dispatched bundles and dispatch sets.
+- [Dispatch](docs/writing/dispatch.md): dispatched bundles and parallel work.
 - [Presets](docs/writing/presets.md): preset names in a link's title, and how they layer.
 - [Choices](docs/writing/choices.md): choice groups, the pick token and picks.
 - [Substitution](docs/writing/substitution.md): `subst` pairs, their scope and stubs.

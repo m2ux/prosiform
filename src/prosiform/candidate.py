@@ -36,7 +36,6 @@ from prosiform.closure import (
     Reference,
     Substitution,
     alternatives_of,
-    briefing,
     bundled,
     carried_names,
     deferred_title,
@@ -52,7 +51,7 @@ from prosiform.closure import (
     withholding_target,
 )
 from prosiform.dispatch import file_destination
-from prosiform.marks import FOLLOW_MARK, PARALLEL_MARK, Opened
+from prosiform.marks import FOLLOW_MARK, Opened
 from prosiform.metadata import Conversion
 from prosiform.profile import HTML_INLINE, REFERENCES, command_block, parse
 from prosiform.provenance import (
@@ -60,7 +59,6 @@ from prosiform.provenance import (
     CONTRIBUTION_HEADING,
     FILENAME_WRAPPER,
     GROUP_HEADING,
-    PARALLEL_SECTION,
     PICK_SECTION,
     Ancestor,
     Carried,
@@ -1248,13 +1246,11 @@ def dispatches(
     reached: Mapping[str, tuple[Record, Emitted]],
     dispatching: Dispatching,
     bundle_file: Callable[[Reference], str],
-    conversions: Mapping[str, Conversion],
 ) -> None:
     """Check dispatch destinations against their recorded heading or file kind.
 
-    Local destinations must reach the generated dispatch kind selected by
-    the supplied dispatch and conversion context. File destinations are
-    classified by `closure.filed`.
+    Local destinations must reach the generated dispatch kind their tags
+    select. File destinations are classified by `closure.filed`.
     """
     for (path, _line, _placing), served in dispatching.items():
         for (target, tags, mark), destination in served.items():
@@ -1269,18 +1265,7 @@ def dispatches(
                         f"{expected!r}",
                     )
                 continue
-            together = mark == PARALLEL_MARK
-            briefed = briefing(reference, conversions[target[0]]) is not None
-            kinds = (
-                (PICK_SECTION,)
-                if picks(tags) and not together
-                else (PARALLEL_SECTION, BRIEF_SECTION)
-                if together and briefed
-                else (PARALLEL_SECTION,)
-                if together
-                else (BRIEF_SECTION,)
-            )
-            kind = kinds[0]
+            kind = PICK_SECTION if picks(tags) else BRIEF_SECTION
             if filed(destination):
                 if kind == PICK_SECTION:
                     raise Invalid(
@@ -1300,7 +1285,7 @@ def dispatches(
                 continue
             found = reached.get(destination.removeprefix(ANCHOR))
             if found is None or not (
-                isinstance(found[1], Generated) and found[1].kind in kinds
+                isinstance(found[1], Generated) and found[1].kind == kind
             ):
                 raise Invalid(
                     TARGET_INTEGRITY,
@@ -1309,7 +1294,7 @@ def dispatches(
                 )
 
 
-def parallel_sets(
+def dispatch_sections(
     tokens: Sequence[Token],
     assigned: Sequence[str],
     dispatching: Dispatching,
@@ -1320,8 +1305,8 @@ def parallel_sets(
     """Require each generated dispatch section to list its recorded files.
 
     Read the section's own dispatch lines through its closing heading, passing
-    over nested dispatch sections and including lifted member subsections.
-    Compare the resulting sequence with the supplied dispatch records.
+    over nested dispatch sections. Compare the resulting sequence with the
+    supplied dispatch records.
     """
     lines = {
         id(span)
@@ -1331,8 +1316,7 @@ def parallel_sets(
     nested = {
         id(span): part.kind
         for _record, part, span in paired
-        if isinstance(part, Generated)
-        and part.kind in (PARALLEL_SECTION, PICK_SECTION, BRIEF_SECTION)
+        if isinstance(part, Generated) and part.kind in (PICK_SECTION, BRIEF_SECTION)
     }
     openings = dict(
         zip(assigned, (one for one, _inline in headings(tokens)), strict=True)
@@ -1340,9 +1324,8 @@ def parallel_sets(
     spans = list(regions(tokens))
     positions = {id(span): at for at, span in enumerate(spans)}
 
-    def own(opening: Token) -> tuple[list[str], list[Token]]:
+    def own(opening: Token) -> list[str]:
         found: list[str] = []
-        members: list[Token] = []
         skipping: int | None = None
         for span in spans[positions[id(opening)] + 1 :]:
             if span.type == HEADING_OPEN:
@@ -1352,12 +1335,6 @@ def parallel_sets(
                     skipping = None
                 if skipping is None and id(span) in nested:
                     skipping = level(span)
-                    if (
-                        nested[id(opening)] == PARALLEL_SECTION
-                        and nested[id(span)] == BRIEF_SECTION
-                        and level(span) == level(opening) + 1
-                    ):
-                        members.append(span)
                 continue
             if skipping is not None or id(span) not in lines:
                 continue
@@ -1366,17 +1343,17 @@ def parallel_sets(
                 for _children, _at, one in carried(tokens, span)
                 if one.kind == LINK
             )
-        return found, members
+        return found
 
     expected: dict[str, set[str]] = {}
     for served in dispatching.values():
-        for (target, tags, mark), destination in served.items():
+        for (target, tags, _mark), destination in served.items():
             if filed(destination):
                 continue
             reference = Reference(target[0], target[0], target[1], tags=tags)
             listed = (
                 [reference]
-                if mark == PARALLEL_MARK or not picks(tags)
+                if not picks(tags)
                 else [
                     one
                     for one, _alternative in alternatives_of(
@@ -1388,13 +1365,11 @@ def parallel_sets(
                 file_destination(bundle_file(one)) for one in listed
             )
     for destination, files in expected.items():
-        found, members = own(openings[destination.removeprefix(ANCHOR)])
-        for member in members:
-            found.extend(own(member)[0])
+        found = own(openings[destination.removeprefix(ANCHOR)])
         if len(found) != len(files) or set(found) != files:
             raise Invalid(
                 TARGET_INTEGRITY,
-                f"the dispatch set {destination!r} lists {found!r} against "
+                f"the dispatch section {destination!r} lists {found!r} against "
                 f"its effective bundle files {sorted(files)!r}",
             )
 
@@ -1495,13 +1470,8 @@ def validate(
     reached = named(tokens, groups, assigned)
     integrity(reached, targets)
     one_member(groups)
-    dispatches(
-        reached,
-        served,
-        bundle_file,
-        {path: one.conversion for path, one in read.items()},
-    )
-    parallel_sets(tokens, assigned, served, bundle_file, read, paired)
+    dispatches(reached, served, bundle_file)
+    dispatch_sections(tokens, assigned, served, bundle_file, read, paired)
     contributing = {} if composing is None else composing
     owned = {} if within is None else within
     contributions(reached, contributing)

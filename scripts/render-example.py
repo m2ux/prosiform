@@ -102,7 +102,7 @@ def card(x: int, y: int, width: int, title: str, body: str) -> tuple[str, int]:
             continue
         if level:
             out.append(txt(x + 12, at, f"H{level}", 11, MUTED))
-        operator = "¬" in value or "⇉" in value or "⫽" in value
+        operator = "¬" in value or "⇉" in value
         color = AMBER if operator else LINK if is_link else TEXT
         out.append(
             txt(x + 38 + level * 12, at, value, size, color, 500 if level else 400)

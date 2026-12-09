@@ -16,7 +16,7 @@ First [Beta](#beta).
 
 #### Beta
 
-Use [Tests](#rules), then run [C](#⫽-dispatch-set) and [D](#⫽-dispatch-set).
+Use [Tests](#rules), then run [⇉ C](c.bundle.md) and [⇉ D](d.bundle.md).
 
 [⇉ Beta](b.bundle.md)
 
@@ -25,11 +25,6 @@ Use [Tests](#rules), then run [C](#⫽-dispatch-set) and [D](#⫽-dispatch-set).
 ###### Rules
 
 Run the tests.
-
-##### ⫽ Dispatch Set
-
-[⇉ C](c.bundle.md)
-[⇉ D](d.bundle.md)
 
 ## Two
 
@@ -43,7 +38,7 @@ First [Beta](#beta-1).
 
 #### Beta
 
-Use [Tests](#rules-1), then run [C](#⫽-dispatch-set-1) and [D](#⫽-dispatch-set-1).
+Use [Tests](#rules-1), then run [⇉ C](c.bundle.md) and [⇉ D](d.bundle.md).
 
 [⇉ Beta](b.bundle.md)
 
@@ -52,8 +47,3 @@ Use [Tests](#rules-1), then run [C](#⫽-dispatch-set-1) and [D](#⫽-dispatch-s
 ###### Rules
 
 Run the tests.
-
-##### ⫽ Dispatch Set
-
-[⇉ C](c.bundle.md)
-[⇉ D](d.bundle.md)

@@ -1,4 +1,4 @@
-description = "A command line holding no argument prints the guide: that a bundle's instructions are followed as written, a sub-agent handing on each ⇉ and ⫽ link it meets, how to run pf on a link in a bundle as written or on a document path, what a ↳ link, a ⇉ link and a ⫽ dispatch set mean, that a ↳ link's reader reads the bundle pf writes and not the source, that where a ⇉ link points at a sub-section rather than at a bundle file, the text above its ⇉ line there, and the sections beneath it, are a brief whose asks are done before the bundle is handed on, the work it states the bundle leaves or answers being the sub-agent's, that a ? among title tags is resolved with --pick, that a bundle is handed over by the path of its file with the inputs its dispatching step states as given, its dispatcher handing over the one line Follow <path> and those inputs alone, adding no other instruction, without opening the bundle and taking its answer as given, that a sub-agent starts on the model `on <model>` names after a ⇉ link or in a diagram's comment beneath its node's link, and as its harness does by default where neither does, and that failures return together. The wording around them is the build's own, so the response is stated as the text it carries rather than as bytes, and the run writes no bundle."
+description = "A command line holding no argument prints the guide: that a bundle's instructions are followed as written, a sub-agent handing on each ⇉ link it meets, how to run pf on a link in a bundle as written or on a document path, what a ↳ link and a ⇉ link mean, that a ↳ link's reader reads the bundle pf writes and not the source, that where a ⇉ link points at a sub-section rather than at a bundle file, the text above its ⇉ line there, and the sections beneath it, are a brief whose asks are done before the bundle is handed on, the work it states the bundle leaves or answers being the sub-agent's, that a ? among title tags is resolved with --pick, that a bundle is handed over by the path of its file with the inputs its dispatching step states as given, its dispatcher handing over the one line Follow <path> and those inputs alone, adding no other instruction, without opening the bundle and taking its answer as given, that a sub-agent starts on the model `on <model>` names after a ⇉ link or in a diagram's comment beneath its node's link, and as its harness does by default where neither does. The wording around them is the build's own, so the response is stated as the text it carries rather than as bytes, and the run writes no bundle."
 
 clauses = [
   "Guide",
@@ -13,7 +13,7 @@ arguments = []
 exit_status = 0
 stdout_contains = [
   "Read the bundle you were given and follow every instruction in it as",
-  "handed a bundle follows it the same way, handing on each ⇉ and ⫽ link",
+  "handed a bundle follows it the same way, handing on each ⇉ link it",
   "Where a ⇉ link points at a sub-section rather than at a bundle",
   "file, the text above its ⇉ line there, and the sections beneath",
   "that line, are the bundle's brief: do what it asks of you before",
@@ -30,16 +30,13 @@ stdout_contains = [
   "1  a failure stopped the run: report its diagnostics and go no further",
   "2  invalid usage or option combination",
   "Run pf on a link in a bundle as written, quoted as one argument, from",
-  "the folder that bundle is in, never on a ⇉ or ⫽ link. Give one --pick",
+  "the folder that bundle is in, never on a ⇉ link. Give one --pick",
   "for each required group if you know the alternatives, or when pf",
   "lists the groups:",
   "↳  names a section to inline",
   "keep it in context",
   "Do not open its source yourself: read the bundle pf writes.",
   "⇉  names a bundle to hand on",
-  "⫽  marks a dispatch set",
-  "its section holds one set of bundles, listed as",
-  "⇉ lines.",
   "give a sub-agent the path of its file,",
   "which it reads there, with the inputs the dispatching step states as",
   "given, and continue with its answer. Do not open the bundle",
@@ -52,9 +49,6 @@ stdout_contains = [
   "<model> comment stands beneath its node's link, start its sub-agent",
   "on that model; where neither does, start it as your harness does",
   "by default.",
-  "Hand each bundle to its own sub-agent at once, as ⇉ states, with the",
-  "inputs the dispatching step states as given, one per value where",
-  "A failure cancels nothing; all failures return together.",
   "?  among a link's title tags leaves each unresolved relevant group to you;",
 ]
 diagnostics = []

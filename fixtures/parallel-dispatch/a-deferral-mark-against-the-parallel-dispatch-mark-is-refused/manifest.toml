@@ -1,0 +1,21 @@
+description = "A link opening with the deferral mark against the parallel dispatch mark states no operation, as one opening with the parallel dispatch mark alone does, so the run refuses it with a diagnostic naming the link and pointing at the dispatch mark and a Mermaid fork, and publishes no bundle."
+
+clauses = [
+  "Link classification and resource handling — The parallel dispatch mark",
+  "Validation and failure contract — Publication",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_UNSUPPORTED_CONSTRUCT"
+message_contains = ["'⫽'", "states no operation"]
+reference = "¬⫽ B"
+source = "guide.md:6"
+chain = ["guide.md", "b.md"]

@@ -90,9 +90,8 @@ A brief may hold child sections and [**composition directives**](../glossary.md#
 
 - The sub-section's body runs in one order: the brief's lead content, which stands above its first heading, then the dispatch line. The brief's child sections and the sections its directives compose come last, each one heading level below the sub-section.
 - The sub-section's heading stands in place of the brief's own.
-- The sub-section follows its section's own content and its [**destination sections**](../glossary.md#selection-and-arrangement) ([Composition](composition.md#where-it-lands)), then its [**dispatch-set sub-section**](../glossary.md#references). It precedes the section's child sections. Lifted sub-sections and [pick sub-sections](choices.md#a-picking-dispatch) stand in the order their first links are written.
+- The sub-section follows its section's own content and its [**destination sections**](../glossary.md#selection-and-arrangement) ([Composition](composition.md#where-it-lands)). It precedes the section's child sections. Lifted sub-sections and [pick sub-sections](choices.md#a-picking-dispatch) stand in the order their first links are written.
 - Two `⇉` links in one section with the same text and the same [effective selection](dispatch.md#what-a-dispatch-changes) share one sub-section and one copy of the brief. So do two naming one target with the same title tags, under the first one's text, as they share one [**destination**](../glossary.md#addressing).
-- A `⫽` link whose [**set**](../glossary.md#references) names one effective selection is lifted as a `⇉` link is.
 - A dispatching diagram link whose target has a brief in force points at the sub-section, and its label drops the dispatch mark ([Diagram Links](diagram-links.md#operators-and-titles)).
 - A lifted heading may read like an authored one ([Dispatch](dispatch.md#generated-headings)).
 
@@ -107,34 +106,10 @@ A brief may hold child sections and [**composition directives**](../glossary.md#
 
 ### Dispatches a brief writes
 
-- A dispatch a brief writes has a bundle of its own and publishes where the brief writes it. It is never a member of a dispatch set around the brief.
-- Its own brief is lifted by the same rules, one heading level below the sub-section holding the outer brief, after the outer brief.
-- The `⫽` links of the brief's lead content form one dispatch set, and those of each child section form another ([Dispatch](dispatch.md#dispatch-sets)).
+- A dispatch a brief writes has a bundle of its own and publishes where the brief writes it.
+- Its sub-section, a lifted brief or a [pick sub-section](choices.md#a-picking-dispatch), stands one heading level below the sub-section holding the outer brief, after the outer brief, whichever of the brief's sections writes the link ([a-brief-s-dispatches-stand-after-the-brief-one-level-below-its-sub-section](../../fixtures/dispatch-brief/a-brief-s-dispatches-stand-after-the-brief-one-level-below-its-sub-section)).
 - The [**diagnostic**](../glossary.md#checking-and-delivery) for a loop of briefs names the chain, as `guide.md`, `a.md`, `b.md`, `a.md`, and the dispatch closing it.
 - The run walks the dispatches each brief writes before it fits a sub-section to a heading level, so a loop is reported as a cycle wherever it starts. A section composed past H6 still fails ([Composition](composition.md#what-is-refused)).
-
-### Briefs in a dispatch set
-
-`guide.md` writes `⫽` links to `investigate.md`, which declares a brief, and `review.md`, which declares none:
-
-```markdown
-### ⫽ Dispatch Set
-
-#### Investigate
-
-Write the case number to the case file before you dispatch.
-
-[⇉ Investigate](investigate.bundle.md)
-
-#### Review
-
-[⇉ Review](review.bundle.md)
-```
-
-*From [a-set-publishes-each-briefed-member-as-its-brief-and-its-line](../../fixtures/dispatch-brief/a-set-publishes-each-briefed-member-as-its-brief-and-its-line).*
-
-- One member carrying a brief lifts every member of its dispatch-set sub-section into a sub-section of its own. Each stands one heading level below the dispatch set's heading, is headed by its link text, and keeps the written order.
-- A briefed member holds its brief around its own dispatch line, and a member carrying no brief holds its line alone.
 
 ### A brief on a picking dispatch
 
@@ -179,13 +154,10 @@ The [local-choice-groups example](../../example/local-choice-groups/README.md#di
 
 The design states these rules in [Link classification and resource handling](../design.md#link-classification-and-resource-handling) and [Conversion metadata](../design.md#conversion-metadata). The fixtures under [`fixtures/dispatch-brief`](../../fixtures/dispatch-brief) hold a build to them:
 [a-brief-in-a-named-preset-is-carried-by-the-dispatch-selecting-it](../../fixtures/dispatch-brief/a-brief-in-a-named-preset-is-carried-by-the-dispatch-selecting-it),
-[a-set-of-one-briefed-target-is-lifted-as-a-dispatch](../../fixtures/dispatch-brief/a-set-of-one-briefed-target-is-lifted-as-a-dispatch),
 [each-brief-follows-its-own-dispatch-s-presets](../../fixtures/dispatch-brief/each-brief-follows-its-own-dispatch-s-presets),
 [one-brief-dispatched-at-two-depths-is-copied-at-each](../../fixtures/dispatch-brief/one-brief-dispatched-at-two-depths-is-copied-at-each),
 [a-brief-s-links-to-its-own-children-point-at-its-copy](../../fixtures/dispatch-brief/a-brief-s-links-to-its-own-children-point-at-its-copy),
 [a-brief-s-links-are-followed-into-the-dispatching-bundle](../../fixtures/dispatch-brief/a-brief-s-links-are-followed-into-the-dispatching-bundle),
-[a-briefed-set-member-s-brief-dispatches-inside-the-member](../../fixtures/dispatch-brief/a-briefed-set-member-s-brief-dispatches-inside-the-member),
-[a-brief-s-sections-each-place-their-own-dispatches](../../fixtures/dispatch-brief/a-brief-s-sections-each-place-their-own-dispatches),
 [a-cycle-of-briefs-is-refused](../../fixtures/dispatch-brief/a-cycle-of-briefs-is-refused),
 [a-click-dispatch-to-a-target-declaring-a-brief-points-at-its-sub-section](../../fixtures/dispatch-brief/a-click-dispatch-to-a-target-declaring-a-brief-points-at-its-sub-section),
 [a-brief-retains-fixed-groups](../../fixtures/choice-groups/a-brief-retains-fixed-groups),

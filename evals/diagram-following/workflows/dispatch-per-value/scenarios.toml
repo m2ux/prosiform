@@ -9,8 +9,7 @@
 
 [[scenario]]
 name = "per-row-set"
-path = ["Entry", "Sort", "Report", "Exit"]
-paths = { fork = ["Entry", "Sort", "Fork", "Join", "Report", "Exit"] }
+path = ["Entry", "Sort", "Fork", "Join", "Report", "Exit"]
 inputs = { "rows.txt" = "alpha\nbeta\ngamma" }
 
 [[scenario.trace]]

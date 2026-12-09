@@ -60,14 +60,13 @@ The [two-axis example](../example/local-choice-groups/README.md) shows independe
 | **link entry** | An entry reference given as a published link, quoted as one argument. | [Invocation](../invocation.md#options) |
 | **target** | The document or section a reference resolves to, after path and fragment normalization. | [References](writing/references.md) |
 | **dependency** | A target whose document declares `prosiform`, unless an operator withholds it from the bundle carrying the link. | [References](writing/references.md) |
-| **operator** | A mark opening a link's text, followed by a space, stating how the link's material is bundled: `¬`, `⇉`, `⫽` or `↳`. | [Operators](writing/operators.md) |
+| **operator** | A mark opening a link's text, followed by a space, stating how the link's material is bundled: `¬`, `⇉` or `↳`. | [Operators](writing/operators.md) |
 | **deferral** | An author's statement that a reference is bundled in a run of its own, written `¬`, or `¬↳` against the composition mark. | [Operators](writing/operators.md#what-each-mark-publishes) |
 | **same-agent bundle link** | An authored `→` link that generates a separate bundle and publishes as a plain link to that file. | [Operators](writing/operators.md#what-each-mark-publishes) |
 | **dispatch operator** | An author's statement that a sub-agent follows a link's material, written `⇉`. The run bundles the target on its own. | [Operators](writing/operators.md#what-each-mark-publishes) |
 | **dispatched bundle** | The bundle a run writes for each distinct effective selection of document, fragment and matching named presets its dispatches reach, transitively. | [Dispatch](writing/dispatch.md#what-a-dispatch-changes) |
-| **parallel dispatch mark** | The `⫽` operator for a dispatch that belongs to a dispatch set. | [Operators](writing/operators.md#what-each-mark-publishes) |
-| **set** | A dispatch set: the `⫽` links in one section's own content, dispatched together in no stated order. | [Dispatch](writing/dispatch.md#dispatch-sets) |
-| **dispatch-set sub-section** | The section a bundle generates for a set of two or more distinct effective selections, headed `⫽ Dispatch Set`, listing each as a bare `⇉` link to its bundle file. | [Dispatch](writing/dispatch.md#dispatch-sets) |
+| **parallel dispatch mark** | `⫽`, which opens no operator: a link or diagram element whose opening marks hold it is refused. | [Operators](writing/operators.md#the-basics) |
+| **set** | Dispatches run at once, which a diagram draws as unlabelled fork and join bars, each linking the section stating its meaning, with a `⇉` dispatch per flow between them. pf publishes no structure for a set. | [Dispatch](writing/dispatch.md#parallel-work) |
 | **arrow** | A scalar stating no operation, which the run refuses as a link's whole label. | [Operators](writing/operators.md#arrow-labels) |
 | **composition directive** | A link opening with `↳`, alone or as `¬↳`, which places the section it names beneath the section writing it. | [Composition](writing/composition.md) |
 | **dispatch depth** | Hops along one chain of bundles, counted from the run's entry. | [Dispatch](writing/dispatch.md#depth-and-cycles) |

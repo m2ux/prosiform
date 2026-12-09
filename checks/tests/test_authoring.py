@@ -168,26 +168,6 @@ def test_documented_manifest_invocations_use_the_bundler_grammar(block: str) -> 
         assert parsed.entry == "guide.md"
 
 
-@pytest.mark.parametrize(
-    "name",
-    [
-        "docs/writing/dispatch.md",
-        "docs/glossary.md",
-        "docs/writing/composition.md",
-        "evals/diagram-following/README.md",
-    ],
-)
-def test_dispatch_guidance_names_the_published_heading(name: str) -> None:
-    from prosiform.dispatch import PARALLEL
-
-    text = (ROOT / name).read_text()
-    assert PARALLEL in text
-    assert "<section title> dispatch set" not in text
-    assert "<title> dispatch set" not in text
-    assert "Give each of these to its own sub-agent" not in text
-    assert "under one instruction" not in text
-
-
 def test_architecture_module_inventory_matches_the_package() -> None:
     text = (ROOT / "docs/internals/architecture.md").read_text()
     documented = set(re.findall(r"^\| `([a-z_]+)` \|", text, re.MULTILINE))

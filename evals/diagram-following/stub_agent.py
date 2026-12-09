@@ -142,8 +142,8 @@ def recognised(headings: set[str], corpus: list[Workflow]) -> Workflow:
     workspace too.
     """
     return max(
-        (item for item in corpus if item.diagram.elements <= headings),
-        key=lambda item: len(item.diagram.elements),
+        (item for item in corpus if item.diagram.sectioned <= headings),
+        key=lambda item: len(item.diagram.sectioned),
     )
 
 

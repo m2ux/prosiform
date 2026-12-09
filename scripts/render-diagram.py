@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import contextlib
 import argparse
+import contextlib
 import hashlib
 import html
 import json
@@ -80,7 +80,7 @@ def card(x, y, width, title, body, output=False):
         if value:
             if label:
                 result.append(txt(x + 12, at, "H" + str(level), 11, MUTED))
-            operator = "¬" in value or "⇉" in value or "⫽" in value
+            operator = "¬" in value or "⇉" in value
             color = AMBER if operator else LINK if islink else TEXT
             result.append(
                 txt(x + 38 + indent * 12, at, value, size, color, 500 if level else 400)

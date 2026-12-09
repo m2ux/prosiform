@@ -1,6 +1,0 @@
----
-prosiform: {}
----
-# Plan
-
-Every step.

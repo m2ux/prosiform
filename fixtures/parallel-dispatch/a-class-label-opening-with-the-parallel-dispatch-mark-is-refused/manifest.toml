@@ -1,0 +1,21 @@
+description = "A class diagram link whose class label opens with the parallel dispatch mark states no operation, as the same mark opening a link's text does, so the run refuses the link, naming it by its keyword and class, and publishes no bundle."
+
+clauses = [
+  "Link classification and resource handling — The parallel dispatch mark",
+  "Validation and failure contract — Publication",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_UNSUPPORTED_CONSTRUCT"
+message_contains = ["link B", "'⫽'", "states no operation"]
+reference = "link B"
+source = "guide.md:9"
+chain = ["guide.md", "b.md"]

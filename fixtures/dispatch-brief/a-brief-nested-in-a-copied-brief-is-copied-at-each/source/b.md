@@ -7,7 +7,7 @@ prosiform:
 
 ## Given
 
-Use [↳ Tests](rules.md#tests), then run [⫽ C](c.md) and [⫽ D](d.md).
+Use [↳ Tests](rules.md#tests), then run [⇉ C](c.md) and [⇉ D](d.md).
 
 ## Steps
 
