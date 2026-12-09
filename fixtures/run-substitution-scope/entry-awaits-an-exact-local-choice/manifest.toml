@@ -1,0 +1,16 @@
+description = "An entry asks for an exact document-scoped choice above a whole-document run mapping."
+
+clauses = ["Local choice groups", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Entry](entry.md \"fixture\")"]
+
+[expected]
+exit_status = 5
+
+[[expected.diagnostics]]
+severity = "info"
+code = "I_CHOICE_REQUIRED"
+source = "entry.md"
+required_groups = ["detail"]

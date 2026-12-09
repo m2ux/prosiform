@@ -1,0 +1,16 @@
+description = "An entry that fixes its harness asks for the run-scoped profile choice."
+
+clauses = ["Conversion metadata — subst holds colon pairs", "Link classification and resource handling — The substitution mapping", "Presets — Stubs"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Entry](entry.md \"codex\")"]
+
+[expected]
+exit_status = 5
+
+[[expected.diagnostics]]
+severity = "info"
+code = "I_CHOICE_REQUIRED"
+source = "entry.md"
+required_groups = ["profile"]

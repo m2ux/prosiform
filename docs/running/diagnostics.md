@@ -29,13 +29,13 @@ An agent cannot notice a broken link or a dropped section in a bundle. So a run 
 
 ### Entry choices required
 
-An entry with valid requests awaiting picks exits with status `5` when it has no other choice error. It writes no bundle or ledger. The info response names the entry file in `source`, carries its [preset listing](../../invocation.md#preset-listing) in `presets`, and identifies unanswered groups in `required_groups`.
+An entry awaiting picks for open relevant groups exits with status `5`. It writes no bundle or ledger. The info response names the entry file in `source`, lists [selectable presets](../writing/choices.md#picks-at-the-entry) in `presets`, and identifies unanswered groups in `required_groups`.
 
-Rerun the same entry with one `--pick` for each unanswered group. The unnamed group is represented by null.
+Rerun the same entry with one `--pick` for each unanswered group. An unnamed group or a [menu of next picks](../writing/choices.md#picks-at-the-entry) is represented by null.
 
 | Outcome | Code | Exit |
 | --- | --- | --- |
-| One or more requested entry groups need picks | `I_CHOICE_REQUIRED` | `5` |
+| One or more open relevant entry groups need picks | `I_CHOICE_REQUIRED` | `5` |
 
 ### Failure
 
@@ -58,7 +58,7 @@ Each check ends the run before anything is written. The page owning its rule sta
 | Check | Code | Exit |
 | --- | --- | --- |
 | A command line outside the grammar, an invalid entry selector or pick, a preset disagreement, a `subst` rule within one preset, or explicit off-entry run-configuration activation | `E_INVALID_USAGE` | `2` |
-| Several alternatives in one local group, an unrequested relevant group missing its member, a dispatch leaving several groups open, or a brief depending on its open group | `E_ALTERNATIVE_UNRESOLVED` | `2` |
+| Several alternatives in one local group, a source link leaving a relevant group without a member or valid request, a dispatch leaving several groups open, or a brief depending on its open group | `E_ALTERNATIVE_UNRESOLVED` | `2` |
 | An entry outside the profile's suffixes | `E_UNSUPPORTED_ENTRY_SUFFIX` | `1` |
 | An entry written as an absolute or drive path, or with a scheme or authority | `E_SOURCE_OUTSIDE_ROOT` | `1` |
 | A symbolic link on a source's path | `E_SOURCE_SYMLINK` | `1` |
@@ -126,7 +126,7 @@ Each warning leaves the run published at exit `0`, and the page beside it owns t
 
 ## Contract
 
-Design rules: [Validation and failure contract](https://github.com/m2ux/prosiform/blob/808962f6df0f795f17a79b8415613950c93e6c8f/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract), [Exit status and JSON diagnostics](https://github.com/m2ux/prosiform/blob/808962f6df0f795f17a79b8415613950c93e6c8f/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) and [Resource limits](https://github.com/m2ux/prosiform/blob/808962f6df0f795f17a79b8415613950c93e6c8f/artifacts/planning/2026-10-17-prosiform-v1/design.md#resource-limits). The fixture corpus's [catalogues](../../fixtures/README.md#the-catalogues) state the design clause behind each code.
+Design rules: [Validation and failure contract](https://github.com/m2ux/prosiform/blob/23aa0aed7a7aec42a3f1a3096d73dd6450e7c300/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract), [Exit status and JSON diagnostics](https://github.com/m2ux/prosiform/blob/23aa0aed7a7aec42a3f1a3096d73dd6450e7c300/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) and [Resource limits](https://github.com/m2ux/prosiform/blob/23aa0aed7a7aec42a3f1a3096d73dd6450e7c300/artifacts/planning/2026-10-17-prosiform-v1/design.md#resource-limits). The fixture corpus's [catalogues](../../fixtures/README.md#the-catalogues) state the design clause behind each code.
 
 The fixtures are [a-failing-run-publishes-no-bundle](../../fixtures/publication/a-failing-run-publishes-no-bundle),
 [a-run-that-fails-in-itself](../../fixtures/diagnostics/a-run-that-fails-in-itself),

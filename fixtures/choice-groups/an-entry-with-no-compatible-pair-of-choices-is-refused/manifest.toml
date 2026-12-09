@@ -1,0 +1,16 @@
+description = "The entry reports a conflict when the routes of two relevant groups disagree in every pairing."
+
+clauses = ["Local choice groups", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+reference = "entry.md"
+message_contains = ["prosiform.alpha.subst", "prosiform.small.subst"]

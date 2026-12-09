@@ -1,4 +1,4 @@
-description = "A link written inside a code span or a fenced code block is an example rather than a link, so the document it names is not a dependency and the bundle does not carry it."
+description = "Links in commands and headings enclosed in backticks carry their dependencies and publish bundle-local destinations. Heading publication preserves visible text and authored fragments. A fenced example and a link spelling inside an HTML attribute carry no dependency."
 
 clauses = [
   "Link classification and resource handling — Examples",

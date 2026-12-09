@@ -227,9 +227,9 @@ def test_a_text_not_opening_with_the_composition_mark_is_no_directive(
     [
         "![↳ Inputs](a.md#out)",
         "<https://example.com/↳>",
-        "`[↳ Inputs](a.md#out)`",
+        r"`\[↳ Inputs](a.md#out)`",
     ],
-    ids=["an image", "an autolink", "a link inside code"],
+    ids=["an image", "an autolink", "an escaped link inside code"],
 )
 def test_a_use_written_as_no_link_is_no_directive(written: str) -> None:
     tokens = parse(written)

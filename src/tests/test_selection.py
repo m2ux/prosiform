@@ -288,6 +288,7 @@ def test_an_unrequested_choice_failure_lists_each_alternative() -> None:
             read(None),
             frozenset({None}),
             target="work-kind.md",
+            mode="include",
         )
     failure = caught.value
     assert failure.status == cli.USAGE_FAILURE

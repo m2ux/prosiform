@@ -1,0 +1,17 @@
+description = "The linked document's exact section route holds above the open run choices' whole-document routes."
+
+clauses = ["Local choice groups", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_TARGET_NOT_FOUND"
+reference = "target.md#part"
+source = "child.md:10"
+chain = ["entry.md", "child.md", "missing.md#part"]

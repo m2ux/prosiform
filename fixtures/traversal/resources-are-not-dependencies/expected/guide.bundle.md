@@ -13,6 +13,8 @@ traversed.
 Require [the shared rules](#rules), which the bundle
 carries.
 
+``Print '<a href="/guide">![Caption `[rules](#rules)`](https://example.com/architecture.png)</a>'``
+
 # Rules
 
 Every rule this guide requires.

@@ -1,0 +1,16 @@
+description = "An entry requests a pick when its alternatives replace a source whose links cross the depth budget."
+
+clauses = ["Local choice groups", "Resource limits"]
+
+[invocation]
+cwd = "source"
+arguments = ["--budget","depth=1","entry.md"]
+
+[expected]
+exit_status = 5
+
+[[expected.diagnostics]]
+severity = "info"
+code = "I_CHOICE_REQUIRED"
+source = "entry.md"
+required_groups = ["local"]

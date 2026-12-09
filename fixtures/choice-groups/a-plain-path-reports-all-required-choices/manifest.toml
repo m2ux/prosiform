@@ -1,0 +1,16 @@
+description = "A plain entry path returns every relevant choice group that needs a pick."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["workflow.md"]
+
+[expected]
+exit_status = 5
+
+[[expected.diagnostics]]
+severity = "info"
+code = "I_CHOICE_REQUIRED"
+source = "workflow.md"
+required_groups = ["harness", "profile"]

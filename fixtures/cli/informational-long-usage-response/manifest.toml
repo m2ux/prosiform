@@ -14,7 +14,7 @@ exit_status = 0
 stdout_contains = [
   "pf [OPTIONS] REF [--pick ALTERNATIVE]...",
   "a link as a bundle publishes it, or",
-  "one alternative for each requested entry group;",
+  "one alternative for each open entry group;",
   "repeatable",
   "default 256",
   "bundling, validation, or informational",

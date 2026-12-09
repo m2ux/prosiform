@@ -1,0 +1,16 @@
+description = "The entry reports the target that each applicable run choice fails to supply."
+
+clauses = ["Local choice groups", "Link classification and resource handling — A withheld link's target"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_TARGET_NOT_FOUND"
+reference = "required.md"
+source = "entry.md:20"

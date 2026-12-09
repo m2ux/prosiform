@@ -1,0 +1,16 @@
+description = "The choice prompt filters a route whose dispatched bundle exceeds the output byte budget."
+
+clauses = ["Local choice groups", "Resource limits — output-bytes"]
+
+[invocation]
+cwd = "source"
+arguments = ["--budget", "output-bytes=250", "entry.md"]
+
+[expected]
+exit_status = 5
+
+[[expected.diagnostics]]
+severity = "info"
+code = "I_CHOICE_REQUIRED"
+source = "entry.md"
+required_groups = ["profile"]

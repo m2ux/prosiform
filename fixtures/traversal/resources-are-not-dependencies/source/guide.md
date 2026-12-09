@@ -11,3 +11,5 @@ traversed.
 
 Require [the shared rules](rules.md), which the bundle
 carries.
+
+``Print '<a href="/guide">![Caption `[rules](rules.md)`](https://example.com/architecture.png)</a>'``

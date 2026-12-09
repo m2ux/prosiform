@@ -1,4 +1,4 @@
-description = "An image, a web URL and another non-Markdown reference in selected content are emitted as authored and are neither opened, fetched nor traversed, while the local Markdown link beside them, naming a declaring document, is bundled."
+description = "Resources publish as authored. A local Markdown link in code within an image caption selects a declaring document."
 
 clauses = [
   "Link classification and resource handling — Everything else",
