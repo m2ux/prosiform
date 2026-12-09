@@ -194,11 +194,10 @@ def test_a_mark_opening_the_text_with_no_space_after_it_is_no_operator() -> None
     assert not deferred("¬\tRecord Epic Delivery")
 
 
-@pytest.mark.parametrize("opening", ["¬⇉ the rules"])
-def test_a_deferral_written_against_a_dispatch_mark_is_refused(opening: str) -> None:
+def test_a_deferral_written_against_the_dispatch_mark_is_refused() -> None:
     """A dispatch is bundled up front, so no bundle publishes a deferred one."""
-    assert deferring_dispatch(opening)
-    assert conflicting(opening)
+    assert deferring_dispatch("¬⇉ the rules")
+    assert conflicting("¬⇉ the rules")
 
 
 @pytest.mark.parametrize("opening", ["⇉↳ the rules", "¬⇉↳ the rules"])

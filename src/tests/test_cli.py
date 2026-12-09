@@ -2808,11 +2808,10 @@ def test_an_empty_dispatch_reached_through_a_link_names_the_route(root: Path) ->
     assert diagnostic["chain"] == ["guide.md", "steps.md", "plan.md"]
 
 
-@pytest.mark.parametrize("mark", ["\u21c9"])
-def test_a_dispatch_in_an_absorbed_title_is_refused(root: Path, mark: str) -> None:
+def test_a_dispatch_in_an_absorbed_title_is_refused(root: Path) -> None:
     """A title the file heading absorbs is no section, so it places no sub-section."""
     written(root, "guide.md", DECLARED + "# Guide\n\nRead [the note](note.md).\n")
-    written(root, "note.md", DECLARED + f"# Note [{mark} Plan](plan.md)\n\nBody.\n")
+    written(root, "note.md", DECLARED + "# Note [\u21c9 Plan](plan.md)\n\nBody.\n")
     written(root, "plan.md", DECLARED + "# Plan\n\n1. Go.\n")
     run = invoke("-d", "json", "guide.md", cwd=root)
     assert run.status == INPUT_FAILURE
