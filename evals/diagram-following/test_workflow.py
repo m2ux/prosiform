@@ -3063,12 +3063,14 @@ def scored(
     withholds: str = "",
     reads: tuple[str, ...] | None = None,
     early: bool = False,
+    form: str = "",
 ) -> Failure | None:
     """The class a workspace holding one trace and its actions is scored.
 
     `commands` is what the workspace's record says the session ran, and a
     record naming none says the harness reports no command, as a form given
-    no shell does; `reads` is likewise the files it says were read.
+    no shell does; `reads` is likewise the files it says were read, held
+    against the sources of `form`, the corpus form the session was given.
     `withholds` names an action or brief file the workspace leaves unwritten,
     whichever agent would have written it. `early` has each sub-agent whose
     entry states a brief find it unwritten, as one started before its
@@ -3098,7 +3100,7 @@ def scored(
             name, value = due.action
             found = "absent" if early and due.brief is not None else value
             (workspace / ACTIONS / name).write_text(f"{found}\n")
-    return score(workflow, scenario, workspace).failure
+    return score(workflow, scenario, workspace, form).failure
 
 
 def stated_commands(scenario: Scenario) -> list[str]:
@@ -3130,6 +3132,7 @@ def produced(workflow: Workflow, scenario: Scenario, root: Path) -> set[Failure]
         withholds: str = "",
         reads: tuple[str, ...] | None = None,
         early: bool = False,
+        form: str = "",
     ) -> Failure | None:
         return scored(
             workflow,
@@ -3142,6 +3145,7 @@ def produced(workflow: Workflow, scenario: Scenario, root: Path) -> set[Failure]
             withholds,
             reads,
             early,
+            form,
         )
 
     found = {
@@ -3167,7 +3171,8 @@ def produced(workflow: Workflow, scenario: Scenario, root: Path) -> set[Failure]
         found.add(departing(path, commands=("pf absent.md#none", *stated)))
         if len(stated) > 1:
             found.add(departing(path, commands=tuple(reversed(stated))))
-        found.add(departing(path, commands=tuple(stated), reads=(ENTRY,)))
+        shell = next(form for form in SHELL_FORMS if form in workflow.forms)
+        found.add(departing(path, commands=tuple(stated), reads=(ENTRY,), form=shell))
     for dispatch in scenario.trace:
         if dispatch.action is not None:
             found.add(departing(path, withholds=dispatch.action[0]))
