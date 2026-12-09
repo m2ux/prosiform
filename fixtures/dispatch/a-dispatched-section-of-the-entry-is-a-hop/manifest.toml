@@ -1,4 +1,4 @@
-description = "A dispatch naming a section of the entry's own document is a hop like any other, and warns as a dispatch of its own document: the section's bundle dispatches in turn, so a chain through it reaching a fourth dispatch warns, while the chain from the same section's own dispatch in the entry is three hops and raises nothing."
+description = "A dispatch naming a section of the entry's own document counts as a hop and raises a self-dispatch warning. The chain through the dispatched section reaches six hops and raises a depth warning. The chain from the section's own dispatch in the entry reaches five hops."
 
 clauses = [
   "Link classification and resource handling — Dispatching its own document",
@@ -13,7 +13,7 @@ arguments = ["guide.md"]
 
 [expected]
 exit_status = 0
-bundles = ["expected/guide.bundle.md", "expected/guide__run.bundle.md", "expected/plan.bundle.md", "expected/record.bundle.md", "expected/review.bundle.md"]
+bundles = ["expected/archive.bundle.md", "expected/guide.bundle.md", "expected/guide__run.bundle.md", "expected/plan.bundle.md", "expected/publish.bundle.md", "expected/record.bundle.md", "expected/review.bundle.md"]
 
 [[expected.diagnostics]]
 severity = "warning"
@@ -25,4 +25,4 @@ resolved = "guide.md#run"
 severity = "warning"
 code = "W_DISPATCH_DEPTH"
 reference = "#run"
-chain = ["guide.md", "guide.md#run", "plan.md", "review.md", "record.md"]
+chain = ["guide.md", "guide.md#run", "plan.md", "review.md", "record.md", "publish.md", "archive.md"]

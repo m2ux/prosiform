@@ -200,7 +200,7 @@ The [worker](../../example/local-choice-groups/worker.md) of the [local-choice-g
 
 ## Contract
 
-The design states these rules in [Presets](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets), [Local choice groups](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#local-choice-groups) and [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling). These fixtures hold a build to them:
+The design states these rules in [Presets](../design.md#presets), [Local choice groups](../design.md#local-choice-groups) and [Link classification and resource handling](../design.md#link-classification-and-resource-handling). These fixtures hold a build to them:
 [`fixtures/choice-groups`](../../fixtures/choice-groups),
 [`fixtures/public-choice-examples`](../../fixtures/public-choice-examples),
 [one-alternative-in-each-group-bundles](../../fixtures/choice-groups/one-alternative-in-each-group-bundles),

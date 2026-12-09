@@ -111,6 +111,7 @@ from prosiform.dispatch import (
     DISPATCH_CYCLE,
     DISPATCH_DEPTH,
     DISPATCH_SELF,
+    LIMIT,
     TOGETHER,  # noqa: F401 - re-exported for tests that assert the set heading
 )
 from prosiform.imports import CODES as IMPORT_CODES
@@ -3415,49 +3416,54 @@ def dispatching(root: Path, names: Sequence[str]) -> None:
     written(root, names[-1], f"{DECLARED}# {names[-1]}\n\n1. Done.\n")
 
 
-def test_a_fourth_dispatch_warns_naming_the_chain(root: Path) -> None:
-    dispatching(root, ["guide.md", "a.md", "b.md", "c.md", "d.md"])
+def steps(count: int) -> list[str]:
+    """That many distinct document names, in chain order."""
+    return [f"step{at}.md" for at in range(count)]
+
+
+def test_a_dispatch_past_the_limit_warns_naming_the_chain(root: Path) -> None:
+    chain = ["guide.md", *steps(LIMIT + 1)]
+    dispatching(root, chain)
     run = invoke("-d", "json", "guide.md", cwd=root)
     assert run.status == SUCCESS
-    assert "Run [\u21c9 next](a.bundle.md)." in run.bundle
-    assert len(run.bundles) == 5
+    assert "Run [\u21c9 next](step0.bundle.md)." in run.bundle
+    assert len(run.bundles) == len(chain)
     [warning] = run.diagnostics()
     assert warning["code"] == DISPATCH_DEPTH
     assert warning["severity"] == "warning"
-    assert warning["chain"] == ["guide.md", "a.md", "b.md", "c.md", "d.md"]
+    assert warning["chain"] == chain
     assert warning["location"] == {"file": "guide.md", "line": 6, "column": 1}
     assert [(one["file"], one["line"]) for one in warning["related"]] == [
-        ("a.md", 6),
-        ("b.md", 6),
-        ("c.md", 6),
+        (one, 6) for one in chain[1:-1]
     ]
 
 
 def test_a_deferred_link_in_a_dispatched_closure_is_no_hop(root: Path) -> None:
-    dispatching(root, ["guide.md", "a.md", "b.md", "c.md"])
-    written(root, "c.md", DECLARED + "# c.md\n\n1. Later [¬ d](d.md).\n")
-    written(root, "d.md", DECLARED + "# d.md\n")
+    chain = ["guide.md", *steps(LIMIT)]
+    dispatching(root, chain)
+    written(root, chain[-1], DECLARED + "# Last\n\n1. Later [¬ beyond](beyond.md).\n")
+    written(root, "beyond.md", DECLARED + "# Beyond\n")
     run = invoke("-d", "json", "guide.md", cwd=root)
     assert run.status == SUCCESS
     assert run.diagnostics() == []
 
 
 def test_a_dispatch_a_bundled_dependency_carries_is_a_hop(root: Path) -> None:
-    dispatching(root, ["guide.md", "a.md", "b.md", "c.md"])
-    written(root, "c.md", DECLARED + "# c.md\n\n1. See [shared](shared.md).\n")
-    written(root, "shared.md", DECLARED + "# Shared\n\nRun [⇉ d](d.md).\n")
-    written(root, "d.md", DECLARED + "# d.md\n")
+    chain = ["guide.md", *steps(LIMIT)]
+    dispatching(root, chain)
+    written(root, chain[-1], DECLARED + "# Last\n\n1. See [shared](shared.md).\n")
+    written(root, "shared.md", DECLARED + "# Shared\n\nRun [⇉ beyond](beyond.md).\n")
+    written(root, "beyond.md", DECLARED + "# Beyond\n")
     run = invoke("-d", "json", "guide.md", cwd=root)
     assert [one["code"] for one in run.diagnostics()] == [DISPATCH_DEPTH]
 
 
 def test_two_links_dispatching_one_deep_target_warn_once(root: Path) -> None:
-    dispatching(root, ["a.md", "b.md", "c.md", "d.md"])
-    written(root, "d.md", DECLARED + "# d.md\n")
+    dispatching(root, steps(LIMIT + 1))
     written(
         root,
         "guide.md",
-        DECLARED + "# Guide\n\n1. Run [⇉ a](a.md).\n2. Again [⇉ a](a.md).\n",
+        DECLARED + "# Guide\n\n1. Run [⇉ a](step0.md).\n2. Again [⇉ a](step0.md).\n",
     )
     run = invoke("-d", "json", "guide.md", cwd=root)
     assert run.status == SUCCESS
@@ -3564,12 +3570,13 @@ def test_each_bundle_counts_expansion_depth_from_its_own_entry(root: Path) -> No
 
 
 def test_a_dispatch_warning_reads_as_text(root: Path) -> None:
-    dispatching(root, ["guide.md", "a.md", "b.md", "c.md", "d.md"])
+    chain = ["guide.md", *steps(LIMIT + 1)]
+    dispatching(root, chain)
     run = invoke("guide.md", cwd=root)
     assert run.status == SUCCESS
     assert run.stderr.startswith(f"{DISPATCH_DEPTH}: ")
-    assert "  chain: guide.md → a.md → b.md → c.md → d.md\n" in run.stderr
-    assert "  related: c.md:6:1: dispatches 'd.md'" in run.stderr
+    assert f"  chain: {' → '.join(chain)}\n" in run.stderr
+    assert f"  related: {chain[-2]}:6:1: dispatches '{chain[-1]}'" in run.stderr
 
 
 def test_a_link_opening_with_a_guillemet_is_bundled(root: Path) -> None:
@@ -3675,13 +3682,14 @@ def test_a_parallel_link_naming_no_markdown_under_the_root_is_refused(
 
 
 def test_a_parallel_dispatch_is_a_hop_of_a_chain(root: Path) -> None:
-    written(root, "guide.md", DECLARED + "# Guide\n\nRun [⫽ a](a.md).\n")
-    dispatching(root, ["a.md", "b.md", "c.md", "d.md"])
+    written(root, "guide.md", DECLARED + "# Guide\n\nRun [⫽ a](step0.md).\n")
+    chain = ["guide.md", *steps(LIMIT + 1)]
+    dispatching(root, chain[1:])
     run = invoke("-d", "json", "guide.md", cwd=root)
     assert run.status == SUCCESS
     [warning] = run.diagnostics()
     assert warning["code"] == DISPATCH_DEPTH
-    assert warning["chain"] == ["guide.md", "a.md", "b.md", "c.md", "d.md"]
+    assert warning["chain"] == chain
     assert warning["location"] == {"file": "guide.md", "line": 6, "column": 1}
 
 

@@ -11,11 +11,6 @@ from pathlib import Path
 
 import prose
 from documents import documents
-from pytest import CaptureFixture, MonkeyPatch
-
-PINNED = "1111111111111111111111111111111111111111"
-OTHER = "2222222222222222222222222222222222222222"
-DESIGN = "https://github.com/m2ux/prosiform/blob/{}/artifacts/planning/v1/design.md"
 
 
 def worded(count: int) -> str:
@@ -106,40 +101,6 @@ def test_a_definition_of_two_sentences_passes_and_one_of_three_fails() -> None:
 def test_a_link_in_another_cell_is_no_part_of_a_definition() -> None:
     stated = dict(prose.definitions(GLOSSARY))
     assert stated["bundle"] == "One validated document. A run produces it."
-
-
-def test_a_second_design_revision_fails_and_the_pinned_one_passes() -> None:
-    text = (
-        f"The [design]({DESIGN.format(PINNED)}#presets) states it.\n\n"
-        f"The [design]({DESIGN.format(OTHER)}) states it too.\n"
-    )
-    [failure] = prose.stray_revisions("page.md", text, PINNED)
-    assert failure == (
-        f"page.md:3 links the contract design at {OTHER}, and README.md pins {PINNED}"
-    )
-
-
-def test_a_design_link_in_a_code_span_names_no_revision() -> None:
-    text = f"The spelling `[design]({DESIGN.format(OTHER)})` is an example."
-    assert prose.stray_revisions("page.md", text, PINNED) == []
-
-
-def test_design_revision_is_checked_outside_the_docs_tree(
-    tmp_path: Path, monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]
-) -> None:
-    [fixture_index] = tree(
-        tmp_path, {"fixtures/README.md": f"[Design]({DESIGN.format(OTHER)})\n"}
-    )
-    monkeypatch.setattr("sys.argv", ["prose.py"])
-    monkeypatch.setattr(prose, "ROOT", tmp_path)
-    monkeypatch.setattr(prose, "documents", lambda: [fixture_index])
-    monkeypatch.setattr(prose, "unread", lambda: [])
-    monkeypatch.setattr(prose, "design_reference", lambda: (PINNED, "design.md"))
-
-    assert prose.main() == 1
-    assert f"fixtures/README.md:1 links the contract design at {OTHER}" in (
-        capsys.readouterr().err
-    )
 
 
 def tree(root: Path, pages: dict[str, str]) -> list[Path]:
