@@ -1,6 +1,0 @@
----
-prosiform: {}
----
-# Entry
-
-Begin.

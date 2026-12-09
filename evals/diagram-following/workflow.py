@@ -22,8 +22,8 @@ case and headed with the element's name.
 - `bundle-set/` and `authored/` hold the same workflow with its elements
   dispatching targets of their own, so an element's section names a step that
   hands another document to a sub-agent. `bundle-set/` writes the step with
-  the dispatch operator the `pf` guide states, `⇉` for one target and `⫽`
-  for a set of them, so `pf` bundles each target into a bundle of its own.
+  the dispatch operator the `pf` guide states, `⇉`, and draws a set of them
+  in its diagram, so `pf` bundles each target into a bundle of its own.
   `authored/` writes the same step with the protocol as prose and only
   ordinary links, so it publishes one bundle and the protocol an agent
   reads is the corpus's text rather than the profile's. A bundled
@@ -35,22 +35,19 @@ case and headed with the element's name.
   composes that section with a `↳` line beside the dispatch, so `pf`
   publishes the section ahead of the dispatch rather than after it. A
   briefed session receives what a bundle-set one does.
-- `fork/` holds a bundle-set form whose sets are drawn rather than marked:
-  where a bundle-set element writes a `⫽` step, the fork form's diagram leads
-  that element into a fork bar, a `⇉` node per flow, each clicked to its
-  section, and a join bar, and the element's section writes no step. Each bar
-  is unlabelled and links the form's `parallel.md`, whose sections state
-  what a fork and a join mean, and a bar is an element the walk enters, so the
-  fork form's paths name the bars. A set over rows names its input as
-  `fanned_over` reads it. A document a dispatch hands on
-  draws its own sets as such a chart in the section it is handed. A fork
-  session receives what a bundle-set one does.
 
-A set may also fan one target out over the rows of an input, one start per
-row: a bundle-set step writes its one `⫽` link `for each row of
-inputs/<file>`, and a fork form fans out where `fanned_over` reads an
-input, the edge into the fork naming what each start is given. The target's action
-names its file by `<row>`, the row that start is given.
+A set is drawn rather than written: where an element hands several
+documents on at once, the bundle-set form's diagram leads it into a fork
+bar, a `⇉` node per flow, each clicked to its section, and a join bar, and
+the element's section writes no step for them. Each bar is unlabelled and
+links the form's `parallel.md`, whose sections state what a fork and a join
+mean, and a bar is an element the walk enters, so the form's path names the
+bars where the authored form's, whose diagram draws none, does not. A
+document a dispatch hands on draws its own sets as such a chart in the
+section it is handed. A set may also fan one target out over the rows of an
+input, one start per row, where `fanned_over` reads an input: the edge into
+the fork names what each start is given, and the target's action names its
+file by `<row>`, the row that start is given.
 
 An element's section states its action, then a paragraph opening `**Next.**`
 that states its transition, and that paragraph alone differs between the
@@ -218,7 +215,6 @@ PROSE = "prose"
 LINKED_FORM = "linked"
 BUNDLE_SET_FORM = "bundle-set"
 BRIEFED_FORM = "briefed"
-FORK_FORM = "fork"
 AUTHORED_FORM = "authored"
 BOOTSTRAP = "bootstrap"
 FORMS = (
@@ -227,7 +223,6 @@ FORMS = (
     LINKED_FORM,
     BUNDLE_SET_FORM,
     BRIEFED_FORM,
-    FORK_FORM,
     AUTHORED_FORM,
     BOOTSTRAP,
 )
@@ -242,16 +237,16 @@ FORM_DIR = {form: form for form in FORMS} | {BOOTSTRAP: BOOTSTRAP_DIR}
 
 A bootstrap form's tree is its skill, which carries the documents it names.
 """
-MARKED_FORMS = (BUNDLE_SET_FORM, BRIEFED_FORM, FORK_FORM, BOOTSTRAP)
+MARKED_FORMS = (BUNDLE_SET_FORM, BRIEFED_FORM, BOOTSTRAP)
 """The forms whose dispatch steps are written as marked links and no prose.
 
 A bootstrap skill's documents are the ones its bundle carries, so a
-step states its dispatch by its marks in each. A fork form draws each set
-as a chart whose flows are `⇉` nodes.
+step states its dispatch by its marks in each, and each set is drawn as a
+chart whose flows are `⇉` nodes.
 """
-SHELL_FORMS = (BUNDLE_SET_FORM, BRIEFED_FORM, FORK_FORM, BOOTSTRAP)
+SHELL_FORMS = (BUNDLE_SET_FORM, BRIEFED_FORM, BOOTSTRAP)
 """The forms whose session is given the build under test as `pf` and a shell."""
-SOURCE_FORMS = (BUNDLE_SET_FORM, BRIEFED_FORM, FORK_FORM)
+SOURCE_FORMS = (BUNDLE_SET_FORM, BRIEFED_FORM)
 """The forms whose session receives its sources beside the bundle set `pf` bundles.
 
 A `↳` line such a bundle carries names its target from the directory `pf`
@@ -288,7 +283,6 @@ TRANSITION = {
     LINKED_FORM: LINKED_FORM,
     BUNDLE_SET_FORM: DIAGRAM,
     BRIEFED_FORM: DIAGRAM,
-    FORK_FORM: DIAGRAM,
     AUTHORED_FORM: DIAGRAM,
     BOOTSTRAP: DIAGRAM,
 }
@@ -313,7 +307,6 @@ SKILL_ENTRY = "SKILL.md"
 STEP_LIMIT = 100
 
 DISPATCH_OPERATOR = "⇉"
-PARALLEL_OPERATOR = "⫽"
 RETURNED_DONE = "done"
 RETURNED_QUESTION = "question"
 RETURNED = (RETURNED_DONE, RETURNED_QUESTION)
@@ -330,7 +323,7 @@ SHAPE = re.compile(
 """A node's name and its shape.
 
 A diamond is a decision, a rectangle an element, a rounded node a marker, and a
-fork or join bar an element the fork form opens and closes a set at, so the
+fork or join bar an element a set opens and closes at, so the
 shape alone states which kind a node is.
 """
 ROUND = 1
@@ -349,7 +342,7 @@ LABEL = r"take the transition labelled `([^`]+)`"
 GO_TO = r"go to \[(\w+)\]\([^)]+\)"
 LINKED = r"take the transition \[([^\]]+)\]\(([^)]+)\) names"
 LINK_TARGET = re.compile(
-    rf"\[(?:{DISPATCH_OPERATOR}|{PARALLEL_OPERATOR})?\s*([^\]]+)\]"
+    rf"\[(?:{DISPATCH_OPERATOR})?\s*([^\]]+)\]"
     r"\(([^)#]*)(?:#([^)]*))?\)"
 )
 """One link a step writes, with its text, document and heading.
@@ -358,8 +351,8 @@ The link's text may open with a dispatch operator, which the bundle-set form
 writes and the authored form does not, so both forms' steps read alike.
 """
 LINKS = r"((?:\[[^\]]*\]\([^)]*\))(?:\s+and\s+\[[^\]]*\]\([^)]*\))*)\."
-"""One step's links, joined by `and` where a set states several."""
-OPERATOR_LINK_SRC = rf"\[(?:{DISPATCH_OPERATOR}|{PARALLEL_OPERATOR}) [^\]]*\]\("
+"""One step's links, joined by `and` where an authored set names several."""
+OPERATOR_LINK_SRC = rf"\[{DISPATCH_OPERATOR} [^\]]*\]\("
 """A link of a bundle-set step that states its operator."""
 BUNDLE_SET_STEP = re.compile(rf"^\d+\. .*(?:{OPERATOR_LINK_SRC})")
 """A bundle-set step: a numbered step whose links carry the operator it dispatches by.
@@ -369,17 +362,17 @@ link carries and the protocol `pf` publishes from it are the statement. A
 step may carry instruction beyond its links; what it may not do is say what
 the operator says.
 """
-OPERATOR_LINK = re.compile(rf"\[({DISPATCH_OPERATOR}|{PARALLEL_OPERATOR}) [^\]]*\]\(")
+OPERATOR_LINK = re.compile(rf"\[({DISPATCH_OPERATOR}) [^\]]*\]\(")
 """Every link of a bundle-set step that states its operator, with the operator."""
 RESTATES = ("sub-agent", "together", "from the question it returned")
 """The words a bundle-set step may not use, since its protocol states them.
 
 The `Dispatch` protocol says a dispatched run returns each question
 unanswered, that the dispatching session puts it to the user and dispatches
-again with the answers, and the `Parallel dispatch` protocol says how a
-set's questions are answered together. A step repeating any of that is a
-second statement of it, and a step carrying both a mark and a sentence is
-the ambiguity the two forms are meant to isolate.
+again with the answers, and `parallel.md` says how a fork's branches start
+and gather. A step repeating any of that is a second statement of it, and a
+step carrying both a mark and a sentence is the ambiguity the two forms are
+meant to isolate.
 """
 
 
@@ -394,12 +387,10 @@ def restated(line: str) -> str:
     return next((word for word in RESTATES if word in line), "")
 
 
-PER_ROW = re.compile(r"for each row of `inputs/([^`]+)`")
-"""A bundle-set step's statement that its one `⫽` target starts once per row."""
 ROWS_LINE = re.compile(
     r"^Read the rows of `inputs/([^`]+)`, one a line\.$", re.MULTILINE
 )
-"""A fork form element's statement of the rows the set after it fans out over."""
+"""An element's statement of the rows the set after it fans out over."""
 CHART_NODE = r'(\w+)(?:@\{\s*shape:\s*(\w+)\s*\}|\["?([^"\]]*)"?\])?'
 CHART_EDGE = re.compile(
     rf"^\s*{CHART_NODE}\s*-->\s*(?:\|([^|]*)\|\s*)?{CHART_NODE}\s*$"
@@ -412,6 +403,8 @@ NAME = re.compile(r"^\w+(?: \w+){0,2}$")
 ROW = "<row>"
 """The row a start fanned out over an input is given, as its action names it."""
 MERMAID_OPEN = "```mermaid"
+FORK_BAR = re.compile(r"@\{\s*shape:\s*fork\s*\}")
+"""What makes a section's Mermaid block a set's chart: a fork bar it draws."""
 PARALLEL_DOCUMENT = "parallel.md"
 PARALLEL_TEXT = (
     "---\nprosiform: {}\n---\n# Parallel\n\n## Fork\n\n"
@@ -419,7 +412,7 @@ PARALLEL_TEXT = (
     " edge carries. A failure cancels nothing.\n\n## Join\n\n"
     "Go on once every branch reaching the join has answered.\n"
 )
-"""The document a fork form ships at its root, which its fork and join bars link."""
+"""The document a form drawing a set ships at its root, which its bars link."""
 
 STEP_ONE = re.compile(rf"^\d+\. Hand the .+? to a sub-agent: {LINKS}")
 STEP_SET = re.compile(rf"^\d+\. Hand the .+? to sub-agents of their own: {LINKS}")
@@ -428,7 +421,7 @@ STEP_SET = re.compile(rf"^\d+\. Hand the .+? to sub-agents of their own: {LINKS}
 The authored form has no operator and no published protocol, so its prose is
 the whole statement of what a sub-agent follows and how a returned question
 is relayed."""
-OPERATOR = re.compile(rf"^\[({DISPATCH_OPERATOR}|{PARALLEL_OPERATOR}) ")
+OPERATOR = re.compile(rf"^\[({DISPATCH_OPERATOR}) ")
 """The operator a link's text opens with, where it opens with one."""
 RULE_STATEMENT = re.compile(r"^The transition into `(\w+)` applies\.$", re.MULTILINE)
 _DIAGRAM_DECISION = re.compile(rf"^If (.+), {LABEL}\. Otherwise, {LABEL}\.$")
@@ -841,10 +834,10 @@ class Scenario:
     runs: tuple[StatedRun, ...] = ()
     answers: str = ""
     paths: dict[str, tuple[str, ...]] = field(default_factory=dict)
-    """The path of each form whose diagram draws elements the others do not.
+    """The path of each form whose diagram draws other elements than `path`'s.
 
-    The fork form's diagram adds its bars, which a correct run enters, so its
-    path names them where `path` does not.
+    A bundle-set diagram draws its sets' bars, which a correct run enters, and
+    the authored form's draws none, so its path names them nowhere.
     """
 
     def path_of(self, form: str) -> tuple[str, ...]:
@@ -877,7 +870,7 @@ class Workflow:
     """The warning codes `pf` reports bundling this workflow, as it declares them."""
 
     drawn: dict[str, Diagram] = field(default_factory=dict)
-    """The diagram of each form whose entry draws one of its own: the fork form's."""
+    """The diagram of each form whose entry draws its own: the authored form's."""
 
     def diagram_of(self, form: str) -> Diagram:
         """The diagram one form's entry draws."""
@@ -886,7 +879,7 @@ class Workflow:
     def action_of(self, element: str) -> tuple[str, str] | None:
         """A walked element's action, or nothing for an element no section states.
 
-        A fork form's bars are elements with no section of their own.
+        A set's bars are elements with no section of their own.
         """
         section = self.walked.get(element)
         return None if section is None else section.action
@@ -959,7 +952,7 @@ def mermaid_text(text: str, named: str = "the bundle") -> str:
 def entry_diagram(bundle_text: str) -> str:
     """The diagram a bundle opens its workflow with: its first Mermaid block.
 
-    A later block is a chart an element's section draws, as a fork form's sets.
+    A later block is a chart a section draws, as a dispatched document's sets.
     """
     blocks: list[str] = [
         body for kind, body in FENCE.findall(bundle_text) if kind == "mermaid"
@@ -1422,7 +1415,7 @@ def read_workflow(directory: Path) -> Workflow:
         warnings=read_warnings(directory / SCENARIOS),
         drawn={
             form: read_diagram(directory / form / ENTRY)
-            for form in (FORK_FORM,)
+            for form in (AUTHORED_FORM,)
             if (directory / form / ENTRY).is_file()
         },
     )
@@ -1917,7 +1910,7 @@ def section_body(directory: Path, document: str, heading: str) -> str:
 def step_units(body: str) -> list[str]:
     """A section's lines in order, each Mermaid chart gathered as one unit.
 
-    A fork form draws a step as a chart, which spans lines, so a step is a
+    A dispatched document draws a set as a chart, which spans lines, so a step is a
     line or a whole chart.
     """
     units: list[str] = []
@@ -1989,11 +1982,9 @@ def drawn_steps(
     Each step is that its targets form a set, its targets as name, document
     and heading, and the input it fans out over, or nothing. `directory` and
     `body` are the document drawing the chart, from which its links resolve.
-    A chart writing `⫽`, a word its protocol states, a label stating more than
-    a name, or a node linking nothing is a fault.
+    A chart writing a word its protocol states, a label stating more than a
+    name, or a node linking nothing is a fault.
     """
-    if PARALLEL_OPERATOR in chart:
-        raise CorpusError(f"a fork chart writes {PARALLEL_OPERATOR}: {chart!r}")
     if stated := restated(chart):
         raise CorpusError(f"a fork chart states {stated!r}: {chart!r}")
     shapes: dict[str, str] = {}
@@ -2148,8 +2139,8 @@ def dispatched(
 
     A bundle-set step is read from its operators alone: its links are the
     statement, so a sentence beside them states the dispatch a second time
-    and is a fault. A fork form draws each set as a chart `drawn_steps`
-    reads, and writes no `⫽`. An authored step is read from its prose, which
+    and is a fault. A document a dispatch hands on draws its sets as a chart
+    `drawn_steps` reads. An authored step is read from its prose, which
     is the form's only statement of the dispatch.
 
     A set fanning one target out over an input's rows starts it once per row
@@ -2159,7 +2150,7 @@ def dispatched(
     stepped: list[tuple[bool, list[tuple[str, str, str]], str, str]] = []
     for unit in step_units(body):
         if unit.startswith(MERMAID_OPEN):
-            if form == FORK_FORM:
+            if form in MARKED_FORMS and FORK_BAR.search(unit):
                 stepped += [
                     (together, named, rows, unit)
                     for together, named, rows in drawn_steps(
@@ -2185,11 +2176,8 @@ def dispatched(
                     f"a bundle-set step states {stated!r}, which its protocol states,"
                     f" rather than its operators alone: {line!r}"
                 )
-            together = PARALLEL_OPERATOR in marks
-            if together and form == FORK_FORM:
-                raise CorpusError(f"a fork step writes {PARALLEL_OPERATOR}: {line!r}")
-            per_row = PER_ROW.search(line)
-            rows = per_row.group(1) if together and per_row is not None else ""
+            together = False
+            rows = ""
         else:
             found = STEP_ONE.match(line) or STEP_SET.match(line)
             if found is None:
@@ -2449,15 +2437,13 @@ def inputs_read(workflow: Workflow, form: str) -> set[str]:
 def row_inputs(workflow: Workflow, form: str) -> set[str]:
     """The inputs a form's sets fan a target out over, in any document.
 
-    A bundle-set step names its input as `PER_ROW` reads; a fork form's is
-    the one `fanned_over` reads.
+    Each is the one `fanned_over` reads for a fork.
     """
     if form not in workflow.forms:
         return set()
     found: set[str] = set()
     for path in sorted(workflow.form(form).rglob("*.md")):
-        text = authored(path)
-        found |= set(PER_ROW.findall(text)) | set(ROWS_LINE.findall(text))
+        found |= set(ROWS_LINE.findall(authored(path)))
     return found
 
 

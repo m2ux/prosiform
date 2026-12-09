@@ -41,7 +41,6 @@ from workflow import (
     BRIEFED_FORM,
     BUNDLE_SET_FORM,
     DIAGRAM,
-    FORK_FORM,
     LINKED_FORM,
     Scenario,
     StatedRun,
@@ -103,7 +102,7 @@ def workspace(
     (tmp_path / TRACE).write_text(log)
     (tmp_path / ACTIONS).mkdir(exist_ok=True)
     for element in set(trace) & workflow.diagram.elements:
-        action = workflow.walked[element].action
+        action = workflow.action_of(element)
         if action is None:
             continue
         name, value = action
@@ -1786,20 +1785,20 @@ def test_each_agent_pick_scenario_passes_by_either_path_and_names_it(
 @pytest.mark.parametrize(
     ("reads", "failure"), [([], None), (["./parallel.md"], Failure.READ_SOURCE)]
 )
-def test_a_fork_session_is_held_to_its_own_forms_sources(
+def test_a_session_is_held_to_its_own_forms_sources(
     tmp_path: Path, reads: list[str], failure: Failure | None
 ) -> None:
-    """A fork session reading `parallel.md`, only its form's, reads a source."""
+    """A session reading `parallel.md`, a document of its form, reads a source."""
     workflow = CORPUS["dispatch-set"]
     item = scenario("dispatch-set", "parallel-set")
-    held = workspace(tmp_path, workflow, list(item.path_of(FORK_FORM)))
+    held = workspace(tmp_path, workflow, list(item.path_of(BUNDLE_SET_FORM)))
     done_by_sub_agents(held, item)
     (held / SUBAGENTS).write_text(
         json.dumps(
             {"reads": reads, "starts": [start.record() for start in starts_of(item)]}
         )
     )
-    assert score(workflow, item, held, FORK_FORM).failure == failure
+    assert score(workflow, item, held, BUNDLE_SET_FORM).failure == failure
 
 
 def test_a_scenario_stating_no_pick_names_no_path(tmp_path: Path) -> None:

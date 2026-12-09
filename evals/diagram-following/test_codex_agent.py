@@ -19,7 +19,7 @@ from codex_agent import (
     summarize,
 )
 from harness import Codex
-from run import BOOTSTRAP_SET, DEFAULT_FORMS, matrix, prepare
+from run import BOOTSTRAP_SET, FORMS, matrix, prepare
 from score import names
 from workflow import (
     SOURCE_DIR,
@@ -526,11 +526,7 @@ def test_codex_bootstrap_material_uses_its_native_skill_root(tmp_path: Path) -> 
     assert not (tmp_path / ".claude").exists()
     assert not (tmp_path / "bin/pf").exists()
     assert (
-        len(
-            matrix(
-                baseline_workflows(), ["gpt-6.1-sol"], list(DEFAULT_FORMS), 1, Codex()
-            )
-        )
+        len(matrix(baseline_workflows(), ["gpt-6.1-sol"], list(FORMS), 1, Codex()))
         == 76
     )
 

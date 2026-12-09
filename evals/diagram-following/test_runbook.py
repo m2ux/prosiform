@@ -16,11 +16,11 @@ import pytest
 from harness import HARNESSES
 from report import BASELINE, DISPOSITION_NAMES
 from run import (
-    DEFAULT_FORMS,
     DEFAULT_HARNESS,
     DEFAULT_MODELS,
     DEFAULT_REPETITIONS,
     DEFAULT_SESSION_BUDGET,
+    FORMS,
     matrix,
     options,
 )
@@ -135,7 +135,7 @@ def test_the_token_budget_covers_the_default_matrix_at_that_cap() -> None:
         matrix(
             list(baseline_workflows()),
             list(DEFAULT_MODELS),
-            list(DEFAULT_FORMS),
+            list(FORMS),
             1,
             HARNESSES[DEFAULT_HARNESS],
         )
