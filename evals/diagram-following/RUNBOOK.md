@@ -246,23 +246,23 @@ make eval-diagrams HARNESS=opencode ARGS='--models openrouter/deepseek/deepseek-
 
 ## Fork-Dispatch Run
 
-The `dispatch-set`, `dispatch-beside`, `dispatch-depth` and `dispatch-per-value` scenarios in their `bundle-set` and `fork` forms, run by [#978](https://github.com/m2ux/prosiform/issues/978). The two forms differ only in how a set is stated: a `⫽` link in `bundle-set`, a chart of a fork bar, `⇉` flows and a join bar in `fork`, as the [fork scenarios](README.md#fork-scenarios) state. Each form's pass rate and its `sequential_set` count say whether an agent starts a set's members together from the chart alone. `dispatch-depth`'s `three-hop-chain` and `three-hop-question` write no set, so their two forms are alike and their cells are the run's control. The run is made against the released `pf` 0.43.0, and its result gates [#976](https://github.com/m2ux/prosiform/issues/976)'s retirement of `⫽`. The run holds the [stop rules](#stop-rules), and each failing session takes its disposition from the [triage rubric](#triage-rubric) before anything is committed.
+The `dispatch-set`, `dispatch-beside` and `dispatch-per-value` scenarios in their `bundle-set` and `fork` forms, run by [#978](https://github.com/m2ux/prosiform/issues/978), each session given its bundle set alone with `--bundles-only`. The two forms differ only in how a set is stated: a `⫽` link in `bundle-set`, a chart of a fork bar, `⇉` flows and a join bar in `fork`, as the [fork scenarios](README.md#fork-scenarios) state. Each form's pass rate and its `sequential_set` count say whether an agent starts a set's members together from the chart alone. `dispatch-depth` is left out until [#979](https://github.com/m2ux/prosiform/issues/979), the second-hop hand-over its shakedown sessions failed on, is settled. The run is made against the released `pf` 0.43.0, and its result gates [#976](https://github.com/m2ux/prosiform/issues/976)'s retirement of `⫽`. The run holds the [stop rules](#stop-rules), and each failing session takes its disposition from the [triage rubric](#triage-rubric) before anything is committed.
 
 | Item | Value |
 | --- | --- |
 | Harness | `claude` |
 | Model | `claude-haiku-5-5`, named by the user on 2026-12-09. |
-| Workflows | `dispatch-set,dispatch-beside,dispatch-depth,dispatch-per-value` |
-| Forms | `bundle-set,fork` |
+| Workflows | `dispatch-set,dispatch-beside,dispatch-per-value` |
+| Forms | `bundle-set,fork`, each session given its bundle set alone with `--bundles-only`. |
 | Repetitions | 5 |
-| Sessions | 60: six scenarios, two forms, five repetitions. |
+| Sessions | 30: three scenarios, two forms, five repetitions. |
 | Session cap | 750 000 tokens: the shakedown's largest session, 370 423 tokens, doubled and rounded up to the next 10 000. |
-| Token budget | 45 000 000 tokens: 60 times the session cap. |
-| Cost cap | USD 2: 60 times the shakedown's mean session cost of USD 0.011326, doubled and rounded up to the next dollar; the user approves it before the run. |
+| Token budget | 22 500 000 tokens: 30 times the session cap. |
+| Cost cap | USD 1: 30 times the shakedown's mean session cost of USD 0.011326, doubled and rounded up to the next dollar, approved by the user on 2026-12-09. |
 | Committed | `report.json` as `evals/diagram-following/fork-dispatch.json`, with its `dispositions.json` read into it, and its `report.md` as `evals/diagram-following/fork-dispatch.md`; each form's pass rate and failure classes, and the run's measured cost, in the README. |
 
 ```bash
-make eval-diagrams HARNESS=claude ARGS='--models claude-haiku-5-5 --workflows dispatch-set,dispatch-beside,dispatch-depth,dispatch-per-value --forms bundle-set,fork --repetitions 5 --session-budget-tokens 750000 --budget-tokens 45000000 --run-id fork-dispatch'
+make eval-diagrams HARNESS=claude ARGS='--models claude-haiku-5-5 --workflows dispatch-set,dispatch-beside,dispatch-per-value --forms bundle-set,fork --repetitions 5 --session-budget-tokens 750000 --budget-tokens 22500000 --run-id fork-dispatch --bundles-only'
 ```
 
 ### Shakedown
