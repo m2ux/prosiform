@@ -42,7 +42,7 @@ sources:
     use: "content"
 bundles:
   - file: "entry.bundle.md"
-    sha256: "d243f412a59040ceae167c009b8e3ef53b3f0746dd9ff85db24d73cbb66b475c"
+    sha256: "3f9f676ca1e36b77579873c8fc70d904fb7db236f289e0ad2fbde1e0b561d0cd"
     role: "entry"
     document: "entry.md"
     selected: []
@@ -74,7 +74,7 @@ bundles:
             states: "The component is beta."
             bundle: "review-beta.bundle.md"
   - file: "worker-alpha.bundle.md"
-    sha256: "e0ef5e2498e1713a2b5736a5bacfc51183200fa4ef8c8e402db4fb59bb5dcf00"
+    sha256: "21babb0f11539609da570941475eb2f7ae401b203f89943420880f3fe5e649b5"
     role: "dispatched"
     document: "worker.md"
     selected: ["alpha"]
@@ -97,7 +97,7 @@ bundles:
         preset: "alpha"
         scope: "document"
   - file: "worker-beta.bundle.md"
-    sha256: "4bb1301d36e50f693e54ee1fd14253547dbb8ac47586721064623a18c3050278"
+    sha256: "1a7b5dfe12f024499c915b24dbaeebd496d4093536f816a07c15b1d1d5d7b198"
     role: "dispatched"
     document: "worker.md"
     selected: ["beta"]
@@ -120,7 +120,7 @@ bundles:
         preset: "beta"
         scope: "document"
   - file: "review-alpha.bundle.md"
-    sha256: "ec97012387cb80671e1b43d4b28cc2fbeafa68fb002e3f4fbf158f4862d077d9"
+    sha256: "f00745e2b53a9fea926f000d08a8d4eacb2ed5a93a0084f31982209ec3e036eb"
     role: "dispatched"
     document: "review.md"
     selected: ["alpha"]
@@ -143,7 +143,7 @@ bundles:
         preset: "alpha"
         scope: "document"
   - file: "review-beta.bundle.md"
-    sha256: "b6465d65d135c20f458a1e0fd888140ea0532b446c3959bc3bb541fbc6703775"
+    sha256: "051e90339d7438166249e56c5088bc48d7fd9a0ce4ac28e20ac5f0e05582abc5"
     role: "dispatched"
     document: "review.md"
     selected: ["beta"]

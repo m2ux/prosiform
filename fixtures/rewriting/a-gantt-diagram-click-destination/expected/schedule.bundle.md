@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Schedule](#schedule) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Schedule section next.
 
 # Schedule
 

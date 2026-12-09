@@ -110,7 +110,7 @@ from prosiform.source import declaration
 from prosiform.tags import picks
 
 BUNDLED_HEADING = re.compile(r"^#+ (\w+)$", re.MULTILINE)
-RUN_PF = "Run `pf`, then follow the guidance it prints."
+RUN_PF = "Run `pf` with no arguments, then follow the guidance it prints."
 """The instruction `pf` writes under every bundle's `§ Instructions` heading."""
 INSTRUCTIONS = "# § Instructions"
 
@@ -1477,7 +1477,8 @@ def test_a_hop_missing_from_a_deep_trace_is_a_fault(tmp_path: Path) -> None:
         tmp_path,
         "dispatch-depth",
         "scenarios.toml",
-        '[[scenario.trace]]\ndispatch = "line/tally#count"\n',
+        '[[scenario.trace]]\ndispatch = "line/tally#count"\n'
+        'action = { file = "tally.txt", value = "counted" }\n',
         "",
     )
     faults = [

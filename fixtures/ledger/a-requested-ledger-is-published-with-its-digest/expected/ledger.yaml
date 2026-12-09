@@ -24,7 +24,7 @@ sources:
     use: "content"
 bundles:
   - file: "entry-beta.bundle.md"
-    sha256: "05c2e09249e67fa4311ba5264f87332d139b014390d9b95b99087238d7cfe4b4"
+    sha256: "59d2c155d2a02ea004160f89cb13beb60c5d5495370466a959885b483d213bfb"
     role: "entry"
     document: "entry.md"
     selected: ["beta"]

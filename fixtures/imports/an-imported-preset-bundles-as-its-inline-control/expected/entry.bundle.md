@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Run Review](#run-review) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Run Review section next.
 
 # Run Review
 

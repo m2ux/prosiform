@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [New](#new) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the New section next.
 
 # New
 

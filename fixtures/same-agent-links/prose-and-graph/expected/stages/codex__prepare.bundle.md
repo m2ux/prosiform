@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Stages/Codex](#stagescodex) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Stages/Codex section next.
 
 # Stages/Codex
 

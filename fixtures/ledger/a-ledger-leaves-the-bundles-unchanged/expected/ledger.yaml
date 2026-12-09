@@ -35,7 +35,7 @@ sources:
     use: "content"
 bundles:
   - file: "entry.bundle.md"
-    sha256: "609a17884dedfc5d077890f0846885ce486739da9878d9492cb36695baef8a5b"
+    sha256: "8f0449630de115062b8c9d16242ba3c89542b9b0471276e5820473f86da488a5"
     role: "entry"
     document: "entry.md"
     selected: []
@@ -51,7 +51,7 @@ bundles:
         model: "gpt-6.1-sol"
         bundle: "worker-alpha+small.bundle.md"
   - file: "worker-alpha+small.bundle.md"
-    sha256: "33d3c874d0d8e93b281c2cf5b76a34326d6f82fb5295f7fb50def3d5619ecb6d"
+    sha256: "4f85965d135b921a9f7a0001677ac282168d07430359479eca524939ed0b1cc4"
     role: "dispatched"
     document: "worker.md"
     selected: ["alpha", "small"]

@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Direct](#direct) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Direct section next.
 
 # Direct
 

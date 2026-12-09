@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Architecture Overview](#architecture-overview) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Architecture Overview section next.
 
 # Architecture Overview
 

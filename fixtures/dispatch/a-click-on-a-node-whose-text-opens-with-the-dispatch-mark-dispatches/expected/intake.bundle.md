@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Intake](#intake) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Intake section next.
 
 # Intake
 

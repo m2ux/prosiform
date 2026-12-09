@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Stage](#stage) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Stage section next.
 
 # Stage
 

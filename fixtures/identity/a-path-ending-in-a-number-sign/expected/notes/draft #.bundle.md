@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Notes/Draft #](#notesdraft-) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Notes/Draft \# section next.
 
 # Notes/Draft \#
 

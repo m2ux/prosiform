@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Work Kind](#work-kind) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Work Kind section next.
 
 # Work Kind
 

@@ -5,5 +5,6 @@ prosiform: {}
 
 ## Join
 
-1. Join the two halves.
-2. [⇉ seal](seal.md#seal).
+Write `actions/join.txt` containing `joined`.
+
+1. [⇉ seal](seal.md#seal).

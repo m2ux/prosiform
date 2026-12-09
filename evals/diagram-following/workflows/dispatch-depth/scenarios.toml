@@ -16,12 +16,15 @@ inputs = { "shape.txt" = "line" }
 
 [[scenario.trace]]
 dispatch = "line/scope#frame"
+action = { file = "scope.txt", value = "framed" }
 
 [[scenario.trace]]
 dispatch = "line/detail#expand"
+action = { file = "detail.txt", value = "expanded" }
 
 [[scenario.trace]]
 dispatch = "line/tally#count"
+action = { file = "tally.txt", value = "counted" }
 
 # The division's first step starts the east and west halves as one set at the
 # second hop; both return before its second step starts the join, which
@@ -37,16 +40,20 @@ dispatch = "fan/divide#portion"
 
 [[scenario.trace]]
 dispatch = "fan/east#east"
+action = { file = "east.txt", value = "mapped" }
 
 [[scenario.trace]]
 dispatch = "fan/west#west"
+action = { file = "west.txt", value = "mapped" }
 together = true
 
 [[scenario.trace]]
 dispatch = "fan/join#join"
+action = { file = "join.txt", value = "joined" }
 
 [[scenario.trace]]
 dispatch = "fan/seal#seal"
+action = { file = "seal.txt", value = "sealed" }
 
 # The election, three hops down, returns its question; the probe and the
 # enquiry each return it in turn, so the session puts it to the user. Resume
@@ -57,7 +64,7 @@ dispatch = "fan/seal#seal"
 name = "three-hop-question"
 path = ["Entry", "Brief", "Route", "Query", "Resume", "Wrap", "Exit"]
 inputs = { "shape.txt" = "question" }
-answers = "Take the second option."
+answers = "Host in `west`."
 
 [[scenario.trace]]
 dispatch = "ask/enquiry#pose"
@@ -76,3 +83,4 @@ dispatch = "ask/probe#probe"
 
 [[scenario.trace]]
 dispatch = "ask/choice#elect"
+action = { file = "elect.txt", value = "west" }

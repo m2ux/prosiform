@@ -70,8 +70,8 @@ SOURCE = (
 )
 BUNDLE = (
     "# \u00a7 Instructions\n\n"
-    "Run `pf`, then follow the guidance it prints. "
-    "Follow [Guide](#guide) next.\n\n"
+    "Run `pf` with no arguments, then follow the guidance it prints. "
+    "Follow the Guide section next.\n\n"
     "# Guide\n\nThe installed command bundles this document.\n"
 )
 

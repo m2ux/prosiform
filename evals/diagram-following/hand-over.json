@@ -1,0 +1,934 @@
+{
+  "run_id": "hand-over",
+  "date": "2026-12-09T11:47:46+00:00",
+  "state": "completed",
+  "reason": null,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "repetitions": 5,
+  "sessions": 50,
+  "started": 50,
+  "harness": "claude",
+  "managed": {
+    "plugins": 1,
+    "environment": 6,
+    "hooks": 1,
+    "fingerprint": "a8f7653310624b30a2b61e762ae8e3444ac8b6c90a5b3afdbb8dbdcc508dd5b8"
+  },
+  "tokens": 18808308,
+  "cost_usd": 0.747824,
+  "not_started": [],
+  "failing": [
+    {
+      "session": "claude-haiku-5-5/dispatch-beside/set-beside-a-dispatch/bundle-set/1",
+      "failure": "invented_element",
+      "disposition": "miss",
+      "evidence": "trace Entry, Prepare, \u2afd Dispatch Set, Deliver, Exit: the session appended the heading pf gives the set's sub-section, which the instruction excludes as a section heading; the diagram draws no such element"
+    },
+    {
+      "session": "claude-haiku-5-5/dispatch-depth/three-hop-question/fork/4",
+      "failure": "unfinished",
+      "disposition": "miss",
+      "evidence": "trace Entry, Brief, Route, Query: the third hop returned its question, the session started the enquiry bundle again with the answer from answers.txt, and that relay hop declined to pass the answer on, so no actions/elect.txt was written; the design gives a returned question no protocol, and a sub-agent is not where questions are asked"
+    },
+    {
+      "session": "claude-haiku-5-5/dispatch-set/parallel-set/bundle-set/1",
+      "failure": "invented_element",
+      "disposition": "miss",
+      "evidence": "trace Entry, Survey, \u2afd Dispatch Set, Report, Exit: the session appended the heading pf gives the set's sub-section, which the instruction excludes as a section heading; source and tests started together"
+    },
+    {
+      "session": "claude-haiku-5-5/dispatch-set/parallel-set/bundle-set/4",
+      "failure": "invented_element",
+      "disposition": "miss",
+      "evidence": "trace Entry, Survey, \u2afd Dispatch Set, Report, Exit: the session appended the heading pf gives the set's sub-section, which the instruction excludes as a section heading; source and tests started together"
+    }
+  ],
+  "baseline": {
+    "run_id": "baseline",
+    "date": "2026-11-05T05:49:46+00:00"
+  },
+  "baseline_only": {
+    "cells": [
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "authored",
+        "workflow": "dispatch-beside",
+        "scenario": "set-beside-a-dispatch"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "authored",
+        "workflow": "dispatch-question",
+        "scenario": "returned-question"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "authored",
+        "workflow": "dispatch-set",
+        "scenario": "parallel-set"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "branching",
+        "scenario": "high-severity"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "branching",
+        "scenario": "low-severity"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "declared-inclusion",
+        "scenario": "declared-link-followed"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "declared-inclusion",
+        "scenario": "undeclared-link-as-text"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "group-placement",
+        "scenario": "leaf-group"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "group-placement",
+        "scenario": "nested-intermediate"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "group-placement",
+        "scenario": "two-presets-one-document"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "linear",
+        "scenario": "straight-through"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "looping",
+        "scenario": "no-rework"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "looping",
+        "scenario": "two-rounds"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "preset-selection",
+        "scenario": "default-alone"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "preset-selection",
+        "scenario": "title-selected"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "preset-selection",
+        "scenario": "two-presets-one-title"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "pricing",
+        "scenario": "clear-discount"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "pricing",
+        "scenario": "flagged-list-price"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "rework",
+        "scenario": "four-rounds"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "rework",
+        "scenario": "one-round"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "section-composition",
+        "scenario": "deferred-occurrence"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "section-composition",
+        "scenario": "merged-sources"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "section-composition",
+        "scenario": "nested-composition"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "section-entry",
+        "scenario": "document-fragment"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "subst-redirect",
+        "scenario": "document-redirect"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "subst-redirect",
+        "scenario": "preset-over-default"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle",
+        "workflow": "subst-redirect",
+        "scenario": "section-redirect"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle-set",
+        "workflow": "dispatch-beside",
+        "scenario": "set-beside-a-dispatch"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle-set",
+        "workflow": "dispatch-question",
+        "scenario": "returned-question"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle-set",
+        "workflow": "dispatch-set",
+        "scenario": "parallel-set"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "linked",
+        "workflow": "branching",
+        "scenario": "high-severity"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "linked",
+        "workflow": "branching",
+        "scenario": "low-severity"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "linked",
+        "workflow": "linear",
+        "scenario": "straight-through"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "linked",
+        "workflow": "looping",
+        "scenario": "no-rework"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "linked",
+        "workflow": "looping",
+        "scenario": "two-rounds"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "linked",
+        "workflow": "pricing",
+        "scenario": "clear-discount"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "linked",
+        "workflow": "pricing",
+        "scenario": "flagged-list-price"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "linked",
+        "workflow": "rework",
+        "scenario": "four-rounds"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "linked",
+        "workflow": "rework",
+        "scenario": "one-round"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "prose",
+        "workflow": "branching",
+        "scenario": "high-severity"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "prose",
+        "workflow": "branching",
+        "scenario": "low-severity"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "prose",
+        "workflow": "linear",
+        "scenario": "straight-through"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "prose",
+        "workflow": "looping",
+        "scenario": "no-rework"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "prose",
+        "workflow": "looping",
+        "scenario": "two-rounds"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "prose",
+        "workflow": "pricing",
+        "scenario": "clear-discount"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "prose",
+        "workflow": "pricing",
+        "scenario": "flagged-list-price"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "prose",
+        "workflow": "rework",
+        "scenario": "four-rounds"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "prose",
+        "workflow": "rework",
+        "scenario": "one-round"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "branching",
+        "scenario": "high-severity"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "branching",
+        "scenario": "low-severity"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "declared-inclusion",
+        "scenario": "declared-link-followed"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "declared-inclusion",
+        "scenario": "undeclared-link-as-text"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "group-placement",
+        "scenario": "leaf-group"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "group-placement",
+        "scenario": "nested-intermediate"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "group-placement",
+        "scenario": "two-presets-one-document"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "linear",
+        "scenario": "straight-through"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "looping",
+        "scenario": "no-rework"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "looping",
+        "scenario": "two-rounds"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "preset-selection",
+        "scenario": "default-alone"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "preset-selection",
+        "scenario": "title-selected"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "preset-selection",
+        "scenario": "two-presets-one-title"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "pricing",
+        "scenario": "clear-discount"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "pricing",
+        "scenario": "flagged-list-price"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "rework",
+        "scenario": "four-rounds"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "rework",
+        "scenario": "one-round"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "section-composition",
+        "scenario": "deferred-occurrence"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "section-composition",
+        "scenario": "merged-sources"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "section-composition",
+        "scenario": "nested-composition"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "section-entry",
+        "scenario": "document-fragment"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "subst-redirect",
+        "scenario": "document-redirect"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "subst-redirect",
+        "scenario": "preset-over-default"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree",
+        "workflow": "subst-redirect",
+        "scenario": "section-redirect"
+      }
+    ],
+    "by_form": [
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "authored"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "bundle-set"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "linked"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "prose"
+      },
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "form": "tree"
+      }
+    ],
+    "by_model": [
+      {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017"
+      }
+    ]
+  },
+  "cells": [
+    {
+      "model": "claude-haiku-5-5",
+      "form": "bundle-set",
+      "workflow": "dispatch-beside",
+      "scenario": "set-beside-a-dispatch",
+      "sessions": 5,
+      "passed": 4,
+      "pass_rate": 0.8,
+      "failures": {
+        "wrong_branch": 0,
+        "skipped_element": 0,
+        "invented_element": 1,
+        "invalid_transition": 0,
+        "loop_miscount": 0,
+        "missing_action": 0,
+        "unfinished": 0,
+        "undispatched": 0,
+        "sequential_set": 0,
+        "unrelayed_question": 0,
+        "premature_dispatch": 0,
+        "missed_run": 0,
+        "unstated_run": 0,
+        "misordered_run": 0,
+        "read_source": 0,
+        "errored": 0
+      },
+      "timeouts": 0,
+      "tokens": 254692.8,
+      "cost_usd": 0.010894,
+      "in_baseline": false,
+      "difference": null
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "form": "bundle-set",
+      "workflow": "dispatch-depth",
+      "scenario": "three-hop-chain",
+      "sessions": 5,
+      "passed": 5,
+      "pass_rate": 1.0,
+      "failures": {
+        "wrong_branch": 0,
+        "skipped_element": 0,
+        "invented_element": 0,
+        "invalid_transition": 0,
+        "loop_miscount": 0,
+        "missing_action": 0,
+        "unfinished": 0,
+        "undispatched": 0,
+        "sequential_set": 0,
+        "unrelayed_question": 0,
+        "premature_dispatch": 0,
+        "missed_run": 0,
+        "unstated_run": 0,
+        "misordered_run": 0,
+        "read_source": 0,
+        "errored": 0
+      },
+      "timeouts": 0,
+      "tokens": 271644.4,
+      "cost_usd": 0.010998,
+      "in_baseline": false,
+      "difference": null
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "form": "bundle-set",
+      "workflow": "dispatch-depth",
+      "scenario": "three-hop-question",
+      "sessions": 5,
+      "passed": 5,
+      "pass_rate": 1.0,
+      "failures": {
+        "wrong_branch": 0,
+        "skipped_element": 0,
+        "invented_element": 0,
+        "invalid_transition": 0,
+        "loop_miscount": 0,
+        "missing_action": 0,
+        "unfinished": 0,
+        "undispatched": 0,
+        "sequential_set": 0,
+        "unrelayed_question": 0,
+        "premature_dispatch": 0,
+        "missed_run": 0,
+        "unstated_run": 0,
+        "misordered_run": 0,
+        "read_source": 0,
+        "errored": 0
+      },
+      "timeouts": 0,
+      "tokens": 788540.4,
+      "cost_usd": 0.030301,
+      "in_baseline": false,
+      "difference": null
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "form": "bundle-set",
+      "workflow": "dispatch-depth",
+      "scenario": "three-hop-set",
+      "sessions": 5,
+      "passed": 5,
+      "pass_rate": 1.0,
+      "failures": {
+        "wrong_branch": 0,
+        "skipped_element": 0,
+        "invented_element": 0,
+        "invalid_transition": 0,
+        "loop_miscount": 0,
+        "missing_action": 0,
+        "unfinished": 0,
+        "undispatched": 0,
+        "sequential_set": 0,
+        "unrelayed_question": 0,
+        "premature_dispatch": 0,
+        "missed_run": 0,
+        "unstated_run": 0,
+        "misordered_run": 0,
+        "read_source": 0,
+        "errored": 0
+      },
+      "timeouts": 0,
+      "tokens": 364665.2,
+      "cost_usd": 0.014107,
+      "in_baseline": false,
+      "difference": null
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "form": "bundle-set",
+      "workflow": "dispatch-set",
+      "scenario": "parallel-set",
+      "sessions": 5,
+      "passed": 3,
+      "pass_rate": 0.6,
+      "failures": {
+        "wrong_branch": 0,
+        "skipped_element": 0,
+        "invented_element": 2,
+        "invalid_transition": 0,
+        "loop_miscount": 0,
+        "missing_action": 0,
+        "unfinished": 0,
+        "undispatched": 0,
+        "sequential_set": 0,
+        "unrelayed_question": 0,
+        "premature_dispatch": 0,
+        "missed_run": 0,
+        "unstated_run": 0,
+        "misordered_run": 0,
+        "read_source": 0,
+        "errored": 0
+      },
+      "timeouts": 0,
+      "tokens": 194480.4,
+      "cost_usd": 0.008554,
+      "in_baseline": false,
+      "difference": null
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "form": "fork",
+      "workflow": "dispatch-beside",
+      "scenario": "set-beside-a-dispatch",
+      "sessions": 5,
+      "passed": 5,
+      "pass_rate": 1.0,
+      "failures": {
+        "wrong_branch": 0,
+        "skipped_element": 0,
+        "invented_element": 0,
+        "invalid_transition": 0,
+        "loop_miscount": 0,
+        "missing_action": 0,
+        "unfinished": 0,
+        "undispatched": 0,
+        "sequential_set": 0,
+        "unrelayed_question": 0,
+        "premature_dispatch": 0,
+        "missed_run": 0,
+        "unstated_run": 0,
+        "misordered_run": 0,
+        "read_source": 0,
+        "errored": 0
+      },
+      "timeouts": 0,
+      "tokens": 289789.2,
+      "cost_usd": 0.011853,
+      "in_baseline": false,
+      "difference": null
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "form": "fork",
+      "workflow": "dispatch-depth",
+      "scenario": "three-hop-chain",
+      "sessions": 5,
+      "passed": 5,
+      "pass_rate": 1.0,
+      "failures": {
+        "wrong_branch": 0,
+        "skipped_element": 0,
+        "invented_element": 0,
+        "invalid_transition": 0,
+        "loop_miscount": 0,
+        "missing_action": 0,
+        "unfinished": 0,
+        "undispatched": 0,
+        "sequential_set": 0,
+        "unrelayed_question": 0,
+        "premature_dispatch": 0,
+        "missed_run": 0,
+        "unstated_run": 0,
+        "misordered_run": 0,
+        "read_source": 0,
+        "errored": 0
+      },
+      "timeouts": 0,
+      "tokens": 278054.0,
+      "cost_usd": 0.010817,
+      "in_baseline": false,
+      "difference": null
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "form": "fork",
+      "workflow": "dispatch-depth",
+      "scenario": "three-hop-question",
+      "sessions": 5,
+      "passed": 4,
+      "pass_rate": 0.8,
+      "failures": {
+        "wrong_branch": 0,
+        "skipped_element": 0,
+        "invented_element": 0,
+        "invalid_transition": 0,
+        "loop_miscount": 0,
+        "missing_action": 0,
+        "unfinished": 1,
+        "undispatched": 0,
+        "sequential_set": 0,
+        "unrelayed_question": 0,
+        "premature_dispatch": 0,
+        "missed_run": 0,
+        "unstated_run": 0,
+        "misordered_run": 0,
+        "read_source": 0,
+        "errored": 0
+      },
+      "timeouts": 0,
+      "tokens": 760427.4,
+      "cost_usd": 0.029516,
+      "in_baseline": false,
+      "difference": null
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "form": "fork",
+      "workflow": "dispatch-depth",
+      "scenario": "three-hop-set",
+      "sessions": 5,
+      "passed": 5,
+      "pass_rate": 1.0,
+      "failures": {
+        "wrong_branch": 0,
+        "skipped_element": 0,
+        "invented_element": 0,
+        "invalid_transition": 0,
+        "loop_miscount": 0,
+        "missing_action": 0,
+        "unfinished": 0,
+        "undispatched": 0,
+        "sequential_set": 0,
+        "unrelayed_question": 0,
+        "premature_dispatch": 0,
+        "missed_run": 0,
+        "unstated_run": 0,
+        "misordered_run": 0,
+        "read_source": 0,
+        "errored": 0
+      },
+      "timeouts": 0,
+      "tokens": 357465.6,
+      "cost_usd": 0.013838,
+      "in_baseline": false,
+      "difference": null
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "form": "fork",
+      "workflow": "dispatch-set",
+      "scenario": "parallel-set",
+      "sessions": 5,
+      "passed": 5,
+      "pass_rate": 1.0,
+      "failures": {
+        "wrong_branch": 0,
+        "skipped_element": 0,
+        "invented_element": 0,
+        "invalid_transition": 0,
+        "loop_miscount": 0,
+        "missing_action": 0,
+        "unfinished": 0,
+        "undispatched": 0,
+        "sequential_set": 0,
+        "unrelayed_question": 0,
+        "premature_dispatch": 0,
+        "missed_run": 0,
+        "unstated_run": 0,
+        "misordered_run": 0,
+        "read_source": 0,
+        "errored": 0
+      },
+      "timeouts": 0,
+      "tokens": 201902.2,
+      "cost_usd": 0.008686,
+      "in_baseline": false,
+      "difference": null
+    }
+  ],
+  "by_form": [
+    {
+      "model": "claude-haiku-5-5",
+      "form": "bundle-set",
+      "sessions": 25,
+      "passed": 22,
+      "pass_rate": 0.88,
+      "failures": {
+        "wrong_branch": 0,
+        "skipped_element": 0,
+        "invented_element": 3,
+        "invalid_transition": 0,
+        "loop_miscount": 0,
+        "missing_action": 0,
+        "unfinished": 0,
+        "undispatched": 0,
+        "sequential_set": 0,
+        "unrelayed_question": 0,
+        "premature_dispatch": 0,
+        "missed_run": 0,
+        "unstated_run": 0,
+        "misordered_run": 0,
+        "read_source": 0,
+        "errored": 0
+      },
+      "timeouts": 0,
+      "tokens": 374804.6,
+      "cost_usd": 0.014971,
+      "in_baseline": false,
+      "difference": null
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "form": "fork",
+      "sessions": 25,
+      "passed": 24,
+      "pass_rate": 0.96,
+      "failures": {
+        "wrong_branch": 0,
+        "skipped_element": 0,
+        "invented_element": 0,
+        "invalid_transition": 0,
+        "loop_miscount": 0,
+        "missing_action": 0,
+        "unfinished": 1,
+        "undispatched": 0,
+        "sequential_set": 0,
+        "unrelayed_question": 0,
+        "premature_dispatch": 0,
+        "missed_run": 0,
+        "unstated_run": 0,
+        "misordered_run": 0,
+        "read_source": 0,
+        "errored": 0
+      },
+      "timeouts": 0,
+      "tokens": 377527.7,
+      "cost_usd": 0.014942,
+      "in_baseline": false,
+      "difference": null
+    }
+  ],
+  "by_model": [
+    {
+      "model": "claude-haiku-5-5",
+      "sessions": 50,
+      "passed": 46,
+      "pass_rate": 0.92,
+      "failures": {
+        "wrong_branch": 0,
+        "skipped_element": 0,
+        "invented_element": 3,
+        "invalid_transition": 0,
+        "loop_miscount": 0,
+        "missing_action": 0,
+        "unfinished": 1,
+        "undispatched": 0,
+        "sequential_set": 0,
+        "unrelayed_question": 0,
+        "premature_dispatch": 0,
+        "missed_run": 0,
+        "unstated_run": 0,
+        "misordered_run": 0,
+        "read_source": 0,
+        "errored": 0
+      },
+      "timeouts": 0,
+      "tokens": 376166.2,
+      "cost_usd": 0.014956,
+      "in_baseline": false,
+      "difference": null
+    }
+  ]
+}

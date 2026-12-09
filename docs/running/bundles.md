@@ -41,12 +41,12 @@ flowchart TD
 
 Every bundle opens on the H1 heading `§ Instructions`, which the run writes and which answers to no source document.
 
-The [**run-pf line**](../glossary.md#the-act-and-the-artifact) stands beneath the heading, followed by one blank line. It opens with an instruction whose wording the profile fixes, then links the first heading the bundle carries beneath it.
+The [**run-pf line**](../glossary.md#the-act-and-the-artifact) stands beneath the heading, followed by one blank line. It opens with an instruction whose wording the profile fixes, then names in text, never as a link, the first heading the bundle carries beneath it.
 
 ```markdown
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Guide](#guide) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Guide section next.
 
 # Guide
 …

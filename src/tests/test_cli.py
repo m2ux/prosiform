@@ -153,14 +153,13 @@ from prosiform.source import (
     TARGET_NOT_FOUND,
     UNTERMINATED_FRONTMATTER,
     Capture,
-    slug,
 )
 
 DECLARED = "---\nprosiform: {}\n---\n"
 """The frontmatter block that makes a document a link's bundled target."""
 
 
-RUN_PF = "Run `pf`, then follow the guidance it prints."
+RUN_PF = "Run `pf` with no arguments, then follow the guidance it prints."
 """The line every bundle opens with, beneath the instruction heading."""
 
 INSTRUCTIONS = "\u00a7 Instructions"
@@ -172,7 +171,7 @@ FROM_BUNDLE = "../../"
 
 def opening(heading: str) -> str:
     """The instruction heading and line, naming the first heading to follow."""
-    line = f"{RUN_PF} Follow [{heading}](#{slug(heading)}) next."
+    line = f"{RUN_PF} Follow the {heading} section next."
     return f"# {INSTRUCTIONS}\n\n{line}\n\n"
 
 
@@ -360,6 +359,17 @@ def test_the_guide_states_a_sub_agents_inputs_are_the_dispatching_steps() -> Non
     stated = "with the inputs the dispatching step states as given"
     assert guide.count(stated) == 1
     assert "the step that led there" not in guide
+
+
+def test_the_guide_states_the_one_line_handed_over_with_a_bundle() -> None:
+    """Every hop hands its sub-agent the same line naming the bundle as its work."""
+    guide = " ".join(GUIDE.split())
+    assert (
+        "Hand over this one line, <path> being the bundle file's path, and "
+        "those inputs alone, adding no other instruction, framing or reply "
+        "form:" in guide
+    )
+    assert "\n       Follow <path>\n" in GUIDE
 
 
 def test_the_guide_is_plain_text() -> None:

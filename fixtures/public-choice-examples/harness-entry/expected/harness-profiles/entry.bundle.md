@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Harness And Profile](#harness-and-profile) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Harness And Profile section next.
 
 # Harness And Profile
 

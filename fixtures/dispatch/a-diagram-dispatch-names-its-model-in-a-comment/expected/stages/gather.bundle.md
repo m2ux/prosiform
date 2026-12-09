@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Gather](#gather) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Gather section next.
 
 # Gather
 

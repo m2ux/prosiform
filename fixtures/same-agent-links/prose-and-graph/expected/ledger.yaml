@@ -30,7 +30,7 @@ sources:
     use: "content"
 bundles:
   - file: "workflow-codex+fixture.bundle.md"
-    sha256: "6dc2567697152e3c92ce73a576f9b30695f7c8ab627367eca934b232cf47e34a"
+    sha256: "16c68ff195192d3d2bc0b6c9598bfba6d237d45ff1975ec649b915d8855e4fec"
     role: "entry"
     document: "workflow.md"
     selected: ["codex", "fixture"]
@@ -65,7 +65,7 @@ bundles:
         title: ""
         bundle: "stages/codex__prepare.bundle.md"
   - file: "stages/codex__prepare.bundle.md"
-    sha256: "4af0abb3f078f945a23ecd2342bf15fa3472e68ee27aa38ba8b10e5644bc3ff9"
+    sha256: "912cc2170756d636f98d9e316b5c51a9311acb3684c189f95dac5018c263a02a"
     role: "linked"
     document: "stages/codex.md#prepare"
     selected: []
@@ -89,7 +89,7 @@ bundles:
         title: ""
         bundle: "verify.bundle.md"
   - file: "verify.bundle.md"
-    sha256: "c3369d883c01169c7f89c2af6b0c32c639572d5e8913e7b0b1f15024f4331747"
+    sha256: "d14fdd48ba04d2a8fd38295525b0309292602c7f92140cda2965a90c4174e9c3"
     role: "dispatched"
     document: "verify.md"
     selected: []

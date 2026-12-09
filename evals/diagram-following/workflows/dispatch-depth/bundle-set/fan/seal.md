@@ -5,4 +5,4 @@ prosiform: {}
 
 ## Seal
 
-1. Seal the joined map.
+Write `actions/seal.txt` containing `sealed`.

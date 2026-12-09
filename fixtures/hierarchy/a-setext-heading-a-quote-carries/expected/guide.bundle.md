@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [The Standing Order](#the-standing-order) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the The Standing Order section next.
 
 # The Standing Order
 

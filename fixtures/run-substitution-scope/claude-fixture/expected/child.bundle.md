@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Read Board](#read-board) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Read Board section next.
 
 # Read Board
 

@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Guide](#guide) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Guide section next.
 
 Read [the output](../step.md#output) in a later run.
 

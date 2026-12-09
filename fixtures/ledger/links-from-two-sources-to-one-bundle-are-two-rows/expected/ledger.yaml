@@ -32,7 +32,7 @@ sources:
     use: "content"
 bundles:
   - file: "entry.bundle.md"
-    sha256: "b6089d34a6b22824d52466a09cef9f0698dc4b3beb0f8320ca6bc8df31334d18"
+    sha256: "4fc79543dcb59354ca7015194054f0500bc4592bd7dfa2e6841c1cfd3196c2d9"
     role: "entry"
     document: "entry.md"
     selected: []
@@ -74,7 +74,7 @@ bundles:
         model: "model-a"
         bundle: "task.bundle.md"
   - file: "task.bundle.md"
-    sha256: "e7589a58f75c6afc4549a3502b60d07e39dc110e2ff8431bf1560cb0babb1ce7"
+    sha256: "fcd622adc7229e5c005aca9dd4d47b3e125f5375c330cce5aa10d436bf2bde12"
     role: "dispatched"
     document: "task.md"
     selected: []

@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [T](#t) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the T section next.
 
 # T
 

@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Later Workflow](#later-workflow) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Later Workflow section next.
 
 # Later Workflow
 

@@ -54,7 +54,7 @@ sources:
     use: "content"
 bundles:
   - file: "entry.bundle.md"
-    sha256: "532857d545555139b72986a6e7ffe679131d0aadcf80a9871bcd38b5e164efef"
+    sha256: "7227cf3c9aace4b93012816d2680ac130fb8bd75676de16ff9fcd90a213bc35e"
     role: "entry"
     document: "entry.md"
     selected: []
@@ -116,7 +116,7 @@ bundles:
         title: ""
         bundle: "deep.bundle.md"
   - file: "boss.bundle.md"
-    sha256: "1c3d811d5ba7f26103dc575bbbc947675be745c6d93f21d153f1925f9d6c3c9c"
+    sha256: "cbd564b45c7e73a8440c3e12187d920d134e4ef2ce8cbe42e2738b798ca825b4"
     role: "dispatched"
     document: "boss.md"
     selected: []
@@ -133,7 +133,7 @@ bundles:
         title: ""
         bundle: "helper.bundle.md"
   - file: "q.bundle.md"
-    sha256: "5dc2699ec5f9e26dda7b7478c02c46468225cf13eac47bdcf84b30bfa44ca306"
+    sha256: "27ffe8c82f50d9615a42e782f94f474c984e8d1b3c2fccc89adbb56bb4222a0c"
     role: "dispatched"
     document: "q.md"
     selected: []
@@ -142,7 +142,7 @@ bundles:
         lines: [4, 6]
         presets: ["default"]
   - file: "t.bundle.md"
-    sha256: "b30aa72c54d30f64509f5797e2a0d704ba4da23aca23ea50b4c93251300c8375"
+    sha256: "795bf5a79cfb016600a2454e22b7063bb794bfd1ea5798410553a4a03ad61749"
     role: "dispatched"
     document: "t.md"
     selected: []
@@ -151,7 +151,7 @@ bundles:
         lines: [4, 6]
         presets: ["default"]
   - file: "work.bundle.md"
-    sha256: "40792d874ce5d09b3d3ccb2678077f6f5f0964ce05ea9f74e3791704940c9af2"
+    sha256: "6165db216c37cc1c65aaaaa277d77502f402a8b2f156300f31e4efdc2f14170d"
     role: "dispatched"
     document: "work.md"
     selected: []
@@ -160,7 +160,7 @@ bundles:
         lines: [4, 6]
         presets: ["default"]
   - file: "helper.bundle.md"
-    sha256: "4559e7ed141329c4c2a61abb4c285418c4eaf27794f178265d1522d3d38d27b3"
+    sha256: "1c0417f6e53cce32a641250c2e3848ca36555dadeded53aee80d1831e9f9c3e7"
     role: "dispatched"
     document: "helper.md"
     selected: []
@@ -169,7 +169,7 @@ bundles:
         lines: [4, 6]
         presets: ["default"]
   - file: "deep.bundle.md"
-    sha256: "5762c4f5906d7f2a2fc88d68611bbe9423256e61bf0c7f930258d43fb96b8d6d"
+    sha256: "18ebeec16e1999ab8cab901a43fa1817d0845304915839379ac2fb1209e72d9d"
     role: "dispatched"
     document: "deep.md"
     selected: []

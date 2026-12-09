@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Fetch](#fetch) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Fetch section next.
 
 # Fetch
 

@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Integration Review](#integration-review) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Integration Review section next.
 
 # Integration Review
 

@@ -5,4 +5,4 @@ prosiform: {}
 
 ## East
 
-1. Map the eastern half.
+Write `actions/east.txt` containing `mapped`.

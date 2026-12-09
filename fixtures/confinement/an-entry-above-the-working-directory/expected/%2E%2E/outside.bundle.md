@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Secret](#secret) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Secret section next.
 
 # Secret
 

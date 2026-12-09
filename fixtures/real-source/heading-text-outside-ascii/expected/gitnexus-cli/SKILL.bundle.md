@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [GitNexus CLI Commands](#gitnexus-cli-commands) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the GitNexus CLI Commands section next.
 
 # GitNexus CLI Commands
 

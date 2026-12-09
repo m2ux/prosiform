@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Log](#log) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Log section next.
 
 # Log
 

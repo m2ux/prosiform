@@ -115,7 +115,7 @@ ATX = "#"
 SPACE = " "
 HEADING_OPEN = "heading_open"
 
-RUN_PF = "Run `pf`, then follow the guidance it prints."
+RUN_PF = "Run `pf` with no arguments, then follow the guidance it prints."
 MODEL_LEAD = "on"
 MODEL_COMMENT = "%%"
 """What opens the Mermaid comment line naming a diagram dispatch's model."""
@@ -1205,12 +1205,13 @@ def instruction_group(next_heading: str | None = None) -> Group:
     It answers to no source document, so its record names a path no source
     holds and carries no selected range. The heading is generated structure,
     and the line is an instruction beneath it. `next_heading` is the title of
-    the first heading the bundle carries, which the line names so a reader
-    holding the line has somewhere to go.
+    the first heading the bundle carries, which the line names as `escaped`
+    text, so a reader holding the line has somewhere to go and no link the
+    profile reads, whatever punctuation the heading's text carries.
     """
     line = RUN_PF
     if next_heading is not None:
-        line = f"{RUN_PF} Follow [{next_heading}](#{slug(next_heading)}) next."
+        line = f"{RUN_PF} Follow the {escaped(next_heading)} section next."
     heading = Generated(INSTRUCTIONS, 1, FILENAME_WRAPPER)
     record = Record(INSTRUCTIONS, None, (heading,), (Instruction(line),))
     return Group((f"# {INSTRUCTIONS}", line), record)

@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Notes/[draft](page.md)](#notesdraftpagemd) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Notes/\[draft\](page.md) section next.
 
 # Notes/\[draft\](page.md)
 

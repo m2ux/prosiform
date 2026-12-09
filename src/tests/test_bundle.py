@@ -544,15 +544,13 @@ def test_a_diagram_click_outside_the_selection_keeps_its_source_path() -> None:
 DECLARED = "---\nprosiform: {}\n---\n"
 INSTRUCTIONS = "\u00a7 Instructions"
 """The heading every bundle opens on."""
-LINE = "Run `pf`, then follow the guidance it prints."
-"""The run-pf sentence, before the follow link."""
+LINE = "Run `pf` with no arguments, then follow the guidance it prints."
+"""The run-pf sentence, before the heading it names."""
 
 
 def opening(heading: str) -> str:
     """The instruction heading and line, naming the first heading to follow."""
-    from prosiform.source import slug
-
-    line = f"{LINE} Follow [{heading}](#{slug(heading)}) next."
+    line = f"{LINE} Follow the {heading} section next."
     return f"# {INSTRUCTIONS}\n\n{line}\n\n"
 
 

@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Shared Profile](#shared-profile) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Shared Profile section next.
 
 # Shared Profile
 

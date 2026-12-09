@@ -40,39 +40,37 @@
 <text x="558" y="1813" font-size="26" fill="#e6edf3">If you are Claude,</text>
 <text x="558" y="1853" font-size="26" fill="#e6edf3">compile <tspan fill="#e3b341" text-decoration="underline">¬ Claude</tspan>.</text>
 <rect x="1160" y="78" width="608" height="1827" rx="12" fill="#161b22" stroke="#303b49" stroke-width="2"/><path d="M1172 78 H1756 Q1768 78 1768 90 V136 H1160 V90 Q1160 78 1172 78" fill="#202a36"/><text x="1188" y="116" font-size="23" fill="#b1c6df" font-weight="400">procedure.bundles/procedure.bundle.md</text><text x="1188" y="174" font-size="34" fill="#e6edf3" font-weight="500">§ Instructions</text>
-<text x="1188" y="248" font-size="26" fill="#e6edf3">Run pf, then follow the</text>
-<text x="1188" y="288" font-size="26" fill="#e6edf3">guidance it prints. Follow</text>
-<text x="1188" y="328" font-size="26" fill="#e6edf3"><tspan fill="#58a6ff" text-decoration="underline">Review</tspan></text>
-<text x="1188" y="368" font-size="26" fill="#e6edf3">next.</text>
-<text x="1188" y="440" font-size="34" fill="#e6edf3" font-weight="500">Review</text>
-<text x="1188" y="514" font-size="26" fill="#e6edf3">Check the <tspan fill="#58a6ff" text-decoration="underline">Rules</tspan>.</text>
-<text x="1188" y="554" font-size="26" fill="#e6edf3">Read <tspan fill="#58a6ff" text-decoration="underline">Tips</tspan>.</text>
-<text x="1188" y="612" font-size="26" fill="#e6edf3">1. Apply the <tspan fill="#58a6ff" text-decoration="underline">Rules</tspan>.</text>
-<text x="1188" y="652" font-size="26" fill="#e6edf3">2. Report the findings.</text>
-<text x="1188" y="724" font-size="34" fill="#e6edf3" font-weight="500">Rules</text>
-<text x="1188" y="798" font-size="26" fill="#e6edf3">- Check every link.</text>
-<text x="1188" y="838" font-size="26" fill="#e6edf3">- Use clear headings.</text>
-<text x="1188" y="896" font-size="26" fill="#e6edf3">Follow <tspan fill="#58a6ff" text-decoration="underline">Agents</tspan>.</text>
-<text x="1204" y="968" font-size="29" fill="#e6edf3" font-weight="500">Tests</text>
-<text x="1188" y="1037" font-size="26" fill="#e6edf3">Check that the page builds.</text>
-<text x="1188" y="1109" font-size="34" fill="#e6edf3" font-weight="500">Tips</text>
-<text x="1188" y="1183" font-size="26" fill="#e6edf3">Keep paragraphs short.</text>
-<text x="1188" y="1255" font-size="34" fill="#e6edf3" font-weight="500">Agents</text>
-<text x="1188" y="1329" font-size="26" fill="#e6edf3">Select rules for your harness.</text>
-<text x="1188" y="1387" font-size="26" fill="#e6edf3">If you are Codex, compile</text>
-<text x="1188" y="1427" font-size="26" fill="#e6edf3"><tspan fill="#e3b341" text-decoration="underline">Codex</tspan>.</text>
-<text x="1188" y="1467" font-size="26" fill="#e6edf3">If you are Claude, compile</text>
-<text x="1188" y="1507" font-size="26" fill="#e6edf3"><tspan fill="#e3b341" text-decoration="underline">Claude</tspan>.</text>
+<text x="1188" y="248" font-size="26" fill="#e6edf3">Run pf with no arguments, then</text>
+<text x="1188" y="288" font-size="26" fill="#e6edf3">follow the guidance it prints.</text>
+<text x="1188" y="328" font-size="26" fill="#e6edf3">Follow the Review section next.</text>
+<text x="1188" y="400" font-size="34" fill="#e6edf3" font-weight="500">Review</text>
+<text x="1188" y="474" font-size="26" fill="#e6edf3">Check the <tspan fill="#58a6ff" text-decoration="underline">Rules</tspan>.</text>
+<text x="1188" y="514" font-size="26" fill="#e6edf3">Read <tspan fill="#58a6ff" text-decoration="underline">Tips</tspan>.</text>
+<text x="1188" y="572" font-size="26" fill="#e6edf3">1. Apply the <tspan fill="#58a6ff" text-decoration="underline">Rules</tspan>.</text>
+<text x="1188" y="612" font-size="26" fill="#e6edf3">2. Report the findings.</text>
+<text x="1188" y="684" font-size="34" fill="#e6edf3" font-weight="500">Rules</text>
+<text x="1188" y="758" font-size="26" fill="#e6edf3">- Check every link.</text>
+<text x="1188" y="798" font-size="26" fill="#e6edf3">- Use clear headings.</text>
+<text x="1188" y="856" font-size="26" fill="#e6edf3">Follow <tspan fill="#58a6ff" text-decoration="underline">Agents</tspan>.</text>
+<text x="1204" y="928" font-size="29" fill="#e6edf3" font-weight="500">Tests</text>
+<text x="1188" y="997" font-size="26" fill="#e6edf3">Check that the page builds.</text>
+<text x="1188" y="1069" font-size="34" fill="#e6edf3" font-weight="500">Tips</text>
+<text x="1188" y="1143" font-size="26" fill="#e6edf3">Keep paragraphs short.</text>
+<text x="1188" y="1215" font-size="34" fill="#e6edf3" font-weight="500">Agents</text>
+<text x="1188" y="1289" font-size="26" fill="#e6edf3">Select rules for your harness.</text>
+<text x="1188" y="1347" font-size="26" fill="#e6edf3">If you are Codex, compile</text>
+<text x="1188" y="1387" font-size="26" fill="#e6edf3"><tspan fill="#e3b341" text-decoration="underline">Codex</tspan>.</text>
+<text x="1188" y="1427" font-size="26" fill="#e6edf3">If you are Claude, compile</text>
+<text x="1188" y="1467" font-size="26" fill="#e6edf3"><tspan fill="#e3b341" text-decoration="underline">Claude</tspan>.</text>
 <path d="M194.8 829 H480 Q496 829 496 813 V236.1 Q496 220.1 512 220.1 H518" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M530 220.1 l-12 -7 v14 Z" fill="#58a6ff"/>
 <path d="M802 297 H1006 Q1022 297 1022 313 V950.1 Q1022 966.1 1006 966.1 H688" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M676 966.1 l12 -7 v14 Z" fill="#58a6ff"/>
 <path d="M708.4 337 H988 Q1004 337 1004 353 V646.1 Q1004 662.1 988 662.1 H667.6" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M655.6 662.1 l12 -7 v14 Z" fill="#58a6ff"/>
 <path d="M848.8 395 H970 Q986 395 986 411 V950.1 Q986 966.1 970 966.1 H688" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M676 966.1 l12 -7 v14 Z" fill="#58a6ff"/>
 <path d="M770.8 1141 H952 Q968 1141 968 1157 V1533.1 Q968 1549.1 952 1549.1 H708.4" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M696.4 1549.1 l12 -7 v14 Z" fill="#58a6ff"/>
-<path d="M1291.6 319 H1734 Q1750 319 1750 335 V412.1 Q1750 428.1 1734 428.1 H1338.4" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M1326.4 428.1 l12 -7 v14 Z" fill="#58a6ff"/>
-<path d="M1432 505 H1716 Q1732 505 1732 521 V696.1 Q1732 712.1 1716 712.1 H1318" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M1306 712.1 l12 -7 v14 Z" fill="#58a6ff"/>
-<path d="M1338.4 545 H1698 Q1714 545 1714 561 V1081.1 Q1714 1097.1 1698 1097.1 H1297.6" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M1285.6 1097.1 l12 -7 v14 Z" fill="#58a6ff"/>
-<path d="M1478.8 603 H1680 Q1696 603 1696 619 V696.1 Q1696 712.1 1680 712.1 H1318" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M1306 712.1 l12 -7 v14 Z" fill="#58a6ff"/>
-<path d="M1400.8 887 H1662 Q1678 887 1678 903 V1227.1 Q1678 1243.1 1662 1243.1 H1338.4" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M1326.4 1243.1 l12 -7 v14 Z" fill="#58a6ff"/>
+<path d="M1432 465 H1734 Q1750 465 1750 481 V656.1 Q1750 672.1 1734 672.1 H1318" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M1306 672.1 l12 -7 v14 Z" fill="#58a6ff"/>
+<path d="M1338.4 505 H1716 Q1732 505 1732 521 V1041.1 Q1732 1057.1 1716 1057.1 H1297.6" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M1285.6 1057.1 l12 -7 v14 Z" fill="#58a6ff"/>
+<path d="M1478.8 563 H1698 Q1714 563 1714 579 V656.1 Q1714 672.1 1698 672.1 H1318" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M1306 672.1 l12 -7 v14 Z" fill="#58a6ff"/>
+<path d="M1400.8 847 H1680 Q1696 847 1696 863 V1187.1 Q1696 1203.1 1680 1203.1 H1338.4" fill="none" stroke="#58a6ff" stroke-width="3" stroke-linejoin="round"/><path d="M1326.4 1203.1 l12 -7 v14 Z" fill="#58a6ff"/>
 <path d="M1078 991 H1096 V979 L1124 1007 L1096 1035 V1023 H1078Z" fill="#58a6ff"/>
 <text x="1058" y="1071" font-size="21" fill="#b1c6df" font-weight="400">bundle</text>
 <path d="M32 1945 H1768" stroke="#303b49" stroke-width="2"/>

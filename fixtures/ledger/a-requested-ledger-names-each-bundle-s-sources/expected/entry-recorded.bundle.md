@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Run Check](#run-check) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Run Check section next.
 
 # Run Check
 

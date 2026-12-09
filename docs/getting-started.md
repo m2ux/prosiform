@@ -129,7 +129,7 @@ SKILL.bundle.md
 ```markdown
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Review](#review) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Review section next.
 
 # Review
 
