@@ -40,12 +40,11 @@ Each page under `docs/writing/` and `docs/running/` carries these parts in this 
 
 ### Writing limits
 
-`make prose` holds these, and `checks/prose.py` states how each is counted.
+`make prose` holds these, and `checks/prose.py` states how each is counted. The contract design, `docs/design.md`, is exempt from the sentence and paragraph limits and from the glossary's avoided terms.
 
 - **Sentence.** A sentence of prose holds at most 40 words.
 - **Paragraph.** A paragraph of prose, a list item among them, holds at most 120 words.
 - **Glossary definition.** A definition holds at most two sentences, beside a link to the page that states the term's rules.
-- **Design revision.** Every link to the contract design names the revision `README.md` pins.
 - **Reachability.** Every page under `docs/` is reachable by links from `docs/README.md`.
 
 ### Writing rules

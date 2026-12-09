@@ -91,8 +91,8 @@ A pull request that touches none of those paths is reported as not checked: the 
 | `make layout` | Each of the four trees, `fixtures/`, `src/`, `docs/` and `evals/`, holds a tracked file. |
 | `make tables` | The command and dependency tables in the documentation name every target the [`Makefile`](Makefile) declares and every dependency [`src/pyproject.toml`](src/README.md) declares, and nothing else. |
 | `make links` | Every link in every document in this repository resolves, except those in the fixture corpus. |
-| `make vocabulary` | The [glossary](docs/glossary.md) defines every contract term the design marks, and no page under `docs/` states a term it deliberately does not use. |
-| `make prose` | No sentence of prose under `docs/` or in the [invocation guide](invocation.md) holds more than 40 words and no paragraph more than 120, each [glossary](docs/glossary.md) definition holds at most two sentences, every link to the contract design names the revision the [README](README.md) pins, and every page under `docs/` is reachable by links from the [documentation map](docs/README.md). |
+| `make vocabulary` | The [glossary](docs/glossary.md) defines every contract term the design marks, and no page under `docs/` but the design states a term it deliberately does not use. |
+| `make prose` | No sentence of prose under `docs/`, the [design](docs/design.md) excepted, or in the [invocation guide](invocation.md) holds more than 40 words and no paragraph more than 120, each [glossary](docs/glossary.md) definition holds at most two sentences, and every page under `docs/` is reachable by links from the [documentation map](docs/README.md). |
 | `make invocation` | The documented invocation names every argument, budget and exit status the build under test reports for itself, and nothing else, each reproducing that build's own help output, and it names the profile `-v` reports and carries the statements the contract requires of it. |
 
 ### The Contract

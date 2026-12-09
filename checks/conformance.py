@@ -71,9 +71,7 @@ is declared here and leaves the inventory of clauses entirely, it and the
 rules beneath it: a heading that can carry no fixture is not a gap, and
 counting it as one measures nothing.
 
-The design is read from the branch and path the README's Design link names,
-as the vocabulary check reads the same document, so no path into a dated
-planning folder is written here.
+The design is read from `docs/design.md`, as the vocabulary check reads it.
 """
 
 import re
@@ -97,7 +95,7 @@ from manifests import (
 )
 from runner import BUILD, BuildNotConfigured, build_under_test
 from smoke import OBSERVED
-from vocabulary import design_reference, git_ref, git_show
+from vocabulary import DESIGN
 
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*$")
 BULLET = re.compile(r"^- \*\*(.+?)[:.]?\*\*")
@@ -708,8 +706,7 @@ def main() -> int:
         print(f"conformance report: {unreadable}", file=sys.stderr)
         return 1
 
-    branch, path = design_reference()
-    found = report(git_show(git_ref(branch), path), CORPUS, reported)
+    found = report(DESIGN.read_text(), CORPUS, reported)
     print(render(found), end="")
     for failure in found.failures:
         print(f"FAIL {failure}", file=sys.stderr)
