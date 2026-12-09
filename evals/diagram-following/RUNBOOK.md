@@ -287,7 +287,7 @@ make eval-diagrams HARNESS=claude ARGS='--models claude-haiku-5-5 --workflows di
 
 ## Hand-Over Run
 
-The `dispatch-depth`, `dispatch-set` and `dispatch-beside` scenarios in their `bundle-set` and `fork` forms, run by [#979](https://github.com/m2ux/prosiform/issues/979), each session given its bundle set alone with `--bundles-only`. Every dispatcher hands its sub-agent the guide's fixed line, `Follow the bundle at <path>`, and every bundle opens with a run-pf line naming its next heading in text. `dispatch-depth`'s pass rate says whether a sub-agent two or three hops down follows the bundle it is handed; `dispatch-set`'s and `dispatch-beside`'s `unstated_run` count says whether a sub-agent runs `pf` on its bundle's own section. The run holds the [stop rules](#stop-rules), and each failing session takes its disposition from the [triage rubric](#triage-rubric) before anything is committed.
+The `dispatch-depth`, `dispatch-set` and `dispatch-beside` scenarios in their `bundle-set` and `fork` forms, run by [#979](https://github.com/m2ux/prosiform/issues/979), each session given its bundle set alone with `--bundles-only`. Every dispatcher hands its sub-agent the guide's fixed line, `Follow <path>`, and every bundle opens with a run-pf line naming its next heading in text. `dispatch-depth`'s pass rate says whether a sub-agent two or three hops down follows the bundle it is handed; `dispatch-set`'s and `dispatch-beside`'s `unstated_run` count says whether a sub-agent runs `pf` on its bundle's own section. The run holds the [stop rules](#stop-rules), and each failing session takes its disposition from the [triage rubric](#triage-rubric) before anything is committed.
 
 | Item | Value |
 | --- | --- |
