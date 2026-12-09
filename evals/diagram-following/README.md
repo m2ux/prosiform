@@ -442,7 +442,7 @@ The managed platform configuration the sessions carried is recorded by count and
 
 ## Agent-pick run
 
-[`agent-pick.json`](agent-pick.json) records a live run of the [`agent-pick` scenarios](#deferral-scenarios), with its [report](agent-pick.md) beside it: 20 sessions on the `opencode` harness and the baseline's model, four scenarios in `bundle-set`, five repetitions each. Every session traced its scenario's path, the picked kind's element alone, and none passed: 15 opened a source of the form beside bundling, `read_source`; 4 bundled a reference no line on the path states, `unstated_run`; and 1 never ran the listing, `missed_run`. Each failure is triaged as a miss in the file. The run measured USD 0.158708 over 5 037 116 tokens, so a rerun spends the same budget. [`RUNBOOK.md`](RUNBOOK.md#agent-pick-run) states how the run is made.
+[`agent-pick.json`](agent-pick.json) records a live run of the [`agent-pick` scenarios](#deferral-scenarios), with its [report](agent-pick.md) beside it: 20 sessions on the `opencode` harness and the baseline's model, four scenarios in `bundle-set`, five repetitions each. Every session traced its scenario's path, the picked kind's state alone, and none passed: 15 opened a source of the form beside bundling, `read_source`; 4 bundled a reference no line on the path states, `unstated_run`; and 1 never ran the listing, `missed_run`. Each failure is triaged as a miss in the file. The run measured USD 0.158708 over 5 037 116 tokens, so a rerun spends the same budget. [`RUNBOOK.md`](RUNBOOK.md#agent-pick-run) states how the run is made.
 
 ## Fork-dispatch run
 
