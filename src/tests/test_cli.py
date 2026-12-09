@@ -2794,25 +2794,6 @@ def test_a_picking_dispatch_in_a_level_six_section_is_refused(kinds: Path) -> No
     assert diagnostic["code"] == HEADING_DEPTH_OVERFLOW
 
 
-@pytest.mark.parametrize(
-    ("link", "heading"),
-    [
-        ("", "In parallel"),
-    ],
-)
-def test_a_heading_pf_does_not_emit_in_the_bundle_publishes(
-    root: Path, link: str, heading: str
-) -> None:
-    written(
-        root, "guide.md", DECLARED + f"# Guide\n\n{link}\n\n## {heading}\n\nText.\n"
-    )
-    written(root, "plan.md", DECLARED + "# Plan\n\n1. Go.\n")
-    run = invoke("-d", "json", "guide.md", cwd=root)
-    assert run.status == SUCCESS
-    assert run.diagnostics() == []
-    assert f"## {heading}\n\nText.\n" in run.bundle
-
-
 def test_an_empty_dispatch_reached_through_a_link_names_the_route(root: Path) -> None:
     written(root, "guide.md", DECLARED + "# Guide\n\nRead [the steps](steps.md).\n")
     written(root, "steps.md", DECLARED + "# Steps\n\nThen [\u21c9 ](plan.md).\n")

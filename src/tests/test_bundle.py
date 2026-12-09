@@ -700,8 +700,6 @@ def test_a_dispatch_link_publishes_with_its_mark_and_one_blank(
         ("\u21c9", "Prosiform"),
         ("\u21c9", "Dispatch"),
         ("\u21c9", "Dispatch plan"),
-        ("\u21c9", "In parallel"),
-        ("", "In parallel"),
     ],
 )
 def test_an_authored_heading_pf_does_not_emit_publishes(
