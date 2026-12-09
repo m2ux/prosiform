@@ -2408,11 +2408,12 @@ def refusals_of_operators(
         at = location(path, source.line(use.line))
         if retired(use.opening):
             raise input_failure(
-                f"the link {use.name!r} opens with {OPERATOR_NAMES[PARALLEL_MARK]} "
-                f"{PARALLEL_MARK!r}, which states no operation",
+                f"the link {use.name!r} writes {OPERATOR_NAMES[PARALLEL_MARK]} "
+                f"{PARALLEL_MARK!r} among its opening marks, which states no "
+                "operation",
                 code=UNSUPPORTED_CONSTRUCT,
-                remedy=f"write the dispatch mark {DISPATCH_MARK!r}, and draw "
-                "parallel work as a Mermaid fork",
+                remedy="open the link's text with the dispatch mark "
+                f"{DISPATCH_MARK!r} alone, and draw parallel work as a Mermaid fork",
                 reference=use.name,
                 source=at,
                 chain=(*chain, use.destination),

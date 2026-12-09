@@ -143,7 +143,7 @@ A [brief](../glossary.md#sources), a [pick token](../glossary.md#references) or 
 | A deferral mark against the dispatch mark, as `¬⇉` | `E_UNSUPPORTED_CONSTRUCT` | Defer or dispatch |
 | The dispatch mark against the composition mark, as `⇉↳` | `E_UNSUPPORTED_CONSTRUCT` | Dispatch or compose |
 | `→` is combined with another mark | `E_UNSUPPORTED_CONSTRUCT` | Keep one |
-| A link or diagram element opens with the parallel dispatch mark `⫽`, alone, beside another, or after another mark and a blank | `E_UNSUPPORTED_CONSTRUCT` | Write `⇉`, and draw parallel work as a Mermaid fork |
+| A link or diagram element's opening marks hold the parallel dispatch mark `⫽`, alone, beside another, or after another mark and a blank | `E_UNSUPPORTED_CONSTRUCT` | Open the link's text with `⇉` alone, and draw parallel work as a Mermaid fork |
 | A link's label is exactly one arrow, as `[→](…)` | `E_UNSUPPORTED_CONSTRUCT` | Write `↳`, a space and the link's text |
 | A `¬`, `→` or `⇉` link or image names a remote address, a resource or a document declaring nothing | `E_UNSUPPORTED_CONSTRUCT` | Declare `prosiform` in the target, or remove the mark |
 | An operator names a document that does not exist, or a heading its document lacks | `E_TARGET_NOT_FOUND` | Name an existing document and heading |
