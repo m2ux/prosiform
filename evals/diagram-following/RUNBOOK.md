@@ -246,14 +246,14 @@ make eval-diagrams HARNESS=opencode ARGS='--models openrouter/deepseek/deepseek-
 
 ## Fork-Dispatch Run
 
-The `dispatch-set`, `dispatch-beside` and `dispatch-per-value` scenarios in their `bundle-set` and `fork` forms, run by [#978](https://github.com/m2ux/prosiform/issues/978), each session given its bundle set alone with `--bundles-only`. The two forms differ only in how a set is stated: a `⫽` link in `bundle-set`, a chart of a fork bar, `⇉` flows and a join bar in `fork`, as the [fork scenarios](README.md#set-scenarios) state. Each form's pass rate and its `sequential_set` count say whether an agent starts a set's members together from the chart alone. `dispatch-depth` is left out until [#979](https://github.com/m2ux/prosiform/issues/979), the second-hop hand-over its shakedown sessions failed on, is settled. The run is made against the released `pf` 0.43.0, and its result gates [#976](https://github.com/m2ux/prosiform/issues/976)'s retirement of `⫽`. The run holds the [stop rules](#stop-rules), and each failing session takes its disposition from the [triage rubric](#triage-rubric) before anything is committed.
+The record of the run [#978](https://github.com/m2ux/prosiform/issues/978) made against the released `pf` 0.43.0: the `dispatch-set`, `dispatch-beside` and `dispatch-per-value` scenarios in the two forms they had then, `bundle-set` and `fork`, each session given its bundle set alone with `--bundles-only`. The two forms differed only in how a set was stated: a `⫽` link in `bundle-set`, a chart of a fork bar, `⇉` flows and a join bar in `fork`. Each form's pass rate and its `sequential_set` count said whether an agent started a set's members together from the chart alone. `dispatch-depth` was left out, pending [#979](https://github.com/m2ux/prosiform/issues/979), the second-hop hand-over its shakedown sessions failed on. The result gated [#976](https://github.com/m2ux/prosiform/issues/976)'s retirement of `⫽`. The run held the [stop rules](#stop-rules), and each failing session took its disposition from the [triage rubric](#triage-rubric) before anything was committed.
 
 | Item | Value |
 | --- | --- |
 | Harness | `claude` |
 | Model | `claude-haiku-5-5`, named by the user on 2026-12-09. |
 | Workflows | `dispatch-set,dispatch-beside,dispatch-per-value` |
-| Forms | `bundle-set,fork`, each session given its bundle set alone with `--bundles-only`. |
+| Forms | `bundle-set,fork`, the forms of `pf` 0.43.0, each session given its bundle set alone with `--bundles-only`. |
 | Repetitions | 5 |
 | Sessions | 30: three scenarios, two forms, five repetitions. |
 | Session cap | 750 000 tokens: the shakedown's largest session, 370 423 tokens, doubled and rounded up to the next 10 000. |
@@ -261,6 +261,8 @@ The `dispatch-set`, `dispatch-beside` and `dispatch-per-value` scenarios in thei
 | Cost cap | USD 1: 30 times the shakedown's mean session cost of USD 0.011326, doubled and rounded up to the next dollar, approved by the user on 2026-12-09. |
 | Committed | `report.json` as `evals/diagram-following/fork-dispatch.json`, with its `dispositions.json` read into it, and its `report.md` as `evals/diagram-following/fork-dispatch.md`; each form's pass rate and failure classes, and the run's measured cost, in the README. |
 | Run | `fork-dispatch`, 2026-12-09, at `8ae538e88`: all 30 sessions started, 21 passed, USD 0.326402 spent over 7 489 448 tokens. `fork` passed 13 of 15, failing on `unstated_run` 2, its tests sub-agent running `pf` on its own bundle; every fork session started each set's members together. `bundle-set` passed 8 of 15, failing on `invented_element` 4, the `⫽ Dispatch Set` heading appended as an element, `sequential_set` 2, `per-row-set`'s rows started one message apart, and `missing_action` 1, the plan sub-agent writing no `actions/plan.txt`. Each failure is triaged `miss`. |
+
+The command the run used:
 
 ```bash
 make eval-diagrams HARNESS=claude ARGS='--models claude-haiku-5-5 --workflows dispatch-set,dispatch-beside,dispatch-per-value --forms bundle-set,fork --repetitions 5 --session-budget-tokens 750000 --budget-tokens 22500000 --run-id fork-dispatch --bundles-only'
@@ -280,6 +282,8 @@ One repetition of each scenario in each form, on the run's harness and model, at
 | Spending cap | The Claude harness's USD 0.50 a session, USD 6 at most for the 12. |
 | Run | `fork-dispatch-shakedown`, 2026-12-09, at `449b6c189`: `completed`, all 12 sessions started, 4 passed, each failure triaged `miss`. Every set started together in both forms: `review__source` and `review__tests`, beside `plan__work`'s own start, and one `classify__finding` start per row, alpha, beta and gamma. `bundle-set` passed `parallel-set` and `per-row-set`; `set-beside-a-dispatch` took `unstated_run`, its source sub-agent running `pf` on its own bundle file. `fork` passed `parallel-set` and `set-beside-a-dispatch`, tracing the bars as `Fork` and `Join`; `per-row-set` took `read_source`, its session opening the form's sources beside the bundle. `dispatch-depth` failed in both forms on the agent's chains: a sub-agent at the second or third hop returned without starting the next, `undispatched`, or the session stopped at `Query` asking for the answer `answers.txt` holds, `unfinished`; the fork form's divide sub-agent started `east` and `west` together from its chart. |
 | Measured | USD 0.135911 in all, USD 0.011326 a session; 3 233 842 tokens, 269 487 a session, the largest 370 423. These set the run's session cap, token budget and cost cap above. |
+
+The command the shakedown used:
 
 ```bash
 make eval-diagrams HARNESS=claude ARGS='--models claude-haiku-5-5 --workflows dispatch-set,dispatch-beside,dispatch-depth,dispatch-per-value --forms bundle-set,fork --repetitions 1 --session-budget-tokens 400000 --budget-tokens 4800000 --run-id fork-dispatch-shakedown'
