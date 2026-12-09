@@ -4,6 +4,8 @@ clauses = [
   "Bundle destinations — Internal links",
   "Bundle destinations — Document destinations",
   "Link classification and resource handling — Dispatched bundles",
+  "Link classification and resource handling — Parallel work",
+  "Adversarial acceptance fixtures — Parallel dispatch",
 ]
 
 [invocation]

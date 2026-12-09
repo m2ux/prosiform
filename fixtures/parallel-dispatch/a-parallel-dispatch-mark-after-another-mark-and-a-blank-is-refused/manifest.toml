@@ -1,7 +1,7 @@
 description = "A link whose opening marks hold the parallel dispatch mark after another mark and a blank states no operation, as one opening with it does, so the run refuses it with a diagnostic naming the link and pointing at the dispatch mark and a Mermaid fork, and publishes no bundle."
 
 clauses = [
-  "Link classification and resource handling — Operators that combine",
+  "Link classification and resource handling — The parallel dispatch mark",
   "Validation and failure contract — Publication",
 ]
 
