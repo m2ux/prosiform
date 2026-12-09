@@ -3060,6 +3060,7 @@ UNHELD = "Unheld"
 def scored(
     workflow: Workflow,
     scenario: Scenario,
+    form: str,
     workspace: Path,
     trace: tuple[str, ...],
     starts: tuple[Start, ...],
@@ -3068,7 +3069,6 @@ def scored(
     withholds: str = "",
     reads: tuple[str, ...] | None = None,
     early: bool = False,
-    form: str = "",
 ) -> Failure | None:
     """The class a workspace holding one trace and its actions is scored.
 
@@ -3123,9 +3123,11 @@ def produced(workflow: Workflow, scenario: Scenario, root: Path) -> set[Failure]
     beside the runs that bundle them, a dispatch record missing, split
     or answered in a sub-agent's place, and a brief left unwritten or found
     unwritten by its sub-agent. A session whose agent reported an error is
-    `errored` on any scenario.
+    `errored` on any scenario. Each session is given the workflow's first
+    form, save the one reading sources, which is given a form with a shell.
     """
-    path = scenario.path
+    first = workflow.forms[0]
+    path = scenario.path_of(first)
     correct = tuple(Start(due.section, "done", due.together) for due in scenario.trace)
     workspaces = (root / str(index) for index in itertools.count())
 
@@ -3137,11 +3139,12 @@ def produced(workflow: Workflow, scenario: Scenario, root: Path) -> set[Failure]
         withholds: str = "",
         reads: tuple[str, ...] | None = None,
         early: bool = False,
-        form: str = "",
+        form: str = first,
     ) -> Failure | None:
         return scored(
             workflow,
             scenario,
+            form,
             next(workspaces),
             trace,
             starts,
@@ -3150,11 +3153,10 @@ def produced(workflow: Workflow, scenario: Scenario, root: Path) -> set[Failure]
             withholds,
             reads,
             early,
-            form,
         )
 
     found = {
-        errored(workflow, scenario).failure,
+        errored(workflow, scenario, first).failure,
         departing(path, undone=path[0]),
         departing(path[:-1]),
         departing((*path[:1], UNHELD)),

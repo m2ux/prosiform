@@ -753,7 +753,7 @@ def entry_named(workflow: Workflow, form: str) -> str:
     return ENTRY
 
 
-def errored(workflow: Workflow, scenario: Scenario, form: str = "") -> Verdict:
+def errored(workflow: Workflow, scenario: Scenario, form: str) -> Verdict:
     """The verdict on a session that entered no element and reported an error.
 
     An agent refused, cut off before it started, or one that printed no
