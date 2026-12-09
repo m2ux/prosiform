@@ -66,18 +66,21 @@ Headings emitted as text alone:
 
 ### Parallel work
 
-pf states no parallel dispatch. A workflow draws work that fans out as a Mermaid fork, and the agent reads the fan-out from the diagram. The fork's node carries an ordinary dispatch link:
+pf states no parallel dispatch. A workflow draws work that fans out as a Mermaid fork bar and gathers it at a join bar, and the agent reads both from the diagram. Neither bar carries a label; each links the section stating what it means, and each flow between them is an ordinary dispatch:
 
 ```text
 flowchart LR
-    Roster[roster.csv] -- finding row --> Classify@{ shape: fork, label: "⇉ Classify the finding" }
+    Roster[Roster] -- finding row --> Fan@{ shape: fork }
+    click Fan href "parallel.md#fork"
+    Fan --> Classify["⇉ Classify"]
     click Classify href "classify.md"
     Classify -- severity --> Gathered@{ shape: join }
+    click Gathered href "parallel.md#join"
 ```
 
-The bundle points the click at `classify.bundle.md` and keeps the node as written ([Diagram Links](diagram-links.md#operators-and-titles)).
+The bundle carries the `Fork` and `Join` sections the bars' clicks point at, as any ordinary diagram link, and points the dispatch's click at `classify.bundle.md` ([Diagram Links](diagram-links.md#operators-and-titles)).
 
-*From [a-click-on-a-fork-node-dispatches](../../fixtures/dispatch/a-click-on-a-fork-node-dispatches).*
+*From [a-fork-bar-links-its-semantics-beside-a-dispatch](../../fixtures/dispatch/a-fork-bar-links-its-semantics-beside-a-dispatch).*
 
 ### Depth and cycles
 
@@ -129,7 +132,7 @@ The design's [Link classification and resource handling](../design.md#link-class
 [a-dispatch-link-with-no-text-is-refused](../../fixtures/dispatch/a-dispatch-link-with-no-text-is-refused),
 [a-dispatch-in-a-title-above-the-selection-is-refused](../../fixtures/dispatch/a-dispatch-in-a-title-above-the-selection-is-refused),
 [a-dispatch-in-an-absorbed-member-title-is-refused](../../fixtures/dispatch/a-dispatch-in-an-absorbed-member-title-is-refused),
-and [a-click-on-a-fork-node-dispatches](../../fixtures/dispatch/a-click-on-a-fork-node-dispatches).
+and [a-fork-bar-links-its-semantics-beside-a-dispatch](../../fixtures/dispatch/a-fork-bar-links-its-semantics-beside-a-dispatch).
 
 Other fixtures are [a-chain-of-two-dispatches](../../fixtures/dispatch/a-chain-of-two-dispatches),
 [a-chain-at-the-depth-limit-publishes-without-warning](../../fixtures/dispatch/a-chain-at-the-depth-limit-publishes-without-warning),

@@ -1,0 +1,16 @@
+description = "Unlabelled Mermaid fork and join bars each link the section stating what they mean, as any unmarked diagram link does: those sections are carried into the bundle and the clicks point at them, the dispatching node between the bars points at its target's bundle file, and the bars are carried as written."
+
+clauses = [
+  "Bundle destinations — Internal links",
+  "Bundle destinations — Document destinations",
+  "Link classification and resource handling — Dispatched bundles",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/guide.bundle.md", "expected/classify.bundle.md"]
+diagnostics = []

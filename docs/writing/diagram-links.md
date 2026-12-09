@@ -127,7 +127,7 @@ The design states these rules in [Link classification and resource handling](../
 [a-click-tooltip-of-the-dispatch-mark-is-refused](../../fixtures/dispatch/a-click-tooltip-of-the-dispatch-mark-is-refused),
 [local-diagram-labels-follow-their-published-destinations](../../fixtures/composition/local-diagram-labels-follow-their-published-destinations),
 [a-click-on-a-node-whose-text-opens-with-the-parallel-mark-is-refused](../../fixtures/parallel-dispatch/a-click-on-a-node-whose-text-opens-with-the-parallel-mark-is-refused),
-[a-click-on-a-fork-node-dispatches](../../fixtures/dispatch/a-click-on-a-fork-node-dispatches),
+[a-fork-bar-links-its-semantics-beside-a-dispatch](../../fixtures/dispatch/a-fork-bar-links-its-semantics-beside-a-dispatch),
 [a-diagram-mark-identifies-a-bundle-handoff-rather-than-a-local-section](../../fixtures/dispatch-brief/a-diagram-mark-identifies-a-bundle-handoff-rather-than-a-local-section),
 [a-click-naming-no-diagram-destination-is-text](../../fixtures/reference/a-click-naming-no-diagram-destination-is-text),
 [diagram-links-outside-the-forms-read](../../fixtures/reference/diagram-links-outside-the-forms-read),
