@@ -2013,8 +2013,13 @@ FORKING = [workflow for workflow in CORPUS if FORK_FORM in workflow.forms]
 
 
 def unmarked(text: str) -> str:
-    """A document with its blank-line runs collapsed, for comparing two forms."""
-    return re.sub(r"\n{3,}", "\n\n", text).strip()
+    """A document with its blank-line runs collapsed, for comparing two forms.
+
+    A numbered step keeps its text without its number, since the steps a fork
+    form writes after a chart are numbered from one.
+    """
+    steps = re.sub(r"^\d+\. ", "", text, flags=re.MULTILINE)
+    return re.sub(r"\n{3,}", "\n\n", steps).strip()
 
 
 def contracted(diagram: Diagram) -> set[tuple[str, str, str | None]]:
