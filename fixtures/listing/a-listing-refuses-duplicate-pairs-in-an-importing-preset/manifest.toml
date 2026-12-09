@@ -1,6 +1,6 @@
 description = "A preset listing refuses two local substitutions for one key in a preset that imports settings."
 
-clauses = ["Preset listing — Imports with origins"]
+clauses = ["Preset listing — Import validation"]
 
 [invocation]
 cwd = "source"

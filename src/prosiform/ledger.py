@@ -82,6 +82,7 @@ TITLE_HOLDERS = (FILENAME_WRAPPER, MEMBER_OVERVIEW)
 
 ENTRY = "entry"
 DISPATCHED = "dispatched"
+LINKED = "linked"
 CONTENT = "content"
 METADATA = "metadata"
 ROUTING = "routing"
@@ -326,17 +327,16 @@ def written_links(
 @dataclass(frozen=True)
 class Reached:
     """What one bundle's written links reach: `carries` the sources it
-    carries lines of, and `sent` the targets each dispatching link reaches,
-    in the order the bundle dispatches them."""
+    carries lines of, and `sent` the targets each prebuilt link reaches."""
 
     carries: frozenset[str]
     sent: Mapping[Located, tuple[str, ...]]
 
 
 def reached(one: "Bundled") -> Reached:
-    """The sources one bundle carries and the targets its dispatches reach."""
+    """The sources one bundle carries and the targets its prebuilt links reach."""
     sent: dict[Located, list[str]] = {}
-    for each in one.dispatches:
+    for each in (*one.dispatches, *one.follows):
         held = sent.setdefault(each.link.at, [])
         if each.link.reference.path not in held:
             held.append(each.link.reference.path)
@@ -666,6 +666,18 @@ def deferral(row: Deferral) -> CommentedMap:
     )
 
 
+def follow(sent: Dispatched) -> CommentedMap:
+    """One same-agent bundle link and the file it reaches."""
+    link = sent.link
+    (file,) = sent.files
+    return mapping(
+        ("target", text(reference(*link.target))),
+        ("source", text(link.at[0])),
+        ("title", text(link.title or "")),
+        ("bundle", text(file)),
+    )
+
+
 def bundle(one: "Bundled", role: str, first: "Bundled") -> CommentedMap:
     """One bundle's file, hash, role, selection, level and rows.
 
@@ -709,6 +721,8 @@ def bundle(one: "Bundled", role: str, first: "Bundled") -> CommentedMap:
         written["dispatches"] = CommentedSeq(
             dispatch(one, sent) for sent in one.dispatches
         )
+    if one.follows:
+        written["follows"] = CommentedSeq(follow(sent) for sent in one.follows)
     if one.deferrals:
         written["deferrals"] = CommentedSeq(deferral(row) for row in one.deferrals)
     return written
@@ -793,8 +807,15 @@ def project(
             bundles, captured, invocation.limits.of(NESTING)
         )
     )
+    dispatched = {
+        file for one in bundles for sent in one.dispatches for file in sent.files
+    }
     ledger["bundles"] = CommentedSeq(
-        bundle(one, ENTRY if one is first else DISPATCHED, first) for one in bundles
+        [bundle(first, ENTRY, first)]
+        + [
+            bundle(one, DISPATCHED if one.name in dispatched else LINKED, first)
+            for one in bundles[1:]
+        ]
     )
     return ledger
 
@@ -1013,7 +1034,7 @@ SHAPE = Fields(
                 {
                     "file": BUNDLE_FILE,
                     "sha256": HASH,
-                    "role": OneOf((ENTRY, DISPATCHED)),
+                    "role": OneOf((ENTRY, DISPATCHED, LINKED)),
                     "document": NAME,
                     "selected": NAMES,
                     "content": Items(
@@ -1067,6 +1088,16 @@ SHAPE = Fields(
                                     )
                                 ),
                             },
+                        )
+                    ),
+                    "follows": Items(
+                        Fields(
+                            {
+                                "target": NAME,
+                                "source": NAME,
+                                "title": Text(least=0),
+                                "bundle": BUNDLE_FILE,
+                            }
                         )
                     ),
                     "deferrals": Items(

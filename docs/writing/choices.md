@@ -89,7 +89,7 @@ Claude:
 - A choice group belongs to one document. Its name selects no source and no preset of another document, and two documents declaring one name declare two choice groups, each counted on its own.
 - A choice group's name grants no reach and loads nothing. An alternative does what its own fields state, and its `subst` pairs keep the substitution scope its preset declares.
 - The run trims the whitespace around a name and compares the complete name with Unicode case folding. Whitespace and punctuation inside it are kept.
-- A name is one nonblank line of printable characters. Slashes, backslashes, colons and hashes are literal. Commas, question marks, control characters and the operator marks `↳`, `⇉`, `⫽` and `¬` are reserved.
+- A name is one nonblank line of printable characters. Slashes, backslashes, colons and hashes are literal. Commas, question marks, control characters and the operator marks `↳`, `→`, `⇉`, `⫽` and `¬` are reserved.
 - The unnamed choice group has no name to write: one declared as `unnamed` is an ordinary named one.
 
 Each relevant choice group takes exactly one member:
@@ -99,7 +99,7 @@ Each relevant choice group takes exactly one member:
 - Layout alone is not relevant to a composed copy: a `group` pair places no section a [**composition directive**](../glossary.md#references) composes ([Composition](composition.md#presets-and-substitution)).
 - A choice group of the run's entry holding an alternative with run [substitution scope](substitution.md#scope) always needs one member, even where no link uses its pairs or its `pairs` list is empty.
 - The run counts over the union of the references carrying a document into one bundle, so two links choosing different alternatives of one choice group are refused.
-- A section a directive composes, a [brief](briefs.md) and a dispatched bundle each count their own choice groups.
+- A section a directive composes, a [brief](briefs.md) and a generated target bundle each count their own choice groups.
 - Several selected members of one choice group fail, even where it is not relevant.
 - One diagnostic lists each choice group missing a member or holding several, in declared order, with each alternative and its choice line.
 
@@ -113,11 +113,13 @@ Each relevant choice group takes exactly one member:
 
 ```mermaid
 flowchart TD
-  Group["a relevant choice group<br/>of a link's target"] --> Named{"does the title name<br/>one of its alternatives?"}
+  Group["a relevant choice group"] --> Named{"does the title name<br/>one of its alternatives?"}
   Named -- yes --> Fixed["fixed: that alternative<br/>is in force"]
-  Named -- no --> Token{"does the title carry<br/>a pick token for it?"}
+  Named -- no --> Entry{"is this the run's entry?"}
+  Entry -- yes --> Pick["answered by --pick<br/>when the entry is run"]
+  Entry -- no --> Token{"does the title carry<br/>a pick token for it?"}
   Token -- no --> Refused["refused: no member<br/>is in force"]
-  Token -- "yes, on a deferral or the run's entry" --> Pick["answered by --pick<br/>when the link is run"]
+  Token -- "yes, on a deferral" --> Pick
   Token -- "yes, on a ⇉ dispatch" --> Each["the target is bundled once<br/>for each alternative"]
 ```
 
@@ -130,10 +132,10 @@ flowchart TD
 
 ### Picks at the entry
 
-`--pick ALTERNATIVE` answers a pick token in the entry's title ([Invocation](../../invocation.md#options)). In [the-pick-token-command-lists-the-kind-routers-alternatives](../../fixtures/deferral/the-pick-token-command-lists-the-kind-routers-alternatives), a bundle's deferral carrying a bare `?` is run with no pick and refused. Run with `--pick epic`, it publishes the bundle of [the-epic-pick-bundles-the-kind-router](../../fixtures/deferral/the-epic-pick-bundles-the-kind-router).
+Each relevant group left open at the entry accepts `--pick ALTERNATIVE` ([Invocation](../../invocation.md#options)). A plain path or a link can be used for the first call and again with the picks.
 
 - Each `--pick` names one complete alternative, compared as a title's names are, and answers that alternative's choice group. The order of several picks decides nothing, and a pick may be given on the link's first run.
-- The diagnostic for a requested choice group with no pick lists its alternatives.
+- [Diagnostics](../running/diagnostics.md#entry-choices-required) describes the response for unanswered requests.
 - Every fixed and picked alternative joins the entry's selection and the bundle's file name ([Bundles](../running/bundles.md#derived-names)).
 - The [preset listing](../../invocation.md#preset-listing) prints a document's choice groups and alternatives.
 
@@ -144,7 +146,11 @@ The run checks an entry's choices in a fixed order, and the first fault found en
 3. The count of members in each choice group, and the one open choice group a picking dispatch may leave.
 4. The agreement of the selected presets on layout and routing ([Presets](presets.md#layering)).
 
-Steps 1 and 2 report one fault each. Step 3 reports every choice group at fault, each with its remedy: a pick for a requested one, a title name for any other.
+Steps 1 and 2 report one fault each. Step 3 reports conflicts between selections. An entry whose choices can be answered by picks lists the groups it needs.
+
+The run checks the bundles each selection builds against the output byte limit and the rules for derived names. A partial selection may need another pick to reach a valid route. The prompt offers groups together when every combination of the listed alternatives has a valid completion. When no single group can start every viable route, the prompt lists the next picks together in one unnamed menu.
+
+If every completion fails, the run reports the failure. The search has its own limit on trial selections. When that limit ends the search early, the prompt asks for one next pick and identifies alternatives whose completion is unchecked.
 
 ### A picking dispatch
 
@@ -181,27 +187,25 @@ The [worker](../../example/local-choice-groups/worker.md) of the [local-choice-g
 
 | Situation | Code | What to change |
 | --- | --- | --- |
-| A relevant choice group has no member in force, in a source or at the entry | `E_ALTERNATIVE_UNRESOLVED` | Name one of its alternatives in the title. |
+| A relevant choice group of a source reached by a link has no member in force or valid request | `E_ALTERNATIVE_UNRESOLVED` | Name one of its alternatives in the title. |
 | A choice group has several members in force, in one title or across links to its document | `E_ALTERNATIVE_UNRESOLVED` | Name one, alike in every link. |
-| A requested choice group of the entry has no `--pick` | `E_ALTERNATIVE_UNRESOLVED` | Give a `--pick` for it. |
 | A picking dispatch leaves several choice groups open | `E_ALTERNATIVE_UNRESOLVED` | Fix all but one in the title. |
-| A pick token stands in the title of an ordinary link, a `↳` directive or a `⫽` link | `E_UNSUPPORTED_CONSTRUCT` | Name the alternative, or write a deferral or a `⇉` dispatch. |
+| A pick token stands in the title of an ordinary link, a `↳` directive, a `→` link or a `⫽` link | `E_UNSUPPORTED_CONSTRUCT` | Name the alternative, or write a deferral or a `⇉` dispatch. |
 | A pick token in a source is malformed, or names a choice group the target does not declare, one not relevant to the selected content, or one the same title fixes, as `"codex, ?harness"` does | `E_UNSUPPORTED_CONSTRUCT` | Request a relevant open choice group by its complete name. |
 | A bare `?` in a source opens nothing: every relevant choice group is fixed, or the target declares none | `E_UNSUPPORTED_CONSTRUCT` | Remove the token. |
 | A pick token of the entry's title has one of those faults | `E_INVALID_USAGE` | Correct the token. |
-| A `--pick` names an ordinary preset, a stub, no preset, or a member of a choice group the title fixes or does not request | `E_INVALID_USAGE` | Name an alternative of a requested choice group. |
-| A `--pick` holds a comma-separated list, or is a second pick for one choice group | `E_INVALID_USAGE` | Give one `--pick` for each requested choice group. |
-| `--pick` stands beside a plain path, or a title carrying no pick token | `E_INVALID_USAGE` | Carry `?` in the entry's title, or remove `--pick`. |
+| A `--pick` names an ordinary preset, a stub, no preset, or a member of a fixed or irrelevant choice group | `E_INVALID_USAGE` | Name an alternative of an open entry group. |
+| A `--pick` holds a comma-separated list, or is a second pick for one choice group | `E_INVALID_USAGE` | Give one `--pick` for each open entry group. |
 | A pick sub-section would stand past H6 | `E_HEADING_DEPTH_OVERFLOW` | Dispatch from a shallower section. |
 
 ## Contract
 
-The design states these rules in [Presets](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets), [Local choice groups](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#local-choice-groups) and [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling). These fixtures hold a build to them:
+The design states these rules in [Presets](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets), [Local choice groups](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#local-choice-groups) and [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling). These fixtures hold a build to them:
 [`fixtures/choice-groups`](../../fixtures/choice-groups),
 [`fixtures/public-choice-examples`](../../fixtures/public-choice-examples),
 [one-alternative-in-each-group-bundles](../../fixtures/choice-groups/one-alternative-in-each-group-bundles),
 [two-alternatives-of-one-group-are-refused](../../fixtures/choice-groups/two-alternatives-of-one-group-are-refused),
-[a-missing-harness-choice-is-refused](../../fixtures/choice-groups/a-missing-harness-choice-is-refused),
+[an-entry-awaits-a-harness-choice](../../fixtures/choice-groups/an-entry-awaits-a-harness-choice),
 [carrying-references-cannot-fix-two-members-of-one-group](../../fixtures/choice-groups/carrying-references-cannot-fix-two-members-of-one-group),
 [a-link-to-a-section-no-alternative-routes-needs-no-pick](../../fixtures/inclusion/a-link-to-a-section-no-alternative-routes-needs-no-pick),
 [a-section-writing-a-routed-link-needs-a-pick](../../fixtures/inclusion/a-section-writing-a-routed-link-needs-a-pick),
@@ -222,7 +226,7 @@ The design states these rules in [Presets](https://github.com/m2ux/prosiform/blo
 [an-entry-names-one-pick-for-each-open-group](../../fixtures/choice-groups/an-entry-names-one-pick-for-each-open-group),
 [a-comma-list-is-an-invalid-pick](../../fixtures/choice-groups/a-comma-list-is-an-invalid-pick),
 [two-picks-naming-one-group-are-refused](../../fixtures/choice-groups/two-picks-naming-one-group-are-refused),
-[a-pick-beside-a-plain-path-is-invalid-usage](../../fixtures/cli/a-pick-beside-a-plain-path-is-invalid-usage),
+[a-pick-must-name-an-alternative-at-a-path-entry](../../fixtures/cli/a-pick-must-name-an-alternative-at-a-path-entry),
 [a-malformed-selector-preempts-an-invalid-pick](../../fixtures/choice-groups/a-malformed-selector-preempts-an-invalid-pick),
 [an-invalid-pick-preempts-missing-groups](../../fixtures/choice-groups/an-invalid-pick-preempts-missing-groups),
 [missing-groups-are-reported-together](../../fixtures/choice-groups/missing-groups-are-reported-together),

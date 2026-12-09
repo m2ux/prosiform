@@ -1,7 +1,7 @@
 # <img src="docs/images/prosiform-mark.svg" alt="" height="32"> Prosiform
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Profile: prosiform-markdown](https://img.shields.io/badge/profile-prosiform--markdown-blue.svg)](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md)
+[![Profile: prosiform-markdown](https://img.shields.io/badge/profile-prosiform--markdown-blue.svg)](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md)
 [![CommonMark](https://img.shields.io/badge/CommonMark-based-lightgrey.svg)](https://commonmark.org/)
 
 A bundler for instruction sets written as linked Markdown. Give it a document or a section; it returns that content and the linked sources it reaches as validated bundles.
@@ -28,7 +28,7 @@ Leaving retrieval to the agent costs:
 
 ### How It Works
 
-_SKILL.md_ points to _procedure.md_, which declares _prosiform_ metadata. An agent loading the skill follows the instruction to run pf, acquires the returned grammar guide and interprets the _↳_ to bundle the procedure, its tips, and its shared rules (`pf procedure.md`).
+In this example, _SKILL.md_ points to _procedure.md_, which declares _prosiform_ metadata. An agent loading the skill follows the instruction to run `pf`, acquires the returned grammar guide and interprets the _↳_ to bundle the procedure (`pf procedure.md`) which includes it tips, shared rules etc.
 
 ![SKILL.md links to procedure.md. Both Rules links in Review point to the Rules heading, which contains a Tests subsection. Amber links point to deferred harness rules.](docs/images/run.svg)
 
@@ -38,6 +38,6 @@ Download the wheel from [GitHub Releases](https://github.com/m2ux/prosiform/rele
 
 ## Usage
 
-Normal usage is to instruct an agent to run `pf` from your SKILL.md. This provides the agent with the grammar and guide it needs to deploy and follow your bundle(s).
+Normal usage is to instruct an agent to run `pf` from your SKILL.md. This provides the agent with the grammar and guide it needs to deploy (`pf <entry-point>.md`) and follow your bundle(s).
 
 Use of [MarkSpec](https://github.com/m2ux/markspec) for managing Prosiform’s linked Markdown files is strongly recommended.

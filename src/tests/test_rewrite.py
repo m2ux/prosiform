@@ -67,7 +67,7 @@ def test_code_spans_are_the_extents_the_profile_reads(
         ("[¬ rules](rules.md)", [((1, 8), (10, 18))]),
         ("[¬rules](rules.md)", [((1, 7), (9, 17))]),
         ("[rules](rules.md)", [((1, 6), (8, 16))]),
-        ("`[¬ rules](rules.md)`", []),
+        ("`[¬ rules](rules.md)`", [((2, 9), (11, 19))]),
         ("![picture](plan.png)", [((2, 9), (11, 19))]),
         (r"\[¬ rules](rules.md)", []),
         ('[¬ rules](rules.md "A title")', [((1, 8), (10, 18))]),
@@ -117,9 +117,9 @@ def test_a_definition_is_read_as_its_source_spelled_it(
             '[rules](#rules "A title")',
         ),
         (
-            "A `[draft](draft.md)` example beside [rules](rules.md).",
-            ["#rules"],
-            "A `[draft](draft.md)` example beside [rules](#rules).",
+            "A `[draft](draft.md)` link beside [rules](rules.md).",
+            ["#draft", "#rules"],
+            "A `[draft](#draft)` link beside [rules](#rules).",
         ),
         (
             "[a](a.md) and [b](b.md)",
@@ -194,10 +194,10 @@ def test_a_bundled_link_is_written_to_its_destination(
             "A [literal] bracket.",
         ),
         (
-            "An example `[rules]` of one.",
+            "A `[rules]` reference.",
             "[rules]: rules.md\n",
-            [],
-            "An example `[rules]` of one.",
+            ["#rules"],
+            "A `[rules](#rules)` reference.",
         ),
         (
             "An escaped \\[rules] bracket.",
@@ -237,9 +237,9 @@ def test_a_task_marker_a_definition_spells_is_no_use() -> None:
 
 
 def test_a_link_the_emission_cannot_edit_is_refused() -> None:
-    text = "`[¬ rules](rules.md)`"
+    text = "[¬ rules](rules.md)"
     with pytest.raises(Unrewritable):
-        rewritten(lines(text), inline_of(text), ["#rules"], {})
+        rewritten(lines(text), inline_of("No link here."), ["#rules"], {})
 
 
 def test_a_rewrite_reports_one_entry_for_each_line_it_was_given() -> None:
@@ -284,7 +284,7 @@ def test_a_line_break_a_replacement_swallows_ends_the_entry_that_held_it() -> No
         ("Require [rules](rules.md).", [("rules.md", "rules")]),
         ("Defer [¬ rules](rules.md).", [("rules.md", "¬ rules")]),
         ("A fragment [alpha](#alpha) of its own.", [("#alpha", "alpha")]),
-        ("An example `[draft](draft.md)` of one.", []),
+        ("A link `[draft](draft.md)` in code.", [("draft.md", "draft")]),
         ("A picture ![of it](plan.png) names no link.", []),
         (
             "A picture ![of the [rules](rules.md) it names](plan.png).",
@@ -328,6 +328,9 @@ NESTINGS = [
     "A picture ![of <https://example.com> it names](plan.png).",
     "A [link](a.md) beside <https://example.com> alone.",
     "A [label ![picture ![inner](i.png)](plan.png) deep](a.md).",
+    "A [label with `[a link](a.md)`](b.md).",
+    "A `` command with `[a link](a.md)` and [another](b.md) ``.",
+    "A `command [a link](a.md)\nand [another](b.md)`.",
 ]
 
 
@@ -386,7 +389,6 @@ def test_an_autolink_is_a_use_the_scan_reads(
         "A run <not an autolink> alone.",
         "A comparison a < b and c > d alone.",
         r"An escaped \<https://example.com> alone.",
-        "A span `<https://example.com>` alone.",
         "A run <https://example.com with a space> alone.",
     ],
 )
@@ -398,6 +400,7 @@ def test_a_bracketed_run_that_is_no_autolink_stays_the_text_it_is(text: str) -> 
     "text",
     [
         "A link <https://example.com/profile> alone.\n",
+        "A span `<https://example.com>` alone.\n",
         "A link <someone@example.com> alone.\n",
         "Two links <https://example.com> and <someone@example.com> alone.\n",
         "A [link](a.md) beside <https://example.com> alone.\n",

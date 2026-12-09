@@ -1,0 +1,17 @@
+description = "A same-agent link and a later self-dispatch share the generated stage and retain the self-dispatch warning."
+
+clauses = ["Link classification and resource handling — Same-agent bundle links"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md", "expected/entry__stage.bundle.md"]
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_DISPATCH_SELF"
+reference = "#stage"
+chain = ["entry.md", "entry.md#stage"]

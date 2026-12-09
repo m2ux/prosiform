@@ -1,0 +1,16 @@
+description = "An entry that fixes its profile asks for a member of the relevant harness group."
+
+clauses = ["Local choice groups"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Workflow](workflow.md \"Fixture\")"]
+
+[expected]
+exit_status = 5
+
+[[expected.diagnostics]]
+severity = "info"
+code = "I_CHOICE_REQUIRED"
+source = "workflow.md"
+required_groups = ["harness"]

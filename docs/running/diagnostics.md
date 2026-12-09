@@ -1,6 +1,6 @@
 # Diagnostics
 
-What a run reports when it refuses or warns, and the code and exit status each report carries.
+What a run reports, and the code and exit status each report carries.
 
 ## Why
 
@@ -17,15 +17,25 @@ An agent cannot notice a broken link or a dropped section in a bundle. So a run 
 - **A failing run writes no bundle and publishes nothing.**
 - **Each report is a diagnostic.**
   A [**diagnostic**](../glossary.md#checking-and-delivery) carries a stable code and the source location or reference it concerns. It carries the identity that reference resolved to, where there is one, the chain of references that reached it, and a remedy where one can be stated accurately.
-- **The exit status says what kind of failure it was,** as [Invocation](../../invocation.md#diagnostics) states.
+- **The exit status says how the run ended,** as [Invocation](../../invocation.md#diagnostics) states.
 - **A warning does not stop a run.**
   The run publishes and exits `0`, and the warning states the condition that raised it.
 - **Diagnostics go to standard error.**
   `-d json` emits one JSON object per line, and never mixes an object with prose.
 - **`pf -C` lists the codes.**
-  It prints every error and warning code the build reports, one to a line.
+  It prints every diagnostic code the build reports, one to a line.
 
 ## In depth
+
+### Entry choices required
+
+An entry awaiting picks for open relevant groups exits with status `5`. It writes no bundle or ledger. The info response names the entry file in `source`, lists [selectable presets](../writing/choices.md#picks-at-the-entry) in `presets`, and identifies unanswered groups in `required_groups`.
+
+Rerun the same entry with one `--pick` for each unanswered group. An unnamed group or a [menu of next picks](../writing/choices.md#picks-at-the-entry) is represented by null.
+
+| Outcome | Code | Exit |
+| --- | --- | --- |
+| One or more open relevant entry groups need picks | `I_CHOICE_REQUIRED` | `5` |
 
 ### Failure
 
@@ -48,7 +58,7 @@ Each check ends the run before anything is written. The page owning its rule sta
 | Check | Code | Exit |
 | --- | --- | --- |
 | A command line outside the grammar, an invalid entry selector or pick, a preset disagreement, a `subst` rule within one preset, or explicit off-entry run-configuration activation | `E_INVALID_USAGE` | `2` |
-| Several alternatives in one local group, a relevant group missing its member or requested entry pick, a dispatch leaving several groups open, or a brief depending on its open group | `E_ALTERNATIVE_UNRESOLVED` | `2` |
+| Several alternatives in one local group, a source link leaving a relevant group without a member or valid request, a dispatch leaving several groups open, or a brief depending on its open group | `E_ALTERNATIVE_UNRESOLVED` | `2` |
 | An entry outside the profile's suffixes | `E_UNSUPPORTED_ENTRY_SUFFIX` | `1` |
 | An entry written as an absolute or drive path, or with a scheme or authority | `E_SOURCE_OUTSIDE_ROOT` | `1` |
 | A symbolic link on a source's path | `E_SOURCE_SYMLINK` | `1` |
@@ -69,7 +79,7 @@ Each check ends the run before anything is written. The page owning its rule sta
 | A parser limit suppressing a reference lookup | `E_PARSER_REFERENCE_LIMIT` | `1` |
 | A heading beyond H6 | `E_HEADING_DEPTH_OVERFLOW` | `1` |
 | Distinct dispatch selections using one heading, or an authored child heading equal to a composed destination section | `E_HEADING_COLLISION` | `1` |
-| A chain of dispatches returning to a bundle already on it | `E_DISPATCH_CYCLE` | `1` |
+| A chain of generated bundles returning to a bundle already on it | `E_DISPATCH_CYCLE` | `1` |
 | A budget crossed, or a numeric scalar beyond its ceiling | `E_RESOURCE_LIMIT` | `1` |
 | A boundary that absorbs one region into another | `E_UNSAFE_BUNDLE_BOUNDARY` | `1` |
 | A source that changed before publication | `E_SOURCE_CHANGED` | `1` |
@@ -88,10 +98,9 @@ Each warning leaves the run published at exit `0`, and the page beside it owns t
 | --- | --- | --- |
 | Two file headings, or two member headings of one merged group, read alike | `W_COINCIDENT_HEADING` | [Hierarchy](../writing/hierarchy.md#two-headings-that-read-alike) |
 | A composition directive names a section of its own document, closing no cycle | `W_COMPOSE_SELF` | [Composition](../writing/composition.md#cycles-and-self-composition) |
-| A chain of dispatches reaches a fourth hop | `W_DISPATCH_DEPTH` | [Dispatch](../writing/dispatch.md#depth-and-cycles) |
+| A chain of generated bundles reaches a fourth hop | `W_DISPATCH_DEPTH` | [Dispatch](../writing/dispatch.md#depth-and-cycles) |
 | A dispatched link names its own document, closing no cycle | `W_DISPATCH_SELF` | [Dispatch](../writing/dispatch.md#depth-and-cycles) |
 | The earlier set, moved aside, could not be removed | `W_EARLIER_SET_RETAINED` | [Bundles](bundles.md#publication) |
-| A generated group, overview or preamble heading would hold nothing, and is left out | `W_EMPTY_SECTION` | [Hierarchy](../writing/hierarchy.md#what-is-refused) |
 | A carried document's preset is selected by no reference reaching it, an alternative aside | `W_PRESET_UNUSED` | [Presets](../writing/presets.md#unused-presets) |
 | A bundle names a resource that may be absent where it is read | `W_RESOURCE_PORTABILITY` | [References](../writing/references.md#what-is-carried-as-text) |
 | A `subst` pair is used by no reference | `W_SUBST_UNUSED` | [Substitution](../writing/substitution.md#warnings) |
@@ -117,7 +126,7 @@ Each warning leaves the run published at exit `0`, and the page beside it owns t
 
 ## Contract
 
-Design rules: [Validation and failure contract](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract), [Exit status and JSON diagnostics](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) and [Resource limits](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#resource-limits). The fixture corpus's [catalogues](../../fixtures/README.md#the-catalogues) state the design clause behind each code.
+Design rules: [Validation and failure contract](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#validation-and-failure-contract), [Exit status and JSON diagnostics](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#exit-status-and-json-diagnostics) and [Resource limits](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#resource-limits). The fixture corpus's [catalogues](../../fixtures/README.md#the-catalogues) state the design clause behind each code.
 
 The fixtures are [a-failing-run-publishes-no-bundle](../../fixtures/publication/a-failing-run-publishes-no-bundle),
 [a-run-that-fails-in-itself](../../fixtures/diagnostics/a-run-that-fails-in-itself),

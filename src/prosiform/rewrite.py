@@ -5,22 +5,27 @@ and `rewritten` applies edits without re-rendering surrounding source text.
 """
 
 import re
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass, replace
 from itertools import accumulate, pairwise
 from string import punctuation
 from typing import Any
 
+from markdown_it.common.html_re import HTML_TAG_RE
 from markdown_it.common.utils import (
     UNESCAPE_ALL_RE,
+    isLinkClose,
+    isLinkOpen,
     normalizeReference,
     replaceEntityPattern,
+    unescapeAll,
 )
 from markdown_it.rules_block.table import escapedSplit
+from markdown_it.rules_inline import StateInline, backtick
 from markdown_it.token import Token
 
-from prosiform.closure import filed, published_text
-from prosiform.marks import opened
+from prosiform.closure import filed, published_mark
+from prosiform.marks import Opened
 from prosiform.profile import (
     COLUMN,
     COMMAND_CLOSE,
@@ -33,18 +38,26 @@ from prosiform.profile import (
     reader,
 )
 from prosiform.source import (
+    CODE_INLINE,
     HREF,
     LINE_FEED,
     LINK_CLOSE,
     LINK_OPEN,
     TEXT,
     events,
+    link_operator,
     opening_markers,
     opening_text,
+    shown,
+)
+from prosiform.source import (
+    IMAGE as IMAGE_TOKEN,
 )
 from prosiform.tags import read as read_tags
 
 BACKTICK = "`"
+BACKTICK_RUN = re.compile(r"`+")
+BACKTICK_ESCAPE = re.compile(r"\\[\\`]|`")
 ESCAPE = "\\"
 IMAGE = "!"
 LABEL_OPEN = "["
@@ -65,6 +78,7 @@ PARAGRAPH = (PARAGRAPH_OPEN, INLINE, "paragraph_close")
 TEXT_LINE = "text"
 ESCAPABLE = re.compile(r"[ \t]*(?:\d{1,9}(?=[.)]))?")
 CONTINUING = re.compile(r"(?:[ \t]*>)*[ \t]*")
+HEADING_LITERAL = re.compile(rf"[{re.escape(punctuation)}]|^[ \t]+|[ \t]+$", re.M)
 
 
 TITLE_CLOSERS = {'"': '"', "'": "'", TARGET_OPEN: TARGET_CLOSE}
@@ -107,7 +121,8 @@ class Use:
     `label` spans its visible content and `target` its destination syntax.
     `definition` holds a resolved reference definition, `autolink` identifies
     an angle-bracket use, and `title` spans an inline title with its delimiters,
-    or is absent when the use has none.
+    or is absent when the use has none. `in_code` identifies a use whose
+    publication edits sit within code-span delimiters.
     """
 
     kind: str
@@ -118,6 +133,7 @@ class Use:
     definition: Definition | None = None
     autolink: bool = False
     title: tuple[int, int] | None = None
+    in_code: bool = False
 
 
 @dataclass(frozen=True)
@@ -315,41 +331,8 @@ def inline_target(
     return (opening, ending), title, scan + 1
 
 
-def autolink_end(text: str, at: int, spans: Sequence[tuple[int, int]]) -> int | None:
-    """Where the autolink at one position closes, or nothing where it opens none.
-
-    An autolink is an absolute URI — a scheme, a colon, and no further
-    whitespace or angle bracket — or an email address, each written
-    between angle brackets as CommonMark spells it. A bracketed run
-    spelling neither is the literal text the author wrote, so raw HTML
-    opens no use here. A code span is read before an autolink is, so a
-    run of backticks the brackets enclose leaves them the text they are.
-    """
-    found = AUTOLINK.match(text, at)
-    if found is None:
-        return None
-    if any(masked(spans, index) for index in range(at, found.end())):
-        return None
-    return found.end()
-
-
-def label_close(text: str, at: int, spans: Sequence[tuple[int, int]]) -> int | None:
-    """Where the reference label opening at one position closes.
-
-    A link label holds no unescaped bracket of its own, so the label
-    ends at the first closing bracket the scan reads as one.
-    """
-    for index in range(at + 1, len(text)):
-        if escaped(text, index) or masked(spans, index):
-            continue
-        if text[index] in (LABEL_OPEN, LABEL_CLOSE):
-            return index if text[index] == LABEL_CLOSE else None
-    return None
-
-
 def formed(
-    text: str,
-    spans: Sequence[tuple[int, int]],
+    state: StateInline,
     opening: int,
     closing: int,
     image: bool,
@@ -362,6 +345,7 @@ def formed(
     source defines, is a reference-style use. Everything else is literal
     text. `published` supplies the reference-style publication target.
     """
+    text = state.src
     kind = RESOURCE if image else LINK
     label = (opening + 1, closing)
     after = closing + 1
@@ -370,8 +354,8 @@ def formed(
         if found is not None:
             return Use(kind, opening, label, found[0], found[2], title=found[1])
     if after < len(text) and text[after] == LABEL_OPEN:
-        ending = label_close(text, after, spans)
-        if ending is not None:
+        ending = state.md.helpers.parseLinkLabel(state, after)
+        if ending >= 0:
             spelled = text[after + 1 : ending]
             named = spelled if spelled.strip() else text[label[0] : label[1]]
             held = defined.get(normalizeReference(named))
@@ -400,29 +384,91 @@ def alternative(one: Use, found: Sequence[Use]) -> bool:
 
 
 def uses(
-    text: str, defined: Mapping[str, Definition], marker: bool = False
+    text: str,
+    defined: Mapping[str, Definition],
+    marker: bool = False,
+    *,
+    code: list[tuple[int, int, int]] | None = None,
 ) -> list[Use]:
     """Locate link and image spans in one inline text run, in written order.
 
-    Use `code_spans` to mask examples, `autolink_end` for angle-bracket uses,
-    and `formed` for bracket pairs. Escaped brackets are literal text. Pair
+    Read code span bodies as separate inline runs. The supplied marker flag
+    identifies a task opening recognized by `profile.linked_marker`. Supply
+    `code` to collect the start, end and delimiter width of each parsed body.
+    """
+    pending = [(0, text)]
+    found: list[Use] = []
+    while pending:
+        offset, run = pending.pop()
+        direct, nested = inline_uses(run, defined)
+        found.extend(shifted(one, offset) for one in direct)
+        for start, end, width in nested:
+            pending.append((offset + start, run[start:end]))
+            if code is not None:
+                code.append((offset + start, offset + end, width))
+    found.sort(key=lambda one: one.opening)
+    if marker and found:
+        first = found[0]
+        if text[first.label[0] : first.label[1]] in MARKER_LABELS:
+            return found[1:]
+    return found
+
+
+def shifted(one: Use, offset: int) -> Use:
+    """Translate a use's spans from one inline run to the surrounding text."""
+    return replace(
+        one,
+        opening=one.opening + offset,
+        label=(one.label[0] + offset, one.label[1] + offset),
+        target=(one.target[0] + offset, one.target[1] + offset),
+        end=one.end + offset,
+        title=None
+        if one.title is None
+        else (one.title[0] + offset, one.title[1] + offset),
+        in_code=offset != 0,
+    )
+
+
+def inline_uses(
+    text: str, defined: Mapping[str, Definition]
+) -> tuple[list[Use], list[tuple[int, int, int]]]:
+    """Locate direct uses and code span bodies in one inline run.
+
+    Read backticks with the inline parser's rule when reached, after earlier
+    uses and HTML tags have been consumed. Use `formed` for bracket pairs.
+    Escaped brackets are literal text. Pair
     each closing bracket with its nearest open bracket; a link enclosing
     another link is literal unless `alternative` places that use inside an
     image's alternative content. Pass over each completed use whole.
-    The supplied marker flag identifies a task opening recognized by
-    `profile.linked_marker`.
     """
-    spans = code_spans(text)
-    stack: list[tuple[int, bool]] = []
+    state = StateInline(text, reader(), {}, [])
+    nested: list[tuple[int, int, int, int]] = []
+    stack: list[tuple[int, bool, int]] = []
     found: list[Use] = []
+    images: dict[int, int] = {}
     at = 0
+    html_links = 0
     while at < len(text):
-        if escaped(text, at) or masked(spans, at):
+        if escaped(text, at):
             at += 1
             continue
+        opening_ticks = BACKTICK_RUN.match(text, at)
+        if opening_ticks is not None:
+            state.pos = at
+            backtick(state, True)
+            start = opening_ticks.end()
+            width = start - at
+            body_end = state.pos - width
+            if state.pos > start:
+                body = text[start:body_end]
+                if "[" in body or "<" in body:
+                    nested.append((start, body_end, width, html_links))
+            at = state.pos
+            continue
         if text[at] == ANGLE_OPEN:
-            closing = autolink_end(text, at, spans)
-            if closing is not None:
+            autolink = AUTOLINK.match(text, at)
+            if autolink is not None:
+                closing = autolink.end()
                 label = (at + 1, closing - 1)
                 found.append(
                     Use(
@@ -436,14 +482,20 @@ def uses(
                 )
                 at = closing
                 continue
+            tag = HTML_TAG_RE.match(text[at:])
+            if tag is not None:
+                html = tag.group()
+                html_links += isLinkOpen(html) - isLinkClose(html)
+                at += tag.end()
+                continue
         if text[at] == LABEL_OPEN:
             image = at > 0 and text[at - 1] == IMAGE and not escaped(text, at - 1)
-            stack.append((at, image))
+            stack.append((at, image, html_links))
             at += 1
             continue
         if text[at] == LABEL_CLOSE and stack:
-            opening, image = stack.pop()
-            one = formed(text, spans, opening, at, image, defined)
+            opening, image, opening_html_links = stack.pop()
+            one = formed(state, opening, at, image, defined)
             if one is None:
                 at += 1
                 continue
@@ -457,15 +509,25 @@ def uses(
                 at += 1
                 continue
             found.append(one)
+            if one.kind == RESOURCE:
+                images[opening] = opening_html_links
+                html_links = opening_html_links
             at = one.end
             continue
         at += 1
-    found.sort(key=lambda one: one.opening)
-    if marker and found:
-        first = found[0]
-        if text[first.label[0] : first.label[1]] in MARKER_LABELS:
-            return found[1:]
-    return found
+    active = []
+    for start, end, width, span_html_links in nested:
+        enclosing = max(
+            (one for one in found if one.label[0] <= start and end <= one.label[1]),
+            key=lambda one: one.opening,
+            default=None,
+        )
+        if enclosing is not None and enclosing.kind == LINK:
+            continue
+        scope = 0 if enclosing is None else images[enclosing.opening]
+        if span_html_links == scope:
+            active.append((start, end, width))
+    return found, active
 
 
 def destinations(inline: Token) -> list[tuple[str, str, frozenset[str]]]:
@@ -547,16 +609,33 @@ def published(
     return f"{TARGET_OPEN}{target}{shown}{TARGET_CLOSE}"
 
 
+def written_prefix(text: str, width: int) -> int:
+    """Locate the end of a decoded label prefix in its authored spelling."""
+    end = width
+    for match in UNESCAPE_ALL_RE.finditer(text):
+        if match.start() >= end:
+            break
+        written = match.group()
+        end += len(written) - len(unescapeAll(written))
+    return end
+
+
 def edits(
-    one: Use, destination: str | Titled | Followed | None, label: str, text: str = ""
+    one: Use,
+    destination: str | Titled | Followed | None,
+    lead: Opened | None,
+    text: str,
 ) -> list[tuple[int, int, str]]:
     """The replacement spans for one use and its supplied publication data.
 
     `published` supplies reference-style targets. Inline targets receive their
     destination and any `Titled` names through `gained` or `title_names`.
-    `closure.published_text` supplies the label prefix to edit. A `Followed`
+    `source.link_operator` supplies the prefix to edit and
+    `closure.published_mark` its replacement. A `Followed`
     suffix joins an edit already ending at the use's end, or occupies its own
-    empty span there. Keep these spans disjoint so nested uses remain editable.
+    empty span there. Encode backticks in replacements inside a code span so
+    their Markdown values survive within the authored delimiters. Keep these
+    spans disjoint so nested uses remain editable.
     """
     names: tuple[str, ...] = ()
     found: list[tuple[int, int, str]] = []
@@ -578,12 +657,15 @@ def edits(
             start, end = one.title
             titled = gained(text[start:end], names)
             found.append((start, end, titled))
-    shown = None if destination is None else published_text(label, filed(destination))
-    if shown is not None and shown != label:
-        lead = opened(label)
-        assert lead is not None
-        prefix = shown[: len(shown) - (len(label) - lead.after)]
-        found.append((one.label[0], one.label[0] + lead.after, prefix))
+    if destination is not None and lead is not None:
+        start, end = one.label
+        found.append(
+            (
+                start,
+                start + written_prefix(text[start:end], lead.after),
+                published_mark(lead.marks, filed(destination)),
+            )
+        )
     if after:
         ending = next((at for at, edit in enumerate(found) if edit[1] == one.end), None)
         if ending is None:
@@ -591,6 +673,18 @@ def edits(
         else:
             start, end, written = found[ending]
             found[ending] = (start, end, written + after)
+    if one.in_code:
+        found = [
+            (
+                start,
+                end,
+                BACKTICK_ESCAPE.sub(
+                    lambda match: "&#96;" if match[0].endswith(BACKTICK) else match[0],
+                    replacement,
+                ),
+            )
+            for start, end, replacement in found
+        ]
     return found
 
 
@@ -671,17 +765,24 @@ def unwrapped(
     return [(start, start + len(STRONG), ""), (end - len(STRONG), end, "")]
 
 
-def references(text: str, found: Sequence[Use]) -> list[tuple[int, int, str]]:
+def references(
+    text: str, found: Sequence[Use], replaced: Sequence[tuple[int, int]]
+) -> list[tuple[int, int, str]]:
     """Each character reference the parser decodes, as its span and its character.
 
     The scan is the parser's own unescaping pattern, so a backslash
     escape is read where it stands and the reference it escapes stays
     text, and a reference naming no character is the text it is.
+    `replaced` holds spans covered by publication edits.
     """
-    spans = code_spans(text) + [
-        (one.opening, one.end) if one.autolink else (one.label[1], one.end)
-        for one in found
-    ]
+    spans = (
+        list(replaced)
+        + code_spans(text)
+        + [
+            (one.opening, one.end) if one.autolink else (one.label[1], one.end)
+            for one in found
+        ]
+    )
     held: list[tuple[int, int, str]] = []
     for written in UNESCAPE_ALL_RE.finditer(text):
         name = written.group(2)
@@ -694,10 +795,13 @@ def references(text: str, found: Sequence[Use]) -> list[tuple[int, int, str]]:
 
 
 def compacted(
-    text: str, inline: Token, found: Sequence[Use]
+    text: str,
+    inline: Token,
+    found: Sequence[Use],
+    replaced: Sequence[tuple[int, int]],
 ) -> list[tuple[int, int, str]]:
     """The edits that publish one command block as its content."""
-    applied = wrapper(text) + references(text, found)
+    applied = wrapper(text) + references(text, found, replaced)
     for one, (children, at, _child) in zip(
         found, events(inline.children or []), strict=True
     ):
@@ -775,11 +879,85 @@ def moved(at: int, start: int, end: int, width: int) -> int:
     return start + width
 
 
+def heading_parts(children: Sequence[Token]) -> Iterator[str | None]:
+    """A heading span's display text, with a boundary for each outer reference."""
+    links = 0
+    for child in children:
+        if child.type == LINK_OPEN:
+            if links == 0:
+                yield None
+            links += 1
+        elif child.type == LINK_CLOSE:
+            links -= 1
+        elif links == 0:
+            if child.type == IMAGE_TOKEN:
+                yield None
+            elif child.type == CODE_INLINE and child.children:
+                yield from heading_parts(child.children)
+            else:
+                yield shown(child)
+
+
+def heading_spans(
+    inline: Token, code: Sequence[tuple[int, int, int]], found: Sequence[Use]
+) -> Iterator[tuple[int, int, str]]:
+    """Publish heading links amid literal display text from their code spans.
+
+    Pair the parser's outermost active code spans with their source extents.
+    Keep each reference's syntax available to `edits`, including image
+    alternatives. Encode literal text between references so it cannot change
+    the surrounding heading's Markdown.
+    """
+    held = []
+    end_of_previous = 0
+    for start, end, width in sorted(code):
+        if start < end_of_previous or any(
+            one.kind == RESOURCE and one.label[0] <= start < one.label[1]
+            for one in found
+        ):
+            continue
+        if any(start <= one.opening < end for one in found):
+            held.append((start, end, width))
+            end_of_previous = end
+    spans = (
+        child
+        for child in inline.children or []
+        if child.type == CODE_INLINE and child.children
+    )
+    for span, (start, end, width) in zip(spans, held, strict=True):
+        chunks: list[list[str]] = [[]]
+        for part in heading_parts(span.children or []):
+            if part is None:
+                chunks.append([])
+            else:
+                chunks[-1].append(part)
+        gaps = []
+        cursor = start - width
+        for one in found:
+            if not (start <= one.opening < end) or one.opening < cursor:
+                continue
+            opening = one.opening - int(one.kind == RESOURCE)
+            gaps.append((cursor, opening))
+            cursor = one.end
+        gaps.append((cursor, end + width))
+        for (left, right), chunk in zip(gaps, chunks, strict=True):
+            yield (
+                left,
+                right,
+                HEADING_LITERAL.sub(
+                    lambda match: "".join(f"&#{ord(char)};" for char in match[0]),
+                    "".join(chunk),
+                ),
+            )
+
+
 def rewritten(
     physical: Sequence[str],
     inline: Token,
     assigned: Sequence[str | Titled | Followed | None],
     defined: Mapping[str, Definition],
+    *,
+    heading: bool = False,
 ) -> list[str]:
     """Apply publication edits to one inline token's original physical lines.
 
@@ -787,7 +965,8 @@ def rewritten(
     destination authored. `cell` limits a table token to its own row extent.
     `uses` locates spans, `edits` supplies reference replacements, and
     `compacted` supplies command-block edits. Apply them last to first so
-    earlier spans keep their coordinates.
+    earlier spans keep their coordinates. Heading links publish as visible
+    Markdown so their rendered labels name the heading.
 
     The result has one entry per original physical line. Inserted line feeds
     remain inside the entry receiving them; a line boundary swallowed by an
@@ -796,10 +975,19 @@ def rewritten(
     text = "".join(physical)
     column = inline.meta.get(COLUMN)
     scanned = text
+    if physical and ">" in opening_markers(physical[0]):
+        scanned = "".join(
+            markers.replace(">", SPACE) + line[len(markers) :]
+            for line in physical
+            for markers in (continuing_markers(line),)
+        )
     if column is not None:
         start, end = cell(text, column)
-        scanned = f"{SPACE * start}{text[start:end]}{SPACE * (len(text) - end)}"
-    found = uses(scanned, defined, bool(inline.meta.get(MARKER)))
+        scanned = f"{SPACE * start}{scanned[start:end]}{SPACE * (len(text) - end)}"
+    code: list[tuple[int, int, int]] = []
+    found = uses(
+        scanned, defined, bool(inline.meta.get(MARKER)), code=code if heading else None
+    )
     if len(found) != carried(inline.children):
         raise Unrewritable(
             f"the parser read {carried(inline.children)} use(s) against the "
@@ -811,22 +999,36 @@ def rewritten(
             f"the run resolved {len(assigned)} link(s) against {len(links)} the "
             f"emission can edit in place"
         )
-    targets = dict(zip((id(one) for one in links), assigned, strict=True))
-    labels = {id(one): text[one.label[0] : one.label[1]] for one in links}
+    openings = (
+        link_operator(children, at)
+        for children, at, child in events(inline.children or [])
+        if child.type == LINK_OPEN
+    )
+    targets = dict(
+        zip(
+            (id(one) for one in links),
+            zip(assigned, openings, strict=True),
+            strict=True,
+        )
+    )
     written = text
     bounds = list(accumulate(len(line) for line in physical))
     applied = [
         edit
         for one in found
-        for edit in edits(one, targets.get(id(one)), labels.get(id(one), ""), text)
+        for edit in edits(one, *targets.get(id(one), (None, None)), text)
     ]
     starts: list[int] = []
     if command_block(inline.children or []):
-        applied.extend(compacted(text, inline, found))
+        applied.extend(
+            compacted(text, inline, found, [(start, end) for start, end, _ in applied])
+        )
         starts = [len(opening_markers(physical[0]))] + [
             opening + len(continuing_markers(line))
             for opening, line in zip(bounds, physical[1:], strict=False)
         ]
+    if heading:
+        applied.extend(heading_spans(inline, code, found))
     for start, end, replacement in sorted(applied, reverse=True):
         written = f"{written[:start]}{replacement}{written[end:]}"
         bounds = [moved(at, start, end, len(replacement)) for at in bounds]

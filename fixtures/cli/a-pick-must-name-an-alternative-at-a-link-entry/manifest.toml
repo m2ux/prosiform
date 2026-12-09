@@ -1,0 +1,20 @@
+description = "A CLI pick naming an ordinary preset at a link entry is invalid usage."
+
+clauses = [
+  "Link entries — The pick",
+  "CLI contract — --pick ALTERNATIVE",
+  "Presets — The agent's pick",
+  "Exit status and JSON diagnostics — 2, invalid CLI usage or option combination",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["[Release Checks](guide.md \"Checks\")", "--pick", "Checks"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["invalid pick 'Checks'"]

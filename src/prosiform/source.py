@@ -9,8 +9,9 @@ import hashlib
 import json
 import re
 from bisect import bisect_right
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
+from functools import cached_property
 from itertools import pairwise
 
 from markdown_it.token import Token
@@ -28,6 +29,7 @@ from ruamel.yaml.tokens import (
 )
 
 from prosiform.limits import FILE_BYTES, NESTING
+from prosiform.marks import FOLLOW_MARK, Opened, opened
 from prosiform.metadata import (
     INVALID_CONVERSION_METADATA,
     INVALID_FRONTMATTER,
@@ -406,15 +408,21 @@ def content(
 
 def visible(inline: Token) -> str:
     """The text an inline token shows, which is what its fragment comes from."""
-    return "".join(shown(child) for child in inline.children or [])
+    return "".join(
+        child.content if child.type == CODE_INLINE else shown(child)
+        for child in inline.children or []
+    )
 
 
 def shown(child: Token) -> str:
     """Return the visible characters one inline event contributes.
 
-    Text and code supply their content, and a soft or hard break supplies
-    a line feed. Formatting events, HTML and images contribute no text.
+    Text and literal code supply their content. A code span with references
+    shows its inline content. A soft or hard break supplies a line feed.
+    Formatting events, HTML and images contribute no text.
     """
+    if child.type == CODE_INLINE and child.children:
+        return "".join(shown(each) for each in child.children)
     if child.type in (TEXT, CODE_INLINE):
         return child.content
     if child.type in BREAKS:
@@ -486,16 +494,55 @@ class Heading:
 
 def headed(opening: Token, inline: Token) -> Heading:
     """One heading, read from the token opening it and the text it shows."""
+    text = visible(inline)
     return Heading(
         level=level(opening),
-        text=visible(inline),
-        fragment=slug(visible(inline)),
+        text=text,
+        fragment=slug(text),
         line=None if opening.map is None else opening.map[0] + 1,
     )
 
 
+class SourceTokens(list[Token]):
+    """A complete source parse with reusable indexes over its read-only tokens."""
+
+    @cached_property
+    def headings(self) -> tuple[tuple[Token, Heading], ...]:
+        """Heading locations and their decoded names in source order."""
+        return tuple(
+            (opening, headed(opening, inline)) for opening, inline in headings(self)
+        )
+
+    @cached_property
+    def roots(self) -> tuple[Token, ...]:
+        """The document's outermost regions, as `document_regions` reads them."""
+        return tuple(document_regions(self))
+
+    @cached_property
+    def selected(self) -> dict[str, tuple[Token, ...]]:
+        """Section selections already located by `section`."""
+        return {}
+
+    @cached_property
+    def titles(self) -> list[tuple[int, str]]:
+        """Section titles found by `section_titles`."""
+        return section_titles(self)
+
+    @cached_property
+    def references(self) -> dict[int, tuple["Use", ...]]:
+        """The authored references of each token, indexed by its identity."""
+        holding = titled_use(self.titles)
+        return {
+            id(token): tuple(token_uses(token, holding))
+            for token in self
+            if token.map is not None and token.type in (INLINE, FENCE)
+        }
+
+
 def index(tokens: Sequence[Token]) -> tuple[Heading, ...]:
     """Every heading one complete source document carries, in source order."""
+    if isinstance(tokens, SourceTokens):
+        return tuple(heading for _, heading in tokens.headings)
     return tuple(headed(opening, inline) for opening, inline in headings(tokens))
 
 
@@ -505,6 +552,15 @@ def regions(tokens: Sequence[Token]) -> Iterator[Token]:
     A region is a block at the document level: a container is one region
     whatever it holds, and a token inside one opens no region of its own.
     """
+    return (
+        iter(tokens.roots)
+        if isinstance(tokens, SourceTokens)
+        else document_regions(tokens)
+    )
+
+
+def document_regions(tokens: Sequence[Token]) -> Iterator[Token]:
+    """Scan the token stream for the document-level openings `regions` serves."""
     depth = 0
     for token in tokens:
         if depth == 0 and token.nesting >= 0 and token.map is not None:
@@ -545,26 +601,35 @@ def section(tokens: Sequence[Token], fragment: str) -> tuple[Token, ...] | None:
     The selected run ends at the next document-level heading of equal or
     higher level, or at the end of the document.
     """
-    carried = [opening for opening, _ in headings(tokens)]
-    named = index(tokens)
-    found = [one for one, each in enumerate(named) if each.fragment == fragment]
+    if isinstance(tokens, SourceTokens):
+        if fragment in tokens.selected:
+            return tokens.selected[fragment]
+        named = tokens.headings
+    else:
+        named = tuple(
+            (opening, headed(opening, inline)) for opening, inline in headings(tokens)
+        )
+    found = [(opening, each) for opening, each in named if each.fragment == fragment]
     if len(found) > 1:
-        raise Ambiguous(fragment, [named[one].line for one in found])
+        raise Ambiguous(fragment, [each.line for _, each in found])
     if not found:
         return None
-    at = found[0]
-    spans = list(regions(tokens))
-    start = opens(spans, carried[at])
+    opening, heading = found[0]
+    spans = tuple(regions(tokens))
+    start = opens(spans, opening)
     if start is None:
         raise Nested(fragment)
-    depth = named[at].level
+    depth = heading.level
     end = len(spans)
     for following in range(start + 1, len(spans)):
         token = spans[following]
         if token.type == HEADING_OPEN and level(token) <= depth:
             end = following
             break
-    return tuple(spans[start:end])
+    selected = spans[start:end]
+    if isinstance(tokens, SourceTokens):
+        tokens.selected[fragment] = selected
+    return selected
 
 
 @dataclass(frozen=True)
@@ -589,16 +654,48 @@ class Use:
     tags: frozenset[str] = frozenset()
 
 
+def link_text(children: Sequence[Token], at: int) -> str:
+    """The visible text of the link opening at `at`."""
+    depth = 0
+    shows: list[str] = []
+    for child in children[at + 1 :]:
+        if child.type == LINK_OPEN:
+            depth += 1
+        elif child.type == LINK_CLOSE:
+            if depth == 0:
+                break
+            depth -= 1
+        shows.append(shown(child))
+    return "".join(shows)
+
+
 def opening_text(children: Sequence[Token], at: int) -> str:
-    """Return the text event immediately following a link opening, or empty text.
+    """Return the text opening the link, including a same-agent label's continuation.
 
     A code span, formatting delimiter or image at that position contributes
-    no opening text.
+    no opening text. Where the first text event holds only a same-agent
+    prefix, `link_text` supplies the text that follows it.
     """
     following = children[at + 1] if at + 1 < len(children) else None
     if following is None or following.type != TEXT:
         return ""
-    return following.content
+    text = following.content
+    lead = opened(text, continued=True) if FOLLOW_MARK in text else None
+    if lead is not None and lead.after == len(text) and FOLLOW_MARK in lead.marks:
+        return link_text(children, at)
+    return text
+
+
+def link_operator(children: Sequence[Token], at: int) -> Opened | None:
+    """The parsed operator and its extent in the link's first text event.
+
+    `opening_text` can include label text past an inline boundary for
+    recognition. Only the first event's prefix belongs to the mark.
+    """
+    lead = opened(opening_text(children, at))
+    if lead is None:
+        return None
+    return Opened(lead.marks, min(lead.after, len(children[at + 1].content)))
 
 
 def plain_label(children: Sequence[Token], at: int) -> str | None:
@@ -644,15 +741,21 @@ def within(tokens: Sequence[Token], selected: Sequence[Token]) -> Iterator[Token
     run selected. A token the parser records no position for opens
     nothing and belongs to no region.
     """
-    spans = [token.map for token in selected if token.map is not None]
+    starts: list[int] = []
+    ends: list[int] = []
+    for start, end in sorted(token.map for token in selected if token.map is not None):
+        if ends and start <= ends[-1]:
+            ends[-1] = max(end, ends[-1])
+        else:
+            starts.append(start)
+            ends.append(end)
     for token in tokens:
         if token.map is None:
             continue
         line = token.map[0]
-        for start, end in spans:
-            if start <= line < end:
-                yield token
-                break
+        at = bisect_right(starts, line) - 1
+        if at >= 0 and line < ends[at]:
+            yield token
 
 
 def inlines(tokens: Sequence[Token], selected: Sequence[Token]) -> Iterator[Token]:
@@ -1294,68 +1397,92 @@ def uses(tokens: Sequence[Token], selected: Sequence[Token]) -> Iterator[Use]:
     whole document. Diagram references use `Click` fields from `clicks`.
     Inline uses are located at their containing block's opening line.
     """
-    held = sections(tokens)
+    if isinstance(tokens, SourceTokens):
+        references = tokens.references
+        for token in within(tokens, selected):
+            yield from references.get(id(token), ())
+        return
+
+    holding = titled_use(sections(tokens))
+    for token in within(tokens, selected):
+        yield from token_uses(token, holding)
+
+
+def titled_use(
+    held: Sequence[tuple[int, str]],
+) -> Callable[[int | None], tuple[int, str] | tuple[None, None]]:
+    """Look up the section heading that owns a reference's source line."""
     starts = [line for line, _ in held]
 
     def holding(line: int | None) -> tuple[int, str] | tuple[None, None]:
         at = 0 if line is None else bisect_right(starts, line)
         return held[at - 1] if at else (None, None)
 
-    for token in within(tokens, selected):
-        if token.type == FENCE:
-            for click in clicks(token):
-                heading, title = holding(click.line)
-                yield Use(
-                    click.destination,
-                    click.opening,
-                    click.name,
-                    click.line,
-                    False,
-                    title,
-                    heading=heading,
-                    tags=frozenset()
-                    if external(click.destination)
-                    else read_tags(click.title),
-                )
-            continue
-        if token.type != INLINE:
-            continue
-        line = None if token.map is None else token.map[0] + 1
-        heading, title = holding(line)
-        for children, at, child in events(token.children or []):
-            if child.type == LINK_OPEN:
-                found = child.attrGet(HREF)
-                destination = "" if found is None else str(found)
-                attribute = child.attrGet("title")
-                opening = opening_text(children, at)
-                yield Use(
-                    destination,
-                    opening,
-                    opening,
-                    line,
-                    False,
-                    title,
-                    plain_label(children, at),
-                    heading,
-                    read_tags(None if attribute is None else str(attribute))
-                    if not external(destination)
-                    else frozenset(),
-                )
-            else:
-                image_destination = child.attrGet(SRC)
-                alternative = alternative_text(child)
-                yield Use(
-                    "" if image_destination is None else str(image_destination),
-                    alternative,
-                    alternative,
-                    line,
-                    True,
-                    title,
-                    heading=heading,
-                )
+    return holding
+
+
+def token_uses(
+    token: Token, holding: Callable[[int | None], tuple[int, str] | tuple[None, None]]
+) -> Iterator[Use]:
+    """Read a token's diagram or inline references with their section context."""
+    if token.type == FENCE:
+        for click in clicks(token):
+            heading, title = holding(click.line)
+            yield Use(
+                click.destination,
+                click.opening,
+                click.name,
+                click.line,
+                False,
+                title,
+                heading=heading,
+                tags=frozenset()
+                if external(click.destination)
+                else read_tags(click.title),
+            )
+    if token.type != INLINE:
+        return
+    line = None if token.map is None else token.map[0] + 1
+    heading, title = holding(line)
+    for children, at, child in events(token.children or []):
+        if child.type == LINK_OPEN:
+            found = child.attrGet(HREF)
+            destination = "" if found is None else str(found)
+            attribute = child.attrGet("title")
+            opening = opening_text(children, at)
+            yield Use(
+                destination,
+                opening,
+                opening,
+                line,
+                False,
+                title,
+                plain_label(children, at),
+                heading,
+                read_tags(None if attribute is None else str(attribute))
+                if not external(destination)
+                else frozenset(),
+            )
+        else:
+            image_destination = child.attrGet(SRC)
+            alternative = alternative_text(child)
+            yield Use(
+                "" if image_destination is None else str(image_destination),
+                alternative,
+                alternative,
+                line,
+                True,
+                title,
+                heading=heading,
+            )
 
 
 def sections(tokens: Sequence[Token]) -> list[tuple[int, str]]:
+    """The section titles `section_titles` finds in the complete document."""
+    return tokens.titles if isinstance(tokens, SourceTokens) else section_titles(tokens)
+
+
+def section_titles(tokens: Sequence[Token]) -> list[tuple[int, str]]:
     """The line and text of each heading rooting a section, in source order.
 
     A section is rooted by a document-level heading, so a heading a
@@ -1377,9 +1504,8 @@ def events(
     A use arrives with the run that carries it and its position in that
     run, because what a use opens with is the event following it.
 
-    An image's alternative content is a run of its own, so the walk
-    descends into it where the image sits and a use written there is
-    read where a use written beside the image is. This is the one walk
+    Image alternative content and code span content are inline runs of
+    their own. The walk descends into each where it sits. This is the one walk
     over a run of inline events, so discovery, the budget, the
     emission and the candidate comparison each read the same uses in
     the same order.
@@ -1387,7 +1513,7 @@ def events(
     for at, child in enumerate(children):
         if child.type in REFERENCE_USES:
             yield children, at, child
-        if child.type == IMAGE:
+        if child.type in (IMAGE, CODE_INLINE):
             yield from events(child.children or [])
 
 

@@ -1,21 +1,8 @@
 """Assert each catalogue is the design's codes, and that fixtures state them.
 
-The schema's catalogues are derived from the contract, not authored beside
-it, so the check is the contract's own text: every code the design carries
-under a prefix, taken from the branch and path the README's Design link
-names, as the vocabulary check locates the same document. A diagnostic's
-severity decides which catalogue its code comes from, and the design
-prefixes an error code `E_` where it prefixes a warning code `W_`, so each
-prefix is held to the catalogue of the severity that carries it. A code
-the design adds fails this test until its catalogue carries it, and a code
-in a catalogue the design does not name fails it too. A code the design
-states retires is declared by no catalogue.
-
-A code is a statement about a run — an error decides a failing one, a
-warning accompanies a successful one — and the corpus is where such a
-statement is made. Every code either catalogue holds is therefore
-declared by a fixture: a code the design declares and no manifest
-carries is a claim no run of the corpus exercises.
+The design linked from the README specifies a prefix for each severity.
+Each schema catalogue holds exactly the codes the design names under
+that prefix. Each code appears in a corpus fixture.
 """
 
 import re
@@ -24,7 +11,7 @@ import pytest
 from manifests import CATALOGUES, catalogue, declared_codes, severities
 from vocabulary import design_reference, git_ref, git_show
 
-PREFIXES = {"error": "E_", "warning": "W_"}
+PREFIXES = {"error": "E_", "warning": "W_", "info": "I_"}
 
 
 def design() -> str:

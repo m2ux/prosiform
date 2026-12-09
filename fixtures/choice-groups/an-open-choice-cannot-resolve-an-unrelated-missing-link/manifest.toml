@@ -1,0 +1,16 @@
+description = "An open entry group has no substitution for a missing link target, so the run reports that target."
+
+clauses = ["Local choice groups", "Link classification and resource handling — A withheld link's target"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_TARGET_NOT_FOUND"
+reference = "missing.md"
+source = "entry.md:12"

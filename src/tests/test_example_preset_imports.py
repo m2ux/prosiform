@@ -160,20 +160,14 @@ def test_the_imported_ledger_traces_each_setting_to_its_declaration(
     ]
 
 
-def test_the_listing_names_each_import_and_its_origin(tmp_path: Path) -> None:
+def test_the_listing_of_an_importing_default_has_no_selectable_presets(
+    tmp_path: Path,
+) -> None:
     root = example_copy(tmp_path)
     before = files(root)
     result = pf(root, "--presets", "worker.md")
     assert result.returncode == 0, result.stderr.decode()
-    assert result.stdout.decode().splitlines() == [
-        "worker.md",
-        "",
-        "default",
-        "  level  judgement",
-        "  import  settings.yaml strict",
-        "  subst  document",
-        "  rules.md -> strict-rules.md  settings.yaml strict",
-    ]
+    assert json.loads(result.stdout) == {}
     assert files(root) == before
 
 

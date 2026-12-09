@@ -110,10 +110,10 @@ flowchart TD
 
 ### Depth and cycles
 
-[**Dispatch depth**](../glossary.md#references) is the number of dispatch hops along one chain, `⇉` and `⫽` alike, counted from the run's entry.
+[**Dispatch depth**](../glossary.md#references) counts `→`, `⇉` and `⫽` hops to generated bundles along one chain from the run's entry.
 
 - A chain reaching a fourth hop publishes with a warning. The limit is fixed.
-- A chain returning to a bundle already on it is a cycle: the run publishes nothing and names the chain. A dispatch naming the run's own single selection closes the shortest one, such as a link in a selected section naming the whole document that writes it.
+- A chain returning to a bundle already on it is a cycle. The run publishes nothing and names the chain. A link naming its own bundle closes the shortest cycle.
 - Neither the depth search nor the cycle search follows a target already on its chain, so the analysis ends on any graph.
 - A dispatched link naming a section of the document that writes it, by fragment alone or through that document's own path, publishes with a warning where it closes no cycle.
 - A dispatch naming a section of the entry's own document counts toward dispatch depth like any other.
@@ -135,18 +135,18 @@ Every refusal below publishes nothing, in a dispatched bundle as in the entry's,
 
 | Situation | Code | What to change |
 | --- | --- | --- |
-| A chain of dispatches closes a cycle | `E_DISPATCH_CYCLE` | Remove one dispatch, or point it outside the chain |
+| A chain of generated bundles closes a cycle | `E_DISPATCH_CYCLE` | Remove one link or point it outside the chain |
 | Two generated dispatch sub-sections use one text for different effective selections | `E_HEADING_COLLISION` | Give each selection its own link text |
 | A generated sub-section would stand past H6 | `E_HEADING_DEPTH_OVERFLOW` | Use a shallower section |
 | A dispatch stands in a heading emitted as text alone | `E_UNSUPPORTED_CONSTRUCT` | Write it in the body beneath |
 | A dispatched link has no text after its mark, as `[⇉ ](plan.md)` | `E_UNSUPPORTED_CONSTRUCT` | Write text after the mark and its space |
 | A dispatched bundle crosses a budget | `E_RESOURCE_LIMIT` | Dispatch less into it, or raise the budget |
-| A chain of dispatches reaches a fourth hop | `W_DISPATCH_DEPTH` | A warning; flatten the chain |
+| A chain of generated bundles reaches a fourth hop | `W_DISPATCH_DEPTH` | Flatten the chain |
 | A dispatch names a section of the document writing it and closes no cycle | `W_DISPATCH_SELF` | A warning; move the procedure out, or drop the operator |
 
 ## Contract
 
-The design's [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) states these rules, held by these [fixtures](../../fixtures/README.md):
+The design's [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) states these rules, held by these [fixtures](../../fixtures/README.md):
 [a-dispatched-target-is-a-bundle-of-its-own](../../fixtures/dispatch/a-dispatched-target-is-a-bundle-of-its-own),
 [each-section-keeps-its-own-dispatch-link-inline](../../fixtures/dispatch/each-section-keeps-its-own-dispatch-link-inline),
 [several-joined-entries-each-dispatching](../../fixtures/dispatch/several-joined-entries-each-dispatching),

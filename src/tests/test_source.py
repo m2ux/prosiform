@@ -27,7 +27,7 @@ from prosiform.closure import (
     conflicting,
     contradicting,
     deferring_dispatch,
-    gapped,
+    gapped_marks,
     operators,
 )
 from prosiform.profile import parse
@@ -554,8 +554,9 @@ def test_a_selected_section_reads_the_winning_reference_definition_title() -> No
     assert found.tags == {"draft"}
 
 
-def test_an_apparent_link_inside_a_code_span_is_no_link() -> None:
-    assert selected("A `[¬ the rules](rules.md)` example.\n") == []
+def test_a_link_in_code_uses_the_same_label_and_destination() -> None:
+    [use] = selected("A `[¬ the rules](rules.md)` link.\n")
+    assert (use.opening, use.destination) == ("¬ the rules", "rules.md")
 
 
 def test_an_apparent_link_inside_a_code_block_is_no_link() -> None:
@@ -698,7 +699,13 @@ def test_a_node_s_marks_are_accepted_and_refused_as_a_link_s_text_marks(
     clicked = diagram_use('click A "a.md"', drawn=f"    A[{marks} Text]\n").opening
     [linked] = selected(f"[{marks} Text](a.md)\n")
     assert clicked == linked.opening
-    for reader in (operators, gapped, deferring_dispatch, contradicting, conflicting):
+    for reader in (
+        operators,
+        gapped_marks,
+        deferring_dispatch,
+        contradicting,
+        conflicting,
+    ):
         assert reader(clicked) == reader(linked.opening), reader.__name__
 
 
@@ -1217,8 +1224,9 @@ def test_a_link_inside_image_alternative_content_is_located_at_its_block() -> No
     assert selected(text)[1].line == 3
 
 
-def test_an_apparent_image_inside_a_code_span_is_no_use() -> None:
-    assert selected("A `![a diagram](diagram.png)` example.\n") == []
+def test_an_image_in_code_is_a_resource() -> None:
+    [use] = selected("A `![a diagram](diagram.png)` resource.\n")
+    assert use.resource and use.destination == "diagram.png"
 
 
 def test_a_link_a_container_carries_is_one_of_its_region_s_links() -> None:

@@ -1,0 +1,16 @@
+description = "The entry reports an unmapped dispatch level within a generated phase when no alternative supplies a model."
+
+clauses = ["Local choice groups", "Exit status and JSON diagnostics"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_LEVEL_UNMAPPED"
+reference = "stage.md"
+resolved = "stage.md"

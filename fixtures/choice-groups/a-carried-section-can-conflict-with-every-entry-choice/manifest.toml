@@ -1,0 +1,16 @@
+description = "The entry reports a conflict when every alternative's route disagrees with a preset selected by a link to a section of the entry."
+
+clauses = ["Local choice groups", "Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+reference = "entry.md#details"
+message_contains = ["prosiform.alpha.subst", "prosiform.fixed.subst"]

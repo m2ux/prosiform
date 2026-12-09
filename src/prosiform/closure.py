@@ -9,6 +9,7 @@ import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from enum import Enum
+from functools import lru_cache
 from types import MappingProxyType
 from unicodedata import category, name
 from urllib.parse import quote
@@ -18,10 +19,12 @@ from prosiform.marks import (
     BLANKS,
     DEFERRAL_MARK,
     DISPATCH_MARK,
+    FOLLOW_MARK,
     INLINE_MARK,
     OPERATORS,
     PARALLEL_MARK,
     SPACE,
+    Opened,
     opened,
 )
 from prosiform.metadata import DEFAULT, Conversion, Origin, Preset, Subst, coalesced
@@ -64,6 +67,7 @@ FRAGMENT_PART = "fragment"
 ADMITTED = (
     (DEFERRAL_MARK,),
     (DISPATCH_MARK,),
+    (FOLLOW_MARK,),
     (PARALLEL_MARK,),
     (INLINE_MARK,),
     (DEFERRAL_MARK, INLINE_MARK),
@@ -542,10 +546,16 @@ def operators(opening: str) -> tuple[str, ...]:
     return () if found is None else tuple(found.marks)
 
 
-def gapped(opening: str) -> bool:
-    """Whether a `marks.opened` operator is followed by another mark after spacing."""
+def gapped_marks(opening: str) -> str:
+    """An operator's marks and the run of marks separated from them by blanks."""
     found = opened(opening)
-    return found is not None and opening[found.after : found.after + 1] in OPERATORS
+    if found is None:
+        return ""
+    rest = opening[found.after :]
+    if rest[:1] not in OPERATORS or rest == FOLLOW_MARK:
+        return ""
+    tail = rest.lstrip("".join(OPERATORS))
+    return found.marks + rest[: len(rest) - len(tail)]
 
 
 def arrowed(label: str) -> bool:
@@ -555,11 +565,8 @@ def arrowed(label: str) -> bool:
     and composition marks alone are exempt; `arrow` classifies the
     remaining scalar.
     """
-    rest = (
-        label.lstrip(BLANKS + "".join(OPERATORS))
-        if label.startswith(OPERATORS)
-        else label
-    )
+    prefix = BLANKS + "".join(mark for mark in OPERATORS if mark != FOLLOW_MARK)
+    rest = label.lstrip(prefix) if label.startswith(OPERATORS) else label
     return len(rest) == 1 and rest not in MARKS and arrow(rest)
 
 
@@ -799,9 +806,19 @@ def parallel(opening: str) -> bool:
     return PARALLEL_MARK in operators(opening)
 
 
+def followed(opening: str) -> bool:
+    """Whether a link names a bundle for the current agent to read."""
+    return FOLLOW_MARK in operators(opening)
+
+
+def prebuilds(opening: str) -> bool:
+    """Whether a link produces a separate bundle in this run."""
+    return dispatched(opening) or followed(opening)
+
+
 def withholding(opening: str) -> bool:
-    """Whether `deferred` or `dispatched` recognizes the link's operation."""
-    return deferred(opening) or dispatched(opening)
+    """Whether a link keeps its target outside the current bundle."""
+    return deferred(opening) or prebuilds(opening)
 
 
 def unmarked(text: str) -> str:
@@ -819,21 +836,27 @@ def filed(destination: str) -> bool:
     return not destination.startswith(ANCHOR)
 
 
-def published_text(text: str, file: bool) -> str:
+def published_mark(marks: str, file: bool) -> str:
+    """The prefix that `marks` takes on at its published destination."""
+    return (
+        f"{DISPATCH_MARK}{SPACE}"
+        if file and marks in (DISPATCH_MARK, PARALLEL_MARK)
+        else ""
+    )
+
+
+def published_text(text: str, file: bool, lead: Opened | None = None) -> str:
     """Return the link label for its published destination.
 
     A recognized dispatch or parallel mark becomes a dispatch mark and
     one space when `file` is true. Other recognized marks and their
     spacing are removed. Text without an operator stays as written.
-    `marks.opened` owns recognition of the opening.
+    `marks.opened` owns recognition when no parsed `lead` is supplied.
     """
-    found = opened(text)
+    found = opened(text) if lead is None else lead
     if found is None:
         return text
-    rest = text[found.after :]
-    if file and found.marks in (DISPATCH_MARK, PARALLEL_MARK):
-        return f"{DISPATCH_MARK}{SPACE}{rest}"
-    return rest
+    return published_mark(found.marks, file) + text[found.after :]
 
 
 def directive(opening: str) -> bool:
@@ -841,6 +864,7 @@ def directive(opening: str) -> bool:
     return INLINE_MARK in operators(opening)
 
 
+@lru_cache(maxsize=4096)
 def resolve(
     text: str, base: str = "", *, tags: frozenset[str] = frozenset()
 ) -> Reference:

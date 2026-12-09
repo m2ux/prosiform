@@ -59,7 +59,6 @@ from prosiform.cli import (
     COINCIDENT_HEADING,
     COMPOSE_SELF,
     EARLIER_SET_RETAINED,
-    EMPTY_SECTION,
     FAULT_VARIABLE,
     FAULTS,
     GROUP_CONFLICT,
@@ -97,7 +96,16 @@ from prosiform.cli import (
     recheck,
 )
 from prosiform.closure import BundleSelection, Probed, resolve
-from prosiform.diagnostics import INVALID_USAGE, WARNING, Diagnostic, Location, Reporter
+from prosiform.diagnostics import (
+    CHOICE_REQUIRED,
+    INFO,
+    INVALID_USAGE,
+    PICKS_REQUIRED,
+    WARNING,
+    Diagnostic,
+    Location,
+    Reporter,
+)
 from prosiform.dispatch import CODES as DISPATCH_CODES
 from prosiform.dispatch import (
     DISPATCH_CYCLE,
@@ -288,7 +296,7 @@ def test_the_help_response_shows_usage_defaults_and_exit_statuses() -> None:
     assert "default text" in run.stdout
     assert "--ledger" in run.stdout
     assert "exit statuses:" in run.stdout
-    for status in ("0", "1", "2", "3", "4"):
+    for status in ("0", "1", "2", "3", "4", "5"):
         assert f"\n  {status}  " in run.stdout
     assert run.stderr == ""
 
@@ -306,20 +314,20 @@ def test_a_bare_command_prints_the_guide(tmp_path: Path) -> None:
 def test_the_guide_states_each_rule_an_agent_follows_a_bundle_by() -> None:
     for rule in (
         "pf -o <folder> '<link>' [--pick <alternative>]...",
-        "pf -o <folder> <document>[#<section>]",
+        "pf -o <folder> <document>[#<section>] [--pick <alternative>]...",
         "-o <folder> folder the run's bundles are written into",
         "<link> a link as a bundle publishes it: a Markdown link, "
         "or a Mermaid click or class diagram link line",
         "<document> one document, or document#section, "
         "named from the working directory",
-        "--pick <alternative> one member of a requested group; repeat for each "
-        "open group in the entry's title",
+        "--pick <alternative> one member of an open choice group; repeat for each "
+        "required group at the entry",
         "1 a failure stopped the run: report its diagnostics and go no further",
         "2 invalid usage or option combination",
         "Run pf on a link in a bundle as written, quoted as one argument, "
         "from the folder that bundle is in, never on a ⇉ or ⫽ link.",
-        "When its title carries ? or ?group, add one --pick naming the alternative "
-        "that fits each requested group if you know it, or when pf lists the groups",
+        "Give one --pick for each required group if you know the alternatives, "
+        "or when pf lists the groups",
         "\u21b3 names a section to inline",
         "keep it in context",
         "Do not open its source yourself: read the bundle pf writes.",
@@ -416,7 +424,7 @@ def test_the_codes_reported_are_the_codes_the_build_declares() -> None:
         UNSUPPORTED_ENTRY_SUFFIX,
         RESOURCE_PORTABILITY,
         COINCIDENT_HEADING,
-        EMPTY_SECTION,
+        CHOICE_REQUIRED,
         EARLIER_SET_RETAINED,
         SUBST_USED,
         SUBST_UNUSED,
@@ -1416,38 +1424,26 @@ def test_a_document_with_no_alternative_in_force_is_refused(
     unresolved_of(invoke("-d", "json", "guide.md", cwd=kinds))
 
 
-@pytest.mark.parametrize(
-    ("entry", "named"),
-    [
-        ("work-kind.md", '[Body](work-kind.md "epic")'),
-        ("guide.md", "guide.md"),
-    ],
-)
-def test_an_entry_carrying_no_pick_token_is_refused_with_a_remedy_the_run_accepts(
-    kinds: Path, entry: str, named: str
+def test_a_reached_document_needs_its_alternative_in_the_link_title(
+    kinds: Path,
 ) -> None:
-    """The remedy names the alternative in the links reaching the document.
-
-    `--pick` beside such an entry is invalid usage, so the remedy does
-    not name it, and the run bundles once the links name the alternative.
-    """
     written(
         kinds,
         "guide.md",
         DECLARED + "# Guide\n\n## Plan\n\nPopulate [the body](work-kind.md).\n",
     )
-    diagnostic = unresolved_of(invoke("-d", "json", entry, cwd=kinds))
+    diagnostic = unresolved_of(invoke("-d", "json", "guide.md", cwd=kinds))
     assert diagnostic["remedy"] == (
         "Select one alternative for choice group "
         "(Epic: Lists its tasks.; Task: One pull request.) in the title."
     )
-    assert invoke(entry, "--pick", "epic", cwd=kinds).status == USAGE_FAILURE
+    assert invoke("guide.md", "--pick", "epic", cwd=kinds).status == USAGE_FAILURE
     written(
         kinds,
         "guide.md",
         DECLARED + '# Guide\n\n## Plan\n\nPopulate [the body](work-kind.md "epic").\n',
     )
-    run = invoke(named, cwd=kinds)
+    run = invoke("guide.md", cwd=kinds)
     assert run.status == SUCCESS, run.stderr
     assert "# Epic-Body" in run.bundle
 
@@ -1691,6 +1687,140 @@ def test_a_first_run_pick_bundles_the_named_alternative(
     assert f"# {body}" in run.bundle
 
 
+def test_entry_choices_exclude_an_alternative_conflicting_with_a_fixed_preset(
+    root: Path,
+) -> None:
+    written(
+        root,
+        "entry.md",
+        """---
+prosiform:
+  fixed:
+    subst: {pairs: [{body.md: shared.md}]}
+  alpha:
+    choice: {group: profile, states: Use alpha.}
+    subst: {pairs: [{body.md: alpha.md}]}
+  beta:
+    choice: {group: profile, states: Use beta.}
+    subst: {pairs: [{body.md: shared.md}]}
+---
+# Entry
+
+Follow [Body](body.md).
+""",
+    )
+    written(root, "shared.md", DECLARED + "# Shared\n")
+    entry = '[Entry](entry.md "fixed")'
+    prompt = invoke("-d", "json", entry, cwd=root)
+    assert prompt.status == PICKS_REQUIRED, prompt.stderr
+    [diagnostic] = prompt.diagnostics()
+    assert diagnostic["presets"]["groups"] == [
+        {"name": "profile", "alternatives": [{"name": "beta", "choice": "Use beta."}]}
+    ]
+    run = invoke(entry, "--pick", "beta", cwd=root)
+    assert run.status == SUCCESS, run.stderr
+    assert "# Shared" in run.bundle
+
+
+@pytest.mark.parametrize("bounded", [False, True])
+def test_entry_choices_distinguish_rejected_and_unchecked_routes(
+    root: Path, monkeypatch: pytest.MonkeyPatch, bounded: bool
+) -> None:
+    if bounded:
+        monkeypatch.setattr("prosiform.cli.CHOICE_TRIAL_LIMIT", 1)
+    written(
+        root,
+        "entry.md",
+        """---
+prosiform:
+  alpha:
+    choice: {group: profile, states: Use alpha.}
+    subst: {pairs: [{body.md: alpha.md}]}
+  beta:
+    choice: {group: profile, states: Use beta.}
+    subst: {pairs: [{body.md: absent.md}]}
+---
+# Entry
+
+Follow [¬ Body](body.md).
+""",
+    )
+    written(root, "alpha.md", DECLARED + "# Alpha\n")
+    prompt = invoke("-d", "json", "entry.md", cwd=root)
+    assert prompt.status == PICKS_REQUIRED, prompt.stderr
+    [diagnostic] = prompt.diagnostics()
+    [group] = diagnostic["presets"]["groups"]
+    assert group["name"] == (None if bounded else "profile")
+    alternatives = [{"name": "alpha", "choice": "Use alpha."}]
+    if bounded:
+        alternatives.append(
+            {"name": "beta", "choice": "Use beta. Completion unchecked."}
+        )
+    assert group["alternatives"] == alternatives
+
+
+def test_a_next_pick_can_start_either_of_two_routes(root: Path) -> None:
+    source = (
+        Path(__file__).resolve().parents[2]
+        / "fixtures/choice-groups/a-next-pick-can-start-either-of-two-routes/source"
+    )
+    shutil.copytree(source, root, dirs_exist_ok=True)
+    prompt = invoke("-d", "json", "entry.md", cwd=root)
+    assert prompt.status == PICKS_REQUIRED, prompt.stderr
+    [diagnostic] = prompt.diagnostics()
+    assert diagnostic["required_groups"] == [None]
+    [group] = diagnostic["presets"]["groups"]
+    assert [option["name"] for option in group["alternatives"]] == ["a", "b"]
+    for pick in ("a", "b"):
+        run = invoke("entry.md", "--pick", pick, cwd=root)
+        assert run.status == SUCCESS, run.stderr
+
+
+def test_a_menu_excludes_a_profile_with_an_unmapped_generated_dispatch(
+    root: Path,
+) -> None:
+    source = (
+        Path(__file__).resolve().parents[2]
+        / "fixtures/choice-groups/a-generated-phase-can-block-every-entry-choice/source"
+    )
+    shutil.copytree(source, root, dirs_exist_ok=True)
+    entry = root / "entry.md"
+    entry.write_text(
+        entry.read_text().replace(
+            "  alpha:\n", "  alpha:\n    levels: {deep: alpha-model}\n"
+        )
+    )
+    prompt = invoke("-d", "json", "entry.md", cwd=root)
+    assert prompt.status == PICKS_REQUIRED, prompt.stderr
+    [diagnostic] = prompt.diagnostics()
+    [group] = diagnostic["presets"]["groups"]
+    assert [option["name"] for option in group["alternatives"]] == ["alpha"]
+
+
+def test_independent_entry_choices_need_only_one_trial(
+    root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("prosiform.cli.CHOICE_TRIAL_LIMIT", 1)
+    axes = [f"axis{number}" for number in range(9)]
+    choices = "".join(
+        f"  {axis}-{name}:\n"
+        f"    choice: {{group: {axis}, states: Use {name}.}}\n"
+        "    subst: {scope: run, pairs: []}\n"
+        for axis in axes
+        for name in ("a", "b")
+    )
+    written(root, "entry.md", f"---\nprosiform:\n{choices}---\n# Entry\n")
+    prompt = invoke("-d", "json", "--budget", "targets=1", "entry.md", cwd=root)
+    assert prompt.status == PICKS_REQUIRED, prompt.stderr
+    [diagnostic] = prompt.diagnostics()
+    assert diagnostic["required_groups"] == axes
+    for axis, group in zip(axes, diagnostic["presets"]["groups"], strict=True):
+        assert [option["name"] for option in group["alternatives"]] == [
+            f"{axis}-a",
+            f"{axis}-b",
+        ]
+
+
 @pytest.mark.parametrize("pick", ["bogus", "checks"])
 def test_a_pick_naming_no_alternative_is_invalid_usage(kinds: Path, pick: str) -> None:
     """The entry still carries `?`, so the rerun names another pick."""
@@ -1707,15 +1837,37 @@ def test_a_pick_naming_no_alternative_is_invalid_usage(kinds: Path, pick: str) -
     assert run.status == SUCCESS, run.stderr
 
 
-def test_a_pick_after_the_listing_bundles_the_named_alternative(kinds: Path) -> None:
-    """The listing names --pick, and the rerun on the same link bundles."""
+def test_a_pick_from_the_first_response_bundles_the_named_alternative(
+    kinds: Path,
+) -> None:
     link = '[¬ Body](work-kind.md "?")'
-    diagnostic = unresolved_of(invoke("-d", "json", link, cwd=kinds))
-    assert diagnostic["remedy"] == (
-        "Select one alternative for choice group "
-        "(Epic: Lists its tasks.; Task: One pull request.) with one --pick."
-    )
-    run = invoke(link, "--pick", "epic", cwd=kinds)
+    prompt = invoke("-d", "json", "--ledger", link, cwd=kinds)
+    assert prompt.status == PICKS_REQUIRED
+    assert prompt.bundles == {} and prompt.stdout == ""
+    [diagnostic] = prompt.diagnostics()
+    assert diagnostic == {
+        "severity": INFO,
+        "code": CHOICE_REQUIRED,
+        "message": "Give one --pick per required group.",
+        "source": "work-kind.md",
+        "required_groups": [None],
+        "presets": {
+            "groups": [
+                {
+                    "name": None,
+                    "alternatives": [
+                        {"name": "Epic", "choice": "Lists its tasks."},
+                        {"name": "Task", "choice": "One pull request."},
+                    ],
+                }
+            ],
+            "presets": ["Checks"],
+        },
+    }
+    listing = invoke("--presets=work-kind.md", cwd=kinds)
+    assert json.loads(listing.stdout) == diagnostic["presets"]
+    pick = diagnostic["presets"]["groups"][0]["alternatives"][0]["name"]
+    run = invoke(link, "--pick", pick, cwd=kinds)
     assert run.status == SUCCESS, run.stderr
     assert "# Epic-Body" in run.bundle
 

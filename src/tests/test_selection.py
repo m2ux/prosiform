@@ -281,22 +281,14 @@ def test_a_selection_naming_no_alternative_picks_none(names: str | None) -> None
     assert cli.picked(ROUTER, [resolve("work-kind.md", tags=read(names))]) == ()
 
 
-@pytest.mark.parametrize(
-    ("requested", "remedy"),
-    [
-        (True, "with one --pick."),
-        (False, "in the title."),
-    ],
-)
-def test_the_unresolved_failure_lists_each_alternative_beside_its_choice_line(
-    requested: bool, remedy: str
-) -> None:
+def test_an_unrequested_choice_failure_lists_each_alternative() -> None:
     with pytest.raises(Unresolved) as caught:
         resolve_choices(
             tuple((one, one.choice_group) for one in ROUTER.presets),
-            read("?" if requested else None),
+            read(None),
             frozenset({None}),
             target="work-kind.md",
+            mode="include",
         )
     failure = caught.value
     assert failure.status == cli.USAGE_FAILURE
@@ -309,7 +301,7 @@ def test_the_unresolved_failure_lists_each_alternative_beside_its_choice_line(
         "Task: One pull request's worth of work.)"
     )
     assert failure.diagnostic.remedy is not None
-    assert failure.diagnostic.remedy.endswith(remedy)
+    assert failure.diagnostic.remedy.endswith("in the title.")
 
 
 STAGE = (

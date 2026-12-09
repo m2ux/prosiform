@@ -1,0 +1,15 @@
+description = "Fixed alternatives from two groups map the same document-scoped key to different targets, so their conflict is reported while a third group stays open."
+
+clauses = ["Local choice groups", "Presets — Selected presets union"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Entry](entry.md \"alpha,beta\")"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["prosiform.alpha.subst", "prosiform.beta.subst", "target.md"]

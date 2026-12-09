@@ -58,9 +58,10 @@ In full: [Sources](writing/sources.md).
 flowchart LR
   Link["one link<br/>in a source"] --> Ask{"names Markdown<br/>that declares prosiform?"}
   Ask -- "no" --> Text["<b>text</b><br/><i>carried as authored</i>"]
-  Ask -- "yes" --> Mark{"opens with<br/>¬ ⇉ or ⫽ ?"}
+  Ask -- "yes" --> Mark{"opens with<br/>¬ → ⇉ or ⫽ ?"}
   Mark -- "nothing" --> Dep["<b>dependency</b><br/><i>content in this bundle</i>"]
   Mark -- "¬" --> Defer["<b>deferral</b><br/><i>a later run</i>"]
+  Mark -- "→" --> Follow["<b>same-agent bundle link</b><br/><i>a plain link to a generated bundle</i>"]
   Mark -- "⇉" --> Disp["<b>dispatch</b><br/><i>a bundle of its own</i>"]
   Mark -- "⫽" --> Par["<b>parallel dispatch</b><br/><i>a dispatch-set entry</i>"]
 ```

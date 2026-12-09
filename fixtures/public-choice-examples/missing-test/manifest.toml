@@ -1,4 +1,4 @@
-description = "A component selection without a test is refused."
+description = "A component selection without a test asks for the test choice."
 
 clauses = ["Local choice groups"]
 
@@ -7,11 +7,10 @@ cwd = "source"
 arguments = ["[Check](worker.md \"alpha, grouped\")"]
 
 [expected]
-exit_status = 2
+exit_status = 5
 
 [[expected.diagnostics]]
-severity = "error"
-code = "E_ALTERNATIVE_UNRESOLVED"
+severity = "info"
+code = "I_CHOICE_REQUIRED"
 source = "worker.md"
-resolved = "worker.md"
-message_contains = ["test", "small", "large"]
+required_groups = ["test"]

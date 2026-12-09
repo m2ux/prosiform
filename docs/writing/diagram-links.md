@@ -75,7 +75,8 @@ The entry's bundle carries `rules.md` under the heading `Rules`, and `intake.md`
 - A sequence diagram's `link` and `links` lines are drawn on no element and carry no tooltip, so they state no operator and select `default` alone.
 - A destination is published as [Operators](operators.md#what-each-mark-publishes) states for its mark.
 - An element pointing into its own bundle drops its marks. A composing element does, pointing at its [**contribution**](../glossary.md#selection-and-arrangement) ([Composition](composition.md#where-it-lands)). So does a dispatching element pointing at a sub-section of the same bundle: a [dispatch set's](dispatch.md#dispatch-sets), a [brief's](briefs.md#where-a-brief-stands) or a [picking dispatch's](choices.md#a-picking-dispatch).
-- An element pointing at a bundle file keeps its `⇉`, and a deferring element keeps its text as written.
+- A node such as `Review["→ Review procedure"]` links to its generated bundle file and publishes as `Review["Review procedure"]`. The [same-agent bundle link](operators.md#what-each-mark-publishes) is followed directly.
+- A dispatching element pointing at a bundle file keeps its `⇉`, and a deferring element keeps its text as written.
 
 ### What is carried as written
 
@@ -109,7 +110,7 @@ An `<a>` element Mermaid draws as text is carried as written. Mermaid draws none
 
 ## Contract
 
-The design states these rules in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Presets](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets). These fixtures hold a build to them:
+The design states these rules in [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Presets](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#presets). These fixtures hold a build to them:
 [a-diagram-click-destination](../../fixtures/rewriting/a-diagram-click-destination),
 [a-flowchart-click-in-each-form](../../fixtures/rewriting/a-flowchart-click-in-each-form),
 [a-class-diagram-link-destination](../../fixtures/rewriting/a-class-diagram-link-destination),

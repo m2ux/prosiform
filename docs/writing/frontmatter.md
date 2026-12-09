@@ -163,7 +163,7 @@ Each row is refused where the field is declared, whether or not a link selects i
 
 ## Contract
 
-The design states these rules in [Frontmatter policy](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#frontmatter-policy), [Conversion metadata](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#conversion-metadata) and [Metadata failures](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#metadata-failures). These fixtures hold a build to them:
+The design states these rules in [Frontmatter policy](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#frontmatter-policy), [Conversion metadata](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#conversion-metadata) and [Metadata failures](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#metadata-failures). These fixtures hold a build to them:
 [`fixtures/frontmatter`](../../fixtures/frontmatter),
 [dot-terminated](../../fixtures/frontmatter/dot-terminated),
 [leading-blank-line](../../fixtures/frontmatter/leading-blank-line),

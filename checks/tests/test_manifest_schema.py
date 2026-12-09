@@ -179,7 +179,7 @@ def test_an_unknown_field_fails() -> None:
 
 def test_an_exit_status_outside_the_declared_categories_fails() -> None:
     manifest = complete()
-    manifest["expected"]["exit_status"] = 5
+    manifest["expected"]["exit_status"] = 6
     assert errors(manifest)
 
 
@@ -322,6 +322,25 @@ def test_a_text_declaration_as_a_bare_string_fails() -> None:
     manifest = carrying_text()
     manifest["expected"]["stdout_contains"] = "prosiform "
     assert errors(manifest), "a bare string passed where the text is listed"
+
+
+def test_a_malformed_json_expectation_is_refused() -> None:
+    manifest = complete()
+    manifest["expected"]["stdout_json"] = "{"
+    assert any("expected.stdout_json" in error for error in errors(manifest))
+
+
+@pytest.mark.parametrize(
+    "conflict",
+    [
+        {"stdout_contains": ["text"]},
+        {"ledger": {"file": "expected/ledger.yaml", "to": "stdout"}},
+    ],
+)
+def test_a_json_expectation_requires_its_own_stdout(conflict: dict[str, Any]) -> None:
+    manifest = complete()
+    manifest["expected"].update(stdout_json="{}", **conflict)
+    assert errors(manifest)
 
 
 def test_a_diagnostic_declaring_the_text_its_message_carries_validates() -> None:

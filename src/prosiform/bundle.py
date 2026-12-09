@@ -33,9 +33,13 @@ from prosiform.closure import (
     directive,
     dispatched,
     filed,
+    followed,
+    inside,
     model_of,
+    operators,
     parallel,
     picking,
+    prebuilds,
     published_text,
     rebased,
     resolvable,
@@ -67,6 +71,7 @@ from prosiform.provenance import (
 from prosiform.rewrite import Definition, Followed, Titled, destinations, rewritten
 from prosiform.source import (
     ANCHOR,
+    CODE_INLINE,
     FENCE,
     HREF,
     LINE_FEED,
@@ -86,6 +91,7 @@ from prosiform.source import (
     label_span,
     level,
     lines,
+    link_operator,
     opening_markers,
     opening_text,
     regions,
@@ -294,12 +300,19 @@ def pointing(
     none points at a file, and `alone` states that a `⫽` link's set holds
     one target, which is published as a dispatch to its file.
     """
+    if followed(opening):
+        return True
     if picking(opening, target.tags):
         return False
     together = parallel(opening)
     if dispatched_to is None:
         return not lifted and (alone or not together)
-    given = dispatched_to.get(((target.path, target.fragment), target.tags, together))
+    mark = operators(opening)
+    given = (
+        dispatched_to.get(((target.path, target.fragment), target.tags, mark[0]))
+        if mark
+        else None
+    )
     if given is None:
         return not together
     return filed(given)
@@ -374,6 +387,8 @@ def emitted_visible(
     dispatched_to: Mapping[Served, str] | None = None,
     alone: bool = False,
     conversions: Mapping[str, Conversion] | None = None,
+    *,
+    children: Sequence[Token] | None = None,
 ) -> str:
     """The visible text one inline token publishes after link rewriting.
 
@@ -386,20 +401,35 @@ def emitted_visible(
     headings; selected reference rewriting records uses at their positions.
     """
     substitution = substitution.unrecorded()
-    children = inline.children or []
+    children = (inline.children or []) if children is None else children
     carried: list[str] = []
     following = ""
     for at, child in enumerate(children):
+        if child.type == CODE_INLINE and child.children:
+            carried.append(
+                emitted_visible(
+                    path,
+                    inline,
+                    declarations,
+                    substitution,
+                    dispatched_to,
+                    alone,
+                    conversions,
+                    children=child.children,
+                )
+            )
+            continue
         before = children[at - 1] if at else None
         if child.type == LINK_CLOSE and following:
             carried.extend((shown(child), following))
             following = ""
             continue
         if child.type == TEXT and before is not None and before.type == LINK_OPEN:
+            opening = opening_text(children, at - 1)
             target = withholding_target(
                 path,
                 str(before.attrGet(HREF) or ""),
-                child.content,
+                opening,
                 declarations,
                 substitution,
                 tags=read_tags(str(before.attrGet("title") or "")),
@@ -407,16 +437,18 @@ def emitted_visible(
             if target is not None:
                 file = pointing(
                     target,
-                    child.content,
+                    opening,
                     dispatched_to,
                     alone,
                     briefs(target, conversions),
                 )
-                shown_label = published_text(child.content, file)
+                shown_label = published_text(
+                    child.content, file, link_operator(children, at - 1)
+                )
                 model = None
                 if (
                     file
-                    and dispatched(child.content)
+                    and dispatched(opening)
                     and conversions is not None
                     and target.path in conversions
                 ):
@@ -492,6 +524,7 @@ def rewrite(
     *,
     conversions: Mapping[str, Conversion] | None = None,
     folder: BundleFolder = WORKING_FOLDER,
+    contextual: bool = False,
 ) -> list[str]:
     """The source's physical lines after rewriting selected references.
 
@@ -504,7 +537,8 @@ def rewrite(
     raises `Unplaced`. Composition destinations come from the link-position map,
     and `unplaced` checks an emitted heading whose contribution is absent.
     Deferred destinations use `closure.rebased` and titles use
-    `closure.deferred_title`.
+    `closure.deferred_title`. A contextual preamble uses `target` for
+    inline destinations and rewrites diagram links that prebuild for the reader.
     """
     written = list(physical)
     served = {} if dispatching is None else dispatching
@@ -544,10 +578,17 @@ def rewrite(
                     tags=tags,
                     conversions=conversions,
                     folder=folder,
+                    contextual=contextual,
                 )
                 for at, (one, opening, tags) in enumerate(found)
             ]
-            written[start:end] = rewritten(written[start:end], inline, targets, defined)
+            written[start:end] = rewritten(
+                written[start:end],
+                inline,
+                targets,
+                defined,
+                heading=id(inline) in titles,
+            )
     for region in selected:
         here = served.get((path, (region.map or (0, 0))[0], placing), {})
         for fence in within(tokens, [region]):
@@ -558,6 +599,8 @@ def rewrite(
             prepared: list[tuple[Click, str | Titled | Followed]] = []
             local: set[str] = set()
             for click in clicks(fence):
+                if contextual and not followed(click.opening):
+                    continue
                 located = click_at(path, click)
                 given = (
                     f"{click.anchor}{contributing[located]}"
@@ -579,7 +622,7 @@ def rewrite(
                 )
                 if given is not None:
                     prepared.append((click, given))
-                    if (
+                    if followed(click.opening) or (
                         (dispatched(click.opening) or directive(click.opening))
                         and isinstance(given, str)
                         and not filed(given)
@@ -606,9 +649,9 @@ def rewrite(
 
 
 def diagram_labels(
-    fence: Token, local: Collection[str]
+    fence: Token, unmarked_nodes: Collection[str]
 ) -> tuple[list[str], dict[int, list[tuple[int, str, str]]]]:
-    """Publish diagram labels whose nodes navigate to local generated sections.
+    """Publish labels for diagram nodes that lose their authoring marks.
 
     Labels come from `source.element_texts`; `source.Click` owns diagram-use
     interpretation. `source.label_span` supplies each edit's original offset
@@ -620,7 +663,7 @@ def diagram_labels(
     held = lines(fence.content)
     edits: dict[int, list[tuple[int, str, str]]] = {}
     for line, label in element_texts(fence.content, diagram_type(fence.content)):
-        if label.node not in local:
+        if label.node not in unmarked_nodes:
             continue
         text = published_text(label.text, file=False)
         if text == label.text:
@@ -732,6 +775,7 @@ def target(
     tags: frozenset[str] = frozenset(),
     conversions: Mapping[str, Conversion] | None = None,
     folder: BundleFolder = WORKING_FOLDER,
+    contextual: bool = False,
 ) -> str | Titled | Followed | None:
     """The published destination for a source use, or none for an unbundled use.
 
@@ -742,7 +786,17 @@ def target(
     `closure.deferred_title`. Dispatch destinations come from the region's
     dispatch map, with `closure.model_of` supplying their model suffix.
     A resolved dispatch missing from that map raises `Unplaced`.
+    In a contextual preamble, links other than same-agent bundle links
+    address already carried headings where one is assigned.
     """
+    if contextual and not followed(opening):
+        reference = inside(path, destination, substitution.unrecorded().writing(path))
+        given = (
+            None
+            if reference.external
+            else assigned.get((reference.path, reference.fragment))
+        )
+        return None if given is None else f"{anchor}{given}"
     found = bundled(path, destination, opening, declarations, substitution)
     if found is not None:
         return f"{anchor}{assigned[(found.path, found.fragment)]}"
@@ -751,14 +805,19 @@ def target(
     )
     if withheld is None:
         return None
-    if dispatched(opening):
+    if prebuilds(opening):
         held = {} if dispatched_to is None else dispatched_to
-        served = ((withheld.path, withheld.fragment), withheld.tags, parallel(opening))
+        served = (
+            (withheld.path, withheld.fragment),
+            withheld.tags,
+            operators(opening)[0],
+        )
         if served not in held:
             raise Unplaced(path, line, destination, opening, composing=False)
         model = (
             model_of(withheld, conversions[withheld.path])
-            if filed(held[served])
+            if dispatched(opening)
+            and filed(held[served])
             and conversions is not None
             and withheld.path in conversions
             else None
@@ -900,7 +959,7 @@ def placing_in(tokens: Sequence[Token], token: Token) -> tuple[str, str, bool] |
             opened = opening_text(children, at)
             if directive(opening_text(children, at)):
                 return destination, opened, True
-            if dispatched(opened):
+            if prebuilds(opened):
                 return destination, opened, False
     return None
 

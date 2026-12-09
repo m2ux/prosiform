@@ -21,14 +21,15 @@ An [**operator**](../glossary.md#references) is a mark opening a link's text, fo
 | Mark | Name | What `pf` does with the link | What the bundle's reader sees |
 | --- | --- | --- | --- |
 | `¬` | [**deferral**](../glossary.md#references) | Leaves the target out, to be bundled by a run of its own | The text without the mark, pointing at the target's source file |
+| `→` | [**same-agent bundle link**](../glossary.md#references) | Bundles the target on its own in the same run folder | An ordinary link to the generated bundle, which the current agent opens and reads |
 | `⇉` | [**dispatch**](../glossary.md#references) | Bundles the target on its own, as a further bundle in the same run folder | The link with its mark, where it was written, pointing at that bundle's file |
 | `⫽` | [**parallel dispatch**](../glossary.md#references) | Bundles the target on its own, beside the other `⫽` targets of its section | The text without the mark, pointing at a sub-section listing those bundles |
 | `↳` | [**composition**](../glossary.md#references) | Places the target's section beneath the section writing the link, as [Composition](composition.md) states | The text without the mark, pointing at the heading placed for it |
 
 - **A mark needs its space.**
   A mark followed by no blank opens no operator: `[⇉Sync](a.md)`, `[⇉](a.md)` and `[↳](a.md)` are ordinary links, and the mark stays in the published text.
-- **Three marks withhold the target.**
-  Through a `¬`, `⇉` or `⫽` link, the target adds nothing to the bundle carrying the link: no content, no dependency and no layout group membership.
+- **Four marks withhold the target.**
+  Through a `¬`, `→`, `⇉` or `⫽` link, the target adds nothing to the bundle carrying the link: no content, no dependency and no layout group membership.
 - **The target must be there.**
   An operator's target must exist, declare `prosiform` and carry the heading the link names.
 - **Marks are written together.**
@@ -43,8 +44,8 @@ flowchart TD
   Space -- yes --> Second{"another symbol<br/>follows the space?"}
   Second -- "yes, as ¬ ⇉ or ¬ ↳:<br/>symbols are written together" --> Refused["refused"]
   Second -- no --> Combined{"the marks written<br/>together"}
-  Combined -- "¬⇉, ¬⫽, ⇉↳, ⫽↳ or ⇉⫽:<br/>cannot be carried out together" --> Refused
-  Combined -- "¬, ⇉, ⫽, ↳ or ¬↳" --> Target{"names a Markdown document<br/>or section that declares?"}
+  Combined -- "any other combination" --> Refused
+  Combined -- "¬, →, ⇉, ⫽, ↳ or ¬↳" --> Target{"names a Markdown document<br/>or section that declares?"}
   Target -- no --> Refused
   Target -- yes --> Operator["an operator: withheld from this bundle,<br/>bundled as the mark states"]
 ```
@@ -56,22 +57,22 @@ flowchart TD
 ### Combinations
 
 - `[¬↳ Outputs](call.md#outputs)`, the one pair, is a deferred composition, published as `[Outputs](#…)`. A later run places the section ([Composition](composition.md#deferred-directives)).
-- The other combinations are refused: a blank between two marks states no one operation, a dispatch is bundled up front and sent to a sub-agent, so none is deferred or composed, and two dispatch marks contradict.
+- Every other combination is refused. A blank between two marks is also refused.
 - The run refuses a mark written in a link's title ([Presets](presets.md#title-grammar)).
-- A `¬`, `⇉` or `⫽` mark names a Markdown document or section that declares `prosiform`, on a link and on an image alike, and a `↳` mark what [Composition](composition.md#the-target) states.
+- A `¬`, `→`, `⇉` or `⫽` mark names a link to a Markdown document or section that declares `prosiform`, and a `↳` mark what [Composition](composition.md#the-target) states.
 - A diagram link's marks open the text of the element the link is drawn on ([Diagram Links](diagram-links.md#operators-and-titles)).
 
 ### Arrow labels
 
-The run refuses a link whose label is plain text of exactly one [**arrow**](../glossary.md#references), once the operator marks and blanks before it are set aside. The refusal names the link and points at `[↳ …]`. So `[→](a.md#out)`, `[¬→](a.md#out)`, `[&rarr;](a.md#out)` and a supplementary-plane `[🡒](a.md#out)` are refused alike.
+The run refuses a link whose label is plain text of exactly one [**arrow**](../glossary.md#references), once the operator marks and blanks before it are set aside. The refusal names the link and points at `[↳ …]`. Write `[→ Outputs](a.md#out)` for a same-agent bundle link. With a bare arrow as the label, `[→](a.md#out)`, `[¬→](a.md#out)`, `[&rarr;](a.md#out)` and a supplementary-plane `[🡒](a.md#out)` are refused alike.
 
 An arrow is a scalar of the four Arrows blocks, or a Dingbats or Miscellaneous Symbols and Arrows scalar whose Unicode name holds `ARROW`. `⇉` and `↳` stand apart: each alone as a label is an ordinary link.
 
-Any other label is an ordinary link: a footnote mark, a superscript or a letter, a label with a blank, emphasis or code around the arrow, two arrows, or a multi-scalar sequence.
+A label opening with no operator can be an ordinary link: a footnote mark, a superscript or a letter, a label with a blank, emphasis or code around the arrow, two arrows, or a multi-scalar sequence.
 
 ### What each mark publishes
 
-One source writes each of the four marks:
+One source writes each of the five marks:
 
 ```markdown
 …
@@ -83,12 +84,14 @@ Read what the call takes [↳ Inputs](call.md#inputs).
 
 ## Review
 
+Open the [→ review procedure](review.md#procedure).
+
 Hand on [⇉ the audit](audit.md).
 
 Run [⫽ the code check](checks.md#code) beside [⫽ the test check](checks.md#tests).
 ```
 
-`pf -o out guide.md` writes four bundles into `out/guide.bundles/`, and none carries `notes.md`. The entry's bundle, `guide.bundle.md`, holds:
+`pf -o out guide.md` writes five bundles into `out/guide.bundles/`, and none carries `notes.md`. The entry's bundle, `guide.bundle.md`, holds:
 
 ```markdown
 …
@@ -105,6 +108,8 @@ Read what the call takes [Inputs](#fetch).
 The address of the page.
 
 ## Review
+
+Open the [review procedure](review__procedure.bundle.md).
 
 Hand on [⇉ the audit](audit.bundle.md).
 
@@ -136,7 +141,7 @@ sequenceDiagram
 
 - The `⫽` links in one section's own content are its [**set**](../glossary.md#references). Where they name two or more distinct targets, each points at the section's `⫽ Dispatch Set` sub-section ([Dispatch](dispatch.md#dispatch-sets)). Each link of a set of one is published as a `⇉` link to the target's bundle file.
 
-- A deferral and a dispatch are never rewritten to a destination inside the bundle, even where another reference carried the target into it.
+- A same-agent bundle link points at its generated bundle file even when another reference carries the target into the main bundle. Each distinct document, fragment and effective preset selection has one generated bundle.
 
 A [brief](../glossary.md#sources), a [pick token](../glossary.md#references) or a [capability level](../glossary.md#sources) changes where a `⇉` link points or what follows it ([Briefs](briefs.md), [Choices](choices.md#a-picking-dispatch), [Models](models.md#where-the-model-is-published)).
 
@@ -147,14 +152,16 @@ A [brief](../glossary.md#sources), a [pick token](../glossary.md#references) or 
 | A blank stands between two marks, as `[¬ ⇉ …]` or `[¬ ↳ …]` | `E_UNSUPPORTED_CONSTRUCT` | Write them together, or keep one |
 | A deferral mark against a dispatch mark, as `¬⇉` or `¬⫽` | `E_UNSUPPORTED_CONSTRUCT` | Defer or dispatch |
 | A dispatch mark against the composition mark, as `⇉↳` or `⫽↳` | `E_UNSUPPORTED_CONSTRUCT` | Dispatch or compose |
-| Two dispatch marks open one link, as `⇉⫽` | `E_UNSUPPORTED_CONSTRUCT` | Keep one |
+| Two dispatch marks open one link, as `⇉⫽`, or `→` is combined with another mark | `E_UNSUPPORTED_CONSTRUCT` | Keep one |
 | A link's label is exactly one arrow, as `[→](…)` | `E_UNSUPPORTED_CONSTRUCT` | Write `↳`, a space and the link's text |
-| A `¬`, `⇉` or `⫽` link or image names a remote address, a resource or a document declaring nothing | `E_UNSUPPORTED_CONSTRUCT` | Declare `prosiform` in the target, or remove the mark |
+| A `¬`, `→`, `⇉` or `⫽` link or image names a remote address, a resource or a document declaring nothing | `E_UNSUPPORTED_CONSTRUCT` | Declare `prosiform` in the target, or remove the mark |
 | An operator names a document that does not exist, or a heading its document lacks | `E_TARGET_NOT_FOUND` | Name an existing document and heading |
 
 ## Contract
 
-The design's [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Section composition](https://github.com/m2ux/prosiform/blob/33882c7398df346ebd60f437beb24adf04fca6c7/artifacts/planning/2026-10-17-prosiform-v1/design.md#section-composition) state these rules, held by these [fixtures](../../fixtures/README.md):
+[Prose and graph links](../../fixtures/same-agent-links/prose-and-graph) holds publication and the ledger to the same-agent bundle rule.
+
+The design's [Link classification and resource handling](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#link-classification-and-resource-handling) and [Section composition](https://github.com/m2ux/prosiform/blob/7b5342a932d1f70a7cac84126854d9eebed886ab/artifacts/planning/2026-10-17-prosiform-v1/design.md#section-composition) state these rules, held by these [fixtures](../../fixtures/README.md):
 [a-deferral-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/deferral/a-deferral-mark-with-no-space-after-it-opens-an-ordinary-link),
 [a-dispatch-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/dispatch/a-dispatch-mark-with-no-space-after-it-opens-an-ordinary-link),
 [a-parallel-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/parallel-dispatch/a-parallel-mark-with-no-space-after-it-opens-an-ordinary-link),

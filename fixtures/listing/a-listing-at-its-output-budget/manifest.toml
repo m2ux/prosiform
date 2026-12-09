@@ -4,9 +4,9 @@ clauses = ["Preset listing — Bounded listing output"]
 
 [invocation]
 cwd = "source"
-arguments = ["--presets", "empty.md", "--budget", "output-bytes=18"]
+arguments = ["--presets", "empty.md", "--budget", "output-bytes=3"]
 
 [expected]
 exit_status = 0
-stdout_contains = ["empty.md\n\ndefault\n"]
+stdout_json = '{}'
 diagnostics = []

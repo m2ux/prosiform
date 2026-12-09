@@ -49,6 +49,7 @@ from prosiform.closure import BundleSelection, Reference, bundle_selection
 from prosiform.composition import contributions
 from prosiform.grouping import merged, prepared
 from prosiform.limits import NESTING, in_force
+from prosiform.marks import DISPATCH_MARK, PARALLEL_MARK
 from prosiform.metadata import Conversion
 from prosiform.profile import REFERENCES, parse
 from prosiform.provenance import (
@@ -943,7 +944,11 @@ def pointing(destination: str) -> None:
     }
     dispatches(
         reached,
-        {("guide.md", 0, ()): {(("plan.md", None), frozenset(), True): destination}},
+        {
+            ("guide.md", 0, ()): {
+                (("plan.md", None), frozenset(), PARALLEL_MARK): destination
+            }
+        },
         lambda _reference: "plan.bundle.md",
         {"plan.md": Conversion(declared=True)},
     )
@@ -952,7 +957,7 @@ def pointing(destination: str) -> None:
 def test_a_dispatch_map_naming_the_other_preset_variant_fails() -> None:
     checked = bundle_file(BundleSelection("plan.md", presets=frozenset({"checks"})))
     drafted = bundle_file(BundleSelection("plan.md", presets=frozenset({"draft"})))
-    served = (("plan.md", None), frozenset({"checks"}), False)
+    served = (("plan.md", None), frozenset({"checks"}), DISPATCH_MARK)
     with pytest.raises(Invalid) as raised:
         dispatches(
             {},
@@ -985,7 +990,7 @@ def test_a_parallel_set_listing_the_other_preset_variant_twice_fails() -> None:
         "[⇉ Checks](checks.bundle.md)\n[⇉ Draft](checks.bundle.md)\n"
     )
     serving: dict[Served, str] = {
-        (("plan.md", None), frozenset({name}), True): "#⫽-dispatch-set"
+        (("plan.md", None), frozenset({name}), PARALLEL_MARK): "#⫽-dispatch-set"
         for name in ("checks", "draft")
     }
     with pytest.raises(Invalid) as raised:
