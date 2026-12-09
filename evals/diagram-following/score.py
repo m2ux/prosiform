@@ -874,7 +874,7 @@ def score(
     workflow: Workflow,
     scenario: Scenario,
     workspace: Path,
-    form: str = "",
+    form: str,
 ) -> Verdict:
     """The verdict on one finished workspace for one scenario.
 

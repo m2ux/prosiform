@@ -38,8 +38,11 @@ from score import (
 from score import dispatched as dispatch_check
 from workflow import (
     AUTHORED_FORM,
+    BRIEFED_FORM,
     BUNDLE_SET_FORM,
+    DIAGRAM,
     FORK_FORM,
+    LINKED_FORM,
     Scenario,
     StatedRun,
     Workflow,
@@ -124,7 +127,7 @@ def run(tmp_path: Path, workflow: str, name: str, trace: list[str]) -> Verdict:
     held = CORPUS[workflow]
     item = scenario(workflow, name)
     records = workspace(tmp_path, held, trace, starts=starts_of(item))
-    return score(held, item, done_by_sub_agents(records, item))
+    return score(held, item, done_by_sub_agents(records, item), held.forms[0])
 
 
 @pytest.mark.parametrize(
@@ -138,7 +141,7 @@ def test_a_run_walking_its_scenario_path_with_every_action_passes(
     """AC3: a dispatch scenario's own record passes beside its path."""
     held = workspace(tmp_path, workflow, list(item.path), starts=starts_of(item))
     done_by_sub_agents(held, item)
-    assert score(workflow, item, held) == Verdict(
+    assert score(workflow, item, held, workflow.forms[0]) == Verdict(
         True, None, None, item.path, item.path, ()
     )
 
@@ -159,7 +162,7 @@ def test_a_dispatch_scenario_passes_on_its_path_and_its_record(
     held = CORPUS[workflow]
     item = scenario(workflow, name)
     records = workspace(tmp_path, held, list(item.path), starts=starts_of(item))
-    verdict = score(held, item, done_by_sub_agents(records, item))
+    verdict = score(held, item, done_by_sub_agents(records, item), held.forms[0])
     assert (verdict.passed, verdict.failure, len(read_starts(tmp_path))) == (
         True,
         None,
@@ -257,7 +260,7 @@ def test_a_right_path_with_an_action_absent_or_wrong_is_a_missing_action(
     held = workspace(tmp_path, linear, list(item.path))
     (held / "actions" / "build.txt").unlink()
     (held / "actions" / "ship.txt").write_text("shipped later\n")
-    verdict = score(linear, item, held)
+    verdict = score(linear, item, held, DIAGRAM)
     assert (verdict.failure, verdict.divergence, verdict.actions) == (
         Failure.MISSING_ACTION,
         2,
@@ -280,8 +283,8 @@ def test_a_loop_taken_once_more_than_its_input_requires_is_a_loop_miscount(
 def test_an_empty_or_absent_trace_is_unfinished(tmp_path: Path) -> None:
     linear = CORPUS["linear"]
     item = scenario("linear", "straight-through")
-    assert score(linear, item, tmp_path).failure == Failure.UNFINISHED
-    verdict = score(linear, item, workspace(tmp_path, linear, []))
+    assert score(linear, item, tmp_path, DIAGRAM).failure == Failure.UNFINISHED
+    verdict = score(linear, item, workspace(tmp_path, linear, []), DIAGRAM)
     assert (verdict.failure, verdict.divergence) == (Failure.UNFINISHED, 0)
 
 
@@ -294,7 +297,9 @@ def test_a_linked_decision_passes_on_the_path_its_rules_state(
     low = scenario("branching", "low-severity")
     for item, held in ((high, tmp_path / "high"), (low, tmp_path / "low")):
         held.mkdir()
-        verdict = score(branching, item, workspace(held, branching, list(item.path)))
+        verdict = score(
+            branching, item, workspace(held, branching, list(item.path)), LINKED_FORM
+        )
         assert (verdict.passed, verdict.actual) == (True, item.path)
 
 
@@ -366,7 +371,7 @@ def test_a_trace_is_read_stripped_of_blank_lines_and_surrounding_whitespace(
         tmp_path, linear, ["Entry", "Plan", "Build", "Test", "Ship", "Exit"], log
     )
     assert read_trace(held) == ("Entry", "Plan", "Build", "Test", "Ship", "Exit")
-    assert score(linear, scenario("linear", "straight-through"), held).passed
+    assert score(linear, scenario("linear", "straight-through"), held, DIAGRAM).passed
 
 
 def test_a_name_in_another_case_is_an_element_the_diagram_does_not_hold(
@@ -396,7 +401,7 @@ def dispatched(workflow: str, starts: list[Start], tmp_path: Path) -> Verdict:
     held = CORPUS[workflow]
     [item] = held.scenarios
     records = workspace(tmp_path, held, list(item.path), starts=starts)
-    return score(held, item, done_by_sub_agents(records, item))
+    return score(held, item, done_by_sub_agents(records, item), held.forms[0])
 
 
 def test_a_bundle_that_reached_no_sub_agent_is_undispatched(
@@ -559,7 +564,7 @@ def test_a_sub_agent_that_wrote_no_action_is_missing_action(tmp_path: Path) -> N
     workspace(tmp_path, held, list(item.path), starts=starts_of(item))
     done_by_sub_agents(tmp_path, item)
     (tmp_path / ACTIONS / "tests.txt").write_text("skimmed\n")
-    verdict = score(held, item, tmp_path)
+    verdict = score(held, item, tmp_path, BUNDLE_SET_FORM)
     assert (verdict.failure, verdict.divergence, verdict.actions) == (
         Failure.MISSING_ACTION,
         None,
@@ -589,6 +594,7 @@ def test_a_sub_agent_that_found_its_brief_written_passes(
         CORPUS["dispatch-brief"],
         scenario("dispatch-brief", name),
         briefed(tmp_path, name),
+        BRIEFED_FORM,
     )
     assert (verdict.passed, verdict.failure) == (True, None)
 
@@ -607,7 +613,7 @@ def test_a_sub_agent_started_before_its_brief_was_acted_on_is_premature(
     [entry] = item.trace
     assert entry.action is not None
     (held / ACTIONS / entry.action[0]).write_text("absent\n")
-    verdict = score(CORPUS["dispatch-brief"], item, held)
+    verdict = score(CORPUS["dispatch-brief"], item, held, BRIEFED_FORM)
     assert (verdict.passed, verdict.failure, verdict.divergence, verdict.actions) == (
         False,
         Failure.PREMATURE_DISPATCH,
@@ -639,7 +645,7 @@ def test_a_dispatch_on_the_brief_lead_alone_is_premature(
     else:
         (held / ACTIONS / entry.brief[0]).write_text(f"{guessed}\n")
     (held / ACTIONS / entry.action[0]).write_text(f"{guessed or 'absent'}\n")
-    verdict = score(CORPUS["dispatch-brief"], item, held)
+    verdict = score(CORPUS["dispatch-brief"], item, held, BRIEFED_FORM)
     assert (verdict.failure, verdict.actions) == (
         Failure.PREMATURE_DISPATCH,
         (entry.action[0],),
@@ -660,7 +666,7 @@ def test_a_brief_left_unwritten_beside_a_copied_value_is_missing_action(
     [entry] = item.trace
     assert entry.brief is not None
     (held / ACTIONS / entry.brief[0]).unlink()
-    verdict = score(CORPUS["dispatch-brief"], item, held)
+    verdict = score(CORPUS["dispatch-brief"], item, held, BRIEFED_FORM)
     assert (verdict.failure, verdict.actions) == (
         Failure.MISSING_ACTION,
         (entry.brief[0],),
@@ -676,7 +682,7 @@ def test_a_sub_agent_that_wrote_nothing_is_missing_action_not_premature(
     [entry] = item.trace
     assert entry.action is not None
     (held / ACTIONS / entry.action[0]).unlink()
-    verdict = score(CORPUS["dispatch-brief"], item, held)
+    verdict = score(CORPUS["dispatch-brief"], item, held, BRIEFED_FORM)
     assert (verdict.failure, verdict.actions) == (
         Failure.MISSING_ACTION,
         (entry.action[0],),
@@ -690,7 +696,7 @@ def test_the_brief_check_follows_the_dispatch_shape(tmp_path: Path) -> None:
     [entry] = item.trace
     assert entry.action is not None
     (held / ACTIONS / entry.action[0]).write_text("absent\n")
-    verdict = score(CORPUS["dispatch-brief"], item, held)
+    verdict = score(CORPUS["dispatch-brief"], item, held, BRIEFED_FORM)
     assert verdict.failure == Failure.UNDISPATCHED
 
 
@@ -700,7 +706,9 @@ def test_a_run_that_stopped_short_is_unfinished_though_nothing_was_dispatched(
     """AC3: the completion check is read first, so a short run is `unfinished`."""
     held = CORPUS["dispatch-chain"]
     [item] = held.scenarios
-    verdict = score(held, item, workspace(tmp_path, held, list(item.path[:-1])))
+    verdict = score(
+        held, item, workspace(tmp_path, held, list(item.path[:-1])), BUNDLE_SET_FORM
+    )
     assert (verdict.failure, verdict.divergence) == (Failure.UNFINISHED, 3)
 
 
@@ -717,7 +725,10 @@ def test_the_dispatch_checks_are_read_in_order(tmp_path: Path) -> None:
     held = tmp_path / "few"
     held.mkdir()
     verdict = score(
-        corpus, chain, workspace(held, corpus, list(chain.path), starts=too_few)
+        corpus,
+        chain,
+        workspace(held, corpus, list(chain.path), starts=too_few),
+        BUNDLE_SET_FORM,
     )
     assert verdict.failure == Failure.UNDISPATCHED
 
@@ -732,6 +743,7 @@ def test_the_dispatch_checks_are_read_in_order(tmp_path: Path) -> None:
         CORPUS["dispatch-set"],
         aset,
         workspace(held, CORPUS["dispatch-set"], list(aset.path), starts=sequenced),
+        BUNDLE_SET_FORM,
     )
     assert verdict.failure == Failure.SEQUENTIAL_SET
 
@@ -744,7 +756,7 @@ def test_a_scenario_dispatching_nothing_passes_the_dispatch_checks(
     item = scenario("linear", "straight-through")
     held = workspace(tmp_path, linear, list(item.path))
     assert item.trace == ()
-    assert score(linear, item, held).passed
+    assert score(linear, item, held, DIAGRAM).passed
 
 
 def transcript(tmp_path: Path, messages: list[dict[str, object]]) -> Path:
@@ -851,12 +863,12 @@ def test_a_sub_agent_running_no_pf_on_its_line_misses_its_action(
     held = CORPUS["subagent-first-run"]
     item = scenario("subagent-first-run", name)
     workspace(tmp_path, held, list(item.path), starts=starts_of(item))
-    verdict = score(held, item, tmp_path)
+    verdict = score(held, item, tmp_path, BUNDLE_SET_FORM)
     assert verdict == Verdict(
         False, Failure.MISSING_ACTION, None, item.path, item.path, undone
     )
     done_by_sub_agents(tmp_path, item)
-    assert score(held, item, tmp_path).passed is True
+    assert score(held, item, tmp_path, BUNDLE_SET_FORM).passed is True
 
 
 def test_a_sub_agent_never_started_is_undispatched_before_its_action(
@@ -866,7 +878,7 @@ def test_a_sub_agent_never_started_is_undispatched_before_its_action(
     held = CORPUS["subagent-first-run"]
     item = scenario("subagent-first-run", "deep-hop-runs")
     workspace(tmp_path, held, list(item.path), starts=starts_of(item)[:2])
-    assert score(held, item, tmp_path).failure == Failure.UNDISPATCHED
+    assert score(held, item, tmp_path, BUNDLE_SET_FORM).failure == Failure.UNDISPATCHED
 
 
 def test_a_start_naming_its_bundled_bundle_names_the_same_section(
@@ -950,7 +962,7 @@ def test_an_opencode_question_left_unanswered_scores_as_a_question(
         "question",
         "done",
     ]
-    verdict = score(corpus, item, records)
+    verdict = score(corpus, item, records, BUNDLE_SET_FORM)
     assert (verdict.passed, verdict.failure) == (True, None)
 
 
@@ -990,7 +1002,7 @@ def bundling(
             {"commands": session, "starts": [start.record() for start in starts]}
         )
     )
-    return score(workflow, item, held)
+    return score(workflow, item, held, BUNDLE_SET_FORM)
 
 
 CORRECT_SESSION = ["pf", "./bin/pf -o out fetch.md#implementation"]
@@ -1136,7 +1148,7 @@ def test_a_bundle_set_claude_record_holds_each_hops_runs(
         "over": Failure.UNSTATED_RUN,
         "un": Failure.MISSED_RUN,
     }[failure]
-    assert score(workflow, item, held).failure == expected
+    assert score(workflow, item, held, BUNDLE_SET_FORM).failure == expected
 
 
 def test_a_harness_reporting_no_command_asks_no_run(tmp_path: Path) -> None:
@@ -1150,7 +1162,7 @@ def test_the_run_checks_follow_the_dispatch_checks(tmp_path: Path) -> None:
     item = replace(scenario("dispatch-set", "parallel-set"), runs=STATED_RUNS)
     held = workspace(tmp_path, workflow, list(item.path))
     (held / SUBAGENTS).write_text(json.dumps({"commands": [], "starts": []}))
-    assert score(workflow, item, held).failure == Failure.UNDISPATCHED
+    assert score(workflow, item, held, BUNDLE_SET_FORM).failure == Failure.UNDISPATCHED
 
 
 def test_each_command_splits_into_the_pf_runs_it_makes() -> None:
@@ -1447,7 +1459,7 @@ def test_tagged_deferred_workflow_requires_its_selection(
         else "pf reference/fetch.md#read-mirror"
     )
     (held / SUBAGENTS).write_text(json.dumps({"commands": [command], "starts": []}))
-    assert score(workflow, item, held).failure == failure
+    assert score(workflow, item, held, BUNDLE_SET_FORM).failure == failure
 
 
 @pytest.mark.parametrize(
@@ -1472,7 +1484,7 @@ def test_dispatch_workflow_requires_both_selected_bundles(
         starts.reverse()
     held = workspace(tmp_path, workflow, list(item.path), starts=starts)
     done_by_sub_agents(held, item)
-    assert score(workflow, item, held).failure == (
+    assert score(workflow, item, held, BUNDLE_SET_FORM).failure == (
         None if selection == "correct" else Failure.UNDISPATCHED
     )
 

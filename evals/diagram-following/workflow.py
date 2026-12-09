@@ -1444,9 +1444,9 @@ def instruction(entry: str, form: str = "") -> str:
 
     A bootstrap session is given its own text, which names the skill it reads
     rather than a bundle, since that form's document is a skill that states a
-    bundle rather than a workflow to follow. A session given its sources
-    beside the bundle set is given its own too, naming the entry's bundle and
-    the `pf` beside it.
+    bundle rather than a workflow to follow. A session in one of
+    `SOURCE_FORMS` is given its own too, naming the entry's bundle and the
+    `pf` beside it.
     """
     source = {
         BOOTSTRAP: INSTRUCTION_BOOTSTRAP,
@@ -1983,9 +1983,8 @@ def drawn_steps(
     Each step is that its targets form a set, its targets as name, document
     and heading, and the input it fans out over, or nothing. `directory` and
     `body` are the document drawing the chart, from which its links resolve.
-    A chart writing
-    `⫽`, a word its protocol states, a label stating more than a name, or a
-    node linking nothing is a fault.
+    A chart writing `⫽`, a word its protocol states, a label stating more than
+    a name, or a node linking nothing is a fault.
     """
     if PARALLEL_OPERATOR in chart:
         raise CorpusError(f"a fork chart writes {PARALLEL_OPERATOR}: {chart!r}")
