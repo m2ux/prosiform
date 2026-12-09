@@ -74,7 +74,7 @@ The entry's bundle carries `rules.md` under the heading `Rules`, and `intake.md`
 - A tooltip tag stating operator marks is refused, as `"⇉"`, `"¬ ?"` or the `⇉` of `"⇉, checks"`. The diagnostic names the link and its line.
 - A sequence diagram's `link` and `links` lines are drawn on no element and carry no tooltip, so they state no operator and select `default` alone.
 - A destination is published as [Operators](operators.md#what-each-mark-publishes) states for its mark.
-- An element pointing into its own bundle drops its marks. A composing element does, pointing at its [**contribution**](../glossary.md#selection-and-arrangement) ([Composition](composition.md#where-it-lands)). So does a dispatching element pointing at a sub-section of the same bundle: a [dispatch set's](dispatch.md#dispatch-sets), a [brief's](briefs.md#where-a-brief-stands) or a [picking dispatch's](choices.md#a-picking-dispatch).
+- An element pointing into its own bundle drops its marks. A composing element does, pointing at its [**contribution**](../glossary.md#selection-and-arrangement) ([Composition](composition.md#where-it-lands)). So does a dispatching element pointing at a sub-section of the same bundle: a [brief's](briefs.md#where-a-brief-stands) or a [picking dispatch's](choices.md#a-picking-dispatch).
 - A node such as `Review["→ Review procedure"]` links to its generated bundle file and publishes as `Review["Review procedure"]`. The [same-agent bundle link](operators.md#what-each-mark-publishes) is followed directly.
 - A dispatching element pointing at a bundle file keeps its `⇉`, and a deferring element keeps its text as written.
 
@@ -126,7 +126,8 @@ The design states these rules in [Link classification and resource handling](../
 [a-click-tooltip-selects-presets-as-a-link-title](../../fixtures/reference/a-click-tooltip-selects-presets-as-a-link-title),
 [a-click-tooltip-of-the-dispatch-mark-is-refused](../../fixtures/dispatch/a-click-tooltip-of-the-dispatch-mark-is-refused),
 [local-diagram-labels-follow-their-published-destinations](../../fixtures/composition/local-diagram-labels-follow-their-published-destinations),
-[a-click-on-a-node-whose-text-opens-with-the-parallel-mark-joins-its-set](../../fixtures/parallel-dispatch/a-click-on-a-node-whose-text-opens-with-the-parallel-mark-joins-its-set),
+[a-click-on-a-node-whose-text-opens-with-the-parallel-mark-is-refused](../../fixtures/parallel-dispatch/a-click-on-a-node-whose-text-opens-with-the-parallel-mark-is-refused),
+[a-click-on-a-fork-node-dispatches](../../fixtures/dispatch/a-click-on-a-fork-node-dispatches),
 [a-diagram-mark-identifies-a-bundle-handoff-rather-than-a-local-section](../../fixtures/dispatch-brief/a-diagram-mark-identifies-a-bundle-handoff-rather-than-a-local-section),
 [a-click-naming-no-diagram-destination-is-text](../../fixtures/reference/a-click-naming-no-diagram-destination-is-text),
 [diagram-links-outside-the-forms-read](../../fixtures/reference/diagram-links-outside-the-forms-read),

@@ -26,7 +26,7 @@ The package's `__init__` names the [**profile**](../glossary.md#the-act-and-the-
 | `grouping` | Merges the members of a declared layout group under one heading, with their overview and variants. |
 | `preamble` | Groups the title and introduction of each fragment-selected document beneath its parent folder, and resolves its preamble links to carried destinations. |
 | `composition` | Places each composition directive's target in a destination section beneath the section that writes it, and builds the brief a dispatch carries. |
-| `dispatch` | Inserts the dispatch-set sub-sections, and finds dispatch cycles, deep chains and self-dispatch. |
+| `dispatch` | Inserts the lifted-brief and pick sub-sections, and finds dispatch cycles, deep chains and self-dispatch. |
 | `rewrite` | Rewrites each bundled link to its destination, turns reference-style uses into inline links, and drops definitions. |
 | `heading` | Title-cases every heading the bundle generates. |
 | `provenance` | Records the source range or generated heading behind each part of the candidate. |

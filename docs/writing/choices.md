@@ -173,7 +173,7 @@ A `⇉` link whose title carries a pick token is a picking dispatch. `[⇉ Choos
 - The run bundles the target once for each alternative of the open choice group, in declared order. Each bundle keeps every fixed alternative and ordinary preset the title names.
 - The link's text heads the pick sub-section ([Dispatch](dispatch.md#generated-headings)). It holds one dispatch line for each alternative: the link to its bundle, an em dash, and its choice line.
 - A line names its model ([Models](models.md#where-the-model-is-published)), and a brief stands around the lines ([Briefs](briefs.md#a-brief-on-a-picking-dispatch)).
-- The sub-section stands one heading level below the section writing the link. It is placed as a [dispatch-set sub-section](dispatch.md#dispatch-sets) is, and after it. Pick sub-sections and lifted [brief](briefs.md#where-a-brief-stands) sub-sections then stand in the order their first links are written.
+- The sub-section stands one heading level below the section writing the link, after the section's own content and before its child sections. Pick sub-sections and lifted [brief](briefs.md#where-a-brief-stands) sub-sections stand in the order their first links are written.
 - The link is published where its author wrote it, pointing at the sub-section, without its mark and with its title as authored.
 - A dispatch with no pick token is counted as any link is.
 
@@ -190,7 +190,7 @@ The [worker](../../example/local-choice-groups/worker.md) of the [local-choice-g
 | A relevant choice group of a source reached by a link has no member in force or valid request | `E_ALTERNATIVE_UNRESOLVED` | Name one of its alternatives in the title. |
 | A choice group has several members in force, in one title or across links to its document | `E_ALTERNATIVE_UNRESOLVED` | Name one, alike in every link. |
 | A picking dispatch leaves several choice groups open | `E_ALTERNATIVE_UNRESOLVED` | Fix all but one in the title. |
-| A pick token stands in the title of an ordinary link, a `↳` directive, a `→` link or a `⫽` link | `E_UNSUPPORTED_CONSTRUCT` | Name the alternative, or write a deferral or a `⇉` dispatch. |
+| A pick token stands in the title of an ordinary link, a `↳` directive or a `→` link | `E_UNSUPPORTED_CONSTRUCT` | Name the alternative, or write a deferral or a `⇉` dispatch. |
 | A pick token in a source is malformed, or names a choice group the target does not declare, one not relevant to the selected content, or one the same title fixes, as `"codex, ?harness"` does | `E_UNSUPPORTED_CONSTRUCT` | Request a relevant open choice group by its complete name. |
 | A bare `?` in a source opens nothing: every relevant choice group is fixed, or the target declares none | `E_UNSUPPORTED_CONSTRUCT` | Remove the token. |
 | A pick token of the entry's title has one of those faults | `E_INVALID_USAGE` | Correct the token. |
@@ -218,7 +218,6 @@ The design states these rules in [Presets](../design.md#presets), [Local choice 
 [a-bare-and-named-entry-request-union](../../fixtures/choice-groups/a-bare-and-named-entry-request-union),
 [a-named-selector-keeps-the-other-group-fixed](../../fixtures/choice-groups/a-named-selector-keeps-the-other-group-fixed),
 [an-ordinary-link-selector-is-refused](../../fixtures/choice-groups/an-ordinary-link-selector-is-refused),
-[a-parallel-dispatch-selector-is-refused](../../fixtures/choice-groups/a-parallel-dispatch-selector-is-refused),
 [an-exhausted-source-bare-selector-is-refused](../../fixtures/choice-groups/an-exhausted-source-bare-selector-is-refused),
 [a-deferral-preserves-a-fixed-and-an-open-group](../../fixtures/choice-groups/a-deferral-preserves-a-fixed-and-an-open-group),
 [a-deferral-preserves-two-named-selectors](../../fixtures/choice-groups/a-deferral-preserves-two-named-selectors),

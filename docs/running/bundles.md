@@ -41,7 +41,7 @@ flowchart TD
 
 Every bundle opens on the H1 heading `§ Instructions`, which the run writes and which answers to no source document.
 
-The [**run-pf line**](../glossary.md#the-act-and-the-artifact) stands beneath the heading, followed by one blank line. It opens with an instruction whose wording the profile fixes, then links the first heading the bundle carries beneath it. A heading opening with `⫽`, as a dispatch-set sub-section's does, is passed over.
+The [**run-pf line**](../glossary.md#the-act-and-the-artifact) stands beneath the heading, followed by one blank line. It opens with an instruction whose wording the profile fixes, then links the first heading the bundle carries beneath it.
 
 ```markdown
 # § Instructions
@@ -59,7 +59,7 @@ Run `pf`, then follow the guidance it prints. Follow [Guide](#guide) next.
 - **A file heading.**
   A bundle of one section opens its content on a file heading, and the line names it.
 
-A bundle carries no protocol paragraph and no section restating the [**guide**](../glossary.md#the-act-and-the-artifact) ([Invocation](../../invocation.md#guide)). The line comes first, so its reader holds the guide before meeting a `↳` line, a `⇉` link or a dispatch-set sub-section.
+A bundle carries no protocol paragraph and no section restating the [**guide**](../glossary.md#the-act-and-the-artifact) ([Invocation](../../invocation.md#guide)). The line comes first, so its reader holds the guide before meeting a `↳` line or a `⇉` link.
 
 ### Derived names
 
@@ -147,7 +147,6 @@ Design rules: [Automatic output names](../design.md#automatic-output-names), *Pu
 The fixtures are [a-bundle-using-neither-operator-opens-with-the-run-pf-line](../../fixtures/prosiform/a-bundle-using-neither-operator-opens-with-the-run-pf-line),
 [an-entry-opening-on-content-above-its-title-opens-with-the-run-pf-line](../../fixtures/prosiform/an-entry-opening-on-content-above-its-title-opens-with-the-run-pf-line),
 [a-bundle-opening-on-a-file-heading-opens-with-the-run-pf-line](../../fixtures/prosiform/a-bundle-opening-on-a-file-heading-opens-with-the-run-pf-line),
-[a-bundle-using-both-operators-carries-no-protocol](../../fixtures/prosiform/a-bundle-using-both-operators-carries-no-protocol),
 [a-dispatched-bundle-named-from-the-working-directory](../../fixtures/dispatch/a-dispatched-bundle-named-from-the-working-directory),
 [codex-production](../../fixtures/run-substitution-scope/codex-production),
 [a-bundle-path-cannot-also-be-a-directory](../../fixtures/publication/a-bundle-path-cannot-also-be-a-directory),

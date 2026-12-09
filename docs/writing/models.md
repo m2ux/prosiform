@@ -102,23 +102,16 @@ Run as `pf '[Guide](guide.md "trial")'`, it publishes both of its stages on one 
 
 ### Where the model is published
 
-A [**dispatch set**](../glossary.md#references)'s lines and a pick sub-section's lines each name their own model:
+A pick sub-section's lines each name their own model:
 
 ```markdown
-### ⫽ Dispatch Set
+## Review
 
-[⇉ Gather](gather.bundle.md) on haiku
-[⇉ Decide](decide.bundle.md) on opus
+[⇉ Review](review-alpha.bundle.md) on small-model — The component is alpha.
+[⇉ Review](review-beta.bundle.md) on big-model — The component is beta.
 ```
 
-```markdown
-### Kind
-
-[⇉ Kind](kind-Epic.bundle.md) on opus — Lists its tasks.
-[⇉ Kind](kind-Task.bundle.md) on haiku — One pull request's worth of work.
-```
-
-*From [a-set-member-and-a-pick-line-name-their-models](../../fixtures/dispatch/a-set-member-and-a-pick-line-name-their-models).*
+*From [a-picking-dispatch-records-the-level-its-alternatives-share](../../fixtures/ledger/a-picking-dispatch-records-the-level-its-alternatives-share).*
 
 A diagram names each model in a comment beneath its link line. Its third stage states no capability level:
 
@@ -136,7 +129,6 @@ flowchart LR
 
 - Where its target states a capability level, the run writes `on` and the model after each of these:
   - a `⇉` link pointing at a bundle file, a reference-style one published inline among them
-  - a line of a [`⫽ Dispatch Set` sub-section](dispatch.md#dispatch-sets)
   - a line of a [pick sub-section](choices.md#a-picking-dispatch)
   - the dispatch line a [lifted brief](briefs.md#where-a-brief-stands) holds
 - A pick line names its own [**alternative**](../glossary.md#sources)'s model, before the em dash and the [**choice line**](../glossary.md#sources).
