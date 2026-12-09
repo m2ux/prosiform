@@ -2188,6 +2188,38 @@ def test_a_set_over_rows_starts_its_one_target_once_per_row() -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    ("name", "path", "old", "new", "fault"),
+    [
+        (
+            "dispatch-per-value",
+            "elements/sort.md",
+            "\nRead the rows of `inputs/rows.txt`, one a line.\n",
+            "\n",
+            "Fork starts a set of one",
+        ),
+        (
+            "dispatch-set",
+            "elements/survey.md",
+            "`surveyed`.\n",
+            "`surveyed`.\n\nRead the rows of `inputs/rows.txt`, one a line.\n",
+            "out over ['rows.txt'], not one flow over one",
+        ),
+    ],
+    ids=["one-flow-stating-no-rows", "two-flows-over-rows"],
+)
+def test_a_fork_whose_flows_disagree_with_the_rows_before_it_is_a_fault(
+    tmp_path: Path, name: str, path: str, old: str, new: str, fault: str
+) -> None:
+    """One flow is a set over the rows its leading section states, or a set of one."""
+    workflow = broken(tmp_path, name, f"{FORK_FORM}/{path}", old, new)
+    [scenario, *_] = workflow.scenarios
+    with pytest.raises(CorpusError, match=re.escape(fault)):
+        dispatch_walk(
+            workflow, FORK_FORM, scenario.path_of(FORK_FORM), scenario.inputs
+        )
+
+
 def test_the_dispatch_brief_forms_differ_only_in_the_brief() -> None:
     """AC9: the briefed form declares the section the bundle-set form composes."""
     assert brief_faults(CORPUS_BY_NAME["dispatch-brief"]) == []

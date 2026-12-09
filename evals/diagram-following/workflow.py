@@ -41,16 +41,15 @@ case and headed with the element's name.
   section, and a join bar, and the element's section writes no step. Each bar
   is unlabelled and links the form's `parallel.md`, whose sections state
   what a fork and a join mean, and a bar is an element the walk enters, so the
-  fork form's paths name the bars. A set over rows names its input in the
-  section of the element leading into its fork. A document a dispatch hands on
+  fork form's paths name the bars. A set over rows names its input as
+  `fanned_over` reads it. A document a dispatch hands on
   draws its own sets as such a chart in the section it is handed. A fork
   session receives what a bundle-set one does.
 
 A set may also fan one target out over the rows of an input, one start per
 row: a bundle-set step writes its one `⫽` link `for each row of
-inputs/<file>`, and a fork form's element leading into the fork states
-`Read the rows of inputs/<file>, one a line.`, the edge into the fork
-naming what each start is given. The target's action
+inputs/<file>`, and a fork form fans out where `fanned_over` reads an
+input, the edge into the fork naming what each start is given. The target's action
 names its file by `<row>`, the row that start is given.
 
 An element's section states its action, then a paragraph opening `**Next.**`
@@ -151,7 +150,7 @@ import shlex
 import shutil
 import subprocess
 import tomllib
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -1043,7 +1042,9 @@ def gathered(
     A fork bar leads into the `⇉` node of each flow, each named and clicked
     to its section, and each flow into one join bar. Both bars are
     unlabelled and link `parallel.md`, at `#fork` and `#join`. The walk enters
-    the fork and then the join, so the edges between them become one.
+    the fork and then the join, so the edges between them become one. How
+    many flows a fork may lead into is `fanned_over`'s rule, which `drawn_set`
+    applies.
     """
     sets: dict[str, tuple[str, ...]] = {}
     for fork in [node for node in shapes if shapes[node] == BAR]:
@@ -1065,8 +1066,6 @@ def gathered(
         for flow in flows:
             if not any(edge.source == flow and edge.target == join for edge in edges):
                 raise CorpusError(f"{named}: the flow {flow} leads into no join")
-        if len(flows) < 2 and not any(edge.target == fork for edge in edges):
-            raise CorpusError(f"{named}: {fork} starts a set of one")
         for bar, kind in ((fork, FORK), (join, JOIN)):
             # A bundle links the section `pf` carries `parallel.md`'s in.
             linked = clicks.get(bar, "")
@@ -1955,6 +1954,26 @@ def linked_text(destination: str, directory: Path, body: str) -> str:
     raise CorpusError(f"a fork chart links #{heading}, which its document lacks")
 
 
+def fanned_over(fork: str, flows: Sequence[str], leading: Iterable[str]) -> str:
+    """The input a fork fans its one flow out over, or nothing for a set of flows.
+
+    `leading` is the text of each section of an element leading into the fork.
+    A fork leads into one flow, started once per row of an input, exactly
+    where such a section states that input's rows as `ROWS_LINE` reads;
+    otherwise it leads into two flows or more. A fork stating rows of more than
+    one input, rows before more than one flow, or no rows before one flow is a
+    fault.
+    """
+    rows = sorted({found for text in leading for found in ROWS_LINE.findall(text)})
+    if len(rows) > 1 or (rows and len(flows) != 1):
+        raise CorpusError(
+            f"{fork} fans {list(flows)} out over {rows}, not one flow over one"
+        )
+    if not rows and len(flows) < 2:
+        raise CorpusError(f"{fork} starts a set of one")
+    return "".join(rows)
+
+
 def drawn_steps(
     chart: str, directory: Path, body: str
 ) -> list[tuple[bool, list[tuple[str, str, str]], str]]:
@@ -1965,11 +1984,10 @@ def drawn_steps(
     links `parallel.md#join`. Each node a fork leads into is a flow: a `⇉`
     node, labelled with the flow's name and clicked to its section, leading
     into a join bar. Every other node is a name, linked to the section that
-    holds its instruction. A fork leading into several flows starts them as
-    one set; a fork fed by a node whose section names `inputs/<file>` leads
-    into one flow, started once per row of that input. Each step is that its
-    targets form a set, its targets as name, document and heading, and the
-    input it fans out over, or nothing. `directory` and `body` are the
+    holds its instruction. A fork's flows start as one set, or its one flow
+    once per row of the input `fanned_over` reads from the nodes feeding it.
+    Each step is that its targets form a set, its targets as name, document
+    and heading, and the input it fans out over, or nothing. `directory` and `body` are the
     document drawing the chart, from which its links resolve. A chart writing
     `⫽`, a word its protocol states, a label stating more than a name, or a
     node linking nothing is a fault.
@@ -2045,21 +2063,11 @@ def drawn_steps(
                 raise CorpusError(f"a fork chart's {fork} leads into {member}, no flow")
             if not any(shapes.get(head) == JOIN for head in after(member)):
                 raise CorpusError(f"a fork chart's {member} leads into no join")
-        rows = sorted(
-            {
-                found
-                for feeding in before(fork)
-                for found in NAMED_INPUT.findall(
-                    linked_text(clicks[feeding], directory, body)
-                )
-            }
+        rows = fanned_over(
+            f"a fork chart's {fork}",
+            members,
+            (linked_text(clicks[feeding], directory, body) for feeding in before(fork)),
         )
-        if len(rows) > 1 or (rows and len(members) != 1):
-            raise CorpusError(
-                f"a fork chart fans {members} out over {rows}, not one flow over one"
-            )
-        if not rows and len(members) < 2:
-            raise CorpusError(f"a fork chart's {fork} starts a set of one")
         steps.append(
             (
                 True,
@@ -2070,7 +2078,7 @@ def drawn_steps(
                     )
                     for member in members
                 ],
-                "".join(rows),
+                rows,
             )
         )
     return steps
@@ -2358,8 +2366,8 @@ def drawn_set(
     """The starts one fork bar of a form's diagram makes, each after the first together.
 
     Each flow is named as the section its node clicks, from the form's root.
-    Where the section of the element leading into the fork states the rows of
-    an input, the fork's one flow starts once per row `inputs` holds.
+    A fork `fanned_over` reads an input for starts its one flow once per row
+    `inputs` holds.
     """
     diagram = workflow.diagram_of(form)
     root = workflow.form(form)
@@ -2369,17 +2377,17 @@ def drawn_set(
         named = Path(document).with_suffix("").as_posix()
         targets.append(f"{named}#{heading.lower()}")
     sections = sections_of(workflow, form)
-    rows = {
-        found
-        for edge in diagram.edges
-        if edge.target == fork and edge.source in sections
-        for found in ROWS_LINE.findall(sections[edge.source].body)
-    }
-    if rows:
-        if len(targets) != 1 or len(rows) != 1:
-            raise CorpusError(f"{fork} fans {targets} out over {sorted(rows)}")
-        if inputs is not None:
-            targets = targets * len(row_values(inputs, rows.pop()))
+    rows = fanned_over(
+        fork,
+        targets,
+        (
+            sections[edge.source].body
+            for edge in diagram.edges
+            if edge.target == fork and edge.source in sections
+        ),
+    )
+    if rows and inputs is not None:
+        targets = targets * len(row_values(inputs, rows))
     if not root.is_dir():
         raise CorpusError(f"{workflow.name} holds no {form} form")
     return [(index > 0, target) for index, target in enumerate(targets)]
@@ -2441,8 +2449,8 @@ def inputs_read(workflow: Workflow, form: str) -> set[str]:
 def row_inputs(workflow: Workflow, form: str) -> set[str]:
     """The inputs a form's sets fan a target out over, in any document.
 
-    A bundle-set step names its input; a fork form names it in the section of
-    the element leading into its fork.
+    A bundle-set step names its input as `PER_ROW` reads; a fork form's is
+    the one `fanned_over` reads.
     """
     if form not in workflow.forms:
         return set()
