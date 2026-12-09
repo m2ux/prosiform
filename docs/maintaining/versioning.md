@@ -8,6 +8,9 @@ This repository holds a contract and the builds that implement it. They change a
 | --- | --- | --- |
 | The contract | `contract/vX.Y.Z` | the [fixture corpus](../../fixtures/README.md) the tagged commit holds and the design it encodes — the behaviour any implementation is held to |
 | A build | `<build>/vX.Y.Z` | one implementation's tree, such as `python/v0.15.0` for [`src/`](../../src/README.md) |
+| The design | `design` | the `engineering` commit whose design `main` implements; every link to the design names this tag, and it moves rather than versions |
+
+The `design` tag moves once a change implementing a design revision merges to `main`: `git tag -f design <engineering-commit>`, then `git push -f origin refs/tags/design`. Moving it changes no document. A clone holding the old tag takes the new one with `git fetch --force --tags`.
 
 The contract is the product and a build answers to it. A production build names a contract revision as the target it implements, so that revision is tagged in its own right rather than read off whichever build shipped beside it.
 

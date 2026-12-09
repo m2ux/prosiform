@@ -2,12 +2,11 @@
 """Assert the documentation keeps its countable writing limits.
 
 The sentence and paragraph limits hold every document under `docs/` and
-the invocation guide, `invocation.md`. The design revision is checked across
-every document `documents.documents` finds. A page present and untracked,
-which `documents.unread` defines, is named as unread and fails nothing.
+the invocation guide, `invocation.md`. A page present and untracked, which
+`documents.unread` defines, is named as unread and fails nothing.
 
 Each limit is stated by the function that applies it: `long_sentences`,
-`long_paragraphs`, `long_definitions`, `stray_revisions` and `unreachable`.
+`long_paragraphs`, `long_definitions` and `unreachable`.
 `paragraphs` states what counts as prose, and `sentences` and `words` how a
 paragraph is counted.
 
@@ -23,10 +22,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote
 
-from documents import ROOT, documents, rows, strip_literal, unread
+from documents import ROOT, documents, rows, unread
 from markdown_it import MarkdownIt
 from markdown_it.token import Token
-from vocabulary import DESIGN_LINK, design_reference
 
 DOCS = ROOT / "docs"
 INDEX = DOCS / "README.md"
@@ -193,22 +191,6 @@ def long_definitions(name: str, text: str) -> list[str]:
     ]
 
 
-def stray_revisions(name: str, text: str, pinned: str) -> list[str]:
-    """Each link to the contract design naming a revision other than the pinned one.
-
-    The pinned revision is the one the README's design link names, which
-    `vocabulary.design_reference` reads, so every page links the design the
-    vocabulary check reads.
-    """
-    return [
-        f"{name}:{number} links the contract design at {match.group(1)}, and "
-        f"README.md pins {pinned}"
-        for number, line in enumerate(strip_literal(text).splitlines(), 1)
-        for match in DESIGN_LINK.finditer(line)
-        if match.group(1) != pinned
-    ]
-
-
 def linked(page: Path, pages: set[Path]) -> set[Path]:
     """The pages named by rendered Markdown links with relative paths."""
     found: set[Path] = set()
@@ -285,11 +267,6 @@ def main() -> int:
         failures += long_definitions(
             shown(GLOSSARY), GLOSSARY.read_text(encoding="utf-8")
         )
-        pinned = design_reference()[0]
-        for page in owned:
-            failures += stray_revisions(
-                shown(page), page.read_text(encoding="utf-8"), pinned
-            )
         under_docs = [page for page in pages if page.is_relative_to(DOCS)]
         failures += [
             f"{shown(page)} — no chain of links from {shown(INDEX)} reaches it"
@@ -312,8 +289,7 @@ def main() -> int:
             ""
             if named
             else f"; every glossary definition holds at most {DEFINITION_SENTENCES} "
-            f"sentences, every link to the contract design names one revision, and "
-            f"every page under docs/ is reachable from {shown(INDEX)}"
+            f"sentences, and every page under docs/ is reachable from {shown(INDEX)}"
         )
         + (f"; {len(skipped)} untracked page(s) unread" if skipped else "")
     )

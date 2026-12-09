@@ -18,7 +18,7 @@ The first run writes `out/entry.bundles/` holding `entry.bundle.md`, `worker.bun
 
 ## What the Ledger States
 
-[Invocation](../../invocation.md) states the option, and the design's [Build ledger](https://github.com/m2ux/prosiform/blob/23aa0aed7a7aec42a3f1a3096d73dd6450e7c300/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger) section states every field; the [ledger schema](../../fixtures/ledger.schema.json) holds them. For the first run, the ledger states:
+[Invocation](../../invocation.md) states the option, and the design's [Build ledger](https://github.com/m2ux/prosiform/blob/design/artifacts/planning/2026-10-17-prosiform-v1/design.md#build-ledger) section states every field; the [ledger schema](../../fixtures/ledger.schema.json) holds them. For the first run, the ledger states:
 
 - **Sources:** `entry.md`, `worker.md` and `rules.md`, each with the SHA-256 of its bytes and the use `content`, since a bundle carries bytes of each.
 - **Bundles:** `entry.bundle.md` with the role `entry`, and `worker.bundle.md` with the role `dispatched`, the level `judgement` and the model `opus`. Each `sha256` is the hash of the file published beside the ledger.
