@@ -545,8 +545,9 @@ class Claude:
         stream only as a `task_started` event naming its `Agent` call, its
         prompt and its parent's task, and its report as a
         `task_notification` event's summary, and is read from those, in the
-        order they arrive. Its commands and whether it started beside
-        another stay unrecorded.
+        order they arrive. Its commands stay unrecorded, and it is recorded
+        as started apart from the start before it, which the events do not
+        tell.
         """
         found: dict[str, tuple[str, bool, str | None]] = {}
         returned: dict[str, str] = {}
