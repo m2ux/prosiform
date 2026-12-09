@@ -588,7 +588,7 @@ def listing(file: str, text: str, model: str | None) -> str:
 def choices(entries: Sequence[tuple[str, str, str, str | None]]) -> str:
     """The lines a picking dispatch's sub-section carries, one per alternative.
 
-    Use the dispatch-member format `listing` owns, followed by
+    Use the dispatch-line format `listing` owns, followed by
     `CHOICE_SEPARATOR` and the escaped choice text.
     """
     return "\n".join(
@@ -880,7 +880,8 @@ class Placing:
         depth = (following or 1) if self.level is None else self.level + 1
         if self.level is None:
             # Content above the bundle's first heading stands inside the
-            # instruction heading, so its set belongs one level below that.
+            # instruction heading, so its dispatch sub-sections belong one
+            # level below that.
             depth += 1
         self.place(self.pending, self.serving, depth)
         self.pending = {}

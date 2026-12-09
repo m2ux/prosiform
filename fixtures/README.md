@@ -26,7 +26,7 @@ A family is a directory of fixtures sharing a subject. The design clauses each f
 | [`destinations/`](destinations/) | The destination each bundled heading takes. |
 | [`determinism/`](determinism/) | Bundle order independent of entry and discovery order. |
 | [`diagnostics/`](diagnostics/) | Diagnostic chains, JSON lines and a run that fails in itself. |
-| [`dispatch-brief/`](dispatch-brief/) | A dispatch carrying its target's brief: plain local section navigation, marked bundle hand-offs, a pick's and a set's brief, and the refusals. |
+| [`dispatch-brief/`](dispatch-brief/) | A dispatch carrying its target's brief: plain local section navigation, marked bundle hand-offs, a pick's brief, and the refusals. |
 | [`dispatch/`](dispatch/) | Dispatched selection variants, equivalent requests, inline links, fork nodes, chains, depth and cycles. |
 | [`extraction/`](extraction/) | Section extraction: the headings a fragment names and where its section ends. |
 | [`file-wide-safety/`](file-wide-safety/) | A safety limit crossed in content no selection reaches. |

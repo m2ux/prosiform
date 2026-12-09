@@ -1,10 +1,10 @@
 # Bundles
 
-What a run writes, where it writes it, and how the set reaches its reader.
+What a run writes, where it writes it, and how the bundle set reaches its reader.
 
 ## Why
 
-A run can write more than one bundle. A reader sees one run's whole set or none of it.
+A run can write more than one bundle. A reader sees one run's whole bundle set or none of it.
 
 ## Example
 
@@ -20,10 +20,10 @@ A run can write more than one bundle. A reader sees one run's whole set or none 
 
 - **A run writes a bundle set.**
   A [**bundle set**](../glossary.md#the-act-and-the-artifact) is one bundle for the entry, and one for each distinct selection reached by a [same-agent bundle link](../writing/operators.md#what-each-mark-publishes) or a [dispatch](../writing/dispatch.md#what-a-dispatch-changes).
-- **The set stands in a run folder.**
+- **The bundle set stands in a run folder.**
   The [**run folder**](../glossary.md#day-one-terms) is named for the entry.
 - **See [the bundle's opening](#the-bundles-opening) for its first heading and instruction.**
-- **[Publication](#publication) puts the set in place.**
+- **[Publication](#publication) puts the bundle set in place.**
 - **[Diagnostics](diagnostics.md#failure) describes a failed run.**
 
 ```mermaid
@@ -74,7 +74,7 @@ A bundle follows its source's path relative to the working directory. Inside the
 
 A selection carries the effective named presets its destination declares. Those names qualify the bundle's file name:
 
-- A nonempty set appends `-` and the distinct matched names, in their declaration spelling, sorted by Unicode code point and joined with `+`. An empty set adds no qualifier.
+- A nonempty set of names appends `-` and the distinct matched names, in their declaration spelling, sorted by Unicode code point and joined with `+`. An empty one adds no qualifier.
 - Each name is UTF-8 percent-encoded except ASCII letters, digits, `-`, `.`, `_` and `~`, so a plus or slash within a name is no separator.
 
 [Presets](../writing/presets.md#title-grammar) defines which names match.
@@ -87,13 +87,13 @@ A link between bundles is the relative path from the bundle writing it, with the
 
 ### Publication
 
-A run publishes once every bundle is validated. It writes the whole set into a fresh folder beside the run folder's path, renames an earlier set at that path aside, renames the fresh folder onto the path, then removes the earlier set.
+A run publishes once every bundle is validated. It writes the whole bundle set into a fresh folder beside the run folder's path, renames an earlier bundle set at that path aside, renames the fresh folder onto the path, then removes the earlier one.
 
 ```mermaid
 flowchart LR
-  Write["write the set into<br/>a fresh folder beside"] --> Swap["rename it onto<br/>the run folder's path"]
-  Swap --> Drop["remove the earlier set<br/>once the new one stands"]
-  Swap -. "refused part-way" .-> Keep["the earlier set stands;<br/>the run fails and names it"]
+  Write["write the bundle set into<br/>a fresh folder beside"] --> Swap["rename it onto<br/>the run folder's path"]
+  Swap --> Drop["remove the earlier bundle set<br/>once the new one stands"]
+  Swap -. "refused part-way" .-> Keep["the earlier bundle set stands;<br/>the run fails and names it"]
   Drop -. "refused" .-> Warn["published, with<br/>W_EARLIER_SET_RETAINED"]
 ```
 
@@ -102,8 +102,8 @@ flowchart LR
 - The swap touches nothing else in the output folder, not even an author's folder named like the entry.
 - A symbolic link at the run folder's path is replaced as the link it is, and what it names is left as it was.
 - A regular file there is no run's: the run refuses it, under `-c` as without it, and leaves it standing.
-- A failure before the fresh folder stands removes that folder and leaves the output folder as it was. Where the earlier set cannot be renamed back, the failure names the path it was moved aside to.
-- Where the earlier set cannot be removed, the run stays published and warns, naming the path holding that set.
+- A failure before the fresh folder stands removes that folder and leaves the output folder as it was. Where the earlier bundle set cannot be renamed back, the failure names the path it was moved aside to.
+- Where the earlier bundle set cannot be removed, the run stays published and warns, naming the path holding it.
 - A run given `--ledger` writes its ledger and digest into the fresh folder, as [Ledger](ledger.md) states.
 
 ### The output folder
@@ -138,7 +138,7 @@ Completion counts, warnings and diagnostics belong to the caller's structured re
 | An output path that refuses the write | `E_PUBLICATION_FAILED` | Name a folder the run can write. |
 | `-o -` | `E_INVALID_USAGE` | Name a folder, or leave `-o` out. |
 | A run folder holding a source the run reads | `E_INVALID_USAGE` | Name an output folder holding no source. |
-| An earlier set that cannot be removed once the fresh folder stands | `W_EARLIER_SET_RETAINED` | A warning; remove the path it names. |
+| An earlier bundle set that cannot be removed once the fresh folder stands | `W_EARLIER_SET_RETAINED` | A warning; remove the path it names. |
 
 ## Contract
 

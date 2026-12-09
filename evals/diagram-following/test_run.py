@@ -252,7 +252,7 @@ def material(session: Session) -> set[str]:
     """The files a session's workspace holds on starting.
 
     A bundled form's entry bundle is `workflow.md`, and every other bundle
-    of its set sits beside it under the name `pf` gave it. A form read as a
+    of its bundle set sits beside it under the name `pf` gave it. A form read as a
     source tree gives its own files. A form of `SOURCE_SETS` gives its sources,
     its bundle set in the folder `pf` writes it to, and the build. A scenario
     stating answers adds `answers.txt`.
@@ -373,7 +373,7 @@ def test_a_bundle_set_session_receives_its_sources_the_bundle_set_and_the_build(
 ) -> None:
     """AC2: the bundle set, its sources, and the build as `pf` on its path.
 
-    The set sits in the folder `pf` writes it to, beside the sources a `↳`
+    The bundle set sits in the folder `pf` writes it to, beside the sources a `↳`
     line names its target from, and the instruction names the entry's bundle
     there. The `pf` the session's path resolves to is the build this run was
     given through the runner's environment.
@@ -637,7 +637,7 @@ def test_a_reused_run_id_is_refused_before_bundling_or_starting_a_session(
 def test_a_bundle_set_form_is_one_file_and_the_tree_its_sources(
     tmp_path: Path, log: Path
 ) -> None:
-    """A bundled form gives its set, a tree form its source documents."""
+    """A bundled form gives its bundle set, a tree form its source documents."""
     eval_run(
         tmp_path,
         "--workflows",

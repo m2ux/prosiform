@@ -434,7 +434,7 @@ def observable(
 def bundles_of(workflow: Workflow, form: str) -> dict[str, bytes]:
     """One bundled form's bundle set, by each file's path within the run folder.
 
-    The set is bundled into a copy of the form's sources, as a session's
+    It is bundled into a copy of the form's sources, as a session's
     workspace lays it out, so a deferred line names its target from the
     folder its bundle sits in beside those sources.
 

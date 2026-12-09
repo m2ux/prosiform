@@ -143,7 +143,7 @@ A [brief](../glossary.md#sources), a [pick token](../glossary.md#references) or 
 | A deferral mark against the dispatch mark, as `¬⇉` | `E_UNSUPPORTED_CONSTRUCT` | Defer or dispatch |
 | The dispatch mark against the composition mark, as `⇉↳` | `E_UNSUPPORTED_CONSTRUCT` | Dispatch or compose |
 | `→` is combined with another mark | `E_UNSUPPORTED_CONSTRUCT` | Keep one |
-| A link or diagram element opens with the parallel dispatch mark `⫽`, alone or beside another | `E_UNSUPPORTED_CONSTRUCT` | Write `⇉`, and draw parallel work as a Mermaid fork |
+| A link or diagram element opens with the parallel dispatch mark `⫽`, alone, beside another, or after another mark and a blank | `E_UNSUPPORTED_CONSTRUCT` | Write `⇉`, and draw parallel work as a Mermaid fork |
 | A link's label is exactly one arrow, as `[→](…)` | `E_UNSUPPORTED_CONSTRUCT` | Write `↳`, a space and the link's text |
 | A `¬`, `→` or `⇉` link or image names a remote address, a resource or a document declaring nothing | `E_UNSUPPORTED_CONSTRUCT` | Declare `prosiform` in the target, or remove the mark |
 | An operator names a document that does not exist, or a heading its document lacks | `E_TARGET_NOT_FOUND` | Name an existing document and heading |
@@ -164,9 +164,6 @@ The design's [Link classification and resource handling](../design.md#link-class
 [a-blank-between-the-deferral-mark-and-the-composition-mark-is-refused](../../fixtures/composition/a-blank-between-the-deferral-mark-and-the-composition-mark-is-refused),
 [a-deferred-dispatch-is-refused](../../fixtures/dispatch/a-deferred-dispatch-is-refused),
 [a-dispatch-mark-written-against-the-composition-mark-is-refused](../../fixtures/composition/a-dispatch-mark-written-against-the-composition-mark-is-refused),
-[a-link-opening-with-the-parallel-dispatch-mark-is-refused](../../fixtures/parallel-dispatch/a-link-opening-with-the-parallel-dispatch-mark-is-refused),
-[a-parallel-dispatch-mark-after-another-mark-and-a-blank-is-refused](../../fixtures/parallel-dispatch/a-parallel-dispatch-mark-after-another-mark-and-a-blank-is-refused),
-[a-click-on-a-node-whose-text-opens-with-the-parallel-dispatch-mark-is-refused](../../fixtures/parallel-dispatch/a-click-on-a-node-whose-text-opens-with-the-parallel-dispatch-mark-is-refused),
 [an-arrow-label-is-refused](../../fixtures/composition/an-arrow-label-is-refused),
 [a-deferred-arrow-label-is-refused](../../fixtures/composition/a-deferred-arrow-label-is-refused),
 [a-supplementary-arrow-label-is-refused](../../fixtures/composition/a-supplementary-arrow-label-is-refused),
@@ -174,6 +171,13 @@ The design's [Link classification and resource handling](../design.md#link-class
 [a-blank-between-the-deferral-mark-and-an-arrow-label-is-refused](../../fixtures/composition/a-blank-between-the-deferral-mark-and-an-arrow-label-is-refused),
 [a-blank-between-the-dispatch-mark-and-an-arrow-label-is-refused](../../fixtures/composition/a-blank-between-the-dispatch-mark-and-an-arrow-label-is-refused),
 and [a-dispatch-mark-written-against-an-arrow-label-is-refused](../../fixtures/composition/a-dispatch-mark-written-against-an-arrow-label-is-refused).
+
+The refusals of the parallel dispatch mark are held by
+[a-link-opening-with-the-parallel-dispatch-mark-is-refused](../../fixtures/parallel-dispatch/a-link-opening-with-the-parallel-dispatch-mark-is-refused),
+[a-parallel-dispatch-mark-after-another-mark-and-a-blank-is-refused](../../fixtures/parallel-dispatch/a-parallel-dispatch-mark-after-another-mark-and-a-blank-is-refused),
+[a-click-on-a-node-whose-text-opens-with-the-parallel-dispatch-mark-is-refused](../../fixtures/parallel-dispatch/a-click-on-a-node-whose-text-opens-with-the-parallel-dispatch-mark-is-refused),
+[a-class-label-opening-with-the-parallel-dispatch-mark-is-refused](../../fixtures/parallel-dispatch/a-class-label-opening-with-the-parallel-dispatch-mark-is-refused),
+and [a-deferral-mark-against-the-parallel-dispatch-mark-is-refused](../../fixtures/parallel-dispatch/a-deferral-mark-against-the-parallel-dispatch-mark-is-refused).
 
 Other fixtures are [non-arrow-labels-are-ordinary-links](../../fixtures/composition/non-arrow-labels-are-ordinary-links),
 [ascii-and-spaced-labels-are-ordinary-links](../../fixtures/composition/ascii-and-spaced-labels-are-ordinary-links),
