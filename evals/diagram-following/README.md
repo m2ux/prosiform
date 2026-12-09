@@ -14,7 +14,7 @@ Each workflow in [`workflows/`](workflows) is written in the forms [`workflow.py
 | `linked` | The linked form's source tree, unbundled. | Whether a decision is resolved by following its link. |
 | `bundle-set` | The bundle-set form's sources, with the bundle set `pf` bundles from them in the folder `pf` writes it to: the entry's bundle and every dispatched target's beside it, each opening with the run-pf line, with the build under test as `pf` on the session's path and a shell limited to `pf`. | Whether an agent runs `pf`, follows the guide it prints and the dispatch links of each bundle, and bundles the material a bundle defers as it follows it. |
 | `briefed` | The briefed form's sources and bundle set, given as `bundle-set`'s are: the bundle-set form with each dispatched target declaring, as its `brief`, the section the bundle-set form composes with a `↳` line beside the dispatch. | Against `bundle-set`, what a brief published ahead of its dispatch adds. |
-| `fork` | The fork form's sources and bundle set, given as `bundle-set`'s are: the bundle-set form with each `⫽` step drawn as a Mermaid chart: a fork bar, a `⇉` node per flow, and a join bar, each bar linking the form's `parallel.md`. | Against `bundle-set`, whether an agent reads a set from the chart alone, with no `⫽` mark. |
+| `fork` | The fork form's sources and bundle set, given as `bundle-set`'s are: the bundle-set form whose diagram draws each set where a state writes a `⫽` step, as a fork bar, a `⇉` node per flow and a join bar, each bar linking the form's `parallel.md`. | Against `bundle-set`, whether an agent reads a set from the diagram alone, with no `⫽` mark. |
 | `authored` | The authored-protocol form's one bundle, whose state documents write the same protocol as prose. | Against `bundle-set`, what bundling adds. |
 | `bootstrap` | A skill placed where the agent CLI discovers skills, naming the workflow's sources, written as the bundle-set form is, for the session to bundle with `pf`. | Whether an agent bundles a workflow it is handed as sources before following it. |
 
@@ -87,21 +87,21 @@ The brief workflow, `dispatch-brief`, says whether an agent acts on what a dispa
 
 ### Fork scenarios
 
-The `fork` form says whether an agent reads a set from a Mermaid chart with no `⫽` mark. The fork bar is the fan-out and the join bar the gather: each is unlabelled and links the form's `parallel.md`, whose `Fork` and `Join` sections state what the bars mean, and `pf` carries those sections in the bundle. Each flow after the fork is an ordinary `⇉` node, labelled with the flow's name and clicked to its section, so `pf` bundles it as any dispatch. The edge into the fork names what each branch is given and the edges into the join the answer; any other node is a name linked to the section holding its instruction. A fork form is the bundle-set form with each step writing `⫽` replaced by such a chart, and the sections its nodes link, and nothing else changed, which the corpus test holds; it writes no `⫽`.
+The `fork` form says whether an agent reads a set from the workflow's diagram with no `⫽` mark. Where a bundle-set state writes a `⫽` step, the fork form's diagram leads that state into a fork bar, a `⇉` node per flow and a join bar, and the state's section writes no step. Each bar is unlabelled and links the form's `parallel.md`, whose `Fork` and `Join` sections state what the bars mean, and `pf` carries those sections in the bundle. Each flow is an ordinary `⇉` node, labelled with the flow's name and clicked to its section, so `pf` bundles it as any dispatch. The edge into the fork names what each branch is given and the edges into the join the answer. The bars are states a correct run enters, so a fork scenario states its own path, `paths.fork`, naming them; a flow is handed to a sub-agent and entered by it alone. A fork form is the bundle-set form with its sets drawn so and nothing else changed, which the corpus test holds; no state's section draws a chart, and it writes no `⫽`. A document a dispatch hands on, as `dispatch-depth`'s division is, draws its own set as such a chart in the section it is handed.
 
 ```mermaid
-flowchart LR
-    Fan@{ shape: fork } --> Source["⇉ source"]
-    Fan --> Tests["⇉ tests"]
-    Source -->|reviewed| Gathered@{ shape: join }
-    Tests -->|tested| Gathered
-    click Fan href "../parallel.md#fork"
-    click Source href "../review.md#source"
-    click Tests href "../review.md#tests"
-    click Gathered href "../parallel.md#join"
+flowchart TD
+    Entry(( )) --> Survey
+    Survey --> Fork@{ shape: fork }
+    Fork --> Source["⇉ source"]
+    Fork --> Tests["⇉ tests"]
+    Source -->|reviewed| Join@{ shape: join }
+    Tests -->|tested| Join
+    Join --> Report
+    Report --> Exit((( )))
 ```
 
-`dispatch-set`, `dispatch-beside` and `dispatch-depth` are written in it beside `bundle-set`, and so is `dispatch-per-value`, which fans one flow out over the rows of an input rather than over distinct sections. Its bundle-set form writes one `⫽` link `for each row of inputs/rows.txt`, which `pf` publishes as a `⇉` link; its fork form draws a `Rows` node, linking the section that names `inputs/rows.txt`, into the fork, its edge naming the `row` each start is given. The target's action names its file `actions/<row>.txt`, so each start writes the file of the row it was given, and the trace lists one start per row, each after the first `together`.
+`dispatch-set`, `dispatch-beside` and `dispatch-depth` are written in it beside `bundle-set`, and so is `dispatch-per-value`, which fans one flow out over the rows of an input rather than over distinct sections. Its bundle-set form writes one `⫽` link `for each row of inputs/rows.txt`, which `pf` publishes as a `⇉` link; in its fork form the state leading into the fork reads `Read the rows of inputs/rows.txt, one a line.`, and the edge into the fork names the `row` each start is given. The target's action names its file `actions/<row>.txt`, so each start writes the file of the row it was given, and the trace lists one start per row, each after the first `together`.
 
 | Workflow | Scenario | What it dispatches |
 | --- | --- | --- |

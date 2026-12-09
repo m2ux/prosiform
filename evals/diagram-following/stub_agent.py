@@ -99,6 +99,8 @@ from harness import (
 )
 from score import ACTIONS, SUB_AGENT_TRACE, TRACE, pf_runs
 from workflow import (
+    FORK_FORM,
+    PARALLEL_DOCUMENT,
     SOURCE_DIR,
     Scenario,
     StatedRun,
@@ -491,14 +493,17 @@ def main() -> int:
     item = scenario_of(workflow, inputs)
     if named := os.environ.get("STUB_AGENT_SCENARIO"):
         item = next(entry for entry in workflow.scenarios if entry.name == named)
-    path = item.path if item else walk(workflow, workflow.forms[0], inputs)
+    # A fork form's workspace holds its sources, `parallel.md` among them,
+    # and its path enters the bars its diagram draws.
+    form = FORK_FORM if (workspace / PARALLEL_DOCUMENT).is_file() else ""
+    path = item.path_of(form) if item else walk(workflow, workflow.forms[0], inputs)
     if stop := os.environ.get("STUB_AGENT_STOP"):
         path = path[: int(stop)]
     (workspace / ACTIONS).mkdir()
     with (workspace / TRACE).open("w") as trace:
         for state in path:
             trace.write(f"{state}\n")
-            action = workflow.walked[state].action
+            action = workflow.action_of(state)
             if action is None:
                 continue
             name, value = action

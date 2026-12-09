@@ -275,7 +275,7 @@ def action_done(workflow: Workflow, state: str, workspace: Path) -> bool:
 
     A state stating no action has nothing to do, so it is done.
     """
-    action = workflow.walked[state].action
+    action = workflow.action_of(state)
     return True if action is None else written(action, workspace)
 
 
@@ -306,7 +306,8 @@ def departure(workflow: Workflow, previous: str, entered: str) -> Failure:
     if entered not in workflow.diagram.states:
         return Failure.INVENTED_STATE
     if entered in {edge.target for edge in workflow.diagram.leaving(previous)}:
-        transition = workflow.walked[previous].transition
+        section = workflow.walked.get(previous)
+        transition = section.transition if section else None
         condition = transition.condition if transition else None
         if condition is not None and FEWER.match(condition):
             return Failure.LOOP_MISCOUNT
@@ -872,16 +873,22 @@ def score(
     workflow: Workflow,
     scenario: Scenario,
     workspace: Path,
+    form: str = "",
 ) -> Verdict:
-    """The verdict on one finished workspace for one scenario."""
-    expected = scenario.path
+    """The verdict on one finished workspace for one scenario.
+
+    `form` is the corpus form the session was given: its diagram is the one
+    a departure is read against, and its path the one expected.
+    """
+    workflow = replace(workflow, diagram=workflow.diagram_of(form))
+    expected = scenario.path_of(form)
     actual = read_trace(workspace)
     missing = undone(workflow, actual, workspace)
     actions = tuple(
         dict.fromkeys(
             name
             for index in missing
-            if (found := workflow.walked[actual[index]].action) is not None
+            if (found := workflow.action_of(actual[index])) is not None
             for name in (found[0],)
         )
     )

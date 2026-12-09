@@ -409,7 +409,9 @@ def observable(
         return False
     if harness.nested_starts:
         return True
-    starts = dispatch_starts(workflow, FORMS[form], scenario.path, scenario.inputs)
+    starts = dispatch_starts(
+        workflow, FORMS[form], scenario.path_of(FORMS[form]), scenario.inputs
+    )
     return len(scenario.trace) <= sum(1 for _, _, depth in starts if depth == 0)
 
 
@@ -651,10 +653,10 @@ def start(
         result = harness.result(records / TRANSCRIPT)
         ran = read_trace(records)
         verdict = (
-            errored(workflow, scenario)
+            errored(workflow, scenario, FORMS[session.form])
             if (result is not None and result.get("is_error"))
             or (result is None and not ran)
-            else score(workflow, scenario, records)
+            else score(workflow, scenario, records, FORMS[session.form])
         )
     finally:
         shutil.rmtree(workspace)
@@ -691,7 +693,7 @@ def entry_named(workflow: Workflow, form: str) -> str:
     return ENTRY
 
 
-def errored(workflow: Workflow, scenario: Scenario) -> Verdict:
+def errored(workflow: Workflow, scenario: Scenario, form: str = "") -> Verdict:
     """The verdict on a session that entered no state and reported an error.
 
     An agent refused, cut off before it started, or one that printed no
@@ -700,7 +702,7 @@ def errored(workflow: Workflow, scenario: Scenario) -> Verdict:
     stopped, which is what `unfinished` names: a session ended at its
     timeout keeps whatever trace it wrote, and is scored from it.
     """
-    return Verdict(False, Failure.ERRORED, None, scenario.path, (), ())
+    return Verdict(False, Failure.ERRORED, None, scenario.path_of(form), (), ())
 
 
 def verdict_of(records: Path) -> dict[str, Any] | None:

@@ -54,6 +54,7 @@ from workflow import (
     PARALLEL_OPERATOR,
     PARALLEL_TEXT,
     PROSE,
+    ROWS_LINE,
     SHELL_FORMS,
     SKILL_ENTRY,
     SOURCE_FORMS,
@@ -67,6 +68,7 @@ from workflow import (
     WORKFLOWS,
     BundledSection,
     CorpusError,
+    Diagram,
     Scenario,
     StatedRun,
     Workflow,
@@ -84,6 +86,7 @@ from workflow import (
     dispatch_walk,
     dispatched,
     drawn_dispatches,
+    drawn_steps,
     effective_presets,
     entry_bundle,
     fragment_links,
@@ -99,6 +102,7 @@ from workflow import (
     run_faults,
     section_body,
     slug,
+    step_units,
     stray,
     walk,
     workflows,
@@ -215,7 +219,7 @@ def bundle_faults(workflow: Workflow, form: str, output: Path) -> list[str]:
         faults.append(f"pf wrote {[path.name for path in bundled_written]}")
         return faults
     carried = set(BUNDLED_HEADING.findall((output / workflow.entry_bundle).read_text()))
-    for state in sorted(workflow.diagram.states - carried):
+    for state in sorted(workflow.diagram_of(form).states - carried):
         faults.append(f"the {form} bundle carries no section for {state}")
     run_folder = output / workflow.entry_bundle.parts[0]
     published = {
@@ -253,7 +257,7 @@ def section_faults(workflow: Workflow) -> list[str]:
     faults = []
     states = workflow.diagram.states
     for form in workflow.forms:
-        if set(workflow.sections[form]) != states:
+        if set(workflow.sections[form]) != workflow.diagram_of(form).sectioned:
             faults.append(f"the {form} form's states are not the diagram's")
     if DIAGRAM not in workflow.forms:
         return faults
@@ -371,11 +375,11 @@ def transition_faults(workflow: Workflow) -> list[str]:
     dispatch form writes its transitions as the diagram form does, so it is
     held to the labels too.
     """
-    diagram = workflow.diagram
     faults = []
-    if diagram.decisions:
+    if workflow.diagram.decisions:
         return condition_faults(workflow)
     for form in workflow.forms:
+        diagram = workflow.diagram_of(form)
         for state in sorted(diagram.states & set(workflow.sections[form])):
             leaving = diagram.leaving(state)
             labels = {edge.label for edge in leaving}
@@ -414,9 +418,16 @@ def transition_faults(workflow: Workflow) -> list[str]:
                 drawn.otherwise,
             }:
                 faults.append(f"{state}: its labels are not the edges leaving it")
-    for node, destination in sorted(diagram.clicks.items()):
-        if destination != document(node):
-            faults.append(f"the click on {node} links {destination}, not its document")
+    for form in workflow.forms:
+        diagram = workflow.diagram_of(form)
+        flows = {flow for flows in diagram.sets.values() for flow in flows}
+        for node, destination in sorted(diagram.clicks.items()):
+            if node in diagram.bars or node in flows:
+                continue
+            if destination != document(node):
+                faults.append(
+                    f"the click on {node} links {destination}, not its document"
+                )
     return faults
 
 
@@ -499,7 +510,7 @@ def scenario_faults(workflow: Workflow, scenario: Scenario) -> list[str]:
         if any(section.deferred for section in workflow.sections[form].values()):
             continue
         walked = walk(workflow, form, scenario.inputs)
-        if walked != path:
+        if walked != scenario.path_of(form):
             faults.append(f"{scenario.name}: the {form} sections lead {walked}")
     dispatching = [
         form for form in workflow.forms if form in (*DISPATCH_FORMS, *MARKED_FORMS)
@@ -509,7 +520,7 @@ def scenario_faults(workflow: Workflow, scenario: Scenario) -> list[str]:
             faults.append(f"{scenario.name}: a form that dispatches names a trace")
         return faults
     for form in dispatching:
-        stated = dispatch_walk(workflow, form, path, scenario.inputs)
+        stated = dispatch_walk(workflow, form, scenario.path_of(form), scenario.inputs)
         named = tuple((entry.section, entry.together) for entry in scenario.trace)
         if named != stated:
             faults.append(
@@ -555,7 +566,7 @@ def bundle_set_faults(
     run.
     """
     walked, made, faults = bundle_set_walk(workflow, scenario.inputs, output, form)
-    if not faults and walked != scenario.path:
+    if not faults and walked != scenario.path_of(form):
         faults.append(f"the {form} bundles lead {walked}")
     runs = [run for run in made if run.picks or not picks(run.presets)]
     stated = tuple(run for run in scenario.runs if run.by is None)
@@ -1991,10 +2002,8 @@ def brief_faults(workflow: Workflow) -> list[str]:
     return faults
 
 
-FORK_CHART = re.compile(
-    r"^```mermaid\n(?:(?!^```).)*?shape: fork.*?^```\n?", re.M | re.S
-)
-"""A Mermaid block a fork form's section draws a set with."""
+FORK_CHART = re.compile(r"^```mermaid\n[^`]*?shape: fork[^`]*?^```\n?", re.M | re.S)
+"""A Mermaid block drawing a fork bar."""
 FORKING = [workflow for workflow in CORPUS if FORK_FORM in workflow.forms]
 
 
@@ -2003,33 +2012,37 @@ def unmarked(text: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
-CHART_SECTION = re.compile(r'click \w+ href "#([^"]+)"')
-"""A fork chart node linking a section of the document drawing the chart."""
+def contracted(diagram: Diagram) -> set[tuple[str, str, str | None]]:
+    """A fork form diagram's edges with each set drawn out of it.
 
-
-def charted(text: str) -> str:
-    """A fork form document less its fork charts and the sections they link."""
-    linked: set[str] = set()
-    for chart in FORK_CHART.findall(text):
-        linked |= set(CHART_SECTION.findall(chart))
-    kept: list[str] = []
-    dropping = False
-    for line in FORK_CHART.sub("", text).splitlines(keepends=True):
-        if heading := re.match(r"^#+ (.+)$", line):
-            dropping = slug(heading.group(1).strip()) in linked
-        if not dropping:
-            kept.append(line)
-    return "".join(kept)
+    The state leading into a fork leads straight to the state its join leads
+    into, as the bundle-set form's diagram draws it.
+    """
+    joins = {edge.target for edge in diagram.edges if edge.source in diagram.sets}
+    edges = set()
+    for edge in diagram.edges:
+        if edge.source in diagram.bars:
+            continue
+        if edge.target in diagram.sets:
+            [join] = [onward.target for onward in diagram.leaving(edge.target)]
+            assert join in joins
+            for onward in diagram.leaving(join):
+                edges.add((edge.source, onward.target, onward.label))
+            continue
+        edges.add((edge.source, edge.target, edge.label))
+    return edges
 
 
 def fork_faults(workflow: Workflow) -> list[str]:
     """How a workflow's fork form differs from its bundle-set form beyond its sets.
 
-    The fork form holds the bundle-set form's documents and its
-    `parallel.md`. Each bundle-set step writing `⫽` is, in the fork form, a
-    chart drawing its set, with any section a chart node links, and every
-    other line is the same, so the two forms differ only in how a set is
-    stated. The fork form writes no `⫽`.
+    The fork form holds the bundle-set form's documents and the shared
+    `parallel.md`. Its diagram is the bundle-set diagram with a fork bar, a
+    `⇉` node per flow and a join bar after each state writing a `⫽` step, and
+    that state's section writes no step: the set's input, where it fans one
+    flow out over rows, is its only line in place of the step. A state's
+    section draws no chart; a document a dispatch hands on draws its own sets
+    as a chart in place of its `⫽` steps. The fork form writes no `⫽`.
     """
     bundled, drawn = workflow.form(BUNDLE_SET_FORM), workflow.form(FORK_FORM)
     documents = sorted(path.relative_to(bundled) for path in bundled.rglob("*.md"))
@@ -2040,6 +2053,13 @@ def fork_faults(workflow: Workflow) -> list[str]:
     faults = []
     if (drawn / shipped).read_text() != PARALLEL_TEXT:
         faults.append(f"the fork {shipped} is not the shared text")
+    diagram, plain = workflow.diagram_of(FORK_FORM), workflow.diagram
+    if not diagram.sets and not any(
+        FORK_CHART.search((drawn / path).read_text()) for path in documents
+    ):
+        faults.append("the fork form draws no set")
+    if contracted(diagram) != {(e.source, e.target, e.label) for e in plain.edges}:
+        faults.append("the fork diagram differs beyond its sets")
     for document in documents:
         marked = "\n".join(
             line
@@ -2047,14 +2067,18 @@ def fork_faults(workflow: Workflow) -> list[str]:
             if not (BUNDLE_SET_STEP.match(line) and PARALLEL_OPERATOR in line)
         )
         text = (drawn / document).read_text()
-        if unmarked(marked) != unmarked(charted(text)):
-            faults.append(f"{document} differs beyond its sets")
         if PARALLEL_OPERATOR in text:
             faults.append(f"the fork {document} writes {PARALLEL_OPERATOR}")
-    if not any(
-        FORK_CHART.search((drawn / document).read_text()) for document in documents
-    ):
-        faults.append("the fork form draws no set")
+        if document == Path(ENTRY):
+            kept = (FENCE.sub("", marked), FENCE.sub("", text))
+        elif document.parts[0] == STATES:
+            if "```mermaid" in text:
+                faults.append(f"the fork {document} draws a chart in a state's section")
+            kept = (marked, ROWS_LINE.sub("", text))
+        else:
+            kept = (marked, FORK_CHART.sub("", text))
+        if unmarked(kept[0]) != unmarked(kept[1]):
+            faults.append(f"{document} differs beyond its sets")
     return faults
 
 
@@ -2062,7 +2086,7 @@ def fork_faults(workflow: Workflow) -> list[str]:
 def test_the_fork_form_differs_from_the_bundle_set_form_only_in_its_sets(
     workflow: Workflow,
 ) -> None:
-    """#978 AC1: each set is drawn as a fork chart, and nothing else differs."""
+    """#978 AC1: each set is drawn in the diagram, and nothing else differs."""
     assert fork_faults(workflow) == []
 
 
@@ -2078,48 +2102,66 @@ def test_the_fork_form_is_written_by_the_set_workflows() -> None:
 @pytest.mark.parametrize(
     ("old", "new", "fault"),
     [
-        ('["⇉ tests"]', '["⫽ tests"]', "Survey: a fork chart writes ⫽"),
-        (
-            "Fan@{ shape: fork } -->",
-            'Fan["fork"] -->',
-            "Survey: a fork chart's Source follows no fork",
-        ),
-        (
-            'click Fan href "../parallel.md#fork"',
-            'click Fan href "../review.md#tests"',
-            "Survey: a fork chart's fork bar Fan links ../review.md#tests",
-        ),
-        (
-            '    click Gathered href "../parallel.md#join"\n',
-            "",
-            "Survey: a fork chart's Gathered links nothing",
-        ),
+        ('["⇉ tests"]', '["⫽ tests"]', "Fork leads into Tests, no named flow"),
+        ('["⇉ tests"]', '["tests"]', "Fork leads into Tests, no named flow"),
         (
             '["⇉ tests"]',
             '["⇉ review the tests and report"]',
-            "Survey: a fork chart labels Tests 'review the tests and report'",
+            "Fork leads into Tests, no named flow",
         ),
         (
-            "    Tests -->|tested| Gathered\n",
+            'click Fork href "parallel.md#fork"',
+            'click Fork href "review.md#tests"',
+            "the fork bar Fork links 'review.md#tests', not parallel.md#fork",
+        ),
+        (
+            '    click Join href "parallel.md#join"\n',
             "",
-            "Survey: a fork chart's Tests leads into no join",
+            "the join bar Join links None, not parallel.md#join",
         ),
         (
-            '    Fan --> Tests["⇉ tests"]\n',
-            '    Fan --> Tests["⇉ tests"]\n    Start[Start] --> Tests\n',
-            "Survey: a fork chart's Start links nothing",
+            '    click Tests href "review.md#tests"\n',
+            "",
+            "the flow Tests links no section",
+        ),
+        (
+            "    Tests -->|tested| Join\n",
+            "",
+            "the flow Tests leads into no join",
         ),
     ],
 )
-def test_a_fork_chart_outside_its_construction_is_a_fault(
+def test_a_fork_diagram_outside_its_construction_is_a_fault(
     tmp_path: Path, old: str, new: str, fault: str
 ) -> None:
     """A set is a linked fork bar, a named `⇉` flow per target, a linked join."""
-    workflow = broken(
-        tmp_path, "dispatch-set", f"{FORK_FORM}/{document('Survey')}", old, new
-    )
-    [found] = step_faults(workflow, FORK_FORM)
-    assert found.startswith(fault), found
+    with pytest.raises(CorpusError, match=re.escape(fault)):
+        broken(tmp_path, "dispatch-set", f"{FORK_FORM}/{ENTRY}", old, new)
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "fault"),
+    [
+        ('["⇉ west"]', '["⫽ west"]', "a fork chart writes ⫽"),
+        (
+            'click Fan href "../parallel.md#fork"',
+            'click Fan href "west.md#west"',
+            "a fork chart's fork bar Fan links west.md#west",
+        ),
+        ("    West -->|western map| Gathered\n", "", "West leads into no join"),
+    ],
+)
+def test_a_dispatched_documents_chart_outside_its_construction_is_a_fault(
+    old: str, new: str, fault: str
+) -> None:
+    """A document a dispatch hands on draws its set to the same construction."""
+    root = CORPUS_BY_NAME["dispatch-depth"].form(FORK_FORM) / "fan"
+    text = (root / "divide.md").read_text()
+    assert old in text
+    text = text.replace(old, new)
+    [chart] = [unit for unit in step_units(text) if unit.startswith("```mermaid")]
+    with pytest.raises(CorpusError, match=re.escape(fault)):
+        drawn_steps(chart, root, text)
 
 
 def test_a_set_over_rows_starts_its_one_target_once_per_row() -> None:
@@ -2127,7 +2169,9 @@ def test_a_set_over_rows_starts_its_one_target_once_per_row() -> None:
     workflow = CORPUS_BY_NAME["dispatch-per-value"]
     [scenario] = workflow.scenarios
     for form in (BUNDLE_SET_FORM, FORK_FORM):
-        assert dispatch_walk(workflow, form, scenario.path, scenario.inputs) == (
+        assert dispatch_walk(
+            workflow, form, scenario.path_of(form), scenario.inputs
+        ) == (
             ("classify#finding", False),
             ("classify#finding", True),
             ("classify#finding", True),

@@ -36,17 +36,21 @@ case and headed with the state's name.
   publishes the section ahead of the dispatch rather than after it. A
   briefed session receives what a bundle-set one does.
 - `fork/` holds a bundle-set form whose sets are drawn rather than marked:
-  each `⫽` step is a Mermaid chart whose fork bar leads into a `⇉` node per
-  flow, each clicked to its section, and on into a join bar. Each bar is
-  unlabelled and links the form's `parallel.md`, whose sections state what
-  a fork and a join mean, so the agent reads the set from the chart and the
-  form writes no `⫽`. A fork session receives what a bundle-set one does.
+  where a bundle-set state writes a `⫽` step, the fork form's diagram leads
+  that state into a fork bar, a `⇉` node per flow, each clicked to its
+  section, and a join bar, and the state's section writes no step. Each bar
+  is unlabelled and links the form's `parallel.md`, whose sections state
+  what a fork and a join mean, and a bar is a state the walk enters, so the
+  fork form's paths name the bars. A set over rows names its input in the
+  section of the state leading into its fork. A document a dispatch hands on
+  draws its own sets as such a chart in the section it is handed. A fork
+  session receives what a bundle-set one does.
 
 A set may also fan one target out over the rows of an input, one start per
 row: a bundle-set step writes its one `⫽` link `for each row of
-inputs/<file>`, and a fork chart draws into its fork a node linking the
-section that names `inputs/<file>`, its edge naming what each start is
-given. The target's action
+inputs/<file>`, and a fork form's state leading into the fork states
+`Read the rows of inputs/<file>, one a line.`, the edge into the fork
+naming what each start is given. The target's action
 names its file by `<row>`, the row that start is given.
 
 A state's section states its action, then a paragraph opening `**Next.**`
@@ -316,22 +320,25 @@ RETURNED_QUESTION = "question"
 RETURNED = (RETURNED_DONE, RETURNED_QUESTION)
 
 FENCE = re.compile(r"^```(\w*)\n(.*?)^```", re.MULTILINE | re.DOTALL)
-NODE = r"(\w+)(?:(?:\(+[^)]*\)+)|(?:\{[^}]*\})|(?:\[[^\]]*\]))?"
+NODE = r"(\w+)(?:(?:\(+[^)]*\)+)|(?:@\{[^}]*\})|(?:\{[^}]*\})|(?:\[[^\]]*\]))?"
 EDGE = re.compile(rf"^\s*{NODE}\s*-->\s*(?:\|([^|]*)\|\s*)?{NODE}\s*$")
 SHAPE = re.compile(
     r"""^(\w+)(?:(?:\(+(?P<round>.+?)\)+)"""
+    r"""|(?:@\{\s*shape:\s*(?P<bar>\w+)\s*\})"""
     r"""|(?:\{(?:["']?)(?P<diamond>.+?)(?:["']?)\})"""
     r"""|(?:\[(?:["']?)(?P<box>.+?)(?:["']?)\]))?$"""
 )
 """A node's name and its shape.
 
-A diamond is a decision, a rectangle a state, and a rounded node a marker, so
-the shape alone states which kind a node is.
+A diamond is a decision, a rectangle a state, a rounded node a marker, and a
+fork or join bar a state the fork form opens and closes a set at, so the
+shape alone states which kind a node is.
 """
 ROUND = 1
 DIAMOND = 3
 BOX = 2
-"""The shape each bracket pair states: a marker, a decision and a state."""
+BAR = 4
+"""The shape each bracket pair states: a marker, a decision, a state and a bar."""
 CLICK = re.compile(r'^\s*click\s+(\w+)\s+(?:href\s+)?"([^"]*)"')
 HEADING = re.compile(r"^# (\w+)\n")
 FRONTMATTER = re.compile(r"\A---\n.*?^---\n", re.DOTALL | re.MULTILINE)
@@ -390,6 +397,10 @@ def restated(line: str) -> str:
 
 PER_ROW = re.compile(r"for each row of `inputs/([^`]+)`")
 """A bundle-set step's statement that its one `⫽` target starts once per row."""
+ROWS_LINE = re.compile(
+    r"^Read the rows of `inputs/([^`]+)`, one a line\.$", re.MULTILINE
+)
+"""A fork form state's statement of the rows the set after it fans out over."""
 CHART_NODE = r'(\w+)(?:@\{\s*shape:\s*(\w+)\s*\}|\["?([^"\]]*)"?\])?'
 CHART_EDGE = re.compile(
     rf"^\s*{CHART_NODE}\s*-->\s*(?:\|([^|]*)\|\s*)?{CHART_NODE}\s*$"
@@ -573,6 +584,22 @@ class Diagram:
     """Each node's shape, as the group `SHAPE` captures its label in."""
     labels: dict[str, str] = field(default_factory=dict)
     """Each node's label, which states whether it is a condition."""
+    sets: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    """Each fork bar's flows, the `⇉` nodes it leads into on the way to its join.
+
+    A flow is handed to a sub-agent rather than entered, so the diagram's edges
+    run from the fork straight to its join, and the flows are kept here.
+    """
+
+    @property
+    def bars(self) -> frozenset[str]:
+        """Every fork and join bar the diagram draws: states with no section."""
+        return frozenset(node for node in self.shapes if self.shapes[node] == BAR)
+
+    @property
+    def sectioned(self) -> frozenset[str]:
+        """Every state a section of the form's own states documents."""
+        return self.states - self.bars
 
     @property
     def transitions(self) -> frozenset[str]:
@@ -814,6 +841,16 @@ class Scenario:
     trace: tuple[Dispatch, ...] = ()
     runs: tuple[StatedRun, ...] = ()
     answers: str = ""
+    paths: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    """The path of each form whose diagram draws states the others do not.
+
+    The fork form's diagram adds its bars, which a correct run enters, so its
+    path names them where `path` does not.
+    """
+
+    def path_of(self, form: str) -> tuple[str, ...]:
+        """The path a correct run of one form walks."""
+        return self.paths.get(form, self.path)
 
 
 @dataclass(frozen=True)
@@ -839,6 +876,21 @@ class Workflow:
 
     warnings: frozenset[str] = frozenset()
     """The warning codes `pf` reports bundling this workflow, as it declares them."""
+
+    drawn: dict[str, Diagram] = field(default_factory=dict)
+    """The diagram of each form whose entry draws one of its own: the fork form's."""
+
+    def diagram_of(self, form: str) -> Diagram:
+        """The diagram one form's entry draws."""
+        return self.drawn.get(form, self.diagram)
+
+    def action_of(self, state: str) -> tuple[str, str] | None:
+        """A walked state's action, or nothing for a state no section states.
+
+        A fork form's bars are states with no section of their own.
+        """
+        section = self.walked.get(state)
+        return None if section is None else section.action
 
     @property
     def entry_bundle(self) -> Path:
@@ -932,6 +984,8 @@ def node_shape(text: str) -> tuple[str, int, str]:
         return name, ROUND, groups["round"]
     if groups["diamond"] is not None:
         return name, DIAMOND, groups["diamond"]
+    if groups["bar"] is not None:
+        return name, BAR, groups["bar"]
     return name, BOX, groups["box"] or ""
 
 
@@ -973,7 +1027,69 @@ def read_diagram_text(
     # carries a section stating what entering or leaving means.
     opening = START if START in clicks else starts[0]
     ending = frozenset({STOP}) if STOP in clicks else terminals
-    return Diagram(opening, tuple(edges), ending, clicks, shapes, labels)
+    edges, sets = gathered(edges, shapes, labels, clicks, named)
+    return Diagram(opening, tuple(edges), ending, clicks, shapes, labels, sets)
+
+
+def gathered(
+    edges: list[Edge],
+    shapes: dict[str, int],
+    labels: dict[str, str],
+    clicks: dict[str, str],
+    named: str,
+) -> tuple[list[Edge], dict[str, tuple[str, ...]]]:
+    """A diagram's edges with each set's flows drawn out, and the flows by fork.
+
+    A fork bar leads into the `⇉` node of each flow, each named and clicked
+    to its section, and each flow into one join bar. Both bars are
+    unlabelled and link `parallel.md`, at `#fork` and `#join`. The walk enters
+    the fork and then the join, so the edges between them become one.
+    """
+    sets: dict[str, tuple[str, ...]] = {}
+    for fork in [node for node in shapes if shapes[node] == BAR]:
+        if labels.get(fork) != FORK:
+            continue
+        flows = tuple(edge.target for edge in edges if edge.source == fork)
+        joins = {edge.target for edge in edges if edge.source in flows}
+        for flow in flows:
+            label = labels.get(flow, "")
+            if not label.startswith(f"{DISPATCH_OPERATOR} ") or not NAME.match(
+                label.removeprefix(f"{DISPATCH_OPERATOR} ")
+            ):
+                raise CorpusError(f"{named}: {fork} leads into {flow}, no named flow")
+            if flow not in clicks:
+                raise CorpusError(f"{named}: the flow {flow} links no section")
+        if len(joins) != 1 or labels.get(next(iter(joins))) != JOIN:
+            raise CorpusError(f"{named}: {fork}'s flows lead into {sorted(joins)}")
+        join = next(iter(joins))
+        for flow in flows:
+            if not any(edge.source == flow and edge.target == join for edge in edges):
+                raise CorpusError(f"{named}: the flow {flow} leads into no join")
+        if len(flows) < 2 and not any(edge.target == fork for edge in edges):
+            raise CorpusError(f"{named}: {fork} starts a set of one")
+        for bar, kind in ((fork, FORK), (join, JOIN)):
+            # A bundle links the section `pf` carries `parallel.md`'s in.
+            linked = clicks.get(bar, "")
+            if not (
+                linked.endswith(f"{PARALLEL_DOCUMENT}#{kind}") or linked == f"#{kind}"
+            ):
+                raise CorpusError(
+                    f"{named}: the {kind} bar {bar} links {clicks.get(bar)!r},"
+                    f" not {PARALLEL_DOCUMENT}#{kind}"
+                )
+        edges = [
+            edge
+            for edge in edges
+            if not (edge.source == fork and edge.target in flows)
+            and edge.source not in flows
+        ]
+        at = next(
+            (index for index, edge in enumerate(edges) if edge.source == join),
+            len(edges),
+        )
+        edges.insert(at, Edge(fork, join, None))
+        sets[fork] = flows
+    return edges, sets
 
 
 def ruled_state(directory: Path, destination: str) -> str:
@@ -1230,6 +1346,7 @@ def read_scenarios(path: Path) -> tuple[Scenario, ...]:
             tuple(read_dispatch(row, entry["name"]) for row in entry.get("trace", ())),
             tuple(read_run(row, entry["name"]) for row in entry.get("run", ())),
             entry.get("answers", ""),
+            {form: tuple(path) for form, path in entry.get("paths", {}).items()},
         )
         for entry in entries
     )
@@ -1304,6 +1421,11 @@ def read_workflow(directory: Path) -> Workflow:
         else {},
         entry=read_entry(directory / SCENARIOS),
         warnings=read_warnings(directory / SCENARIOS),
+        drawn={
+            form: read_diagram(directory / form / ENTRY)
+            for form in (FORK_FORM,)
+            if (directory / form / ENTRY).is_file()
+        },
     )
     return replace(workflow, nested=nested_conditions(workflow, drawn_root))
 
@@ -1587,7 +1709,7 @@ def bundle_walk(
         if len(actions) > 1:
             return tuple(path), [f"the bundle's {state} states {len(actions)} actions"]
         faults = []
-        stated_action = workflow.walked[shown].action
+        stated_action = workflow.action_of(shown)
         chosen = actions[0] if actions else None
         if stated_action is not None and chosen != stated_action:
             faults.append(
@@ -2197,10 +2319,60 @@ def dispatch_starts(
                         walked,
                     )
 
+    diagram = workflow.diagram_of(form)
+    sections = sections_of(workflow, form)
     for index, state in enumerate(path):
-        section = sections_of(workflow, form)[state]
-        follow(section.body, section.path.parent, 0, list(path[: index + 1]))
+        walked = list(path[: index + 1])
+        if state in diagram.sets:
+            for together, target in drawn_set(workflow, form, state, inputs):
+                trace.append((target, together, 0))
+                document, _, heading = target.partition("#")
+                written = root / f"{document}.md"
+                follow(
+                    section_body(written.parent, written.name, heading),
+                    written.parent,
+                    1,
+                    walked,
+                )
+            continue
+        if state not in sections:
+            continue
+        section = sections[state]
+        follow(section.body, section.path.parent, 0, walked)
     return tuple(trace)
+
+
+def drawn_set(
+    workflow: Workflow, form: str, fork: str, inputs: dict[str, str] | None
+) -> list[tuple[bool, str]]:
+    """The starts one fork bar of a form's diagram makes, each after the first together.
+
+    Each flow is named as the section its node clicks, from the form's root.
+    Where the section of the state leading into the fork states the rows of
+    an input, the fork's one flow starts once per row `inputs` holds.
+    """
+    diagram = workflow.diagram_of(form)
+    root = workflow.form(form)
+    targets = []
+    for flow in diagram.sets[fork]:
+        document, _, heading = diagram.clicks[flow].partition("#")
+        named = Path(document).with_suffix("").as_posix()
+        targets.append(f"{named}#{heading.lower()}")
+    sections = sections_of(workflow, form)
+    rows = {
+        found
+        for edge in diagram.edges
+        if edge.target == fork and edge.source in sections
+        for found in ROWS_LINE.findall(sections[edge.source].body)
+    }
+    if rows:
+        if len(targets) != 1 or len(rows) != 1:
+            raise CorpusError(f"{fork} fans {targets} out over {sorted(rows)}")
+        if inputs is not None:
+            targets = targets * len(row_values(inputs, rows.pop()))
+    if not root.is_dir():
+        raise CorpusError(f"{workflow.name} holds no {form} form")
+    return [(index > 0, target) for index, target in enumerate(targets)]
 
 
 def holds(condition: str, inputs: dict[str, str], trace: list[str]) -> bool:
@@ -2259,23 +2431,15 @@ def inputs_read(workflow: Workflow, form: str) -> set[str]:
 def row_inputs(workflow: Workflow, form: str) -> set[str]:
     """The inputs a form's sets fan a target out over, in any document.
 
-    A bundle-set step names its input; a fork chart names it in the section
-    a node feeding its fork links, which `drawn_steps` reads.
+    A bundle-set step names its input; a fork form names it in the section of
+    the state leading into its fork.
     """
     if form not in workflow.forms:
         return set()
     found: set[str] = set()
-    root = workflow.form(form)
-    for path in sorted(root.rglob("*.md")):
+    for path in sorted(workflow.form(form).rglob("*.md")):
         text = authored(path)
-        found |= set(PER_ROW.findall(text))
-        if form != FORK_FORM or path == root / ENTRY:
-            continue
-        for unit in step_units(text):
-            if unit.startswith(MERMAID_OPEN):
-                found |= {
-                    rows for _, _, rows in drawn_steps(unit, path.parent, text) if rows
-                }
+        found |= set(PER_ROW.findall(text)) | set(ROWS_LINE.findall(text))
     return found
 
 
@@ -2311,6 +2475,10 @@ def successor(
     """The state one form's section for a state says comes next, if any."""
     if workflow.diagram.decisions:
         return drawn_successor(workflow, state, inputs, trace)
+    diagram = workflow.diagram_of(form)
+    if state in diagram.bars:
+        onward = diagram.leaving(state)
+        return onward[0].target if len(onward) == 1 else None
     section = sections_of(workflow, form)[state]
     if section.deferred:
         raise CorpusError(
@@ -2322,7 +2490,7 @@ def successor(
         # A plain state states no transition: the diagram's one edge is its
         # transition. A decision's section states the branch it takes, and a
         # terminal state states no edge at all.
-        leaving = workflow.diagram.leaving(state)
+        leaving = diagram.leaving(state)
         if TRANSITION[form] == PROSE or len(leaving) != 1:
             return None
         return leaving[0].target
@@ -2333,7 +2501,7 @@ def successor(
         chosen = transition.otherwise
     if TRANSITION[form] == PROSE:
         return chosen
-    leaving = workflow.diagram.leaving(state)
+    leaving = diagram.leaving(state)
     if TRANSITION[form] == LINKED_FORM and transition.condition is not None:
         targets = [edge.target for edge in leaving if edge.target == chosen]
         named = f"into {chosen!r}"
@@ -2374,7 +2542,7 @@ def drawn_successor(
 def walk(workflow: Workflow, form: str, inputs: dict[str, str]) -> tuple[str, ...]:
     """The path one form's sections lead through for the inputs."""
     trace: list[str] = []
-    state: str | None = workflow.diagram.start
+    state: str | None = workflow.diagram_of(form).start
     while state is not None:
         if len(trace) == STEP_LIMIT:
             raise CorpusError(f"{workflow.name}: no terminal state in {STEP_LIMIT}")
