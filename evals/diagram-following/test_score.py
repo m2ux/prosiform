@@ -39,6 +39,7 @@ from score import dispatched as dispatch_check
 from workflow import (
     AUTHORED_FORM,
     BUNDLE_SET_FORM,
+    FORK_FORM,
     Scenario,
     StatedRun,
     Workflow,
@@ -1687,7 +1688,7 @@ def picking(
             }
         )
     )
-    return score(workflow, item, held)
+    return score(workflow, item, held, BUNDLE_SET_FORM)
 
 
 @pytest.mark.parametrize(
@@ -1768,6 +1769,23 @@ def test_each_agent_pick_scenario_passes_by_either_path_and_names_it(
         tmp_path / "read", picked(pick, listed), ["reference/work-kind.md"], name=name
     )
     assert (read.failure, read.picks) == (Failure.READ_SOURCE, (path,))
+
+
+@pytest.mark.parametrize(("reads", "failure"), [([], None), (["./parallel.md"], Failure.READ_SOURCE)])
+def test_a_fork_session_is_held_to_its_own_forms_sources(
+    tmp_path: Path, reads: list[str], failure: Failure | None
+) -> None:
+    """A fork session reading `parallel.md`, which only its form holds, reads a source."""
+    workflow = CORPUS["dispatch-set"]
+    item = scenario("dispatch-set", "parallel-set")
+    held = workspace(tmp_path, workflow, list(item.path_of(FORK_FORM)))
+    done_by_sub_agents(held, item)
+    (held / SUBAGENTS).write_text(
+        json.dumps(
+            {"reads": reads, "starts": [start.record() for start in starts_of(item)]}
+        )
+    )
+    assert score(workflow, item, held, FORK_FORM).failure == failure
 
 
 def test_a_scenario_stating_no_pick_names_no_path(tmp_path: Path) -> None:
