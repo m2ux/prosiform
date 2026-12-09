@@ -285,6 +285,47 @@ One repetition of each scenario in each form, on the run's harness and model, at
 make eval-diagrams HARNESS=claude ARGS='--models claude-haiku-5-5 --workflows dispatch-set,dispatch-beside,dispatch-depth,dispatch-per-value --forms bundle-set,fork --repetitions 1 --session-budget-tokens 400000 --budget-tokens 4800000 --run-id fork-dispatch-shakedown'
 ```
 
+## Hand-Over Run
+
+The `dispatch-depth`, `dispatch-set` and `dispatch-beside` scenarios in their `bundle-set` and `fork` forms, run by [#979](https://github.com/m2ux/prosiform/issues/979), each session given its bundle set alone with `--bundles-only`. Every dispatcher hands its sub-agent the guide's fixed line, `Follow the bundle at <path>`, and every bundle opens with a run-pf line naming its next heading in text. `dispatch-depth`'s pass rate says whether a sub-agent two or three hops down follows the bundle it is handed; `dispatch-set`'s and `dispatch-beside`'s `unstated_run` count says whether a sub-agent runs `pf` on its bundle's own section. The run holds the [stop rules](#stop-rules), and each failing session takes its disposition from the [triage rubric](#triage-rubric) before anything is committed.
+
+| Item | Value |
+| --- | --- |
+| Harness | `claude` |
+| Model | `claude-haiku-5-5`, named by the user on 2026-12-09. |
+| Workflows | `dispatch-depth,dispatch-set,dispatch-beside` |
+| Forms | `bundle-set,fork`, each session given its bundle set alone with `--bundles-only`. |
+| Repetitions | 5 |
+| Sessions | 50: five scenarios, two forms, five repetitions. |
+| Session cap | 1 440 000 tokens: the shakedown's largest session, 718 249 tokens, doubled and rounded up to the next 10 000. |
+| Token budget | 72 000 000 tokens: 50 times the session cap. |
+| Cost cap | USD 2: 50 times the shakedown's mean session cost of USD 0.014981, doubled and rounded up to the next dollar. |
+| Committed | `report.json` as `evals/diagram-following/hand-over.json`, with its `dispositions.json` read into it, and its `report.md` as `evals/diagram-following/hand-over.md`; each form's pass rate and failure classes, each three-hop scenario's `together` result, and the run's measured cost, in the README. |
+
+```bash
+make eval-diagrams HARNESS=claude ARGS='--models claude-haiku-5-5 --workflows dispatch-depth,dispatch-set,dispatch-beside --forms bundle-set,fork --repetitions 5 --session-budget-tokens 1440000 --budget-tokens 72000000 --run-id hand-over --bundles-only'
+```
+
+### Shakedown
+
+One repetition of each scenario in each form, on the run's harness and model. Its measured tokens and cost set the run's session cap, token budget and cost cap above.
+
+| Item | Value |
+| --- | --- |
+| Harness | `claude` |
+| Model | `claude-haiku-5-5`, named by the user on 2026-12-09. |
+| Sessions | 10: five scenarios, two forms, one repetition. |
+| Session cap | 750 000 tokens: the fork-dispatch run's cap on this harness and model. |
+| Token budget | 7 500 000 tokens: 10 times the session cap. |
+| Spending cap | The Claude harness's USD 0.50 a session, USD 5 at most for the 10. |
+| Stopped attempts | `hand-over-shakedown`, USD 0.126751: both `three-hop-question` sessions took `unfinished`, triaged `defect`, since the bundle-set instruction the `bundle-set` and `fork` forms take named no `answers.txt`. `hand-over-shakedown-2`, USD 0.152518, after the instruction named it: a `three-hop-chain` and a `three-hop-question` session took `unfinished`, triaged `defect`, since `dispatch-depth`'s dispatched sections stated no action and the election no options, so sub-agents asked what to count and an answer of "the second option" selected nothing. Each section now writes a file under `actions/` its trace names. |
+| Run | `hand-over-shakedown-3`, 2026-12-09: `completed`, all 10 sessions started, all 10 passed. Each three-hop scenario passed in both forms; in `three-hop-set`, `east` and `west` started together in both forms. No session took `unstated_run`. |
+| Measured | USD 0.149813 in all, USD 0.014981 a session; 3 721 031 tokens, 372 103 a session, the largest 718 249. These set the run's session cap, token budget and cost cap above. The three attempts spent USD 0.429082 together. |
+
+```bash
+make eval-diagrams HARNESS=claude ARGS='--models claude-haiku-5-5 --workflows dispatch-depth,dispatch-set,dispatch-beside --forms bundle-set,fork --repetitions 1 --session-budget-tokens 750000 --budget-tokens 7500000 --run-id hand-over-shakedown-3 --bundles-only'
+```
+
 ## Dispatch-Brief Run
 
 The `dispatch-brief` [brief scenarios](README.md#brief-scenarios) in both their forms, on the baseline's harness and model, run and shaken down by [#784](https://github.com/m2ux/prosiform/issues/784). The two forms differ only in where the target's `Contract` section reaches the dispatching agent, so each form's pass rate and its `premature_dispatch` count say what a brief published ahead of its dispatch changes. Each `Contract` section is a brief whose lead content links its `Given`, `Leaves` and `Answers` sub-sections by fragment and has the agent act on them before dispatching, and the value the sub-agent copies lives in `Given` alone, so a session that dispatched on the lead alone is `premature_dispatch`. The run holds the [stop rules](#stop-rules), and each failing session takes its disposition from the [triage rubric](#triage-rubric) before anything is committed.
