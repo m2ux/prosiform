@@ -5,5 +5,6 @@ prosiform: {}
 
 ## Expand
 
-1. Expand the detail.
-2. [⇉ tally](tally.md#count).
+Write `actions/detail.txt` containing `expanded`.
+
+1. [⇉ tally](tally.md#count).

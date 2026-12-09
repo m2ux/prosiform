@@ -5,4 +5,4 @@ prosiform: {}
 
 ## West
 
-1. Map the western half.
+Write `actions/west.txt` containing `mapped`.

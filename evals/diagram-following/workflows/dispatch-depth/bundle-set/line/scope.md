@@ -5,5 +5,6 @@ prosiform: {}
 
 ## Frame
 
-1. Frame the scope.
-2. [⇉ detail](detail.md#expand).
+Write `actions/scope.txt` containing `framed`.
+
+1. [⇉ detail](detail.md#expand).

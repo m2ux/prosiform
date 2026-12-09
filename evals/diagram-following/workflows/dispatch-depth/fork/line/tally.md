@@ -5,4 +5,4 @@ prosiform: {}
 
 ## Count
 
-1. Count the items the detail names.
+Write `actions/tally.txt` containing `counted`.
