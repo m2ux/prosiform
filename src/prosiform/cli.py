@@ -444,7 +444,7 @@ Symbol grammar:
      those inputs alone, adding no other instruction, framing or reply
      form:
 
-       Follow the bundle at <path>
+       Follow <path>
 
      Where on <model> follows a ⇉ link, or a diagram's %% <node> on
      <model> comment stands beneath its node's link, start its sub-agent

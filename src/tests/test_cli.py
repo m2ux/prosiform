@@ -375,7 +375,7 @@ def test_the_guide_states_the_one_line_handed_over_with_a_bundle() -> None:
         "those inputs alone, adding no other instruction, framing or reply "
         "form:" in guide
     )
-    assert "\n       Follow the bundle at <path>\n" in GUIDE
+    assert "\n       Follow <path>\n" in GUIDE
     assert "Hand each bundle to its own sub-agent at once, as ⇉ states" in guide
 
 

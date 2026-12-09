@@ -47,7 +47,7 @@ stdout_contains = [
   "Hand over this one line, <path> being the bundle file's path, and",
   "those inputs alone, adding no other instruction, framing or reply",
   "form:",
-  "Follow the bundle at <path>",
+  "Follow <path>",
   "Where on <model> follows a ⇉ link, or a diagram's %% <node> on",
   "<model> comment stands beneath its node's link, start its sub-agent",
   "on that model; where neither does, start it as your harness does",
