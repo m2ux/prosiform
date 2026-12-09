@@ -6,13 +6,23 @@ Run `pf`, then follow the guidance it prints. Follow [Triage](#triage) next.
 
 ```mermaid
 flowchart LR
-    Roster[roster.csv] -- finding row --> Fan@{ shape: fork }
+    Roster[Roster] -- finding row --> Fan@{ shape: fork }
+    click Roster href "#roster"
     click Fan href "#parallel"
-    Fan --> Classify["⇉ Classify the finding"]
+    Fan --> Classify["⇉ Classify"]
     click Classify href "classify.bundle.md"
     Classify -- severity --> Gathered@{ shape: join }
-    Gathered --> Report[Report one line per finding]
+    Gathered --> Report[Report]
+    click Report href "#report"
 ```
+
+## Roster
+
+Read the findings in `roster.csv`, one per row.
+
+## Report
+
+Write one line per finding, naming its severity.
 
 # Parallel
 
