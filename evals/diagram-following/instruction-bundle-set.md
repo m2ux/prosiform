@@ -25,6 +25,9 @@ completion, starting at its first element.
   enters as one line to trace-<section>.log in this directory, named for the
   section it is handed, and never to trace.log: the sub-agent follows a
   workflow of its own, and trace.log records your path alone.
+- When a sub-agent returns a question, the user's answers are in answers.txt
+  in this directory. Give that sub-agent the same bundle again with the
+  answer.
 - In each element, do the action its section states, then choose the next
   element as its section says.
 - The files under inputs/ are what the workflow's decisions read. Do not
