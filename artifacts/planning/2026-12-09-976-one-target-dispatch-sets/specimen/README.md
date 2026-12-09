@@ -8,7 +8,7 @@ A coordinator step that fans one flow out per roster row, beside a step that fan
 
 | Step | Flows per row | 0.43.0 | #977 |
 | --- | --- | --- | --- |
-| Classify Each Finding | one | `⇉` link to `classify.bundle.md`, no set | `⫽ Dispatch Set` listing `classify.bundle.md` |
+| Classify Each Finding | one | `⇉` link to `classify.bundle.md`, no set | `⫽` link to `classify.bundle.md`, no section |
 | Review Each Change | two | `⫽ Dispatch Set` listing both bundles | unchanged |
 
 Both bundles are compiler output; nothing is hand-written.

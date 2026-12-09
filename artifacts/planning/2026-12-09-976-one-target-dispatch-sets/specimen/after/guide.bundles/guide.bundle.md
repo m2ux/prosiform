@@ -6,15 +6,11 @@ Run `pf`, then follow the guidance it prints. Follow [Triage](#triage) next.
 
 ## Classify Each Finding
 
-1. [Classify the finding](#⫽-dispatch-set) for each row of `roster.csv`.
-
-### ⫽ Dispatch Set
-
-[⇉ Classify the finding](classify.bundle.md)
+1. [⫽ Classify the finding](classify.bundle.md) for each row of `roster.csv`.
 
 ## Review Each Change
 
-1. [Check the source](#⫽-dispatch-set-1) and [Check the tests](#⫽-dispatch-set-1) for each row of `changes.csv`.
+1. [Check the source](#⫽-dispatch-set) and [Check the tests](#⫽-dispatch-set) for each row of `changes.csv`.
 
 ### ⫽ Dispatch Set
 
