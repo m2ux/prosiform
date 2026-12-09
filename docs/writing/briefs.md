@@ -107,7 +107,7 @@ A brief may hold child sections and [**composition directives**](../glossary.md#
 ### Dispatches a brief writes
 
 - A dispatch a brief writes has a bundle of its own and publishes where the brief writes it.
-- Its own brief is lifted by the same rules, one heading level below the sub-section holding the outer brief, after the outer brief.
+- Its sub-section, a lifted brief or a [pick sub-section](choices.md#a-picking-dispatch), stands one heading level below the sub-section holding the outer brief, after the outer brief, whichever of the brief's sections writes the link ([a-brief-s-dispatches-stand-after-the-brief-one-level-below-its-sub-section](../../fixtures/dispatch-brief/a-brief-s-dispatches-stand-after-the-brief-one-level-below-its-sub-section)).
 - The [**diagnostic**](../glossary.md#checking-and-delivery) for a loop of briefs names the chain, as `guide.md`, `a.md`, `b.md`, `a.md`, and the dispatch closing it.
 - The run walks the dispatches each brief writes before it fits a sub-section to a heading level, so a loop is reported as a cycle wherever it starts. A section composed past H6 still fails ([Composition](composition.md#what-is-refused)).
 

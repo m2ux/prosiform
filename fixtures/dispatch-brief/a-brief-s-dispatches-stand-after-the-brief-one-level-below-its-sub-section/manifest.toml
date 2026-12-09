@@ -1,0 +1,23 @@
+description = "A brief writing a picking dispatch in its lead content and another under its child section places both dispatch-pick sub-sections one level below the sub-section holding the brief, after the brief's child section, in the order their links are written."
+
+clauses = [
+  "Link classification and resource handling — Dispatch briefs",
+  "Link classification and resource handling — The pick token",
+  "Adversarial acceptance fixtures — Dispatch briefs",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 0
+bundles = [
+  "expected/guide.bundle.md",
+  "expected/stage.bundle.md",
+  "expected/p-One.bundle.md",
+  "expected/p-Two.bundle.md",
+  "expected/q-One.bundle.md",
+  "expected/q-Two.bundle.md",
+]
+diagnostics = []
