@@ -3,7 +3,7 @@ prosiform: {}
 ---
 # Depth
 
-The diagram is the workflow. Each element's section says what to do in that element, by its marks what it hands on, and which transition to take out of it.
+[Diagram](diagram.md)
 
 ```mermaid
 flowchart TD
