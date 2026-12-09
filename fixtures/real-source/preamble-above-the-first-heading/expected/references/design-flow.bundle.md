@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Design Flow](#design-flow) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Design Flow section next.
 
 # Design Flow
 

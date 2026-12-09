@@ -75,13 +75,13 @@ RUN_ENTRY = '[Run](entry.md "recorded")'
 
 RUN_BUNDLES = {
     "entry-recorded.bundle.md": (
-        "7efad29ccef236ff49fd54785710d9617a329337440ddea8be1fb9ac37966822"
+        "32ec7e79e4a17e1dcdf68e55138a79aab6ecaa110b18df09f364566c5a67d219"
     ),
     "worker-alpha+small.bundle.md": (
-        "33d3c874d0d8e93b281c2cf5b76a34326d6f82fb5295f7fb50def3d5619ecb6d"
+        "4f85965d135b921a9f7a0001677ac282168d07430359479eca524939ed0b1cc4"
     ),
     "worker-beta+small.bundle.md": (
-        "4c0feb2da7f4c780bb87651d969ff0d3a58647a1562c21307fc67844542936d5"
+        "74409df5b60c4d2793e6fe6e810c94eb7fcc846a3645482a1123f4cf2c571ac2"
     ),
 }
 """The bundle hashes the W00 frozen run control records for these sources."""

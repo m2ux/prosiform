@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Repository Labels](#repository-labels) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Repository Labels section next.
 
 # Repository Labels
 

@@ -21,7 +21,7 @@ sources:
     use: "metadata"
 bundles:
   - file: "entry.bundle.md"
-    sha256: "907709c0743a6565cdf4e552a210b966f1be65a2867d4a93a5e174bb170e52f7"
+    sha256: "6f29e8bd84f505ded85f9302c144559fe625d7aab3868ac51c9b3a8021303e85"
     role: "entry"
     document: "entry.md"
     selected: []

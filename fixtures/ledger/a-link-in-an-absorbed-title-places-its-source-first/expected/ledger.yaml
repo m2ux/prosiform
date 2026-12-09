@@ -30,7 +30,7 @@ sources:
     use: "content"
 bundles:
   - file: "entry.bundle.md"
-    sha256: "97391f44ff458dd78b3f15218d04a8f7ebcbe63a9efd7215e2574c2897144318"
+    sha256: "27e8e2cfd3e3fb32fb845a993a34d2998b90f3f604ad4688f6aa26cce32a1a40"
     role: "entry"
     document: "entry.md"
     selected: []

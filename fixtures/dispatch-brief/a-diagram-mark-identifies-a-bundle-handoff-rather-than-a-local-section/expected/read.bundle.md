@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Read](#read) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Read section next.
 
 # Read
 

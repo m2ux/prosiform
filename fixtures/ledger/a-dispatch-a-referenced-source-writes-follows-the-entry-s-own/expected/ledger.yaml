@@ -33,7 +33,7 @@ sources:
     use: "content"
 bundles:
   - file: "entry.bundle.md"
-    sha256: "13277054a46fbef8cda71cc90f0add834e542abb2f8ef254ab7371fde1818aeb"
+    sha256: "edd498c0dde4e786a79f97e27a1dffba6ca03cd64f3030f256a528a7cab07d15"
     role: "entry"
     document: "entry.md"
     selected: []
@@ -57,7 +57,7 @@ bundles:
         title: ""
         bundle: "d.bundle.md"
   - file: "q.bundle.md"
-    sha256: "5dc2699ec5f9e26dda7b7478c02c46468225cf13eac47bdcf84b30bfa44ca306"
+    sha256: "27ffe8c82f50d9615a42e782f94f474c984e8d1b3c2fccc89adbb56bb4222a0c"
     role: "dispatched"
     document: "q.md"
     selected: []
@@ -66,7 +66,7 @@ bundles:
         lines: [4, 6]
         presets: ["default"]
   - file: "d.bundle.md"
-    sha256: "4d61e5e64bfde867662b442cd927d65a0ba60f58af009e68bcb5d7ee01f8c32b"
+    sha256: "9b57bb1c66beffc1202524e7cb71bb0829f85ec9627eb450cef0c3c53b1651c8"
     role: "dispatched"
     document: "d.md"
     selected: []

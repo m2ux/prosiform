@@ -153,14 +153,13 @@ from prosiform.source import (
     TARGET_NOT_FOUND,
     UNTERMINATED_FRONTMATTER,
     Capture,
-    slug,
 )
 
 DECLARED = "---\nprosiform: {}\n---\n"
 """The frontmatter block that makes a document a link's bundled target."""
 
 
-RUN_PF = "Run `pf`, then follow the guidance it prints."
+RUN_PF = "Run `pf` with no arguments, then follow the guidance it prints."
 """The line every bundle opens with, beneath the instruction heading."""
 
 INSTRUCTIONS = "\u00a7 Instructions"
@@ -172,7 +171,7 @@ FROM_BUNDLE = "../../"
 
 def opening(heading: str) -> str:
     """The instruction heading and line, naming the first heading to follow."""
-    line = f"{RUN_PF} Follow [{heading}](#{slug(heading)}) next."
+    line = f"{RUN_PF} Follow the {heading} section next."
     return f"# {INSTRUCTIONS}\n\n{line}\n\n"
 
 

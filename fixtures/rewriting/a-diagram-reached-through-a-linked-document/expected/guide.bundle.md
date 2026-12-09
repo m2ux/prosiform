@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Ticket Guide](#ticket-guide) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Ticket Guide section next.
 
 # Ticket Guide
 

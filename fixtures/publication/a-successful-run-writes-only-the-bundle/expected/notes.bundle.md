@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Notes](#notes) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Notes section next.
 
 # Notes
 

@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Component Checks](#component-checks) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Component Checks section next.
 
 # Component Checks
 

@@ -112,7 +112,7 @@ from prosiform.source import declaration
 from prosiform.tags import picks
 
 BUNDLED_HEADING = re.compile(r"^#+ (\w+)$", re.MULTILINE)
-RUN_PF = "Run `pf`, then follow the guidance it prints."
+RUN_PF = "Run `pf` with no arguments, then follow the guidance it prints."
 """The instruction `pf` writes under every bundle's `§ Instructions` heading."""
 INSTRUCTIONS = "# § Instructions"
 

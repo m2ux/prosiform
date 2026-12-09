@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Reading the guide](#reading-the-guide) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Reading the guide section next.
 
 # Reading the guide
 

@@ -27,7 +27,7 @@ sources:
     use: "content"
 bundles:
   - file: "modes/plan.bundle.md"
-    sha256: "875c3f6dd1fd87ee431e9ec392ec95207395ae49d06b247fe4a29a1a46830c66"
+    sha256: "a1eb5ca9d1e34d371f0efa08bdb36ec1d741759e0e9a88e55184e24e45c43672"
     role: "entry"
     document: "modes/plan.md"
     selected: []
@@ -57,7 +57,7 @@ bundles:
         title: ""
         bundle: "artifacts/stage.bundle.md"
   - file: "artifacts/stage.bundle.md"
-    sha256: "25858736512d4e7491b799b65d19d06654148c5e7e0c9f57c639a1e68c07b430"
+    sha256: "20cefe367a18de4e1453891713b4b9f733c4e6c76a9f1847443eae8828347349"
     role: "linked"
     document: "artifacts/stage.md"
     selected: []

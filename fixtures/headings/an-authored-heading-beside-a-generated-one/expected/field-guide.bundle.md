@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [the field guide](#the-field-guide) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the the field guide section next.
 
 # the field guide
 

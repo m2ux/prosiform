@@ -208,8 +208,6 @@ INSTRUCTION_BOOTSTRAP = ROOT / "instruction-bootstrap.md"
 INSTRUCTION_BUNDLE_SET = ROOT / "instruction-bundle-set.md"
 
 ENTRY = "workflow.md"
-RUN_PF_LINE = "Run `pf`, then follow the guidance it prints."
-"""The line under every bundle's instruction heading, naming the guide `pf` prints."""
 UNDECLARED = "undeclared"
 """The directory whose documents declare no `prosiform`, so a link to one stays text."""
 ELEMENTS = "elements"
@@ -1618,10 +1616,6 @@ def reached_lines(
     sections = bundled_sections(bundle_text)
     found: list[StatedRun] = []
     for line in scope.splitlines():
-        # The line `pf` opens a bundle with names the document's own heading,
-        # which is where a reader starts rather than a step the walk takes.
-        if line.startswith(RUN_PF_LINE):
-            continue
         linked = [
             sections[fragment]
             for _, fragment in fragment_links(line)

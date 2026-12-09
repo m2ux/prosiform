@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [G](#g) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the G section next.
 
 # G
 

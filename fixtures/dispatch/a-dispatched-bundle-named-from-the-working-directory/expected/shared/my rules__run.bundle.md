@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [My Rules](#my-rules) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the My Rules section next.
 
 # My Rules
 

@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Shape Control](#shape-control) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Shape Control section next.
 
 # Shape Control
 

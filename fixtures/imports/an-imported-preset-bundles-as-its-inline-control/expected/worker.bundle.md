@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Review Subject](#review-subject) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Review Subject section next.
 
 # Review Subject
 

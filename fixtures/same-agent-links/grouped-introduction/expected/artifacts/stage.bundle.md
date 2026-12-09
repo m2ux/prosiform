@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Prepare the Workspace](#prepare-the-workspace) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Prepare the Workspace section next.
 
 # Prepare the Workspace
 

@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Plan Mode](#plan-mode) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Plan Mode section next.
 
 # Plan Mode
 

@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Y](#y) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Y section next.
 
 # Y
 

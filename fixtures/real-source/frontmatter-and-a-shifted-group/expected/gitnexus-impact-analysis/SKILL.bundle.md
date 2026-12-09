@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Impact Analysis with GitNexus](#impact-analysis-with-gitnexus) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Impact Analysis with GitNexus section next.
 
 # Impact Analysis with GitNexus
 

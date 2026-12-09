@@ -1,6 +1,6 @@
 # § Instructions
 
-Run `pf`, then follow the guidance it prints. Follow [Select Run Context](#select-run-context) next.
+Run `pf` with no arguments, then follow the guidance it prints. Follow the Select Run Context section next.
 
 # Select Run Context
 

@@ -27,7 +27,7 @@ sources:
     use: "content"
 bundles:
   - file: "guide.bundle.md"
-    sha256: "2d6e2f6c34a25cb890d34ccd027ae4c12b66d7cfd277d189813e395a34481a73"
+    sha256: "03588331bbd715539c2719b07b71a1d2cf242c14168d4cf54354ff886049603f"
     role: "entry"
     document: "guide.md"
     selected: []
