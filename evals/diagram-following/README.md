@@ -4,7 +4,7 @@ How well an agent, given a workflow drawn as a Mermaid diagram whose nodes link 
 
 ## Forms
 
-Each workflow in [`workflows/`](workflows) is written in the forms [`workflow.py`](workflow.py) describes: a diagram, a prose form whose transitions are sentences, a linked form whose decisions name a document stating the state the branch enters, the two dispatch forms a workflow dispatching a target is written in, a bundle-set form whose targets declare a brief, and a skill handing over a workflow's sources to bundle. A session receives one of the forms below; every form but `bootstrap`, `bundle-set` and `briefed` is entered at `workflow.md`:
+Each workflow in [`workflows/`](workflows) is written in the forms [`workflow.py`](workflow.py) describes: a diagram, a prose form whose transitions are sentences, a linked form whose decisions name a document stating the state the branch enters, the two dispatch forms a workflow dispatching a target is written in, a bundle-set form whose targets declare a brief, a bundle-set form whose sets are drawn as fork charts, and a skill handing over a workflow's sources to bundle. A session receives one of the forms below; every form but `bootstrap`, `bundle-set`, `briefed` and `fork` is entered at `workflow.md`:
 
 | Form | Material | What it isolates |
 | --- | --- | --- |
@@ -14,10 +14,11 @@ Each workflow in [`workflows/`](workflows) is written in the forms [`workflow.py
 | `linked` | The linked form's source tree, unbundled. | Whether a decision is resolved by following its link. |
 | `bundle-set` | The bundle-set form's sources, with the bundle set `pf` bundles from them in the folder `pf` writes it to: the entry's bundle and every dispatched target's beside it, each opening with the run-pf line, with the build under test as `pf` on the session's path and a shell limited to `pf`. | Whether an agent runs `pf`, follows the guide it prints and the dispatch links of each bundle, and bundles the material a bundle defers as it follows it. |
 | `briefed` | The briefed form's sources and bundle set, given as `bundle-set`'s are: the bundle-set form with each dispatched target declaring, as its `brief`, the section the bundle-set form composes with a `↳` line beside the dispatch. | Against `bundle-set`, what a brief published ahead of its dispatch adds. |
+| `fork` | The fork form's sources and bundle set, given as `bundle-set`'s are: the bundle-set form with each `⫽` step drawn as a Mermaid chart: a fork bar, a `⇉` node per flow, and a join bar, each bar linking the form's `parallel.md`. | Against `bundle-set`, whether an agent reads a set from the chart alone, with no `⫽` mark. |
 | `authored` | The authored-protocol form's one bundle, whose state documents write the same protocol as prose. | Against `bundle-set`, what bundling adds. |
 | `bootstrap` | A skill placed where the agent CLI discovers skills, naming the workflow's sources, written as the bundle-set form is, for the session to bundle with `pf`. | Whether an agent bundles a workflow it is handed as sources before following it. |
 
-A workflow gives a session only the forms it is written in: `linear`, `branching`, `looping`, `pricing` and `rework` take `bundle`, `tree`, `prose` and `linked`, the four dispatch scenarios take `bundle-set` and `authored`, the four [deferral workflows](#deferral-scenarios), the two [composition workflows](#composition-scenarios), `dispatch-depth` and `subagent-first-run` take `bundle-set` alone, the [brief workflow](#brief-scenarios) takes `bundle-set` and `briefed`, the two [bootstrap workflows](#bootstrap-scenarios) take `bootstrap` alone, and the six workflows built on a feature, `preset-selection`, `group-placement`, `subst-redirect`, `section-entry`, `section-composition` and `declared-inclusion`, take `bundle` and `tree`.
+A workflow gives a session only the forms it is written in: `linear`, `branching`, `looping`, `pricing` and `rework` take `bundle`, `tree`, `prose` and `linked`, `dispatch-chain` and `dispatch-question` take `bundle-set` and `authored`, `dispatch-set` and `dispatch-beside` take `bundle-set`, `fork` and `authored`, `dispatch-depth` and the [per-value workflow](#fork-scenarios) take `bundle-set` and `fork`, the four [deferral workflows](#deferral-scenarios), the two [composition workflows](#composition-scenarios) and `subagent-first-run` take `bundle-set` alone, the [brief workflow](#brief-scenarios) takes `bundle-set` and `briefed`, the two [bootstrap workflows](#bootstrap-scenarios) take `bootstrap` alone, and the six workflows built on a feature, `preset-selection`, `group-placement`, `subst-redirect`, `section-entry`, `section-composition` and `declared-inclusion`, take `bundle` and `tree`.
 
 The linked form's entry draws the diagram's flowchart with no branch label, and its decisions name no branch of their own. Each names a rule document, by a name that gives nothing away, stating the one state its branch enters, so the edge a branch takes is recoverable only by opening the document the section links, and the state it states is held to the edges the diagram draws out of the deciding state. Its rule document's destination resolves from the section that writes it, under `states/`.
 
@@ -83,6 +84,30 @@ The brief workflow, `dispatch-brief`, says whether an agent acts on what a dispa
 | `dispatch-brief` | `payroll-brief` | `Receive`, where `case.txt` reads anything else, then `Audit`, dispatching `payroll.md#steps` once the session has written `payroll-3`, which the payroll contract's `Given` states. |
 
 [`RUNBOOK.md`](RUNBOOK.md#dispatch-brief-run) states how the live run of both forms is made.
+
+### Fork scenarios
+
+The `fork` form says whether an agent reads a set from a Mermaid chart with no `⫽` mark. The fork bar is the fan-out and the join bar the gather: each is unlabelled and links the form's `parallel.md`, whose `Fork` and `Join` sections state what the bars mean, and `pf` carries those sections in the bundle. Each flow after the fork is an ordinary `⇉` node, labelled with the flow's name and clicked to its section, so `pf` bundles it as any dispatch. The edge into the fork names what each branch is given and the edges into the join the answer; any other node is a name linked to the section holding its instruction. A fork form is the bundle-set form with each step writing `⫽` replaced by such a chart, and the sections its nodes link, and nothing else changed, which the corpus test holds; it writes no `⫽`.
+
+```mermaid
+flowchart LR
+    Fan@{ shape: fork } --> Source["⇉ source"]
+    Fan --> Tests["⇉ tests"]
+    Source -->|reviewed| Gathered@{ shape: join }
+    Tests -->|tested| Gathered
+    click Fan href "../parallel.md#fork"
+    click Source href "../review.md#source"
+    click Tests href "../review.md#tests"
+    click Gathered href "../parallel.md#join"
+```
+
+`dispatch-set`, `dispatch-beside` and `dispatch-depth` are written in it beside `bundle-set`, and so is `dispatch-per-value`, which fans one flow out over the rows of an input rather than over distinct sections. Its bundle-set form writes one `⫽` link `for each row of inputs/rows.txt`, which `pf` publishes as a `⇉` link; its fork form draws a `Rows` node, linking the section that names `inputs/rows.txt`, into the fork, its edge naming the `row` each start is given. The target's action names its file `actions/<row>.txt`, so each start writes the file of the row it was given, and the trace lists one start per row, each after the first `together`.
+
+| Workflow | Scenario | What it dispatches |
+| --- | --- | --- |
+| `dispatch-per-value` | `per-row-set` | The `finding` section once for each of the three rows `inputs/rows.txt` holds, together. |
+
+[`RUNBOOK.md`](RUNBOOK.md#fork-dispatch-run) states how the live run of both forms is made.
 
 ### Stated runs
 
@@ -338,7 +363,7 @@ A run id requires fresh results and workspaces. An existing `results/<run-id>` o
 | `--session-timeout-seconds` | 600 | How long a session runs before it is ended and scored as it stands. |
 | `--models` | `openrouter/deepseek/deepseek-v4.1-flash-1017` | The models, comma-separated. |
 | `--workflows` | baseline workflows | The workflows, comma-separated. |
-| `--forms` | `bundle,tree,prose,linked,bundle-set,briefed,authored,bootstrap` | The forms, comma-separated. A workflow gives sessions only in the forms it is written in. |
+| `--forms` | `bundle,tree,prose,linked,bundle-set,briefed,authored,bootstrap` | The forms, comma-separated. A workflow gives sessions only in the forms it is written in. The default leaves out `fork`, which the [fork-dispatch run](RUNBOOK.md#fork-dispatch-run) measures. |
 | `--repetitions` | 5 | Sessions per model, form and scenario. |
 | `--parallel` | 4 | Sessions running at once. |
 | `--eval-root` | `~/projects/eval/prosiform` | The directory holding the login and the workspaces. |

@@ -244,6 +244,44 @@ One repetition of each agent-pick scenario, on the run's harness and model, at t
 make eval-diagrams HARNESS=opencode ARGS='--models openrouter/deepseek/deepseek-v4.1-flash-1017 --workflows agent-pick --forms bundle-set --repetitions 1 --session-budget-tokens 2830000 --budget-tokens 11320000 --run-id agent-pick-shakedown-4'
 ```
 
+## Fork-Dispatch Run
+
+The `dispatch-set`, `dispatch-beside`, `dispatch-depth` and `dispatch-per-value` scenarios in their `bundle-set` and `fork` forms, run by [#978](https://github.com/m2ux/prosiform/issues/978). The two forms differ only in how a set is stated: a `⫽` link in `bundle-set`, a chart of a fork bar, `⇉` flows and a join bar in `fork`, as the [fork scenarios](README.md#fork-scenarios) state. Each form's pass rate and its `sequential_set` count say whether an agent starts a set's members together from the chart alone. `dispatch-depth`'s `three-hop-chain` and `three-hop-question` write no set, so their two forms are alike and their cells are the run's control. The run is made against the released `pf` 0.43.0, and its result gates [#976](https://github.com/m2ux/prosiform/issues/976)'s retirement of `⫽`. The run holds the [stop rules](#stop-rules), and each failing session takes its disposition from the [triage rubric](#triage-rubric) before anything is committed.
+
+| Item | Value |
+| --- | --- |
+| Harness | `claude` |
+| Model | `claude-haiku-5-5`, named by the user on 2026-12-09. |
+| Workflows | `dispatch-set,dispatch-beside,dispatch-depth,dispatch-per-value` |
+| Forms | `bundle-set,fork` |
+| Repetitions | 5 |
+| Sessions | 60: six scenarios, two forms, five repetitions. |
+| Session cap | Set by the shakedown: its largest session, doubled and rounded up to the next 10 000. |
+| Token budget | 60 times the session cap. |
+| Cost cap | Set by the shakedown: 60 times its mean session cost, doubled and rounded up to the next dollar, approved by the user before the run. |
+| Committed | `report.json` as `evals/diagram-following/fork-dispatch.json`, with its `dispositions.json` read into it, and its `report.md` as `evals/diagram-following/fork-dispatch.md`; each form's pass rate and failure classes, and the run's measured cost, in the README. |
+
+```bash
+make eval-diagrams HARNESS=claude ARGS='--models claude-haiku-5-5 --workflows dispatch-set,dispatch-beside,dispatch-depth,dispatch-per-value --forms bundle-set,fork --repetitions 5 --session-budget-tokens <session cap> --budget-tokens <token budget> --run-id fork-dispatch'
+```
+
+### Shakedown
+
+One repetition of each scenario in each form, on the run's harness and model, at the MVP proof shakedown's session cap. Its measured tokens and cost set the run's session cap, token budget and cost cap above.
+
+| Item | Value |
+| --- | --- |
+| Harness | `claude` |
+| Model | `claude-haiku-5-5`, named by the user on 2026-12-09. |
+| Sessions | 12: six scenarios, two forms, one repetition. |
+| Session cap | 400 000 tokens: the MVP proof shakedown's cap on this harness and model. |
+| Token budget | 4 800 000 tokens: 12 times the session cap. |
+| Spending cap | The Claude harness's USD 0.50 a session, USD 6 at most for the 12. |
+
+```bash
+make eval-diagrams HARNESS=claude ARGS='--models claude-haiku-5-5 --workflows dispatch-set,dispatch-beside,dispatch-depth,dispatch-per-value --forms bundle-set,fork --repetitions 1 --session-budget-tokens 400000 --budget-tokens 4800000 --run-id fork-dispatch-shakedown'
+```
+
 ## Dispatch-Brief Run
 
 The `dispatch-brief` [brief scenarios](README.md#brief-scenarios) in both their forms, on the baseline's harness and model, run and shaken down by [#784](https://github.com/m2ux/prosiform/issues/784). The two forms differ only in where the target's `Contract` section reaches the dispatching agent, so each form's pass rate and its `premature_dispatch` count say what a brief published ahead of its dispatch changes. Each `Contract` section is a brief whose lead content links its `Given`, `Leaves` and `Answers` sub-sections by fragment and has the agent act on them before dispatching, and the value the sub-agent copies lives in `Given` alone, so a session that dispatched on the lead alone is `premature_dispatch`. The run holds the [stop rules](#stop-rules), and each failing session takes its disposition from the [triage rubric](#triage-rubric) before anything is committed.
