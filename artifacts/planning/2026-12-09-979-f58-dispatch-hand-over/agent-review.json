@@ -1,0 +1,40 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/982",
+    "head": "ff66783e296c24fb656a5691efa382f6c91f4d16",
+    "base": "ad4d331cc54b7edd8d57df849fd4571cbc3cb630",
+    "base_ref": "main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-09-979-f58-dispatch-hand-over/agent-review.json",
+    "reviewer": "Claude",
+    "reviewed_at": "2026-12-09T14:36:40Z",
+    "scope": "Five review passes over the full pull request, then one over its merge with main after #977. Inspected the guide's dispatch entry, the run-pf line's heading escaping and its callers, the design document's guide bytes and prose, the restated and ledger fixtures, the eval harness's reading of task events at every depth, the dispatch-depth workflows and scenarios, and the run records against the report. Re-checked each fix at its head. Excluded observations, each saved as an arising issue: deep-hop-runs cannot pass on the claude harness (#985), and the bundle-set instruction's trace rule against the guide's fixed line (#986).",
+    "criteria": "#979 AC1 and AC2 are observed by the guide fixture, the guide test and the restated fixtures. AC3 to AC6 are observed by the hand-over run's report, runbook and dispositions. #983 AC1 is observed by the harness's three-hop stream test, and AC2 by the run's absence of undispatched.",
+    "validation": "make check-all passed with the branch's pf, and the diagram-following eval's 938 tests passed. The hand-over run on claude-haiku-5-5 passed 46 of 50 sessions, each failure triaged as a miss.",
+    "findings": [
+      {
+        "description": "The run records named a hand-over line the run did not use.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-09-979-f58-dispatch-hand-over/README.md#review-fixes"
+      },
+      {
+        "description": "A deferral fixture input and the guide fixture's description carried the earlier run-pf line and hand-over rule.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-09-979-f58-dispatch-hand-over/README.md#review-fixes"
+      },
+      {
+        "description": "Harness docstrings misplaced a constant's description and misstated the depth and the started-together flag of starts read from task events.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-09-979-f58-dispatch-hand-over/README.md#review-fixes"
+      },
+      {
+        "description": "After the merge with main, the run records described the retired set mark and fork form as current and gave a command that no longer runs as how the run is made.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-09-979-f58-dispatch-hand-over/README.md#review-fixes"
+      }
+    ]
+  }
+]
