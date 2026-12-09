@@ -68,6 +68,14 @@ CALL_ID = "tool_use_id"
 AGENT = "Agent"
 PROMPT = "prompt"
 PARENT = "parent_tool_use_id"
+SYSTEM = "system"
+TASK_STARTED = "task_started"
+"""The Claude stream event a sub-agent start prints, at any depth."""
+TASK_NOTIFICATION = "task_notification"
+"""The Claude stream event a sub-agent's end prints, carrying its report."""
+TASK_ID = "task_id"
+PARENT_TASK = "parent_task_id"
+SUMMARY = "summary"
 """The `Agent` call a Claude message runs under, null for the session's own."""
 SHELL_TOOL = "Bash"
 """The Claude Code tool that runs a command line."""
@@ -276,12 +284,14 @@ class Claude:
     nested_starts: bool = True
     """Whether a sub-agent's own starts reach the session's stream.
 
-    They do: a sub-agent's messages are printed in the session's stream, each
-    naming the `Agent` call it runs under as `parent_tool_use_id`, so its
-    starts and its shell commands are read under the start it follows.
+    They do, at every depth: the messages of each sub-agent the session
+    started are printed in the session's stream, each naming the `Agent`
+    call it runs under as `parent_tool_use_id`, and a start below those
+    sub-agents arrives as the task events `starts` reads.
     """
     nested_commands: bool = True
-    """The stream attributes each sub-agent's `Bash` calls to its `Agent` call."""
+    """The stream attributes each `Bash` call of a sub-agent the session started
+    to its `Agent` call; a deeper sub-agent's calls stay unrecorded."""
     session_cap_usd: float = 0.50
     """The price the CLI itself may spend in one session.
 
@@ -528,13 +538,39 @@ class Claude:
         message's `parent_tool_use_id` names, and its commands are those of
         the `Bash` calls in messages naming its own `Agent` call that way,
         which its sub-agent made.
+
+        The stream prints messages two levels down: a sub-agent's sub-agent
+        prints none. Its start reaches the stream as a `task_started` event
+        naming its `Agent` call, its prompt and its parent's task, and its
+        report as a `task_notification` event's summary, so such a start
+        is read from those, in the order they arrive. Its commands and
+        whether it started beside another stay unrecorded.
         """
         found: dict[str, tuple[str, bool, str | None]] = {}
         returned: dict[str, str] = {}
+        summaries: dict[str, str] = {}
+        calls: dict[str, str] = {}
         ran = _shell_calls(transcript)
         last: object = None
         for index, held in enumerate(messages(transcript)):
             kind = held.get("type")
+            if kind == SYSTEM:
+                call = held.get(CALL_ID)
+                task = held.get(TASK_ID)
+                if not isinstance(call, str) or not isinstance(task, str):
+                    continue
+                if held.get("subtype") == TASK_STARTED:
+                    calls[task] = call
+                    target = held.get(PROMPT)
+                    over = held.get(PARENT_TASK)
+                    if call not in found and isinstance(target, str):
+                        parent = calls.get(over) if isinstance(over, str) else None
+                        found[call] = (target, False, parent)
+                elif held.get("subtype") == TASK_NOTIFICATION:
+                    summary = held.get(SUMMARY)
+                    if isinstance(summary, str):
+                        summaries[call] = asked(summary)
+                continue
             carried = held.get(MESSAGE)
             content = carried.get("content") if isinstance(carried, dict) else None
             if not isinstance(content, list) or not isinstance(carried, dict):
@@ -568,7 +604,7 @@ class Claude:
         return tuple(
             Start(
                 target,
-                returned.get(key, DONE),
+                returned.get(key, summaries.get(key, DONE)),
                 together,
                 order.get(parent) if parent is not None else None,
                 tuple(command for owner, command in ran if owner == key),

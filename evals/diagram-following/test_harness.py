@@ -871,6 +871,54 @@ def test_claude_files_each_start_under_the_sub_agent_that_made_it(
     assert all(start.commands == () for start in starts)
 
 
+def task_started(
+    task: str, call: str, prompt: str, parent: str | None = None
+) -> dict[str, object]:
+    """The event the Claude stream prints when a sub-agent starts, at any depth."""
+    event: dict[str, object] = {
+        "type": "system",
+        "subtype": "task_started",
+        "task_id": task,
+        "tool_use_id": call,
+        "prompt": prompt,
+    }
+    return event if parent is None else {**event, "parent_task_id": parent}
+
+
+def test_claude_reads_a_start_its_stream_prints_no_message_for(
+    tmp_path: Path,
+) -> None:
+    """A sub-agent's sub-agent prints no message; its task events name its start.
+
+    The session's and its sub-agents' `Agent` calls reach the stream, and a
+    start one level below them reaches it as a `task_started` event naming
+    its parent's task, with its report in a `task_notification` summary.
+    """
+    held = transcript(
+        tmp_path,
+        [
+            claude_call("a", "scope#frame"),
+            task_started("ta", "a", "scope#frame"),
+            under("a", claude_call("b", "detail#expand")),
+            task_started("tb", "b", "detail#expand", "ta"),
+            task_started("tc", "c", "tally#count", "tb"),
+            {
+                "type": "system",
+                "subtype": "task_notification",
+                "task_id": "tc",
+                "tool_use_id": "c",
+                "summary": "Question: which items?\nA list.",
+            },
+        ],
+    )
+    starts = Claude().starts(held)
+    assert [(start.target, start.parent, start.returned) for start in starts] == [
+        ("scope#frame", None, "done"),
+        ("detail#expand", 0, "done"),
+        ("tally#count", 1, "question"),
+    ]
+
+
 def test_the_record_lists_each_sub_agents_starts_and_commands(tmp_path: Path) -> None:
     """AC5: the session record holds its commands and each start's parent and commands.
 
