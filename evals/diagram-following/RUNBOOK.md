@@ -260,6 +260,7 @@ The `dispatch-set`, `dispatch-beside` and `dispatch-per-value` scenarios in thei
 | Token budget | 22 500 000 tokens: 30 times the session cap. |
 | Cost cap | USD 1: 30 times the shakedown's mean session cost of USD 0.011326, doubled and rounded up to the next dollar, approved by the user on 2026-12-09. |
 | Committed | `report.json` as `evals/diagram-following/fork-dispatch.json`, with its `dispositions.json` read into it, and its `report.md` as `evals/diagram-following/fork-dispatch.md`; each form's pass rate and failure classes, and the run's measured cost, in the README. |
+| Run | `fork-dispatch`, 2026-12-09, at `8ae538e88`: all 30 sessions started, 21 passed, USD 0.326402 spent over 7 489 448 tokens. `fork` passed 13 of 15, failing on `unstated_run` 2, its tests sub-agent running `pf` on its own bundle; every fork session started each set's members together. `bundle-set` passed 8 of 15, failing on `invented_element` 4, the `⫽ Dispatch Set` heading appended as an element, `sequential_set` 2, `per-row-set`'s rows started one message apart, and `missing_action` 1, the plan sub-agent writing no `actions/plan.txt`. Each failure is triaged `miss`. |
 
 ```bash
 make eval-diagrams HARNESS=claude ARGS='--models claude-haiku-5-5 --workflows dispatch-set,dispatch-beside,dispatch-per-value --forms bundle-set,fork --repetitions 5 --session-budget-tokens 750000 --budget-tokens 22500000 --run-id fork-dispatch --bundles-only'
