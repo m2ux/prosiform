@@ -258,7 +258,10 @@ class Session:
     repetition: int
 
     def directory(self, run_directory: Path) -> Path:
-        """Where this session's records go within its run's directory."""
+        """Where this session's records, or its workspace, go within a run's directory.
+
+        The folder holding the repetition's is named by the session's form.
+        """
         return (
             run_directory
             / self.model
@@ -267,6 +270,14 @@ class Session:
             / self.form
             / str(self.repetition)
         )
+
+
+def form_of(workspace: Path) -> str:
+    """The corpus form a session's workspace was laid out with.
+
+    It is read from the folder `Session.directory` names by the session's form.
+    """
+    return FORMS[workspace.parent.name]
 
 
 class Ledger:

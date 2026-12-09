@@ -3,7 +3,8 @@
 It runs in a session's workspace and takes the agent's options, which it
 records and otherwise ignores. It recognises the workflow by the element
 headings its workspace's documents hold, at whatever level a group placed
-them, walks the path of the scenario whose inputs `inputs/` holds, or else
+them, walks the path of the scenario whose inputs `inputs/` holds, for the
+form `run.form_of` reads from its workspace, or else
 that workflow's diagram for those inputs, and writes the walk to
 `trace.log` with every element's action, as a correct agent would. An element
 deferring its transition is followed only through the scenario's path. It
@@ -97,10 +98,9 @@ from harness import (
     READ_TOOL,
     SHELL_TOOL,
 )
+from run import form_of
 from score import ACTIONS, SUB_AGENT_TRACE, TRACE, pf_runs
 from workflow import (
-    FORK_FORM,
-    PARALLEL_DOCUMENT,
     SOURCE_DIR,
     Scenario,
     StatedRun,
@@ -493,10 +493,7 @@ def main() -> int:
     item = scenario_of(workflow, inputs)
     if named := os.environ.get("STUB_AGENT_SCENARIO"):
         item = next(entry for entry in workflow.scenarios if entry.name == named)
-    # A fork form's workspace holds its sources, `parallel.md` among them,
-    # and its path enters the bars its diagram draws.
-    form = FORK_FORM if (workspace / PARALLEL_DOCUMENT).is_file() else ""
-    path = item.path_of(form) if item else walk(workflow, workflow.forms[0], inputs)
+    path = item.path_of(form_of(workspace)) if item else walk(workflow, workflow.forms[0], inputs)
     if stop := os.environ.get("STUB_AGENT_STOP"):
         path = path[: int(stop)]
     (workspace / ACTIONS).mkdir()
