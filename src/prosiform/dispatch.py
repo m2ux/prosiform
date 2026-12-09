@@ -571,18 +571,17 @@ def file_destination(bundle_file: str) -> str:
     return quote(bundle_file, safe="/")
 
 
-def listing(entries: Sequence[tuple[str, str, str | None]]) -> str:
-    """The dispatch lines a sub-section carries, one `⇉` link to a bundle each.
+def listing(file: str, text: str, model: str | None) -> str:
+    """The dispatch line a sub-section carries: one `⇉` link to a bundle.
 
-    The mark stands where a bullet would: every line opens with `⇉`, so a
+    The mark stands where a bullet would: the line opens with `⇉`, so a
     reader meets the dispatch symbol first and no list marker is needed.
-    Each entry is a bundle file, its link text and the model its sub-agent
-    starts on, which `started_on` writes after the link.
+    `file` is the bundle file, `text` its link text and `model` the model its
+    sub-agent starts on, which `started_on` writes after the link.
     """
-    return "\n".join(
+    return (
         f"[{DISPATCH_MARK} {escaped(text)}]({file_destination(file)})"
         f"{started_on(model)}"
-        for file, text, model in entries
     )
 
 
@@ -635,8 +634,6 @@ class Placing:
         self.pending: dict[Served, Link] = {}
         self.serving: list[tuple[Region, Served]] = []
         self.level: int | None = None
-        self.title = ""
-        """The title of the heading whose section a set's sub-section sits under."""
         self.inner: dict[Served, Link] = {}
         self.inner_serving: list[tuple[Region, Served]] = []
         self.inner_level = 0
@@ -865,7 +862,7 @@ class Placing:
         self.briefed(
             link,
             depth,
-            [Instruction(listing([(file, link.text, self.model(link.reference))]))],
+            [Instruction(listing(file, link.text, self.model(link.reference)))],
             outer,
         )
         return at
@@ -885,8 +882,7 @@ class Placing:
             # Content above the bundle's first heading stands inside the
             # instruction heading, so its set belongs one level below that.
             depth += 1
-        self.place(self.pending, self.serving, depth, self.title)
-        self.title = ""
+        self.place(self.pending, self.serving, depth)
         self.pending = {}
         self.serving = []
 
@@ -902,7 +898,6 @@ class Placing:
         pending: Mapping[Served, Link],
         links: Sequence[tuple[Region, Served]],
         depth: int,
-        title: str = "",
     ) -> None:
         """Say where one section's dispatched links point, emitting its sub-sections.
 
@@ -984,13 +979,11 @@ class Placing:
         self.parts = []
         self.headings = []
         self.level = None
-        self.title = ""
         if one.wrapped:
             wrapper = one.record.headings[0]
             self.emitted.append(one.parts[0])
             self.headings.append(wrapper)
             self.level = wrapper.level
-            self.title = wrapper.text
         at = offset
         for part, text in zip(one.record.parts, one.parts[offset:], strict=True):
             if isinstance(part, Generated) and part.kind in COMPOSED_HEADINGS:
@@ -1043,7 +1036,6 @@ class Placing:
             elif isinstance(part, Ancestor | Generated):
                 self.flush(part.level)
                 self.level = part.level
-                self.title = one.record.headings[at].text
                 self.headings.append(one.record.headings[at])
                 at += 1
             elif isinstance(part, Range):
@@ -1054,7 +1046,6 @@ class Placing:
                 if region.type == HEADING_OPEN:
                     self.flush(one.record.headings[at].level)
                     self.level = one.record.headings[at].level
-                    self.title = one.record.headings[at].text
                 self.headings.extend(one.record.headings[at : at + held])
                 at += held
                 key = (part.path, part.lines[0], ())
