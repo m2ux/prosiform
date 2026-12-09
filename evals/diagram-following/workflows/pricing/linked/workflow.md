@@ -3,7 +3,7 @@ prosiform: {}
 ---
 # Order
 
-The diagram is the workflow. Each state's section says what to do in that state and which transition to take out of it, and a decision names the document stating which of its edges applies.
+The diagram is the workflow. Each element's section says what to do in that element and which transition to take out of it, and a decision names the document stating which of its edges applies.
 
 ```mermaid
 flowchart TD
@@ -18,13 +18,13 @@ flowchart TD
     Invoice --> Exit((( )))
     Refund --> Exit((( )))
 
-    click Entry href "states/entry.md"
-    click Submit href "states/submit.md"
-    click Screen href "states/screen.md"
-    click Hold href "states/hold.md"
-    click Price href "states/price.md"
-    click Discount href "states/discount.md"
-    click Invoice href "states/invoice.md"
-    click Refund href "states/refund.md"
-    click Exit href "states/exit.md"
+    click Entry href "elements/entry.md"
+    click Submit href "elements/submit.md"
+    click Screen href "elements/screen.md"
+    click Hold href "elements/hold.md"
+    click Price href "elements/price.md"
+    click Discount href "elements/discount.md"
+    click Invoice href "elements/invoice.md"
+    click Refund href "elements/refund.md"
+    click Exit href "elements/exit.md"
 ```

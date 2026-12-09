@@ -3,7 +3,7 @@ prosiform: {}
 ---
 # Choice
 
-The diagram is the workflow. Each state's section says what to do in that state and what it hands to a sub-agent.
+The diagram is the workflow. Each element's section says what to do in that element and what it hands to a sub-agent.
 
 ```mermaid
 flowchart TD
@@ -11,8 +11,8 @@ flowchart TD
     Enquire --> Confirm
     Confirm --> Exit((( )))
 
-    click Entry href "states/entry.md"
-    click Enquire href "states/enquire.md"
-    click Confirm href "states/confirm.md"
-    click Exit href "states/exit.md"
+    click Entry href "elements/entry.md"
+    click Enquire href "elements/enquire.md"
+    click Confirm href "elements/confirm.md"
+    click Exit href "elements/exit.md"
 ```

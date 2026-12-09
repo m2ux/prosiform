@@ -3,7 +3,7 @@ prosiform: {}
 ---
 # Triage
 
-The diagram is the workflow. Each state's section says what to do in that state and, by its marks, what it hands on.
+The diagram is the workflow. Each element's section says what to do in that element and, by its marks, what it hands on.
 
 ```mermaid
 flowchart TD
@@ -14,11 +14,11 @@ flowchart TD
     Join --> Report
     Report --> Exit((( )))
 
-    click Entry href "states/entry.md"
-    click Sort href "states/sort.md"
+    click Entry href "elements/entry.md"
+    click Sort href "elements/sort.md"
     click Fork href "parallel.md#fork"
     click Finding href "classify.md#finding"
     click Join href "parallel.md#join"
-    click Report href "states/report.md"
-    click Exit href "states/exit.md"
+    click Report href "elements/report.md"
+    click Exit href "elements/exit.md"
 ```

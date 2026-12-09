@@ -133,8 +133,8 @@ def every_session(models: list[str], forms: list[str], repetitions: int) -> int:
     )
 
 
-def test_the_stub_recognises_the_workflow_holding_the_most_states() -> None:
-    """A workflow whose states another holds is not taken for that one."""
+def test_the_stub_recognises_the_workflow_holding_the_most_elements() -> None:
+    """A workflow whose elements another holds is not taken for that one."""
     looping = CORPUS["looping"]
     fewer = replace(
         looping,
@@ -148,8 +148,8 @@ def test_the_stub_recognises_the_workflow_holding_the_most_states() -> None:
             ),
         ),
     )
-    assert fewer.diagram.states < looping.diagram.states
-    headings = set(looping.diagram.states)
+    assert fewer.diagram.elements < looping.diagram.elements
+    headings = set(looping.diagram.elements)
     assert recognised(headings, [fewer, looping]) is looping
     assert recognised(headings - {"Check"}, [fewer, looping]) is fewer
 
@@ -358,7 +358,7 @@ def test_a_bundle_set_session_receives_its_sources_the_bundle_set_and_the_build(
     workspace = Path(entry["workspace"])
     folder = workflow.entry_bundle.parent
     assert {str(folder / name) for name in bundles} <= set(entry["files"])
-    assert {"workflow.md", "review.md", "states/survey.md"} <= set(entry["files"])
+    assert {"workflow.md", "review.md", "elements/survey.md"} <= set(entry["files"])
     assert Path(entry["which_pf"]).resolve() == Path(shutil.which("pf") or "").resolve()
     assert not Path(entry["which_pf"]).is_relative_to(workspace)
     assert f"{workflow.entry_bundle.as_posix()} describes a workflow" in entry["prompt"]
@@ -515,13 +515,17 @@ def test_a_bundle_set_claude_run_scores_each_nested_scenario_on_its_starts_runs(
         / "1"
     )
     assert [(start.target, start.commands) for start in read_starts(deep)] == [
-        ("Follow hop/audit#sweep. Append each state you enter to trace-sweep.log.", ()),
         (
-            "Follow hop/review#scan. Append each state you enter to trace-scan.log.",
+            "Follow hop/audit#sweep. Append each element you enter to trace-sweep.log.",
+            (),
+        ),
+        (
+            "Follow hop/review#scan. Append each element you enter to trace-scan.log.",
             ("pf 'steps/weighing.md#weigh'",),
         ),
         (
-            "Follow steps/ruling#rule. Append each state you enter to trace-rule.log.",
+            "Follow steps/ruling#rule. Append each element you enter to"
+            " trace-rule.log.",
             ("pf 'steps/recording.md#file'",),
         ),
     ]
@@ -612,7 +616,7 @@ def test_a_bundle_set_form_is_one_file_and_the_tree_its_sources(
         "4000",
     )
     looping = CORPUS["looping"]
-    tree_document = f"states/{looping.diagram.start.lower()}.md"
+    tree_document = f"elements/{looping.diagram.start.lower()}.md"
     bundle_entries = [
         entry
         for entry in seen(log)
@@ -646,7 +650,7 @@ def test_the_linked_form_walks_every_scenario_of_a_branching_workflow(
 
     The session's workspace is the linked form's own source tree, so the
     rule document each decision links is present and the stub finds the
-    state headings there rather than in a bundle.
+    element headings there rather than in a bundle.
     """
     eval_run(
         tmp_path,
@@ -661,7 +665,7 @@ def test_the_linked_form_walks_every_scenario_of_a_branching_workflow(
     held = {tuple(sorted(entry["files"])) for entry in seen(log)}
     for files in held:
         assert "workflow.md" in files
-        assert {"states/triage.md", "states/intake.md"} <= set(files)
+        assert {"elements/triage.md", "elements/intake.md"} <= set(files)
         assert rules <= set(files), "the linked form's rule documents are absent"
         assert "scenarios.toml" not in files
     for record in written:
@@ -687,7 +691,7 @@ def test_the_linked_form_walks_every_scenario_of_a_looping_workflow(
     held = {tuple(sorted(entry["files"])) for entry in seen(log)}
     for files in held:
         assert "workflow.md" in files
-        assert {"states/draft.md", "states/review.md"} <= set(files)
+        assert {"elements/draft.md", "elements/review.md"} <= set(files)
         assert rules <= set(files), "the linked form's rule documents are absent"
         assert "scenarios.toml" not in files
     for record in written:
@@ -901,7 +905,7 @@ def test_a_session_reporting_no_cost_is_charged_its_cap(
 def test_a_refused_agent_is_errored_not_a_trace_failure(
     tmp_path: Path, log: Path
 ) -> None:
-    """An agent that entered no state is recorded apart from one that stopped."""
+    """An agent that entered no element is recorded apart from one that stopped."""
     record = eval_run(
         tmp_path,
         *("--agent-command", f"{sys.executable} -c 'import sys; sys.exit(1)'"),
@@ -934,7 +938,7 @@ def test_a_run_whose_every_session_errored_is_refused_and_reported_as_such(
 ) -> None:
     """A spent login is a refused run, not a matrix of failing agents.
 
-    Every session reports an error, so none entered a state. The run records
+    Every session reports an error, so none entered an element. The run records
     itself refused with one session's own message as the reason, and its
     report names that instead of giving pass rates or a baseline comparison.
     """
@@ -989,7 +993,7 @@ def test_a_refused_run_writes_no_baseline(
 def test_a_run_with_a_genuine_mix_of_errors_and_states_is_a_result(
     tmp_path: Path, log: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A real fault beside sessions that entered a state is not a refusal."""
+    """A real fault beside sessions that entered an element is not a refusal."""
     monkeypatch.setenv("STUB_AGENT_ERROR_ONCE", str(tmp_path / "errored"))
     record = eval_run(
         tmp_path,
@@ -1659,7 +1663,7 @@ def test_the_report_gives_each_dispatch_scenarios_pass_rate_per_model_and_form(
     The run takes two models over the four dispatch scenarios in both
     forms, two repetitions each, the stub agent passing every session, so
     each cell reads two sessions and a pass rate of one. A second run over
-    the bundle-set form stops its agent after one state, so its cells read a
+    the bundle-set form stops its agent after one element, so its cells read a
     run that did not complete, and the report's per-scenario cells separate
     the rates the two forms give.
     """
@@ -1740,9 +1744,9 @@ def test_a_sub_agents_trace_is_kept_beside_the_dispatching_sessions(
     """AC16: a dispatched section's own path survives the workspace.
 
     A sub-agent following a section that holds a chart of its own records its
-    states to `trace-<section>.log`, the name the instruction states. The
+    elements to `trace-<section>.log`, the name the instruction states. The
     session's path is kept beside it, so the two are read as one dispatch
-    rather than as a nested chart's states mistaken for the outer path.
+    rather than as a nested chart's elements mistaken for the outer path.
     """
     workspace = tmp_path / "workspace"
     workspace.mkdir()
@@ -1815,7 +1819,7 @@ def test_a_sub_agent_untold_its_trace_name_keeps_none(
     untold = tmp_path / "instruction.md"
     untold.write_text(
         re.sub(
-            r"- When a state dispatches a sub-agent.*?\n(?=- )",
+            r"- When an element dispatches a sub-agent.*?\n(?=- )",
             "",
             text,
             flags=re.DOTALL,

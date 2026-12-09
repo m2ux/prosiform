@@ -1012,7 +1012,7 @@ def test_each_harness_reads_the_files_its_read_tool_opened(tmp_path: Path) -> No
                 "part": {
                     "type": "tool",
                     "tool": "read",
-                    "state": {"input": {"filePath": "/ws/states/a.md"}},
+                    "state": {"input": {"filePath": "/ws/elements/a.md"}},
                 },
             },
             opencode_part(tool="task", description="a#b"),
@@ -1024,5 +1024,5 @@ def test_each_harness_reads_the_files_its_read_tool_opened(tmp_path: Path) -> No
     )
     assert Claude().reads(claude) == ("a",)
     assert Cursor().reads(cursor) == ("/ws/a.md",)
-    assert Opencode().reads(opencode) == ("/ws/states/a.md",)
+    assert Opencode().reads(opencode) == ("/ws/elements/a.md",)
     assert Codex().reads(codex) == ("inputs/a",)

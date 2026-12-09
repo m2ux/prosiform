@@ -7,7 +7,7 @@ The team's procedures, one section each.
 
 ## Onboarding
 
-The diagram is the workflow. Each state's section says what to do in that state and which transition to take out of it.
+The diagram is the workflow. Each element's section says what to do in that element and which transition to take out of it.
 
 ```mermaid
 flowchart TD
@@ -16,11 +16,11 @@ flowchart TD
     Equip --> Greet
     Greet --> Exit((( )))
 
-    click Entry href "states/entry.md"
-    click Enrol href "states/enrol.md"
-    click Equip href "states/equip.md"
-    click Greet href "states/greet.md"
-    click Exit href "states/exit.md"
+    click Entry href "elements/entry.md"
+    click Enrol href "elements/enrol.md"
+    click Equip href "elements/equip.md"
+    click Greet href "elements/greet.md"
+    click Exit href "elements/exit.md"
 ```
 
 ## Upkeep

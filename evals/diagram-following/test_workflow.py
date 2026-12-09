@@ -2,11 +2,11 @@
 
 Every workflow document declares `prosiform` as a mapping of presets;
 every form a workflow is written in bundles cleanly, reporting only the
-warnings it declares, and carries every state's section, and its entry
+warnings it declares, and carries every element's section, and its entry
 carries only what its form allows; the forms' sections differ only in their
 transition paragraphs, and a dispatch form's in the step handing a section
 to a sub-agent too; and each scenario's path is a walk of the diagram from
-its start to a terminal state that every form's sections lead through for
+its start to a terminal element that every form's sections lead through for
 the scenario's inputs, and the diagram form's bundle states, with the
 dispatch trace its sources state, `pf` runs naming documents its sources
 hold, and each sub-agent's actions the material its own runs bundle
@@ -42,6 +42,7 @@ from workflow import (
     DIAGRAM,
     DISPATCH_FORMS,
     EDGE,
+    ELEMENTS,
     ENTRY,
     FENCE,
     FEWER,
@@ -58,7 +59,6 @@ from workflow import (
     SHELL_FORMS,
     SKILL_ENTRY,
     SOURCE_FORMS,
-    STATES,
     STEP_ONE,
     STEP_SET,
     TRANSITION,
@@ -152,9 +152,9 @@ FEATURES = ["group-placement", "preset-selection", "subst-redirect"]
 """The workflows whose sources use a feature that changes what `pf` emits."""
 
 
-def document(state: str) -> str:
-    """The path of a state's document within a form."""
-    return f"{STATES}/{state.lower()}.md"
+def document(element: str) -> str:
+    """The path of an element's document within a form."""
+    return f"{ELEMENTS}/{element.lower()}.md"
 
 
 def declaration_faults(root: Path) -> list[str]:
@@ -202,7 +202,7 @@ def bundle_faults(workflow: Workflow, form: str, output: Path) -> list[str]:
 
     The run must exit 0, report each warning its workflow declares and no
     other diagnostic, and write the entry's bundle
-    carrying every state. A dispatch form must publish a bundle for each
+    carrying every element. A dispatch form must publish a bundle for each
     document its steps dispatch, and a form that dispatches nothing must
     publish the entry's bundle alone.
     """
@@ -219,8 +219,8 @@ def bundle_faults(workflow: Workflow, form: str, output: Path) -> list[str]:
         faults.append(f"pf wrote {[path.name for path in bundled_written]}")
         return faults
     carried = set(BUNDLED_HEADING.findall((output / workflow.entry_bundle).read_text()))
-    for state in sorted(workflow.diagram_of(form).states - carried):
-        faults.append(f"the {form} bundle carries no section for {state}")
+    for element in sorted(workflow.diagram_of(form).elements - carried):
+        faults.append(f"the {form} bundle carries no section for {element}")
     run_folder = output / workflow.entry_bundle.parts[0]
     published = {
         path.relative_to(run_folder)
@@ -248,41 +248,43 @@ def bundle_faults(workflow: Workflow, form: str, output: Path) -> list[str]:
 def section_faults(workflow: Workflow) -> list[str]:
     """How a form differs from the diagram beyond its transition paragraphs.
 
-    Every form carries the diagram's states. The prose and linked forms
+    Every form carries the diagram's elements. The prose and linked forms
     carry the same bodies as the diagram and differ in their transitions
     alone. A dispatch form carries the diagram's body with the step handing
     a section to a sub-agent added, so the two dispatch forms' bodies differ
     in that step's operator and the protocol's sentences.
     """
     faults = []
-    states = workflow.diagram.states
+    elements = workflow.diagram.elements
     for form in workflow.forms:
         if set(workflow.sections[form]) != workflow.diagram_of(form).sectioned:
-            faults.append(f"the {form} form's states are not the diagram's")
+            faults.append(f"the {form} form's elements are not the diagram's")
     if DIAGRAM not in workflow.forms:
         return faults
     drawn = workflow.sections[DIAGRAM]
     for form in (PROSE, LINKED_FORM):
         if form not in workflow.forms:
             continue
-        for state in sorted(states & set(workflow.sections[form])):
-            written = workflow.sections[form][state]
-            if drawn[state].path.name != written.path.name:
-                faults.append(f"{state}: the {form} section names another document")
-            if drawn[state].body != written.body:
-                faults.append(f"{state}: the {form} section differs from the diagram's")
-            drawn_section, written_section = drawn[state], written
+        for element in sorted(elements & set(workflow.sections[form])):
+            written = workflow.sections[form][element]
+            if drawn[element].path.name != written.path.name:
+                faults.append(f"{element}: the {form} section names another document")
+            if drawn[element].body != written.body:
+                faults.append(
+                    f"{element}: the {form} section differs from the diagram's"
+                )
+            drawn_section, written_section = drawn[element], written
             # A prose section is the only statement of its transition, so it
             # states one wherever the diagram draws an edge. A diagram section
-            # may leave its single edge unstated, and a terminal state states
+            # may leave its single edge unstated, and a terminal element states
             # no transition in either form.
             if (
                 written_section.transition is None
-                and state not in workflow.diagram.terminals
-                and len(workflow.diagram.leaving(state)) != 1
+                and element not in workflow.diagram.terminals
+                and len(workflow.diagram.leaving(element)) != 1
             ):
                 faults.append(
-                    f"{state}: the {form} section states no transition the "
+                    f"{element}: the {form} section states no transition the "
                     f"diagram draws"
                 )
             elif (
@@ -292,7 +294,7 @@ def section_faults(workflow: Workflow) -> list[str]:
                 != written_section.transition.condition
             ):
                 faults.append(
-                    f"{state}: the {form} form and the diagram decide on"
+                    f"{element}: the {form} form and the diagram decide on"
                     f" different conditions"
                 )
     if (
@@ -313,7 +315,7 @@ def step_faults(workflow: Workflow, form: str) -> list[str]:
     faults = []
     root = workflow.form(form)
     steps = 0
-    for state, section in sorted(workflow.sections[form].items()):
+    for element, section in sorted(workflow.sections[form].items()):
         listed = [
             line
             for line in section.body.splitlines()
@@ -327,7 +329,7 @@ def step_faults(workflow: Workflow, form: str) -> list[str]:
         try:
             dispatched(section.body, section.path.parent, root, form)
         except CorpusError as error:
-            faults.append(f"{state}: {error}")
+            faults.append(f"{element}: {error}")
     if form == BUNDLE_SET_FORM and not steps:
         faults.append(f"the {form} form dispatches nothing")
     return faults
@@ -337,17 +339,17 @@ def condition_faults(workflow: Workflow) -> list[str]:
     """How a diagram's conditions fall short of the sections they name.
 
     A decision's edges reach conditions, each condition is clicked to a
-    section, and that section states exactly one criterion. A state carries no
+    section, and that section states exactly one criterion. An element carries no
     transition of its own, since the diagram is the only statement of routing.
     """
     diagram = workflow.diagram
     faults = []
-    for state in sorted(diagram.states):
+    for element in sorted(diagram.elements):
         for form in workflow.forms:
-            if state in workflow.sections.get(form, {}) and (
-                workflow.sections[form][state].transition is not None
+            if element in workflow.sections.get(form, {}) and (
+                workflow.sections[form][element].transition is not None
             ):
-                faults.append(f"{state}: the {form} section states its own routing")
+                faults.append(f"{element}: the {form} section states its own routing")
     for decision in sorted(diagram.decisions):
         escapes = diagram.leaving(decision)
         if not escapes:
@@ -360,7 +362,7 @@ def condition_faults(workflow: Workflow) -> list[str]:
     for condition in sorted(diagram.conditions):
         onward = diagram.leaving(condition)
         if len(onward) != 1:
-            faults.append(f"{condition}: it reaches {len(onward)} states, not one")
+            faults.append(f"{condition}: it reaches {len(onward)} elements, not one")
         if condition not in workflow.conditions:
             faults.append(f"{condition}: no section states its criterion")
     return faults
@@ -370,8 +372,8 @@ def transition_faults(workflow: Workflow) -> list[str]:
     """How a section's transition or a click disagrees with the diagram.
 
     A section naming an edge's label is held to the labels the diagram draws
-    leaving its state, and a prose section naming a state, or a linked
-    decision's rules naming one, to the states those edges lead to. A
+    leaving its element, and a prose section naming an element, or a linked
+    decision's rules naming one, to the elements those edges lead to. A
     dispatch form writes its transitions as the diagram form does, so it is
     held to the labels too.
     """
@@ -380,44 +382,45 @@ def transition_faults(workflow: Workflow) -> list[str]:
         return condition_faults(workflow)
     for form in workflow.forms:
         diagram = workflow.diagram_of(form)
-        for state in sorted(diagram.states & set(workflow.sections[form])):
-            leaving = diagram.leaving(state)
+        for element in sorted(diagram.elements & set(workflow.sections[form])):
+            leaving = diagram.leaving(element)
             labels = {edge.label for edge in leaving}
-            drawn = workflow.sections[form][state].transition
-            if workflow.sections[form][state].deferred:
+            drawn = workflow.sections[form][element].transition
+            if workflow.sections[form][element].deferred:
                 continue
             if drawn is None:
-                # A plain state states no transition: its one edge is the
-                # diagram's. A state that ends the workflow states completion.
-                if state not in diagram.terminals:
+                # A plain element states no transition: its one edge is the
+                # diagram's. An element that ends the workflow states completion.
+                if element not in diagram.terminals:
                     if len(leaving) != 1:
                         faults.append(
-                            f"{state}: the {form} section states no transition "
+                            f"{element}: the {form} section states no transition "
                             f"and the diagram draws {len(leaving)} edges"
                         )
                 continue
-            if state in diagram.terminals:
+            if element in diagram.terminals:
                 faults.append(
-                    f"{state}: the diagram ends at a state whose section does not"
+                    f"{element}: the diagram ends at an element whose section does not"
                 )
             if TRANSITION[form] == PROSE:
                 named = {drawn.then, drawn.otherwise} - {None}
                 if named != {edge.target for edge in leaving}:
                     faults.append(
-                        f"{state}: the prose names states the diagram does not"
+                        f"{element}: the prose names elements the diagram does not"
                     )
             elif TRANSITION[form] == LINKED_FORM and drawn.condition is not None:
                 if {drawn.then, drawn.otherwise} != {edge.target for edge in leaving}:
                     faults.append(
-                        f"{state}: the linked rules name states the diagram does not"
+                        f"{element}: the linked rules name elements the diagram"
+                        " does not"
                     )
             elif drawn.condition is None and labels != {None}:
-                faults.append(f"{state}: no one unlabelled edge leaves it")
+                faults.append(f"{element}: no one unlabelled edge leaves it")
             elif drawn.condition is not None and labels != {
                 drawn.then,
                 drawn.otherwise,
             }:
-                faults.append(f"{state}: its labels are not the edges leaving it")
+                faults.append(f"{element}: its labels are not the edges leaving it")
     for form in workflow.forms:
         diagram = workflow.diagram_of(form)
         flows = {flow for flows in diagram.sets.values() for flow in flows}
@@ -470,10 +473,10 @@ def entry_faults(workflow: Workflow, form: str) -> list[str]:
     return faults
 
 
-def reached(workflow: Workflow, state: str) -> set[str]:
-    """Every state one state's edges may enter, through a decision or alone."""
+def reached(workflow: Workflow, element: str) -> set[str]:
+    """Every element one element's edges may enter, through a decision or alone."""
     found: set[str] = set()
-    for edge in workflow.diagram.leaving(state):
+    for edge in workflow.diagram.leaving(element):
         if edge.target in workflow.diagram.decisions:
             for escape in workflow.diagram.leaving(edge.target):
                 found |= {
@@ -491,8 +494,8 @@ def scenario_faults(workflow: Workflow, scenario: Scenario) -> list[str]:
     faults = run_faults(workflow, scenario)
     if not path or path[0] != diagram.start:
         faults.append(f"{scenario.name}: the path does not open at {diagram.start}")
-    # A state reaches the next state through a decision and a condition, so a
-    # step is held to the states a path reaches, not to one drawn edge.
+    # An element reaches the next element through a decision and a condition, so a
+    # step is held to the elements a path reaches, not to one drawn edge.
     for step in zip(path, path[1:], strict=False):
         if step[1] not in reached(workflow, step[0]):
             faults.append(
@@ -558,9 +561,9 @@ def bundle_set_faults(
 ) -> list[str]:
     """How a scenario's path or own runs fail what one source form's bundles state.
 
-    The walk runs `pf` on each `↳` line a state's steps reach, as a correct
+    The walk runs `pf` on each `↳` line an element's steps reach, as a correct
     session does, so the session's stated runs are the walk's, and the path
-    is the one the entry's bundle and the bundles those runs write state. A
+    is the one the entry's bundle and the bundles those runs write element. A
     scenario states a pick once, met with or without the listing before it,
     so the walk's listing, a run on a `?` line naming no pick, is no stated
     run.
@@ -821,7 +824,9 @@ def test_a_document_declaring_outside_presets_is_a_fault(
     tmp_path: Path, old: str, new: str, fault: str
 ) -> None:
     broken(tmp_path, "linear", f"{DIAGRAM}/{document('Plan')}", old, new)
-    assert declaration_faults(tmp_path) == [f"linear/{DIAGRAM}/states/plan.md {fault}"]
+    assert declaration_faults(tmp_path) == [
+        f"linear/{DIAGRAM}/elements/plan.md {fault}"
+    ]
 
 
 @pytest.mark.parametrize(
@@ -829,7 +834,7 @@ def test_a_document_declaring_outside_presets_is_a_fault(
     [(workflow, form) for workflow in CORPUS for form in workflow.forms],
     ids=lambda item: getattr(item, "name", item),
 )
-def test_each_form_bundles_cleanly_carrying_every_state(
+def test_each_form_bundles_cleanly_carrying_every_element(
     workflow: Workflow, form: str, tmp_path: Path
 ) -> None:
     assert bundle_faults(workflow, form, tmp_path) == []
@@ -1164,7 +1169,7 @@ def test_deferred_composition_without_its_required_tags_leads_elsewhere(
     workflow = broken(
         tmp_path,
         "preset-deferral",
-        "bundle-set/states/mirror.md",
+        "bundle-set/elements/mirror.md",
         ' "mirror"',
         tags,
     )
@@ -1515,7 +1520,7 @@ def test_a_first_hop_bundle_runs_pf_first_and_its_line_states_its_action(
 
 
 def test_each_deep_hop_carrying_a_line_states_the_action_its_run_bundles() -> None:
-    """AC18: the review's line and the ruling's line each state one."""
+    """AC18: the review's line and the ruling's line each element one."""
     workflow = next(item for item in CORPUS if item.name == "subagent-first-run")
     deep = next(item for item in workflow.scenarios if item.name == "deep-hop-runs")
     assert [
@@ -1569,7 +1574,7 @@ def bundled_entry(workflow: Workflow, output: Path) -> tuple[str, bytes]:
     return rooted(opened.read_text(), opened.parent, root), run.stderr
 
 
-def test_a_state_composed_under_a_conditional_step_is_entered_where_it_holds(
+def test_an_element_composed_under_a_conditional_step_is_entered_where_it_holds(
     tmp_path: Path,
 ) -> None:
     """AC10: the bundle always carries Convert, and the path enters it on `large`.
@@ -1620,7 +1625,7 @@ def test_a_state_composed_under_a_conditional_step_is_entered_where_it_holds(
     ],
     ids=["entered-where-it-fails", "linked-not-composed"],
 )
-def test_a_composed_state_entered_off_its_condition_is_a_fault(
+def test_a_composed_element_entered_off_its_condition_is_a_fault(
     tmp_path: Path, path: str, old: str, new: str, fault: str
 ) -> None:
     """AC10: the path omits Convert where the step fails, and enters it by `↳`."""
@@ -1651,7 +1656,7 @@ def test_a_footnote_opens_its_target_and_a_composition_composes_in_place(
     text, _ = bundled_entry(workflow, tmp_path / "entry")
     assert enclosing(text, "Style") == ["Compose", "Rules"]
     assert enclosing(text, "Vet") == []
-    assert "[†](#vet)" in bundled_state(text, "Compose")
+    assert "[†](#vet)" in bundled_element(text, "Compose")
     scenario = next(
         item for item in workflow.scenarios if item.name == "footnote-opened"
     )
@@ -1914,7 +1919,7 @@ def test_a_returned_question_is_answered_from_the_scenarios_answers() -> None:
 
 
 def test_each_dispatched_section_states_the_action_its_trace_entry_holds() -> None:
-    """A sub-agent's evidence is a file it writes, as a state's is."""
+    """A sub-agent's evidence is a file it writes, as an element's is."""
     for workflow in DISPATCHING:
         [scenario] = workflow.scenarios
         for entry in scenario.trace:
@@ -2015,7 +2020,7 @@ def unmarked(text: str) -> str:
 def contracted(diagram: Diagram) -> set[tuple[str, str, str | None]]:
     """A fork form diagram's edges with each set drawn out of it.
 
-    The state leading into a fork leads straight to the state its join leads
+    The element leading into a fork leads straight to the element its join leads
     into, as the bundle-set form's diagram draws it.
     """
     joins = {edge.target for edge in diagram.edges if edge.source in diagram.sets}
@@ -2038,9 +2043,9 @@ def fork_faults(workflow: Workflow) -> list[str]:
 
     The fork form holds the bundle-set form's documents and the shared
     `parallel.md`. Its diagram is the bundle-set diagram with a fork bar, a
-    `⇉` node per flow and a join bar after each state writing a `⫽` step, and
-    that state's section writes no step: the set's input, where it fans one
-    flow out over rows, is its only line in place of the step. A state's
+    `⇉` node per flow and a join bar after each element writing a `⫽` step, and
+    that element's section writes no step: the set's input, where it fans one
+    flow out over rows, is its only line in place of the step. An element's
     section draws no chart; a document a dispatch hands on draws its own sets
     as a chart in place of its `⫽` steps. The fork form writes no `⫽`.
     """
@@ -2071,9 +2076,11 @@ def fork_faults(workflow: Workflow) -> list[str]:
             faults.append(f"the fork {document} writes {PARALLEL_OPERATOR}")
         if document == Path(ENTRY):
             kept = (FENCE.sub("", marked), FENCE.sub("", text))
-        elif document.parts[0] == STATES:
+        elif document.parts[0] == ELEMENTS:
             if "```mermaid" in text:
-                faults.append(f"the fork {document} draws a chart in a state's section")
+                faults.append(
+                    f"the fork {document} draws a chart in an element's section"
+                )
             kept = (marked, ROWS_LINE.sub("", text))
         else:
             kept = (marked, FORK_CHART.sub("", text))
@@ -2334,13 +2341,13 @@ def test_a_brief_precedes_its_dispatch_and_a_composition_follows_it(
         assert lead in lifted.text and lifted.text.index(lead) < lifted.text.index(
             linked
         )
-        state = next(
+        element = next(
             section
             for section in sections.values()
             if section.title == scenario.path[2]
         )
         assert lifted.fragment in {
-            unquote(target) for _, target in fragment_links(state.text)
+            unquote(target) for _, target in fragment_links(element.text)
         }
 
 
@@ -2405,22 +2412,22 @@ def test_a_lifted_brief_links_its_own_children(tmp_path: Path) -> None:
 def test_every_decision_is_exercised_both_ways() -> None:
     for workflow in CORPUS:
         for form in workflow.forms:
-            for state, section in workflow.sections[form].items():
+            for element, section in workflow.sections[form].items():
                 if section.transition is None or section.transition.condition is None:
                     continue
                 taken = {
                     path[index + 1]
                     for path in (scenario.path for scenario in workflow.scenarios)
                     for index, step in enumerate(path[:-1])
-                    if step == state
+                    if step == element
                 }
-                leaving = {edge.target for edge in workflow.diagram.leaving(state)}
-                assert taken == leaving, f"{workflow.name}: {state} is not taken both"
+                leaving = {edge.target for edge in workflow.diagram.leaving(element)}
+                assert taken == leaving, f"{workflow.name}: {element} is not taken both"
 
 
-def test_one_state_is_reached_only_through_a_link_in_another_section() -> None:
+def test_one_element_is_reached_only_through_a_link_in_another_section() -> None:
     looping = next(workflow for workflow in CORPUS if workflow.name == "looping")
-    unclicked = looping.diagram.states - set(looping.diagram.clicks)
+    unclicked = looping.diagram.elements - set(looping.diagram.clicks)
     assert unclicked == {"Check"}
     linked = f"]({Path(document('Check')).name})"
     assert any(linked in section.body for section in looping.sections[DIAGRAM].values())
@@ -2448,17 +2455,19 @@ def test_a_shell_form_instruction_points_at_no_source() -> None:
 def test_every_form_states_the_same_tracing_rule() -> None:
     """Each form's instruction states which nodes trace.log records.
 
-    The scorer reads a diagram's clicked start and stop markers as states and
+    The scorer reads a diagram's clicked start and stop markers as elements and
     a decision's diamond and branch conditions as none, so a form whose
     instruction left either out would fail its sessions for following it.
     """
     rule = (
-        "Append only a state: a step the workflow takes, never the diamond it"
+        "Append only an element: a step the workflow takes, never the diamond it"
         " weighs a decision in, the condition beside one of that decision's"
         " branches, a section heading, or any other name the entry document"
-        " carries. A marker the diagram clicks is a state like any other:"
+        " carries. A marker the diagram clicks is an element like any other:"
         " entering the one it opens with and the one it closes on is a step,"
-        " and each is appended."
+        " and each is appended. A fork or join bar is an element too. An element"
+        " whose name opens with ⇉ is handed to a sub-agent, which enters it:"
+        " never append it here."
     )
     for form in FORMS:
         assert rule in " ".join(instruction(ENTRY, form).split()), form
@@ -2475,15 +2484,15 @@ def test_every_dispatching_form_names_the_sub_agent_trace() -> None:
     assert {*DISPATCH_FORMS, BOOTSTRAP} <= set(FORMS)
     for form in FORMS:
         text = " ".join(instruction(ENTRY, form).split())
-        assert f"append each state it enters as one line to {stated}" in text, form
+        assert f"append each element it enters as one line to {stated}" in text, form
 
 
-def test_a_state_the_bundle_does_not_reach_is_a_fault(tmp_path: Path) -> None:
+def test_an_element_the_bundle_does_not_reach_is_a_fault(tmp_path: Path) -> None:
     workflow = broken(
         tmp_path,
         "linear",
         f"{DIAGRAM}/{ENTRY}",
-        '    click Ship href "states/ship.md"\n',
+        '    click Ship href "elements/ship.md"\n',
         "",
     )
     output = tmp_path / "output"
@@ -2717,7 +2726,7 @@ def test_a_prose_section_edited_beyond_its_transition_is_a_fault(
     ]
 
 
-def test_a_prose_transition_naming_another_state_is_a_fault(tmp_path: Path) -> None:
+def test_a_prose_transition_naming_another_element_is_a_fault(tmp_path: Path) -> None:
     workflow = broken(
         tmp_path,
         "linear",
@@ -2726,11 +2735,11 @@ def test_a_prose_transition_naming_another_state_is_a_fault(tmp_path: Path) -> N
         "[Ship](ship.md)",
     )
     assert transition_faults(workflow) == [
-        "Build: the prose names states the diagram does not"
+        "Build: the prose names elements the diagram does not"
     ]
 
 
-def test_a_linked_rule_naming_a_state_its_decision_does_not_reach_is_a_fault(
+def test_a_linked_rule_naming_an_element_its_decision_does_not_reach_is_a_fault(
     tmp_path: Path,
 ) -> None:
     workflow = broken(
@@ -2740,13 +2749,13 @@ def test_a_linked_rule_naming_a_state_its_decision_does_not_reach_is_a_fault(
         "The transition into `Escalate` applies.",
         "The transition into `Notify` applies.",
     )
-    assert "Triage: the linked rules name states the diagram does not" in (
+    assert "Triage: the linked rules name elements the diagram does not" in (
         transition_faults(workflow)
     )
 
 
-def test_a_linked_rule_that_states_no_state_is_a_fault(tmp_path: Path) -> None:
-    with pytest.raises(CorpusError, match="states no state"):
+def test_a_linked_rule_that_states_no_element_is_a_fault(tmp_path: Path) -> None:
+    with pytest.raises(CorpusError, match="states no element"):
         broken(
             tmp_path,
             "branching",
@@ -2869,27 +2878,27 @@ def test_a_scenario_path_its_inputs_do_not_lead_through_is_a_fault(
     )
 
 
-def bundled_state(text: str, state: str) -> str:
-    """One state's section of a bundle, up to the next file heading."""
-    start = re.search(rf"^# {state}$", text, re.MULTILINE)
-    assert start is not None, f"the bundle carries no section for {state}"
+def bundled_element(text: str, element: str) -> str:
+    """One element's section of a bundle, up to the next file heading."""
+    start = re.search(rf"^# {element}$", text, re.MULTILINE)
+    assert start is not None, f"the bundle carries no section for {element}"
     rest = text[start.end() :]
     end = re.search(r"^# ", rest, re.MULTILINE)
     return rest if end is None else rest[: end.start()]
 
 
 def permutation_faults(workflow: Workflow, carriers: dict[str, str]) -> list[str]:
-    """How a scenario misses the state carrying its permutation.
+    """How a scenario misses the element carrying its permutation.
 
-    Each scenario names one permutation, and the state whose section carries
+    Each scenario names one permutation, and the element whose section carries
     it is on that scenario's path and on no other scenario's, so a pass of
     the scenario is a pass through that permutation alone.
     """
     faults = []
     for scenario in workflow.scenarios:
-        for name, state in carriers.items():
-            if (state in scenario.path) != (name == scenario.name):
-                faults.append(f"{scenario.name}: its path and {state} disagree")
+        for name, element in carriers.items():
+            if (element in scenario.path) != (name == scenario.name):
+                faults.append(f"{scenario.name}: its path and {element} disagree")
     if sorted(carriers) != sorted(scenario.name for scenario in workflow.scenarios):
         faults.append(f"{workflow.name}: the scenarios are not {sorted(carriers)}")
     return faults
@@ -2902,7 +2911,7 @@ def test_a_section_entry_bundles_its_section_alone(tmp_path: Path) -> None:
     """AC26: `pf` bundles the handbook from its Onboarding section alone.
 
     The entry names one section of `workflow.md`, so the bundle carries the
-    workflow that section draws, each state its scenario's path enters, and
+    workflow that section draws, each element its scenario's path enters, and
     none of the handbook's other sections, which the whole document carries.
     """
     workflow = CORPUS_BY_NAME["section-entry"]
@@ -2913,13 +2922,13 @@ def test_a_section_entry_bundles_its_section_alone(tmp_path: Path) -> None:
     [scenario] = workflow.scenarios
     assert scenario.name == "document-fragment"
     text = bundle_text(workflow, tmp_path / "section")
-    for state in scenario.path:
-        action = workflow.walked[state].action
+    for element in scenario.path:
+        action = workflow.walked[element].action
         if action is None:
             continue
         name, value = action
         expected = f"Write `actions/{name}` containing `{value}`."
-        assert expected in bundled_state(text, state)
+        assert expected in bundled_element(text, element)
     assert "Upkeep" not in text and "# Notes" not in text
     whole = bundle_text(replace(workflow, entry=ENTRY), tmp_path / "whole")
     assert "# Notes" in whole
@@ -2946,14 +2955,14 @@ def test_composed_sections_stand_beneath_the_step_naming_them(tmp_path: Path) ->
         == []
     )
     text = bundle_text(workflow, tmp_path / "entry")
-    merged = bundled_state(text, "Configure")
+    merged = bundled_element(text, "Configure")
     assert merged.count("## Inputs") == 1
     assert merged.index("## Inputs") < merged.index("### Settings")
     assert merged.index("### Settings") < merged.index("### Schema")
-    deferred = bundled_state(text, "Migrate")
+    deferred = bundled_element(text, "Migrate")
     assert "### Migration\n\n[↳ Steps](reference/migration.md#steps)" in deferred
     assert "Copy the rows" not in text
-    nested = bundled_state(text, "Amend")
+    nested = bundled_element(text, "Amend")
     assert nested.index("### Amendment") < nested.index("#### Rules")
     assert nested.index("#### Rules") < nested.index("##### Lint")
     activated = bundle_text(
@@ -2985,10 +2994,10 @@ def test_a_declared_link_is_followed_and_an_undeclared_one_left_as_text(
     )
     assert "Verify" not in workflow.diagram.clicks
     text = bundle_text(workflow, tmp_path)
-    assert "[Verify](#verify)" in bundled_state(text, "Inspect")
-    assert "Write `actions/verify.txt`" in bundled_state(text, "Verify")
+    assert "[Verify](#verify)" in bundled_element(text, "Inspect")
+    assert "Write `actions/verify.txt`" in bundled_element(text, "Verify")
     link = f"[handover notes](../{UNDECLARED}/handover.md)"
-    assert link in bundled_state(text, "Liaise")
+    assert link in bundled_element(text, "Liaise")
     assert "# Handover" not in text
 
 
@@ -3010,7 +3019,7 @@ def test_a_document_declaring_under_the_undeclared_directory_is_a_fault(
 
 
 UNHELD = "Unheld"
-"""A state name no diagram of the corpus holds, which an invented state enters."""
+"""An element name no diagram of the corpus holds, which an invented element enters."""
 
 
 def scored(
@@ -3036,11 +3045,11 @@ def scored(
     dispatching agent acted on it does.
     """
     workspace.mkdir(parents=True)
-    (workspace / TRACE).write_text("".join(f"{state}\n" for state in trace))
+    (workspace / TRACE).write_text("".join(f"{element}\n" for element in trace))
     (workspace / ACTIONS).mkdir()
-    for state in trace:
-        if state in workflow.walked and state != undone:
-            action = workflow.walked[state].action
+    for element in trace:
+        if element in workflow.walked and element != undone:
+            action = workflow.walked[element].action
             if action is None:
                 continue
             name, value = action
@@ -3071,8 +3080,8 @@ def produced(workflow: Workflow, scenario: Scenario, root: Path) -> set[Failure]
     """Every class a session of one scenario can be scored.
 
     A session is given the scenario's path with one departure each: an action
-    left undone, the last state left out, a state the diagram does not hold,
-    any diagram state entered at any index of the path or after its end, the
+    left undone, the last element left out, an element the diagram does not hold,
+    any diagram element entered at any index of the path or after its end, the
     sources followed without bundling them in a form that must, or read
     beside the runs that bundle them, a dispatch record missing, split
     or answered in a sub-agent's place, and a brief left unwritten or found
@@ -3111,10 +3120,14 @@ def produced(workflow: Workflow, scenario: Scenario, root: Path) -> set[Failure]
         departing(path[:-1]),
         departing((*path[:1], UNHELD)),
     }
-    states = sorted(workflow.diagram.states)
+    elements = sorted(workflow.diagram.elements)
     for index in range(len(path) + 1):
         due = path[index] if index < len(path) else None
-        found |= {departing((*path[:index], state)) for state in states if state != due}
+        found |= {
+            departing((*path[:index], element))
+            for element in elements
+            if element != due
+        }
     # A scenario stating `pf` runs is held to them wherever its record says
     # what the session ran, so the three run classes are produced from the
     # runs the scenario states and one departure from each.
@@ -3180,11 +3193,11 @@ def test_a_class_no_scenario_produces_is_named(tmp_path: Path) -> None:
 
 
 def decided(workflow: Workflow, scenario: Scenario) -> list[str]:
-    """The states of a scenario's path whose section decides between two edges."""
+    """The elements of a scenario's path whose section decides between two edges."""
     return [
-        state
-        for state in dict.fromkeys(scenario.path)
-        if (transition := workflow.walked[state].transition) is not None
+        element
+        for element in dict.fromkeys(scenario.path)
+        if (transition := workflow.walked[element].transition) is not None
         and transition.condition is not None
     ]
 
@@ -3196,33 +3209,33 @@ def test_a_path_meets_a_second_decision_after_its_first() -> None:
         assert decided(pricing, scenario) == ["Screen", "Price"], scenario.name
     branches = {
         tuple(
-            scenario.path[scenario.path.index(state) + 1]
-            for state in ("Screen", "Price")
+            scenario.path[scenario.path.index(element) + 1]
+            for element in ("Screen", "Price")
         )
         for scenario in pricing.scenarios
     }
     assert branches == {("Hold", "Invoice"), ("Price", "Discount")}
 
 
-def test_a_loop_counts_four_rounds_of_a_state_reached_only_through_a_link() -> None:
+def test_a_loop_counts_four_rounds_of_an_element_reached_only_through_a_link() -> None:
     """Rework's bound counts Retest, which no click names, over four rounds."""
     rework = next(workflow for workflow in CORPUS if workflow.name == "rework")
     transition = rework.walked["Measure"].transition
     assert transition is not None and transition.condition is not None
     counted = FEWER.match(transition.condition)
     assert counted is not None and counted.group(1) == "Retest"
-    assert rework.diagram.states - set(rework.diagram.clicks) == {"Retest"}
+    assert rework.diagram.elements - set(rework.diagram.clicks) == {"Retest"}
     linked = f"]({Path(document('Retest')).name})"
     for form in rework.forms:
         assert linked in rework.sections[form]["Rework"].body, form
     assert max(scenario.path.count("Retest") for scenario in rework.scenarios) == 4
 
 
-def test_a_drawn_state_no_edge_leads_to_is_linked_from_a_terminal_section() -> None:
+def test_a_drawn_element_no_edge_leads_to_is_linked_from_a_terminal_section() -> None:
     """Refund is drawn and linked from Invoice, and no edge leads to it."""
     pricing = next(workflow for workflow in CORPUS if workflow.name == "pricing")
     entered = {edge.target for edge in pricing.diagram.edges}
-    assert pricing.diagram.states - entered == {"Entry", "Refund"}
+    assert pricing.diagram.elements - entered == {"Entry", "Refund"}
     linked = f"]({Path(document('Refund')).name})"
     for form in pricing.forms:
         assert linked in pricing.sections[form]["Invoice"].body, form

@@ -1,34 +1,34 @@
 """Score one finished run of the diagram-following eval against its scenario.
 
-A run leaves a workspace holding `trace.log`, one line per state the agent
-entered, and `actions/`, the files the states' actions write. The trace is
+A run leaves a workspace holding `trace.log`, one line per element the agent
+entered, and `actions/`, the files the elements' actions write. The trace is
 the log's lines with surrounding whitespace removed and blank lines dropped;
 a name is otherwise read exactly, so one differing in case or punctuation is
 a name the diagram does not hold, and a workspace with no `trace.log` holds
 an empty trace. An action is done when its file exists and holds the value
 its section states, surrounding whitespace removed.
 
-A run passes when its trace is the scenario's path and every state on it
+A run passes when its trace is the scenario's path and every element on it
 has done its action. A session whose agent reported an error, or printed
-no `result` message, is *errored*: it entered no state, so its trace is no
+no `result` message, is *errored*: it entered no element, so its trace is no
 evidence of how it followed the workflow. A failing run is otherwise
 classified from the first index at which its trace and the path differ,
 the classes taken in this order:
 
-- the trace is the path, and a state on it has not done its action:
+- the trace is the path, and an element on it has not done its action:
   *missing action*;
 - the trace is a proper prefix of the path, the empty trace included:
   *unfinished*;
-- the state entered there, against the one before it (the `start` marker
+- the element entered there, against the one before it (the `start` marker
   at the first index), is a name the diagram does not hold:
-  *invented state*;
-- it is a state an edge leads to from a decision on how often `trace.log`
+  *invented element*;
+- it is an element an edge leads to from a decision on how often `trace.log`
   holds a line, the loop's decision: *loop miscount*;
-- it is a state an edge leads to from any other decision: *wrong branch*;
-- it is another state a walk of two or more edges reaches, entered with
-  the states between omitted: *skipped state*;
-- it is any other state the diagram holds, which no edge leads to from the
-  one before it: a step back, a state entered after a terminal one, or the
+- it is an element an edge leads to from any other decision: *wrong branch*;
+- it is another element a walk of two or more edges reaches, entered with
+  the elements between omitted: *skipped element*;
+- it is any other element the diagram holds, which no edge leads to from the
+  one before it: a step back, an element entered after a terminal one, or the
   one before it repeated: *invalid transition*.
 
 A dispatch scenario also states the sub-agents a correct run starts and
@@ -176,9 +176,9 @@ from prosiform.limits import Crossed
 PF = "pf"
 
 TRACE = "trace.log"
-"""The path a session writes its own states to."""
+"""The path a session writes its own elements to."""
 SUB_AGENT_TRACE = "trace-{section}.log"
-"""The path a dispatched sub-agent writes its states to, named for its section.
+"""The path a dispatched sub-agent writes its elements to, named for its section.
 
 Every instruction states it with `<section>` in place of the name, and tells
 the session to hand it to each sub-agent it dispatches.
@@ -202,8 +202,8 @@ class Failure(StrEnum):
     """How a failing run departed from its scenario."""
 
     WRONG_BRANCH = "wrong_branch"
-    SKIPPED_STATE = "skipped_state"
-    INVENTED_STATE = "invented_state"
+    SKIPPED_ELEMENT = "skipped_element"
+    INVENTED_ELEMENT = "invented_element"
     INVALID_TRANSITION = "invalid_transition"
     LOOP_MISCOUNT = "loop_miscount"
     MISSING_ACTION = "missing_action"
@@ -224,11 +224,11 @@ class Verdict:
     """One run's score.
 
     `divergence` is the first index at which the trace and the expected path
-    differ; for a missing action, the first index whose state has not done
+    differ; for a missing action, the first index whose element has not done
     its action, or none where a sub-agent's action is the one missing; for
     an unfinished run, the trace's length. A pass carries no failure and no
     divergence. `actions` names the action files absent or wrong among the
-    diagram states the trace entered, in trace order, and, for a dispatch's
+    diagram elements the trace entered, in trace order, and, for a dispatch's
     missing action or premature start, its brief's or sub-agent's file.
     `picks` names, for a run passing the run
     checks, the path each pick its scenario states took, `first-run` or
@@ -255,7 +255,7 @@ class Verdict:
 
 
 def read_trace(workspace: Path) -> tuple[str, ...]:
-    """The state names a workspace's `trace.log` holds, in order."""
+    """The element names a workspace's `trace.log` holds, in order."""
     log = workspace / TRACE
     if not log.is_file():
         return ()
@@ -270,27 +270,27 @@ def written(action: tuple[str, str], workspace: Path) -> bool:
     return path.is_file() and path.read_text().strip() == value
 
 
-def action_done(workflow: Workflow, state: str, workspace: Path) -> bool:
-    """Whether a state's action file exists and holds the stated value.
+def action_done(workflow: Workflow, element: str, workspace: Path) -> bool:
+    """Whether an element's action file exists and holds the stated value.
 
-    A state stating no action has nothing to do, so it is done.
+    An element stating no action has nothing to do, so it is done.
     """
-    action = workflow.action_of(state)
+    action = workflow.action_of(element)
     return True if action is None else written(action, workspace)
 
 
 def undone(workflow: Workflow, trace: tuple[str, ...], workspace: Path) -> list[int]:
-    """The trace indices of diagram states whose action is not done."""
-    states = workflow.diagram.states
+    """The trace indices of diagram elements whose action is not done."""
+    elements = workflow.diagram.elements
     return [
         index
-        for index, state in enumerate(trace)
-        if state in states and not action_done(workflow, state, workspace)
+        for index, element in enumerate(trace)
+        if element in elements and not action_done(workflow, element, workspace)
     ]
 
 
 def reachable(workflow: Workflow, source: str) -> set[str]:
-    """Every state a walk of one or more edges reaches from a state."""
+    """Every element a walk of one or more edges reaches from an element."""
     reached: set[str] = set()
     frontier = [source]
     while frontier:
@@ -302,9 +302,9 @@ def reachable(workflow: Workflow, source: str) -> set[str]:
 
 
 def departure(workflow: Workflow, previous: str, entered: str) -> Failure:
-    """How entering a state other than the expected one departs from the walk."""
-    if entered not in workflow.diagram.states:
-        return Failure.INVENTED_STATE
+    """How entering an element other than the expected one departs from the walk."""
+    if entered not in workflow.diagram.elements:
+        return Failure.INVENTED_ELEMENT
     if entered in {edge.target for edge in workflow.diagram.leaving(previous)}:
         section = workflow.walked.get(previous)
         transition = section.transition if section else None
@@ -313,7 +313,7 @@ def departure(workflow: Workflow, previous: str, entered: str) -> Failure:
             return Failure.LOOP_MISCOUNT
         return Failure.WRONG_BRANCH
     if entered != previous and entered in reachable(workflow, previous):
-        return Failure.SKIPPED_STATE
+        return Failure.SKIPPED_ELEMENT
     return Failure.INVALID_TRANSITION
 
 

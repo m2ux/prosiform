@@ -3,7 +3,7 @@ prosiform: {}
 ---
 # Release notes
 
-The diagram is the workflow. Each state's section says what to do in that state and which transition to take out of it.
+The diagram is the workflow. Each element's section says what to do in that element and which transition to take out of it.
 
 ```mermaid
 flowchart TD
@@ -13,8 +13,8 @@ flowchart TD
     Vet --> Issue
     Issue --> Exit((( )))
 
-    click Compose href "states/compose.md"
-    click Issue href "states/issue.md"
-    click Entry href "states/entry.md"
-    click Exit href "states/exit.md"
+    click Compose href "elements/compose.md"
+    click Issue href "elements/issue.md"
+    click Entry href "elements/entry.md"
+    click Exit href "elements/exit.md"
 ```

@@ -82,7 +82,7 @@ state. Once `run.json` is written, `report.py` writes the run's report beside
 it, compared with the committed baseline.
 
 A run every session of which took the `errored` verdict is `refused`: no
-session entered a state, so the matrix is no result and its pass rates
+session entered an element, so the matrix is no result and its pass rates
 would read a spent login as a matrix of failing agents. The reason it
 records is one session's own `result` text, so a reader sees the limit the
 agent reported. The state is decided here, once the sessions have settled
@@ -225,7 +225,15 @@ BUILD = "build"
 SKILL = "SKILL.md"
 SKILL_FILES = (SKILL,)
 """The files a bootstrap skill carries beside the documents it bundles."""
-SUMMARY = ("run_id", "harness", "state", "sessions", "started", "tokens", "not_started")
+SUMMARY = (
+    "run_id",
+    "harness",
+    "state",
+    "sessions",
+    "started",
+    "tokens",
+    "not_started",
+)
 
 DEFAULT_MODELS = ("openrouter/deepseek/deepseek-v4.1-flash-1017",)
 """The model the runbook records as the user's choice."""
@@ -497,7 +505,7 @@ def keep(workspace: Path, records: Path) -> None:
     """Copy what the scorer reads out of a finished workspace.
 
     A dispatching session's path is `trace.log`; a sub-agent's is
-    `trace-<section>.log`, so both are kept and a nested workflow's states are
+    `trace-<section>.log`, so both are kept and a nested workflow's elements are
     evidence rather than a file the run discards.
     """
     for path in sorted(workspace.glob(TRACES)):
@@ -694,7 +702,7 @@ def entry_named(workflow: Workflow, form: str) -> str:
 
 
 def errored(workflow: Workflow, scenario: Scenario, form: str = "") -> Verdict:
-    """The verdict on a session that entered no state and reported an error.
+    """The verdict on a session that entered no element and reported an error.
 
     An agent refused, cut off before it started, or one that printed no
     `result` message and left no trace, is no evidence of how it followed
@@ -745,7 +753,7 @@ def outcome(
 
     A run is refused when it started a session and every session it
     started took the `errored` verdict, whether or not its budget stopped
-    it before the rest: no session entered a state, so the matrix is no
+    it before the rest: no session entered an element, so the matrix is no
     result. A run where some sessions errored beside others that entered a
     state is a completed run whose failures are the result. The reason is
     the first errored session's own `result` text, so a reader sees the

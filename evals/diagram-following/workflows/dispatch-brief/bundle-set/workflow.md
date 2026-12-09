@@ -3,7 +3,7 @@ prosiform: {}
 ---
 # Casework
 
-The diagram is the workflow. Each state's section says what to do in that state, by its marks what it hands on, and which transition to take out of it.
+The diagram is the workflow. Each element's section says what to do in that element, by its marks what it hands on, and which transition to take out of it.
 
 ```mermaid
 flowchart TD
@@ -13,9 +13,9 @@ flowchart TD
     Trace --> Exit((( )))
     Audit --> Exit
 
-    click Entry href "states/entry.md"
-    click Receive href "states/receive.md"
-    click Trace href "states/trace.md"
-    click Audit href "states/audit.md"
-    click Exit href "states/exit.md"
+    click Entry href "elements/entry.md"
+    click Receive href "elements/receive.md"
+    click Trace href "elements/trace.md"
+    click Audit href "elements/audit.md"
+    click Exit href "elements/exit.md"
 ```

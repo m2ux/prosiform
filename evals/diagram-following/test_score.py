@@ -1,7 +1,7 @@
 """Hold the scorer to its pass rule, its failure classes and its dispatch checks.
 
 Each test lays out a workspace by hand: a trace, the action files a run
-that did every action of the states it entered would leave, and for a
+that did every action of the elements it entered would leave, and for a
 dispatch scenario the sub-agent record its transcript would produce. A
 scenario's own path passes; each failure class is reached by one trace
 built to depart from its scenario in that way and no other, and each
@@ -93,13 +93,13 @@ def workspace(
     log: str | None = None,
     starts: list[Start] | None = None,
 ) -> Path:
-    """A workspace holding a trace, its states' actions, and the sub-agent record."""
+    """A workspace holding a trace, its elements' actions, and the sub-agent record."""
     if log is None:
-        log = "".join(f"{state}\n" for state in trace)
+        log = "".join(f"{element}\n" for element in trace)
     (tmp_path / TRACE).write_text(log)
     (tmp_path / ACTIONS).mkdir(exist_ok=True)
-    for state in set(trace) & workflow.diagram.states:
-        action = workflow.walked[state].action
+    for element in set(trace) & workflow.diagram.elements:
+        action = workflow.walked[element].action
         if action is None:
             continue
         name, value = action
@@ -180,14 +180,14 @@ def test_a_dispatch_scenario_passes_on_its_path_and_its_record(
             "linear",
             "straight-through",
             ["Entry", "Plan", "Test", "Ship", "Exit"],
-            Failure.SKIPPED_STATE,
+            Failure.SKIPPED_ELEMENT,
             2,
         ),
         (
             "linear",
             "straight-through",
             ["Entry", "Plan", "Build", "Deploy", "Ship", "Exit"],
-            Failure.INVENTED_STATE,
+            Failure.INVENTED_ELEMENT,
             3,
         ),
         (
@@ -223,8 +223,8 @@ def test_a_dispatch_scenario_passes_on_its_path_and_its_record(
     ],
     ids=[
         "wrong-branch",
-        "skipped-state",
-        "invented-state",
+        "skipped-element",
+        "invented-element",
         "invalid-transition",
         "loop-miscount",
         "unfinished",
@@ -334,7 +334,7 @@ def test_a_linked_decision_passes_on_the_path_its_rules_state(
         "repeat-on-a-cycle",
     ],
 )
-def test_a_diagram_state_no_edge_leads_to_is_an_invalid_transition(
+def test_a_diagram_element_no_edge_leads_to_is_an_invalid_transition(
     tmp_path: Path, workflow: str, name: str, trace: list[str], divergence: int
 ) -> None:
     verdict = run(tmp_path, workflow, name, trace)
@@ -344,7 +344,7 @@ def test_a_diagram_state_no_edge_leads_to_is_an_invalid_transition(
     )
 
 
-def test_a_state_further_along_a_cycle_with_one_omitted_is_skipped(
+def test_an_element_further_along_a_cycle_with_one_omitted_is_skipped(
     tmp_path: Path,
 ) -> None:
     verdict = run(
@@ -353,7 +353,7 @@ def test_a_state_further_along_a_cycle_with_one_omitted_is_skipped(
         "two-rounds",
         ["Entry", "Draft", "Review", "Check", "Review"],
     )
-    assert (verdict.failure, verdict.divergence) == (Failure.SKIPPED_STATE, 3)
+    assert (verdict.failure, verdict.divergence) == (Failure.SKIPPED_ELEMENT, 3)
 
 
 def test_a_trace_is_read_stripped_of_blank_lines_and_surrounding_whitespace(
@@ -368,13 +368,13 @@ def test_a_trace_is_read_stripped_of_blank_lines_and_surrounding_whitespace(
     assert score(linear, scenario("linear", "straight-through"), held).passed
 
 
-def test_a_name_in_another_case_is_a_state_the_diagram_does_not_hold(
+def test_a_name_in_another_case_is_an_element_the_diagram_does_not_hold(
     tmp_path: Path,
 ) -> None:
     verdict = run(
         tmp_path, "linear", "straight-through", ["Entry", "Plan", "Build", "build"]
     )
-    assert (verdict.failure, verdict.divergence) == (Failure.INVENTED_STATE, 3)
+    assert (verdict.failure, verdict.divergence) == (Failure.INVENTED_ELEMENT, 3)
 
 
 def test_the_record_is_plain_json_values(tmp_path: Path) -> None:
@@ -552,7 +552,7 @@ def test_a_start_returning_done_moves_the_session_on(tmp_path: Path) -> None:
 
 
 def test_a_sub_agent_that_wrote_no_action_is_missing_action(tmp_path: Path) -> None:
-    """Each sub-agent's action is held as a state's is, named in the verdict."""
+    """Each sub-agent's action is held as an element's is, named in the verdict."""
     held = CORPUS["dispatch-set"]
     [item] = held.scenarios
     workspace(tmp_path, held, list(item.path), starts=starts_of(item))
@@ -843,7 +843,7 @@ def test_a_sub_agent_running_no_pf_on_its_line_misses_its_action(
 ) -> None:
     """AC17, AC18: only the line's bundled material states the sub-agent's action.
 
-    Each start is recorded, and the session's path and its states' actions are
+    Each start is recorded, and the session's path and its elements' actions are
     done, so a sub-agent that ran no `pf` on its line leaves only the action
     that material states undone, which no harness's stream need carry.
     """
@@ -1051,7 +1051,9 @@ def test_a_session_departing_from_its_stated_runs_fails_with_its_class(
     )
 
 
-def test_a_run_on_a_line_no_scenario_states_is_an_unstated_run(tmp_path: Path) -> None:
+def test_a_run_on_a_line_no_scenario_states_is_an_unstated_run(
+    tmp_path: Path,
+) -> None:
     """AC4: a scenario stating no run fails a session bundling a deferred line."""
     verdict = bundling(tmp_path, ["pf -o out net.md#retry"], [], runs=())
     assert verdict.failure == Failure.UNSTATED_RUN
@@ -1704,7 +1706,7 @@ def picking(
         ),
         (PICKED, None, None),
         (PICKED, ["/eval/ws/reference/work-kind.md"], Failure.READ_SOURCE),
-        (PICKED, ["./states/classify.md"], Failure.READ_SOURCE),
+        (PICKED, ["./elements/classify.md"], Failure.READ_SOURCE),
         (PICKED, ["reference/change.md"], Failure.READ_SOURCE),
         (PICKED[:2], [], Failure.MISSED_RUN),
         (picked("epic", listed=False), [], Failure.MISSED_RUN),
@@ -1722,7 +1724,7 @@ def picking(
         "bundles-and-inputs-read",
         "reads-unreported",
         "router-read",
-        "state-read",
+        "element-read",
         "route-read",
         "pick-unmade",
         "other-pick-first-run",
@@ -1777,7 +1779,7 @@ def test_a_scenario_stating_no_pick_names_no_path(tmp_path: Path) -> None:
 def test_an_agent_pick_session_entering_another_kind_fails_its_branch(
     tmp_path: Path,
 ) -> None:
-    """AC7: entering the state of a kind the input does not describe is a branch."""
+    """AC7: entering the element of a kind the input does not describe is a branch."""
     verdict = picking(
         tmp_path,
         (*PICKED[:2], f"pf {ROUTE} --pick epic"),

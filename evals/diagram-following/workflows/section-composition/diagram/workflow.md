@@ -3,7 +3,7 @@ prosiform: {}
 ---
 # Change
 
-The diagram is the workflow. Each state's section says what to do in that state and which transition to take out of it.
+The diagram is the workflow. Each element's section says what to do in that element and which transition to take out of it.
 
 ```mermaid
 flowchart TD
@@ -17,12 +17,12 @@ flowchart TD
     Amend --> Close
     Close --> Exit((( )))
 
-    click Entry href "states/entry.md"
-    click Lodge href "states/lodge.md"
-    click Configure href "states/configure.md"
-    click Assess href "states/assess.md"
-    click Migrate href "states/migrate.md"
-    click Amend href "states/amend.md"
-    click Close href "states/close.md"
-    click Exit href "states/exit.md"
+    click Entry href "elements/entry.md"
+    click Lodge href "elements/lodge.md"
+    click Configure href "elements/configure.md"
+    click Assess href "elements/assess.md"
+    click Migrate href "elements/migrate.md"
+    click Amend href "elements/amend.md"
+    click Close href "elements/close.md"
+    click Exit href "elements/exit.md"
 ```

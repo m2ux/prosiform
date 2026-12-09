@@ -49,7 +49,7 @@ RECORDED: list[tuple[str, str, str, str, str | None, int | str, float | None]] =
     (HAIKU, "linear", "straight-through", "bundle", "unfinished", TIMEOUT, None),
     (HAIKU, "looping", "two-rounds", "prose", None, 0, 0.40),
     (HAIKU, "looping", "two-rounds", "prose", "loop_miscount", 0, 0.20),
-    (HAIKU, "branching", "high-severity", "tree", "skipped_state", 0, 0.30),
+    (HAIKU, "branching", "high-severity", "tree", "skipped_element", 0, 0.30),
     (HAIKU, "branching", "high-severity", "tree", "missing_action", 0, 0.10),
     (SONNET, "linear", "straight-through", "bundle", None, 0, 0.50),
     (SONNET, "linear", "straight-through", "bundle", None, 0, 0.30),
@@ -183,7 +183,7 @@ def test_each_cell_gives_its_pass_rate_failures_timeouts_tokens_and_cost(
     assert cell["tokens"] == 200
     tree = row(built["cells"], HAIKU, "tree")
     assert tree["pass_rate"] == 0
-    assert tree["failures"] == counts(skipped_state=1, missing_action=1)
+    assert tree["failures"] == counts(skipped_element=1, missing_action=1)
     assert tree["timeouts"] == 0
 
 
@@ -200,7 +200,7 @@ def test_the_roll_ups_gather_each_model_and_form_and_each_model(
     haiku = row(built["by_model"], HAIKU)
     assert (haiku["sessions"], haiku["passed"], haiku["pass_rate"]) == (8, 4, 0.5)
     assert haiku["failures"] == counts(
-        unfinished=1, loop_miscount=1, skipped_state=1, missing_action=1
+        unfinished=1, loop_miscount=1, skipped_element=1, missing_action=1
     )
     assert haiku["timeouts"] == 1
     assert haiku["tokens"] == round(1600 / 7, 1)
@@ -268,7 +268,7 @@ def test_each_failing_session_carries_the_disposition_triage_gave_it(
     (recorded / DISPOSITIONS).write_text(json.dumps(given))
     built = report(recorded, tmp_path / "absent.json")
     assert {item["session"]: item["failure"] for item in built["failing"]} == {
-        f"{HAIKU}/branching/high-severity/tree/1": "skipped_state",
+        f"{HAIKU}/branching/high-severity/tree/1": "skipped_element",
         f"{HAIKU}/branching/high-severity/tree/2": "missing_action",
         HAIKU_UNFINISHED: "unfinished",
         HAIKU_MISCOUNT: "loop_miscount",
@@ -330,7 +330,7 @@ def test_each_row_carries_its_difference_from_the_baseline(
     assert haiku["difference"] == {
         "pass_rate": round(0.5 - 4 / 6, 4),
         "failures": counts(
-            unfinished=-1, loop_miscount=1, skipped_state=1, missing_action=1
+            unfinished=-1, loop_miscount=1, skipped_element=1, missing_action=1
         ),
     }
     sonnet = row(built["by_model"], SONNET)

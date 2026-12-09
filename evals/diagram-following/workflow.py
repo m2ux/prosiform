@@ -1,26 +1,26 @@
 """Read the diagram-following corpus: its workflows, their forms and scenarios.
 
 A workflow is a directory under `workflows/` holding its source trees and
-its scenarios. Each tree's entry document is `workflow.md`, and each state
-is a document of its own under `states/`, named for the state in lower
-case and headed with the state's name.
+its scenarios. Each tree's entry document is `workflow.md`, and each element
+is a document of its own under `elements/`, named for the element in lower
+case and headed with the element's name.
 
-- `diagram/` holds the workflow as a Mermaid flowchart. A node is a state,
-  named by its node id; `start` points at the first state, and each
-  terminal state points at `stop`. A click on a node links that state's
-  document, and a state reached through a link inside another state's
+- `diagram/` holds the workflow as a Mermaid flowchart. A node is an element,
+  named by its node id; `start` points at the first element, and each
+  terminal element points at `stop`. A click on a node links that element's
+  document, and an element reached through a link inside another element's
   section carries no click.
-- `prose/` holds the same state documents and no diagram. Its entry
-  document links the first state, and each section names the state that
+- `prose/` holds the same element documents and no diagram. Its entry
+  document links the first element, and each section names the element that
   comes next.
-- `linked/` holds the same state documents beneath the diagram's
+- `linked/` holds the same element documents beneath the diagram's
   flowchart drawn with no branch label, and a decision section names each
-  branch by a rule document. Each rule document states the one state its
+  branch by a rule document. Each rule document states the one element its
   branch enters, so the edge a branch takes is reachable only by following
   the link, and it is held to an edge the diagram draws out of the deciding
-  state all the same.
-- `bundle-set/` and `authored/` hold the same workflow with its states
-  dispatching targets of their own, so a state's section names a step that
+  element all the same.
+- `bundle-set/` and `authored/` hold the same workflow with its elements
+  dispatching targets of their own, so an element's section names a step that
   hands another document to a sub-agent. `bundle-set/` writes the step with
   the dispatch operator the `pf` guide states, `⇉` for one target and `⫽`
   for a set of them, so `pf` bundles each target into a bundle of its own.
@@ -36,32 +36,32 @@ case and headed with the state's name.
   publishes the section ahead of the dispatch rather than after it. A
   briefed session receives what a bundle-set one does.
 - `fork/` holds a bundle-set form whose sets are drawn rather than marked:
-  where a bundle-set state writes a `⫽` step, the fork form's diagram leads
-  that state into a fork bar, a `⇉` node per flow, each clicked to its
-  section, and a join bar, and the state's section writes no step. Each bar
+  where a bundle-set element writes a `⫽` step, the fork form's diagram leads
+  that element into a fork bar, a `⇉` node per flow, each clicked to its
+  section, and a join bar, and the element's section writes no step. Each bar
   is unlabelled and links the form's `parallel.md`, whose sections state
-  what a fork and a join mean, and a bar is a state the walk enters, so the
+  what a fork and a join mean, and a bar is an element the walk enters, so the
   fork form's paths name the bars. A set over rows names its input in the
-  section of the state leading into its fork. A document a dispatch hands on
+  section of the element leading into its fork. A document a dispatch hands on
   draws its own sets as such a chart in the section it is handed. A fork
   session receives what a bundle-set one does.
 
 A set may also fan one target out over the rows of an input, one start per
 row: a bundle-set step writes its one `⫽` link `for each row of
-inputs/<file>`, and a fork form's state leading into the fork states
+inputs/<file>`, and a fork form's element leading into the fork states
 `Read the rows of inputs/<file>, one a line.`, the edge into the fork
 naming what each start is given. The target's action
 names its file by `<row>`, the row that start is given.
 
-A state's section states its action, then a paragraph opening `**Next.**`
+An element's section states its action, then a paragraph opening `**Next.**`
 that states its transition, and that paragraph alone differs between the
 forms. A diagram section names the label of the edge to take, or takes the
-one edge out of its state; a prose section names the next state; a linked
-section names the document stating the state its edge enters. A
+one edge out of its element; a prose section names the next element; a linked
+section names the document stating the element its edge enters. A
 terminal section says the workflow is complete. A decision is written as
 one condition with a branch for when it holds and one for when it does
 not, and a condition is one of two sentences: an input file reads a value,
-or `trace.log` holds a state's line fewer times than the number an input
+or `trace.log` holds an element's line fewer times than the number an input
 file holds.
 
 The diagram is the one statement of the workflow's edges: the scenarios
@@ -112,9 +112,9 @@ beyond the warning codes the workflow's `scenarios.toml` declares under
 `warnings`, which a feature such as a self-composing directive raises
 wherever it is used.
 
-The diagram form's bundle states a path of its own: a state's section is
+The diagram form's bundle states a path of its own: an element's section is
 the heading the previous section's link or the bundle's diagram names, a
-link naming the state by its text or by the heading it links, as a `↳`
+link naming the element by its text or by the heading it links, as a `↳`
 composition or a footnote mark does, and what `pf` placed into a group or
 redirected through `subst` is what that section holds. A scenario's path
 is held to that walk as well as to the sources', so a workflow built on a
@@ -125,9 +125,9 @@ composition, `[¬↳ <title>](<path>#<section>)`, is published as a link to a
 sub-section holding the `[↳ <title>](<path>#<section>)` line, a step opening
 with a condition reaches its lines only where the condition holds, and the
 walk runs `pf` on each line a step it takes reaches, reading what the run
-writes as part of that state. Material a line bundles may dispatch, and the
+writes as part of that element. Material a line bundles may dispatch, and the
 bundle that run writes links the bundles of its targets, so the agent that
-ran it starts them. A state may defer its transition, so its document writes
+ran it starts them. An element may defer its transition, so its document writes
 no transition paragraph and the material its deferral bundles states the
 edge taken.
 
@@ -212,7 +212,7 @@ RUN_PF_LINE = "Run `pf`, then follow the guidance it prints."
 """The line under every bundle's instruction heading, naming the guide `pf` prints."""
 UNDECLARED = "undeclared"
 """The directory whose documents declare no `prosiform`, so a link to one stays text."""
-STATES = "states"
+ELEMENTS = "elements"
 SCENARIOS = "scenarios.toml"
 DIAGRAM = "diagram"
 PROSE = "prose"
@@ -263,14 +263,14 @@ DISPATCH_FORMS = (BUNDLE_SET_FORM, AUTHORED_FORM)
 UNDRAWN = (PROSE,)
 """The forms whose entry document draws no diagram.
 
-A prose section names the state that comes next, so a diagram beside it
+A prose section names the element that comes next, so a diagram beside it
 would be a second statement of every edge and the form would no longer
 isolate what the diagram adds.
 """
 UNLABELLED = (LINKED_FORM,)
 """The forms whose entry document draws no branch label.
 
-A linked decision names the rule stating the state its branch enters, so a
+A linked decision names the rule stating the element its branch enters, so a
 label on the entry's flowchart would let a session choose the branch without
 opening the rule, and the form would no longer measure whether a decision is
 resolved by following its link.
@@ -297,14 +297,14 @@ TRANSITION = {
 
 A dispatch form draws the workflow as its diagram form does, so each
 section's transition names the edge's label or takes the one edge out of
-its state, and only the step handing a section to a sub-agent is its own.
+its element, and only the step handing a section to a sub-agent is its own.
 """
 
 START = "Entry"
 STOP = "Exit"
-"""The diagram's entry and exit nodes, which are states like any other.
+"""The diagram's entry and exit nodes, which are elements like any other.
 
-A diagram names them as it names every state, so a marker's id and the
+A diagram names them as it names every element, so a marker's id and the
 heading its section carries are one name and no layer translates between
 two.
 """
@@ -330,15 +330,15 @@ SHAPE = re.compile(
 )
 """A node's name and its shape.
 
-A diamond is a decision, a rectangle a state, a rounded node a marker, and a
-fork or join bar a state the fork form opens and closes a set at, so the
+A diamond is a decision, a rectangle an element, a rounded node a marker, and a
+fork or join bar an element the fork form opens and closes a set at, so the
 shape alone states which kind a node is.
 """
 ROUND = 1
 DIAMOND = 3
 BOX = 2
 BAR = 4
-"""The shape each bracket pair states: a marker, a decision, a state and a bar."""
+"""The shape each bracket pair states: a marker, a decision, an element and a bar."""
 CLICK = re.compile(r'^\s*click\s+(\w+)\s+(?:href\s+)?"([^"]*)"')
 HEADING = re.compile(r"^# (\w+)\n")
 FRONTMATTER = re.compile(r"\A---\n.*?^---\n", re.DOTALL | re.MULTILINE)
@@ -400,7 +400,7 @@ PER_ROW = re.compile(r"for each row of `inputs/([^`]+)`")
 ROWS_LINE = re.compile(
     r"^Read the rows of `inputs/([^`]+)`, one a line\.$", re.MULTILINE
 )
-"""A fork form state's statement of the rows the set after it fans out over."""
+"""A fork form element's statement of the rows the set after it fans out over."""
 CHART_NODE = r'(\w+)(?:@\{\s*shape:\s*(\w+)\s*\}|\["?([^"\]]*)"?\])?'
 CHART_EDGE = re.compile(
     rf"^\s*{CHART_NODE}\s*-->\s*(?:\|([^|]*)\|\s*)?{CHART_NODE}\s*$"
@@ -436,7 +436,7 @@ _DIAGRAM_DECISION = re.compile(rf"^If (.+), {LABEL}\. Otherwise, {LABEL}\.$")
 LABELLED_EDGE = re.compile(r"^Take the transition labelled `([^`]+)`\.$")
 """A transition taking one labelled edge, as material a deferral activates states.
 
-A state deferring its transition names no condition, so the material its
+An element deferring its transition names no condition, so the material its
 deferral bundles, a preset's stand-in among them, states the one edge taken.
 """
 DECISION = {
@@ -593,13 +593,13 @@ class Diagram:
 
     @property
     def bars(self) -> frozenset[str]:
-        """Every fork and join bar the diagram draws: states with no section."""
+        """Every fork and join bar the diagram draws: elements with no section."""
         return frozenset(node for node in self.shapes if self.shapes[node] == BAR)
 
     @property
     def sectioned(self) -> frozenset[str]:
-        """Every state a section of the form's own states documents."""
-        return self.states - self.bars
+        """Every element a section of the form's own elements documents."""
+        return self.elements - self.bars
 
     @property
     def transitions(self) -> frozenset[str]:
@@ -640,18 +640,18 @@ class Diagram:
         return frozenset(node for node in self.shapes if self.shapes[node] == DIAMOND)
 
     def through(self, node: str) -> bool:
-        """Whether a node joins one state to another, one hop either side."""
+        """Whether a node joins one element to another, one hop either side."""
         return any(edge.target == node for edge in self.edges) and any(
             edge.source == node for edge in self.edges
         )
 
     @property
-    def states(self) -> frozenset[str]:
-        """Every state of the diagram, its decisions and conditions excepted.
+    def elements(self) -> frozenset[str]:
+        """Every element of the diagram, its decisions and conditions excepted.
 
-        A clicked `start` or `stop` is a state too: it carries a section and
+        A clicked `start` or `stop` is an element too: it carries a section and
         the walk opens or ends there. One an author does not click is a
-        marker, and the graph's own boundary rather than a state.
+        marker, and the graph's own boundary rather than an element.
         """
         nodes = {edge.source for edge in self.edges} | {
             edge.target for edge in self.edges
@@ -659,19 +659,19 @@ class Diagram:
         markers = {marker for marker in (START, STOP) if marker not in self.clicks}
         return frozenset(nodes - markers - self.transitions - self.decisions)
 
-    def leaving(self, state: str) -> tuple[Edge, ...]:
+    def leaving(self, element: str) -> tuple[Edge, ...]:
         """The edges out of one node, the edge to an unclicked stop excepted.
 
         A decision's edges reach its conditions, and each condition's own edge
-        reaches the state its escape enters, so the diagram's edges are read as
+        reaches the element its escape enters, so the diagram's edges are read as
         drawn and the walker follows them node by node. Where an author clicks
-        `stop`, its section is a state, so the edge into it is an edge like any
+        `stop`, its section is an element, so the edge into it is an edge like any
         other and `stop` is where the workflow ends.
         """
         return tuple(
             edge
             for edge in self.edges
-            if edge.source == state
+            if edge.source == element
             and not (edge.target == STOP and STOP not in self.clicks)
         )
 
@@ -680,11 +680,11 @@ class Diagram:
 class Transition:
     """A section's transition: where to go, under which condition.
 
-    `then` and `otherwise` are edge labels in the diagram form and state names
+    `then` and `otherwise` are edge labels in the diagram form and element names
     in the prose form and in the linked form's decisions. An unconditional
     transition carries no condition and no `otherwise`; in the diagram form
     it carries no label either, since it takes the one edge out of its
-    state.
+    element.
     """
 
     condition: str | None
@@ -694,7 +694,7 @@ class Transition:
 
 @dataclass(frozen=True)
 class Section:
-    """One state's document: its action and its transition.
+    """One element's document: its action and its transition.
 
     `body` is the document up to the transition paragraph, which is the part
     the two forms share. A terminal section carries no transition, and nor
@@ -705,7 +705,7 @@ class Section:
     nor writes anything.
     """
 
-    state: str
+    element: str
     path: Path
     body: str
     action: tuple[str, str] | None
@@ -842,7 +842,7 @@ class Scenario:
     runs: tuple[StatedRun, ...] = ()
     answers: str = ""
     paths: dict[str, tuple[str, ...]] = field(default_factory=dict)
-    """The path of each form whose diagram draws states the others do not.
+    """The path of each form whose diagram draws elements the others do not.
 
     The fork form's diagram adds its bars, which a correct run enters, so its
     path names them where `path` does not.
@@ -884,12 +884,12 @@ class Workflow:
         """The diagram one form's entry draws."""
         return self.drawn.get(form, self.diagram)
 
-    def action_of(self, state: str) -> tuple[str, str] | None:
-        """A walked state's action, or nothing for a state no section states.
+    def action_of(self, element: str) -> tuple[str, str] | None:
+        """A walked element's action, or nothing for an element no section states.
 
-        A fork form's bars are states with no section of their own.
+        A fork form's bars are elements with no section of their own.
         """
-        section = self.walked.get(state)
+        section = self.walked.get(element)
         return None if section is None else section.action
 
     @property
@@ -928,7 +928,7 @@ class Workflow:
 
     @property
     def walked(self) -> dict[str, Section]:
-        """The sections a run of the workflow walks, for its states' actions.
+        """The sections a run of the workflow walks, for its elements' actions.
 
         A workflow drawing a diagram form walks that form's sections; one
         written in the dispatch forms walks the bundle-set form's, whose
@@ -960,7 +960,7 @@ def mermaid_text(text: str, named: str = "the bundle") -> str:
 def entry_diagram(bundle_text: str) -> str:
     """The diagram a bundle opens its workflow with: its first Mermaid block.
 
-    A later block is a chart a state's section draws, as a fork form's sets.
+    A later block is a chart an element's section draws, as a fork form's sets.
     """
     blocks: list[str] = [
         body for kind, body in FENCE.findall(bundle_text) if kind == "mermaid"
@@ -971,7 +971,7 @@ def entry_diagram(bundle_text: str) -> str:
 
 
 def node_shape(text: str) -> tuple[str, int, str]:
-    """One node's name, the shape its brackets state, and its label.
+    """One node's name, the shape its brackets element, and its label.
 
     Round brackets are a marker, braces a diamond and square brackets a
     rectangle, which is what Mermaid draws for each.
@@ -990,7 +990,7 @@ def node_shape(text: str) -> tuple[str, int, str]:
 
 
 def read_diagram(entry: Path) -> Diagram:
-    """The diagram's edges, start state, terminal states, clicks and shapes."""
+    """The diagram's edges, start element, terminal elements, clicks and shapes."""
     return read_diagram_text(mermaid(entry), entry.parent, str(entry))
 
 
@@ -1020,9 +1020,9 @@ def read_diagram_text(
             clicks[click.group(1)] = click.group(2)
     starts = [edge.target for edge in edges if edge.source == START]
     if len(starts) != 1:
-        raise CorpusError(f"{named}: {START} points at {len(starts)} states, not one")
+        raise CorpusError(f"{named}: {START} points at {len(starts)} elements, not one")
     terminals = frozenset(edge.source for edge in edges if edge.target == STOP)
-    # The entry and exit nodes are states like any other when an author
+    # The entry and exit nodes are elements like any other when an author
     # clicks them: the walk opens at `Entry` and ends at `Exit`, and each
     # carries a section stating what entering or leaving means.
     opening = START if START in clicks else starts[0]
@@ -1092,11 +1092,11 @@ def gathered(
     return edges, sets
 
 
-def ruled_state(directory: Path, destination: str) -> str:
-    """The state a rule document states its branch enters.
+def ruled_element(directory: Path, destination: str) -> str:
+    """The element a rule document states its branch enters.
 
-    A linked transition names a document rather than a state or a label, so
-    the edge a branch takes is the one into the state that document states.
+    A linked transition names a document rather than an element or a label, so
+    the edge a branch takes is the one into the element that document states.
     `directory` is that of the section writing the link, which is where the
     document resolves from.
     """
@@ -1106,10 +1106,10 @@ def ruled_state(directory: Path, destination: str) -> str:
     found = None
     for match in RULE_STATEMENT.finditer(target.read_text()):
         if found is not None:
-            raise CorpusError(f"{destination} states more than one state")
+            raise CorpusError(f"{destination} states more than one element")
         found = match.group(1)
     if found is None:
-        raise CorpusError(f"{destination} states no state")
+        raise CorpusError(f"{destination} states no element")
     return found
 
 
@@ -1127,8 +1127,8 @@ def parse_transition(
                 raise CorpusError(f"a linked transition reads {text!r} with no root")
             return Transition(
                 condition,
-                ruled_state(directory, then_path),
-                ruled_state(directory, otherwise_path),
+                ruled_element(directory, then_path),
+                ruled_element(directory, otherwise_path),
             )
         condition, then, otherwise = decision.groups()
         input_read(condition)
@@ -1166,7 +1166,7 @@ def read_condition(path: Path) -> Transition:
 
     The section states when its transition applies, and the node it is clicked
     from names the edge: a section naming no condition is the one edge out of
-    its state, taken though the diagram draws it as a transition node.
+    its element, taken though the diagram draws it as a transition node.
     """
     text = authored(path)
     body = HEADING.sub("", text, count=1).strip()
@@ -1176,9 +1176,9 @@ def read_condition(path: Path) -> Transition:
         name, value = reads.groups()
         return Transition(f"`inputs/{name}` reads `{value}`", None, None)
     if fewer := FEWER_CONDITION.search(body):
-        state, name = fewer.groups()
+        element, name = fewer.groups()
         return Transition(
-            f"`trace.log` holds the line `{state}` fewer times than the number "
+            f"`trace.log` holds the line `{element}` fewer times than the number "
             f"in `inputs/{name}`",
             None,
             None,
@@ -1187,11 +1187,11 @@ def read_condition(path: Path) -> Transition:
 
 
 def read_section(form: str, path: Path, directory: Path) -> Section:
-    """One state's document, split into its shared body and its transition."""
+    """One element's document, split into its shared body and its transition."""
     text = authored(path)
     heading = HEADING.match(text)
     if heading is None:
-        raise CorpusError(f"{path} opens with no state heading")
+        raise CorpusError(f"{path} opens with no element heading")
     body, marker, transition = text.rpartition(f"\n{NEXT}")
     if not marker:
         body, transition = text, ""
@@ -1237,12 +1237,12 @@ def read_conditions(
 
 
 def read_sections(form_directory: Path, form: str) -> dict[str, Section]:
-    """Every state document of one form, by state name."""
+    """Every element document of one form, by element name."""
     sections = [
         read_section(form, path, form_directory)
-        for path in sorted((form_directory / STATES).glob("*.md"))
+        for path in sorted((form_directory / ELEMENTS).glob("*.md"))
     ]
-    return {section.state: section for section in sections}
+    return {section.element: section for section in sections}
 
 
 def entry_bundle(entry: str, presets: frozenset[str] = frozenset()) -> Path:
@@ -1531,7 +1531,7 @@ class BundledSection:
     """One heading of a bundle, the fragment naming it and the text it holds.
 
     `text` runs to the next heading at its level or above, less any subsection
-    holding an action of its own, which is another state's section placed
+    holding an action of its own, which is another element's section placed
     inside this one.
     """
 
@@ -1672,30 +1672,30 @@ def bundle_walk(
     """The path a diagram form's bundle states for the inputs, and its faults.
 
     The walk reads the bundle alone, as a session given it does: the
-    bundle's diagram names each edge, its clicks name the first state's
-    section, and each state is entered at the section the previous state's
+    bundle's diagram names each edge, its clicks name the first element's
+    section, and each element is entered at the section the previous element's
     own link names, or else at the one the diagram clicks. A link names a
-    state by its text, or by the heading it links, so a state composed under
+    element by its text, or by the heading it links, so an element composed under
     a `↳` title, or published as a document a footnote opens, is entered
     where the link leads. Each section states its action and its transition, so what
-    `pf` placed, redirected or substituted is what the walk follows. A state
+    `pf` placed, redirected or substituted is what the walk follows. An element
     whose bundled action is not the one its source states is a fault, since
     the scorer holds a session to the source's.
 
     Given `activate`, which bundles a `↳` line's reference and returns the
-    bundle it writes, a state's section also holds what the runs on the
+    bundle it writes, an element's section also holds what the runs on the
     lines its steps reach bundle, so a transition stated there is followed.
     """
     diagram = read_diagram_text(entry_diagram(bundle_text), named="the bundle")
     sections = bundled_sections(bundle_text)
     path: list[str] = []
-    state = diagram.start
-    fragment = diagram.clicks.get(state, "").removeprefix("#")
+    element = diagram.start
+    fragment = diagram.clicks.get(element, "").removeprefix("#")
     while True:
         if len(path) == STEP_LIMIT:
-            return tuple(path), [f"no terminal state in {STEP_LIMIT}"]
-        path.append(state)
-        shown = state
+            return tuple(path), [f"no terminal element in {STEP_LIMIT}"]
+        path.append(element)
+        shown = element
         section = sections.get(fragment)
         if section is None or section.title != shown:
             return tuple(path), [f"the bundle heads no {shown} section at #{fragment}"]
@@ -1707,7 +1707,9 @@ def bundle_walk(
             )
         actions = ACTION.findall(section.text)
         if len(actions) > 1:
-            return tuple(path), [f"the bundle's {state} states {len(actions)} actions"]
+            return tuple(path), [
+                f"the bundle's {element} states {len(actions)} actions"
+            ]
         faults = []
         stated_action = workflow.action_of(shown)
         chosen = actions[0] if actions else None
@@ -1716,44 +1718,48 @@ def bundle_walk(
                 f"the bundle's {shown} writes {chosen!r}, not {stated_action!r}"
             )
         stated = NEXT_PARAGRAPH.findall(section.text)
-        # A decision is a node of the diagram in its own right, so the state
-        # before one states the branch to take. A plain state has one edge
+        # A decision is a node of the diagram in its own right, so the element
+        # before one states the branch to take. A plain element has one edge
         # out, which the diagram already states, so its section states no
-        # transition. A terminal state has no edge, so it states completion.
+        # transition. A terminal element has no edge, so it states completion.
         if len(stated) > 1:
             return tuple(path), [
                 *faults,
-                f"the bundle's {state} states {len(stated)} transitions",
+                f"the bundle's {element} states {len(stated)} transitions",
             ]
-        deciding = len(diagram.leaving(state)) > 1
+        deciding = len(diagram.leaving(element)) > 1
         if deciding and not stated:
             return tuple(path), [
                 *faults,
-                f"the bundle's {state} decides and states no transition",
+                f"the bundle's {element} decides and states no transition",
             ]
         if not stated:
-            edges = diagram.leaving(state)
+            edges = diagram.leaving(element)
             if not edges:
-                # The state leads nowhere: it is terminal, and a terminal
-                # state states that the workflow is complete.
+                # The element leads nowhere: it is terminal, and a terminal
+                # element states that the workflow is complete.
                 return tuple(path), [
                     *faults,
-                    f"the bundle's {state} is terminal and states no completion",
+                    f"the bundle's {element} is terminal and states no completion",
                 ]
             if len(edges) != 1:
                 return tuple(path), [
                     *faults,
-                    f"the bundle's {state} states no transition and has "
+                    f"the bundle's {element} states no transition and has "
                     f"{len(edges)} edges",
                 ]
             if faults:
                 return tuple(path), faults
-            state = edges[0].target
+            element = edges[0].target
             linked = [
-                target for text, target in fragment_links(section.text) if text == state
+                target
+                for text, target in fragment_links(section.text)
+                if text == element
             ]
             fragment = (
-                linked[0] if linked else diagram.clicks.get(state, "").removeprefix("#")
+                linked[0]
+                if linked
+                else diagram.clicks.get(element, "").removeprefix("#")
             )
             continue
         transition = parse_transition(DIAGRAM, stated[0].strip())
@@ -1765,20 +1771,24 @@ def bundle_walk(
         ):
             chosen = transition.otherwise
         targets = [
-            edge.target for edge in diagram.leaving(state) if edge.label == chosen
+            edge.target for edge in diagram.leaving(element) if edge.label == chosen
         ]
         if len(targets) != 1:
-            return tuple(path), [*faults, f"the bundle's {state} has no edge {chosen}"]
+            return tuple(path), [
+                *faults,
+                f"the bundle's {element} has no edge {chosen}",
+            ]
         if faults:
             return tuple(path), faults
-        state = targets[0]
+        element = targets[0]
         linked = [
             target
             for text, target in fragment_links(section.text)
-            if text == state or (target in sections and sections[target].title == state)
+            if text == element
+            or (target in sections and sections[target].title == element)
         ]
         fragment = (
-            linked[0] if linked else diagram.clicks.get(state, "").removeprefix("#")
+            linked[0] if linked else diagram.clicks.get(element, "").removeprefix("#")
         )
 
 
@@ -1792,9 +1802,9 @@ def bundle_set_walk(
 
     `form` is one of `SOURCE_FORMS`. The walk reads the entry's bundle `pf`
     bundles from that form's sources,
-    and runs `pf` from them on each `↳` line a state's steps reach, as a
+    and runs `pf` from them on each `↳` line an element's steps reach, as a
     session does, so the runs are the ones a correct
-    session makes and the path is the one the bundles they write state. A
+    session makes and the path is the one the bundles they write element. A
     line leaving the pick to the agent takes two runs: the link as written,
     which lists the alternatives, then the link with the `--pick` that
     `picked` makes. Each
@@ -2274,7 +2284,7 @@ def dispatch_starts(
 ) -> tuple[tuple[str, bool, int], ...]:
     """Each sub-agent start a correct run of one form makes along a path, in order.
 
-    Each state on the path dispatches the targets its section's steps name,
+    Each element on the path dispatches the targets its section's steps name,
     and a dispatched section dispatches its own targets in turn, so the walk
     is the source's statement of which sub-agents start, in what order, and
     which of them start together. A deferred composition a step reaches,
@@ -2321,10 +2331,10 @@ def dispatch_starts(
 
     diagram = workflow.diagram_of(form)
     sections = sections_of(workflow, form)
-    for index, state in enumerate(path):
+    for index, element in enumerate(path):
         walked = list(path[: index + 1])
-        if state in diagram.sets:
-            for together, target in drawn_set(workflow, form, state, inputs):
+        if element in diagram.sets:
+            for together, target in drawn_set(workflow, form, element, inputs):
                 trace.append((target, together, 0))
                 document, _, heading = target.partition("#")
                 written = root / f"{document}.md"
@@ -2335,9 +2345,9 @@ def dispatch_starts(
                     walked,
                 )
             continue
-        if state not in sections:
+        if element not in sections:
             continue
-        section = sections[state]
+        section = sections[element]
         follow(section.body, section.path.parent, 0, walked)
     return tuple(trace)
 
@@ -2348,7 +2358,7 @@ def drawn_set(
     """The starts one fork bar of a form's diagram makes, each after the first together.
 
     Each flow is named as the section its node clicks, from the form's root.
-    Where the section of the state leading into the fork states the rows of
+    Where the section of the element leading into the fork states the rows of
     an input, the fork's one flow starts once per row `inputs` holds.
     """
     diagram = workflow.diagram_of(form)
@@ -2381,8 +2391,8 @@ def holds(condition: str, inputs: dict[str, str], trace: list[str]) -> bool:
         name, value = reads.groups()
         return inputs[name].strip() == value
     if fewer := FEWER.match(condition):
-        state, name = fewer.groups()
-        return trace.count(state) < int(inputs[name].strip())
+        element, name = fewer.groups()
+        return trace.count(element) < int(inputs[name].strip())
     raise CorpusError(f"no condition reads as {condition!r}")
 
 
@@ -2432,7 +2442,7 @@ def row_inputs(workflow: Workflow, form: str) -> set[str]:
     """The inputs a form's sets fan a target out over, in any document.
 
     A bundle-set step names its input; a fork form names it in the section of
-    the state leading into its fork.
+    the element leading into its fork.
     """
     if form not in workflow.forms:
         return set()
@@ -2448,7 +2458,7 @@ def deferral_inputs(workflow: Workflow, form: str) -> set[str]:
 
     A deferred directive under a conditional step is reached only where its
     condition holds, and an activated target's own steps decide on inputs
-    too, so each document the form holds is read, not only its states. A
+    too, so each document the form holds is read, not only its elements. A
     step deferring a pick names the input describing the work it picks for.
     """
     if form not in workflow.forms:
@@ -2470,27 +2480,31 @@ def sections_of(workflow: Workflow, form: str) -> dict[str, Section]:
 
 
 def successor(
-    workflow: Workflow, form: str, state: str, inputs: dict[str, str], trace: list[str]
+    workflow: Workflow,
+    form: str,
+    element: str,
+    inputs: dict[str, str],
+    trace: list[str],
 ) -> str | None:
-    """The state one form's section for a state says comes next, if any."""
+    """The element one form's section for an element says comes next, if any."""
     if workflow.diagram.decisions:
-        return drawn_successor(workflow, state, inputs, trace)
+        return drawn_successor(workflow, element, inputs, trace)
     diagram = workflow.diagram_of(form)
-    if state in diagram.bars:
-        onward = diagram.leaving(state)
+    if element in diagram.bars:
+        onward = diagram.leaving(element)
         return onward[0].target if len(onward) == 1 else None
-    section = sections_of(workflow, form)[state]
+    section = sections_of(workflow, form)[element]
     if section.deferred:
         raise CorpusError(
-            f"{workflow.name}: {state} defers its transition, which only the run"
+            f"{workflow.name}: {element} defers its transition, which only the run"
             " activating it states"
         )
     transition = section.transition
     if transition is None:
-        # A plain state states no transition: the diagram's one edge is its
+        # A plain element states no transition: the diagram's one edge is its
         # transition. A decision's section states the branch it takes, and a
-        # terminal state states no edge at all.
-        leaving = diagram.leaving(state)
+        # terminal element states no edge at all.
+        leaving = diagram.leaving(element)
         if TRANSITION[form] == PROSE or len(leaving) != 1:
             return None
         return leaving[0].target
@@ -2501,7 +2515,7 @@ def successor(
         chosen = transition.otherwise
     if TRANSITION[form] == PROSE:
         return chosen
-    leaving = diagram.leaving(state)
+    leaving = diagram.leaving(element)
     if TRANSITION[form] == LINKED_FORM and transition.condition is not None:
         targets = [edge.target for edge in leaving if edge.target == chosen]
         named = f"into {chosen!r}"
@@ -2509,21 +2523,23 @@ def successor(
         targets = [edge.target for edge in leaving if edge.label == chosen]
         named = f"labelled {chosen!r}"
     if len(targets) != 1:
-        raise CorpusError(f"{workflow.name}: {state} has {len(targets)} edges {named}")
+        raise CorpusError(
+            f"{workflow.name}: {element} has {len(targets)} edges {named}"
+        )
     return targets[0]
 
 
 def drawn_successor(
-    workflow: Workflow, state: str, inputs: dict[str, str], trace: list[str]
+    workflow: Workflow, element: str, inputs: dict[str, str], trace: list[str]
 ) -> str | None:
-    """The state the diagram's conditions choose out of one state.
+    """The element the diagram's conditions choose out of one element.
 
-    A state's edge goes to a decision, a decision's edges go to its conditions,
+    An element's edge goes to a decision, a decision's edges go to its conditions,
     and each condition states the criterion for its escape. The condition whose
-    criterion holds decides, and its own edge names the state reached. A state
+    criterion holds decides, and its own edge names the element reached. An element
     whose edge reaches no decision takes that edge.
     """
-    edges = workflow.diagram.leaving(state)
+    edges = workflow.diagram.leaving(element)
     if not edges:
         return None
     for edge in edges:
@@ -2536,16 +2552,16 @@ def drawn_successor(
             if holds(condition.condition or "", inputs, trace):
                 reached = workflow.diagram.leaving(escape.target)
                 return reached[0].target if reached else None
-    raise CorpusError(f"{workflow.name}: no condition out of {state} holds")
+    raise CorpusError(f"{workflow.name}: no condition out of {element} holds")
 
 
 def walk(workflow: Workflow, form: str, inputs: dict[str, str]) -> tuple[str, ...]:
     """The path one form's sections lead through for the inputs."""
     trace: list[str] = []
-    state: str | None = workflow.diagram_of(form).start
-    while state is not None:
+    element: str | None = workflow.diagram_of(form).start
+    while element is not None:
         if len(trace) == STEP_LIMIT:
-            raise CorpusError(f"{workflow.name}: no terminal state in {STEP_LIMIT}")
-        trace.append(state)
-        state = successor(workflow, form, state, inputs, trace)
+            raise CorpusError(f"{workflow.name}: no terminal element in {STEP_LIMIT}")
+        trace.append(element)
+        element = successor(workflow, form, element, inputs, trace)
     return tuple(trace)

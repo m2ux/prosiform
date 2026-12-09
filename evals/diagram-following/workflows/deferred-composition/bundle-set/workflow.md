@@ -3,7 +3,7 @@ prosiform: {}
 ---
 # Relocation
 
-The diagram is the workflow. Each state's section says what to do in that state and which transition to take out of it.
+The diagram is the workflow. Each element's section says what to do in that element and which transition to take out of it.
 
 ```mermaid
 flowchart TD
@@ -12,9 +12,9 @@ flowchart TD
     Relocate --> Settle
     Settle --> Exit((( )))
 
-    click Inventory href "states/inventory.md"
-    click Relocate href "states/relocate.md"
-    click Settle href "states/settle.md"
-    click Entry href "states/entry.md"
-    click Exit href "states/exit.md"
+    click Inventory href "elements/inventory.md"
+    click Relocate href "elements/relocate.md"
+    click Settle href "elements/settle.md"
+    click Entry href "elements/entry.md"
+    click Exit href "elements/exit.md"
 ```

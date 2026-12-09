@@ -391,7 +391,7 @@ def markdown(built: Row) -> str:
     if built["state"] == REFUSED:
         lines += [
             f"- **State:** `{REFUSED}` — every session reported an error, so the "
-            "run entered no state and its pass rates are no result.",
+            "run entered no element and its pass rates are no result.",
             f"- **Reason:** {built['reason']}",
             "- **Baseline:** not compared, since a refused run has no pass rate.",
             "",
