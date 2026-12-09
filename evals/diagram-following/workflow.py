@@ -970,7 +970,7 @@ def entry_diagram(bundle_text: str) -> str:
 
 
 def node_shape(text: str) -> tuple[str, int, str]:
-    """One node's name, the shape its brackets element, and its label.
+    """One node's name, the shape its brackets state, and its label.
 
     Round brackets are a marker, braces a diamond and square brackets a
     rectangle, which is what Mermaid draws for each.
@@ -1673,7 +1673,7 @@ def bundle_walk(
     The walk reads the bundle alone, as a session given it does: the
     bundle's diagram names each edge, its clicks name the first element's
     section, and each element is entered at the section the previous element's
-    own link names, or else at the one the diagram clicks. A link names a
+    own link names, or else at the one the diagram clicks. A link names an
     element by its text, or by the heading it links, so an element composed under
     a `↳` title, or published as a document a footnote opens, is entered
     where the link leads. Each section states its action and its transition, so what
@@ -1803,7 +1803,7 @@ def bundle_set_walk(
     bundles from that form's sources,
     and runs `pf` from them on each `↳` line an element's steps reach, as a
     session does, so the runs are the ones a correct
-    session makes and the path is the one the bundles they write element. A
+    session makes and the path is the one the bundles they write state. A
     line leaving the pick to the agent takes two runs: the link as written,
     which lists the alternatives, then the link with the `--pick` that
     `picked` makes. Each
