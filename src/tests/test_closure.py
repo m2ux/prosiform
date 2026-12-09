@@ -443,21 +443,29 @@ def test_a_link_text_opening_with_a_guillemet_states_no_operator() -> None:
 
 
 @pytest.mark.parametrize(
-    "opening", ["⫽ the reviews", "⫽⇉ the reviews", "⇉⫽ the reviews", "¬⫽ the reviews"]
+    "opening",
+    [
+        "⫽ the reviews",
+        "⫽⇉ the reviews",
+        "⇉⫽ the reviews",
+        "¬⫽ the reviews",
+        "⇉ ⫽ the reviews",
+        "⇉ ⫽the reviews",
+    ],
 )
-def test_a_text_opening_with_the_parallel_mark_states_a_retired_mark(
+def test_opening_marks_holding_the_parallel_dispatch_mark_state_a_retired_mark(
     opening: str,
 ) -> None:
     assert retired(opening)
 
 
-def test_the_parallel_mark_states_no_dispatch() -> None:
+def test_the_parallel_dispatch_mark_states_no_dispatch() -> None:
     assert not dispatched("⫽ the reviews")
     assert operators("⫽ the reviews") == ("⫽",)
     assert not retired("⇉ the reviews")
 
 
-def test_a_parallel_mark_with_no_space_after_it_is_no_operator() -> None:
+def test_a_parallel_dispatch_mark_with_no_space_after_it_is_no_operator() -> None:
     assert not retired("⫽the reviews")
     assert not retired("the ⫽ reviews")
     assert operators("⫽⇉the reviews") == ()

@@ -212,7 +212,7 @@ def test_a_text_opening_with_the_composition_mark_is_a_directive(written: str) -
         "a code span mark",
         "the deferral mark",
         "the dispatch mark",
-        "the parallel mark",
+        "the parallel dispatch mark",
         "no mark",
     ],
 )
@@ -253,7 +253,7 @@ def test_bracketed_text_the_parser_leaves_unresolved_is_no_use() -> None:
         "the deferral mark",
         "the composition mark",
         "the dispatch mark",
-        "the parallel mark",
+        "the parallel dispatch mark",
     ],
 )
 def test_a_lone_mark_is_no_directive_and_no_arrow_label(written: str) -> None:
@@ -346,7 +346,7 @@ def test_the_deferral_mark_written_against_a_dispatch_mark_is_refused(
         "a deferral and a blank",
         "a deferral",
         "a dispatch and a blank",
-        "a parallel mark",
+        "a parallel dispatch mark",
         "a dispatch mark and an entity",
         "a dispatch mark and a supplementary arrow",
     ],

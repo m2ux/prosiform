@@ -1,4 +1,4 @@
-description = "A link whose text opens with the parallel mark states no operation, so the run refuses it with a diagnostic naming the link and pointing at the dispatch mark and a Mermaid fork, and publishes no bundle."
+description = "A link whose text opens with the parallel dispatch mark states no operation, so the run refuses it with a diagnostic naming the link and pointing at the dispatch mark and a Mermaid fork, and publishes no bundle."
 
 clauses = [
   "Link classification and resource handling — Operators that combine",

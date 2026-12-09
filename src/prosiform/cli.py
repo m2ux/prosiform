@@ -331,7 +331,7 @@ COMPOSE_SELF = "W_COMPOSE_SELF"
 OPERATOR_NAMES = {
     DEFERRAL_MARK: "the deferral mark",
     DISPATCH_MARK: "the dispatch mark",
-    PARALLEL_MARK: "the parallel mark",
+    PARALLEL_MARK: "the parallel dispatch mark",
     INLINE_MARK: "the composition mark",
     FOLLOW_MARK: "the same-agent bundle mark",
 }

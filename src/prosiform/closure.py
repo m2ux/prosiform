@@ -570,8 +570,12 @@ def arrowed(label: str) -> bool:
 
 
 def retired(opening: str) -> bool:
-    """Whether recognized operators include the parallel mark, which opens none."""
-    return PARALLEL_MARK in operators(opening)
+    """Whether the opening marks include the parallel dispatch mark, which opens none.
+
+    The opening marks are the recognized operators and any run of marks
+    `gapped_marks` reads beside them.
+    """
+    return PARALLEL_MARK in "".join(operators(opening)) + gapped_marks(opening)
 
 
 def deferring_dispatch(opening: str) -> bool:

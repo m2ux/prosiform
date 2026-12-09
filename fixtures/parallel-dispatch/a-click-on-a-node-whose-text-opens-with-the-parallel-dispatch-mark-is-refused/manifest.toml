@@ -1,4 +1,4 @@
-description = "A Mermaid click on a node whose text opens with the parallel mark states no operation, as the same mark opening a link's text does, so the run refuses the click, naming it by its keyword and node, and publishes no bundle."
+description = "A Mermaid click on a node whose text opens with the parallel dispatch mark states no operation, as the same mark opening a link's text does, so the run refuses the click, naming it by its keyword and node, and publishes no bundle."
 
 clauses = [
   "Link classification and resource handling — Operators that combine",

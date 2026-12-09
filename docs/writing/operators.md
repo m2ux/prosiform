@@ -29,8 +29,8 @@ An [**operator**](../glossary.md#references) is a mark opening a link's text, fo
   A mark followed by no blank opens no operator: `[⇉Sync](a.md)`, `[⇉](a.md)` and `[↳](a.md)` are ordinary links, and the mark stays in the published text.
 - **Three marks withhold the target.**
   Through a `¬`, `→` or `⇉` link, the target adds nothing to the bundle carrying the link: no content, no dependency and no layout group membership.
-- **The parallel mark is refused.**
-  A link or diagram element whose text opens with `⫽` and a space states no operation, so the run refuses it and names the link. A diagram draws parallel work as a fork ([Dispatch](dispatch.md#parallel-work)).
+- **The parallel dispatch mark is refused.**
+  A link or diagram element whose text opens with `⫽` and a space, or with another mark and then `⫽`, states no operation, so the run refuses it and names the link. A diagram draws parallel work as a fork ([Dispatch](dispatch.md#parallel-work)).
 - **The target must be there.**
   An operator's target must exist, declare `prosiform` and carry the heading the link names.
 - **Marks are written together.**
@@ -143,7 +143,7 @@ A [brief](../glossary.md#sources), a [pick token](../glossary.md#references) or 
 | A deferral mark against the dispatch mark, as `¬⇉` | `E_UNSUPPORTED_CONSTRUCT` | Defer or dispatch |
 | The dispatch mark against the composition mark, as `⇉↳` | `E_UNSUPPORTED_CONSTRUCT` | Dispatch or compose |
 | `→` is combined with another mark | `E_UNSUPPORTED_CONSTRUCT` | Keep one |
-| A link or diagram element opens with the parallel mark `⫽`, alone or beside another | `E_UNSUPPORTED_CONSTRUCT` | Write `⇉`, and draw parallel work as a Mermaid fork |
+| A link or diagram element opens with the parallel dispatch mark `⫽`, alone or beside another | `E_UNSUPPORTED_CONSTRUCT` | Write `⇉`, and draw parallel work as a Mermaid fork |
 | A link's label is exactly one arrow, as `[→](…)` | `E_UNSUPPORTED_CONSTRUCT` | Write `↳`, a space and the link's text |
 | A `¬`, `→` or `⇉` link or image names a remote address, a resource or a document declaring nothing | `E_UNSUPPORTED_CONSTRUCT` | Declare `prosiform` in the target, or remove the mark |
 | An operator names a document that does not exist, or a heading its document lacks | `E_TARGET_NOT_FOUND` | Name an existing document and heading |
@@ -155,7 +155,7 @@ A [brief](../glossary.md#sources), a [pick token](../glossary.md#references) or 
 The design's [Link classification and resource handling](../design.md#link-classification-and-resource-handling) and [Section composition](../design.md#section-composition) state these rules, held by these [fixtures](../../fixtures/README.md):
 [a-deferral-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/deferral/a-deferral-mark-with-no-space-after-it-opens-an-ordinary-link),
 [a-dispatch-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/dispatch/a-dispatch-mark-with-no-space-after-it-opens-an-ordinary-link),
-[a-parallel-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/parallel-dispatch/a-parallel-mark-with-no-space-after-it-opens-an-ordinary-link),
+[a-parallel-dispatch-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/parallel-dispatch/a-parallel-dispatch-mark-with-no-space-after-it-opens-an-ordinary-link),
 [a-mark-with-no-space-after-it-is-text-beside-one](../../fixtures/dispatch/a-mark-with-no-space-after-it-is-text-beside-one),
 [operator-marks-are-no-directive-label](../../fixtures/composition/operator-marks-are-no-directive-label),
 [the-composition-mark-written-against-the-deferral-mark-is-a-deferred-directive](../../fixtures/composition/the-composition-mark-written-against-the-deferral-mark-is-a-deferred-directive),
@@ -164,8 +164,9 @@ The design's [Link classification and resource handling](../design.md#link-class
 [a-blank-between-the-deferral-mark-and-the-composition-mark-is-refused](../../fixtures/composition/a-blank-between-the-deferral-mark-and-the-composition-mark-is-refused),
 [a-deferred-dispatch-is-refused](../../fixtures/dispatch/a-deferred-dispatch-is-refused),
 [a-dispatch-mark-written-against-the-composition-mark-is-refused](../../fixtures/composition/a-dispatch-mark-written-against-the-composition-mark-is-refused),
-[a-link-opening-with-the-parallel-mark-is-refused](../../fixtures/parallel-dispatch/a-link-opening-with-the-parallel-mark-is-refused),
-[a-click-on-a-node-whose-text-opens-with-the-parallel-mark-is-refused](../../fixtures/parallel-dispatch/a-click-on-a-node-whose-text-opens-with-the-parallel-mark-is-refused),
+[a-link-opening-with-the-parallel-dispatch-mark-is-refused](../../fixtures/parallel-dispatch/a-link-opening-with-the-parallel-dispatch-mark-is-refused),
+[a-parallel-dispatch-mark-after-another-mark-and-a-blank-is-refused](../../fixtures/parallel-dispatch/a-parallel-dispatch-mark-after-another-mark-and-a-blank-is-refused),
+[a-click-on-a-node-whose-text-opens-with-the-parallel-dispatch-mark-is-refused](../../fixtures/parallel-dispatch/a-click-on-a-node-whose-text-opens-with-the-parallel-dispatch-mark-is-refused),
 [an-arrow-label-is-refused](../../fixtures/composition/an-arrow-label-is-refused),
 [a-deferred-arrow-label-is-refused](../../fixtures/composition/a-deferred-arrow-label-is-refused),
 [a-supplementary-arrow-label-is-refused](../../fixtures/composition/a-supplementary-arrow-label-is-refused),

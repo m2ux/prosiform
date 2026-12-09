@@ -44,7 +44,7 @@ A family is a directory of fixtures sharing a subject. The design clauses each f
 | [`mock/`](mock/) | A `subst` pair redirecting a reference, and its warnings. |
 | [`normalization/`](normalization/) | The resolution sequence for a reference's spelling. |
 | [`ownership/`](ownership/) | Self and ancestor references after consolidation. |
-| [`parallel-dispatch/`](parallel-dispatch/) | The parallel mark, which opens no operator and is refused. |
+| [`parallel-dispatch/`](parallel-dispatch/) | The parallel dispatch mark, which opens no operator and is refused. |
 | [`parser-limit/`](parser-limit/) | Parser viability gates: a reference lookup the parser suppresses or declines. |
 | [`profile/`](profile/) | The Markdown profile: suffixes, encoding, HTML and unsupported constructs. |
 | [`prosiform/`](prosiform/) | The run-pf line every bundle opens with, and the protocol paragraphs no bundle carries. |
