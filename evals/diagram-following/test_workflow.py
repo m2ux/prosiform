@@ -2220,9 +2220,7 @@ def test_a_fork_whose_flows_disagree_with_the_rows_before_it_is_a_fault(
     workflow = broken(tmp_path, name, f"{FORK_FORM}/{path}", old, new)
     [scenario, *_] = workflow.scenarios
     with pytest.raises(CorpusError, match=re.escape(fault)):
-        dispatch_walk(
-            workflow, FORK_FORM, scenario.path_of(FORK_FORM), scenario.inputs
-        )
+        dispatch_walk(workflow, FORK_FORM, scenario.path_of(FORK_FORM), scenario.inputs)
 
 
 def test_the_dispatch_brief_forms_differ_only_in_the_brief() -> None:
@@ -3179,9 +3177,7 @@ def produced(workflow: Workflow, scenario: Scenario, root: Path) -> set[Failure]
         if len(stated) > 1:
             found.add(departing(path, commands=tuple(reversed(stated))))
         shell = next(form for form in SHELL_FORMS if form in workflow.forms)
-        found.add(
-            departing(path, commands=tuple(stated), reads=(ENTRY,), form=shell)
-        )
+        found.add(departing(path, commands=tuple(stated), reads=(ENTRY,), form=shell))
     for dispatch in scenario.trace:
         if dispatch.action is not None:
             found.add(departing(path, withholds=dispatch.action[0]))

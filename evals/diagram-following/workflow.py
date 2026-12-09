@@ -1987,8 +1987,9 @@ def drawn_steps(
     holds its instruction. A fork's flows start as one set, or its one flow
     once per row of the input `fanned_over` reads from the nodes feeding it.
     Each step is that its targets form a set, its targets as name, document
-    and heading, and the input it fans out over, or nothing. `directory` and `body` are the
-    document drawing the chart, from which its links resolve. A chart writing
+    and heading, and the input it fans out over, or nothing. `directory` and
+    `body` are the document drawing the chart, from which its links resolve.
+    A chart writing
     `⫽`, a word its protocol states, a label stating more than a name, or a
     node linking nothing is a fault.
     """

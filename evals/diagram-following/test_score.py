@@ -1771,11 +1771,13 @@ def test_each_agent_pick_scenario_passes_by_either_path_and_names_it(
     assert (read.failure, read.picks) == (Failure.READ_SOURCE, (path,))
 
 
-@pytest.mark.parametrize(("reads", "failure"), [([], None), (["./parallel.md"], Failure.READ_SOURCE)])
+@pytest.mark.parametrize(
+    ("reads", "failure"), [([], None), (["./parallel.md"], Failure.READ_SOURCE)]
+)
 def test_a_fork_session_is_held_to_its_own_forms_sources(
     tmp_path: Path, reads: list[str], failure: Failure | None
 ) -> None:
-    """A fork session reading `parallel.md`, which only its form holds, reads a source."""
+    """A fork session reading `parallel.md`, only its form's, reads a source."""
     workflow = CORPUS["dispatch-set"]
     item = scenario("dispatch-set", "parallel-set")
     held = workspace(tmp_path, workflow, list(item.path_of(FORK_FORM)))

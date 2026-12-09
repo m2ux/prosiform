@@ -493,7 +493,11 @@ def main() -> int:
     item = scenario_of(workflow, inputs)
     if named := os.environ.get("STUB_AGENT_SCENARIO"):
         item = next(entry for entry in workflow.scenarios if entry.name == named)
-    path = item.path_of(form_of(workspace)) if item else walk(workflow, workflow.forms[0], inputs)
+    path = (
+        item.path_of(form_of(workspace))
+        if item
+        else walk(workflow, workflow.forms[0], inputs)
+    )
     if stop := os.environ.get("STUB_AGENT_STOP"):
         path = path[: int(stop)]
     (workspace / ACTIONS).mkdir()
