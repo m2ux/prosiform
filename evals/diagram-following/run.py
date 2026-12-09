@@ -113,6 +113,7 @@ when it reports none.
 import argparse
 import json
 import os
+import re
 import shlex
 import shutil
 import signal
@@ -168,6 +169,7 @@ from workflow import (
     Scenario,
     StatedRun,
     Workflow,
+    authored,
     baseline_workflows,
     bundle_reference,
     bundled,
@@ -365,6 +367,11 @@ def options(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="the directory holding the eval's configuration and workspaces",
     )
     parser.add_argument("--run-id", help="the results directory's name")
+    parser.add_argument(
+        "--bundles-only",
+        action="store_true",
+        help="give a source form's session its bundle set alone, no sources",
+    )
     return parser.parse_args(argv)
 
 
@@ -459,6 +466,7 @@ def prepare(
     form: str,
     sets: dict[tuple[str, str], dict[str, bytes]],
     skill_home: Path = Path(SKILL_HOME),
+    bundles_only: bool = False,
 ) -> None:
     """Lay out a workspace with one form's material, a scenario's inputs and answers.
 
@@ -468,12 +476,14 @@ def prepare(
     A workspace of one of `SOURCE_SETS` is what a `pf` run over the form's
     sources leaves: the sources as they stand, as `SOURCE_FORMS` states, and
     the bundle set in the folder `pf` writes it to, with the build available
-    on the session path. A bootstrap skill is placed
+    on the session path. With `bundles_only` it holds the bundle set alone,
+    its sources kept out of the workspace. A bootstrap skill is placed
     where the run's harness discovers one, and the session's workspace is the
     root it walks up from.
     """
     if form in SOURCE_SETS:
-        shutil.copytree(workflow.form(FORMS[form]), workspace, dirs_exist_ok=True)
+        if not bundles_only:
+            shutil.copytree(workflow.form(FORMS[form]), workspace, dirs_exist_ok=True)
         folder = workspace / workflow.entry_bundle.parts[0]
         for name, content in sets[(workflow.name, form)].items():
             written = folder / name
@@ -634,13 +644,20 @@ def start(
     env: dict[str, str],
     timeout: float,
     harness: Harness,
+    bundles_only: bool = False,
 ) -> int | None:
     """Run one session in a fresh workspace, record it, and return its tokens."""
     records.mkdir(parents=True)
     workspace.mkdir(parents=True)
     try:
         prepare(
-            workspace, workflow, scenario, session.form, sets, Path(harness.skill_home)
+            workspace,
+            workflow,
+            scenario,
+            session.form,
+            sets,
+            Path(harness.skill_home),
+            bundles_only,
         )
         began = time.monotonic()
         with (records / TRANSCRIPT).open("wb") as transcript:
@@ -686,6 +703,30 @@ def start(
     }
     (records / SESSION).write_text(json.dumps(record, indent=2) + "\n")
     return tokens
+
+
+COMPOSING = re.compile(r"\[¬?↳ ")
+"""A link composing a target from the sources: a `↳` line or a deferred one."""
+
+
+def needs_sources(corpus: list[Workflow], forms: list[str]) -> list[str]:
+    """Each workflow and source form whose session bundles from its sources.
+
+    A `↳` line, deferred or not, names its target from the sources a bundle
+    was bundled from, so a session given its bundle set alone could not run
+    `pf` on one.
+    """
+    return [
+        f"{workflow.name}/{form}"
+        for workflow in corpus
+        for form in forms
+        if form in SOURCE_SETS
+        and FORMS[form] in workflow.forms
+        and any(
+            COMPOSING.search(authored(path))
+            for path in workflow.form(FORMS[form]).rglob("*.md")
+        )
+    ]
 
 
 def entry_named(workflow: Workflow, form: str) -> str:
@@ -811,6 +852,10 @@ def run(arguments: argparse.Namespace) -> dict[str, object]:
         raise CorpusError(
             f"unknown form {', '.join(unknown)}; the forms are {', '.join(FORMS)}"
         )
+    if arguments.bundles_only and (sourced := needs_sources(corpus, forms)):
+        raise CorpusError(
+            f"--bundles-only leaves out the sources {', '.join(sourced)} bundle from"
+        )
     by_name = {workflow.name: workflow for workflow in corpus}
     sets = {
         (workflow.name, form): bundles_of(workflow, form)
@@ -884,6 +929,7 @@ def run(arguments: argparse.Namespace) -> dict[str, object]:
                 env,
                 arguments.session_timeout_seconds,
                 harness,
+                arguments.bundles_only,
             )
         finally:
             ledger.settle(tokens)

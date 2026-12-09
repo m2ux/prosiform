@@ -371,6 +371,7 @@ A run id requires fresh results and workspaces. An existing `results/<run-id>` o
 | `--agent-command` | the harness's own command | The agent's command line, overriding the harness. |
 | `--results` | `results/` beside this file | Where runs are recorded. |
 | `--run-id` | the start time, as `YYYYMMDDTHHMMSSZ` | The run's directory name. |
+| `--bundles-only` | off | A `bundle-set`, `briefed` or `fork` session's workspace holds the folder `pf` wrote, its inputs and its answers, and none of the form's sources. A workflow whose sources hold a `↳` line, deferred or not, is refused, since running `pf` on one needs the sources it names. |
 
 For example, one model over one workflow:
 

@@ -336,6 +336,37 @@ def test_the_readme_states_every_form_the_runner_offers_and_its_default() -> Non
     assert options(["--budget-tokens", "1"]).forms == ",".join(DEFAULT_FORMS)
 
 
+def test_a_bundles_only_session_receives_its_bundle_set_and_no_source(
+    tmp_path: Path, log: Path
+) -> None:
+    """#978: `--bundles-only` gives a source form's session its bundle set alone.
+
+    Its sources stay out of the workspace, which holds the folder `pf` wrote
+    and the scenario's inputs; a workflow whose bundles name sources to bundle
+    from is refused.
+    """
+    eval_run(
+        tmp_path,
+        *("--workflows", "dispatch-per-value", "--forms", "fork"),
+        *("--repetitions", "1", "--budget-tokens", "250", "--bundles-only"),
+    )
+    [entry] = seen(log)
+    held = set(entry["files"])
+    assert {
+        "workflow.bundles/workflow.bundle.md",
+        "workflow.bundles/classify__finding.bundle.md",
+        "inputs/rows.txt",
+    } <= held
+    assert all(name.startswith(("workflow.bundles/", "inputs/")) for name in held), held
+    with pytest.raises(CorpusError, match="--bundles-only leaves out the sources"):
+        eval_run(
+            tmp_path,
+            *("--workflows", "agent-pick", "--forms", "bundle-set"),
+            *("--repetitions", "1", "--budget-tokens", "1000", "--bundles-only"),
+            *("--run-id", "refused"),
+        )
+
+
 def test_a_bundle_set_session_receives_its_sources_the_bundle_set_and_the_build(
     tmp_path: Path, log: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
