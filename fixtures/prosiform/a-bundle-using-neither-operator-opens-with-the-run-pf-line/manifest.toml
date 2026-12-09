@@ -1,4 +1,4 @@
-description = "A bundle whose links carry no dispatch operator and no parallel dispatch mark opens with the run-pf line, ahead of its own first section."
+description = "A bundle whose links carry no dispatch operator opens with the run-pf line, ahead of its own first section."
 
 clauses = [
   "Link classification and resource handling — The run-pf line",

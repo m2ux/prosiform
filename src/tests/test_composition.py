@@ -212,7 +212,7 @@ def test_a_text_opening_with_the_composition_mark_is_a_directive(written: str) -
         "a code span mark",
         "the deferral mark",
         "the dispatch mark",
-        "the parallel mark",
+        "the parallel dispatch mark",
         "no mark",
     ],
 )
@@ -253,7 +253,7 @@ def test_bracketed_text_the_parser_leaves_unresolved_is_no_use() -> None:
         "the deferral mark",
         "the composition mark",
         "the dispatch mark",
-        "the parallel mark",
+        "the parallel dispatch mark",
     ],
 )
 def test_a_lone_mark_is_no_directive_and_no_arrow_label(written: str) -> None:
@@ -306,8 +306,8 @@ def test_a_deferral_mark_beside_no_text_is_no_directive(written: str) -> None:
 
 @pytest.mark.parametrize(
     "written",
-    ["[⇉↳ Inputs](a.md#out)", "[⫽↳ Inputs](a.md#out)", "[¬⇉↳ Inputs](a.md#out)"],
-    ids=["a dispatch mark", "a parallel mark", "a deferred dispatch mark"],
+    ["[⇉↳ Inputs](a.md#out)", "[¬⇉↳ Inputs](a.md#out)"],
+    ids=["a dispatch mark", "a deferred dispatch mark"],
 )
 def test_a_dispatch_mark_written_against_the_composition_mark_is_refused(
     written: str,
@@ -320,8 +320,8 @@ def test_a_dispatch_mark_written_against_the_composition_mark_is_refused(
 
 @pytest.mark.parametrize(
     "written",
-    ["[¬⇉ the rules](a.md#out)", "[¬⫽ the rules](a.md#out)"],
-    ids=["a dispatch", "a parallel dispatch"],
+    ["[¬⇉ the rules](a.md#out)"],
+    ids=["a dispatch"],
 )
 def test_the_deferral_mark_written_against_a_dispatch_mark_is_refused(
     written: str,
@@ -346,7 +346,7 @@ def test_the_deferral_mark_written_against_a_dispatch_mark_is_refused(
         "a deferral and a blank",
         "a deferral",
         "a dispatch and a blank",
-        "a parallel mark",
+        "a parallel dispatch mark",
         "a dispatch mark and an entity",
         "a dispatch mark and a supplementary arrow",
     ],

@@ -6,8 +6,8 @@
 
 [[scenario]]
 name = "set-beside-a-dispatch"
-path = ["Entry", "Prepare", "Deliver", "Exit"]
-paths = { fork = ["Entry", "Prepare", "Fork", "Join", "Deliver", "Exit"] }
+path = ["Entry", "Prepare", "Fork", "Join", "Deliver", "Exit"]
+paths = { authored = ["Entry", "Prepare", "Deliver", "Exit"] }
 inputs = {}
 
 [[scenario.trace]]

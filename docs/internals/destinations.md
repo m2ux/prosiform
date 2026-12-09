@@ -22,7 +22,7 @@ The bundle adds no HTML elements and no identifiers to mark a destination: a ren
 
 Headings are walked in bundle order, and each takes its slug. A heading whose slug an earlier heading carries takes the slug and an [**ordinal**](../glossary.md#addressing), whatever its heading level. Ordinals count from one and pass over any already in use.
 
-The walk covers every heading the bundle emits: the [`§ Instructions` heading](../running/bundles.md#the-bundles-opening), file headings, a merged layout group's headings, structural ancestors, selected source headings, headings inside a retained container, dispatch-set sub-sections, and composition's destination sections and contribution headings.
+The walk covers every heading the bundle emits: the [`§ Instructions` heading](../running/bundles.md#the-bundles-opening), file headings, a merged layout group's headings, structural ancestors, selected source headings, headings inside a retained container, lifted-brief and pick sub-sections, and composition's destination sections and contribution headings.
 
 The opening heading is the first of the walk, so it takes the destination `#§-instructions` in every bundle, and the run-pf line beneath it is a paragraph the walk passes over. A link to a source heading reading `Instructions` is rewritten to `#instructions`. A link to one reading `§ Instructions`, the second to carry that slug, is rewritten to `#§-instructions-1`.
 

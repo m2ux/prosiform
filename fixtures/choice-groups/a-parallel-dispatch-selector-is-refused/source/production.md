@@ -1,6 +1,0 @@
----
-prosiform: {}
----
-# Profile
-
-Production profile.

@@ -23,13 +23,14 @@ An [**operator**](../glossary.md#references) is a mark opening a link's text, fo
 | `¬` | [**deferral**](../glossary.md#references) | Leaves the target out, to be bundled by a run of its own | The text without the mark, pointing at the target's source file |
 | `→` | [**same-agent bundle link**](../glossary.md#references) | Bundles the target on its own in the same run folder | An ordinary link to the generated bundle, which the current agent opens and reads |
 | `⇉` | [**dispatch**](../glossary.md#references) | Bundles the target on its own, as a further bundle in the same run folder | The link with its mark, where it was written, pointing at that bundle's file |
-| `⫽` | [**parallel dispatch**](../glossary.md#references) | Bundles the target on its own, beside the other `⫽` targets of its section | The text without the mark, pointing at a sub-section listing those bundles |
 | `↳` | [**composition**](../glossary.md#references) | Places the target's section beneath the section writing the link, as [Composition](composition.md) states | The text without the mark, pointing at the heading placed for it |
 
 - **A mark needs its space.**
   A mark followed by no blank opens no operator: `[⇉Sync](a.md)`, `[⇉](a.md)` and `[↳](a.md)` are ordinary links, and the mark stays in the published text.
-- **Four marks withhold the target.**
-  Through a `¬`, `→`, `⇉` or `⫽` link, the target adds nothing to the bundle carrying the link: no content, no dependency and no layout group membership.
+- **Three marks withhold the target.**
+  Through a `¬`, `→` or `⇉` link, the target adds nothing to the bundle carrying the link: no content, no dependency and no layout group membership.
+- **The parallel dispatch mark is refused.**
+  A link or diagram element whose text opens with `⫽` and a space, or with another mark and then `⫽`, states no operation, so the run refuses it and names the link. A diagram draws parallel work as a fork ([Dispatch](dispatch.md#parallel-work)).
 - **The target must be there.**
   An operator's target must exist, declare `prosiform` and carry the heading the link names.
 - **Marks are written together.**
@@ -45,7 +46,7 @@ flowchart TD
   Second -- "yes, as ¬ ⇉ or ¬ ↳:<br/>symbols are written together" --> Refused["refused"]
   Second -- no --> Combined{"the marks written<br/>together"}
   Combined -- "any other combination" --> Refused
-  Combined -- "¬, →, ⇉, ⫽, ↳ or ¬↳" --> Target{"names a Markdown document<br/>or section that declares?"}
+  Combined -- "¬, →, ⇉, ↳ or ¬↳" --> Target{"names a Markdown document<br/>or section that declares?"}
   Target -- no --> Refused
   Target -- yes --> Operator["an operator: withheld from this bundle,<br/>bundled as the mark states"]
 ```
@@ -59,7 +60,7 @@ flowchart TD
 - `[¬↳ Outputs](call.md#outputs)`, the one pair, is a deferred composition, published as `[Outputs](#…)`. A later run places the section ([Composition](composition.md#deferred-directives)).
 - Every other combination is refused. A blank between two marks is also refused.
 - The run refuses a mark written in a link's title ([Presets](presets.md#title-grammar)).
-- A `¬`, `→`, `⇉` or `⫽` mark names a link to a Markdown document or section that declares `prosiform`, and a `↳` mark what [Composition](composition.md#the-target) states.
+- A `¬`, `→` or `⇉` mark names a link to a Markdown document or section that declares `prosiform`, and a `↳` mark what [Composition](composition.md#the-target) states.
 - A diagram link's marks open the text of the element the link is drawn on ([Diagram Links](diagram-links.md#operators-and-titles)).
 
 ### Arrow labels
@@ -72,7 +73,7 @@ A label opening with no operator can be an ordinary link: a footnote mark, a sup
 
 ### What each mark publishes
 
-One source writes each of the five marks:
+One source writes each of the four marks:
 
 ```markdown
 …
@@ -87,11 +88,9 @@ Read what the call takes [↳ Inputs](call.md#inputs).
 Open the [→ review procedure](review.md#procedure).
 
 Hand on [⇉ the audit](audit.md).
-
-Run [⫽ the code check](checks.md#code) beside [⫽ the test check](checks.md#tests).
 ```
 
-`pf -o out guide.md` writes five bundles into `out/guide.bundles/`, and none carries `notes.md`. The entry's bundle, `guide.bundle.md`, holds:
+`pf -o out guide.md` writes three bundles into `out/guide.bundles/`, and none carries `notes.md`. The entry's bundle, `guide.bundle.md`, holds:
 
 ```markdown
 …
@@ -112,13 +111,6 @@ The address of the page.
 Open the [review procedure](review__procedure.bundle.md).
 
 Hand on [⇉ the audit](audit.bundle.md).
-
-Run [the code check](#⫽-dispatch-set) beside [the test check](#⫽-dispatch-set).
-
-### ⫽ Dispatch Set
-
-[⇉ the code check](checks__code.bundle.md)
-[⇉ the test check](checks__tests.bundle.md)
 …
 ```
 
@@ -139,8 +131,6 @@ sequenceDiagram
 
 *Figure 2. A Deferral's Second Run.*
 
-- The `⫽` links in one section's own content are its [**set**](../glossary.md#references). Where they name two or more distinct targets, each points at the section's `⫽ Dispatch Set` sub-section ([Dispatch](dispatch.md#dispatch-sets)). Each link of a set of one is published as a `⇉` link to the target's bundle file.
-
 - A same-agent bundle link points at its generated bundle file even when another reference carries the target into the main bundle. Each distinct document, fragment and effective preset selection has one generated bundle.
 
 A [brief](../glossary.md#sources), a [pick token](../glossary.md#references) or a [capability level](../glossary.md#sources) changes where a `⇉` link points or what follows it ([Briefs](briefs.md), [Choices](choices.md#a-picking-dispatch), [Models](models.md#where-the-model-is-published)).
@@ -150,11 +140,12 @@ A [brief](../glossary.md#sources), a [pick token](../glossary.md#references) or 
 | Situation | Code | What to change |
 | --- | --- | --- |
 | A blank stands between two marks, as `[¬ ⇉ …]` or `[¬ ↳ …]` | `E_UNSUPPORTED_CONSTRUCT` | Write them together, or keep one |
-| A deferral mark against a dispatch mark, as `¬⇉` or `¬⫽` | `E_UNSUPPORTED_CONSTRUCT` | Defer or dispatch |
-| A dispatch mark against the composition mark, as `⇉↳` or `⫽↳` | `E_UNSUPPORTED_CONSTRUCT` | Dispatch or compose |
-| Two dispatch marks open one link, as `⇉⫽`, or `→` is combined with another mark | `E_UNSUPPORTED_CONSTRUCT` | Keep one |
+| A deferral mark against the dispatch mark, as `¬⇉` | `E_UNSUPPORTED_CONSTRUCT` | Defer or dispatch |
+| The dispatch mark against the composition mark, as `⇉↳` | `E_UNSUPPORTED_CONSTRUCT` | Dispatch or compose |
+| `→` is combined with another mark | `E_UNSUPPORTED_CONSTRUCT` | Keep one |
+| A link or diagram element's opening marks hold the parallel dispatch mark `⫽`, alone, beside another, or after another mark and a blank | `E_UNSUPPORTED_CONSTRUCT` | Open the link's text with `⇉` alone, and draw parallel work as a Mermaid fork |
 | A link's label is exactly one arrow, as `[→](…)` | `E_UNSUPPORTED_CONSTRUCT` | Write `↳`, a space and the link's text |
-| A `¬`, `→`, `⇉` or `⫽` link or image names a remote address, a resource or a document declaring nothing | `E_UNSUPPORTED_CONSTRUCT` | Declare `prosiform` in the target, or remove the mark |
+| A `¬`, `→` or `⇉` link or image names a remote address, a resource or a document declaring nothing | `E_UNSUPPORTED_CONSTRUCT` | Declare `prosiform` in the target, or remove the mark |
 | An operator names a document that does not exist, or a heading its document lacks | `E_TARGET_NOT_FOUND` | Name an existing document and heading |
 
 ## Contract
@@ -164,7 +155,7 @@ A [brief](../glossary.md#sources), a [pick token](../glossary.md#references) or 
 The design's [Link classification and resource handling](../design.md#link-classification-and-resource-handling) and [Section composition](../design.md#section-composition) state these rules, held by these [fixtures](../../fixtures/README.md):
 [a-deferral-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/deferral/a-deferral-mark-with-no-space-after-it-opens-an-ordinary-link),
 [a-dispatch-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/dispatch/a-dispatch-mark-with-no-space-after-it-opens-an-ordinary-link),
-[a-parallel-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/parallel-dispatch/a-parallel-mark-with-no-space-after-it-opens-an-ordinary-link),
+[a-parallel-dispatch-mark-with-no-space-after-it-opens-an-ordinary-link](../../fixtures/parallel-dispatch/a-parallel-dispatch-mark-with-no-space-after-it-opens-an-ordinary-link),
 [a-mark-with-no-space-after-it-is-text-beside-one](../../fixtures/dispatch/a-mark-with-no-space-after-it-is-text-beside-one),
 [operator-marks-are-no-directive-label](../../fixtures/composition/operator-marks-are-no-directive-label),
 [the-composition-mark-written-against-the-deferral-mark-is-a-deferred-directive](../../fixtures/composition/the-composition-mark-written-against-the-deferral-mark-is-a-deferred-directive),
@@ -172,11 +163,7 @@ The design's [Link classification and resource handling](../design.md#link-class
 [a-blank-between-the-marks-of-a-compound-operator](../../fixtures/dispatch/a-blank-between-the-marks-of-a-compound-operator),
 [a-blank-between-the-deferral-mark-and-the-composition-mark-is-refused](../../fixtures/composition/a-blank-between-the-deferral-mark-and-the-composition-mark-is-refused),
 [a-deferred-dispatch-is-refused](../../fixtures/dispatch/a-deferred-dispatch-is-refused),
-[a-deferred-parallel-dispatch-is-refused](../../fixtures/parallel-dispatch/a-deferred-parallel-dispatch-is-refused),
 [a-dispatch-mark-written-against-the-composition-mark-is-refused](../../fixtures/composition/a-dispatch-mark-written-against-the-composition-mark-is-refused),
-[a-parallel-mark-written-against-the-composition-mark-is-refused](../../fixtures/composition/a-parallel-mark-written-against-the-composition-mark-is-refused),
-[a-link-carrying-two-dispatch-marks](../../fixtures/dispatch/a-link-carrying-two-dispatch-marks),
-[a-link-carrying-the-parallel-mark-and-the-dispatch-operator](../../fixtures/parallel-dispatch/a-link-carrying-the-parallel-mark-and-the-dispatch-operator),
 [an-arrow-label-is-refused](../../fixtures/composition/an-arrow-label-is-refused),
 [a-deferred-arrow-label-is-refused](../../fixtures/composition/a-deferred-arrow-label-is-refused),
 [a-supplementary-arrow-label-is-refused](../../fixtures/composition/a-supplementary-arrow-label-is-refused),
@@ -185,8 +172,14 @@ The design's [Link classification and resource handling](../design.md#link-class
 [a-blank-between-the-dispatch-mark-and-an-arrow-label-is-refused](../../fixtures/composition/a-blank-between-the-dispatch-mark-and-an-arrow-label-is-refused),
 and [a-dispatch-mark-written-against-an-arrow-label-is-refused](../../fixtures/composition/a-dispatch-mark-written-against-an-arrow-label-is-refused).
 
-Other fixtures are [a-parallel-mark-written-against-an-arrow-label-is-refused](../../fixtures/composition/a-parallel-mark-written-against-an-arrow-label-is-refused),
-[non-arrow-labels-are-ordinary-links](../../fixtures/composition/non-arrow-labels-are-ordinary-links),
+The refusals of the parallel dispatch mark are held by
+[a-link-opening-with-the-parallel-dispatch-mark-is-refused](../../fixtures/parallel-dispatch/a-link-opening-with-the-parallel-dispatch-mark-is-refused),
+[a-parallel-dispatch-mark-after-another-mark-and-a-blank-is-refused](../../fixtures/parallel-dispatch/a-parallel-dispatch-mark-after-another-mark-and-a-blank-is-refused),
+[a-click-on-a-node-whose-text-opens-with-the-parallel-dispatch-mark-is-refused](../../fixtures/parallel-dispatch/a-click-on-a-node-whose-text-opens-with-the-parallel-dispatch-mark-is-refused),
+[a-class-label-opening-with-the-parallel-dispatch-mark-is-refused](../../fixtures/parallel-dispatch/a-class-label-opening-with-the-parallel-dispatch-mark-is-refused),
+and [a-deferral-mark-against-the-parallel-dispatch-mark-is-refused](../../fixtures/parallel-dispatch/a-deferral-mark-against-the-parallel-dispatch-mark-is-refused).
+
+Other fixtures are [non-arrow-labels-are-ordinary-links](../../fixtures/composition/non-arrow-labels-are-ordinary-links),
 [ascii-and-spaced-labels-are-ordinary-links](../../fixtures/composition/ascii-and-spaced-labels-are-ordinary-links),
 [formatted-labels-are-ordinary-links](../../fixtures/composition/formatted-labels-are-ordinary-links),
 [multi-scalar-labels-are-ordinary-links](../../fixtures/composition/multi-scalar-labels-are-ordinary-links),
@@ -197,7 +190,6 @@ Other fixtures are [a-parallel-mark-written-against-an-arrow-label-is-refused](.
 [a-dispatched-link-naming-a-remote-address](../../fixtures/dispatch/a-dispatched-link-naming-a-remote-address),
 [a-dispatched-link-naming-a-resource](../../fixtures/dispatch/a-dispatched-link-naming-a-resource),
 [a-dispatched-image](../../fixtures/dispatch/a-dispatched-image),
-[a-parallel-link-naming-a-remote-address](../../fixtures/parallel-dispatch/a-parallel-link-naming-a-remote-address),
 [operators-keep-the-absent-target-refusal](../../fixtures/inclusion/operators-keep-the-absent-target-refusal),
 [a-deferred-reference-naming-no-document](../../fixtures/deferral/a-deferred-reference-naming-no-document),
 [a-deferred-reference-naming-no-heading](../../fixtures/deferral/a-deferred-reference-naming-no-heading),
@@ -208,9 +200,7 @@ Other fixtures are [a-parallel-mark-written-against-an-arrow-label-is-refused](.
 [a-deferred-fragment-of-its-own-document](../../fixtures/deferral/a-deferred-fragment-of-its-own-document),
 [a-deferral-stands-where-another-reference-carried-its-target](../../fixtures/deferral/a-deferral-stands-where-another-reference-carried-its-target),
 [a-dispatched-target-is-a-bundle-of-its-own](../../fixtures/dispatch/a-dispatched-target-is-a-bundle-of-its-own),
-[a-dispatch-link-keeps-its-text-and-one-blank-after-its-mark](../../fixtures/dispatch/a-dispatch-link-keeps-its-text-and-one-blank-after-its-mark),
-[a-set-in-one-section](../../fixtures/parallel-dispatch/a-set-in-one-section),
-and [a-set-of-one-target-publishes-as-an-inline-dispatch](../../fixtures/parallel-dispatch/a-set-of-one-target-publishes-as-an-inline-dispatch).
+and [a-dispatch-link-keeps-its-text-and-one-blank-after-its-mark](../../fixtures/dispatch/a-dispatch-link-keeps-its-text-and-one-blank-after-its-mark).
 
 ## Next
 

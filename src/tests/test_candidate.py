@@ -34,9 +34,9 @@ from prosiform.candidate import (
     UNSAFE_BUNDLE_BOUNDARY,
     Invalid,
     Unsafe,
+    dispatch_sections,
     dispatches,
     one_member,
-    parallel_sets,
     positions,
     validate,
 )
@@ -49,12 +49,11 @@ from prosiform.closure import BundleSelection, Reference, bundle_selection
 from prosiform.composition import contributions
 from prosiform.grouping import merged, prepared
 from prosiform.limits import NESTING, in_force
-from prosiform.marks import DISPATCH_MARK, PARALLEL_MARK
-from prosiform.metadata import Conversion
+from prosiform.marks import DISPATCH_MARK
 from prosiform.profile import REFERENCES, parse
 from prosiform.provenance import (
+    BRIEF_SECTION,
     FILENAME_WRAPPER,
-    PARALLEL_SECTION,
     Ancestor,
     Carried,
     Contributing,
@@ -932,25 +931,24 @@ def test_a_link_inside_image_alternative_content_the_bundle_altered_fails() -> N
 
 
 def pointing(destination: str) -> None:
-    """Hold one dispatched link's destination to a bundle file or a set's section."""
+    """Hold one dispatched link's destination to a bundle file or its brief."""
     headings = (
         Generated("Guide", 1, FILENAME_WRAPPER),
-        Generated("In parallel", 2, PARALLEL_SECTION),
+        Generated("Plan", 2, BRIEF_SECTION),
     )
     record = Record("guide.md", None, headings, ())
     reached = {
         fragment: (record, heading)
-        for fragment, heading in zip(["guide", "in-parallel"], headings, strict=True)
+        for fragment, heading in zip(["guide", "plan"], headings, strict=True)
     }
     dispatches(
         reached,
         {
             ("guide.md", 0, ()): {
-                (("plan.md", None), frozenset(), PARALLEL_MARK): destination
+                (("plan.md", None), frozenset(), DISPATCH_MARK): destination
             }
         },
         lambda _reference: "plan.bundle.md",
-        {"plan.md": Conversion(declared=True)},
     )
 
 
@@ -963,7 +961,6 @@ def test_a_dispatch_map_naming_the_other_preset_variant_fails() -> None:
             {},
             {("guide.md", 0, ()): {served: drafted}},
             lambda _reference: checked,
-            {"plan.md": Conversion(declared=True)},
         )
     assert raised.value.invariant == TARGET_INTEGRITY
     assert "selection differs" in str(raised.value)
@@ -975,7 +972,7 @@ def listed(tokens: Sequence[Token]) -> list[tuple[Record, Part, Token]]:
     return [
         (
             record,
-            Generated(span.content, level(span), PARALLEL_SECTION)
+            Generated(span.content, level(span), BRIEF_SECTION)
             if span.type == HEADING_OPEN
             else Instruction(""),
             span,
@@ -984,19 +981,15 @@ def listed(tokens: Sequence[Token]) -> list[tuple[Record, Part, Token]]:
     ]
 
 
-def test_a_parallel_set_listing_the_other_preset_variant_twice_fails() -> None:
-    tokens = parse(
-        "# Guide\n\n## ⫽ Dispatch Set\n\n"
-        "[⇉ Checks](checks.bundle.md)\n[⇉ Draft](checks.bundle.md)\n"
-    )
+def test_a_dispatch_section_listing_the_other_preset_variant_fails() -> None:
+    tokens = parse("# Guide\n\n## Plan\n\n[⇉ Plan](draft.bundle.md)\n")
     serving: dict[Served, str] = {
-        (("plan.md", None), frozenset({name}), PARALLEL_MARK): "#⫽-dispatch-set"
-        for name in ("checks", "draft")
+        (("plan.md", None), frozenset({"checks"}), DISPATCH_MARK): "#plan"
     }
     with pytest.raises(Invalid) as raised:
-        parallel_sets(
+        dispatch_sections(
             tokens,
-            ["guide", "⫽-dispatch-set"],
+            ["guide", "plan"],
             {("guide.md", 0, ()): serving},
             lambda reference: next(iter(reference.tags)) + ".bundle.md",
             {},
@@ -1006,15 +999,15 @@ def test_a_parallel_set_listing_the_other_preset_variant_twice_fails() -> None:
     assert "effective bundle files" in str(raised.value)
 
 
-@pytest.mark.parametrize("destination", ["#in-parallel", "plan.bundle.md"])
-def test_a_dispatch_pointing_at_a_set_section_or_a_bundle_file_holds(
+@pytest.mark.parametrize("destination", ["#plan", "plan.bundle.md"])
+def test_a_dispatch_pointing_at_its_brief_section_or_a_bundle_file_holds(
     destination: str,
 ) -> None:
     pointing(destination)
 
 
 @pytest.mark.parametrize("destination", ["#guide", "#nowhere"])
-def test_a_dispatch_pointing_at_no_in_parallel_sub_section_is_invalid(
+def test_a_dispatch_pointing_at_no_brief_sub_section_is_invalid(
     destination: str,
 ) -> None:
     with pytest.raises(Invalid) as caught:

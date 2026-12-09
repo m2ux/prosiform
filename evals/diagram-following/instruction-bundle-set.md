@@ -1,6 +1,6 @@
 # Instruction: Following a Bundle Set
 
-The task a session in the `bundle-set`, `briefed` or `fork` form is given.
+The task a session in the `bundle-set` or `briefed` form is given.
 Each form places the bundle set `pf` bundled from a workflow's sources in the
 folder `pf` writes it to, beside the sources and with the build on the
 session's path, so a line of the bundle naming further material to bundle can

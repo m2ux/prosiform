@@ -19,7 +19,6 @@ from prosiform.closure import (
     WORKING_FOLDER,
     Briefs,
     BundleFolder,
-    BundleSelection,
     Declarations,
     Levels,
     Reference,
@@ -27,7 +26,6 @@ from prosiform.closure import (
     Unmapped,
     Unresolvable,
     briefing,
-    bundle_selection,
     bundled,
     carried_names,
     directive,
@@ -37,7 +35,6 @@ from prosiform.closure import (
     inside,
     model_of,
     operators,
-    parallel,
     picking,
     prebuilds,
     published_text,
@@ -285,85 +282,29 @@ def pointing(
     target: Reference,
     opening: str,
     dispatched_to: Mapping[Served, str] | None,
-    alone: bool = False,
     lifted: bool = False,
 ) -> bool:
     """Whether a withheld link points at a bundle file the dispatch map names.
 
     A link carrying the pick token points at its dispatch-pick
     sub-section. Any other dispatched link does where the map gives its
-    target a file, and a link the map says nothing of points at a file
-    for a `⇉` link and at its set's sub-section for a `⫽` one, so a
-    sub-section a brief lifts it into is one the map names. Where there
-    is no map, `lifted` states that the link carries a brief, which
-    points it at the sub-section it is lifted into, a `⇉` link carrying
-    none points at a file, and `alone` states that a `⫽` link's set holds
-    one target, which is published as a dispatch to its file.
+    target a file, and a link the map says nothing of points at a file.
+    Where there is no map, `lifted` states that the link carries a brief,
+    which points it at the sub-section it is lifted into.
     """
     if followed(opening):
         return True
     if picking(opening, target.tags):
         return False
-    together = parallel(opening)
     if dispatched_to is None:
-        return not lifted and (alone or not together)
+        return not lifted
     mark = operators(opening)
     given = (
         dispatched_to.get(((target.path, target.fragment), target.tags, mark[0]))
         if mark
         else None
     )
-    if given is None:
-        return not together
-    return filed(given)
-
-
-def sole_set(
-    path: str,
-    tokens: Sequence[Token],
-    heading: Token,
-    declarations: Declarations = DECLARING,
-    substitution: Substitution = UNSUBSTITUTED,
-    *,
-    conversions: Mapping[str, Conversion],
-) -> bool:
-    """Whether a heading's own section names one distinct parallel target.
-
-    Only content before the next document-level heading belongs to that set.
-    Target resolution uses `closure.withholding_target`; effective identity
-    follows `closure.bundle_selection`.
-    """
-    targets: set[BundleSelection] = set()
-    counting = False
-    for region in regions(tokens):
-        if region.type == HEADING_OPEN:
-            if counting:
-                break
-            counting = region is heading
-        if not counting:
-            continue
-        for inline in inlines(tokens, [region]):
-            for children, at, child in events(inline.children or []):
-                if child.type != LINK_OPEN:
-                    continue
-                opening = opening_text(children, at)
-                if not parallel(opening):
-                    continue
-                found = withholding_target(
-                    path,
-                    str(child.attrGet(HREF) or ""),
-                    opening,
-                    declarations,
-                    substitution,
-                    tags=read_tags(str(child.attrGet("title") or "")),
-                )
-                if found is not None:
-                    # An unselected heading can name an uncaptured target.
-                    # Its labels establish no published single-selection set.
-                    if found.path not in conversions:
-                        return False
-                    targets.add(bundle_selection(found, conversions[found.path]))
-    return len(targets) == 1
+    return given is None or filed(given)
 
 
 def briefs(target: Reference, conversions: Mapping[str, Conversion] | None) -> bool:
@@ -385,7 +326,6 @@ def emitted_visible(
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
     dispatched_to: Mapping[Served, str] | None = None,
-    alone: bool = False,
     conversions: Mapping[str, Conversion] | None = None,
     *,
     children: Sequence[Token] | None = None,
@@ -394,7 +334,7 @@ def emitted_visible(
 
     For each resolved use, apply `closure.published_text` and the model suffix
     from `started_on`. `pointing` determines whether a dispatch names a file,
-    using `sole_set` or the supplied dispatch map. `briefs` supplies the brief
+    using the supplied dispatch map where there is one. `briefs` supplies the brief
     classification when conversions are available.
 
     The lookup uses unrecorded substitutions because it can inspect unselected
@@ -413,7 +353,6 @@ def emitted_visible(
                     declarations,
                     substitution,
                     dispatched_to,
-                    alone,
                     conversions,
                     children=child.children,
                 )
@@ -439,7 +378,6 @@ def emitted_visible(
                     target,
                     opening,
                     dispatched_to,
-                    alone,
                     briefs(target, conversions),
                 )
                 shown_label = published_text(
@@ -475,24 +413,13 @@ def shown_text(
     *,
     conversions: Mapping[str, Conversion],
 ) -> dict[int, str]:
-    """Each heading's `emitted_visible` text, keyed by its token identity.
-
-    `sole_set` supplies the section-local parallel selection for each heading.
-    """
+    """Each heading's `emitted_visible` text, keyed by its token identity."""
     return {
         id(opening): emitted_visible(
             path,
             inline,
             declarations,
             substitution,
-            alone=sole_set(
-                path,
-                tokens,
-                opening,
-                declarations,
-                substitution,
-                conversions=conversions,
-            ),
             conversions=conversions,
         )
         for opening, inline in headings(tokens)
@@ -1306,7 +1233,7 @@ def opened(groups: Sequence[Group]) -> list[Group]:
     next_heading = None
     for one in groups:
         for heading in one.headings:
-            if heading and not heading.startswith("\u2afd"):
+            if heading:
                 next_heading = heading
                 break
         if next_heading is not None:

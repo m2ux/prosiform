@@ -121,7 +121,7 @@ Two file headings can coincide: documents sharing a title, or untitled documents
 
 ### Title case
 
-Generated headings take title case: each word and each part of a hyphenated word capitalized, a path's slashes and hyphens kept. An authored heading, a title a file heading carries, a dispatch-set item's link text and a filesystem path a diagnostic names keep their own spelling.
+Generated headings take title case: each word and each part of a hyphenated word capitalized, a path's slashes and hyphens kept. An authored heading, a title a file heading carries, a dispatch line's link text and a filesystem path a diagnostic names keep their own spelling.
 
 ### Empty generated headings
 

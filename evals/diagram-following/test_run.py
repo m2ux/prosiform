@@ -32,7 +32,6 @@ from run import (
     BUNDLE,
     BUNDLE_SET,
     BUNDLED,
-    DEFAULT_FORMS,
     FORMS,
     LINKED_TREE,
     PROSE_BUNDLE,
@@ -253,7 +252,7 @@ def material(session: Session) -> set[str]:
     """The files a session's workspace holds on starting.
 
     A bundled form's entry bundle is `workflow.md`, and every other bundle
-    of its set sits beside it under the name `pf` gave it. A form read as a
+    of its bundle set sits beside it under the name `pf` gave it. A form read as a
     source tree gives its own files. A form of `SOURCE_SETS` gives its sources,
     its bundle set in the folder `pf` writes it to, and the build. A scenario
     stating answers adds `answers.txt`.
@@ -332,8 +331,8 @@ def test_the_readme_states_every_form_the_runner_offers_and_its_default() -> Non
     """
     assert [row[0] for row in readme_rows("Form")] == list(FORMS)
     forms = [row for row in readme_rows("Option") if row[0] == "--forms"]
-    assert [row[1] for row in forms] == [",".join(DEFAULT_FORMS)]
-    assert options(["--budget-tokens", "1"]).forms == ",".join(DEFAULT_FORMS)
+    assert [row[1] for row in forms] == [",".join(FORMS)]
+    assert options(["--budget-tokens", "1"]).forms == ",".join(FORMS)
 
 
 def test_a_bundles_only_session_receives_its_bundle_set_and_no_source(
@@ -347,7 +346,7 @@ def test_a_bundles_only_session_receives_its_bundle_set_and_no_source(
     """
     eval_run(
         tmp_path,
-        *("--workflows", "dispatch-per-value", "--forms", "fork"),
+        *("--workflows", "dispatch-per-value", "--forms", "bundle-set"),
         *("--repetitions", "1", "--budget-tokens", "250", "--bundles-only"),
     )
     [entry] = seen(log)
@@ -374,7 +373,7 @@ def test_a_bundle_set_session_receives_its_sources_the_bundle_set_and_the_build(
 ) -> None:
     """AC2: the bundle set, its sources, and the build as `pf` on its path.
 
-    The set sits in the folder `pf` writes it to, beside the sources a `↳`
+    The bundle set sits in the folder `pf` writes it to, beside the sources a `↳`
     line names its target from, and the instruction names the entry's bundle
     there. The `pf` the session's path resolves to is the build this run was
     given through the runner's environment.
@@ -574,12 +573,12 @@ def test_each_session_starts_in_a_fresh_workspace_of_its_form_and_inputs(
     sessions = matrix(
         list(CORPUS.values()),
         ["stub-model"],
-        list(DEFAULT_FORMS),
+        list(FORMS),
         2,
         HARNESSES["claude"],
     )
     workspaces = (tmp_path / "eval" / "workspaces" / "test").resolve()
-    expected = every_session(["stub-model"], list(DEFAULT_FORMS), 2)
+    expected = every_session(["stub-model"], list(FORMS), 2)
     assert record["started"] == len(sessions) == expected
     entries = seen(log)
     assert len(entries) == len(sessions)
@@ -638,7 +637,7 @@ def test_a_reused_run_id_is_refused_before_bundling_or_starting_a_session(
 def test_a_bundle_set_form_is_one_file_and_the_tree_its_sources(
     tmp_path: Path, log: Path
 ) -> None:
-    """A bundled form gives its set, a tree form its source documents."""
+    """A bundled form gives its bundle set, a tree form its source documents."""
     eval_run(
         tmp_path,
         "--workflows",
@@ -739,7 +738,7 @@ def test_each_session_records_its_transcript_usage_cost_and_verdict(
     monkeypatch.setenv("STUB_AGENT_TOKENS", "125")
     eval_run(tmp_path, "--repetitions", "1", "--budget-tokens", "200000")
     written = records(tmp_path)
-    assert len(written) == every_session(["stub-model"], list(DEFAULT_FORMS), 1)
+    assert len(written) == every_session(["stub-model"], list(FORMS), 1)
     for record in written:
         session = Session(
             record["model"],
@@ -764,7 +763,7 @@ def test_each_session_records_its_transcript_usage_cost_and_verdict(
         assert action_files == {
             found[0]
             for state in trace
-            if (found := workflow.walked[state].action) is not None
+            if (found := workflow.action_of(state)) is not None
         } | {
             one[0]
             for entry in scenario.trace
@@ -839,7 +838,7 @@ def test_a_run_whose_sessions_pass_their_cap_stops_starting_sessions(
     sessions = matrix(
         list(CORPUS.values()),
         ["stub-model"],
-        list(DEFAULT_FORMS),
+        list(FORMS),
         1,
         HARNESSES["claude"],
     )

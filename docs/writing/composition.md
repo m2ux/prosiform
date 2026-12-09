@@ -83,13 +83,12 @@ It is also reported ahead of a failure of the [**alternatives**](../glossary.md#
 - Two parents carrying one title keep a contribution each, the later heading taking an [**ordinal**](../glossary.md#addressing) as any repeated heading does.
 - Destination sections stand in the order their first directive is written, and contributions within one in the order of their directives.
 - Composed headings sit below the scope at whatever heading level it reached.
-- Destination sections follow the scope's own content, before its [**dispatch-set sub-section**](../glossary.md#references) and its child sections.
+- Destination sections follow the scope's own content, before its child sections.
 
 ```mermaid
 flowchart TD
   Scope["## Prepare<br/><i>the scope</i>"] --> Own["its own content"]
   Scope --> Dest["### Inputs<br/><i>a destination section</i>"]
-  Scope --> Disp["### ⫽ Dispatch Set<br/><i>a set's sub-section</i>"]
   Scope --> Child["### child sections"]
   Dest --> C1["#### Read<br/><i>a contribution</i>"]
   Dest --> C2["#### Write<br/><i>a contribution</i>"]

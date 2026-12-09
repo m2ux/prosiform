@@ -15,7 +15,6 @@ forms are:
   in the folder `pf` writes it to and the build under test as `pf` on the
   session's path;
 - `briefed`: the briefed form's sources, laid out as `bundle-set`'s are;
-- `fork`: the fork form's sources, laid out as `bundle-set`'s are;
 - `authored`: the authored-protocol form's one bundle, as `workflow.md`;
 - `bootstrap`: a skill under `.claude/skills/<workflow>/` naming the sources
   it bundles.
@@ -159,7 +158,6 @@ from workflow import (
     BUNDLE_SET_FORM,
     DIAGRAM,
     ENTRY,
-    FORK_FORM,
     LINKED_FORM,
     PROSE,
     ROOT,
@@ -197,7 +195,6 @@ PROSE_BUNDLE = "prose"
 LINKED_TREE = "linked"
 BUNDLE_SET = "bundle-set"
 BRIEFED_SET = "briefed"
-FORK_SET = "fork"
 AUTHORED_SET = "authored"
 BOOTSTRAP_SET = "bootstrap"
 FORMS = {
@@ -207,17 +204,10 @@ FORMS = {
     LINKED_TREE: LINKED_FORM,
     BUNDLE_SET: BUNDLE_SET_FORM,
     BRIEFED_SET: BRIEFED_FORM,
-    FORK_SET: FORK_FORM,
     AUTHORED_SET: AUTHORED_FORM,
     BOOTSTRAP_SET: BOOTSTRAP,
 }
-BUNDLED = {BUNDLE, PROSE_BUNDLE, BUNDLE_SET, BRIEFED_SET, FORK_SET, AUTHORED_SET}
-DEFAULT_FORMS = tuple(form for form in FORMS if form != FORK_SET)
-"""The forms a run gives where `--forms` names none.
-
-The fork form is measured against `bundle-set` by the fork-dispatch run
-alone, so the default matrix, and the baseline it records, holds no fork cell.
-"""
+BUNDLED = {BUNDLE, PROSE_BUNDLE, BUNDLE_SET, BRIEFED_SET, AUTHORED_SET}
 PF_SETS = {form for form, written in FORMS.items() if written in SHELL_FORMS}
 """The forms whose session runs the build under test as `pf`."""
 SOURCE_SETS = {form for form, written in FORMS.items() if written in SOURCE_FORMS}
@@ -360,7 +350,7 @@ def options(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--workflows", help="workflow names; baseline workflows by default"
     )
-    parser.add_argument("--forms", default=",".join(DEFAULT_FORMS))
+    parser.add_argument("--forms", default=",".join(FORMS))
     parser.add_argument("--parallel", type=int, default=DEFAULT_PARALLEL)
     parser.add_argument(
         "--harness",
@@ -444,7 +434,7 @@ def observable(
 def bundles_of(workflow: Workflow, form: str) -> dict[str, bytes]:
     """One bundled form's bundle set, by each file's path within the run folder.
 
-    The set is bundled into a copy of the form's sources, as a session's
+    It is bundled into a copy of the form's sources, as a session's
     workspace lays it out, so a deferred line names its target from the
     folder its bundle sits in beside those sources.
 

@@ -38,8 +38,8 @@ sequenceDiagram
 
 - **Condition.**
   The mark states no condition. One the author writes stays in the prose around the link.
-- **Sets.**
-  See [Dispatch sets](#dispatch-sets) for links marked `⫽`.
+- **Parallel work.**
+  A diagram draws it, as [Parallel work](#parallel-work) shows. A dispatch states one hand-off.
 - **Chains.**
   A dispatched bundle's own dispatches are further bundles in the same run folder, as far as [Depth and cycles](#depth-and-cycles) allows.
 
@@ -64,53 +64,27 @@ Headings emitted as text alone:
 - A merged group [**member**](../glossary.md#selection-and-arrangement)'s title that its subsection absorbs.
 - A title standing above the selection.
 
-### Dispatch sets
+### Parallel work
 
-A section writing `[⇉ Plan](plan.md)` and two `⫽` links, to `review.md#source` and `review.md#tests`, bundles to:
+pf states no parallel dispatch. A workflow draws work that fans out as a Mermaid fork bar and gathers it at a join bar, and the agent reads both from the diagram. Neither bar carries a label; each links the section stating what it means, and each flow between them is an ordinary dispatch:
 
-```markdown
-## Change
-
-1. Apply: [⇉ Plan](plan.bundle.md).
-2. Apply: [Review the source](#⫽-dispatch-set) and [Review the tests](#⫽-dispatch-set).
-
-### ⫽ Dispatch Set
-
-[⇉ Review the source](review__source.bundle.md)
-[⇉ Review the tests](review__tests.bundle.md)
-…
+```text
+flowchart LR
+    Roster[Roster] -- finding row --> Fan@{ shape: fork }
+    click Fan href "parallel.md#fork"
+    Fan --> Classify["⇉ Classify"]
+    click Classify href "classify.md"
+    Classify -- severity --> Gathered@{ shape: join }
+    click Gathered href "parallel.md#join"
 ```
 
-*From [a-section-carrying-both-operators](../../fixtures/parallel-dispatch/a-section-carrying-both-operators).*
+The bundle carries the `Fork` and `Join` sections the bars' clicks point at, as any ordinary diagram link, and points the dispatch's click at `classify.bundle.md` ([Diagram Links](diagram-links.md#operators-and-titles)).
 
-- The `⫽` links in a section's own content form one set, wherever its prose writes them. A child section's links form a set of its own.
-- A set naming two or more distinct effective selections gains one [**dispatch-set sub-section**](../glossary.md#references), headed `⫽ Dispatch Set`, one heading level below its section. It follows the section's own content and any destination sections [composition](composition.md#where-it-lands) places there, and precedes the section's child sections.
-
-```mermaid
-flowchart TD
-  Section["## Change"] --> Own["its own content"]
-  Section --> D2["### ⫽ Dispatch Set"]
-  Section --> Child["### child sections"]
-  D2 --> B2["review__source.bundle.md"]
-  D2 --> B3["review__tests.bundle.md"]
-```
-
-*Figure 2. Where a Set's Sub-Section Stands.*
-
-- The sub-section's body holds one bare dispatch-link line for each distinct effective selection, in the order its first link is written. The line carries that first link's text without its mark, with each run of whitespace in wrapped text as one space.
-- The sub-section carries no bullet marker and no instruction sentence, and the written order of its lines states no sequence.
-- Two links of one set naming one effective selection share its line, and both point at the sub-section.
-- A set whose links all name one effective selection gains no sub-section, and each link is published as [Operators](operators.md#what-each-mark-publishes) states.
-- A set above a layout group's first heading has no section heading to stand below, so its sub-section takes the heading level of the first heading the layout group emits.
-- A sub-section with no heading level left is refused, and none is invented. That covers a set in a section at heading level 6, a sub-section nested in a brief's or a set's sub-section, and one a brief or a pick token needs.
-
-![Four source files beside four bundles: the entry's and one for each protocol.](../images/parallel.svg)
-
-*Two `⫽` links form one set and publish a bundle each; a lone `⇉` link publishes a third and stays where it was written.*
+*From [a-fork-bar-links-its-semantics-beside-a-dispatch](../../fixtures/dispatch/a-fork-bar-links-its-semantics-beside-a-dispatch).*
 
 ### Depth and cycles
 
-[**Dispatch depth**](../glossary.md#references) counts `→`, `⇉` and `⫽` hops to generated bundles along one chain from the run's entry.
+[**Dispatch depth**](../glossary.md#references) counts `→` and `⇉` hops to generated bundles along one chain from the run's entry.
 
 - A chain longer than five hops publishes with a warning. Five is the depth limit, and it is fixed.
 - A chain returning to a bundle already on it is a cycle. The run publishes nothing and names the chain. A link naming its own bundle closes the shortest cycle.
@@ -120,14 +94,14 @@ flowchart TD
 
 ### Generated headings
 
-The run generates the heading of a dispatch-set sub-section, a [pick sub-section](choices.md#a-picking-dispatch) and a [lifted brief](briefs.md).
+The run generates the heading of a [pick sub-section](choices.md#a-picking-dispatch) and a [lifted brief](briefs.md).
 
 - A generated heading may share an authored heading's text. Both are published, their destinations taking the [**ordinals**](../glossary.md#addressing) assigned in bundle heading order ([Destinations](../internals/destinations.md#ordinals)). An ordinary source link keeps its authored target, and a dispatch link points at its generated sub-section.
 - A dispatch's link text identifies one selection throughout the bundle: the run refuses two generated dispatch sub-sections using one text for different effective selections, naming the dispatch.
 
 ### Target shape
 
-A target with no numbered step gives the sub-agent nothing to follow, yet bundles with no diagnostic: the corpus treats that as a convention. The same holds for a `⫽` target holding a paragraph, a numbered list, or an item linking no document.
+A target with no numbered step gives the sub-agent nothing to follow, yet bundles with no diagnostic: the corpus treats that as a convention.
 
 ## What is refused
 
@@ -151,24 +125,16 @@ The design's [Link classification and resource handling](../design.md#link-class
 [each-section-keeps-its-own-dispatch-link-inline](../../fixtures/dispatch/each-section-keeps-its-own-dispatch-link-inline),
 [several-joined-entries-each-dispatching](../../fixtures/dispatch/several-joined-entries-each-dispatching),
 [two-preset-selections-of-one-target](../../fixtures/dispatch/two-preset-selections-of-one-target),
-[equivalent-preset-requests-share-one-parallel-member](../../fixtures/dispatch/equivalent-preset-requests-share-one-parallel-member),
-[a-parallel-set-retains-distinct-preset-selections](../../fixtures/dispatch/a-parallel-set-retains-distinct-preset-selections),
+[equivalent-preset-requests-share-one-dispatched-bundle](../../fixtures/dispatch/equivalent-preset-requests-share-one-dispatched-bundle),
 [a-dispatched-bundle-carrying-a-deferral-and-dispatching](../../fixtures/dispatch/a-dispatched-bundle-carrying-a-deferral-and-dispatching),
 [a-dispatched-target-crossing-the-file-budget](../../fixtures/dispatch/a-dispatched-target-crossing-the-file-budget),
 [a-dispatch-in-a-level-six-section-publishes](../../fixtures/dispatch/a-dispatch-in-a-level-six-section-publishes),
 [a-dispatch-link-with-no-text-is-refused](../../fixtures/dispatch/a-dispatch-link-with-no-text-is-refused),
 [a-dispatch-in-a-title-above-the-selection-is-refused](../../fixtures/dispatch/a-dispatch-in-a-title-above-the-selection-is-refused),
 [a-dispatch-in-an-absorbed-member-title-is-refused](../../fixtures/dispatch/a-dispatch-in-an-absorbed-member-title-is-refused),
-[a-set-in-one-section](../../fixtures/parallel-dispatch/a-set-in-one-section),
-[a-section-carrying-both-operators](../../fixtures/parallel-dispatch/a-section-carrying-both-operators),
-[sets-in-sibling-and-nested-sections](../../fixtures/parallel-dispatch/sets-in-sibling-and-nested-sections),
-[a-target-named-twice-in-one-set-is-listed-once](../../fixtures/parallel-dispatch/a-target-named-twice-in-one-set-is-listed-once),
-[parallel-link-text-is-listed-on-one-line](../../fixtures/parallel-dispatch/parallel-link-text-is-listed-on-one-line),
-[a-set-of-one-target-publishes-as-an-inline-dispatch](../../fixtures/parallel-dispatch/a-set-of-one-target-publishes-as-an-inline-dispatch),
-and [a-parallel-link-in-a-heading-of-a-set-of-one-publishes-as-a-dispatch](../../fixtures/parallel-dispatch/a-parallel-link-in-a-heading-of-a-set-of-one-publishes-as-a-dispatch).
+and [a-fork-bar-links-its-semantics-beside-a-dispatch](../../fixtures/dispatch/a-fork-bar-links-its-semantics-beside-a-dispatch).
 
-Other fixtures are [a-set-in-a-level-six-section-is-refused](../../fixtures/parallel-dispatch/a-set-in-a-level-six-section-is-refused),
-[a-chain-of-two-dispatches](../../fixtures/dispatch/a-chain-of-two-dispatches),
+Other fixtures are [a-chain-of-two-dispatches](../../fixtures/dispatch/a-chain-of-two-dispatches),
 [a-chain-at-the-depth-limit-publishes-without-warning](../../fixtures/dispatch/a-chain-at-the-depth-limit-publishes-without-warning),
 [a-chain-past-the-depth-limit-warns](../../fixtures/dispatch/a-chain-past-the-depth-limit-warns),
 [a-cycle-of-dispatches-is-refused](../../fixtures/dispatch/a-cycle-of-dispatches-is-refused),
@@ -176,16 +142,11 @@ Other fixtures are [a-set-in-a-level-six-section-is-refused](../../fixtures/para
 [a-dispatch-of-a-section-of-its-own-document-by-fragment-warns](../../fixtures/dispatch/a-dispatch-of-a-section-of-its-own-document-by-fragment-warns),
 [a-dispatch-of-a-section-of-its-own-document-by-path-warns](../../fixtures/dispatch/a-dispatch-of-a-section-of-its-own-document-by-path-warns),
 [a-dispatched-section-of-the-entry-is-a-hop](../../fixtures/dispatch/a-dispatched-section-of-the-entry-is-a-hop),
-[a-dispatch-set-heading-publishes-beside-an-equal-authored-heading](../../fixtures/parallel-dispatch/a-dispatch-set-heading-publishes-beside-an-equal-authored-heading),
-[an-in-parallel-heading-publishes-beside-a-set](../../fixtures/parallel-dispatch/an-in-parallel-heading-publishes-beside-a-set),
 [a-dispatch-heading-publishes-beside-a-dispatch](../../fixtures/dispatch/a-dispatch-heading-publishes-beside-a-dispatch),
 [two-briefed-dispatches-of-one-text-and-two-selections-are-refused](../../fixtures/dispatch-brief/two-briefed-dispatches-of-one-text-and-two-selections-are-refused),
 [a-dispatched-document-carrying-no-step](../../fixtures/dispatch/a-dispatched-document-carrying-no-step),
 [a-dispatched-section-of-fields](../../fixtures/dispatch/a-dispatched-section-of-fields),
-[a-dispatched-section-carrying-steps](../../fixtures/dispatch/a-dispatched-section-carrying-steps),
-[a-target-holding-a-paragraph-publishes](../../fixtures/parallel-dispatch/a-target-holding-a-paragraph-publishes),
-[a-target-holding-a-numbered-list-publishes](../../fixtures/parallel-dispatch/a-target-holding-a-numbered-list-publishes),
-and [a-target-holding-an-item-linking-no-document-publishes](../../fixtures/parallel-dispatch/a-target-holding-an-item-linking-no-document-publishes).
+and [a-dispatched-section-carrying-steps](../../fixtures/dispatch/a-dispatched-section-carrying-steps).
 
 ## Next
 
