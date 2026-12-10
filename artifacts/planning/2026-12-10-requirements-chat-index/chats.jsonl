@@ -1,0 +1,70 @@
+{"tool": "codex", "session_id": "01a15e1d-6720-7cc0-bbca-c87e4c227a54", "started": "2026-10-21", "title": "Improve README structure", "role": "primary", "human_turns": 80}
+{"tool": "codex", "session_id": "01a16224-528f-7f82-bed6-931e8351f53c", "started": "2026-10-22", "title": "Deliver next", "role": "primary", "human_turns": 6}
+{"tool": "codex", "session_id": "01a1624e-8fb5-7122-b992-72cfde531bfa", "started": "2026-10-22", "title": "Plan Prosiform skill creation", "role": "primary", "human_turns": 4}
+{"tool": "codex", "session_id": "01a16306-775d-72b1-a37d-4f66bb51f6b9", "started": "2026-10-22", "title": "Clean up stale Prosiform branches", "role": "primary", "human_turns": 2}
+{"tool": "codex", "session_id": "01a1636f-06d4-78a1-bc37-caa32339f442", "started": "2026-10-22", "title": "Plan shortform command syntax", "role": "primary", "human_turns": 2}
+{"tool": "codex", "session_id": "01a16380-f05c-7d73-8a31-4a5cd3c32be1", "started": "2026-10-22", "title": "Deliver Prosiform issue 212", "role": "primary", "human_turns": 2}
+{"tool": "codex", "session_id": "01a163a8-e0be-7de2-a077-dcc2644cdf78", "started": "2026-10-22", "title": "Board delivery touching Prosiform compilation", "role": "secondary", "human_turns": 93}
+{"tool": "codex", "session_id": "01a163c4-9b8a-7f00-8dd7-95c1cf841ad0", "started": "2026-10-22", "title": "Compare linked and inline guidance", "role": "primary", "human_turns": 1}
+{"tool": "codex", "session_id": "01a16461-85f3-7391-b843-78304c60aa2d", "started": "2026-10-22", "title": "Plan epic for issue 214", "role": "primary", "human_turns": 2}
+{"tool": "codex", "session_id": "01a16702-86e9-7702-9a2d-4eb1ed2cb4f3", "started": "2026-10-23", "title": "Plan prosiform frontmatter refactor", "role": "primary", "human_turns": 33}
+{"tool": "codex", "session_id": "01a167db-e934-7221-a5bd-550e434c69dd", "started": "2026-10-23", "title": "Reload work planner skill", "role": "primary", "human_turns": 23}
+{"tool": "codex", "session_id": "01a167f9-93ad-7781-9e6b-edf27baa9656", "started": "2026-10-23", "title": "Deliver 18", "role": "primary", "human_turns": 7}
+{"tool": "codex", "session_id": "01a1683c-88a4-7382-aca1-21d36cf6bbcf", "started": "2026-10-23", "title": "Deliver board 18", "role": "primary", "human_turns": 2}
+{"tool": "codex", "session_id": "01a18635-d417-7412-af25-0ed40efee0c2", "started": "2026-10-29", "title": "Deliver board 18", "role": "primary", "human_turns": 9}
+{"tool": "codex", "session_id": "01a18cbf-d7a2-7a60-8bbd-33587bb9e60a", "started": "2026-10-30", "title": "Check usage", "role": "primary", "human_turns": 44}
+{"tool": "codex", "session_id": "01a1a4cb-4b70-7772-869f-6d4577c2532a", "started": "2026-11-04", "title": "Resume I10 evaluation work", "role": "primary", "human_turns": 7}
+{"tool": "codex", "session_id": "01a1a6f4-0daf-7a23-b8dc-4d644e5b1c74", "started": "2026-11-04", "title": "Restore README example image", "role": "primary", "human_turns": 2}
+{"tool": "codex", "session_id": "01a1a72c-05e6-7f83-aabc-782c74827173", "started": "2026-11-04", "title": "Deliver Project 17", "role": "primary", "human_turns": 89}
+{"tool": "codex", "session_id": "01a1a9dc-72c2-7ab0-9ef7-0b1a158a8298", "started": "2026-11-05", "title": "Deliver Prosiform PR 655", "role": "primary", "human_turns": 1}
+{"tool": "codex", "session_id": "01a1a9de-e473-7022-8612-4acdfcf11a3b", "started": "2026-11-05", "title": "Deliver Prosiform PR 655", "role": "primary", "human_turns": 1}
+{"tool": "codex", "session_id": "01a1aadf-3e0f-74f2-a0cd-1c1cf7259ad1", "started": "2026-11-05", "title": "Align Project 18 board", "role": "primary", "human_turns": 7}
+{"tool": "codex", "session_id": "01a1afe8-8259-7e63-b453-df4141010b7b", "started": "2026-11-06", "title": "Plan I10 link-tag epic", "role": "primary", "human_turns": 16}
+{"tool": "codex", "session_id": "01a1b083-d8d1-7631-aa9a-2fb9a66bda8c", "started": "2026-11-06", "title": "Deliver Project 17 board", "role": "primary", "human_turns": 8}
+{"tool": "claude-code", "session_id": "42669a00-fecc-4516-b5b4-169fcf6f0431", "started": "2026-11-08", "title": "Prosiform URL command params", "role": "primary", "human_turns": 14}
+{"tool": "claude-code", "session_id": "13f9c3d7-1bdd-40e2-b7b0-924d181ef387", "started": "2026-11-09", "title": "M2ux project 17 view 4", "role": "primary", "human_turns": 65}
+{"tool": "claude-code", "session_id": "6e9103c8-00dd-4a49-8731-9b74c40cb7ae", "started": "2026-11-11", "title": "Prosiform SDLC project-lifecycle skill", "role": "primary", "human_turns": 23}
+{"tool": "claude-code", "session_id": "7b3b8811-270a-48da-848c-0aff1c919813", "started": "2026-11-11", "title": "Consumer workflow re-plan driving Prosiform features", "role": "secondary", "human_turns": 171}
+{"tool": "claude-code", "session_id": "489b6af4-9d3e-41d1-b3c3-582a40ee864d", "started": "2026-11-12", "title": "Deliver board 18", "role": "primary", "human_turns": 55}
+{"tool": "claude-code", "session_id": "ae54043d-6912-4b4c-a984-628ee3e4c90b", "started": "2026-11-12", "title": "Prosiform compile-time tag selection design", "role": "primary", "human_turns": 4}
+{"tool": "claude-code", "session_id": "a0872c7e-a092-41c0-857e-2b54f6480606", "started": "2026-11-13", "title": "M2ux GitHub project 18 view 4", "role": "primary", "human_turns": 10}
+{"tool": "claude-code", "session_id": "b7495c65-66a9-42dc-a24f-f888ad73a759", "started": "2026-11-13", "title": "Board 18 hoist delivery 747", "role": "primary", "human_turns": 20}
+{"tool": "claude-code", "session_id": "bcad8c92-0828-4c13-aa70-cc13eb2a1a3d", "started": "2026-11-13", "title": "Prosiform issue 20 initiative review", "role": "primary", "human_turns": 2}
+{"tool": "claude-code", "session_id": "d7e1517b-b78a-4d31-a808-70b300dbfc35", "started": "2026-11-13", "title": "Hoisr board 18", "role": "primary", "human_turns": 6}
+{"tool": "claude-code", "session_id": "199c2023-c84d-4266-89d5-9066ee368e27", "started": "2026-11-15", "title": "Prosiform project next initiative", "role": "primary", "human_turns": 5}
+{"tool": "claude-code", "session_id": "30041215-9cbd-4f40-9d9a-855367387e14", "started": "2026-11-15", "title": "Canonical skill structure for a Prosiform workflow", "role": "secondary", "human_turns": 70}
+{"tool": "claude-code", "session_id": "8e8b0693-ac11-4f8f-9e59-4d7791d6ddf7", "started": "2026-11-17", "title": "Redesign of a workflow as Prosiform source", "role": "secondary", "human_turns": 71}
+{"tool": "claude-code", "session_id": "cb001a73-b41a-4768-921d-acfd357b0b11", "started": "2026-11-17", "title": "Merge conflict in md-composer", "role": "primary", "human_turns": 66}
+{"tool": "claude-code", "session_id": "f27f44f6-50ef-4cfd-a653-2ef1c78dbab9", "started": "2026-11-18", "title": "Board 18 delivery", "role": "primary", "human_turns": 458}
+{"tool": "claude-code", "session_id": "336a44ca-fb11-4dea-a2bc-9aeaa73d7842", "started": "2026-11-19", "title": "Mermaid click links on GitHub", "role": "primary", "human_turns": 3}
+{"tool": "codex", "session_id": "01a1f8a6-8aed-7040-9896-e2fa1fa3c11a", "started": "2026-11-20", "title": "Harness support for Codex in a Prosiform workflow", "role": "secondary", "human_turns": 699}
+{"tool": "claude-code", "session_id": "87e1d987-f0ed-496f-a316-626f5b33d58e", "started": "2026-11-20", "title": "Prosiform issue 836", "role": "primary", "human_turns": 5}
+{"tool": "claude-code", "session_id": "b37032d1-c056-489c-9a36-7bd4e815376e", "started": "2026-11-20", "title": "Prosiform issue 827 hotfix", "role": "primary", "human_turns": 16}
+{"tool": "claude-code", "session_id": "be7255c9-9d60-4fdc-84c9-3ee2c9e0263a", "started": "2026-11-20", "title": "Prosiform issue 833 hotfix", "role": "primary", "human_turns": 1}
+{"tool": "claude-code", "session_id": "cf4150be-f1df-4bd3-8b80-598d7b8c093e", "started": "2026-11-20", "title": "Subst and stub relative paths", "role": "primary", "human_turns": 16}
+{"tool": "codex", "session_id": "01a202a3-0df7-7522-93f8-28000de2f8bb", "started": "2026-11-22", "title": "Deliver Prosiform issue 786", "role": "primary", "human_turns": 3}
+{"tool": "claude-code", "session_id": "e91e2d7c-d099-4710-aff1-854b4b2bf4d0", "started": "2026-11-22", "title": "F35 review", "role": "primary", "human_turns": 5}
+{"tool": "claude-code", "session_id": "27cc82b6-57a9-4187-af6d-fcc2f68ee517", "started": "2026-11-25", "title": "Prosiform as instruction engineering tool", "role": "primary", "human_turns": 15}
+{"tool": "claude-code", "session_id": "d50d4517-5c13-4ced-8c69-2bf3c037dc1b", "started": "2026-11-25", "title": "Prosiform issue 853", "role": "primary", "human_turns": 7}
+{"tool": "claude-code", "session_id": "6e74f145-e8be-404b-bdca-babf0a585b52", "started": "2026-11-26", "title": "Prosiform test suite optimisation strategy", "role": "primary", "human_turns": 56}
+{"tool": "claude-code", "session_id": "bcc0692b-dd19-47bb-8561-164200b8a781", "started": "2026-11-27", "title": "Prosiform issue 867 plan", "role": "primary", "human_turns": 20}
+{"tool": "claude-code", "session_id": "f2262864-4c89-4910-8a7a-b5bf024235d1", "started": "2026-11-27", "title": "Labels for parallel sections in compiled output", "role": "primary", "human_turns": 8}
+{"tool": "claude-code", "session_id": "8838f6c4-e0b5-45d9-b9d9-0084a9fc212e", "started": "2026-11-30", "title": "GitHub project 18 view 4", "role": "primary", "human_turns": 29}
+{"tool": "claude-code", "session_id": "b5105d06-f09a-49db-9ed2-a847d74cadf9", "started": "2026-12-02", "title": "Prosiform docs restructure", "role": "primary", "human_turns": 16}
+{"tool": "codex", "session_id": "01a2406a-1a16-7c91-9bcc-06a02fea2b76", "started": "2026-12-04", "title": "Review PR 930 terminology", "role": "primary", "human_turns": 16}
+{"tool": "codex", "session_id": "01a24091-33fd-7c70-b7c1-3ba1320bba23", "started": "2026-12-04", "title": "Deliver I20 on Board 18", "role": "primary", "human_turns": 12}
+{"tool": "codex", "session_id": "01a2413a-dc63-7f50-b1da-a9a90b2afc83", "started": "2026-12-04", "title": "Plan Prosiform release process", "role": "primary", "human_turns": 20}
+{"tool": "codex", "session_id": "01a241c4-e44e-76e3-92de-16fb84c2d952", "started": "2026-12-04", "title": "Restore accurate README bundle diagram", "role": "primary", "human_turns": 4}
+{"tool": "codex", "session_id": "01a241d9-0ecf-7a70-a516-dd6d49f43a4b", "started": "2026-12-04", "title": "Remove redundant topic columns", "role": "primary", "human_turns": 4}
+{"tool": "codex", "session_id": "01a25119-6e69-7080-9cc3-cccadf2280e7", "started": "2026-12-07", "title": "Raise hotfix for reported issues", "role": "primary", "human_turns": 37}
+{"tool": "codex", "session_id": "01a2541b-c900-76f0-8a8c-5d8db1458403", "started": "2026-12-08", "title": "Explain dispatch depth warning", "role": "primary", "human_turns": 30}
+{"tool": "codex", "session_id": "01a2542b-c5d5-7141-9467-1daeb1b5574d", "started": "2026-12-08", "title": "Warning when switching workflow alternative", "role": "primary", "human_turns": 2}
+{"tool": "codex", "session_id": "01a2555b-e678-7401-a4e7-87b0049d8b26", "started": "2026-12-08", "title": "Verify pf command bundling", "role": "primary", "human_turns": 10}
+{"tool": "claude-code", "session_id": "0581ccbc-47d8-46ab-9894-14c39f44e9be", "started": "2026-12-09", "title": "Prosiform pull request 969 conflicts", "role": "primary", "human_turns": 9}
+{"tool": "claude-code", "session_id": "3c697b6f-2f5d-4723-a05b-0aa5aae3a632", "started": "2026-12-09", "title": "Prosiform issue 976 hotfix", "role": "primary", "human_turns": 98}
+{"tool": "claude-code", "session_id": "68226a40-d752-4686-a716-81716cd21fec", "started": "2026-12-09", "title": "Fixes raised from a consumer workflow run", "role": "secondary", "human_turns": 54}
+{"tool": "claude-code", "session_id": "7d06eac7-b202-41f0-8955-61877870473e", "started": "2026-12-09", "title": "GitHub project board 18 sync", "role": "primary", "human_turns": 8}
+{"tool": "claude-code", "session_id": "b1dbd3c9-d24b-43a6-a4db-37823daeef5c", "started": "2026-12-09", "title": "Consumer workflow run feedback", "role": "secondary", "human_turns": 83}
+{"tool": "claude-code", "session_id": "e39372bd-72c0-4252-bc74-ea3d9f495ee7", "started": "2026-12-09", "title": "prosiform issue 979", "role": "primary", "human_turns": 24}
+{"tool": "claude-code", "session_id": "18b66a46-194c-461f-8e16-5fbf0433d458", "started": "2026-12-10", "title": "Proposal: organisation workflows built on Prosiform", "role": "primary", "human_turns": 2}
+{"tool": "claude-code", "session_id": "c90ff05e-d7a0-465c-bdfb-fbf3b1301564", "started": "2026-12-10", "title": "Markspec slow bundling", "role": "primary", "human_turns": 15}
