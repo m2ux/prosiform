@@ -74,6 +74,7 @@ from prosiform.source import (
     INLINE,
     LINK_OPEN,
     Source,
+    SourceTokens,
     clicks,
     events,
     level,
@@ -215,7 +216,7 @@ class Composing:
 
     def __init__(
         self,
-        parsed: Mapping[str, Sequence[Token]],
+        parsed: Mapping[str, SourceTokens],
         read: Mapping[str, Source],
         defined: Mapping[str, Mapping[str, Definition]],
         limits: Limits,
@@ -682,7 +683,7 @@ class Composing:
 
 def compositions(
     groups: Sequence[Group],
-    parsed: Mapping[str, Sequence[Token]],
+    parsed: Mapping[str, SourceTokens],
     read: Mapping[str, Source],
     defined: Mapping[str, Mapping[str, Definition]],
     limits: Limits,

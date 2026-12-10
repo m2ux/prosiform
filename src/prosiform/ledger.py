@@ -10,7 +10,7 @@ writes.
 """
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from importlib.metadata import version
 from io import StringIO
@@ -58,7 +58,7 @@ from prosiform.provenance import (
     Range,
     Record,
 )
-from prosiform.source import ENCODING, HEADING_OPEN, Capture, hashed
+from prosiform.source import ENCODING, HEADING_OPEN, Capture, SourceTokens, hashed
 from prosiform.source import regions as source_regions
 from prosiform.tags import names as tag_names
 from prosiform.tags import picks
@@ -225,7 +225,7 @@ def parts(record: Record) -> list[Range]:
 
 
 def replaced_headings(
-    one: "Bundled", writer: str, tokens: Sequence[Token], held: Sequence[Range]
+    one: "Bundled", writer: str, tokens: SourceTokens, held: Sequence[Range]
 ) -> list[tuple[Token, frozenset[str] | None]]:
     """Each selected heading of the writer the bundle emits generated structure for.
 
@@ -277,13 +277,14 @@ def replaced_headings(
 
 
 def written_links(
-    one: "Bundled", writer: str, budget: int
+    one: "Bundled", writer: str, parsed: Callable[[str], SourceTokens]
 ) -> list[tuple[Located, tuple[str, ...]]]:
     """Each link one writer's carried regions write, with the documents it includes.
 
     Each region the bundle carries of the writer, a `provenance.Preamble`
     aside since a preamble is context its links reach nothing from, is
-    read by `dispatch.links_in`, under the nesting budget the run read it by.
+    read by `dispatch.links_in` over the tokens `parsed` gives the
+    writer's text.
     A link `closure.withholding` recognizes includes nothing; any other
     is resolved by `closure.inside` under the mapping its region's
     selection takes, as the bundle resolved it, and a link no document
@@ -303,7 +304,7 @@ def written_links(
     if not held_parts:
         return []
     source = one.read[writer]
-    tokens = parse(source.text, budget)
+    tokens = parsed(source.text)
     reading = [
         *((region_of(tokens, part), part.selecting) for part in held_parts),
         *replaced_headings(one, writer, tokens, held_parts),
@@ -362,15 +363,24 @@ def ordered_sources(
     does, holds them together. Only a source some bundle carries lines
     of stands here; one no link reading places follows in the order the
     bundles carry it. Each captured source no bundle carries follows, in
-    path order. `budget` is the run's nesting budget.
+    path order. `budget` is the run's nesting budget, and each distinct
+    text the bundles carry is parsed once under it.
     """
+    parses: dict[str, SourceTokens] = {}
+
+    def parsed(text: str) -> SourceTokens:
+        """The one parse of `text` every bundle carrying it reads."""
+        if text not in parses:
+            parses[text] = parse(text, budget)
+        return parses[text]
+
     held = [reached(one) for one in bundles]
     placed = {bundles[0].selection.path}
     order = list(placed)
     for writer in order:
         links: dict[Located, list[tuple[int, tuple[str, ...]]]] = {}
         for index, one in enumerate(bundles):
-            for at, named in written_links(one, writer, budget):
+            for at, named in written_links(one, writer, parsed):
                 links.setdefault(at, []).append((index, named))
         for at in sorted(links):
             for index, named in links[at]:

@@ -930,7 +930,7 @@ def alternative_brief(target: Reference) -> Failure:
 
 def preambled(
     path: str,
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     references: Sequence[Reference],
     paired: bool,
     entries: Collection[Reference],
@@ -953,7 +953,7 @@ def preambled(
 def routed(
     path: str,
     conversion: Conversion,
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     references: Sequence[Reference],
     entries: Collection[Reference],
     grouped: bool = True,
@@ -1065,7 +1065,7 @@ def compatible_entry_options(
 def local_choices(
     path: str,
     conversion: Conversion,
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     references: Sequence[Reference],
     entries: Collection[Reference],
     grouped: bool = True,
@@ -1139,7 +1139,7 @@ class ChoiceScope:
 
 def resolved(
     read: Mapping[str, Source],
-    parsed: Mapping[str, Sequence[Token]],
+    parsed: Mapping[str, SourceTokens],
     selected: Mapping[str, Sequence[Reference]],
     entries: Collection[Reference],
     hops: Iterable[Hop],
@@ -1235,7 +1235,7 @@ def resolved(
 
 def governing(
     read: Mapping[str, Source],
-    parsed: Mapping[str, Sequence[Token]],
+    parsed: Mapping[str, SourceTokens],
     selected: Mapping[str, Sequence[Reference]],
     entries: Collection[Reference],
     substitution: Substitution = UNSUBSTITUTED,
@@ -1672,7 +1672,7 @@ def parsed_document(
 ) -> tuple[SourceTokens, dict[str, Definition], int]:
     """Reuse one source's parse while its contents and nesting budget agree."""
     environment: dict[str, Any] = {}
-    tokens = SourceTokens(parse(text, budget, environment))
+    tokens = parse(text, budget, environment)
     return (
         tokens,
         definitions(environment.get(REFERENCES, {}), lines(text)),
@@ -2164,7 +2164,7 @@ def reaching(selected: dict[str, list[Reference]]) -> dict[str, tuple[str, ...]]
 
 def included(
     found: Sequence[Reference],
-    parsed: Mapping[str, Sequence[Token]],
+    parsed: Mapping[str, SourceTokens],
     read: Mapping[str, Source],
 ) -> list[Reference]:
     """Every reference that includes what it names: each one composing nothing.
@@ -2260,7 +2260,7 @@ def included(
 
 
 def rooted(
-    tokens: Sequence[Token], one: Reference, fragment: str
+    tokens: SourceTokens, one: Reference, fragment: str
 ) -> tuple[Token, ...] | None:
     """Resolve a fragment through `source.section`, translating its refusals.
 
@@ -2296,7 +2296,7 @@ def rooted(
 
 def selection(
     path: str,
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     references: Sequence[Reference],
     entries: Collection[Reference],
 ) -> Selection | None:
@@ -2338,7 +2338,7 @@ def selection(
 def required(
     path: str,
     source: Source,
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     chosen: Selection | None,
     chain: Sequence[str],
     declarations: Declarations = DECLARING,
@@ -2589,7 +2589,7 @@ def refusals_of_picks(
 def refusals_of_directives(
     path: str,
     source: Source,
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     chosen: Selection | None,
     chain: Sequence[str],
     declarations: Declarations = DECLARING,
@@ -2672,7 +2672,7 @@ def placed_twice(
 def composing_itself(
     path: str,
     source: Source,
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     chosen: Selection | None,
     chain: Sequence[str],
     substitution: Substitution = UNSUBSTITUTED,
@@ -2710,7 +2710,7 @@ def composing_itself(
 def withheld(
     path: str,
     source: Source,
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     chosen: Selection | None,
     chain: Sequence[str],
     declarations: Declarations = DECLARING,
@@ -2754,7 +2754,7 @@ def withheld(
 def dispatches(
     path: str,
     source: Source,
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     chosen: Selection | None,
     chain: Sequence[str],
     declarations: Declarations = DECLARING,
@@ -2773,7 +2773,7 @@ def dispatches(
 def dispatched_links(
     path: str,
     source: Source,
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     chosen: Selection | None,
     chain: Sequence[str],
     declarations: Declarations = DECLARING,
@@ -2874,7 +2874,7 @@ def escaped_text(text: str, special: str) -> str:
 def published_deferrals(
     groups: Sequence[Group],
     read: Mapping[str, Source],
-    parsed: Mapping[str, Sequence[Token]],
+    parsed: Mapping[str, SourceTokens],
     declarations: Declarations,
     substitution: Substitution,
     folder: BundleFolder,
@@ -3160,7 +3160,7 @@ def staked(
     substitution: Substitution,
     entry: Reference,
     read: Mapping[str, Source],
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     *,
     mode: ChoiceMode = "entry",
 ) -> Substitution:
@@ -3604,7 +3604,7 @@ def entry_choice_outcome(
 def choice_context(
     root: Path,
     source: Source,
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     capture: Capture,
     reference: Reference,
     declarations: Declarations,
@@ -3731,7 +3731,7 @@ def traverse(
     entry_owned: bool = True,
 ) -> tuple[
     dict[str, Source],
-    dict[str, list[Token]],
+    dict[str, SourceTokens],
     dict[str, dict[str, Definition]],
     dict[str, Capture],
     list[Reference],
@@ -3771,7 +3771,7 @@ def traverse(
     `EntryChoiceRequest` carries the captured entry to the run's choice check.
     """
     read: dict[str, Source] = {}
-    parsed: dict[str, list[Token]] = {}
+    parsed: dict[str, SourceTokens] = {}
     defined: dict[str, dict[str, Definition]] = {}
     captured: dict[str, Capture] = {}
     found = list(requested)
@@ -4260,7 +4260,7 @@ def traverse(
 
 
 def confirm(
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     one: Reference,
 ) -> None:
     """Confirm the existence of a withheld target's heading.
@@ -4291,7 +4291,7 @@ def confirm(
 def dispatch_choices(
     root: Path,
     read: dict[str, Source],
-    parsed: Mapping[str, Sequence[Token]],
+    parsed: Mapping[str, SourceTokens],
     captured: Mapping[str, Capture],
     reference: Reference,
     substitution: Substitution,
@@ -4368,7 +4368,7 @@ def pair(conversion: Conversion, tags: frozenset[str]) -> Membership | None:
 
 def unselected(
     read: Mapping[str, Source],
-    parsed: Mapping[str, Sequence[Token]],
+    parsed: Mapping[str, SourceTokens],
     selected: Mapping[str, Sequence[Reference]],
     entries: Collection[Reference],
 ) -> dict[str, tuple[str, ...]]:
@@ -4400,7 +4400,7 @@ def unselected(
 
 def joined(
     read: Mapping[str, Source],
-    parsed: Mapping[str, Sequence[Token]],
+    parsed: Mapping[str, SourceTokens],
     selected: Mapping[str, Sequence[Reference]],
     entries: Collection[Reference],
 ) -> dict[str, tuple[Membership, ...]]:
@@ -4480,7 +4480,7 @@ class Named:
 def file_named(
     path: str,
     source: Source,
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     wrapped: bool,
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
@@ -4540,7 +4540,7 @@ def coincident(
     selected: Mapping[str, Sequence[Reference]],
     joins: Mapping[str, Sequence[Membership]],
     read: Mapping[str, Source],
-    parsed: Mapping[str, Sequence[Token]],
+    parsed: Mapping[str, SourceTokens],
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
 ) -> list[Diagnostic]:
@@ -4623,7 +4623,7 @@ def parent_document(entries: Collection[Reference]) -> str | None:
 
 def placement(
     read: Mapping[str, Source],
-    parsed: Mapping[str, Sequence[Token]],
+    parsed: Mapping[str, SourceTokens],
     found: Sequence[Reference],
     entries: Collection[Reference],
     declarations: Declarations = DECLARING,
@@ -4804,7 +4804,7 @@ def composed(
 
 def assembled(
     read: dict[str, Source],
-    parsed: dict[str, list[Token]],
+    parsed: dict[str, SourceTokens],
     defined: dict[str, dict[str, Definition]],
     selected: dict[str, list[Reference]],
     entries: Collection[Reference],
@@ -5088,7 +5088,7 @@ def destination_map(
 
 
 def emitted_regions(
-    groups: Sequence[Group], parsed: Mapping[str, Sequence[Token]]
+    groups: Sequence[Group], parsed: Mapping[str, SourceTokens]
 ) -> Iterator[tuple[Range, Token]]:
     """Each source region the published groups carry, in first-emitted order.
 
@@ -5107,7 +5107,7 @@ def emitted_regions(
 def protected_headings(
     groups: Sequence[Group],
     read: Mapping[str, Source],
-    parsed: Mapping[str, Sequence[Token]],
+    parsed: Mapping[str, SourceTokens],
     entries: Collection[Reference],
     chains: Mapping[str, Sequence[str]],
     declarations: Declarations,
@@ -5145,7 +5145,7 @@ def protected_headings(
 
 def compose(
     read: dict[str, Source],
-    parsed: dict[str, list[Token]],
+    parsed: dict[str, SourceTokens],
     defined: dict[str, dict[str, Definition]],
     entries: Collection[Reference],
     found: Sequence[Reference],
@@ -5870,7 +5870,7 @@ def bundle_inputs(
     entry_owned: bool,
 ) -> tuple[
     dict[str, Source],
-    dict[str, list[Token]],
+    dict[str, SourceTokens],
     dict[str, dict[str, Definition]],
     dict[str, Capture],
     list[Reference],
@@ -6063,7 +6063,7 @@ def bundle_one(
 
 
 def linked(
-    document: str, tokens: Sequence[Token], selected: Sequence[Token]
+    document: str, tokens: SourceTokens, selected: Sequence[Token]
 ) -> frozenset[tuple[str, str | None]]:
     """The document and section each link in the selected regions of one document names.
 

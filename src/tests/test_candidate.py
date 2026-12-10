@@ -66,7 +66,15 @@ from prosiform.provenance import (
     Served,
 )
 from prosiform.rewrite import Definition, definitions
-from prosiform.source import HEADING_OPEN, Source, fragments, level, lines, regions
+from prosiform.source import (
+    HEADING_OPEN,
+    Source,
+    SourceTokens,
+    fragments,
+    level,
+    lines,
+    regions,
+)
 
 BUDGET = NESTING.default
 
@@ -80,7 +88,7 @@ class Built:
     assigned: list[str]
     targets: dict[tuple[str, str | None], str]
     read: dict[str, Source]
-    parsed: dict[str, list[Token]]
+    parsed: dict[str, SourceTokens]
     composing: Contributing
 
     def validate(self) -> None:
@@ -116,7 +124,7 @@ def built(
     selects the references it names and nothing more.
     """
     read = {path: Source(text) for path, text in documents.items()}
-    parsed: dict[str, list[Token]] = {}
+    parsed: dict[str, SourceTokens] = {}
     defined: dict[str, dict[str, Definition]] = {}
     for path, text in documents.items():
         environment: dict[str, Any] = {}
@@ -966,7 +974,7 @@ def test_a_dispatch_map_naming_the_other_preset_variant_fails() -> None:
     assert "selection differs" in str(raised.value)
 
 
-def listed(tokens: Sequence[Token]) -> list[tuple[Record, Part, Token]]:
+def listed(tokens: SourceTokens) -> list[tuple[Record, Part, Token]]:
     """Each region of a bundle of generated sub-sections, paired as it is written."""
     record = Record("guide.md", None, (), ())
     return [

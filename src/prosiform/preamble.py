@@ -3,8 +3,6 @@
 from collections.abc import Mapping, Sequence
 from pathlib import PurePosixPath
 
-from markdown_it.token import Token
-
 from prosiform.bundle import (
     Group,
     absorbed,
@@ -35,6 +33,7 @@ from prosiform.source import (
     HEADING_OPEN,
     Selection,
     Source,
+    SourceTokens,
     level,
     lines,
     regions,
@@ -43,7 +42,7 @@ from prosiform.source import (
 PREAMBLE_DEPTH = 2
 
 
-def selected(tokens: Sequence[Token], path: str | None = None) -> Selection | None:
+def selected(tokens: SourceTokens, path: str | None = None) -> Selection | None:
     """Select the first document-level H1 and its content before the next H1/H2.
 
     With no later H1/H2, select to end of file. Return None where
@@ -71,7 +70,7 @@ def selected(tokens: Sequence[Token], path: str | None = None) -> Selection | No
 
 def grouped(
     paths: Sequence[str],
-    parsed: Mapping[str, Sequence[Token]],
+    parsed: Mapping[str, SourceTokens],
     read: Mapping[str, Source],
     defined: Mapping[str, Mapping[str, Definition]],
     selections: Mapping[str, Selection | None],

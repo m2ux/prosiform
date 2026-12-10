@@ -59,7 +59,7 @@ from prosiform.provenance import (
     Target,
 )
 from prosiform.rewrite import Definition
-from prosiform.source import HEADING_OPEN, Selection, level, regions, slug
+from prosiform.source import HEADING_OPEN, Selection, SourceTokens, level, regions, slug
 
 OVERVIEW = "Overview"
 GROUP_AT = 0
@@ -157,7 +157,7 @@ class Member:
     """
 
     path: str
-    tokens: Sequence[Token]
+    tokens: SourceTokens
     written: Sequence[str]
     removed: set[int]
     text: dict[int, str]
@@ -185,7 +185,7 @@ class Member:
 
 def prepared(
     path: str,
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     physical: Sequence[str],
     defined: Mapping[str, Definition],
     selected: Selection | None,
