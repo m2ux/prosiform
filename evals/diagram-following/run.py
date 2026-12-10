@@ -71,7 +71,8 @@ agent printed; `stderr.log` when it printed any; `subagents.json`, the
 session's shell commands and the sub-agent starts the transcript records, in
 order, with what each returned, the start whose sub-agent made it and the
 commands its own sub-agent ran;
-the final workspace's `trace.log`, each sub-agent's `trace-<section>.log` and
+the final workspace's `trace.log`, each sub-agent's `trace-<section>.log` where
+its session's instruction names one, and
 `actions/`; and `session.json`, holding the session's identity, exit status,
 duration, the stream's `result` message with its `usage` and
 `total_cost_usd`, and the scorer's verdict record. `run.json`
