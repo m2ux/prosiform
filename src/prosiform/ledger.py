@@ -371,7 +371,7 @@ def ordered_sources(
     def parsed(text: str) -> SourceTokens:
         """The one parse of `text` every bundle carrying it reads."""
         if text not in parses:
-            parses[text] = SourceTokens(parse(text, budget))
+            parses[text] = parse(text, budget)
         return parses[text]
 
     held = [reached(one) for one in bundles]

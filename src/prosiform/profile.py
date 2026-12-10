@@ -23,7 +23,7 @@ from markdown_it.utils import EnvType
 from prosiform import PROFILE
 from prosiform.limits import NESTING
 from prosiform.marks import marked
-from prosiform.source import FENCE, events, external, linking
+from prosiform.source import FENCE, SourceTokens, events, external, linking
 from prosiform.tags import read as read_tags
 
 PRESET = "commonmark"
@@ -269,8 +269,11 @@ def parse(
     text: str,
     budget: int = NESTING.default,
     env: dict[str, Any] | None = None,
-) -> list[Token]:
+) -> SourceTokens:
     """Parse source text and fill `env` with its reference definitions.
+
+    The tokens come back complete as one `source.SourceTokens`, so every
+    reader of the parse shares its indexes.
 
     A declined lookup recorded by `Watched.skipToken` raises `Suppressed`.
     `linked_marker` and `unlink_marker` preserve task markers as literal
@@ -291,7 +294,7 @@ def parse(
             unlink_marker(inline)
     for inline, column in cells(tokens):
         inline.meta[COLUMN] = column
-    return tokens
+    return SourceTokens(tokens)
 
 
 def declined_line(tokens: Sequence[Token], content: str) -> int | None:

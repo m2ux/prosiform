@@ -1672,7 +1672,7 @@ def parsed_document(
 ) -> tuple[SourceTokens, dict[str, Definition], int]:
     """Reuse one source's parse while its contents and nesting budget agree."""
     environment: dict[str, Any] = {}
-    tokens = SourceTokens(parse(text, budget, environment))
+    tokens = parse(text, budget, environment)
     return (
         tokens,
         definitions(environment.get(REFERENCES, {}), lines(text)),
