@@ -2369,7 +2369,7 @@ class HeldRead:
 
     route: tuple[str, ...]
     asked: Asked
-    found: tuple[Any, ...]
+    found: tuple[Reference | Hop | Diagnostic, ...]
 
 
 def agreeing(declarations: Declarations, asked: Asked) -> bool:
@@ -2466,11 +2466,10 @@ class Reads:
         route = tuple(chain)
         held = self._held.get((kind, key))
         if held is not None and agreeing(declarations, held.asked):
-            if held.route == route:
-                yield from held.found
-            else:
-                for one in held.found:
-                    yield cast(T, rerouted(one, route, len(held.route)))
+            for result in held.found:
+                if held.route != route:
+                    result = rerouted(result, route, len(held.route))
+                yield cast(T, result)
             return
         asked: list[tuple[Reference, Probed]] = []
         found: list[T] = []
