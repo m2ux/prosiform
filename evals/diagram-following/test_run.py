@@ -1851,7 +1851,7 @@ def test_a_scored_dispatch_keeps_the_sub_agents_trace_it_was_given(
 def test_a_bundle_set_dispatch_prompt_names_its_target_alone(
     tmp_path: Path, log: Path
 ) -> None:
-    """A bundle-set session's prompts name the section and state no rule.
+    """AC25: a bundle-set session's prompts name the section and state no rule.
 
     Its instruction states no rule for a sub-agent, so the stub's session
     hands each one the section alone, no sub-agent trace is kept, and the
@@ -1871,41 +1871,6 @@ def test_a_bundle_set_dispatch_prompt_names_its_target_alone(
     assert handed_prompts(directory) == [
         f"Follow {entry.section}" for entry in scenario.trace
     ]
-    assert [path.name for path in directory.glob(TRACES)] == [TRACE]
-
-
-def test_a_sub_agent_untold_its_trace_name_keeps_none(
-    tmp_path: Path, log: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """AC25: the sub-agent trace exists only because the instruction names it.
-
-    An instruction without the sentence naming the sub-agent trace leaves the
-    session nothing to hand on, so the stub's sub-agents are told no name and
-    the run keeps the session's path alone.
-    """
-    text = source.INSTRUCTION.read_text()
-    untold = tmp_path / "instruction.md"
-    untold.write_text(
-        re.sub(
-            r"- When an element dispatches a sub-agent.*?\n(?=- )",
-            "",
-            text,
-            flags=re.DOTALL,
-        )
-    )
-    stated = SUB_AGENT_TRACE.format(section="<section>")
-    assert stated in text
-    assert stated not in untold.read_text()
-    monkeypatch.setattr(source, "INSTRUCTION", untold)
-    eval_run(
-        tmp_path,
-        *("--workflows", "dispatch-chain"),
-        *("--forms", AUTHORED_SET, "--repetitions", "1"),
-        *("--budget-tokens", "2000"),
-    )
-    [record] = records(tmp_path)
-    directory = session_of(record).directory(tmp_path / "results" / "test")
-    assert all("trace-" not in prompt for prompt in handed_prompts(directory))
     assert [path.name for path in directory.glob(TRACES)] == [TRACE]
 
 
