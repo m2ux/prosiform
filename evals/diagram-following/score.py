@@ -177,12 +177,8 @@ PF = "pf"
 TRACE = "trace.log"
 """The path a session writes its own elements to."""
 SUB_AGENT_TRACE = "trace-{section}.log"
-"""The path a dispatched sub-agent writes its elements to, named for its section.
-
-The authored and bootstrap instructions state it with `<section>` in place of
-the name, and tell the session to hand it to each sub-agent it dispatches;
-the bundle-set instruction states none.
-"""
+"""The path a dispatched sub-agent writes its elements to, named for its section,
+where its session's instruction names one with `<section>` in place of the name."""
 TRACES = "trace*.log"
 """Every trace a workspace holds: the session's, and a sub-agent's beside it.
 

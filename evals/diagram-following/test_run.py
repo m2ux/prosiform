@@ -1855,7 +1855,8 @@ def test_a_bundle_set_dispatch_prompt_names_its_target_alone(
 
     Its instruction states no rule for a sub-agent, so the stub's session
     hands each one the section alone, no sub-agent trace is kept, and the
-    run passes on the starts its record holds.
+    run passes on the starts its record holds. The stub names the section
+    where a session names its bundle, which `score.names` reads as one start.
     """
     eval_run(
         tmp_path,
