@@ -3,8 +3,6 @@
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
 
-from markdown_it.token import Token
-
 from prosiform.bundle import Group, carried_headings
 from prosiform.provenance import (
     GROUP_HEADING,
@@ -16,7 +14,7 @@ from prosiform.provenance import (
     Generated,
     Range,
 )
-from prosiform.source import HEADING_OPEN, regions
+from prosiform.source import HEADING_OPEN, SourceTokens, regions
 
 
 @dataclass(frozen=True)
@@ -31,9 +29,7 @@ class Block:
     body: bool
 
 
-def blocks(
-    groups: Sequence[Group], parsed: Mapping[str, Sequence[Token]]
-) -> list[Block]:
+def blocks(groups: Sequence[Group], parsed: Mapping[str, SourceTokens]) -> list[Block]:
     """Classify each part using its source region and recorded headings."""
     indexed = {
         path: {tuple(token.map or (0, 0)): token for token in regions(tokens)}
@@ -78,7 +74,7 @@ def blocks(
 
 def prune(
     groups: Sequence[Group],
-    parsed: Mapping[str, Sequence[Token]],
+    parsed: Mapping[str, SourceTokens],
     protected: Collection[int],
 ) -> tuple[list[Group], dict[int, int]]:
     """Remove empty, unreferenced generated group, overview and preamble wrappers.

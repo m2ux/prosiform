@@ -89,6 +89,7 @@ from prosiform.source import (
     LINK_OPEN,
     SRC,
     Source,
+    SourceTokens,
     bare,
     clicks,
     diagram_type,
@@ -712,7 +713,7 @@ def structure(
     return paired
 
 
-def above(tokens: Sequence[Token]) -> dict[int, tuple[int, ...]]:
+def above(tokens: SourceTokens) -> dict[int, tuple[int, ...]]:
     """The source line of each eligible ancestor above each region, by that region.
 
     A region is keyed by the source line it opens on, and its chain is
@@ -730,7 +731,7 @@ def above(tokens: Sequence[Token]) -> dict[int, tuple[int, ...]]:
     }
 
 
-def absorbing(record: Record, path: str, tokens: Sequence[Token]) -> set[int]:
+def absorbing(record: Record, path: str, tokens: SourceTokens) -> set[int]:
     """The source-title line represented by a group's wrapper or member heading.
 
     Title recognition uses `bundle.document_title`; merged member-title
@@ -755,7 +756,7 @@ def sourced(one: Part) -> str | None:
     return None
 
 
-def placement(record: Record, parsed: Mapping[str, Sequence[Token]]) -> None:
+def placement(record: Record, parsed: Mapping[str, SourceTokens]) -> None:
     """Check each recorded part against its source's ancestor chain.
 
     For a file group, each required ancestor must precede the part it places.
@@ -1067,7 +1068,7 @@ def content(written: str) -> str:
     return written.strip(LINE_FEED).replace(ESCAPED_BREAK, LINE_FEED)
 
 
-def located(tokens: Sequence[Token], at: tuple[int, int]) -> Token:
+def located(tokens: SourceTokens, at: tuple[int, int]) -> Token:
     """The region of one source occupying the lines a provenance range names."""
     found = next(
         (token for token in regions(tokens) if token.map == list(at)),
@@ -1295,7 +1296,7 @@ def dispatches(
 
 
 def dispatch_sections(
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     assigned: Sequence[str],
     dispatching: Dispatching,
     bundle_file: Callable[[Reference], str],
@@ -1430,7 +1431,7 @@ def validate(
     assigned: Sequence[str],
     targets: Mapping[tuple[str, str | None], str],
     read: Mapping[str, Source],
-    parsed: Mapping[str, Sequence[Token]],
+    parsed: Mapping[str, SourceTokens],
     budget: int,
     dispatching: Dispatching | None = None,
     declarations: Declarations = DECLARING,

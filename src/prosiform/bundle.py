@@ -78,6 +78,7 @@ from prosiform.source import (
     TEXT,
     Click,
     Selection,
+    SourceTokens,
     bare,
     clicks,
     diagram_type,
@@ -757,7 +758,7 @@ def target(
     return Titled(published, names) if names else published
 
 
-def carries_title(tokens: Sequence[Token]) -> bool:
+def carries_title(tokens: SourceTokens) -> bool:
     """Whether the document carries an H1 at its own level."""
     return any(
         level(opening) == 1 and any(token is opening for token in regions(tokens))
@@ -765,7 +766,7 @@ def carries_title(tokens: Sequence[Token]) -> bool:
     )
 
 
-def document_title(tokens: Sequence[Token]) -> Token | None:
+def document_title(tokens: SourceTokens) -> Token | None:
     """The document's title: its first heading, where that is its only H1.
 
     The title sits at the document level, so an H1 a container carries
@@ -785,7 +786,7 @@ def document_title(tokens: Sequence[Token]) -> Token | None:
 
 def file_heading(
     path: str,
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
     *,
@@ -805,7 +806,7 @@ def file_heading(
     )
 
 
-def absorbed(tokens: Sequence[Token], name: str) -> Token | None:
+def absorbed(tokens: SourceTokens, name: str) -> Token | None:
     """The document's title, where it slugs to what a name slugs to.
 
     Recognize the title through `document_title` and compare its
@@ -901,7 +902,7 @@ def carried_headings(tokens: Sequence[Token], token: Token) -> list[Token]:
     ]
 
 
-def ancestry(tokens: Sequence[Token]) -> dict[int, tuple[Token, ...]]:
+def ancestry(tokens: SourceTokens) -> dict[int, tuple[Token, ...]]:
     """The chain of eligible ancestor headings above each region, by its identity.
 
     `source.regions` supplies the eligible regions. Each heading closes
@@ -926,7 +927,7 @@ def ancestry(tokens: Sequence[Token]) -> dict[int, tuple[Token, ...]]:
     return found
 
 
-def required(tokens: Sequence[Token], emitting: Collection[int]) -> set[int]:
+def required(tokens: SourceTokens, emitting: Collection[int]) -> set[int]:
     """Each ancestor heading the emitted regions need and the run did not select.
 
     An ancestor the run selected is emitted as the content it is, so it
@@ -1025,7 +1026,7 @@ def emitted_text(token: Token, text: str, by: int) -> str:
 
 def group(
     path: str,
-    tokens: Sequence[Token],
+    tokens: SourceTokens,
     physical: Sequence[str],
     defined: Mapping[str, Definition] | None = None,
     selected: Selection | None = None,

@@ -75,6 +75,7 @@ from prosiform.source import (
     LINK_OPEN,
     Click,
     Source,
+    SourceTokens,
     clicks,
     events,
     link_text,
@@ -598,7 +599,7 @@ def choices(entries: Sequence[tuple[str, str, str, str | None]]) -> str:
     )
 
 
-def region_of(tokens: Sequence[Token], part: Range) -> Token:
+def region_of(tokens: SourceTokens, part: Range) -> Token:
     """The region of a parse one selected range holds."""
     return next(one for one in regions(tokens) if one.map == list(part.lines))
 
@@ -612,7 +613,7 @@ class Placing:
 
     def __init__(
         self,
-        parsed: Mapping[str, Sequence[Token]],
+        parsed: Mapping[str, SourceTokens],
         read: Mapping[str, Source],
         bundle_file: Callable[[Reference], str],
         grouped: Collection[tuple[str, int]],
@@ -1084,7 +1085,7 @@ class Placing:
 
 def subsections(
     groups: Sequence[Group],
-    parsed: Mapping[str, Sequence[Token]],
+    parsed: Mapping[str, SourceTokens],
     read: Mapping[str, Source],
     bundle_file: Callable[[Reference], str],
     briefer: Briefer,

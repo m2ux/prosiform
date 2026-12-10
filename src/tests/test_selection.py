@@ -4,7 +4,6 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from markdown_it.token import Token
 
 from prosiform import cli
 from prosiform.choice_groups import Unresolved
@@ -24,6 +23,7 @@ from prosiform.diagnostics import Location
 from prosiform.limits import in_force
 from prosiform.metadata import Conversion, Membership, Preset, Subst
 from prosiform.profile import parse
+from prosiform.source import SourceTokens
 from prosiform.tags import read
 
 SETTINGS = Conversion(
@@ -226,7 +226,7 @@ def test_deferred_occurrences_retain_distinct_tags_through_target_confirmation(
     confirmed: list[frozenset[str]] = []
     confirm = cli.confirm
 
-    def observing(tokens: list[Token], reference: Reference) -> None:
+    def observing(tokens: SourceTokens, reference: Reference) -> None:
         confirmed.append(reference.tags)
         confirm(tokens, reference)
 

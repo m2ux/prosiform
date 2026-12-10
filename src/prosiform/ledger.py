@@ -225,7 +225,7 @@ def parts(record: Record) -> list[Range]:
 
 
 def replaced_headings(
-    one: "Bundled", writer: str, tokens: Sequence[Token], held: Sequence[Range]
+    one: "Bundled", writer: str, tokens: SourceTokens, held: Sequence[Range]
 ) -> list[tuple[Token, frozenset[str] | None]]:
     """Each selected heading of the writer the bundle emits generated structure for.
 
@@ -277,7 +277,7 @@ def replaced_headings(
 
 
 def written_links(
-    one: "Bundled", writer: str, parsed: Callable[[str], Sequence[Token]]
+    one: "Bundled", writer: str, parsed: Callable[[str], SourceTokens]
 ) -> list[tuple[Located, tuple[str, ...]]]:
     """Each link one writer's carried regions write, with the documents it includes.
 

@@ -547,24 +547,18 @@ class SourceTokens(list[Token]):
         }
 
 
-def index(tokens: Sequence[Token]) -> tuple[Heading, ...]:
+def index(tokens: SourceTokens) -> tuple[Heading, ...]:
     """Every heading one complete source document carries, in source order."""
-    if isinstance(tokens, SourceTokens):
-        return tuple(heading for _, heading in tokens.headings)
-    return tuple(headed(opening, inline) for opening, inline in headings(tokens))
+    return tuple(heading for _, heading in tokens.headings)
 
 
-def regions(tokens: Sequence[Token]) -> Iterator[Token]:
+def regions(tokens: SourceTokens) -> Iterator[Token]:
     """The token opening each maximal region of the document.
 
     A region is a block at the document level: a container is one region
     whatever it holds, and a token inside one opens no region of its own.
     """
-    return (
-        iter(tokens.roots)
-        if isinstance(tokens, SourceTokens)
-        else document_regions(tokens)
-    )
+    return iter(tokens.roots)
 
 
 def document_regions(tokens: Sequence[Token]) -> Iterator[Token]:
@@ -576,7 +570,7 @@ def document_regions(tokens: Sequence[Token]) -> Iterator[Token]:
         depth += token.nesting
 
 
-def runs(tokens: Sequence[Token]) -> dict[int, Sequence[Token]]:
+def runs(tokens: SourceTokens) -> dict[int, Sequence[Token]]:
     """Map each `regions` opening's identity to its run of tokens.
 
     Each run ends where the next region opens. `within` selects tokens
@@ -600,7 +594,7 @@ def opens(tokens: Sequence[Token], opening: Token) -> int | None:
     return next((at for at, token in enumerate(tokens) if token is opening), None)
 
 
-def section(tokens: Sequence[Token], fragment: str) -> tuple[Token, ...] | None:
+def section(tokens: SourceTokens, fragment: str) -> tuple[Token, ...] | None:
     """Return the document regions selected by a source fragment.
 
     The fragment must match exactly one heading produced by `index`.
@@ -609,15 +603,13 @@ def section(tokens: Sequence[Token], fragment: str) -> tuple[Token, ...] | None:
     The selected run ends at the next document-level heading of equal or
     higher level, or at the end of the document.
     """
-    if isinstance(tokens, SourceTokens):
-        if fragment in tokens.selected:
-            return tokens.selected[fragment]
-        named = tokens.headings
-    else:
-        named = tuple(
-            (opening, headed(opening, inline)) for opening, inline in headings(tokens)
-        )
-    found = [(opening, each) for opening, each in named if each.fragment == fragment]
+    if fragment in tokens.selected:
+        return tokens.selected[fragment]
+    found = [
+        (opening, each)
+        for opening, each in tokens.headings
+        if each.fragment == fragment
+    ]
     if len(found) > 1:
         raise Ambiguous(fragment, [each.line for _, each in found])
     if not found:
@@ -635,8 +627,7 @@ def section(tokens: Sequence[Token], fragment: str) -> tuple[Token, ...] | None:
             end = following
             break
     selected = spans[start:end]
-    if isinstance(tokens, SourceTokens):
-        tokens.selected[fragment] = selected
+    tokens.selected[fragment] = selected
     return selected
 
 
@@ -1411,25 +1402,20 @@ def skipped(line: str, at: int) -> int:
     return at
 
 
-def uses(tokens: Sequence[Token], selected: Sequence[Token]) -> Iterator[Use]:
+def uses(tokens: SourceTokens, selected: Sequence[Token]) -> Iterator[Use]:
     """Yield reference occurrences in selected regions, in source order.
 
     `events` supplies inline uses, `opening_text` and `alternative_text`
     read their openings, and `plain_label` reads labels. Images are resources.
     Local link titles supply names through `tags.read`; images and external
-    links have no tags. `sections` supplies the containing section from the
-    whole document. Diagram references use `Click` fields from `clicks`.
-    Inline uses are located at their containing block's opening line.
+    links have no tags. `SourceTokens.titles` supplies the containing
+    section from the whole document. Diagram references use `Click` fields
+    from `clicks`. Inline uses are located at their containing block's
+    opening line.
     """
-    if isinstance(tokens, SourceTokens):
-        references = tokens.references
-        for token in within(tokens, selected):
-            yield from references.get(id(token), ())
-        return
-
-    holding = titled_use(sections(tokens))
+    references = tokens.references
     for token in within(tokens, selected):
-        yield from token_uses(token, holding)
+        yield from references.get(id(token), ())
 
 
 def titled_use(
@@ -1501,12 +1487,7 @@ def token_uses(
             )
 
 
-def sections(tokens: Sequence[Token]) -> list[tuple[int, str]]:
-    """The section titles `section_titles` finds in the complete document."""
-    return tokens.titles if isinstance(tokens, SourceTokens) else section_titles(tokens)
-
-
-def section_titles(tokens: Sequence[Token]) -> list[tuple[int, str]]:
+def section_titles(tokens: SourceTokens) -> list[tuple[int, str]]:
     """The line and text of each heading rooting a section, in source order.
 
     A section is rooted by a document-level heading, so a heading a
@@ -1541,7 +1522,7 @@ def events(
             yield from events(child.children or [])
 
 
-def occurrences(tokens: Sequence[Token], selected: Sequence[Token]) -> int:
+def occurrences(tokens: SourceTokens, selected: Sequence[Token]) -> int:
     """Count the occurrences `uses` yields for the selected regions.
 
     The count is per written occurrence rather than per target identity,
