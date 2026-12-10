@@ -92,16 +92,9 @@ def counting(monkeypatch: pytest.MonkeyPatch) -> Counter[tuple[Any, ...]]:
     monkeypatch.setattr(Substitution, "unrecorded", marking)
     counted: Counter[tuple[Any, ...]] = Counter()
 
-    def counted_read(name: str, read: Callable[..., Iterator[Any]]) -> None:
-        def reading(
-            path: str,
-            source: object,
-            tokens: Any,
-            chosen: Any,
-            chain: object,
-            declarations: object,
-            substitution: Substitution,
-        ) -> Iterator[Any]:
+    def counted_read(name: str, read: Callable[..., Any]) -> None:
+        def reading(*arguments: Any) -> Any:
+            path, _, tokens, chosen, *_, substitution = arguments
             if id(substitution.redirects) in unrecorded:
                 selected = regions(tokens) if chosen is None else chosen.regions
                 counted[
@@ -112,15 +105,18 @@ def counting(monkeypatch: pytest.MonkeyPatch) -> Counter[tuple[Any, ...]]:
                         substitution.value_of(path),
                     )
                 ] += 1
-            yield from read(
-                path, source, tokens, chosen, chain, declarations, substitution
-            )
+            return read(*arguments)
 
         monkeypatch.setattr(cli, name, reading)
 
-    counted_read("required", cli.required)
-    counted_read("dispatches", cli.dispatches)
-    counted_read("withheld", cli.withheld)
+    for name in (
+        "required",
+        "dispatches",
+        "withheld",
+        "composing_itself",
+        "refusals_of_links",
+    ):
+        counted_read(name, getattr(cli, name))
     return counted
 
 

@@ -2359,7 +2359,7 @@ def selection(
     return Selection(tuple(token for token in regions(tokens) if id(token) in wanted))
 
 
-type Asked = list[tuple[Reference, Probed]]
+type Asked = tuple[tuple[Reference, Probed], ...]
 """Each declaration answer a read was given, with the reference asking, in order."""
 
 
@@ -2369,14 +2369,22 @@ class HeldRead:
 
     route: tuple[str, ...]
     asked: Asked
-    found: list[Any]
+    found: tuple[Any, ...]
 
 
 def agreeing(declarations: Declarations, asked: Asked) -> bool:
     """Whether `declarations` give each answer `asked` holds, asked in its order.
 
-    A probe that raises answers nothing, so the caller reads afresh and
-    raises along its own route.
+    Each answer asked stays in `declarations`, as the read's own asks
+    would. That matches a fresh read because a read's references, walks
+    and redirections follow from its key alone, so every ask up to and
+    including the first that disagrees is one the read itself makes, in
+    its order. It holds while no caller's code between a read's results
+    asks first for a path the read asks later: traverse's refusals check
+    asks for every link target of a region before its withheld and
+    dispatch reads are consumed, and its required read is drained before
+    its consumer runs. A probe that raises answers nothing, so the caller
+    reads afresh and raises along its own route.
     """
     try:
         return all(declarations.answer(found) is answer for found, answer in asked)
@@ -2401,7 +2409,8 @@ class Reads:
     def probe(self, root: Path, limits: Limits, found: Reference) -> Probed:
         """`probe`'s answer for `found`, asked once for each path, walk and redirection.
 
-        A probe reads nothing else of the reference but in the refusal it
+        A probe's answer depends on the reference's path, walk and
+        redirection alone; its other fields appear only in the refusal it
         raises, and a probe that raises holds nothing.
         """
         key = (found.path, found.walk or found.path, found.redirected)
@@ -2463,7 +2472,7 @@ class Reads:
                 for one in held.found:
                     yield cast(T, rerouted(one, route, len(held.route)))
             return
-        asked: Asked = []
+        asked: list[tuple[Reference, Probed]] = []
         found: list[T] = []
         reading = iter(read())
         while True:
@@ -2473,7 +2482,7 @@ class Reads:
                 break
             found.append(one)
             yield one
-        self._held[(kind, key)] = HeldRead(route, asked, found)
+        self._held[(kind, key)] = HeldRead(route, tuple(asked), tuple(found))
 
     def checked(
         self,
@@ -2486,13 +2495,13 @@ class Reads:
 
         A pass serves a later call as `region` serves a held read.
         """
-        asked = self._passed.get((kind, key))
-        if asked is not None and agreeing(declarations, asked):
+        passed = self._passed.get((kind, key))
+        if passed is not None and agreeing(declarations, passed):
             return
-        asked = []
+        asked: list[tuple[Reference, Probed]] = []
         with declarations.logged(asked):
             check()
-        self._passed[(kind, key)] = asked
+        self._passed[(kind, key)] = tuple(asked)
 
 
 def rerouted(
@@ -2762,8 +2771,8 @@ def refusals_of_links(
     tokens: SourceTokens,
     chosen: Selection | None,
     chain: Sequence[str],
-    declarations: Declarations = DECLARING,
-    substitution: Substitution = UNSUBSTITUTED,
+    declarations: Declarations,
+    substitution: Substitution,
 ) -> None:
     """Report the operator, then the pick, refusals of the selected regions' links.
 
