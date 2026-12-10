@@ -1,0 +1,24 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/991",
+    "head": "aeb6013c291445ea2a4b3b6c3aef8933c45a482a",
+    "base": "5c97cfaff980019c413959e4cc3118869c630dec",
+    "base_ref": "main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-10-985-f60-diagram-following-runner/agent-review.json",
+    "reviewer": "Claude",
+    "reviewed_at": "2026-12-10T12:53:06Z",
+    "scope": "Round 1 (fresh reviewer, diff 5c97cfaff..aeb6013c2): run.py observable, harness.py command_depth on each harness, README.md Stated runs, Sub-agent runs and Running guidance, test_run.py and test_harness.py; read workflow.py dispatch_starts for the depth convention, the subagent-first-run scenarios, stub_agent.py's Bash attribution and Claude.starts; grepped the repository for nested_commands and stale claims. Excluded as speculative: a by section absent from the path's starts, which the corpus test already refuses.",
+    "criteria": [
+      {
+        "criterion": "AC1. run.py refuses or skips, on the claude harness, a scenario stating a by run for a sub-agent below the session's own, and test_run.py holds deep-hop-runs to it.",
+        "evidence": "observable admits a by run only where harness.command_depth reaches every start of its section; Claude declares 0. test_a_run_by_a_sub_agent_below_the_sessions_own_needs_a_deeper_record refuses deep-hop-runs on claude and at depth 1 and admits it at depth 2; test_a_run_gives_each_harness_the_bundle_set_scenarios_its_stream_reports holds claude's matrix to every bundle-set scenario but deep-hop-runs."
+      },
+      {
+        "criterion": "AC2. README.md's guidance on running deep-hop-runs names the harnesses that can score it.",
+        "evidence": "README.md's Running section states that claude, cursor, opencode and codex record none of the second and third hops' commands, so none scores deep-hop-runs, and that a harness whose command_depth reaches 2 can; Stated runs states the command_depth rule."
+      }
+    ],
+    "validation": "make eval-harness: 939 passed. make lint format-check typecheck: passed. Build tests: 2376 passed. CI Checks job at aeb6013c2: pass. Fixture checks needing PROSIFORM_BUILD run in CI only.",
+    "findings": []
+  }
+]
