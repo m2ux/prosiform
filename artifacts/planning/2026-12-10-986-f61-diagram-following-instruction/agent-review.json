@@ -8,16 +8,7 @@
     "reviewer": "Claude",
     "reviewed_at": "2026-12-10T13:40:00Z",
     "scope": "The branch is stacked on #991 at aeb6013c291445ea2a4b3b6c3aef8933c45a482a; each round reviewed from there. Round 1 (..c908b8377): instruction-bundle-set.md, README.md, run.py, score.py, test_run.py, test_score.py, test_workflow.py, with stub_agent.py, run.keep, instruction.md, instruction-bootstrap.md, the guide in cli.py and docs/design.md read for context. Round 2 (..a01a8618a): the round-1 fixes and the full diff. Round 3 (..24d8f0257): the same, plus score.names and stub handed(). Round 4 (..9521c75b2): the same, plus a grep for stale trace claims across evals, docs and src. Round 5 (..703464ece): the same, plus RUNBOOK.md. The round-5 fixes at 2f9cf72d1 were checked by the test suite and not by a sixth review. Excluded: stub and test fidelity to the Claude stream outside the diff, recorded as arising issues.",
-    "criteria": [
-      {
-        "criterion": "AC1. instruction-bundle-set.md states no rule a dispatcher passes to the sub-agents it starts.",
-        "evidence": "The trace bullet is removed. test_an_instruction_states_a_sub_agent_trace_outside_the_bundle_set_forms holds the bundle-set and briefed instruction to naming no trace and telling a sub-agent nothing; test_a_bundle_set_dispatch_prompt_names_its_target_alone holds a stub run's prompts to the target alone."
-      },
-      {
-        "criterion": "AC2. A sub-agent's entered elements reach the scorer at every depth the harness records, and test_harness.py or test_score.py holds a sub-agent trace recorded without a trace instruction in its prompt.",
-        "evidence": "The scorer reads each sub-agent's section from its start, with its parent, at every depth the harness reports. test_a_sub_agent_handed_the_guides_line_alone_reaches_the_scorer (test_score.py) records a three-hop Claude stream whose prompts are Follow <bundle> alone, two Agent calls and a nested task_started event, holds the parent chain, no trace-*.log, a pass for three-hop-chain, and undispatched when the third hop is dropped."
-      }
-    ],
+    "criteria": "AC1. instruction-bundle-set.md states no rule a dispatcher passes to the sub-agents it starts. Evidence: The trace bullet is removed. test_an_instruction_states_a_sub_agent_trace_outside_the_bundle_set_forms holds the bundle-set and briefed instruction to naming no trace and telling a sub-agent nothing; test_a_bundle_set_dispatch_prompt_names_its_target_alone holds a stub run's prompts to the target alone. AC2. A sub-agent's entered elements reach the scorer at every depth the harness records, and test_harness.py or test_score.py holds a sub-agent trace recorded without a trace instruction in its prompt. Evidence: The scorer reads each sub-agent's section from its start, with its parent, at every depth the harness reports. test_a_sub_agent_handed_the_guides_line_alone_reaches_the_scorer (test_score.py) records a three-hop Claude stream whose prompts are Follow <bundle> alone, two Agent calls and a nested task_started event, holds the parent chain, no trace-*.log, a pass for three-hop-chain, and undispatched when the third hop is dropped.",
     "validation": "make eval-harness: 939 passed at 2f9cf72d1. make lint format-check typecheck: passed. CI Checks job at 2f9cf72d1: pass.",
     "findings": [
       {
