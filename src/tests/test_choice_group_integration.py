@@ -29,8 +29,7 @@ def invocation(identity: str) -> tuple[Path, argparse.Namespace, list[Reference]
 
 def built(identity: str) -> cli.Bundled:
     root, options, references = invocation(identity)
-    limits = cli.budgets(options)
-    reads = cli.Reads(Declarations(lambda found: cli.probe(root, found, limits)))
+    reads = cli.Reads()
     return cli.bundle_one(
         root,
         references,
@@ -88,7 +87,9 @@ def test_composed_scope_facts_retain_each_fragment_and_authored_tag_set() -> Non
 
 def test_dispatch_transport_captures_the_validated_group_at_its_exact_request() -> None:
     root, _, references = invocation("a-named-dispatch-keeps-one-group-open")
-    sources, _, _, _, _, hops, _ = cli.traverse(root, references, in_force({}))
+    sources, _, _, _, _, hops, _ = cli.traverse(
+        root, references, in_force({}), reads=cli.Reads()
+    )
     conversion = sources["workflow.md"].conversion
     assert len(conversion.choice_selections) == 1
     fragment, tags, resolution = conversion.choice_selections[0]
@@ -104,7 +105,11 @@ def test_deferral_later_entry_context_does_not_overwrite_dispatch_transport() ->
         "a-deferral-keeps-later-entry-relevance-beside-a-current-stub"
     )
     sources, _, _, _, _, _, _ = cli.traverse(
-        root, references, in_force({}), run=cli.run_names(references[0])
+        root,
+        references,
+        in_force({}),
+        run=cli.run_names(references[0]),
+        reads=cli.Reads(),
     )
     [(_, tags, resolution)] = sources["workflow.md"].conversion.choice_selections
     assert tags == frozenset()
@@ -155,7 +160,7 @@ def test_choice_discovery_retains_known_context_at_a_depth_crossing() -> None:
         frozenset[str](),
         limits,
     )
-    context = cli.choice_context(*context_args, "defer")
+    context = cli.choice_context(*context_args, "defer", cli.Reads())
     assert context.references[0] == reference and context.pending is None
     with pytest.raises(cli.ChoiceFailure):
         cli.local_choices(
@@ -166,11 +171,11 @@ def test_choice_discovery_retains_known_context_at_a_depth_crossing() -> None:
             [reference],
             mode="defer",
         )
-    entry = cli.choice_context(*context_args, "entry")
+    entry = cli.choice_context(*context_args, "entry", cli.Reads())
     assert entry.references[0] == reference and entry.pending is not None
     assert entry.pending.diagnostic.code == "E_RESOURCE_LIMIT"
     with pytest.raises(Crossed):
-        cli.choice_context(*context_args, "dispatch")
+        cli.choice_context(*context_args, "dispatch", cli.Reads())
 
 
 def test_deferred_discovery_preserves_captured_target_integrity(tmp_path: Path) -> None:
@@ -199,6 +204,7 @@ def test_deferred_discovery_preserves_captured_target_integrity(tmp_path: Path) 
             frozenset(),
             limits,
             "defer",
+            cli.Reads(),
         )
     assert caught.value.diagnostic.code == "E_SOURCE_CHANGED"
 

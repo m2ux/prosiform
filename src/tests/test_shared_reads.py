@@ -16,7 +16,7 @@ from typing import Any
 import pytest
 
 from prosiform import cli
-from prosiform.closure import DECLARING, Reference, Substitution
+from prosiform.closure import DECLARING, Declarations, Probed, Reference, Substitution
 from prosiform.source import regions
 
 STEPS = 10
@@ -69,7 +69,10 @@ def shared_closure(root: Path) -> None:
 
 
 def counting(monkeypatch: pytest.MonkeyPatch) -> Counter[tuple[Any, ...]]:
-    """Count each traversal read by document, selection, mapping and declarations.
+    """Count each traversal read by document, selection and mapping.
+
+    Every bundle holds its own declaration answers, and in this tree they
+    agree, so each read is computed once for the whole run.
 
     A traversal reads under a mapping `Substitution.unrecorded` made, so
     only reads under such a mapping are counted; a recording mapping's
@@ -107,7 +110,6 @@ def counting(monkeypatch: pytest.MonkeyPatch) -> Counter[tuple[Any, ...]]:
                         path,
                         tuple(token.map and tuple(token.map) for token in selected),
                         substitution.value_of(path),
-                        id(declarations),
                     )
                 ] += 1
             yield from read(
@@ -118,6 +120,7 @@ def counting(monkeypatch: pytest.MonkeyPatch) -> Counter[tuple[Any, ...]]:
 
     counted_read("required", cli.required)
     counted_read("dispatches", cli.dispatches)
+    counted_read("withheld", cli.withheld)
     return counted
 
 
@@ -152,23 +155,54 @@ def test_each_region_is_read_once_across_bundles_and_trial_graphs(
 
 
 def test_a_held_read_takes_the_route_each_caller_asks_along() -> None:
-    reads = cli.Reads(DECLARING)
+    reads = cli.Reads()
     asked: list[tuple[str, ...]] = []
 
     def read() -> Iterator[Reference]:
         asked.append(("read",))
         yield Reference("rules.md", "rules.md", chain=("guide.md", "rules.md"))
 
-    first = list(reads.region("required", "key", ("guide.md",), read))
-    again = list(reads.region("required", "key", ("guide.md",), read))
-    moved = list(reads.region("required", "key", ("entry.md", "step.md"), read))
+    first = list(reads.region("required", "key", ("guide.md",), DECLARING, read))
+    again = list(reads.region("required", "key", ("guide.md",), DECLARING, read))
+    moved = list(
+        reads.region("required", "key", ("entry.md", "step.md"), DECLARING, read)
+    )
     assert len(asked) == 1
     assert [one.chain for one in first] == [one.chain for one in again]
     assert [one.chain for one in moved] == [("entry.md", "step.md", "rules.md")]
 
 
+def test_a_held_read_serves_only_declarations_giving_its_answers() -> None:
+    reads = cli.Reads()
+    target = Reference("rules.md", "rules.md")
+    answers = {"declaring": Probed.DECLARING, "absent": Probed.ABSENT}
+    probed: list[str] = []
+    read_by: list[str] = []
+
+    def bundle(name: str) -> Declarations:
+        def probe(found: Reference) -> Probed:
+            probed.append(name)
+            return answers[name]
+
+        return Declarations(probe)
+
+    def reading(declarations: Declarations, name: str) -> list[Reference]:
+        def read() -> Iterator[Reference]:
+            read_by.append(name)
+            if declarations.declares(target):
+                yield target
+
+        return list(reads.region("required", "key", (), declarations, read))
+
+    assert reading(bundle("declaring"), "first") == [target]
+    assert reading(bundle("declaring"), "second") == [target]
+    assert reading(bundle("absent"), "third") == []
+    assert read_by == ["first", "third"]
+    assert probed == ["declaring", "declaring", "absent"]
+
+
 def test_a_read_that_raises_holds_nothing_and_raises_along_each_route() -> None:
-    reads = cli.Reads(DECLARING)
+    reads = cli.Reads()
     routes: list[tuple[str, ...]] = []
 
     def failing(route: tuple[str, ...]) -> Callable[[], Iterator[Reference]]:
@@ -181,13 +215,13 @@ def test_a_read_that_raises_holds_nothing_and_raises_along_each_route() -> None:
 
     for route in (("one.md",), ("two.md",)):
         with pytest.raises(cli.Failure) as caught:
-            list(reads.region("required", "key", route, failing(route)))
+            list(reads.region("required", "key", route, DECLARING, failing(route)))
         assert caught.value.diagnostic.chain == route
     assert routes == [("one.md",), ("two.md",)]
 
 
 def test_a_failing_check_is_rerun_and_a_passing_one_is_not() -> None:
-    reads = cli.Reads(DECLARING)
+    reads = cli.Reads()
     ran: list[bool] = []
 
     def check(passes: bool) -> Callable[[], None]:
@@ -199,7 +233,7 @@ def test_a_failing_check_is_rerun_and_a_passing_one_is_not() -> None:
         return run
 
     with pytest.raises(cli.Failure):
-        reads.checked("refusals", "key", check(False))
-    reads.checked("refusals", "key", check(True))
-    reads.checked("refusals", "key", check(False))
+        reads.checked("refusals", "key", DECLARING, check(False))
+    reads.checked("refusals", "key", DECLARING, check(True))
+    reads.checked("refusals", "key", DECLARING, check(False))
     assert ran == [False, True]

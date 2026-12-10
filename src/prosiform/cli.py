@@ -2359,19 +2359,56 @@ def selection(
     return Selection(tuple(token for token in regions(tokens) if id(token) in wanted))
 
 
-class Reads:
-    """One invocation's region reads, shared by every bundle and traversal it runs.
+type Asked = list[tuple[Reference, Probed]]
+"""Each declaration answer a read was given, with the reference asking, in order."""
 
-    `declarations` holds the invocation's target answers. A region read
-    uses its route only as the prefix of each result's chain and in the
-    diagnostics it raises, so `region` holds a read's results apart from
-    its route and serves each later call with that call's route.
+
+@dataclass(frozen=True)
+class HeldRead:
+    """A held region read: the `route` it was read on, what it `asked` and `found`."""
+
+    route: tuple[str, ...]
+    asked: Asked
+    found: list[Any]
+
+
+def agreeing(declarations: Declarations, asked: Asked) -> bool:
+    """Whether `declarations` give each answer `asked` holds, asked in its order.
+
+    A probe that raises answers nothing, so the caller reads afresh and
+    raises along its own route.
+    """
+    try:
+        return all(declarations.answer(found) is answer for found, answer in asked)
+    except Failure:
+        return False
+
+
+class Reads:
+    """One invocation's region reads and probes, shared by every bundle it builds.
+
+    A region read uses its route only as the prefix of each result's chain
+    and in the diagnostics it raises, so `region` holds a read's results
+    apart from its route and serves each later call with that call's route.
     """
 
-    def __init__(self, declarations: Declarations) -> None:
-        self.declarations = declarations
-        self._held: dict[Hashable, tuple[tuple[str, ...], list[Any]]] = {}
+    def __init__(self) -> None:
+        self._held: dict[Hashable, HeldRead] = {}
+        self._passed: dict[Hashable, Asked] = {}
         self._parses: dict[int, SourceTokens] = {}
+        self._probed: dict[tuple[str, str, bool], Probed] = {}
+
+    def probe(self, root: Path, limits: Limits, found: Reference) -> Probed:
+        """`probe`'s answer for `found`, asked once for each path, walk and redirection.
+
+        A probe reads nothing else of the reference but in the refusal it
+        raises, and a probe that raises holds nothing.
+        """
+        key = (found.path, found.walk or found.path, found.redirected)
+        answer = self._probed.get(key)
+        if answer is None:
+            answer = self._probed[key] = probe(root, found, limits)
+        return answer
 
     def key(
         self,
@@ -2379,16 +2416,16 @@ class Reads:
         source: Source,
         tokens: SourceTokens,
         chosen: Selection | None,
-        declarations: Declarations,
-        mapping: Substitution,
+        mapping: Substitution = UNSUBSTITUTED,
     ) -> Hashable:
-        """What a read of one document's selected regions depends on, its route aside.
+        """What a read of one document's selected regions reads, its route aside.
 
         A parse and its regions are named by identity, and each keyed parse
         is kept while the reads are, so no identity a key holds names
-        another parse. `mapping` must be unrecorded: a recording mapping
-        writes the run's substitution record as it resolves, which a held
-        read would skip.
+        another parse. A read that resolves no link takes no `mapping`. A
+        held read writes no substitution record, so `mapping` must be
+        unrecorded: a recording mapping writes the run's record as it
+        resolves.
         """
         self._parses.setdefault(id(tokens), tokens)
         selected = tuple(regions(tokens)) if chosen is None else chosen.regions
@@ -2397,7 +2434,6 @@ class Reads:
             id(tokens),
             source.first_line,
             tuple(map(id, selected)),
-            declarations,
             mapping.value_of(path),
         )
 
@@ -2406,33 +2442,57 @@ class Reads:
         kind: str,
         key: Hashable,
         chain: Sequence[str],
+        declarations: Declarations,
         read: Callable[[], Iterable[T]],
     ) -> Iterator[T]:
-        """One read of a kind under `key`, each result on `chain`.
+        """One read of a kind under `key` and `declarations`, each result on `chain`.
 
-        `rerouted` moves a held result from the route it was read on to
-        `chain`. A read that raises holds nothing, so a later call reads
-        again and raises along its own route.
+        A held read serves a call whose `declarations` give each answer the
+        read was given, asked in the order it asked them, so the bundle's
+        answers are filled as the read itself would fill them; otherwise
+        the call reads afresh. `rerouted` moves a held result from the
+        route it was read on to `chain`. A read that raises holds nothing,
+        so a later call reads again and raises along its own route.
         """
         route = tuple(chain)
         held = self._held.get((kind, key))
-        if held is None:
-            found: list[T] = []
-            for one in read():
-                found.append(one)
-                yield one
-            self._held[(kind, key)] = (route, found)
-        elif held[0] == route:
-            yield from held[1]
-        else:
-            for one in held[1]:
-                yield cast(T, rerouted(one, route, len(held[0])))
+        if held is not None and agreeing(declarations, held.asked):
+            if held.route == route:
+                yield from held.found
+            else:
+                for one in held.found:
+                    yield cast(T, rerouted(one, route, len(held.route)))
+            return
+        asked: Asked = []
+        found: list[T] = []
+        reading = iter(read())
+        while True:
+            with declarations.logged(asked):
+                one = next(reading, None)
+            if one is None:
+                break
+            found.append(one)
+            yield one
+        self._held[(kind, key)] = HeldRead(route, asked, found)
 
-    def checked(self, kind: str, key: Hashable, check: Callable[[], None]) -> None:
-        """Run one check of a kind under `key` until it first passes."""
-        if (kind, key) not in self._held:
+    def checked(
+        self,
+        kind: str,
+        key: Hashable,
+        declarations: Declarations,
+        check: Callable[[], None],
+    ) -> None:
+        """Run one check of a kind under `key`, unless a run of it passed.
+
+        A pass serves a later call as `region` serves a held read.
+        """
+        asked = self._passed.get((kind, key))
+        if asked is not None and agreeing(declarations, asked):
+            return
+        asked = []
+        with declarations.logged(asked):
             check()
-            self._held[(kind, key)] = ((), [])
+        self._passed[(kind, key)] = asked
 
 
 def rerouted(
@@ -3743,7 +3803,7 @@ def choice_context(
     run: frozenset[str],
     limits: Limits,
     mode: ChoiceMode,
-    reads: Reads | None = None,
+    reads: Reads,
 ) -> ChoiceContext:
     """Discover an included entry's selected union before resolving its requests.
 
@@ -3862,7 +3922,8 @@ def traverse(
     discovery: list[Reference] | None = None,
     captured_entry: tuple[str, Opened] | None = None,
     entry_owned: bool = True,
-    reads: Reads | None = None,
+    *,
+    reads: Reads,
 ) -> tuple[
     dict[str, Source],
     dict[str, SourceTokens],
@@ -3892,11 +3953,10 @@ def traverse(
     can change routing, so substitutions are recorded during `compose`.
     Withheld targets, dispatches and self-composition warnings reflect
     the final round's mapping. `briefed` supplies dispatch briefs as
-    dependencies of the discovering round. `Reads` holds each region read
-    under that mapping, so a region is read once for each mapping across
-    the traversals sharing `reads`; a traversal given none holds its own.
-    The directive refusals read under the run's mapping, which records,
-    so they are read each time.
+    dependencies of the discovering round. `reads` holds each region read
+    under that mapping for every traversal of the invocation; the
+    directive refusals read under the run's mapping, which `Reads.key`
+    admits no read under.
 
     `staked` binds the run mapping, `stubbed` attaches its names and
     `stub_off_entry` checks explicit activation. `confirm` checks withheld
@@ -3908,7 +3968,6 @@ def traverse(
     reference is retained separately from later references to the same source.
     `EntryChoiceRequest` carries the captured entry to the run's choice check.
     """
-    reads = Reads(declarations) if reads is None else reads
     read: dict[str, Source] = {}
     parsed: dict[str, SourceTokens] = {}
     defined: dict[str, dict[str, Definition]] = {}
@@ -4125,9 +4184,8 @@ def traverse(
             reached = min((one.chain for one in selecting), key=len)
             reads.checked(
                 "constructs",
-                reads.key(
-                    path, read[path], parsed[path], chosen, declarations, mapping
-                ),
+                reads.key(path, read[path], parsed[path], chosen),
+                declarations,
                 partial(
                     refusals_of_constructs,
                     path,
@@ -4152,12 +4210,11 @@ def traverse(
             ]
             for references, reading in readings:
                 part = selection(path, parsed[path], references, requested)
-                key = reads.key(
-                    path, read[path], parsed[path], part, declarations, reading
-                )
+                key = reads.key(path, read[path], parsed[path], part, reading)
                 reads.checked(
                     "refusals",
                     key,
+                    declarations,
                     partial(
                         refusals_of_links,
                         path,
@@ -4182,6 +4239,7 @@ def traverse(
                     "composing itself",
                     key,
                     reached,
+                    declarations,
                     partial(
                         composing_itself,
                         path,
@@ -4199,6 +4257,7 @@ def traverse(
                     "withheld",
                     key,
                     reached,
+                    declarations,
                     partial(
                         withheld,
                         path,
@@ -4227,6 +4286,7 @@ def traverse(
                     "dispatches",
                     key,
                     reached,
+                    declarations,
                     partial(
                         dispatches,
                         path,
@@ -4262,6 +4322,7 @@ def traverse(
                         "required",
                         key,
                         reached,
+                        declarations,
                         partial(
                             required,
                             path,
@@ -4482,7 +4543,7 @@ def dispatch_choices(
     substitution: Substitution,
     limits: Limits,
     declarations: Declarations,
-    reads: Reads | None = None,
+    reads: Reads,
 ) -> None:
     """Capture one dispatch's validated resolution for `closure.alternatives_of`.
 
@@ -6115,11 +6176,11 @@ def bundle_one(
     `governing`, `copies` and `linked` supply evidence for run warnings.
     `Substitution.bundled` records this bundle's substitutions apart from
     the run's record, which receives each of them too. `reads` holds the
-    invocation's declaration answers and region reads, which the bundle
-    reads by and adds to.
+    invocation's region reads and probe answers, which the bundle reads
+    by and adds to; its declarations are its own, as on any bundle.
     """
     limits = budgets(options)
-    declarations = reads.declarations
+    declarations = Declarations(partial(reads.probe, root, limits))
     read, parsed, defined, captured, found, _, substitution, models, choices = (
         bundle_inputs(
             root,
@@ -6783,8 +6844,7 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
     requested = entered(requested)
 
     output = output_folder(options)
-    limits = budgets(options)
-    reads = Reads(Declarations(lambda found: probe(root, found, limits)))
+    reads = Reads()
     try:
         first, built = bundle_graph(root, requested, options, mapping, reads)
         folder = run_folder(output, first.selection)

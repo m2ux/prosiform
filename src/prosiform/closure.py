@@ -6,7 +6,8 @@ substitution mappings and preset-selection helpers.
 
 import posixpath
 import re
-from collections.abc import Callable, Hashable, Mapping, Sequence
+from collections.abc import Callable, Hashable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from enum import Enum
 from functools import lru_cache
@@ -944,16 +945,29 @@ class Declarations:
     def __init__(self, probe: Callable[[Reference], Probed]) -> None:
         self._probe = probe
         self._answers: dict[str, Probed] = {}
+        self._log: list[tuple[Reference, Probed]] | None = None
 
     def answer(self, found: Reference) -> Probed:
         """Probe a canonical path once, using its first reference's context.
 
-        Later references to that path reuse the cached answer.
+        Later references to that path reuse the cached answer. Inside
+        `logged`, each answer given is appended with the reference asking.
         """
         answer = self._answers.get(found.path)
         if answer is None:
             answer = self._answers[found.path] = self._probe(found)
+        if self._log is not None:
+            self._log.append((found, answer))
         return answer
+
+    @contextmanager
+    def logged(self, log: list[tuple[Reference, Probed]]) -> Iterator[None]:
+        """Append each answer given inside the block to `log`."""
+        outer, self._log = self._log, log
+        try:
+            yield
+        finally:
+            self._log = outer
 
     def declares(self, found: Reference) -> bool:
         """Whether the document one reference names exists and declares."""
