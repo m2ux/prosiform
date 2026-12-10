@@ -413,21 +413,29 @@ def observable(
     report only the starts the session makes itself, those the path's own
     sections and the material its `↳` lines bundle start, so a scenario
     whose trace outruns that count is beyond it. A stated run a sub-agent makes is
-    read from that sub-agent's commands, which requires a shell form and the
-    harness's declared per-child command evidence.
+    read from that sub-agent's commands, which requires a shell form and a
+    harness whose `command_depth` reaches each start of the section the run
+    is stated `by`.
 
     The corpus names its forms by what they hold, so the runner's form is
     read as the corpus form it carries before its sections are asked for.
     """
-    if any(run.by is not None for run in scenario.runs) and not (
-        form in PF_SETS and harness.nested_commands
+    starts = dispatch_starts(
+        workflow, FORMS[form], scenario.path_of(FORMS[form]), scenario.inputs
+    )
+    stated = {run.by for run in scenario.runs if run.by is not None}
+    if stated and not (
+        form in PF_SETS
+        and harness.command_depth is not None
+        and all(
+            depth <= harness.command_depth
+            for section, _, depth in starts
+            if section in stated
+        )
     ):
         return False
     if harness.nested_starts:
         return True
-    starts = dispatch_starts(
-        workflow, FORMS[form], scenario.path_of(FORMS[form]), scenario.inputs
-    )
     return len(scenario.trace) <= sum(1 for _, _, depth in starts if depth == 0)
 
 

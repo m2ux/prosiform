@@ -999,7 +999,8 @@ def test_the_record_lists_each_sub_agents_starts_and_commands(tmp_path: Path) ->
 def test_each_harness_declares_whether_a_sub_agents_calls_reach_its_stream() -> None:
     """AC5: depth is what each CLI prints, read rather than assumed.
 
-    Claude prints a sub-agent's messages under its `Agent` call. Cursor reports
+    Claude prints the messages of each sub-agent the session starts under its
+    `Agent` call, and none of a deeper sub-agent's. Cursor reports
     a sub-agent's text and no tool call it made. opencode's run command prints
     a part only where it belongs to the session it started, and a sub-agent
     runs in a child session, so neither reports a nested start or a
@@ -1008,11 +1009,11 @@ def test_each_harness_declares_whether_a_sub_agents_calls_reach_its_stream() -> 
     assert Claude().nested_starts is True
     assert Cursor().nested_starts is False
     assert Opencode().nested_starts is False
-    assert Claude().nested_commands is True
-    assert Cursor().nested_commands is False
-    assert Opencode().nested_commands is False
+    assert Claude().command_depth == 0
+    assert Cursor().command_depth is None
+    assert Opencode().command_depth is None
     assert Codex().nested_starts is True
-    assert Codex().nested_commands is False
+    assert Codex().command_depth is None
 
 
 def test_each_harness_reads_the_files_its_read_tool_opened(tmp_path: Path) -> None:
