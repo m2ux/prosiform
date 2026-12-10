@@ -25,7 +25,8 @@ from any of them, so the scorer above it is unaware of which CLI produced
 them. Each start names the start whose sub-agent made it and the shell
 commands its own sub-agent ran, wherever the stream attributes a call to a
 sub-agent. `nested_starts` declares child-dispatch observation and
-`nested_commands` declares per-child command attribution, as each CLI reports.
+`command_depth` the deepest start whose sub-agent's commands the stream
+attributes, as each CLI reports.
 `reads()` returns the paths a stream records its file-reading tool opening,
 as the call named them, every agent's that the stream carries.
 """
@@ -289,9 +290,14 @@ class Claude:
     call it runs under as `parent_tool_use_id`, and a start below those
     sub-agents arrives as the task events `starts` reads.
     """
-    nested_commands: bool = True
-    """The stream attributes each `Bash` call of a sub-agent the session started
-    to its `Agent` call; a deeper sub-agent's calls stay unrecorded."""
+    command_depth: int | None = 0
+    """The deepest start whose sub-agent's shell calls the stream records, 0
+    being a start the session makes, or nothing where it records none.
+
+    The stream attributes each `Bash` call of a sub-agent the session started
+    to its `Agent` call. A deeper sub-agent prints no message to the stream,
+    so its calls stay unrecorded.
+    """
     session_cap_usd: float = 0.50
     """The price the CLI itself may spend in one session.
 
@@ -695,7 +701,7 @@ class Cursor:
     made inside a sub-agent, or which states a sub-agent's `pf` run, cannot
     be observed on this harness.
     """
-    nested_commands: bool = False
+    command_depth: int | None = None
     """The stream carries no sub-agent's shell calls."""
     usage: tuple[str, str, str, str] = (
         "inputTokens",
@@ -1040,7 +1046,7 @@ class Opencode:
     `pf` runs are read from the commands it ran, which are absent for the
     same reason.
     """
-    nested_commands: bool = False
+    command_depth: int | None = None
     """A child session's shell calls are absent from the parent's stream."""
 
     def argv(
@@ -1329,7 +1335,7 @@ class Codex:
     prompt_on_argv: bool = False
     nested_starts: bool = True
     """Native child dispatches reach the bridge's start list."""
-    nested_commands: bool = False
+    command_depth: int | None = None
     """Native start records carry no per-child command list."""
     skill_home: str = ".agents/skills"
 

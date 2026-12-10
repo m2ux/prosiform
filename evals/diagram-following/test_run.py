@@ -398,15 +398,16 @@ def test_a_bundle_set_session_receives_its_sources_the_bundle_set_and_the_build(
 
 
 def test_a_run_gives_each_harness_the_bundle_set_scenarios_its_stream_reports() -> None:
-    """AC3, AC26: every bundle-set scenario reaches Claude; a nested one no other.
+    """AC3, AC26: Claude takes each bundle-set scenario its stream reports.
 
     Cursor and opencode report no sub-agent's own calls, so they are given
     the bundle-set scenarios whose starts and runs the session makes itself,
     `subagent-first-run`'s none, since each states a sub-agent's run, and no
     `dispatch-chain` or `dispatch-depth` scenario, whose sub-agents dispatch.
     Claude's bundle-set session carries a shell and its stream reports every
-    sub-agent's calls, so it is given every bundle-set scenario, the nested
-    ones among them.
+    start and the calls of each sub-agent the session starts, so it is given
+    every bundle-set scenario but `deep-hop-runs`, whose stated runs are made
+    by the second and third hops.
     """
     corpus = list(CORPUS.values())
     for harness in (Cursor(), Opencode()):
@@ -424,13 +425,32 @@ def test_a_run_gives_each_harness_the_bundle_set_scenarios_its_stream_reports() 
         for workflow in corpus
         if BUNDLE_SET_FORM in workflow.forms
         for scenario in workflow.scenarios
-    }
+    } - {("subagent-first-run", "deep-hop-runs")}
     assert {
         ("dispatch-depth", "three-hop-chain"),
         ("dispatch-depth", "three-hop-set"),
         ("dispatch-depth", "three-hop-question"),
-        ("subagent-first-run", "deep-hop-runs"),
+        ("subagent-first-run", "first-hop-run"),
     } <= {(item.workflow, item.scenario) for item in claude}
+
+
+def test_a_run_by_a_sub_agent_below_the_sessions_own_needs_a_deeper_record() -> None:
+    """AC1: a stated run is admitted where the harness records its start's depth.
+
+    `deep-hop-runs` states runs by its second and third hops. Claude records
+    the commands of the session's own sub-agents alone, so it is refused the
+    scenario and given `first-hop-run`, whose run the first hop makes. A
+    harness recording three depths is given both.
+    """
+    workflow = CORPUS["subagent-first-run"]
+    named = {scenario.name: scenario for scenario in workflow.scenarios}
+    deep, first = named["deep-hop-runs"], named["first-hop-run"]
+    assert not observable(workflow, deep, BUNDLE_SET, Claude())
+    assert observable(workflow, first, BUNDLE_SET, Claude())
+    assert not observable(
+        workflow, deep, BUNDLE_SET, replace(Claude(), command_depth=1)
+    )
+    assert observable(workflow, deep, BUNDLE_SET, replace(Claude(), command_depth=2))
 
 
 def test_a_harness_reporting_no_sub_agent_command_gets_no_sub_agent_run() -> None:
@@ -454,7 +474,7 @@ def test_a_harness_reporting_no_sub_agent_command_gets_no_sub_agent_run() -> Non
         workflow,
         by_sub_agent,
         BUNDLE_SET,
-        replace(Opencode(), nested_starts=True, nested_commands=True),
+        replace(Opencode(), nested_starts=True, command_depth=0),
     )
     assert observable(workflow, by_session, BUNDLE_SET, Opencode())
     assert observable(workflow, by_session, BUNDLE_SET, Codex())
@@ -516,8 +536,8 @@ def test_a_bundle_set_claude_run_scores_each_nested_scenario_on_its_starts_runs(
 
     The stub's bundle-set session carries `Bash`, so it makes each stated `pf`
     run under the start whose sub-agent makes it, and the record holds them
-    there. Every cell passes, `deep-hop-runs` among them, and its review and
-    ruling hold their own runs.
+    there. Every cell passes, `first-hop-run` among them, and its ledger holds
+    its own run.
     """
     record = eval_run(
         tmp_path,
@@ -525,43 +545,35 @@ def test_a_bundle_set_claude_run_scores_each_nested_scenario_on_its_starts_runs(
         *("--repetitions", "1", "--budget-tokens", "100000"),
     )
     cells = {(item["workflow"], item["scenario"]) for item in records(tmp_path)}
-    assert record["started"] == len(cells) == 5
-    assert {
+    assert record["started"] == len(cells) == 4
+    assert cells == {
         ("dispatch-depth", "three-hop-chain"),
         ("dispatch-depth", "three-hop-set"),
         ("dispatch-depth", "three-hop-question"),
-        ("subagent-first-run", "deep-hop-runs"),
-    } <= cells
+        ("subagent-first-run", "first-hop-run"),
+    }
     assert all(item["verdict"]["passed"] for item in records(tmp_path))
     for entry in seen(log):
         argv = entry["argv"]
         assert argv[argv.index("--tools") + 1].endswith(",Bash")
-    deep = (
+    first = (
         tmp_path
         / "results"
         / "test"
         / "stub-model"
         / "subagent-first-run"
-        / "deep-hop-runs"
+        / "first-hop-run"
         / BUNDLE_SET
         / "1"
     )
-    assert [(start.target, start.commands) for start in read_starts(deep)] == [
+    assert [(start.target, start.commands) for start in read_starts(first)] == [
         (
-            "Follow hop/audit#sweep. Append each element you enter to trace-sweep.log.",
-            (),
-        ),
-        (
-            "Follow hop/review#scan. Append each element you enter to trace-scan.log.",
-            ("pf 'steps/weighing.md#weigh'",),
-        ),
-        (
-            "Follow steps/ruling#rule. Append each element you enter to"
-            " trace-rule.log.",
-            ("pf 'steps/recording.md#file'",),
+            "Follow hop/ledger#balance. Append each element you enter to"
+            " trace-balance.log.",
+            ("pf 'steps/closing.md#close'",),
         ),
     ]
-    assert json.loads((deep / SUBAGENTS).read_text())["commands"] == ["pf"]
+    assert json.loads((first / SUBAGENTS).read_text())["commands"] == ["pf"]
 
 
 def test_each_session_starts_in_a_fresh_workspace_of_its_form_and_inputs(
