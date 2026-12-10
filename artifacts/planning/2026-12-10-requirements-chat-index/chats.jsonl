@@ -1,6 +1,10 @@
 {"tool": "codex", "session_id": "01a15e1d-6720-7cc0-bbca-c87e4c227a54", "started": "2026-10-21", "title": "Improve README structure", "role": "primary", "human_turns": 80}
 {"tool": "codex", "session_id": "01a16224-528f-7f82-bed6-931e8351f53c", "started": "2026-10-22", "title": "Deliver next", "role": "primary", "human_turns": 6}
 {"tool": "codex", "session_id": "01a1624e-8fb5-7122-b992-72cfde531bfa", "started": "2026-10-22", "title": "Plan Prosiform skill creation", "role": "primary", "human_turns": 4}
+{"tool": "codex", "session_id": "01a16264-7bce-7f70-9559-79eead3efa1a", "started": "2026-10-22", "title": "Deliver Project 18 work", "role": "primary", "human_turns": 17}
+{"tool": "codex", "session_id": "01a1628b-e746-7fe0-ade9-a1ef777a6eec", "started": "2026-10-22", "title": "Visual validation diagram set", "role": "primary", "human_turns": 37}
+{"tool": "codex", "session_id": "01a1628d-2a36-7e12-b27d-61e189386ba8", "started": "2026-10-22", "title": "Update How it works diagram", "role": "primary", "human_turns": 3}
+{"tool": "codex", "session_id": "01a162e7-63c1-7370-a8fe-779f8bedd855", "started": "2026-10-22", "title": "Apply semver version policy and licence", "role": "primary", "human_turns": 9}
 {"tool": "codex", "session_id": "01a16306-775d-72b1-a37d-4f66bb51f6b9", "started": "2026-10-22", "title": "Clean up stale Prosiform branches", "role": "primary", "human_turns": 2}
 {"tool": "codex", "session_id": "01a1636f-06d4-78a1-bc37-caa32339f442", "started": "2026-10-22", "title": "Plan shortform command syntax", "role": "primary", "human_turns": 2}
 {"tool": "codex", "session_id": "01a16380-f05c-7d73-8a31-4a5cd3c32be1", "started": "2026-10-22", "title": "Deliver Prosiform issue 212", "role": "primary", "human_turns": 2}

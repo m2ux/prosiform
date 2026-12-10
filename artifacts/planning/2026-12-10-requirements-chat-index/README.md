@@ -29,4 +29,4 @@ On the machine that ran the chat:
 ## Coverage
 
 - Codex history runs from 2026-09-22. Claude Code history kept on this machine runs from 2026-11-08; earlier Claude Code chats were not retained.
-- Chats that ran in a workflow-server workspace are outside this index.
+- Chats from a workflow-server workspace are included where they specify Prosiform work.
