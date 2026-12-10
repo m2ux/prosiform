@@ -272,8 +272,8 @@ def parse(
 ) -> SourceTokens:
     """Parse source text and fill `env` with its reference definitions.
 
-    The tokens come back complete as one `source.SourceTokens`, so every
-    reader of the parse shares its indexes.
+    The tokens come back complete as one `source.SourceTokens`, whose
+    tokens are read-only, so every reader of the parse shares its indexes.
 
     A declined lookup recorded by `Watched.skipToken` raises `Suppressed`.
     `linked_marker` and `unlink_marker` preserve task markers as literal
