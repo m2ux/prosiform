@@ -15,22 +15,67 @@
 {"tool": "codex", "session_id": "01a167db-e934-7221-a5bd-550e434c69dd", "started": "2026-10-23", "title": "Reload work planner skill", "role": "primary", "human_turns": 23}
 {"tool": "codex", "session_id": "01a167f9-93ad-7781-9e6b-edf27baa9656", "started": "2026-10-23", "title": "Deliver 18", "role": "primary", "human_turns": 7}
 {"tool": "codex", "session_id": "01a1683c-88a4-7382-aca1-21d36cf6bbcf", "started": "2026-10-23", "title": "Deliver board 18", "role": "primary", "human_turns": 2}
+{"tool": "cursor", "session_id": "1ef0d0ae-37ed-41fc-b1ce-f54740836368", "started": "2026-10-23", "title": "Output bundle patch details", "role": "primary", "human_turns": 30}
+{"tool": "cursor", "session_id": "8e66a6ac-6f8c-4e4e-8b89-046f7ee0c3fa", "started": "2026-10-23", "title": "Project 18 delivery", "role": "primary", "human_turns": 25}
+{"tool": "cursor", "session_id": "b31fa88e-e565-4f01-b2a9-e59cfc829e16", "started": "2026-10-23", "title": "Project 18 delivery", "role": "primary", "human_turns": 11}
+{"tool": "cursor", "session_id": "05237483-12b5-4901-8209-d8238cd25973", "started": "2026-10-24", "title": "Prosiform issue 242 delivery", "role": "primary", "human_turns": 32}
+{"tool": "cursor", "session_id": "21aff021-b779-47e9-8ffd-71adf9e2d5b4", "started": "2026-10-24", "title": "Work planner migration issue", "role": "primary", "human_turns": 7}
+{"tool": "cursor", "session_id": "78e79d5b-5203-4ad4-93ee-4a0a29dca954", "started": "2026-10-24", "title": "Prosiform test alignment", "role": "primary", "human_turns": 16}
+{"tool": "cursor", "session_id": "c1f2791c-5a3d-430e-9ab5-46642c73d783", "started": "2026-10-24", "title": "Board 18 hoisting details", "role": "primary", "human_turns": 5}
+{"tool": "cursor", "session_id": "ec40a2f7-03f2-4701-868e-f4cd5017223f", "started": "2026-10-24", "title": "Operator character addition", "role": "primary", "human_turns": 1}
+{"tool": "cursor", "session_id": "0438b96b-7356-4fc2-a2a6-567cb6a77328", "started": "2026-10-25", "title": "SOLID principles in Prosiform", "role": "primary", "human_turns": 2}
+{"tool": "cursor", "session_id": "19a213a7-2609-4ecd-b1a4-1b2eecd29752", "started": "2026-10-25", "title": "MVP demo initiative planning", "role": "primary", "human_turns": 8}
+{"tool": "cursor", "session_id": "1de9ca08-bc1c-408e-8a3c-bbed25be26fd", "started": "2026-10-25", "title": "Prosiform compiler criteria", "role": "primary", "human_turns": 1}
+{"tool": "cursor", "session_id": "da85679f-1c7e-43c6-864f-36eb6f1a04cb", "started": "2026-10-25", "title": "Board 18 delivery", "role": "primary", "human_turns": 40}
 {"tool": "codex", "session_id": "01a18635-d417-7412-af25-0ed40efee0c2", "started": "2026-10-29", "title": "Deliver board 18", "role": "primary", "human_turns": 9}
+{"tool": "cursor", "session_id": "0b04d9f6-413b-4e2b-8f3e-9ae300002625", "started": "2026-10-29", "title": "Design review for PR 353", "role": "primary", "human_turns": 5}
+{"tool": "cursor", "session_id": "0c266419-a44f-4fdf-ab9c-096428f6251a", "started": "2026-10-29", "title": "Website creation prosiform issue", "role": "primary", "human_turns": 1}
+{"tool": "cursor", "session_id": "1aee492a-0f77-4f2f-a90d-20997535f864", "started": "2026-10-29", "title": "Delivery of 18 items", "role": "primary", "human_turns": 43}
+{"tool": "cursor", "session_id": "21c33d39-2979-49a4-a837-042289ae679c", "started": "2026-10-29", "title": "New symbol for link exclusion", "role": "primary", "human_turns": 2}
+{"tool": "cursor", "session_id": "2d2e994c-56b9-4b05-9f27-04c7f62983f1", "started": "2026-10-29", "title": "Dead links in evals workflows", "role": "primary", "human_turns": 10}
+{"tool": "cursor", "session_id": "6664f9f9-5ae8-4f20-8545-23a41a08372d", "started": "2026-10-29", "title": "Delivery of 18 items", "role": "primary", "human_turns": 30}
+{"tool": "cursor", "session_id": "6d0897cc-58d2-45a7-906b-66ccba116db8", "started": "2026-10-29", "title": "W16 epic creation", "role": "primary", "human_turns": 13}
+{"tool": "cursor", "session_id": "b2667565-6477-4eaa-b9cc-a08e99992fe9", "started": "2026-10-29", "title": "Board 18 delivery", "role": "primary", "human_turns": 21}
+{"tool": "cursor", "session_id": "f6ca9701-b711-4b7b-928f-8eadd57def71", "started": "2026-10-29", "title": "Work planner symlink setup", "role": "primary", "human_turns": 8}
 {"tool": "codex", "session_id": "01a18cbf-d7a2-7a60-8bbd-33587bb9e60a", "started": "2026-10-30", "title": "Check usage", "role": "primary", "human_turns": 44}
+{"tool": "cursor", "session_id": "1745c8ff-74bf-4456-bc19-96a2cba9f39e", "started": "2026-10-30", "title": "Sub-agent epic review", "role": "primary", "human_turns": 31}
+{"tool": "cursor", "session_id": "26c9c4f4-8749-4284-8307-6f4717cff01e", "started": "2026-10-30", "title": "Board 18 delivery", "role": "primary", "human_turns": 119}
+{"tool": "cursor", "session_id": "849d696c-6fcc-432c-bbc4-31da1f84a1ac", "started": "2026-10-30", "title": "Board planning migration", "role": "primary", "human_turns": 2}
+{"tool": "cursor", "session_id": "8bed711f-f4d3-4f7f-aa58-7ba65a6ca55e", "started": "2026-10-30", "title": "Project 18 delivery status", "role": "primary", "human_turns": 150}
+{"tool": "cursor", "session_id": "c49b88c8-2f07-4b8b-bba4-9dbb2c12edda", "started": "2026-10-30", "title": "Mock testing link substitution", "role": "primary", "human_turns": 11}
+{"tool": "cursor", "session_id": "ca6daa64-d7c5-48d4-8bfc-93d05c74a471", "started": "2026-10-30", "title": "Documentation improvement branch", "role": "primary", "human_turns": 12}
+{"tool": "cursor", "session_id": "ea075f88-6c87-4c84-b6f8-03a21b966dcb", "started": "2026-10-30", "title": "Fixtures README update", "role": "primary", "human_turns": 43}
+{"tool": "cursor", "session_id": "4fce9b26-dde8-47c4-924a-cf53198e9933", "started": "2026-10-31", "title": "Board 18 delivery", "role": "primary", "human_turns": 8}
+{"tool": "cursor", "session_id": "b72cee76-e327-4d6c-a056-48e7a1c7e82e", "started": "2026-10-31", "title": "Prosiform changes and profiles", "role": "primary", "human_turns": 52}
+{"tool": "cursor", "session_id": "b73cc347-39f8-43ef-a86a-44a21cc18338", "started": "2026-10-31", "title": "Board 18 delivery", "role": "primary", "human_turns": 1}
+{"tool": "cursor", "session_id": "ebbdff7e-3495-4a41-a88e-7b2c188c79c6", "started": "2026-10-31", "title": "Task level issues removal", "role": "primary", "human_turns": 6}
+{"tool": "cursor", "session_id": "734598c1-cc14-438a-8e25-1ef46bbf28e5", "started": "2026-11-01", "title": "Plan update for presets", "role": "primary", "human_turns": 18}
 {"tool": "codex", "session_id": "01a1a4cb-4b70-7772-869f-6d4577c2532a", "started": "2026-11-04", "title": "Resume I10 evaluation work", "role": "primary", "human_turns": 7}
 {"tool": "codex", "session_id": "01a1a6f4-0daf-7a23-b8dc-4d644e5b1c74", "started": "2026-11-04", "title": "Restore README example image", "role": "primary", "human_turns": 2}
 {"tool": "codex", "session_id": "01a1a72c-05e6-7f83-aabc-782c74827173", "started": "2026-11-04", "title": "Deliver Project 17", "role": "primary", "human_turns": 89}
+{"tool": "cursor", "session_id": "566f99a6-756a-47a7-a96f-70d8c99b9c63", "started": "2026-11-04", "title": "Evaluation and checks handoff", "role": "primary", "human_turns": 129}
 {"tool": "codex", "session_id": "01a1a9dc-72c2-7ab0-9ef7-0b1a158a8298", "started": "2026-11-05", "title": "Deliver Prosiform PR 655", "role": "primary", "human_turns": 1}
 {"tool": "codex", "session_id": "01a1a9de-e473-7022-8612-4acdfcf11a3b", "started": "2026-11-05", "title": "Deliver Prosiform PR 655", "role": "primary", "human_turns": 1}
 {"tool": "codex", "session_id": "01a1aadf-3e0f-74f2-a0cd-1c1cf7259ad1", "started": "2026-11-05", "title": "Align Project 18 board", "role": "primary", "human_turns": 7}
+{"tool": "cursor", "session_id": "ff9a5e5b-42d3-4f01-8a48-ab1a0b558efa", "started": "2026-11-05", "title": "Project delivery details", "role": "primary", "human_turns": 2}
 {"tool": "codex", "session_id": "01a1afe8-8259-7e63-b453-df4141010b7b", "started": "2026-11-06", "title": "Plan I10 link-tag epic", "role": "primary", "human_turns": 16}
 {"tool": "codex", "session_id": "01a1b083-d8d1-7631-aa9a-2fb9a66bda8c", "started": "2026-11-06", "title": "Deliver Project 17 board", "role": "primary", "human_turns": 8}
+{"tool": "cursor", "session_id": "2960c9b2-680a-4e70-b86e-c04e015f6d58", "started": "2026-11-06", "title": "GitHub project delivery", "role": "primary", "human_turns": 152}
+{"tool": "cursor", "session_id": "10ce1f20-be4a-45fc-b19e-0d7957b1abef", "started": "2026-11-07", "title": "Eval folder organization", "role": "primary", "human_turns": 3}
+{"tool": "cursor", "session_id": "124b704b-f9e6-4d3e-8133-dd2856a3c56f", "started": "2026-11-07", "title": "SKILL.md and rules.md bundle", "role": "primary", "human_turns": 1}
+{"tool": "cursor", "session_id": "b9cb6c24-952e-4016-b40b-aec2c48fc28d", "started": "2026-11-07", "title": "Linked section nesting", "role": "primary", "human_turns": 1}
+{"tool": "cursor", "session_id": "bdb0daec-0fc0-473f-8947-6320f154d5ac", "started": "2026-11-07", "title": "Work-tracker restoration hotfix", "role": "primary", "human_turns": 2}
+{"tool": "cursor", "session_id": "db905588-5cc6-4a00-9c89-6c66b0e01194", "started": "2026-11-07", "title": "Hotfix feasibility for entry", "role": "primary", "human_turns": 8}
+{"tool": "cursor", "session_id": "e63ead72-c272-4cf3-8bc3-b203ff93fb4b", "started": "2026-11-07", "title": "Orphan branch strategy", "role": "primary", "human_turns": 2}
+{"tool": "cursor", "session_id": "eb1f76d7-f5b9-4220-b412-c6245f1fc9e4", "started": "2026-11-07", "title": "Empty subsections in overview", "role": "primary", "human_turns": 16}
+{"tool": "cursor", "session_id": "f4334db6-3018-4043-9aa7-9009c40a9a57", "started": "2026-11-07", "title": "Test fixture optimization", "role": "primary", "human_turns": 10}
 {"tool": "claude-code", "session_id": "42669a00-fecc-4516-b5b4-169fcf6f0431", "started": "2026-11-08", "title": "Prosiform URL command params", "role": "primary", "human_turns": 14}
 {"tool": "claude-code", "session_id": "13f9c3d7-1bdd-40e2-b7b0-924d181ef387", "started": "2026-11-09", "title": "M2ux project 17 view 4", "role": "primary", "human_turns": 65}
 {"tool": "claude-code", "session_id": "6e9103c8-00dd-4a49-8731-9b74c40cb7ae", "started": "2026-11-11", "title": "Prosiform SDLC project-lifecycle skill", "role": "primary", "human_turns": 23}
 {"tool": "claude-code", "session_id": "7b3b8811-270a-48da-848c-0aff1c919813", "started": "2026-11-11", "title": "Consumer workflow re-plan driving Prosiform features", "role": "secondary", "human_turns": 171}
 {"tool": "claude-code", "session_id": "489b6af4-9d3e-41d1-b3c3-582a40ee864d", "started": "2026-11-12", "title": "Deliver board 18", "role": "primary", "human_turns": 55}
 {"tool": "claude-code", "session_id": "ae54043d-6912-4b4c-a984-628ee3e4c90b", "started": "2026-11-12", "title": "Prosiform compile-time tag selection design", "role": "primary", "human_turns": 4}
+{"tool": "cursor", "session_id": "3e921bf5-0fc6-4411-989a-58e3e91bfdc2", "started": "2026-11-13", "title": "Stale initiative review", "role": "primary", "human_turns": 1}
 {"tool": "claude-code", "session_id": "a0872c7e-a092-41c0-857e-2b54f6480606", "started": "2026-11-13", "title": "M2ux GitHub project 18 view 4", "role": "primary", "human_turns": 10}
 {"tool": "claude-code", "session_id": "b7495c65-66a9-42dc-a24f-f888ad73a759", "started": "2026-11-13", "title": "Board 18 hoist delivery 747", "role": "primary", "human_turns": 20}
 {"tool": "claude-code", "session_id": "bcad8c92-0828-4c13-aa70-cc13eb2a1a3d", "started": "2026-11-13", "title": "Prosiform issue 20 initiative review", "role": "primary", "human_turns": 2}
