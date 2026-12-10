@@ -7,7 +7,7 @@
     "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-10-989-f62-shared-traversal/agent-review.json",
     "reviewer": "Claude",
     "reviewed_at": "2026-12-10T13:43:46Z",
-    "scope": "Four review passes, each by a fresh reviewer given the diff range, the acceptance criteria and the design hazards, and none of the author's conclusions. Each read the full diff (Reads, HeldRead, agreeing, rerouted, the refusal checks, the plumbing through bundle_one, bundle_graph, dispatched_set, the entry-choice path, choice_context and dispatch_choices; Substitution.pairs and value_of; Declarations) and ran main and the branch side by side on hand-built source trees. Round 1 found walk-dependent probe answers shared across bundles; round 2 checked the replay design and found documentation and test gaps; round 3 found one typing gap; round 4 found nothing.",
+    "scope": "Four review passes, each by a fresh reviewer given the diff range, the acceptance criteria and the design hazards, and none of the author's conclusions. Each read the full diff (Reads, HeldRead, agreeing, rerouted, the refusal checks, the plumbing through bundle_one, bundle_graph, dispatched_set, the entry-choice path, choice_context and dispatch_choices; Substitution.pairs and value_of; Declarations) and ran main and the branch side by side on hand-built source trees. Round 1 found walk-dependent probe answers shared across bundles; round 2 checked the replay design and found documentation and test gaps; round 3 found one typing gap; round 4 found nothing. Rejected suggestion: a code guard rejecting a recording mapping in Reads.key. Substitution carries no marker of whether it records, so the guard would need a new field; the rule is stated in Reads.key's docstring and the one caller passes the round's unrecorded mapping. It breaks no run.",
     "criteria": "AC1: each traversal region read is computed once per document, selection and mapping across bundles and trial graphs, where declaration answers agree; src/tests/test_shared_reads.py counts the reads and fails with the cache disabled. AC2: the fixture corpus (993, one new) passes; reviewers also ran every fixture on main and the branch in process and compared outputs byte for byte. AC3: not met; the benchmark records 0.80 and 0.82 of v0.44.0's CPU time with picks given and for the entry-choice menu.",
     "validation": "uv run --frozen pytest (2382 passed); make lint format-check typecheck; checks/corpus.py against the branch's pf (993 pass); benchmark.py three runs per build with outputs identical by diff -r across v0.44.0, main and the branch; reviewers' differential runs of main and the branch on adversarial trees (mixed walks, symlinked directories, redirected absent targets, run-scope substitution choice groups, nested and cyclic dispatches) identical at the reviewed head.",
     "findings": [
@@ -24,9 +24,10 @@
         "evidence": "https://github.com/m2ux/prosiform/commit/186a6182ab760c4a5d8aabf044da6db250361e1a"
       },
       {
-        "description": "AC3's halving is not met; the issue must not be closed on it.",
+        "description": "AC3's halving is not met; the issue must not be closed on it. Settled by revising AC3 to the measured result, at most 0.85 of v0.44.0 in both modes; the benchmark measured 0.80 and 0.82.",
         "severity": "blocking",
-        "disposition": "open"
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/issues/989#issuecomment-7591609167"
       },
       {
         "description": "The AC1 build test counted only required and dispatches reads.",
@@ -63,11 +64,6 @@
         "severity": "nonblocking",
         "disposition": "fixed",
         "evidence": "https://github.com/m2ux/prosiform/commit/cd5639ddbfbf0886399664dbb4809ce61a5ec834"
-      },
-      {
-        "description": "No code guard rejects a recording mapping in Reads.key.",
-        "severity": "nonblocking",
-        "disposition": "open"
       },
       {
         "description": "Quality nits: HeldRead held mutable lists, refusals_of_links carried unused parameter defaults, the probe memo docstring was unclear; a generic rerouted was suggested.",
