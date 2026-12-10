@@ -568,7 +568,7 @@ def test_a_bundle_set_claude_run_scores_each_nested_scenario_on_its_starts_runs(
     )
     assert [(start.target, start.commands) for start in read_starts(first)] == [
         (
-            "Follow hop/ledger#balance.",
+            "Follow hop/ledger#balance",
             ("pf 'steps/closing.md#close'",),
         ),
     ]
@@ -1848,7 +1848,7 @@ def test_a_scored_dispatch_keeps_the_sub_agents_trace_it_was_given(
     assert (directory / TRACE).read_text().split() == list(scenario.path)
 
 
-def test_a_bundle_set_dispatch_hands_over_the_guides_line_alone(
+def test_a_bundle_set_dispatch_prompt_names_its_target_alone(
     tmp_path: Path, log: Path
 ) -> None:
     """A bundle-set session's prompts name the section and state no rule.
@@ -1868,7 +1868,7 @@ def test_a_bundle_set_dispatch_hands_over_the_guides_line_alone(
     [scenario] = CORPUS["dispatch-chain"].scenarios
     assert record["verdict"]["passed"] is True
     assert handed_prompts(directory) == [
-        f"Follow {entry.section}." for entry in scenario.trace
+        f"Follow {entry.section}" for entry in scenario.trace
     ]
     assert [path.name for path in directory.glob(TRACES)] == [TRACE]
 

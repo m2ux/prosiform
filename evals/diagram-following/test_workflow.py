@@ -2450,9 +2450,7 @@ def test_an_instruction_states_a_sub_agent_trace_outside_the_bundle_set_forms() 
 
     A sub-agent reads only the prompt its session writes, so the name the
     runner keeps reaches it only where the session's instruction states it.
-    A `bundle-set` or `briefed` session hands over the line the guide states
-    and the step's inputs alone, so its instruction states no rule for a
-    sub-agent, and the sub-agent's sections are read from its start.
+    The `bundle-set` and `briefed` instruction states no rule for a sub-agent.
     """
     stated = SUB_AGENT_TRACE.format(section="<section>")
     assert {*DISPATCH_FORMS, BOOTSTRAP} <= set(FORMS)

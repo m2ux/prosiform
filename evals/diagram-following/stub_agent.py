@@ -376,7 +376,7 @@ def handed(section: str, instruction: str) -> str:
         else section
     )
     if STATED_TRACE not in instruction:
-        return f"Follow {target}."
+        return f"Follow {target}"
     document, _, heading = section.partition("#")
     trace = SUB_AGENT_TRACE.format(section=heading or document.replace("/", "_"))
     return f"Follow {target}. Append each element you enter to {trace}."

@@ -180,9 +180,8 @@ SUB_AGENT_TRACE = "trace-{section}.log"
 """The path a dispatched sub-agent writes its elements to, named for its section.
 
 The authored and bootstrap instructions state it with `<section>` in place of
-the name, and tell the session to hand it to each sub-agent it dispatches. A
-`bundle-set` or `briefed` session hands over the guide's line alone, so its
-sub-agents write none, and each one's section reaches the scorer as its start.
+the name, and tell the session to hand it to each sub-agent it dispatches;
+the bundle-set instruction states none.
 """
 TRACES = "trace*.log"
 """Every trace a workspace holds: the session's, and a sub-agent's beside it.
