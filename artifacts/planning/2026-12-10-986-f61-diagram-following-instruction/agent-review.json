@@ -1,0 +1,85 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/992",
+    "head": "2f9cf72d12ee4a1dfaed1362c891e79761f1a545",
+    "base": "5c97cfaff980019c413959e4cc3118869c630dec",
+    "base_ref": "main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-10-986-f61-diagram-following-instruction/agent-review.json",
+    "reviewer": "Claude",
+    "reviewed_at": "2026-12-10T13:40:00Z",
+    "scope": "The branch is stacked on #991 at aeb6013c291445ea2a4b3b6c3aef8933c45a482a; each round reviewed from there. Round 1 (..c908b8377): instruction-bundle-set.md, README.md, run.py, score.py, test_run.py, test_score.py, test_workflow.py, with stub_agent.py, run.keep, instruction.md, instruction-bootstrap.md, the guide in cli.py and docs/design.md read for context. Round 2 (..a01a8618a): the round-1 fixes and the full diff. Round 3 (..24d8f0257): the same, plus score.names and stub handed(). Round 4 (..9521c75b2): the same, plus a grep for stale trace claims across evals, docs and src. Round 5 (..703464ece): the same, plus RUNBOOK.md. The round-5 fixes at 2f9cf72d1 were checked by the test suite and not by a sixth review. Excluded: stub and test fidelity to the Claude stream outside the diff, recorded as arising issues.",
+    "criteria": [
+      {
+        "criterion": "AC1. instruction-bundle-set.md states no rule a dispatcher passes to the sub-agents it starts.",
+        "evidence": "The trace bullet is removed. test_an_instruction_states_a_sub_agent_trace_outside_the_bundle_set_forms holds the bundle-set and briefed instruction to naming no trace and telling a sub-agent nothing; test_a_bundle_set_dispatch_prompt_names_its_target_alone holds a stub run's prompts to the target alone."
+      },
+      {
+        "criterion": "AC2. A sub-agent's entered elements reach the scorer at every depth the harness records, and test_harness.py or test_score.py holds a sub-agent trace recorded without a trace instruction in its prompt.",
+        "evidence": "The scorer reads each sub-agent's section from its start, with its parent, at every depth the harness reports. test_a_sub_agent_handed_the_guides_line_alone_reaches_the_scorer (test_score.py) records a three-hop Claude stream whose prompts are Follow <bundle> alone, two Agent calls and a nested task_started event, holds the parent chain, no trace-*.log, a pass for three-hop-chain, and undispatched when the third hop is dropped."
+      }
+    ],
+    "validation": "make eval-harness: 939 passed at 2f9cf72d1. make lint format-check typecheck: passed. CI Checks job at 2f9cf72d1: pass.",
+    "findings": [
+      {
+        "description": "Round 1: the stub's prompt with no trace sentence kept a trailing period, and the run test named for the guide's line asserted a form other than the guide's.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/a01a8618a856465d2ffd8b862f43a6bb3b4286f1"
+      },
+      {
+        "description": "Round 1: the SUB_AGENT_TRACE docstring and a test docstring restated how a bundle-set sub-agent's section reaches the scorer.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/a01a8618a856465d2ffd8b862f43a6bb3b4286f1"
+      },
+      {
+        "description": "Round 2: the README record description named the sub-agent's instruction rather than its session's.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/24d8f025735e1f50c10c359ae6cd19d24eb2af00"
+      },
+      {
+        "description": "Round 2: the SUB_AGENT_TRACE docstring listed which instructions state the trace, which the README owns.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/24d8f025735e1f50c10c359ae6cd19d24eb2af00"
+      },
+      {
+        "description": "Round 2: the README says a session's line names the bundle while the stub hands the section reference.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/24d8f025735e1f50c10c359ae6cd19d24eb2af00"
+      },
+      {
+        "description": "Round 3: the TRACES docstring said every finished workspace carries both traces.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/9521c75b210f9209cf24a2a2878baed62f6ff960"
+      },
+      {
+        "description": "Round 3: run.keep()'s docstring read as if every dispatching session leaves a sub-agent trace.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/9521c75b210f9209cf24a2a2878baed62f6ff960"
+      },
+      {
+        "description": "Round 4: the README named only the authored and bootstrap instructions as stating the trace, while the shared instruction serves the bundle, tree, prose and linked forms too.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/703464ece39f1a92cada865fb991b679a6ff7f17"
+      },
+      {
+        "description": "Round 5: the README put the cause backwards, deriving the instruction's wording from the session's behaviour rather than from the guide's hand-over rule.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/2f9cf72d12ee4a1dfaed1362c891e79761f1a545"
+      },
+      {
+        "description": "Round 5: the test stripping the trace sentence from the shared instruction duplicated the bundle-set dispatch test's claim.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/2f9cf72d12ee4a1dfaed1362c891e79761f1a545"
+      }
+    ]
+  }
+]
