@@ -186,7 +186,10 @@ def test_traversal_retains_occurrence_selections_and_captures_a_source_once(
     source(tmp_path, "rules.md", "# Rules\n\n[Leaf](leaf.md)\n")
     source(tmp_path, "leaf.md", "# Leaf\n")
     read_sources, _, _, captured, references, _, _ = cli.traverse(
-        tmp_path, [resolve("guide.md", tags=read("incoming"))], in_force({})
+        tmp_path,
+        [resolve("guide.md", tags=read("incoming"))],
+        in_force({}),
+        reads=cli.Reads(),
     )
     assert len(read_sources) == len(captured) == 3
     assert [one.tags for one in references if one.path == "rules.md"] == [
@@ -206,7 +209,7 @@ def test_traversal_keeps_each_selection_when_a_default_pair_redirects_its_target
     )
     source(tmp_path, "stand-in.md", "# Stand-In\n")
     _, _, _, captured, references, _, _ = cli.traverse(
-        tmp_path, [resolve("guide.md")], in_force({})
+        tmp_path, [resolve("guide.md")], in_force({}), reads=cli.Reads()
     )
     assert set(captured) == {"guide.md", "stand-in.md"}
     substitutes = [one for one in references if one.path == "stand-in.md"]
@@ -232,7 +235,7 @@ def test_deferred_occurrences_retain_distinct_tags_through_target_confirmation(
 
     monkeypatch.setattr(cli, "confirm", observing)
     _, _, _, captured, references, _, _ = cli.traverse(
-        tmp_path, [resolve("guide.md")], in_force({})
+        tmp_path, [resolve("guide.md")], in_force({}), reads=cli.Reads()
     )
     assert len(captured) == 2
     assert len(references) == 1
@@ -250,7 +253,7 @@ def test_dispatch_targets_keep_occurrence_tags_before_variant_scheduling(
     )
     source(tmp_path, "rules.md", "# Rules\n")
     _, _, _, captured, _, hops, _ = cli.traverse(
-        tmp_path, [resolve("guide.md")], in_force({})
+        tmp_path, [resolve("guide.md")], in_force({}), reads=cli.Reads()
     )
     assert len(captured) == 2
     assert [hop.target.tags for hop in hops] == [{"checks"}, {"draft"}]

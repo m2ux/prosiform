@@ -1,0 +1,14 @@
+description = "The entry names x.md along a walk through a directory that does not exist, so it reads x.md as text, and the step it dispatches names x.md directly. The step's bundle asks of x.md along its own walk, finds a declaring document and carries it."
+
+clauses = [
+  "Link classification and resource handling — Dispatched bundles",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["guide.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/guide.bundle.md", "expected/step.bundle.md"]
+diagnostics = []

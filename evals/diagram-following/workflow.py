@@ -157,6 +157,7 @@ from markdown_it import MarkdownIt
 from prosiform.choice_groups import Mode, Resolution
 from prosiform.cli import (
     RUN_FOLDER_SUFFIX,
+    Reads,
     bundle_file,
     choice_context,
     local_choices,
@@ -799,6 +800,7 @@ def _run_choices(root: Path, run: StatedRun) -> Resolution:
         names,
         limits,
         mode,
+        Reads(),
     )
     resolution = local_choices(
         reference.path,

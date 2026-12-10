@@ -14,15 +14,23 @@ import re
 import shutil
 import sys
 import uuid
-from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
+from collections.abc import (
+    Callable,
+    Collection,
+    Hashable,
+    Iterable,
+    Iterator,
+    Mapping,
+    Sequence,
+)
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
-from functools import lru_cache
+from functools import lru_cache, partial
 from importlib.metadata import version
 from itertools import product
 from math import prod
 from pathlib import Path
-from typing import IO, Any, NoReturn
+from typing import IO, Any, NoReturn, cast
 from urllib.parse import quote
 
 from markdown_it.token import Token
@@ -2047,6 +2055,22 @@ def refused(
     )
 
 
+def refusals_of_constructs(
+    path: str,
+    source: Source,
+    tokens: SourceTokens,
+    selected: Sequence[Token],
+    chain: Sequence[str],
+) -> None:
+    """Report the first construct `profile.refusals` refuses in the selected regions.
+
+    `refused` locates it along `chain`.
+    """
+    refusal = next(refusals(within(tokens, selected)), None)
+    if refusal is not None:
+        raise refused(path, source, refusal, chain)
+
+
 def changed(path: str, what: str, chain: Sequence[str]) -> Failure:
     """Report a captured source that differs from the read used by the run."""
     failure = input_failure(
@@ -2335,6 +2359,160 @@ def selection(
     return Selection(tuple(token for token in regions(tokens) if id(token) in wanted))
 
 
+type Asked = tuple[tuple[Reference, Probed], ...]
+"""Each declaration answer a read was given, with the reference asking, in order."""
+
+
+@dataclass(frozen=True)
+class HeldRead:
+    """A held region read: the `route` it was read on, what it `asked` and `found`."""
+
+    route: tuple[str, ...]
+    asked: Asked
+    found: tuple[Reference | Hop | Diagnostic, ...]
+
+
+def agreeing(declarations: Declarations, asked: Asked) -> bool:
+    """Whether `declarations` give each answer `asked` holds, asked in its order.
+
+    Each answer asked stays in `declarations`, as the read's own asks
+    would. That matches a fresh read because a read's references, walks
+    and redirections follow from its key alone, so every ask up to and
+    including the first that disagrees is one the read itself makes, in
+    its order. It holds while no caller's code between a read's results
+    asks first for a path the read asks later: traverse's refusals check
+    asks for every link target of a region before its withheld and
+    dispatch reads are consumed, and its required read is drained before
+    its consumer runs. A probe that raises answers nothing, so the caller
+    reads afresh and raises along its own route.
+    """
+    try:
+        return all(declarations.answer(found) is answer for found, answer in asked)
+    except Failure:
+        return False
+
+
+class Reads:
+    """One invocation's region reads and probes, shared by every bundle it builds.
+
+    A region read uses its route only as the prefix of each result's chain
+    and in the diagnostics it raises, so `region` holds a read's results
+    apart from its route and serves each later call with that call's route.
+    """
+
+    def __init__(self) -> None:
+        self._held: dict[Hashable, HeldRead] = {}
+        self._passed: dict[Hashable, Asked] = {}
+        self._parses: dict[int, SourceTokens] = {}
+        self._probed: dict[tuple[str, str, bool], Probed] = {}
+
+    def probe(self, root: Path, limits: Limits, found: Reference) -> Probed:
+        """`probe`'s answer for `found`, asked once for each path, walk and redirection.
+
+        A probe's answer depends on the reference's path, walk and
+        redirection alone; its other fields appear only in the refusal it
+        raises, and a probe that raises holds nothing.
+        """
+        key = (found.path, found.walk or found.path, found.redirected)
+        answer = self._probed.get(key)
+        if answer is None:
+            answer = self._probed[key] = probe(root, found, limits)
+        return answer
+
+    def key(
+        self,
+        path: str,
+        source: Source,
+        tokens: SourceTokens,
+        chosen: Selection | None,
+        mapping: Substitution = UNSUBSTITUTED,
+    ) -> Hashable:
+        """What a read of one document's selected regions reads, its route aside.
+
+        A parse and its regions are named by identity, and each keyed parse
+        is kept while the reads are, so no identity a key holds names
+        another parse. A read that resolves no link takes no `mapping`. A
+        held read writes no substitution record, so `mapping` must be
+        unrecorded: a recording mapping writes the run's record as it
+        resolves.
+        """
+        self._parses.setdefault(id(tokens), tokens)
+        selected = tuple(regions(tokens)) if chosen is None else chosen.regions
+        return (
+            path,
+            id(tokens),
+            source.first_line,
+            tuple(map(id, selected)),
+            mapping.value_of(path),
+        )
+
+    def region[T: (Reference, Hop, Diagnostic)](
+        self,
+        kind: str,
+        key: Hashable,
+        chain: Sequence[str],
+        declarations: Declarations,
+        read: Callable[[], Iterable[T]],
+    ) -> Iterator[T]:
+        """One read of a kind under `key` and `declarations`, each result on `chain`.
+
+        A held read serves a call whose `declarations` give each answer the
+        read was given, asked in the order it asked them, so the bundle's
+        answers are filled as the read itself would fill them; otherwise
+        the call reads afresh. `rerouted` moves a held result from the
+        route it was read on to `chain`. A read that raises holds nothing,
+        so a later call reads again and raises along its own route.
+        """
+        route = tuple(chain)
+        held = self._held.get((kind, key))
+        if held is not None and agreeing(declarations, held.asked):
+            for result in held.found:
+                if held.route != route:
+                    result = rerouted(result, route, len(held.route))
+                yield cast(T, result)
+            return
+        asked: list[tuple[Reference, Probed]] = []
+        found: list[T] = []
+        reading = iter(read())
+        while True:
+            with declarations.logged(asked):
+                one = next(reading, None)
+            if one is None:
+                break
+            found.append(one)
+            yield one
+        self._held[(kind, key)] = HeldRead(route, tuple(asked), tuple(found))
+
+    def checked(
+        self,
+        kind: str,
+        key: Hashable,
+        declarations: Declarations,
+        check: Callable[[], None],
+    ) -> None:
+        """Run one check of a kind under `key`, unless a run of it passed.
+
+        A pass serves a later call as `region` serves a held read.
+        """
+        passed = self._passed.get((kind, key))
+        if passed is not None and agreeing(declarations, passed):
+            return
+        asked: list[tuple[Reference, Probed]] = []
+        with declarations.logged(asked):
+            check()
+        self._passed[(kind, key)] = tuple(asked)
+
+
+def rerouted(
+    one: Reference | Hop | Diagnostic, route: tuple[str, ...], cut: int
+) -> Reference | Hop | Diagnostic:
+    """One region read's result on `route`, keeping its chain after the first `cut`."""
+    if isinstance(one, Hop):
+        target = one.target
+        return replace(one, target=replace(target, chain=(*route, *target.chain[cut:])))
+    return replace(one, chain=(*route, *(one.chain or ())[cut:]))
+
+
 def required(
     path: str,
     source: Source,
@@ -2584,6 +2762,25 @@ def refusals_of_picks(
             source=at,
             chain=(*chain, use.destination),
         )
+
+
+def refusals_of_links(
+    path: str,
+    source: Source,
+    tokens: SourceTokens,
+    chosen: Selection | None,
+    chain: Sequence[str],
+    declarations: Declarations,
+    substitution: Substitution,
+) -> None:
+    """Report the operator, then the pick, refusals of the selected regions' links.
+
+    `refusals_of_operators` and `refusals_of_picks` own each refusal.
+    """
+    selected = tuple(regions(tokens)) if chosen is None else chosen.regions
+    links = tuple(uses(tokens, selected))
+    refusals_of_operators(path, source, links, chain, declarations, substitution)
+    refusals_of_picks(path, source, links, chain, declarations, substitution)
 
 
 def refusals_of_directives(
@@ -3371,6 +3568,7 @@ def entry_choice_outcome(
     reference: Reference,
     settings: argparse.Namespace,
     prompt: EntryChoiceRequest,
+    reads: Reads,
     repair: Failure | None = None,
     initially_open: Sequence[str | None] = (),
 ) -> Failure:
@@ -3378,7 +3576,7 @@ def entry_choice_outcome(
 
     Every edge adds a pick, permitting completion and cutoff states to
     propagate to the first menu. Initial groups can contribute to a repair
-    even when a provisional route fixes them.
+    even when a provisional route fixes them. Every trial graph shares `reads`.
     """
     conversion = prompt.conversion
     diagnostic = replace(
@@ -3484,6 +3682,7 @@ def entry_choice_outcome(
                 [candidate],
                 settings,
                 Substitution(),
+                reads,
                 captured_entry=(candidate.path, prompt.opened),
                 trial_bundles=trial_bundles,
             )
@@ -3612,6 +3811,7 @@ def choice_context(
     run: frozenset[str],
     limits: Limits,
     mode: ChoiceMode,
+    reads: Reads,
 ) -> ChoiceContext:
     """Discover an included entry's selected union before resolving its requests.
 
@@ -3629,7 +3829,7 @@ def choice_context(
     group and union failures remain pending until authored requests, picks and
     cardinality are validated by the caller. `limits` supplies caller ceilings,
     and `traverse.load` owns captured-entry reuse. `prospective_entry` binds
-    supplied picks during discovery.
+    supplied picks during discovery. `reads` passes to `traverse`.
     """
     direct = replace(reference, composes=False)
     if mode != "defer":
@@ -3670,6 +3870,7 @@ def choice_context(
             captured_entry=(reference.path, Opened(source, capture.size, capture)),
             entry_owned=mode == "defer"
             or (mode == "entry" and source.conversion.run_entry),
+            reads=reads,
         )
     except Crossed as crossed:
         if mode == "entry":
@@ -3729,6 +3930,8 @@ def traverse(
     discovery: list[Reference] | None = None,
     captured_entry: tuple[str, Opened] | None = None,
     entry_owned: bool = True,
+    *,
+    reads: Reads,
 ) -> tuple[
     dict[str, Source],
     dict[str, SourceTokens],
@@ -3758,7 +3961,10 @@ def traverse(
     can change routing, so substitutions are recorded during `compose`.
     Withheld targets, dispatches and self-composition warnings reflect
     the final round's mapping. `briefed` supplies dispatch briefs as
-    dependencies of the discovering round.
+    dependencies of the discovering round. `reads` holds each region read
+    under that mapping for every traversal of the invocation; the
+    directive refusals read under the run's mapping, which `Reads.key`
+    admits no read under.
 
     `staked` binds the run mapping, `stubbed` attaches its names and
     `stub_off_entry` checks explicit activation. `confirm` checks withheld
@@ -3914,6 +4120,7 @@ def traverse(
                     run,
                     limits,
                     "entry",
+                    reads,
                 )
                 try:
                     choices = local_choices(
@@ -3983,9 +4190,19 @@ def traverse(
             counted[path] = occurrences(parsed[path], regions_read)
             limits.hold(LINKS, sum(counted.values()))
             reached = min((one.chain for one in selecting), key=len)
-            refusal = next(refusals(within(parsed[path], regions_read)), None)
-            if refusal is not None:
-                raise refused(path, read[path], refusal, reached)
+            reads.checked(
+                "constructs",
+                reads.key(path, read[path], parsed[path], chosen),
+                declarations,
+                partial(
+                    refusals_of_constructs,
+                    path,
+                    read[path],
+                    parsed[path],
+                    regions_read,
+                    reached,
+                ),
+            )
             kept = {id(one) for one in included(selecting, parsed, read)}
             readings = [
                 ([one for one in selecting if id(one) in kept], mapping),
@@ -4001,27 +4218,21 @@ def traverse(
             ]
             for references, reading in readings:
                 part = selection(path, parsed[path], references, requested)
-                links_here = tuple(
-                    uses(
+                key = reads.key(path, read[path], parsed[path], part, reading)
+                reads.checked(
+                    "refusals",
+                    key,
+                    declarations,
+                    partial(
+                        refusals_of_links,
+                        path,
+                        read[path],
                         parsed[path],
-                        tuple(regions(parsed[path])) if part is None else part.regions,
-                    )
-                )
-                refusals_of_operators(
-                    path,
-                    read[path],
-                    links_here,
-                    reached,
-                    declarations,
-                    reading,
-                )
-                refusals_of_picks(
-                    path,
-                    read[path],
-                    links_here,
-                    reached,
-                    declarations,
-                    reading,
+                        part,
+                        reached,
+                        declarations,
+                        reading,
+                    ),
                 )
                 refusals_of_directives(
                     path,
@@ -4032,20 +4243,39 @@ def traverse(
                     declarations,
                     substitution,
                 )
-                for warning in composing_itself(
-                    path, read[path], parsed[path], part, reached, reading
+                for warning in reads.region(
+                    "composing itself",
+                    key,
+                    reached,
+                    declarations,
+                    partial(
+                        composing_itself,
+                        path,
+                        read[path],
+                        parsed[path],
+                        part,
+                        reached,
+                        reading,
+                    ),
                 ):
                     composed_itself.setdefault(
                         (warning.location, warning.reference), warning
                     )
-                for one in withheld(
-                    path,
-                    read[path],
-                    parsed[path],
-                    part,
+                for one in reads.region(
+                    "withheld",
+                    key,
                     reached,
                     declarations,
-                    reading,
+                    partial(
+                        withheld,
+                        path,
+                        read[path],
+                        parsed[path],
+                        part,
+                        reached,
+                        declarations,
+                        reading,
+                    ),
                 ):
                     verify_cached(root, one, captured)
                     postponed.setdefault(
@@ -4060,14 +4290,21 @@ def traverse(
                         one,
                     )
                 briefs: list[Reference] = []
-                for link in dispatches(
-                    path,
-                    read[path],
-                    parsed[path],
-                    part,
+                for link in reads.region(
+                    "dispatches",
+                    key,
                     reached,
                     declarations,
-                    reading,
+                    partial(
+                        dispatches,
+                        path,
+                        read[path],
+                        parsed[path],
+                        part,
+                        reached,
+                        declarations,
+                        reading,
+                    ),
                 ):
                     dispatching.setdefault(
                         (link.name, link.target.tags, link.follow), link
@@ -4083,19 +4320,27 @@ def traverse(
                             substitution,
                             limits,
                             declarations,
+                            reads,
                         )
                     brief = briefed(link, read[link.target.path].conversion)
                     if brief is not None:
                         briefs.append(brief)
                 for one in [
-                    *required(
-                        path,
-                        read[path],
-                        parsed[path],
-                        part,
+                    *reads.region(
+                        "required",
+                        key,
                         reached,
                         declarations,
-                        reading,
+                        partial(
+                            required,
+                            path,
+                            read[path],
+                            parsed[path],
+                            part,
+                            reached,
+                            declarations,
+                            reading,
+                        ),
                     ),
                     *briefs,
                 ]:
@@ -4232,6 +4477,7 @@ def traverse(
                 run_names(later_entry),
                 limits,
                 "defer",
+                reads,
             )
             local_choices(
                 one.path,
@@ -4246,7 +4492,15 @@ def traverse(
                 raise discovered_context.pending
         elif validate_withheld and picks(one.tags):
             dispatch_choices(
-                root, read, parsed, captured, one, substitution, limits, declarations
+                root,
+                read,
+                parsed,
+                captured,
+                one,
+                substitution,
+                limits,
+                declarations,
+                reads,
             )
     return (
         read,
@@ -4297,6 +4551,7 @@ def dispatch_choices(
     substitution: Substitution,
     limits: Limits,
     declarations: Declarations,
+    reads: Reads,
 ) -> None:
     """Capture one dispatch's validated resolution for `closure.alternatives_of`.
 
@@ -4305,7 +4560,7 @@ def dispatch_choices(
     carried/copy unions have their own resolution paths and store no record.
     A growing traversal replaces the key's result before publication.
     Target resolution uses child-entry metadata while cached source metadata
-    retains its original ownership role.
+    retains its original ownership role. `reads` passes to `choice_context`.
     """
     source = read[reference.path]
     target_source = replace(
@@ -4322,6 +4577,7 @@ def dispatch_choices(
         source.conversion.run,
         limits,
         "dispatch",
+        reads,
     )
     resolution = local_choices(
         reference.path,
@@ -5866,6 +6122,7 @@ def bundle_inputs(
     run: frozenset[str],
     models: tuple[tuple[str, str], ...] | None,
     captured_entry: tuple[str, Opened] | None,
+    reads: Reads,
     *,
     entry_owned: bool,
 ) -> tuple[
@@ -5891,6 +6148,7 @@ def bundle_inputs(
             run,
             captured_entry=captured_entry,
             entry_owned=entry_owned,
+            reads=reads,
         )
     except Crossed as crossed:
         raise crossing(crossed) from crossed
@@ -5907,6 +6165,7 @@ def bundle_one(
     root: Path,
     requested: Sequence[Reference],
     options: argparse.Namespace,
+    reads: Reads,
     substitution: Substitution = UNSUBSTITUTED,
     run: frozenset[str] = frozenset(),
     entry: BundleSelection | None = None,
@@ -5924,10 +6183,12 @@ def bundle_one(
     `closure.alternatives_of` expands a picking dispatch. `unselected`,
     `governing`, `copies` and `linked` supply evidence for run warnings.
     `Substitution.bundled` records this bundle's substitutions apart from
-    the run's record, which receives each of them too.
+    the run's record, which receives each of them too. `reads` holds the
+    invocation's region reads and probe answers, which the bundle reads
+    by and adds to; its declarations are its own, as on any bundle.
     """
     limits = budgets(options)
-    declarations = Declarations(lambda found: probe(root, found, limits))
+    declarations = Declarations(partial(reads.probe, root, limits))
     read, parsed, defined, captured, found, _, substitution, models, choices = (
         bundle_inputs(
             root,
@@ -5938,6 +6199,7 @@ def bundle_one(
             run,
             models,
             captured_entry,
+            reads,
             entry_owned=entry is None,
         )
     )
@@ -6289,6 +6551,7 @@ def dispatched_set(
     entry: Bundled,
     single: Collection[BundleSelection],
     options: argparse.Namespace,
+    reads: Reads,
     run: frozenset[str] = frozenset(),
     trial_bundles: dict[BundleSelection, TrialBundle] | None = None,
 ) -> dict[BundleSelection, Bundled]:
@@ -6296,7 +6559,7 @@ def dispatched_set(
 
     Selections are visited in occurrence order. A selection equal to
     the run's entry reuses its bundle; other selections are passed to
-    `bundle_one` under the entry's mapping, names and model map.
+    `bundle_one` under the entry's mapping, names and model map, and `reads`.
     """
     built: dict[BundleSelection, Bundled] = {}
     budget = budgets(options).of(NESTING)
@@ -6316,6 +6579,7 @@ def dispatched_set(
                 root,
                 [target],
                 options,
+                reads,
                 entry.substitution,
                 run,
                 entry.selection,
@@ -6375,18 +6639,22 @@ def bundle_graph(
     requested: Sequence[Reference],
     options: argparse.Namespace,
     mapping: Substitution,
+    reads: Reads,
     *,
     captured_entry: tuple[str, Opened] | None = None,
     trial_bundles: dict[BundleSelection, TrialBundle] | None = None,
 ) -> tuple[Bundled, dict[BundleSelection, Bundled]]:
-    """Build the entry and its generated bundles in memory, checking their graph."""
+    """Build the entry and its generated bundles in memory, checking their graph.
+
+    Every bundle the graph builds shares `reads`.
+    """
     run = run_names(requested[0])
     first = bundle_one(
-        root, requested, options, mapping, run, captured_entry=captured_entry
+        root, requested, options, reads, mapping, run, captured_entry=captured_entry
     )
     run = run | frozenset(name.strip().casefold() for name in first.selection.presets)
     single = {first.selection}
-    built = dispatched_set(root, first, single, options, run, trial_bundles)
+    built = dispatched_set(root, first, single, options, reads, run, trial_bundles)
     try:
         cycle(
             first.hops,
@@ -6475,13 +6743,17 @@ def separate_choice_folders(
 
 
 def unpicked_choices(
-    root: Path, reference: Reference, options: argparse.Namespace
+    root: Path, reference: Reference, options: argparse.Namespace, reads: Reads
 ) -> EntryChoiceRequest | None:
     """Recover groups a provisional entry route may have fixed after a pick."""
     if reference.entry_picks:
         try:
             bundle_graph(
-                root, [replace(reference, entry_picks=())], options, Substitution()
+                root,
+                [replace(reference, entry_picks=())],
+                options,
+                Substitution(),
+                reads,
             )
         except EntryChoiceRequest as prompt:
             return prompt
@@ -6493,19 +6765,23 @@ def unpicked_choices(
 
 
 def entry_resolution_failure(
-    root: Path, reference: Reference, options: argparse.Namespace, failure: Failure
+    root: Path,
+    reference: Reference,
+    options: argparse.Namespace,
+    failure: Failure,
+    reads: Reads,
 ) -> Failure:
     """Return the menu for an unfinished entry or its surviving refusal."""
-    initial = unpicked_choices(root, reference, options)
+    initial = unpicked_choices(root, reference, options, reads)
     if isinstance(failure, EntryChoiceRequest):
         open_groups = (
             () if initial is None else initial.diagnostic.required_groups or ()
         )
         return entry_choice_outcome(
-            root, reference, options, failure, initially_open=open_groups
+            root, reference, options, failure, reads, initially_open=open_groups
         )
     if initial is not None:
-        return entry_choice_outcome(root, reference, options, initial, failure)
+        return entry_choice_outcome(root, reference, options, initial, reads, failure)
     return failure
 
 
@@ -6576,15 +6852,16 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
     requested = entered(requested)
 
     output = output_folder(options)
+    reads = Reads()
     try:
-        first, built = bundle_graph(root, requested, options, mapping)
+        first, built = bundle_graph(root, requested, options, mapping, reads)
         folder = run_folder(output, first.selection)
         captured = captured_once(one.captured for one in (first, *built.values()))
         hold_output_sources(root, captured, folder)
     except CaptureFailure:
         raise
     except Failure as failure:
-        resolved = entry_resolution_failure(root, requested[0], options, failure)
+        resolved = entry_resolution_failure(root, requested[0], options, failure, reads)
         if resolved is not failure:
             raise resolved from failure
         raise
@@ -6642,7 +6919,7 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
             ),
         )
     except BundleOutputFailure as failure:
-        resolved = entry_resolution_failure(root, requested[0], options, failure)
+        resolved = entry_resolution_failure(root, requested[0], options, failure, reads)
         if resolved is not failure:
             raise resolved from failure
         raise
