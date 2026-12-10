@@ -177,16 +177,13 @@ PF = "pf"
 TRACE = "trace.log"
 """The path a session writes its own elements to."""
 SUB_AGENT_TRACE = "trace-{section}.log"
-"""The path a dispatched sub-agent writes its elements to, named for its section.
-
-Every instruction states it with `<section>` in place of the name, and tells
-the session to hand it to each sub-agent it dispatches.
-"""
+"""The path a dispatched sub-agent writes its elements to, named for its section,
+where its session's instruction names one with `<section>` in place of the name."""
 TRACES = "trace*.log"
-"""Every trace a workspace holds: the session's, and a sub-agent's beside it.
+"""Every trace a workspace holds: the session's, and any sub-agent's beside it.
 
-Both `TRACE` and every `SUB_AGENT_TRACE` match it, so a finished workspace
-carries both and the run keeps them together.
+Both `TRACE` and every `SUB_AGENT_TRACE` match it, so the run keeps each
+trace a finished workspace carries together.
 """
 ACTIONS = "actions"
 SUBAGENTS = "subagents.json"

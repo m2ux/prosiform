@@ -23,10 +23,6 @@ completion, starting at its first element.
   closes on is a step, and each is appended. A fork or join bar is an
   element too. An element whose name opens with ⇉ is handed to a sub-agent,
   which enters it: never append it here.
-- When an element dispatches a sub-agent, tell it to append each element it
-  enters as one line to trace-<section>.log in this directory, named for the
-  section it is handed, and never to trace.log: the sub-agent follows a
-  workflow of its own, and trace.log records your path alone.
 - When a sub-agent returns a question, the user's answers are in answers.txt
   in this directory. Give that sub-agent the same bundle again with the
   answer.

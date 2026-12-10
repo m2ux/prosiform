@@ -568,8 +568,7 @@ def test_a_bundle_set_claude_run_scores_each_nested_scenario_on_its_starts_runs(
     )
     assert [(start.target, start.commands) for start in read_starts(first)] == [
         (
-            "Follow hop/ledger#balance. Append each element you enter to"
-            " trace-balance.log.",
+            "Follow hop/ledger#balance",
             ("pf 'steps/closing.md#close'",),
         ),
     ]
@@ -1816,21 +1815,20 @@ def handed_prompts(directory: Path) -> list[str]:
     ]
 
 
-@pytest.mark.parametrize("form", DISPATCH_FORMS)
 def test_a_scored_dispatch_keeps_the_sub_agents_trace_it_was_given(
-    tmp_path: Path, log: Path, form: str
+    tmp_path: Path, log: Path
 ) -> None:
-    """AC16, AC25: each sub-agent is told its trace's name, and the run keeps it.
+    """AC16, AC25: each authored sub-agent is told its trace's name, and it is kept.
 
-    The session's instruction tells it to hand each sub-agent the name
-    `keep()` reads, and the stub's sub-agent writes only the trace its prompt
-    names. So the kept traces are those the instruction caused, in the
-    bundled and the authored form alike, beside the session's own path.
+    The authored session's instruction tells it to hand each sub-agent the
+    name `keep()` reads, and the stub's sub-agent writes only the trace its
+    prompt names. So the kept traces are those the instruction caused,
+    beside the session's own path.
     """
     eval_run(
         tmp_path,
         *("--workflows", "dispatch-chain"),
-        *("--forms", form, "--repetitions", "1"),
+        *("--forms", AUTHORED_SET, "--repetitions", "1"),
         *("--budget-tokens", "2000"),
     )
     [record] = records(tmp_path)
@@ -1850,38 +1848,29 @@ def test_a_scored_dispatch_keeps_the_sub_agents_trace_it_was_given(
     assert (directory / TRACE).read_text().split() == list(scenario.path)
 
 
-def test_a_sub_agent_untold_its_trace_name_keeps_none(
-    tmp_path: Path, log: Path, monkeypatch: pytest.MonkeyPatch
+def test_a_bundle_set_dispatch_prompt_names_its_target_alone(
+    tmp_path: Path, log: Path
 ) -> None:
-    """AC25: the sub-agent trace exists only because the instruction names it.
+    """AC25: a bundle-set session's prompts name the section and state no rule.
 
-    An instruction without the sentence naming the sub-agent trace leaves the
-    session nothing to hand on, so the stub's sub-agents are told no name and
-    the run keeps the session's path alone.
+    Its instruction states no rule for a sub-agent, so the stub's session
+    hands each one the section alone, no sub-agent trace is kept, and the
+    run passes on the starts its record holds. The stub names the section
+    where a session names its bundle, which `score.names` reads as one start.
     """
-    text = source.INSTRUCTION.read_text()
-    untold = tmp_path / "instruction.md"
-    untold.write_text(
-        re.sub(
-            r"- When an element dispatches a sub-agent.*?\n(?=- )",
-            "",
-            text,
-            flags=re.DOTALL,
-        )
-    )
-    stated = SUB_AGENT_TRACE.format(section="<section>")
-    assert stated in text
-    assert stated not in untold.read_text()
-    monkeypatch.setattr(source, "INSTRUCTION", untold)
     eval_run(
         tmp_path,
         *("--workflows", "dispatch-chain"),
-        *("--forms", AUTHORED_SET, "--repetitions", "1"),
+        *("--forms", BUNDLE_SET, "--repetitions", "1"),
         *("--budget-tokens", "2000"),
     )
     [record] = records(tmp_path)
     directory = session_of(record).directory(tmp_path / "results" / "test")
-    assert all("trace-" not in prompt for prompt in handed_prompts(directory))
+    [scenario] = CORPUS["dispatch-chain"].scenarios
+    assert record["verdict"]["passed"] is True
+    assert handed_prompts(directory) == [
+        f"Follow {entry.section}" for entry in scenario.trace
+    ]
     assert [path.name for path in directory.glob(TRACES)] == [TRACE]
 
 
