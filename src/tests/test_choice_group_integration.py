@@ -29,8 +29,15 @@ def invocation(identity: str) -> tuple[Path, argparse.Namespace, list[Reference]
 
 def built(identity: str) -> cli.Bundled:
     root, options, references = invocation(identity)
+    limits = cli.budgets(options)
+    reads = cli.Reads(Declarations(lambda found: cli.probe(root, found, limits)))
     return cli.bundle_one(
-        root, references, options, Substitution(), run=cli.run_names(references[0])
+        root,
+        references,
+        options,
+        reads,
+        Substitution(),
+        run=cli.run_names(references[0]),
     )
 
 
