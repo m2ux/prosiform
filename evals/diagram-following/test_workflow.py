@@ -2445,18 +2445,25 @@ def test_every_form_states_the_same_tracing_rule() -> None:
         assert rule in " ".join(instruction(ENTRY, form).split()), form
 
 
-def test_every_dispatching_form_names_the_sub_agent_trace() -> None:
-    """AC25: each instruction tells the session the sub-agent trace to hand on.
+def test_an_instruction_states_a_sub_agent_trace_outside_the_bundle_set_forms() -> None:
+    """AC25: a form not handing over `pf`'s line tells the session the trace to pass.
 
     A sub-agent reads only the prompt its session writes, so the name the
     runner keeps reaches it only where the session's instruction states it.
-    Every form's instruction states it, the forms that dispatch among them.
+    A `bundle-set` or `briefed` session hands over the line the guide states
+    and the step's inputs alone, so its instruction states no rule for a
+    sub-agent, and the sub-agent's sections are read from its start.
     """
     stated = SUB_AGENT_TRACE.format(section="<section>")
     assert {*DISPATCH_FORMS, BOOTSTRAP} <= set(FORMS)
     for form in FORMS:
         text = " ".join(instruction(ENTRY, form).split())
-        assert f"append each element it enters as one line to {stated}" in text, form
+        told = f"append each element it enters as one line to {stated}" in text
+        assert told is (form not in SOURCE_FORMS), form
+    for form in SOURCE_FORMS:
+        text = " ".join(instruction(ENTRY, form).split())
+        assert "trace-" not in text, form
+        assert "tell it" not in text.lower(), form
 
 
 def test_an_element_the_bundle_does_not_reach_is_a_fault(tmp_path: Path) -> None:

@@ -1150,6 +1150,60 @@ def test_a_bundle_set_claude_record_holds_each_hops_runs(
     assert score(workflow, item, held, BUNDLE_SET_FORM).failure == expected
 
 
+def test_a_sub_agent_handed_the_guides_line_alone_reaches_the_scorer(
+    tmp_path: Path,
+) -> None:
+    """A sub-agent's sections are read from its start, at every depth recorded.
+
+    Each dispatcher hands over the line the guide states and nothing else, so
+    no prompt names a trace for its sub-agent and none is written. The stream
+    prints the first two hops' `Agent` calls and the third hop's start as a
+    task event, and the record holds each start under the one that made it,
+    so the scorer holds every hop's section to the scenario's.
+    """
+    workflow = CORPUS["dispatch-depth"]
+    item = scenario("dispatch-depth", "three-hop-chain")
+    records = tmp_path / "records"
+    records.mkdir()
+    held = done_by_sub_agents(workspace(records, workflow, list(item.path)), item)
+    scope, detail, tally = (f"Follow {bundle_member(e.section)}" for e in item.trace)
+
+    def task(key: str, target: str) -> dict[str, object]:
+        return {"id": key, "name": "Agent", "input": {"prompt": target}}
+
+    stream = tmp_path / "transcript.jsonl"
+    lines = [
+        claude_message(None, task("a", scope)),
+        claude_message("a", task("b", detail)),
+        {
+            "type": "system",
+            "subtype": "task_started",
+            "task_id": "tb",
+            "tool_use_id": "b",
+            "prompt": detail,
+        },
+        {
+            "type": "system",
+            "subtype": "task_started",
+            "task_id": "tc",
+            "tool_use_id": "c",
+            "prompt": tally,
+            "parent_task_id": "tb",
+        },
+    ]
+    stream.write_text("".join(json.dumps(line) + "\n" for line in lines))
+    record_calls(stream, held, Claude(), BUNDLE_SET_FORM)
+    starts = read_starts(held)
+    assert [(start.target, start.parent) for start in starts] == [
+        (scope, None),
+        (detail, 0),
+        (tally, 1),
+    ]
+    assert list(held.glob("trace-*.log")) == []
+    assert score(workflow, item, held, BUNDLE_SET_FORM).passed is True
+    assert dispatch_check(item, starts[:2]) is Failure.UNDISPATCHED
+
+
 def test_a_harness_reporting_no_command_asks_no_run(tmp_path: Path) -> None:
     """A record naming no commands holds the session to none of its runs."""
     assert bundling(tmp_path, None, []).passed is True
