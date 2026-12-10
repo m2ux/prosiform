@@ -524,9 +524,9 @@ def prepare(
 def keep(workspace: Path, records: Path) -> None:
     """Copy what the scorer reads out of a finished workspace.
 
-    A dispatching session's path is `trace.log`; a sub-agent's is
-    `trace-<section>.log`, so both are kept and a nested workflow's elements are
-    evidence rather than a file the run discards.
+    A dispatching session's path is `trace.log`; a sub-agent's, where it
+    writes one, is `trace-<section>.log`, so each is kept and a nested
+    workflow's elements are evidence rather than a file the run discards.
     """
     for path in sorted(workspace.glob(TRACES)):
         if path.is_file():
