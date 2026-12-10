@@ -1,0 +1,40 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/990",
+    "head": "1fcd162f5a78c4087a6bfc5d71c9c0449509c1e9",
+    "base": "a61c115222adcf053927f8fb3ac11355efec0228",
+    "base_ref": "main",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-10-988-bundle-run-time/agent-review.json",
+    "reviewer": "Claude",
+    "reviewed_at": "2026-12-10T12:28:27Z",
+    "scope": "Five review passes, each by a fresh reviewer given the diff and none of the author's conclusions. Round 1 read the full diff at fd1594a: SourceTokens and its cached properties, within and its helper, every within caller, the ledger's written_links, replaced_headings and ordered_sources, dispatch.region_of and links_in, provenance.link_at, and cli.parsed_document. A randomized comparison of indexed against scanned within over every Markdown file in the repository (280,791 cases) matched. Round 2 covered test coverage of the new paths and the index's cost on small and large parses, and found candidate validation's bundle reparse still on the scanned path. Round 3 re-checked the fix at 3e91667 (profile.parse returns SourceTokens): no caller mutates a parse after it returns, none relies on an exact list, and it found plain-list fallbacks with no remaining caller plus a missing invariant in the parse docstring. Round 4 re-checked 60a4d6f and cc6c4d8 (whole-document token streams typed SourceTokens across ten modules). Every function and field typed SourceTokens was wrapped with a runtime check over the test suite (392,679 arguments) and all 992 corpus runs, with no plain list reaching one. Slices reach only within and inlines, which still take any token sequence. Round 5 read the whole PR at cc6c4d8: exception behaviour, the shared lru_cache parse and its selection cache (unchanged from base), callers in checks/, evals/ and scripts/, commit subjects and docstrings against AGENTS.md. Noted, not a defect: within builds its result when called, not on first iteration; no caller depends on laziness. Rejected speculative edges: opening lines out of stream order (none produced by the parser across 4,468 files; the index sorts and the result re-sorts by position), equal opening lines, empty selections, a text parsed under two nesting budgets (one budget per ordered_sources call), unbounded memory (the ledger's parse cache lives for one call).",
+    "criteria": "AC1: within finds a parse's region tokens through the openings index in source order (source.py; randomized equivalence, build tests, corpus). AC2: ordered_sources parses each distinct text once (ledger.py, reviewed; five ledger fixtures exercise shared writers). AC3: bundles, ledger and diagnostics match their prior output byte for byte (fixture corpus, plus a 31-bundle workflow diffed against v0.44.0).",
+    "validation": "At 1fcd162: ruff check and format clean. At cc6c4d8: mypy over src/prosiform, src/tests, checks and evals clean; build tests 2376 passed; corpus 992 of 992 pass; a 31-bundle workflow's bundles and ledger identical to v0.44.0's, CPU 7.8 s against 10.3 s; checks/tests/test_smoke.py 15 passed. 1fcd162 changes one docstring sentence only.",
+    "findings": [
+      {
+        "description": "Candidate validation reparsed each emitted bundle, the largest text in a run, as a plain list, so its region reads stayed on the full-scan path.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/3e916670f0d73b2e7a02601502e923944ee7f11a"
+      },
+      {
+        "description": "With every parse a SourceTokens, the plain-list fallbacks in source.index, regions, section and uses, and source.sections, had no caller.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/cc6c4d851b0c010904855a27d5235ab36375919e"
+      },
+      {
+        "description": "The profile.parse docstring named SourceTokens without the read-only invariant its shared indexes rely on.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/60a4d6faa204633b1ad3a4e2a00a37fe901c3618"
+      },
+      {
+        "description": "The profile.parse docstring then restated the read-only rule that SourceTokens owns, against AGENTS.md's one-owner rule.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/1fcd162f5a78c4087a6bfc5d71c9c0449509c1e9"
+      }
+    ]
+  }
+]
