@@ -8,7 +8,7 @@ headings, and `section` selects its regions. `uses` enumerates references;
 import hashlib
 import json
 import re
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from functools import cached_property
@@ -529,6 +529,14 @@ class SourceTokens(list[Token]):
         return section_titles(self)
 
     @cached_property
+    def openings(self) -> tuple[list[int], list[int]]:
+        """Each positioned token's opening line, ascending, beside its position."""
+        ordered = sorted(
+            (token.map[0], at) for at, token in enumerate(self) if token.map is not None
+        )
+        return [line for line, _ in ordered], [at for _, at in ordered]
+
+    @cached_property
     def references(self) -> dict[int, tuple["Use", ...]]:
         """The authored references of each token, indexed by its identity."""
         holding = titled_use(self.titles)
@@ -739,7 +747,8 @@ def within(tokens: Sequence[Token], selected: Sequence[Token]) -> Iterator[Token
     holds arrive together and a check reading this run sees the same
     structure the whole document would show it, narrowed to what the
     run selected. A token the parser records no position for opens
-    nothing and belongs to no region.
+    nothing and belongs to no region. A `SourceTokens` parse finds each
+    span's tokens through its `openings` index.
     """
     starts: list[int] = []
     ends: list[int] = []
@@ -749,6 +758,21 @@ def within(tokens: Sequence[Token], selected: Sequence[Token]) -> Iterator[Token
         else:
             starts.append(start)
             ends.append(end)
+    if isinstance(tokens, SourceTokens):
+        lines, positions = tokens.openings
+        found = sorted(
+            positions[at]
+            for start, end in zip(starts, ends, strict=True)
+            for at in range(bisect_left(lines, start), bisect_left(lines, end))
+        )
+        return (tokens[at] for at in found)
+    return spanned(tokens, starts, ends)
+
+
+def spanned(
+    tokens: Sequence[Token], starts: Sequence[int], ends: Sequence[int]
+) -> Iterator[Token]:
+    """Each positioned token opening inside one of the disjoint spans, in order."""
     for token in tokens:
         if token.map is None:
             continue
