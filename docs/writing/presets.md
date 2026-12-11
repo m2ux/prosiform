@@ -160,8 +160,8 @@ prosiform:
   default:
     level: judgement
     imports:
-      - path: settings.yaml
-        preset: strict
+      - from: settings.yaml
+        presets: [strict]
 ---
 ```
 
@@ -174,8 +174,8 @@ strict:
       - rules.md: strict-rules.md
 ```
 
-- **Name one preset.**
-  Each import names a local `.yaml` settings file and one complete preset name. Names match after trimming surrounding whitespace and ignoring case. The settings file has preset names as its top-level keys, with `default` reserved for documents.
+- **Name a file and its presets.**
+  Each entry names a local `.yaml` settings file under `from`, and the complete names of the presets it imports under `presets`. One entry lists every preset imported from its file, each name once. Names match after trimming surrounding whitespace and ignoring case. The settings file has preset names as its top-level keys, with `default` reserved for documents.
 - **Reuse settings.**
   A settings preset can hold `levels`, `subst.pairs` and further imports. The receiving preset owns the substitution scope and its roles. Its levels map dispatches only when the entry puts it in force.
 - **Keep paths relative.**
@@ -240,6 +240,7 @@ The last row is a warning: the run publishes.
 | Presets one title selects state different `group` pairs | `E_INVALID_USAGE` | Select one preset, or state one pair in both. |
 | An import path lacks the `.yaml` suffix, its name matches two declarations, or the import names or encounters `default` | `E_INVALID_CONVERSION_METADATA` | Use a YAML settings file and a unique named preset. |
 | An imported preset declares a role or substitution scope | `E_INVALID_CONVERSION_METADATA` | Put the role or scope in the receiving preset. |
+| A preset's entries name one settings file twice, or an entry lists one name twice | `E_INVALID_CONVERSION_METADATA` | List each preset once, in the one entry naming its file. |
 | An import names a missing file or preset | `E_TARGET_NOT_FOUND` | Name a settings file and one of its presets. |
 | A chain of imports returns to a preset already on it | `E_IMPORT_CYCLE` | Break the chain at one of its named imports. |
 | A preset receives incompatible values for one setting | `E_INVALID_USAGE` | Give the setting one value across the preset and its imports. |
@@ -272,7 +273,7 @@ The design's [Presets](../design.md#presets) section states these rules. These f
 [a-run-naming-no-stub-raises-no-warning-for-it](../../fixtures/inclusion/a-run-naming-no-stub-raises-no-warning-for-it),
 and [a-deferred-target-keeps-its-preset](../../fixtures/inclusion/a-deferred-target-keeps-its-preset).
 
-The design's [Preset imports](../design.md#preset-imports) section governs shared settings. See [the inline control](../../fixtures/imports/an-imported-preset-bundles-as-its-inline-control), [the import cycle](../../fixtures/imports/an-import-cycle-is-refused) and [conflicting imports](../../fixtures/imports/conflicting-imported-values-are-refused).
+The design's [Preset imports](../design.md#preset-imports) section governs shared settings. See [the inline control](../../fixtures/imports/an-imported-preset-bundles-as-its-inline-control), [one entry importing two presets](../../fixtures/imports/one-entry-imports-every-preset-it-lists), [the import cycle](../../fixtures/imports/an-import-cycle-is-refused) and [conflicting imports](../../fixtures/imports/conflicting-imported-values-are-refused).
 
 ## Next
 

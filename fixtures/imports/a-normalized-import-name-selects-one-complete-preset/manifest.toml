@@ -1,6 +1,6 @@
 description = "A trimmed, case-folded import name resolves to one complete normalized preset name."
 
-clauses = ["Preset imports — An import names one preset"]
+clauses = ["Preset imports — An entry names a file and its presets"]
 
 [invocation]
 cwd = "source"

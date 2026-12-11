@@ -43,8 +43,8 @@ The first run's ledger traces each imported setting to its declaration, as the d
 A run checks each import before publishing.
 
 - A path with any suffix other than `.yaml`, or a settings file declaring the reserved preset `default`, fails with `E_INVALID_CONVERSION_METADATA` at the import entry.
-- Naming a preset `settings.yaml` does not declare, as `preset: lenient` in `worker.md`, fails with `E_TARGET_NOT_FOUND` at the import entry, the message naming `models` and `strict`.
-- A target stating a role, as `level: judgement` added to `strict`, fails with `E_INVALID_CONVERSION_METADATA` at the import entry, naming `strict.level`.
+- Naming a preset `settings.yaml` does not declare, as `presets: [lenient]` in `worker.md`, fails with `E_TARGET_NOT_FOUND` at that name, the message naming `models` and `strict`.
+- A target stating a role, as `level: judgement` added to `strict`, fails with `E_INVALID_CONVERSION_METADATA` at its name in the import entry, naming `strict.level`.
 
 ## Executable Evidence
 

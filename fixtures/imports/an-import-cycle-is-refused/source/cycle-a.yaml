@@ -1,4 +1,4 @@
 first:
   imports:
-    - path: cycle-b.yaml
-      preset: second
+    - from: cycle-b.yaml
+      presets: [second]

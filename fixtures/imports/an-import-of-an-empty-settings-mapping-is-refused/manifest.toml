@@ -1,4 +1,4 @@
-description = "An empty settings mapping declares no preset. An import from it is refused at the import entry."
+description = "An empty settings mapping declares no preset. An import from it is refused at the preset's name in the import entry."
 
 clauses = ["Preset imports — Failures"]
 
@@ -14,4 +14,4 @@ severity = "error"
 code = "E_TARGET_NOT_FOUND"
 reference = "settings.yaml"
 message_contains = ["declares none"]
-location = {file = "entry.md", line = 5, column = 9}
+location = {file = "entry.md", line = 5, column = 43}

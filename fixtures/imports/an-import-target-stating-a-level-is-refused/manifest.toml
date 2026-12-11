@@ -1,4 +1,4 @@
-description = "A preset declaring level holds a role of a receiving preset, so its import is refused at the entry."
+description = "A preset declaring level holds a role of a receiving preset, so its import is refused at its name in the import entry."
 
 clauses = ["Preset imports — A pure target"]
 
@@ -14,4 +14,4 @@ severity = "error"
 code = "E_INVALID_CONVERSION_METADATA"
 reference = "settings.yaml"
 message_contains = ["strict.level"]
-location = {file = "entry.md", line = 5, column = 9}
+location = {file = "entry.md", line = 5, column = 41}

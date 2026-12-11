@@ -1,0 +1,15 @@
+description = "One import entry listing two presets of a settings file imports both: the strict preset's pair routes the entry's link to the strict rules, the models preset's level names the dispatch's model, and the run warns of nothing."
+
+clauses = [
+  "Preset imports — An entry names a file and its presets",
+  "Preset imports — Imports flatten into the receiving preset",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md", "expected/worker.bundle.md"]
+diagnostics = []

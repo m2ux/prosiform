@@ -1,0 +1,6 @@
+models:
+  levels: {judgement: opus}
+strict:
+  subst:
+    pairs:
+      - rules.md: strict-rules.md

@@ -1,6 +1,6 @@
 description = "An import path must name a settings file. A trailing separator is refused at the import entry."
 
-clauses = ["Preset imports — An import names one preset"]
+clauses = ["Preset imports — An entry names a file and its presets"]
 
 [invocation]
 cwd = "source"

@@ -1,7 +1,7 @@
 ---
 prosiform:
   default:
-    imports: [{path: settings.yaml, preset: common}]
+    imports: [{from: settings.yaml, presets: [common]}]
     subst:
       pairs:
         - rules.md: strict-rules.md

@@ -1,0 +1,4 @@
+strict:
+  levels: {judgement: opus}
+models:
+  levels: {review: sonnet}

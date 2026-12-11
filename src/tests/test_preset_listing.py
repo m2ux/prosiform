@@ -68,7 +68,7 @@ def test_a_listing_refuses_an_import_as_a_run_does(tmp_path: Path) -> None:
         tmp_path,
         "worker.md",
         "---\nprosiform:\n  default:\n    imports:\n"
-        "      - {path: absent.yaml, preset: strict}\n---\n# Worker\n",
+        "      - {from: absent.yaml, presets: [strict]}\n---\n# Worker\n",
     )
     run = invoke("-d", "json", "--presets", "worker.md", cwd=tmp_path)
     assert run.status == 1

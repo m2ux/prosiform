@@ -2,12 +2,9 @@
 
 `Resolver` reads the YAML settings file an import names and flattens
 each receiving preset's levels and substitution pairs with the settings
-it imports. Equal values coalesce and unequal ones are refused. A
-refusal is `Refused`: `refusal` locates it at the import entry,
-`conflict` at the first declaration, and `declared` and the resolver's
-`check` at the value in the target, naming the import's target as its
-reference. A budget a target crosses is `Crossing`, naming the target
-and the chain reaching it, as a crossing names any source.
+it imports. An import fails with `Refused`, which carries its diagnostic.
+A budget a target crosses is `Crossing`, naming the target and the chain
+reaching it, as a crossing names any source.
 """
 
 import os
@@ -122,8 +119,13 @@ def refusal(
     entry: Import,
     remedy: str,
     related: tuple[RelatedLocation, ...] = (),
+    location: Location | None = None,
 ) -> Refused:
-    """One import refusal, located at its entry and naming its path."""
+    """One import refusal naming its path, located at `location`.
+
+    A refusal about the settings file passes the entry's location; one
+    passing none is located at the preset's name.
+    """
     return Refused(
         Diagnostic(
             ERROR,
@@ -131,7 +133,7 @@ def refusal(
             code=code,
             reference=entry.path,
             remedy=remedy,
-            location=entry.location,
+            location=location or entry.location,
             related=related or None,
         )
     )
@@ -156,6 +158,7 @@ def located(declaring: str, entry: Import) -> Reference:
             f"{written(entry)} {outside}",
             entry,
             "name the target by a path relative to the declaring source",
+            location=entry.entry,
         ) from outside
     except Unresolvable as malformed:
         raise refusal(
@@ -163,6 +166,7 @@ def located(declaring: str, entry: Import) -> Reference:
             f"{written(entry)} {malformed}",
             entry,
             "name a local .yaml settings file",
+            location=entry.entry,
         ) from malformed
     if (
         found.external
@@ -176,6 +180,7 @@ def located(declaring: str, entry: Import) -> Reference:
             "carries no scheme, authority, query or fragment and ends in .yaml",
             entry,
             "name a local .yaml settings file by its relative path",
+            location=entry.entry,
         )
     if entry.preset.strip().casefold() == DEFAULT:
         raise refusal(
@@ -185,6 +190,36 @@ def located(declaring: str, entry: Import) -> Reference:
             "name a preset other than default",
         )
     return found
+
+
+def distinct(document: str, preset: Preset) -> None:
+    """Refuse two import entries of `preset` naming one settings file.
+
+    Entries are compared by the file `located` resolves each to from
+    `document`, so one file has one entry listing each preset imported
+    from it; the earlier entry is `related`.
+    """
+    entries: dict[str, Import] = {}
+    for one in preset.imports:
+        held = entries.setdefault(located(document, one).path, one)
+        if held.entry == one.entry:
+            continue
+        raise refusal(
+            INVALID_CONVERSION_METADATA,
+            f"prosiform.{preset.name}.imports names {one.path!r} in two entries; "
+            "one entry lists every preset imported from a settings file",
+            one,
+            f"list the presets of {one.path!r} in one entry's presets",
+            (
+                RelatedLocation(
+                    held.entry.file,
+                    held.entry.line,
+                    held.entry.column,
+                    f"the earlier entry names {held.path!r}",
+                ),
+            ),
+            location=one.entry,
+        )
 
 
 def read(
@@ -234,23 +269,24 @@ def declared(
             f"{undecodable.start}, {undecodable.reason}",
             entry,
             "save the settings file as UTF-8",
+            location=entry.entry,
         ) from undecodable
     try:
         return settings(
             text,
             file=found.path,
             max_depth=limits.of(NESTING),
-            importing=entry.location,
+            importing=entry.entry,
         )
     except InvalidMetadata as invalid:
         diagnostic = invalid.diagnostic
         related = diagnostic.related or ()
-        if diagnostic.location != entry.location:
+        if diagnostic.location != entry.entry:
             related += (
                 RelatedLocation(
-                    entry.location.file,
-                    entry.location.line,
-                    entry.location.column,
+                    entry.entry.file,
+                    entry.entry.line,
+                    entry.entry.column,
                     written(entry),
                 ),
             )
@@ -270,6 +306,7 @@ def reaching(entry: Import) -> Iterator[None]:
             f"{written(entry)} reaches its target through {linked}, a symbolic link",
             entry,
             "name the settings file the symbolic link points at",
+            location=entry.entry,
         ) from linked
     except Absent as absent:
         raise refusal(
@@ -277,6 +314,7 @@ def reaching(entry: Import) -> Iterator[None]:
             f"{written(entry)} names no settings file",
             entry,
             "name a settings file that exists",
+            location=entry.entry,
         ) from absent
     except OSError as error:
         raise refusal(
@@ -284,6 +322,7 @@ def reaching(entry: Import) -> Iterator[None]:
             f"{written(entry)}: {error}",
             entry,
             "check source permissions",
+            location=entry.entry,
         ) from error
 
 
@@ -496,8 +535,10 @@ class Resolver:
         The import graph is walked depth first on an explicit stack, so a
         chain's length is bounded by the budgets alone. A chain returning
         to an identity on it is refused with `E_IMPORT_CYCLE`, starting at
-        the identity it returns to.
+        the identity it returns to. Each preset the walk reaches is held
+        to `distinct` before its imports are read.
         """
+        distinct(document, preset)
         frames = [Frame(document, preset, ())]
         while frames:
             frame = frames[-1]
@@ -519,6 +560,7 @@ class Resolver:
             child = Frame(path, named, walked)
             flat = self.flattened.get(child.declared)
             if flat is None:
+                distinct(path, named)
                 frames.append(child)
                 continue
             frame.resolved.append(flat)
@@ -583,6 +625,7 @@ def combined(frame: Frame) -> Preset:
             "scope: run",
             preset.imports[0],
             f"state subst: {{scope: run, pairs: []}} in prosiform.{preset.name}",
+            location=preset.imports[0].entry,
         )
     label = preset.name if frame.steps else f"prosiform.{preset.name}"
     merged_pairs = merged(pairs, f"{label}.{SUBST}")

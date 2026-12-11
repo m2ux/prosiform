@@ -651,10 +651,10 @@ def test_a_pair_two_references_use_is_one_row_and_an_unheld_pair_is_refused(
 
 IMPORTED = {
     "entry.md": "---\nprosiform:\n  default:\n    imports:\n"
-    "      - {path: settings.yaml, preset: models}\n---\n"
+    "      - {from: settings.yaml, presets: [models]}\n---\n"
     "# Run Review\n\nRun [⇉ Review Subject](worker.md).\n",
     "worker.md": "---\nprosiform:\n  default:\n    level: judgement\n    imports:\n"
-    "      - {path: settings.yaml, preset: strict}\n---\n"
+    "      - {from: settings.yaml, presets: [strict]}\n---\n"
     "# Review Subject\n\nReview the [subject](subject.md) under the "
     "[rules](rules.md).\n",
     "settings.yaml": "models:\n  levels: {judgement: gpt-6.1-sol}\n"
@@ -1001,12 +1001,12 @@ def test_a_declaration_reached_along_two_chains_is_one_ledger_origin(
     files = {
         **IMPORTED,
         "worker.md": IMPORTED["worker.md"].replace(
-            "      - {path: settings.yaml, preset: strict}\n",
-            "      - {path: left.yaml, preset: left}\n"
-            "      - {path: right.yaml, preset: right}\n",
+            "      - {from: settings.yaml, presets: [strict]}\n",
+            "      - {from: left.yaml, presets: [left]}\n"
+            "      - {from: right.yaml, presets: [right]}\n",
         ),
-        "left.yaml": "left:\n  imports: [{path: settings.yaml, preset: strict}]\n",
-        "right.yaml": "right:\n  imports: [{path: settings.yaml, preset: strict}]\n",
+        "left.yaml": "left:\n  imports: [{from: settings.yaml, presets: [strict]}]\n",
+        "right.yaml": "right:\n  imports: [{from: settings.yaml, presets: [strict]}]\n",
     }
     ledger = imported_ledger(tmp_path, monkeypatch, files)
     _entry, worker = ledger["bundles"]
@@ -1029,8 +1029,8 @@ def test_two_selected_receivers_importing_one_declaration_join_their_importers(
             "(worker.md)", '(worker.md "tight, loose")'
         ),
         "worker.md": "---\nprosiform:\n  default:\n    level: judgement\n"
-        "  tight:\n    imports: [{path: settings.yaml, preset: strict}]\n"
-        "  loose:\n    imports: [{path: settings.yaml, preset: strict}]\n---\n"
+        "  tight:\n    imports: [{from: settings.yaml, presets: [strict]}]\n"
+        "  loose:\n    imports: [{from: settings.yaml, presets: [strict]}]\n---\n"
         "# Review Subject\n\nReview under the [rules](rules.md).\n",
     }
     ledger = imported_ledger(tmp_path, monkeypatch, files)
@@ -1049,9 +1049,9 @@ def test_two_imports_stating_one_value_are_one_row_with_both_origins(
     files = {
         **IMPORTED,
         "worker.md": IMPORTED["worker.md"].replace(
-            "      - {path: settings.yaml, preset: strict}\n",
-            "      - {path: settings.yaml, preset: strict}\n"
-            "      - {path: other.yaml, preset: strict}\n",
+            "      - {from: settings.yaml, presets: [strict]}\n",
+            "      - {from: settings.yaml, presets: [strict]}\n"
+            "      - {from: other.yaml, presets: [strict]}\n",
         ),
         "other.yaml": "strict:\n  subst: {pairs: [{./rules.md: ./strict-rules.md}]}\n",
     }

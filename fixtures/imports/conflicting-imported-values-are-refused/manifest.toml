@@ -1,4 +1,4 @@
-description = "Two imports of one receiving preset mapping one key to two substitutes are refused with E_INVALID_USAGE at the first declaration in path and declaration order, and the run publishes nothing."
+description = "Two presets one import entry names, mapping one key to two substitutes, are refused with E_INVALID_USAGE at the first declaration in path and declaration order, and the run publishes nothing."
 
 clauses = ["Preset imports — Equal values coalesce, unequal ones refuse"]
 

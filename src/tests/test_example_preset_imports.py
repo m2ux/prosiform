@@ -184,7 +184,7 @@ def test_an_import_naming_an_undeclared_preset_is_refused(tmp_path: Path) -> Non
     root = example_copy(tmp_path)
     worker = root / "worker.md"
     worker.write_text(
-        worker.read_text().replace("preset: strict", "preset: lenient", 1)
+        worker.read_text().replace("presets: [strict]", "presets: [lenient]", 1)
     )
     diagnostic = refused(root)
     assert diagnostic["code"] == "E_TARGET_NOT_FOUND"

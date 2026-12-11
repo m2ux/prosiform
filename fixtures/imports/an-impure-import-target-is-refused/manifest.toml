@@ -1,4 +1,4 @@
-description = "An import naming a preset that states a layout group, a role only the receiving preset holds, is refused at the import entry with the group as the related location, and the run publishes nothing."
+description = "An import naming a preset that states a layout group, a role only the receiving preset holds, is refused at the preset's name in the import entry with the group as the related location, and the run publishes nothing."
 
 clauses = ["Preset imports — A pure target"]
 
@@ -13,4 +13,4 @@ exit_status = 1
 severity = "error"
 code = "E_INVALID_CONVERSION_METADATA"
 message_contains = ["routed.group"]
-location = {file = "impure-target.md", line = 5, column = 9}
+location = {file = "impure-target.md", line = 6, column = 19}

@@ -2,8 +2,8 @@
 prosiform:
   default:
     imports:
-      - path: absent.yaml
-        preset: strict
+      - from: absent.yaml
+        presets: [strict]
 ---
 # Review Subject
 
