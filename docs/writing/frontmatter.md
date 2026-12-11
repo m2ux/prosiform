@@ -37,7 +37,7 @@ prosiform:
 | [`brief`](#brief) | A fragment naming a heading of the same document | [Briefs](briefs.md) |
 | [`level`](#level-and-levels) | A capability level's name | [Models](models.md) |
 | [`levels`](#level-and-levels) | Each capability level's model name | [Models](models.md#the-level-map) |
-| [`imports`](#imports) | A list of `path` and `preset` mappings | [Presets](presets.md#shared-settings) |
+| [`imports`](#imports) | A list of `from` and `presets` mappings | [Presets](presets.md#shared-settings) |
 
 ## In depth
 
@@ -129,7 +129,7 @@ recorded:
 
 ### `imports`
 
-Each entry is a mapping of exactly `path` and `preset`. Both values are nonempty strings on one line. The list may be empty. [Shared settings](presets.md#shared-settings) describes the files an import names.
+Each entry is a mapping of exactly `from` and `presets`, as `{from: settings.yaml, presets: [strict, models]}`. `from` is a nonempty string on one line, and `presets` a nonempty list of such strings. The list of entries may be empty. [Shared settings](presets.md#shared-settings) describes the files an import names.
 
 ## What is refused
 
@@ -143,7 +143,7 @@ Each row is refused where the field is declared, whether or not a link selects i
 | `prosiform` is null, a scalar or a list, or holds a key that is no string | `E_INVALID_CONVERSION_METADATA` | Write a mapping of preset names. |
 | A key of `prosiform` holds a value that is no mapping | `E_INVALID_CONVERSION_METADATA` | Write the field inside a preset. |
 | A preset holds a field outside the eight, a budget or a caller's option among them | `E_INVALID_CONVERSION_METADATA` | Remove it. Budgets and options go on the command line. |
-| An `imports` value is not a list of mappings with string `path` and `preset` values | `E_INVALID_CONVERSION_METADATA` | Write a list of import entries. |
+| An `imports` value is not a list of mappings of a string `from` and a nonempty `presets` list of strings | `E_INVALID_CONVERSION_METADATA` | Write a list of import entries. |
 | A settings file's root or a named preset is not a mapping | `E_INVALID_CONVERSION_METADATA` | Write one mapping of preset names to settings mappings. |
 | `root` is declared, under `prosiform` or within a preset | `E_INVALID_CONVERSION_METADATA` | Remove it. |
 | A preset's trimmed name begins with `?` | `E_INVALID_CONVERSION_METADATA` | Rename it. |
