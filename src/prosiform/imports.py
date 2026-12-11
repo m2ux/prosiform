@@ -2,12 +2,9 @@
 
 `Resolver` reads the YAML settings file an import names and flattens
 each receiving preset's levels and substitution pairs with the settings
-it imports. Equal values coalesce and unequal ones are refused. A
-refusal is `Refused`: `refusal` locates it at the import entry,
-`conflict` at the first declaration, and `declared` and the resolver's
-`check` at the value in the target, naming the import's target as its
-reference. A budget a target crosses is `Crossing`, naming the target
-and the chain reaching it, as a crossing names any source.
+it imports. An import fails with `Refused`, which carries its diagnostic.
+A budget a target crosses is `Crossing`, naming the target and the chain
+reaching it, as a crossing names any source.
 """
 
 import os
