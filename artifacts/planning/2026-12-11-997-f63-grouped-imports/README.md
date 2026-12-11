@@ -18,4 +18,4 @@ An import entry is `{from: file.yaml, presets: [a, b]}`, replacing `{path, prese
 
 ## Arising issues
 
-- **Contract version.** The frontmatter grammar changed, so the next release bumps the contract version.
+- **Contract version.** The frontmatter grammar changed. #998 ships in a release of its own once merged, a minor bump to v0.46.0 since the v0.45.0 corpus fails on the old shape.
