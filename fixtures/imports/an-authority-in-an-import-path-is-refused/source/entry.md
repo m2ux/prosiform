@@ -2,6 +2,6 @@
 prosiform:
   default:
     imports:
-      - {path: "//example.invalid/settings.yaml", preset: "strict"}
+      - {from: "//example.invalid/settings.yaml", presets: ["strict"]}
 ---
 # Review

@@ -48,8 +48,8 @@ PROPOSED_ENTRY = """---
 prosiform:
   default:
     imports:
-      - path: shared/settings.yaml
-        preset: models
+      - from: shared/settings.yaml
+        presets: [models]
 ---
 # Run Review
 
@@ -61,8 +61,8 @@ prosiform:
   default:
     level: judgement
     imports:
-      - path: shared/settings.yaml
-        preset: strict
+      - from: shared/settings.yaml
+        presets: [strict]
 ---
 # Review Subject
 
@@ -146,22 +146,23 @@ def at(diagnostic: dict[str, Any]) -> tuple[str, int, int]:
 @pytest.mark.parametrize(
     ("imports", "line"),
     [
-        ("    imports: {path: settings.yaml, preset: strict}\n", 4),
+        ("    imports: {from: settings.yaml, presets: [strict]}\n", 4),
         ("    imports:\n      - settings.yaml\n", 5),
-        ("    imports:\n      - {path: settings.yaml}\n", 5),
-        (
-            "    imports:\n      - {path: settings.yaml, preset: strict, scope: run}\n",
-            5,
-        ),
-        ("    imports:\n      - {path: '', preset: strict}\n", 5),
-        ("    imports:\n      - {path: settings.yaml, preset: '  '}\n", None),
+        ("    imports:\n      - {from: settings.yaml}\n", 5),
         (
             "    imports:\n"
-            '      - {path: "settings.yaml\\nother.md", preset: strict}\n',
+            "      - {from: settings.yaml, presets: [strict], scope: run}\n",
             5,
         ),
-        ("    imports:\n      - {path: settings.yaml, preset: 7}\n", 5),
-        ("    imports:\n      - {path: [settings.yaml], preset: strict}\n", 5),
+        ("    imports:\n      - {from: '', presets: [strict]}\n", 5),
+        ("    imports:\n      - {from: settings.yaml, presets: ['  ']}\n", None),
+        (
+            "    imports:\n"
+            '      - {from: "settings.yaml\\nother.md", presets: [strict]}\n',
+            5,
+        ),
+        ("    imports:\n      - {from: settings.yaml, presets: [7]}\n", 5),
+        ("    imports:\n      - {from: [settings.yaml], presets: [strict]}\n", 5),
     ],
 )
 def test_a_malformed_import_list_or_entry_is_refused_at_the_entry(
@@ -186,6 +187,44 @@ def test_a_malformed_import_list_or_entry_is_refused_at_the_entry(
     assert "prosiform.default.imports" in diagnostic["message"]
 
 
+@pytest.mark.parametrize(
+    ("imports", "location", "first"),
+    [
+        (
+            "      - {from: settings.yaml, presets: [strict]}\n"
+            "      - {from: ./settings.yaml, presets: [strict]}\n",
+            ("entry.md", 6, 9),
+            ("entry.md", 5, 9),
+        ),
+        (
+            "      - {from: settings.yaml, presets: [strict, ' STRICT']}\n",
+            ("entry.md", 5, 49),
+            ("entry.md", 5, 41),
+        ),
+    ],
+    ids=["one-file-two-entries", "one-name-twice"],
+)
+def test_a_repeated_import_is_refused_with_the_first_related(
+    tmp_path: Path,
+    imports: str,
+    location: tuple[str, int, int],
+    first: tuple[str, int, int],
+) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": document("  default:\n    imports:\n" + imports),
+            "settings.yaml": yaml_settings(
+                "  strict:\n    levels: {judgement: opus}\n"
+            ),
+        },
+    )
+    diagnostic = refusal(run(tmp_path, "entry.md"), 1, INVALID_CONVERSION_METADATA)
+    assert at(diagnostic) == location
+    [related] = diagnostic["related"]
+    assert (related["file"], related["line"], related["column"]) == first
+
+
 # Lexical origins
 
 
@@ -197,7 +236,7 @@ def test_an_imported_key_resolves_from_its_declaring_files_folder(
         {
             "entry.md": document(
                 "  default:\n"
-                "    imports: [{path: settings/shared.yaml, preset: strict}]\n",
+                "    imports: [{from: settings/shared.yaml, presets: [strict]}]\n",
                 "# Entry\n\nRead [the base](rules/base.md).\n",
             ),
             "settings/shared.yaml": yaml_settings(
@@ -222,7 +261,7 @@ def test_an_imported_section_key_is_looked_up_before_a_whole_document_key(
         tmp_path,
         {
             "entry.md": document(
-                "  default:\n    imports: [{path: settings.yaml, preset: keys}]\n",
+                "  default:\n    imports: [{from: settings.yaml, presets: [keys]}]\n",
                 "# Entry\n\nRead [the checks](rules.md#checks).\n",
             ),
             "settings.yaml": yaml_settings(
@@ -249,11 +288,11 @@ def test_a_chain_within_one_file_flattens_into_the_receiving_preset(
         tmp_path,
         {
             "entry.md": document(
-                "  default:\n    imports: [{path: settings.yaml, preset: first}]\n",
+                "  default:\n    imports: [{from: settings.yaml, presets: [first]}]\n",
                 "# Entry\n\nRead [the rules](rules.md).\n",
             ),
             "settings.yaml": (
-                "first:\n  imports: [{path: settings.yaml, preset: second}]\n"
+                "first:\n  imports: [{from: settings.yaml, presets: [second]}]\n"
                 "second:\n  subst: {pairs: [{rules.md: strict-rules.md}]}\n"
             ),
             "strict-rules.md": PLAIN + "# Strict\n\nThe strict rules.\n",
@@ -272,7 +311,7 @@ def test_a_subst_pair_naming_the_import_path_leaves_the_import_reading_it(
         {
             "entry.md": document(
                 "  default:\n"
-                "    imports: [{path: settings.yaml, preset: strict}]\n"
+                "    imports: [{from: settings.yaml, presets: [strict]}]\n"
                 "    subst: {pairs: [{settings.yaml: other.md}]}\n",
                 "# Entry\n\n"
                 "Read [the rules](rules.md) and [settings](settings.yaml).\n",
@@ -315,15 +354,15 @@ def diamond(root: Path) -> None:
             "entry.md": document(
                 "  default:\n"
                 "    imports:\n"
-                "      - {path: left.yaml, preset: left}\n"
-                "      - {path: right.yaml, preset: right}\n",
+                "      - {from: left.yaml, presets: [left]}\n"
+                "      - {from: right.yaml, presets: [right]}\n",
                 "# Entry\n\nRead [the rules](rules.md).\n",
             ),
             "left.yaml": yaml_settings(
-                "  left:\n    imports: [{path: base.yaml, preset: base}]\n"
+                "  left:\n    imports: [{from: base.yaml, presets: [base]}]\n"
             ),
             "right.yaml": yaml_settings(
-                "  right:\n    imports: [{path: base.yaml, preset: base}]\n"
+                "  right:\n    imports: [{from: base.yaml, presets: [base]}]\n"
             ),
             "base.yaml": yaml_settings(
                 "  base:\n    subst: {pairs: [{rules.md: strict-rules.md}]}\n"
@@ -358,16 +397,16 @@ def test_a_preset_importing_itself_is_a_cycle(tmp_path: Path) -> None:
         tmp_path,
         {
             "entry.md": document(
-                "  default:\n    imports: [{path: settings.yaml, preset: strict}]\n"
+                "  default:\n    imports: [{from: settings.yaml, presets: [strict]}]\n"
             ),
             "settings.yaml": (
-                "strict:\n  imports: [{path: settings.yaml, preset: strict}]\n"
+                "strict:\n  imports: [{from: settings.yaml, presets: [strict]}]\n"
             ),
         },
     )
     diagnostic = refusal(run(tmp_path, "entry.md"), 1, IMPORT_CYCLE)
     assert diagnostic["chain"] == ["settings.yaml strict", "settings.yaml strict"]
-    assert at(diagnostic) == ("settings.yaml", 2, 13)
+    assert at(diagnostic) == ("settings.yaml", 2, 45)
     assert "related" not in diagnostic
 
 
@@ -376,20 +415,20 @@ def test_an_import_cycle_names_related_locations(tmp_path: Path) -> None:
         tmp_path,
         {
             "cycle-a.md": document(
-                "  default:\n    imports: [{path: cycle-a.yaml, preset: first}]\n"
+                "  default:\n    imports: [{from: cycle-a.yaml, presets: [first]}]\n"
             ),
             "cycle-a.yaml": (
-                "first:\n  imports: [{path: cycle-b.yaml, preset: second}]\n"
+                "first:\n  imports: [{from: cycle-b.yaml, presets: [second]}]\n"
             ),
             "cycle-b.yaml": (
-                "second:\n  imports: [{path: cycle-a.yaml, preset: first}]\n"
+                "second:\n  imports: [{from: cycle-a.yaml, presets: [first]}]\n"
             ),
         },
     )
     diagnostic = refusal(run(tmp_path, "cycle-a.md"), 1, IMPORT_CYCLE)
     assert [
         (one["file"], one["line"], one["column"]) for one in diagnostic["related"]
-    ] == [("cycle-b.yaml", 2, 13)]
+    ] == [("cycle-b.yaml", 2, 44)]
 
 
 # Conflicts
@@ -406,7 +445,7 @@ def conflicting(root: Path, entry: str, **more: str) -> dict[str, Any]:
                 "  lenient:\n    subst: {pairs: [{rules.md: lenient-rules.md}]}\n"
                 "  fast:\n    levels: {judgement: haiku}\n"
                 "  slow:\n    levels: {judgement: opus}\n"
-                "  nested:\n    imports: [{path: settings.yaml, preset: lenient}]\n"
+                "  nested:\n    imports: [{from: settings.yaml, presets: [lenient]}]\n"
             ),
             "rules.md": PLAIN + "# Rules\n\nThe ordinary rules.\n",
             "strict-rules.md": PLAIN + "# Strict\n\nThe strict rules.\n",
@@ -424,7 +463,7 @@ def test_an_import_and_the_receiving_presets_own_pair_apart_are_refused(
         tmp_path,
         document(
             "  default:\n"
-            "    imports: [{path: settings.yaml, preset: strict}]\n"
+            "    imports: [{from: settings.yaml, presets: [strict]}]\n"
             "    subst: {pairs: [{rules.md: lenient-rules.md}]}\n",
             "# Entry\n\nRead [the rules](rules.md).\n",
         ),
@@ -440,8 +479,7 @@ def test_two_imports_mapping_one_level_apart_are_refused(tmp_path: Path) -> None
         document(
             "  default:\n"
             "    imports:\n"
-            "      - {path: settings.yaml, preset: fast}\n"
-            "      - {path: settings.yaml, preset: slow}\n",
+            "      - {from: settings.yaml, presets: [fast, slow]}\n",
             "# Entry\n\nBody.\n",
         ),
     )
@@ -456,8 +494,7 @@ def test_a_nested_import_and_a_direct_one_apart_are_refused(tmp_path: Path) -> N
         document(
             "  default:\n"
             "    imports:\n"
-            "      - {path: settings.yaml, preset: strict}\n"
-            "      - {path: settings.yaml, preset: nested}\n",
+            "      - {from: settings.yaml, presets: [strict, nested]}\n",
             "# Entry\n\nRead [the rules](rules.md).\n",
         ),
     )
@@ -472,8 +509,7 @@ def test_imported_levels_apart_refuse_on_a_preset_the_entry_does_not_put_in_forc
         document(
             "  unused:\n"
             "    imports:\n"
-            "      - {path: settings.yaml, preset: fast}\n"
-            "      - {path: settings.yaml, preset: slow}\n",
+            "      - {from: settings.yaml, presets: [fast, slow]}\n",
             "# Entry\n\nBody.\n",
         ),
     )
@@ -486,8 +522,8 @@ def test_two_imports_stating_one_value_coalesce(tmp_path: Path) -> None:
             "entry.md": document(
                 "  default:\n"
                 "    imports:\n"
-                "      - {path: settings.yaml, preset: strict}\n"
-                "      - {path: other.yaml, preset: strict}\n",
+                "      - {from: settings.yaml, presets: [strict]}\n"
+                "      - {from: other.yaml, presets: [strict]}\n",
                 "# Entry\n\nRead [the rules](rules.md).\n",
             ),
             "settings.yaml": yaml_settings(
@@ -514,8 +550,8 @@ def test_default_and_a_selected_preset_importing_one_key_apart_take_the_selected
         {
             "entry.md": PLAIN + '# Entry\n\nRead [the worker](worker.md "tight").\n',
             "worker.md": document(
-                "  default:\n    imports: [{path: settings.yaml, preset: lenient}]\n"
-                "  tight:\n    imports: [{path: settings.yaml, preset: strict}]\n",
+                "  default:\n    imports: [{from: settings.yaml, presets: [lenient]}]\n"
+                "  tight:\n    imports: [{from: settings.yaml, presets: [strict]}]\n",
                 "# Worker\n\nRead [the rules](rules.md).\n",
             ),
             "settings.yaml": yaml_settings(
@@ -542,8 +578,8 @@ def test_two_presets_one_tag_list_selects_importing_one_key_apart_are_refused(
             "entry.md": PLAIN
             + '# Entry\n\nRead [the worker](worker.md "tight, loose").\n',
             "worker.md": document(
-                "  tight:\n    imports: [{path: settings.yaml, preset: strict}]\n"
-                "  loose:\n    imports: [{path: settings.yaml, preset: lenient}]\n",
+                "  tight:\n    imports: [{from: settings.yaml, presets: [strict]}]\n"
+                "  loose:\n    imports: [{from: settings.yaml, presets: [lenient]}]\n",
                 "# Worker\n\nRead [the rules](rules.md).\n",
             ),
             "settings.yaml": yaml_settings(
@@ -570,8 +606,8 @@ def test_two_including_references_whose_presets_import_one_key_apart_are_refused
             + '# Entry\n\nRead [one](worker.md "tight") and '
             + '[two](worker.md#more "loose").\n',
             "worker.md": document(
-                "  tight:\n    imports: [{path: settings.yaml, preset: strict}]\n"
-                "  loose:\n    imports: [{path: settings.yaml, preset: lenient}]\n",
+                "  tight:\n    imports: [{from: settings.yaml, presets: [strict]}]\n"
+                "  loose:\n    imports: [{from: settings.yaml, presets: [lenient]}]\n",
                 "# Worker\n\nRead [the rules](rules.md).\n\n## More\n\nMore.\n",
             ),
             "settings.yaml": yaml_settings(
@@ -593,14 +629,14 @@ def layered(root: Path) -> None:
         {
             "entry.md": document(
                 "  fixture:\n    subst: {scope: run, pairs: []}\n"
-                "    imports: [{path: settings.yaml, preset: run}]\n"
+                "    imports: [{from: settings.yaml, presets: [run]}]\n"
                 "  recorded:\n    stub: Reads the recorded rules.\n"
                 "    subst: {scope: run, pairs: []}\n"
-                "    imports: [{path: settings.yaml, preset: stub}]\n",
+                "    imports: [{from: settings.yaml, presets: [stub]}]\n",
                 "# Entry\n\nRun [⇉ the worker](worker.md).\n",
             ),
             "worker.md": document(
-                "  default:\n    imports: [{path: settings.yaml, preset: local}]\n",
+                "  default:\n    imports: [{from: settings.yaml, presets: [local]}]\n",
                 "# Worker\n\nRead [the rules](rules.md).\n",
             ),
             "settings.yaml": yaml_settings(
@@ -674,7 +710,7 @@ def inline(root: Path, settings: str, entry: str) -> Run:
 
 FIXTURE = (
     "  fixture:\n    subst:\n      scope: run\n      pairs: []\n"
-    "    imports:\n      - path: shared/settings.yaml\n        preset: strict\n"
+    "    imports:\n      - from: shared/settings.yaml\n        presets: [strict]\n"
 )
 INLINE_FIXTURE = (
     "  fixture:\n    subst:\n      scope: run\n"
@@ -688,7 +724,7 @@ INLINE_RECORDED = (
 RECORDED = (
     "  recorded:\n    stub: Reads the strict rules in place of the ordinary ones.\n"
     "    subst:\n      scope: run\n      pairs: []\n"
-    "    imports:\n      - path: shared/settings.yaml\n        preset: strict\n"
+    "    imports:\n      - from: shared/settings.yaml\n        presets: [strict]\n"
 )
 
 
@@ -722,7 +758,7 @@ def test_a_stub_receiving_imported_pairs_without_run_scope_is_refused(
     scoped(
         tmp_path,
         "  recorded:\n    stub: Reads the strict rules.\n"
-        "    imports:\n      - path: shared/settings.yaml\n        preset: strict\n",
+        "    imports:\n      - from: shared/settings.yaml\n        presets: [strict]\n",
     )
     diagnostic = refusal(
         run(tmp_path, '[Run](entry.md "recorded")'), 1, INVALID_CONVERSION_METADATA
@@ -760,7 +796,7 @@ def test_imported_levels_on_a_dispatched_target_publish_no_model(
             ),
             "worker.md": document(
                 "  default:\n    level: judgement\n"
-                "    imports: [{path: settings.yaml, preset: models}]\n",
+                "    imports: [{from: settings.yaml, presets: [models]}]\n",
                 "# Worker\n\nBody.\n",
             ),
             "settings.yaml": yaml_settings(
@@ -784,12 +820,12 @@ def test_a_composed_copy_and_a_brief_route_by_their_own_imports(
             + '# Entry\n\n[↳ Checks](part.md#checks "tight")\n\n'
             + 'Run [⇉ the worker](worker.md "briefed").\n',
             "part.md": document(
-                "  tight:\n    imports: [{path: settings.yaml, preset: strict}]\n",
+                "  tight:\n    imports: [{from: settings.yaml, presets: [strict]}]\n",
                 "# Part\n\n## Checks\n\nRead [the rules](rules.md).\n",
             ),
             "worker.md": document(
                 "  briefed:\n    brief: '#given'\n"
-                "    imports: [{path: settings.yaml, preset: strict}]\n",
+                "    imports: [{from: settings.yaml, presets: [strict]}]\n",
                 "# Worker\n\n## Given\n\nRead [the rules](rules.md).\n\n"
                 "## Work\n\nWork.\n",
             ),
@@ -829,7 +865,7 @@ def deferring(root: Path, link: str, worker: str) -> None:
 
 
 MISSING = document(
-    "  default:\n    imports: [{path: absent.yaml, preset: strict}]\n",
+    "  default:\n    imports: [{from: absent.yaml, presets: [strict]}]\n",
     "# Worker\n\nRead [the rules](rules.md).\n",
 )
 
@@ -845,7 +881,7 @@ def test_a_plain_deferral_resolves_no_import_and_its_later_run_does(
 
 GROUPED = (
     "  Codex:\n    choice: {group: Harness, states: Run Codex.}\n"
-    "    imports: [{path: settings.yaml, preset: strict}]\n"
+    "    imports: [{from: settings.yaml, presets: [strict]}]\n"
 )
 
 
@@ -879,8 +915,7 @@ def test_a_selector_deferral_refuses_its_targets_imported_levels_apart(
             + "    levels: {judgement: opus}\n"
             + "  default:\n"
             + "    imports:\n"
-            + "      - {path: settings.yaml, preset: fast}\n"
-            + "      - {path: settings.yaml, preset: slow}\n",
+            + "      - {from: settings.yaml, presets: [fast, slow]}\n",
             "# Worker\n\nRead [the rules](rules.md).\n",
         ),
     )
@@ -928,11 +963,11 @@ def test_an_imported_pair_warns_once_where_no_importer_names_its_key(
         {
             "entry.md": PLAIN + "# Entry\n\nRead [one](one.md) and [two](two.md).\n",
             "one.md": document(
-                "  default:\n    imports: [{path: settings.yaml, preset: shared}]\n",
+                "  default:\n    imports: [{from: settings.yaml, presets: [shared]}]\n",
                 "# One\n\nRead [the rules](rules.md).\n",
             ),
             "two.md": document(
-                "  default:\n    imports: [{path: settings.yaml, preset: shared}]\n",
+                "  default:\n    imports: [{from: settings.yaml, presets: [shared]}]\n",
                 "# Two\n\nNo link names a key.\n",
             ),
             "settings.yaml": yaml_settings(
@@ -992,7 +1027,7 @@ def test_a_target_crossing_a_budget_carries_no_location(
         {
             "entry.md": document(
                 "  default:\n"
-                "    imports: [{path: shared/settings.yaml, preset: models}]\n"
+                "    imports: [{from: shared/settings.yaml, presets: [models]}]\n"
             ),
             "shared/settings.yaml": yaml_settings(
                 "  models:\n    levels: {judgement: opus}\n"
@@ -1026,7 +1061,7 @@ def test_a_listed_target_crossing_file_bytes_carries_no_location(
         {
             "entry.md": document(
                 "  default:\n"
-                "    imports: [{path: shared/settings.yaml, preset: models}]\n"
+                "    imports: [{from: shared/settings.yaml, presets: [models]}]\n"
             ),
             "shared/settings.yaml": yaml_settings(
                 "  models:\n"
@@ -1087,9 +1122,9 @@ def test_a_second_walk_to_a_target_already_read_is_held_to_access(
         {
             "entry.md": document(
                 "  default:\n"
-                "    imports:\n"
-                "      - {path: settings.yaml, preset: fast}\n"
-                "      - {path: folder/../settings.yaml, preset: fast}\n",
+                "    imports: [{from: settings.yaml, presets: [fast]}]\n"
+                "  other:\n"
+                "    imports: [{from: folder/../settings.yaml, presets: [fast]}]\n",
                 "# Entry\n\nBody.\n",
             ),
             "settings.yaml": yaml_settings("  fast:\n    levels: {judgement: haiku}\n"),
@@ -1112,8 +1147,8 @@ def test_two_receiving_presets_one_name_matches_flatten_apart(tmp_path: Path) ->
         {
             "entry.md": PLAIN + '# Entry\n\nRead [the worker](worker.md "strict").\n',
             "worker.md": document(
-                "  strict:\n    imports: [{path: settings.yaml, preset: one}]\n"
-                "  Strict:\n    imports: [{path: settings.yaml, preset: two}]\n",
+                "  strict:\n    imports: [{from: settings.yaml, presets: [one]}]\n"
+                "  Strict:\n    imports: [{from: settings.yaml, presets: [two]}]\n",
                 "# Worker\n\nRead [the rules](rules.md).\n",
             ),
             "settings.yaml": yaml_settings(
@@ -1144,12 +1179,12 @@ def test_an_equal_declaration_one_importer_uses_raises_no_warning(
             "one.md": document(
                 "  default:\n"
                 "    imports:\n"
-                "      - {path: a.yaml, preset: a}\n"
-                "      - {path: b.yaml, preset: b}\n",
+                "      - {from: a.yaml, presets: [a]}\n"
+                "      - {from: b.yaml, presets: [b]}\n",
                 "# One\n\nRead [the rules](rules.md).\n",
             ),
             "two.md": document(
-                "  default:\n    imports: [{path: b.yaml, preset: b}]\n",
+                "  default:\n    imports: [{from: b.yaml, presets: [b]}]\n",
                 "# Two\n\nNo link names the key.\n",
             ),
             "a.yaml": yaml_settings(
@@ -1191,14 +1226,14 @@ def test_a_long_acyclic_chain_within_one_file_flattens_within_the_budgets(
 ) -> None:
     length = 2000
     presets = "".join(
-        f"p{at}:\n  imports: [{{path: settings.yaml, preset: p{at + 1}}}]\n"
+        f"p{at}:\n  imports: [{{from: settings.yaml, presets: [p{at + 1}]}}]\n"
         for at in range(length)
     )
     sources(
         tmp_path,
         {
             "entry.md": document(
-                "  default:\n    imports: [{path: settings.yaml, preset: p0}]\n",
+                "  default:\n    imports: [{from: settings.yaml, presets: [p0]}]\n",
                 "# Entry\n\nRead [the rules](rules.md).\n",
             ),
             "settings.yaml": (
@@ -1223,8 +1258,8 @@ def test_each_equal_declaration_warns_with_its_own_spelling_of_the_key(
             "entry.md": document(
                 "  default:\n"
                 "    imports:\n"
-                "      - {path: a.yaml, preset: a}\n"
-                "      - {path: sub/b.yaml, preset: b}\n",
+                "      - {from: a.yaml, presets: [a]}\n"
+                "      - {from: sub/b.yaml, presets: [b]}\n",
                 "# Entry\n\nNo link names the key.\n",
             ),
             "a.yaml": yaml_settings(

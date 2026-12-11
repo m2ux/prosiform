@@ -1,0 +1,16 @@
+description = "An entry lists each preset once. A name listed again after trimming and case folding is refused at the later listing, and the run publishes nothing."
+
+clauses = ["Preset imports — One entry to a file, one listing to a name"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_CONVERSION_METADATA"
+message_contains = ["already lists as 'strict'"]
+location = {file = "entry.md", line = 5, column = 49}

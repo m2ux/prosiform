@@ -1,0 +1,16 @@
+description = "Two entries of one preset whose from values resolve to one settings file, spelled apart, are refused at the later entry, and the run publishes nothing."
+
+clauses = ["Preset imports — One entry to a file, one listing to a name"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_CONVERSION_METADATA"
+message_contains = ["names './settings.yaml' in two entries"]
+location = {file = "entry.md", line = 6, column = 9}

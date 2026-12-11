@@ -2,6 +2,6 @@
 prosiform:
   default:
     imports:
-      - {path: "linked.yaml", preset: "strict"}
+      - {from: "linked.yaml", presets: ["strict"]}
 ---
 # Review

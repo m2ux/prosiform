@@ -1,6 +1,6 @@
 description = "An import path is local to the working directory. A path with a scheme and authority is refused at the import entry."
 
-clauses = ["Preset imports — An import names one preset"]
+clauses = ["Preset imports — An entry names a file and its presets"]
 
 [invocation]
 cwd = "source"

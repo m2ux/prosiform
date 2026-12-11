@@ -2,8 +2,8 @@
 prosiform:
   default:
     imports:
-      - path: settings.yaml
-        preset: models
+      - from: settings.yaml
+        presets: [models]
 ---
 # Review a Change
 

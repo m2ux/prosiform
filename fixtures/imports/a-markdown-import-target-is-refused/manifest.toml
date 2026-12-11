@@ -1,6 +1,6 @@
 description = "An import path names a YAML settings file. A Markdown file with the requested preset is refused at the import entry."
 
-clauses = ["Preset imports — An import names one preset"]
+clauses = ["Preset imports — An entry names a file and its presets"]
 
 [invocation]
 cwd = "source"

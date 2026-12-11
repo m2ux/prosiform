@@ -3,8 +3,8 @@ prosiform:
   default:
     level: judgement
     imports:
-      - path: settings.yaml
-        preset: strict
+      - from: settings.yaml
+        presets: [strict]
 ---
 # Review the Change
 

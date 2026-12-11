@@ -2,8 +2,8 @@
 prosiform:
   default:
     imports:
-      - path: settings.yaml
-        preset: routed
+      - from: settings.yaml
+        presets: [routed]
 ---
 # Review Subject
 

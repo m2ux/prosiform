@@ -1,4 +1,4 @@
-description = "A preset name is matched in full. A prefix of two preset names is refused at the import entry and lists the available names."
+description = "A preset name is matched in full. A prefix of two preset names is refused at the preset's name in the import entry and lists the available names."
 
 clauses = ["Preset imports — Failures"]
 
@@ -14,4 +14,4 @@ severity = "error"
 code = "E_TARGET_NOT_FOUND"
 reference = "settings.yaml"
 message_contains = ["'strict'","'stricter'"]
-location = {file = "entry.md", line = 5, column = 9}
+location = {file = "entry.md", line = 5, column = 43}

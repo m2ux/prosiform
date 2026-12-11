@@ -1,8 +1,8 @@
 models:
   imports:
-    - path: settings.yaml
-      preset: shared
+    - from: settings.yaml
+      presets: [shared]
 shared:
   imports:
-    - path: base.yaml
-      preset: models
+    - from: base.yaml
+      presets: [models]

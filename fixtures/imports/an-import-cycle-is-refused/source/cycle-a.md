@@ -2,7 +2,7 @@
 prosiform:
   default:
     imports:
-      - path: cycle-a.yaml
-        preset: first
+      - from: cycle-a.yaml
+        presets: [first]
 ---
 # Review Subject

@@ -2,10 +2,8 @@
 prosiform:
   default:
     imports:
-      - path: settings.yaml
-        preset: strict
-      - path: settings.yaml
-        preset: lenient
+      - from: settings.yaml
+        presets: [strict, lenient]
 ---
 # Review Subject
 

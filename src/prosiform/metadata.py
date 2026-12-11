@@ -178,7 +178,7 @@ class Preset:
     line and `brief` a section fragment. `level` holds a capability
     level and `levels` the declared level-to-model pairs in order.
     `stub_location` locates a trial declaration independently of its pairs.
-    `imports` holds its import entries in declaration order. Imports
+    `imports` holds each preset its import entries name, in declaration order. Imports
     flatten into the preset: `substs` and `levels` hold its own settings
     together with those of every preset it imports, and `level_origins`
     holds the declarations stating each level.
@@ -220,14 +220,16 @@ class Preset:
 
 @dataclass(frozen=True)
 class Import:
-    """One import entry as written: the target's `path` and the named `preset`.
+    """One preset an import entry names: the entry's `from` as `path`, and `preset`.
 
-    `location` locates the entry.
+    `location` locates the name in the entry's `presets`, and `entry` the
+    entry itself.
     """
 
     path: str
     preset: str
     location: Location
+    entry: Location
 
 
 @dataclass(frozen=True)
@@ -1063,19 +1065,22 @@ def _membership(preset: str, name: str, entry: _Node) -> Membership:
 
 
 def _imports(name: str, node: _Node) -> tuple[Import, ...]:
-    """Each import entry of a list, each a mapping holding exactly `path` and `preset`.
+    """Each preset each entry of an import list names, in declaration order.
 
-    Each value is a non-empty string holding no line break; `imports.Resolver`
-    owns what the path names and which preset the name selects.
+    An entry is a mapping holding exactly `from`, a non-empty string
+    holding no line break, and `presets`, a non-empty list of such
+    strings. An entry lists a name once, compared after trimming and case
+    folding, the first listing `related`. `imports.Resolver` owns what
+    `from` names and which preset each name selects.
     """
     if node.kind != "seq":
         raise _fail(
             INVALID_CONVERSION_METADATA,
             f"{name} must be a list of imports, each as "
-            "{path: shared/settings.yaml, preset: strict}",
+            "{from: shared/settings.yaml, presets: [strict]}",
             node.location,
         )
-    entries: list[Import] = []
+    imported: list[Import] = []
     for at, entry in enumerate(node.children):
         fields = (
             {
@@ -1091,19 +1096,45 @@ def _imports(name: str, node: _Node) -> tuple[Import, ...]:
         if (
             entry.kind != "map"
             or len(entry.children) != 4
-            or set(fields) != {"path", "preset"}
-            or not all(_one_line(value) for value in fields.values())
+            or set(fields) != {"from", "presets"}
+            or not _one_line(fields["from"])
+            or fields["presets"].kind != "seq"
+            or not fields["presets"].children
+            or not all(_one_line(one) for one in fields["presets"].children)
         ):
             raise _fail(
                 INVALID_CONVERSION_METADATA,
-                f"{name}[{at}] must be a mapping holding exactly path and preset, "
-                "each a non-empty string holding no line break",
+                f"{name}[{at}] must be a mapping holding exactly from, a non-empty "
+                "string holding no line break, and presets, a non-empty list of "
+                "such strings",
                 entry.location,
             )
-        entries.append(
-            Import(fields["path"].value, fields["preset"].value, entry.location)
-        )
-    return tuple(entries)
+        listed: dict[str, _Node] = {}
+        for item in fields["presets"].children:
+            first = listed.setdefault(item.value.strip().casefold(), item)
+            if first is not item:
+                raise InvalidMetadata(
+                    Diagnostic(
+                        ERROR,
+                        f"{name}[{at}].presets lists {item.value!r}, which it "
+                        f"already lists as {first.value!r}; an entry names each "
+                        "preset once",
+                        INVALID_CONVERSION_METADATA,
+                        location=item.location,
+                        related=(
+                            RelatedLocation(
+                                first.location.file,
+                                first.location.line,
+                                first.location.column,
+                                f"first lists {first.value!r}",
+                            ),
+                        ),
+                    )
+                )
+            imported.append(
+                Import(fields["from"].value, item.value, item.location, entry.location)
+            )
+    return tuple(imported)
 
 
 def _subst(name: str, entry: _Node, preset: str) -> Subst:

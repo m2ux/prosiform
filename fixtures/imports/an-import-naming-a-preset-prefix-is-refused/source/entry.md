@@ -2,6 +2,6 @@
 prosiform:
   default:
     imports:
-      - {path: "settings.yaml", preset: "str"}
+      - {from: "settings.yaml", presets: ["str"]}
 ---
 # Review
