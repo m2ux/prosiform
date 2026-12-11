@@ -161,7 +161,6 @@ def at(diagnostic: dict[str, Any]) -> tuple[str, int, int]:
             '      - {from: "settings.yaml\\nother.md", presets: [strict]}\n',
             5,
         ),
-        ("    imports:\n      - {from: settings.yaml, presets: [7]}\n", 5),
         ("    imports:\n      - {from: [settings.yaml], presets: [strict]}\n", 5),
     ],
 )

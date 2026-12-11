@@ -1,0 +1,16 @@
+description = "Each item in presets is a non-empty string on one line. A number after a valid name is refused at the entry, and the run publishes nothing."
+
+clauses = ["Preset imports — An entry names a file and its presets"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_CONVERSION_METADATA"
+message_contains = ["prosiform.default.imports[0]", "a non-empty list of such strings"]
+location = {file = "entry.md", line = 5, column = 9}
