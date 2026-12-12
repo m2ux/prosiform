@@ -26,8 +26,8 @@ An author can keep every supported preset field in a YAML file and compose share
 
 | Epic | Description | Coverage | Depends on | Done |
 | --- | --- | --- | --- | --- |
-| [E00](https://github.com/m2ux/prosiform/issues/1002) | Import Selectors | AC1, AC3, AC4 | | |
-| [E01](https://github.com/m2ux/prosiform/issues/1003) | Effective Presets | AC1, AC2, AC3, AC4 | | |
+| [E00](https://github.com/m2ux/prosiform/issues/1002) | Import Selectors | AC1, AC3, AC4, AC5 | | |
+| [E01](https://github.com/m2ux/prosiform/issues/1003) | Effective Presets | AC1, AC2, AC3, AC4, AC5 | | |
 
 ## Acceptance Criteria
 
@@ -35,6 +35,7 @@ An author can keep every supported preset field in a YAML file and compose share
 - [ ] **AC2.** Every supported preset field is expressible in YAML with the same receiving-document behavior as the inline form, as the field-equivalence and listing cases show.
 - [ ] **AC3.** A build with unresolved or incompatible composition preserves existing publication and reports an applicable code with the relevant source locations, as the negative import and publication fixtures show.
 - [ ] **AC4.** The published authoring and diagnostic guidance describes behavior exercised by the corpus and the executable examples, as `make check` shows.
+- [ ] **AC5.** The public documentation retains Prosiform's page layout, concise prose and diagram conventions, as `make prose` and the documentation review show.
 
 ## Non-Goals
 
@@ -46,3 +47,4 @@ An author can keep every supported preset field in a YAML file and compose share
 - **R2.** [Planning record](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-12-12-i22-yaml-preset-composition) — the work items, dependencies and checks.
 - **R3.** [Feasibility investigation](https://github.com/m2ux/prosiform/blob/ae53decaf2ed12c3b472e518cd564d9b787ab87c/artifacts/planning/2026-12-12-yaml-preset-composition/README.md) — source and CLI evidence for the 0.46.0 baseline.
 - **R4.** [Grouped imports](https://github.com/m2ux/prosiform/issues/997) — the grouped selector grammar shipped in 0.46.0.
+- **R5.** **Source.** [Prosiform documentation style](https://github.com/m2ux/prosiform/blob/9daaccdabb99b7c8d488d5a1657b08efdf517625/AGENTS.md#documentation) — the existing page sequence, prose limits, figure rules and single owner for each rule.

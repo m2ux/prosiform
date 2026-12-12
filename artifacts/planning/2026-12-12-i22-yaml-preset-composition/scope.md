@@ -2,6 +2,10 @@
 
 An author can home any supported preset field in YAML, select all or partial matches in a grouped import, and compose a preset using imports declared in YAML. Bundling resolves compatible contributions and reports conflicting combinations using an appropriate diagnostic. The public documentation and tests cover the resulting contract.
 
+## Documentation style
+
+Keep Prosiform's existing authoring and running page sequence. Lead with a runnable example, place edge cases under their existing topics, keep error codes and remedies in refusal tables, and link each rule to its owner. Keep prose short and readable at the current sentence and paragraph limits. Use a compact diagram for a flow or decision, with a plain caption and one purpose per figure. Run `make prose reachability` and review the changed pages alongside the existing guide and executable examples. [Prosiform documentation style](https://github.com/m2ux/prosiform/blob/9daaccdabb99b7c8d488d5a1657b08efdf517625/AGENTS.md#documentation)
+
 ## Proposed resolution
 
 Use the existing grouped `from` and `presets` form for exact and wildcard names. The proposed match is case-insensitive after trimming, with `*` matching zero or more characters. A pattern expands in YAML declaration order at its position in the authored list. Quote patterns in YAML. Keep one resolved file per entry and use existing rooted source access. Existing nested imports work in 0.46.0. The new example makes them visible and tests wildcard selection across the same traversal.
