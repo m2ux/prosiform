@@ -45,6 +45,9 @@ TARGETS = Budget("targets", 4_096, "distinct document and section targets discov
 LINKS = Budget(
     "links", 32_768, "authored link and image occurrences in selected content"
 )
+IMPORT_STEPS = Budget(
+    "import-steps", 65_536, "preset selector lookups, import edges and origin work"
+)
 NESTING = Budget(
     "nesting",
     64,
@@ -61,6 +64,7 @@ BUDGETS = (
     OUTPUT_BYTES,
     TARGETS,
     LINKS,
+    IMPORT_STEPS,
     NESTING,
     EXPANSION_DEPTH,
 )

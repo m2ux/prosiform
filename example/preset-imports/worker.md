@@ -4,7 +4,7 @@ prosiform:
     level: judgement
     imports:
       - from: settings.yaml
-        presets: [strict]
+        presets: ['review-*']
 ---
 # Review the Change
 

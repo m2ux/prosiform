@@ -13,6 +13,7 @@ invocation:
     output-bytes: 262144
     targets: 4096
     links: 32768
+    import-steps: 65536
     nesting: 64
     depth: 8
 levels:

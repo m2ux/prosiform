@@ -1,0 +1,11 @@
+strict-review:
+  imports:
+    - from: settings.yaml
+      presets: ['policy-*']
+policy-pair:
+  subst:
+    pairs:
+      - 'policy.md#checks': 'entry.md#strict-checks'
+policy-model:
+  levels:
+    judgement: opus

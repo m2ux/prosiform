@@ -1,0 +1,15 @@
+description = "A Markdown wildcard reaches a nested YAML wildcard and uses the substitution pair that the YAML selector matches."
+
+clauses = [
+  "Preset imports — An entry names a file and its presets",
+  "Preset imports — Imports flatten into the receiving preset",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md"]
+diagnostics = []
