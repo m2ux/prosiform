@@ -87,12 +87,13 @@ Each budget fails the run rather than truncating a bundle. Every budget holds pe
 | `output-bytes` | default 262144; bytes of the complete bundle |
 | `targets` | default 4096; distinct document and section targets discovered |
 | `links` | default 32768; authored link and image occurrences in selected content |
+| `import-steps` | default 65536; preset selector lookups, import edges and origin work |
 | `nesting` | default 64; levels of container nesting and, independently, YAML collection nesting in one source; at least 2 |
 | `depth` | default 8; link hops from the nearest entry reference |
 
 Each of these `--budget` entries is invalid usage:
 
-- an entry naming a budget outside the eight
+- an entry naming an undeclared budget
 - an entry carrying no `=`, or an empty name
 - a budget named twice
 - `nesting` below 2

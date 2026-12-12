@@ -1794,8 +1794,7 @@ def importing(found: Reference) -> Iterator[None]:
 
     A refusal coded `E_INVALID_USAGE`, a conflict or a rule an imported
     pair states against itself, exits 2; every other import refusal is an
-    input failure. A budget a target crosses is reported as `unindexable`
-    reports any source crossing one.
+    input failure. A source budget a target crosses is reported by `unindexable`.
     """
     try:
         yield

@@ -33,6 +33,8 @@ invocation:
   budgets:
     files: 256
     …
+    import-steps: 65536
+    …
 levels:
   - name: "judgement"
     model: "opus"

@@ -4,6 +4,7 @@ Each tree is bundled through the command. The imported and inline trees
 state the same settings through the two supported authoring forms.
 """
 
+from collections import Counter
 from pathlib import Path
 from textwrap import dedent
 from typing import Any
@@ -12,11 +13,12 @@ import pytest
 from test_cli import Run, invoke, written
 
 from prosiform import cli
+from prosiform import imports as resolution
 from prosiform.closure import resolve
 from prosiform.diagnostics import INVALID_USAGE
 from prosiform.imports import IMPORT_CYCLE, Resolver
 from prosiform.limits import FILE_BYTES, FILES, INPUT_BYTES, in_force
-from prosiform.metadata import INVALID_CONVERSION_METADATA, Conversion
+from prosiform.metadata import INVALID_CONVERSION_METADATA, Conversion, Preset, loaded
 from prosiform.source import TARGET_NOT_FOUND, Capture, declaration, hashed
 
 SUBST_UNUSED = "W_SUBST_UNUSED"
@@ -409,16 +411,16 @@ def test_a_preset_importing_itself_is_a_cycle(tmp_path: Path) -> None:
     assert "related" not in diagnostic
 
 
-def test_an_import_cycle_names_related_locations(tmp_path: Path) -> None:
+@pytest.mark.parametrize("selector", ["second", "'sec*'"])
+def test_an_import_cycle_names_related_locations(tmp_path: Path, selector: str) -> None:
+    to_second = f"first:\n  imports: [{{from: cycle-b.yaml, presets: [{selector}]}}]\n"
     sources(
         tmp_path,
         {
             "cycle-a.md": document(
                 "  default:\n    imports: [{from: cycle-a.yaml, presets: [first]}]\n"
             ),
-            "cycle-a.yaml": (
-                "first:\n  imports: [{from: cycle-b.yaml, presets: [second]}]\n"
-            ),
+            "cycle-a.yaml": to_second,
             "cycle-b.yaml": (
                 "second:\n  imports: [{from: cycle-a.yaml, presets: [first]}]\n"
             ),
@@ -428,6 +430,233 @@ def test_an_import_cycle_names_related_locations(tmp_path: Path) -> None:
     assert [
         (one["file"], one["line"], one["column"]) for one in diagnostic["related"]
     ] == [("cycle-b.yaml", 2, 44)]
+
+
+def selecting(selectors: str, body: str = "# Document\n\nBody.\n") -> str:
+    """An entry importing the given YAML selector list from one file."""
+    return document(
+        f"  default:\n    imports: [{{from: settings.yaml, presets: [{selectors}]}}]\n",
+        body,
+    )
+
+
+@pytest.mark.parametrize(
+    ("selectors", "settings", "code", "related"),
+    [
+        ("'strict-*'", "lenient: {}\n", TARGET_NOT_FOUND, []),
+        (
+            "'a*'",
+            "Alpha: {}\nother: {}\n' alpha ': {}\n",
+            INVALID_CONVERSION_METADATA,
+            [("settings.yaml", 1), ("settings.yaml", 3)],
+        ),
+        (
+            "'strict*', STRICT",
+            "strict: {}\n",
+            INVALID_CONVERSION_METADATA,
+            [("entry.md", 4)],
+        ),
+        (
+            "'*'",
+            "'bad*name': {}\n",
+            INVALID_CONVERSION_METADATA,
+            [("settings.yaml", 1)],
+        ),
+        (
+            "'strict*'",
+            "strict:\n  stub: Review\n",
+            INVALID_CONVERSION_METADATA,
+            [("settings.yaml", 2)],
+        ),
+    ],
+)
+def test_a_wildcard_refusal_locates_the_selection_and_related_declarations(
+    tmp_path: Path,
+    selectors: str,
+    settings: str,
+    code: str,
+    related: list[tuple[str, int]],
+) -> None:
+    sources(tmp_path, {"entry.md": selecting(selectors), "settings.yaml": settings})
+    for options in ((), ("--presets",)):
+        diagnostic = refusal(run(tmp_path, *options, "entry.md"), 1, code)
+        assert at(diagnostic)[:2] == ("entry.md", 4)
+        related_locations = diagnostic.get("related", [])
+        assert [(one["file"], one["line"]) for one in related_locations] == related
+        if selectors == "'strict*', STRICT":
+            [first] = related_locations
+            assert first["column"] < at(diagnostic)[2]
+
+
+def test_a_wildcard_reaching_its_own_declaration_is_a_located_cycle(
+    tmp_path: Path,
+) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": selecting("strict"),
+            "settings.yaml": (
+                "base: {}\nstrict:\n"
+                "  imports: [{from: settings.yaml, presets: ['*']}]\n"
+            ),
+        },
+    )
+    diagnostic = refusal(run(tmp_path, "entry.md"), 1, IMPORT_CYCLE)
+    assert at(diagnostic) == ("settings.yaml", 3, 45)
+    assert diagnostic["chain"] == ["settings.yaml strict", "settings.yaml strict"]
+
+
+def test_a_wildcard_compares_whole_normalized_names_with_literal_punctuation(
+    tmp_path: Path,
+) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": selecting("' STRASSE?**[X]*end '"),
+            "settings.yaml": (
+                "'preStraße?[X]End': {stub: Wrong prefix}\n"
+                "'Straße?[X]End-tail': {stub: Wrong suffix}\n"
+                "'StraßeQ[X]End': {stub: Question mark is literal}\n"
+                "'Straße?XEnd': {stub: Brackets are literal}\n"
+                "' Straße?[X]End ': {}\n"
+                "'Straße?middle[X]beforeEnd': {}\n"
+            ),
+        },
+    )
+    one = run(tmp_path, "entry.md")
+    assert one.status == 0, one.stderr
+
+
+def test_a_broad_wildcard_matches_an_exact_list_with_one_capture_per_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    names = [f"unit-{index:04}" for index in reversed(range(1024))]
+    body = (
+        "# Review\n\nRead [the checks](policy.md#checks).\n\n## Checks\n\nEvidence.\n"
+    )
+    catalog = "".join(f"{name}: {{}}\n" for name in names[:-1]) + (
+        "unit-0000: {subst: {pairs: [{'policy.md#checks': 'entry.md#checks'}]}}\n"
+    )
+    sources(
+        tmp_path,
+        {
+            "entry.md": selecting("'relay-r*', relay-left", body),
+            "settings.yaml": (
+                "relay-left:\n  imports: [{from: leaf.yaml, presets: ['*']}]\n"
+                "relay-right:\n  imports: [{from: leaf.yaml, presets: ['*']}]\n"
+            ),
+            "leaf.yaml": catalog,
+        },
+    )
+    reads: list[str] = []
+    flattened: list[tuple[str, str]] = []
+    read, combined = resolution.read, resolution.combined
+
+    def capture(*args: Any) -> Any:
+        reads.append(args[1].path)
+        return read(*args)
+
+    def flatten(*args: Any) -> Preset:
+        frame = args[0]
+        flattened.append((frame.document, frame.preset.name))
+        return combined(*args)
+
+    monkeypatch.setattr(resolution, "read", capture)
+    monkeypatch.setattr(resolution, "combined", flatten)
+    controls: list[tuple[tuple[str, ...], Run]] = []
+    for options in ((), ("--presets",)):
+        wildcard = run(tmp_path, *options, "entry.md")
+        assert wildcard.status == 0, wildcard.stderr
+        if not options:
+            assert "Read [the checks](#checks)." in wildcard.bundle
+        assert reads == ["settings.yaml", "leaf.yaml"]
+        assert [name for path, name in flattened if path == "leaf.yaml"] == names
+        assert [name for path, name in flattened if path == "settings.yaml"] == [
+            "relay-right",
+            "relay-left",
+        ]
+        assert Counter(flattened) == {
+            ("entry.md", "default"): 1,
+            ("settings.yaml", "relay-left"): 1,
+            ("settings.yaml", "relay-right"): 1,
+            **{("leaf.yaml", name): 1 for name in names},
+        }
+        controls.append((options, wildcard))
+        reads.clear()
+        flattened.clear()
+    settings = tmp_path / "settings.yaml"
+    settings.write_text(settings.read_text().replace("'*'", ", ".join(names)))
+    (tmp_path / "entry.md").write_text(selecting("relay-right, relay-left", body))
+    for mode, wildcard in controls:
+        assert run(tmp_path, *mode, "entry.md") == wildcard
+
+
+@pytest.mark.parametrize(("selectors", "limit"), [("fast", 4), ("'*'", 8)])
+def test_import_step_budget_refuses_the_first_step_over_the_limit(
+    tmp_path: Path, selectors: str, limit: int
+) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": selecting(selectors),
+            "settings.yaml": "fast: {levels: {review: opus}}\na: {}\nb: {}\n",
+        },
+    )
+    for options in (("-c", "--ledger"), ("--presets",)):
+        at_limit = run(
+            tmp_path, "--budget", f"import-steps={limit}", *options, "entry.md"
+        )
+        assert at_limit.status == 0, at_limit.stderr
+        if "--ledger" in options:
+            ledger = loaded(at_limit.stdout, file="ledger.yaml", max_depth=64)
+            assert isinstance(ledger, dict)
+            assert ledger["invocation"]["budgets"]["import-steps"] == limit
+        past = run(
+            tmp_path, "--budget", f"import-steps={limit - 1}", *options, "entry.md"
+        )
+        diagnostic = refusal(past, 1, RESOURCE_LIMIT)
+        assert past.stdout == ""
+        assert f"reached {limit} preset selector" in diagnostic["message"]
+        assert at(diagnostic)[:2] == ("entry.md", 4)
+        assert diagnostic["chain"] == ["entry.md", "settings.yaml"]
+
+
+def test_cached_wildcard_matches_charge_each_edge_and_merged_origin(
+    tmp_path: Path,
+) -> None:
+    relays, leaves = 12, 8
+    sources(
+        tmp_path,
+        {
+            "entry.md": selecting("'relay-*'"),
+            "settings.yaml": "".join(
+                f"relay-{index}:\n  imports: [{{from: leaf.yaml, presets: ['*']}}]\n"
+                for index in range(relays)
+            ),
+            "leaf.yaml": "".join(
+                f"leaf-{index}: {{levels: {{review: opus}}}}\n"
+                for index in range(leaves)
+            ),
+        },
+    )
+    # Two wildcard scans, then every relay and leaf edge. Each leaf origin
+    # takes two steps at the relay, then three at the entry.
+    limit = 2 * relays + leaves + relays * leaves * (1 + 2 + 3)
+    for options in (("-c",), ("--presets",)):
+        full = run(tmp_path, "--budget", f"import-steps={limit}", *options, "entry.md")
+        assert full.status == 0, full.stderr
+        past = run(
+            tmp_path, "--budget", f"import-steps={limit - 1}", *options, "entry.md"
+        )
+        error = refusal(past, 1, RESOURCE_LIMIT)
+        assert f"reached {limit} preset selector" in error["message"]
+        assert at(error)[:2] == ("entry.md", 4)
+
+    nested = run(tmp_path, "--budget", "import-steps=16", "entry.md")
+    error = refusal(nested, 1, RESOURCE_LIMIT)
+    assert "reached 17 preset selector" in error["message"]
+    assert at(error) == ("settings.yaml", 2, 41)
+    assert error["chain"] == ["entry.md", "settings.yaml", "leaf.yaml"]
 
 
 # Conflicts
@@ -1243,7 +1472,7 @@ def test_a_long_acyclic_chain_within_one_file_flattens_within_the_budgets(
             "strict-rules.md": PLAIN + "# Strict\n\nThe strict rules.\n",
         },
     )
-    one = run(tmp_path, "entry.md")
+    one = run(tmp_path, "--budget", "import-steps=2100000", "entry.md")
     assert one.status == 0, one.stderr
     assert "The strict rules." in one.bundle
 
