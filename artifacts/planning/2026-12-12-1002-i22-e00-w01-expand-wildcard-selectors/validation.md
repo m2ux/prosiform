@@ -21,3 +21,5 @@ The committed candidate passed make check. It ran 2,398 build tests, 1,689 check
 The frozen 0.46.0 corpus passed all 1,003 fixtures with its own build. When run with the committed W01 candidate, 982 pass with the preceding expectations. The other 21 ledgers each differ only by the invocation.budgets.import-steps field with value 65536. Each corresponding fixture update adds one line. The current corpus verifies the new ledgers and their digests.
 
 [GitHub Checks for the same head](https://github.com/m2ux/prosiform/actions/runs/48963973654) supplies remote run evidence.
+
+An independent publication check compiled a bundle with its ledger and digest, then repeated the build with an import budget of one. The command exited 1 with a located E_RESOURCE_LIMIT and preserved the existing files byte for byte.

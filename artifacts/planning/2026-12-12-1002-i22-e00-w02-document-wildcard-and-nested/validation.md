@@ -17,3 +17,7 @@ The prose, reachability and invocation checks passed. All links in the five edit
 ## Plan Change
 
 Folded work under AC4 adds docs/internals/architecture.md to remove the hard-coded budget count found during the documentation review.
+
+## Repository Checks
+
+The committed task head passed make check, including 2,398 build tests, 1,689 check-harness tests and 1,004 fixtures. The [same head's GitHub Checks run](https://github.com/m2ux/prosiform/actions/runs/48964879003) records the remote result.
