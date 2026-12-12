@@ -10,5 +10,30 @@
     "criteria": "AC1 and AC2 are observed by exact versus wildcard controls, nested YAML and located refusals. AC3 and AC4 are observed by the paired public bundles, both metadata hashes, nested source verification, prose and rendered diagrams. AC5 is observed by at-limit and over-limit cases, cached matching and provenance charges, ledger defaults and custom budgets, and preservation of already-published bytes on refusal.",
     "validation": "The E00 integration tree matches the W02 task head byte for byte. The committed W02 candidate passed make check with 2398 build tests, 1689 harness tests and 1004 fixtures. Both task-head GitHub Checks passed. The previous 0.46.0 corpus differs only in the 21 intended import-steps ledger entries. Both overview diagrams rendered. The E00 integration check is tracked at https://github.com/m2ux/prosiform/actions/runs/48965284863.",
     "findings": []
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/1006",
+    "head": "c5ee72a9c914a01900e1e41b2719a21227e08c56",
+    "base": "9daaccdabb99b7c8d488d5a1657b08efdf517625",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-12-1006-import-selectors-wildcards-and/agent-review.json",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-12T11:00:16Z",
+    "scope": "Two passes. Pass one reread the E00 integration diff and the resolver's build and listing callers, the corpus, examples and documentation. Exact Git diff and targeted GitNexus caller, control and data evidence supported the review. Pass two checked the two fixes and their connected example and matcher behavior. The production code and corpus match the preceding reviewed revision.",
+    "criteria": "The prior AC1 through AC5 evidence applies to the same production tree. The new checks independently observe an empty or nonempty wildcard match and hold the ledger excerpt to the output of the documented example.",
+    "validation": "All 93 focused import, budget and example tests passed. The current wildcard grammar test catches a zero-length match regression under an in-process test perturbation. All displayed ledger lines match the candidate's compiled example. The matcher agrees with a small reference grammar on 150040 cases. Exact-head integration checks are recorded at https://github.com/m2ux/prosiform/actions/runs/48966073314.",
+    "findings": [
+      {
+        "description": "The ledger example mixed a stale version and bundle hash with the new import work budget.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/7ec886650"
+      },
+      {
+        "description": "The wildcard test could pass after dropping its zero-length match because its other candidate still matched.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/c5ee72a9c914a01900e1e41b2719a21227e08c56"
+      }
+    ]
   }
 ]

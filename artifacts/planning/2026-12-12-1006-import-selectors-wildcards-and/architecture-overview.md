@@ -39,9 +39,9 @@ flowchart LR
 
 ### Preset Resolution
 
-- **Declaration lookup.** [Settings decoding](https://github.com/m2ux/prosiform/blob/0649139802b4365f27cc85ba6a0595c5ac0921eb/src/prosiform/metadata.py#L689) accepts grouped imports and reserves the wildcard character in settings-file preset names. [Selector matching](https://github.com/m2ux/prosiform/blob/0649139802b4365f27cc85ba6a0595c5ac0921eb/src/prosiform/imports.py#L372) indexes exact names and visits wildcard candidates in declaration order.
-- **Concrete edges.** [The resolver](https://github.com/m2ux/prosiform/blob/0649139802b4365f27cc85ba6a0595c5ac0921eb/src/prosiform/imports.py#L584) captures each settings file once in the traversal. It checks overlaps and eligibility before following each selected declaration. The [active stack](https://github.com/m2ux/prosiform/blob/0649139802b4365f27cc85ba6a0595c5ac0921eb/src/prosiform/imports.py#L631) locates cycles and holds completed flattened settings.
-- **Field origins.** [Composition](https://github.com/m2ux/prosiform/blob/0649139802b4365f27cc85ba6a0595c5ac0921eb/src/prosiform/imports.py#L720) retains each distinct declaration through a nested diamond and preserves first reach of the importing presets.
+- **Declaration lookup.** [Settings decoding](https://github.com/m2ux/prosiform/blob/c5ee72a9c914a01900e1e41b2719a21227e08c56/src/prosiform/metadata.py#L689) accepts grouped imports and reserves the wildcard character in settings-file preset names. [Selector matching](https://github.com/m2ux/prosiform/blob/c5ee72a9c914a01900e1e41b2719a21227e08c56/src/prosiform/imports.py#L372) indexes exact names and visits wildcard candidates in declaration order.
+- **Concrete edges.** [The resolver](https://github.com/m2ux/prosiform/blob/c5ee72a9c914a01900e1e41b2719a21227e08c56/src/prosiform/imports.py#L584) captures each settings file once in the traversal. It checks overlaps and eligibility before following each selected declaration. The [active stack](https://github.com/m2ux/prosiform/blob/c5ee72a9c914a01900e1e41b2719a21227e08c56/src/prosiform/imports.py#L631) locates cycles and holds completed flattened settings.
+- **Field origins.** [Composition](https://github.com/m2ux/prosiform/blob/c5ee72a9c914a01900e1e41b2719a21227e08c56/src/prosiform/imports.py#L720) retains each distinct declaration through a nested diamond and preserves first reach of the importing presets.
 
 ## Behaviour
 
@@ -60,27 +60,27 @@ sequenceDiagram
     Resolve-->>CLI: Refuse the listing
 ~~~
 
-- **Read declarations.** [The listing entry point](https://github.com/m2ux/prosiform/blob/0649139802b4365f27cc85ba6a0595c5ac0921eb/src/prosiform/cli.py#L1935) reads the Markdown declaration and passes the imports to the resolver.
-- **Charge work.** [The counter](https://github.com/m2ux/prosiform/blob/0649139802b4365f27cc85ba6a0595c5ac0921eb/src/prosiform/imports.py#L562) checks the configured limit before selection and composition accumulate results.
-- **Report the crossing.** [The command's import error handling](https://github.com/m2ux/prosiform/blob/0649139802b4365f27cc85ba6a0595c5ac0921eb/src/prosiform/cli.py#L1792) publishes the resolver diagnostic and its chain. Source-byte crossings keep their own diagnostic path.
+- **Read declarations.** [The listing entry point](https://github.com/m2ux/prosiform/blob/c5ee72a9c914a01900e1e41b2719a21227e08c56/src/prosiform/cli.py#L1935) reads the Markdown declaration and passes the imports to the resolver.
+- **Charge work.** [The counter](https://github.com/m2ux/prosiform/blob/c5ee72a9c914a01900e1e41b2719a21227e08c56/src/prosiform/imports.py#L562) checks the configured limit before selection and composition accumulate results.
+- **Report the crossing.** [The command's import error handling](https://github.com/m2ux/prosiform/blob/c5ee72a9c914a01900e1e41b2719a21227e08c56/src/prosiform/cli.py#L1792) publishes the resolver diagnostic and its chain. Source-byte crossings keep their own diagnostic path.
 
 ## What Changed
 
 ### Import Work
 
 - **Selector order.** Concrete declarations follow the author’s selector list and each YAML file's declaration order. A cached match saves matching work while each edge and imported origin still counts.
-- **Budget record.** [The limit declaration](https://github.com/m2ux/prosiform/blob/0649139802b4365f27cc85ba6a0595c5ac0921eb/src/prosiform/limits.py#L48) adds the import-work ceiling to the run's ledger. The other budget values and bundle bytes match the frozen comparison.
+- **Budget record.** [The limit declaration](https://github.com/m2ux/prosiform/blob/c5ee72a9c914a01900e1e41b2719a21227e08c56/src/prosiform/limits.py#L48) adds the import-work ceiling to the run's ledger. The other budget values and bundle bytes match the frozen comparison.
 
 ### Authoring Evidence
 
-- **Nested settings.** The [shared settings guide](https://github.com/m2ux/prosiform/blob/0649139802b4365f27cc85ba6a0595c5ac0921eb/docs/writing/presets.md#shared-settings) traces a worker wildcard through a shared preset to an exact nested import. The [example ledger](https://github.com/m2ux/prosiform/blob/0649139802b4365f27cc85ba6a0595c5ac0921eb/example/preset-imports/README.md#what-the-ledger-states) records both YAML files and the substitution's declaration.
+- **Nested settings.** The [shared settings guide](https://github.com/m2ux/prosiform/blob/c5ee72a9c914a01900e1e41b2719a21227e08c56/docs/writing/presets.md#shared-settings) traces a worker wildcard through a shared preset to an exact nested import. The [example ledger](https://github.com/m2ux/prosiform/blob/c5ee72a9c914a01900e1e41b2719a21227e08c56/example/preset-imports/README.md#what-the-ledger-states) records both YAML files and the substitution's declaration.
 
 ## Reading Order
 
-1. [Metadata decoding](https://github.com/m2ux/prosiform/blob/0649139802b4365f27cc85ba6a0595c5ac0921eb/src/prosiform/metadata.py#L689) for settings-file shape and reserved names.
-2. [Selector matching](https://github.com/m2ux/prosiform/blob/0649139802b4365f27cc85ba6a0595c5ac0921eb/src/prosiform/imports.py#L372) for matching, canonical traversal and budgets.
-3. [Import checks](https://github.com/m2ux/prosiform/blob/0649139802b4365f27cc85ba6a0595c5ac0921eb/src/tests/test_preset_imports.py#L530) for exact controls, caching and refusal boundaries.
-4. [Executable authoring check](https://github.com/m2ux/prosiform/blob/0649139802b4365f27cc85ba6a0595c5ac0921eb/src/tests/test_example_preset_imports.py#L97) for byte-equivalent bundles and ledger verification.
+1. [Metadata decoding](https://github.com/m2ux/prosiform/blob/c5ee72a9c914a01900e1e41b2719a21227e08c56/src/prosiform/metadata.py#L689) for settings-file shape and reserved names.
+2. [Selector matching](https://github.com/m2ux/prosiform/blob/c5ee72a9c914a01900e1e41b2719a21227e08c56/src/prosiform/imports.py#L372) for matching, canonical traversal and budgets.
+3. [Import checks](https://github.com/m2ux/prosiform/blob/c5ee72a9c914a01900e1e41b2719a21227e08c56/src/tests/test_preset_imports.py#L531) for exact controls, caching and refusal boundaries.
+4. [Executable authoring check](https://github.com/m2ux/prosiform/blob/c5ee72a9c914a01900e1e41b2719a21227e08c56/src/tests/test_example_preset_imports.py#L97) for byte-equivalent bundles and ledger verification.
 
 ## Risks and Watch Points
 
