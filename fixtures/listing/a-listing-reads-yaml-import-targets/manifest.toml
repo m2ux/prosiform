@@ -1,10 +1,10 @@
-description = "A listing validates a complete YAML settings file within its source budget. Listing reads are independent of the input-bytes budget."
+description = "A listing validates a complete YAML settings file and accepts its bytes at the aggregate input budget."
 
 clauses = ["Preset listing — Import validation"]
 
 [invocation]
 cwd = "source"
-arguments = ["--presets", "entry.md", "--budget", "file-bytes=200", "--budget", "input-bytes=1"]
+arguments = ["--presets", "entry.md", "--budget", "file-bytes=200", "--budget", "input-bytes=62"]
 
 [expected]
 exit_status = 0

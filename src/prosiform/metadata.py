@@ -46,6 +46,7 @@ FIELDS = (GROUP, SUBST, CHOICE, STUB, BRIEF, LEVEL, LEVELS, IMPORTS)
 SCOPE = "scope"
 SUBST_SCOPE = f"{SUBST}.{SCOPE}"
 """The name a preset's `fields` gives a `subst` stating its scope."""
+SCALAR_FIELDS = (GROUP, CHOICE, STUB, BRIEF, LEVEL, SUBST_SCOPE)
 DEFAULT = "default"
 """The name read by `Conversion.default`."""
 ROOT = "root"
@@ -179,12 +180,12 @@ class Preset:
     level and `levels` the declared level-to-model pairs in order.
     `stub_location` locates a trial declaration independently of its pairs.
     `imports` holds each preset its import entries name, in declaration order. Imports
-    flatten into the preset: `substs` and `levels` hold its own settings
-    together with those of every preset it imports, and `level_origins`
-    holds the declarations stating each level.
+    flatten into the preset beside its own settings. `level_origins` and
+    `field_origins` hold the declarations behind the effective values.
     `location` locates the preset's key, and `fields` each field it states
     in declaration order, `SUBST_SCOPE` among them where its `subst`
-    states a scope. Locations, fields and origins do not take part in equality.
+    states a scope. `stub_subst` records a declaration holding its own stub
+    and substitution mapping, even where the mapping is empty.
     """
 
     name: str
@@ -203,6 +204,17 @@ class Preset:
     location: Location | None = field(default=None, compare=False)
     fields: tuple[tuple[str, Location], ...] = field(default=(), compare=False)
     level_origins: tuple[tuple[Origin, ...], ...] = field(default=(), compare=False)
+    field_origins: tuple[tuple[str, tuple[Origin, ...]], ...] = field(
+        default=(), compare=False
+    )
+    stub_subst: bool = field(default=False, compare=False)
+
+    def origins(self, field_name: str) -> tuple[Origin, ...]:
+        """The physical declarations of one scalar field."""
+        return next(
+            (origins for name, origins in self.field_origins if name == field_name),
+            (),
+        )
 
     @property
     def selector(self) -> str:
@@ -281,6 +293,117 @@ class InvalidMetadata(Exception):
     def __init__(self, diagnostic: Diagnostic) -> None:
         super().__init__(diagnostic.message)
         self.diagnostic = diagnostic
+
+
+def receiving_preset(preset: Preset) -> None:
+    """Check role restrictions of the effective preset in the receiving Markdown."""
+    default_choice = preset.name.strip().casefold() == DEFAULT
+    default = preset.name.casefold() == DEFAULT
+    name = f"prosiform.{preset.name}"
+    field_name: str
+    if default_choice and preset.choice is not None:
+        field_name = CHOICE
+        reason = (
+            f"{DEFAULT} is in force wherever its document is bundled, so it is "
+            "no alternative a reference picks; write the choice within a named preset"
+        )
+    elif default and preset.stub is not None:
+        field_name = STUB
+        reason = (
+            f"{DEFAULT} is in force wherever its document is bundled, so it is "
+            "no stub a run selects; write the stub within a named preset"
+        )
+    elif (default and preset.subst_scope == "run") or (
+        preset.stub is not None
+        and preset.subst_scope != "run"
+        and (preset.stub_subst or SUBST in dict(preset.fields) or preset.substs)
+    ):
+        field_name = SUBST_SCOPE
+        reason = "requires document scope in default and explicit run scope in a stub"
+    else:
+        return
+    origin = preset.origins(field_name)
+    if field_name == SUBST_SCOPE:
+        if not origin:
+            origin = (
+                *preset.origins(STUB),
+                *(one for pair in preset.substs for one in pair.origins),
+            )
+        label = f"{name}.{SUBST} {reason}"
+        location = dict(preset.fields).get(SUBST)
+        if location is not None and preset.subst_location is not None:
+            location = preset.subst_location
+    else:
+        label = f"{name}.{field_name} is refused: {reason}"
+        location = dict(preset.fields).get(field_name)
+    at = location or preset.location
+    assert at is not None
+    raise InvalidMetadata(
+        Diagnostic(
+            ERROR,
+            label,
+            INVALID_CONVERSION_METADATA,
+            location=at,
+            related=tuple(
+                RelatedLocation(
+                    one.location.file,
+                    one.location.line,
+                    one.location.column,
+                    f"{one.preset}.{one.setting} is declared here",
+                )
+                for one in origin
+                if one.location.file != at.file
+            )
+            or None,
+        )
+    )
+
+
+def receiving_alternatives(presets: Iterable[Preset]) -> None:
+    """Check local names of choices whose effective roles are known."""
+    alternatives: dict[str, Preset] = {}
+    for preset in presets:
+        if preset.choice is None:
+            continue
+        at = preset.location
+        assert at is not None
+        name = f"prosiform.{preset.name}"
+        identity = preset.selector
+        earlier = alternatives.get(identity)
+        if not identity or "," in preset.name:
+            reason = "must name one nonblank complete title token without a comma"
+        elif earlier is not None:
+            reason = (
+                "repeats an alternative's trimmed case-folded name; "
+                "rename it to a distinct complete name"
+            )
+        else:
+            alternatives[identity] = preset
+            continue
+        failure = _fail(
+            INVALID_CONVERSION_METADATA,
+            f"{name} {reason}",
+            at,
+            None if earlier is None else earlier.location,
+        )
+        related = tuple(
+            RelatedLocation(
+                one.location.file,
+                one.location.line,
+                one.location.column,
+                f"{one.preset}.{one.setting} is declared here",
+            )
+            for choice in (preset, earlier)
+            if choice is not None
+            for one in choice.origins(CHOICE)
+            if one.location.file != at.file
+        )
+        raise InvalidMetadata(
+            replace(
+                failure.diagnostic,
+                related=(*(failure.diagnostic.related or ()), *related) or None,
+            )
+        )
 
 
 @dataclass
@@ -582,7 +705,6 @@ def decode(
             metadata.location,
         )
     presets: list[Preset] = []
-    alternatives: dict[str, Location] = {}
     for key, value in zip(metadata.children[::2], metadata.children[1::2], strict=True):
         if key.kind != "str":
             raise _fail(
@@ -615,25 +737,10 @@ def decode(
                 value.location,
             )
         preset = _preset(key.value, value, key.location)
-        if preset.choice is not None:
-            identity = preset.name.strip().casefold()
-            if not identity or "," in preset.name:
-                raise _fail(
-                    INVALID_CONVERSION_METADATA,
-                    f"{name} must name one nonblank complete title token "
-                    "without a comma",
-                    key.location,
-                )
-            if identity in alternatives:
-                raise _fail(
-                    INVALID_CONVERSION_METADATA,
-                    f"{name} repeats an alternative's trimmed case-folded name; "
-                    "rename it to a distinct complete name",
-                    key.location,
-                    alternatives[identity],
-                )
-            alternatives[identity] = key.location
+        if not preset.imports:
+            receiving_preset(preset)
         presets.append(preset)
+    receiving_alternatives(preset for preset in presets if not preset.imports)
     return Conversion(declared=True, presets=tuple(presets))
 
 
@@ -774,24 +881,8 @@ def _preset(
             raise _fail(
                 INVALID_CONVERSION_METADATA, f"unknown field {name}", key.location
             )
-        if key.value == CHOICE and preset.strip().casefold() == DEFAULT:
-            raise _fail(
-                INVALID_CONVERSION_METADATA,
-                f"{name} is refused: {DEFAULT} is in force wherever its document "
-                "is bundled, so it is no alternative a reference picks; write "
-                "the choice within a named preset",
-                key.location,
-            )
         if key.value == CHOICE:
             _choice(name, value)
-        if key.value == STUB and preset.casefold() == DEFAULT:
-            raise _fail(
-                INVALID_CONVERSION_METADATA,
-                f"{name} is refused: {DEFAULT} is in force wherever its document "
-                "is bundled, so it is no stub a run selects; write the stub "
-                "within a named preset",
-                key.location,
-            )
         if key.value == STUB and not _one_line(value):
             raise _fail(
                 INVALID_CONVERSION_METADATA,
@@ -843,17 +934,14 @@ def _preset(
         else ("document", [], None)
     )
     if scoped is not None:
+        if STUB in fields and scope == "document":
+            raise _fail(
+                INVALID_CONVERSION_METADATA,
+                f"{named}{SUBST} requires document scope in default and "
+                "explicit run scope in a stub",
+                fields[SUBST].location,
+            )
         stated.append((SUBST_SCOPE, scoped))
-    if SUBST in fields and (
-        (preset.casefold() == DEFAULT and scope == "run")
-        or (STUB in fields and scope != "run")
-    ):
-        raise _fail(
-            INVALID_CONVERSION_METADATA,
-            f"{named}{SUBST} requires document scope in default and explicit "
-            "run scope in a stub",
-            fields[SUBST].location,
-        )
     return Preset(
         preset,
         _membership(preset, named + GROUP, fields[GROUP]) if GROUP in fields else None,
@@ -900,6 +988,12 @@ def _preset(
         )
         if LEVELS in fields
         else (),
+        tuple(
+            (field_name, (Origin(preset, at, setting=field_name),))
+            for field_name, at in stated
+            if field_name in SCALAR_FIELDS
+        ),
+        stub_subst=STUB in fields and SUBST in fields,
     )
 
 

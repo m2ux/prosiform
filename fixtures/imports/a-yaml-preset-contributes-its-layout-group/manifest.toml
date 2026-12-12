@@ -1,0 +1,12 @@
+description = "A YAML layout group applies under the receiving Markdown preset's local name."
+
+clauses = ["Preset imports — Imports flatten into the receiving preset", "Grouping — Group structure"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md"]
+diagnostics = []

@@ -210,13 +210,14 @@ def test_verification_reports_an_edited_nested_yaml_source(tmp_path: Path) -> No
     )
 
 
-def test_an_import_of_a_preset_stating_a_role_is_refused(tmp_path: Path) -> None:
+def test_an_import_of_a_malformed_level_is_refused(tmp_path: Path) -> None:
     root = example_copy(tmp_path)
     policy = root / "policy.yaml"
     policy.write_text(
-        policy.read_text().replace("strict:\n", "strict:\n  level: judgement\n", 1)
+        policy.read_text().replace("strict:\n", "strict:\n  level: [judgement]\n", 1)
     )
     diagnostic = refused(root)
     assert diagnostic["code"] == "E_INVALID_CONVERSION_METADATA"
     assert "strict.level" in diagnostic["message"]
-    assert diagnostic["location"]["file"] == "settings.yaml"
+    assert diagnostic["location"]["file"] == "policy.yaml"
+    assert "settings.yaml" in {one["file"] for one in diagnostic["related"]}

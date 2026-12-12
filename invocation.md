@@ -120,6 +120,7 @@ $ pf --presets example/local-choice-groups/worker.md
 - **What may stand beside it.**
   A fragment, a published link, a repeated listing option, a positional entry or `--pick` beside the listing is invalid usage. Diagnostic and budget options retain their meanings.
 - **Its budget.**
+  Distinct YAML files reached through imports count toward `input-bytes`. The Markdown frontmatter read is bounded by `file-bytes`.
   The `output-bytes` budget bounds the complete UTF-8 response, including the final line feed. A listing that crosses it is refused before any output is written.
 
 ## Examples

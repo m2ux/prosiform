@@ -1,0 +1,12 @@
+description = "A plain deferral carries a run name that selects a YAML-authored stub in its future entry."
+
+clauses = ["Preset imports — Imports flatten into the receiving preset", "Link classification and resource handling — A deferred link's destination"]
+
+[invocation]
+cwd = "source"
+arguments = ['[Plan](entry.md "recorded")']
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md"]
+diagnostics = []

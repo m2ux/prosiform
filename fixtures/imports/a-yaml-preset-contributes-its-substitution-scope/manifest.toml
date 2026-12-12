@@ -1,0 +1,12 @@
+description = "A local preset receives explicit run scope through a YAML import."
+
+clauses = ["Preset imports — Imports flatten into the receiving preset"]
+
+[invocation]
+cwd = "source"
+arguments = ['[Read](entry.md "local")']
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry-local.bundle.md"]
+diagnostics = []
