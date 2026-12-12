@@ -506,8 +506,10 @@ def test_a_wildcard_reaching_its_own_declaration_is_a_located_cycle(
     assert diagnostic["chain"] == ["settings.yaml strict", "settings.yaml strict"]
 
 
+@pytest.mark.parametrize("name", [" Straße?[X]End ", "Straße?middle[X]beforeEnd"])
 def test_a_wildcard_compares_whole_normalized_names_with_literal_punctuation(
     tmp_path: Path,
+    name: str,
 ) -> None:
     sources(
         tmp_path,
@@ -518,8 +520,7 @@ def test_a_wildcard_compares_whole_normalized_names_with_literal_punctuation(
                 "'Straße?[X]End-tail': {stub: Wrong suffix}\n"
                 "'StraßeQ[X]End': {stub: Question mark is literal}\n"
                 "'Straße?XEnd': {stub: Brackets are literal}\n"
-                "' Straße?[X]End ': {}\n"
-                "'Straße?middle[X]beforeEnd': {}\n"
+                f"'{name}': {{}}\n"
             ),
         },
     )
