@@ -4,7 +4,7 @@ An author can home any supported preset field in YAML, select all or partial mat
 
 ## Authoring contract
 
-Use the existing grouped `imports` form in each receiving Markdown or YAML preset. It takes one explicit local `.yaml` file under `from` and a nonempty list of selectors under `presets`. Exact names and wildcard selectors can contribute any supported preset field. A YAML preset can use the same form to compose further YAML presets.
+Each entry in `use` maps one local `.yaml` settings file to a nonempty selector list. Exact names and wildcards select presets from that file. Markdown and YAML presets use the same form.
 
 This source specimen gives the Markdown preset `review` its capability level from YAML. It also takes the model map reached through the nested import.
 
@@ -13,9 +13,8 @@ This source specimen gives the Markdown preset `review` its capability level fro
 ```yaml
 prosiform:
   review:
-    imports:
-      - from: presets/settings.yaml
-        presets: ['review-*']
+    use:
+      - presets/settings.yaml: ['review-*']
 ```
 
 **`presets/settings.yaml`**
@@ -25,9 +24,8 @@ review-role:
   level: judgement
   brief: '#given'
 review-models:
-  imports:
-    - from: models.yaml
-      presets: [dispatch-models]
+  use:
+    - models.yaml: [dispatch-models]
 ```
 
 The Markdown preset remains `review` in selection and listing. The brief targets its Markdown heading `#given`. The nested path resolves to `presets/models.yaml`. The model map contributes at the entry when the run puts that preset in force.
@@ -36,7 +34,7 @@ The Markdown preset remains `review` in selection and listing. The brief targets
 
 - Compare complete preset names after trimming and case folding. `*` matches zero or more characters within a name. Quote patterns such as `'*'`, `'review-*'` and `'*strict*'` in YAML. Other punctuation is literal. Settings-file preset names reserve `*`, and `default` remains reserved for Markdown.
 - Resolve selectors in list order and expand each pattern in YAML declaration order. Two declarations with the same normalized name in a selection are ambiguous. Two items in an entry that select the same declaration overlap. Diagnose these at the affected selector and include the other location or declarations.
-- Keep `from` as one rooted, source-relative file reference. A wildcard hit follows the same access, capture and cycle rules as an exact hit. A same-file wildcard that selects the preset currently being resolved creates a cycle.
+- Use a rooted, source-relative file reference as the mapping key. A wildcard hit follows the same access, capture and cycle rules as an exact hit. A same-file wildcard that selects the preset currently being resolved creates a cycle.
 
 ## Effective preset
 

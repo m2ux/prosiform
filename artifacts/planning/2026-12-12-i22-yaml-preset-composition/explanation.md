@@ -18,9 +18,8 @@ The command accepts diagnostic and budget options. Repeating the option, supplyi
 ---
 prosiform:
   review:
-    imports:
-      - from: presets/shared.yaml
-        presets: ['view-*']
+    use:
+      - presets/shared.yaml: ['view-*']
 ---
 # Review
 ```
@@ -29,13 +28,11 @@ prosiform:
 
 ```yaml
 view-a:
-  imports:
-    - from: leaf.yaml
-      presets: ['shared-*']
+  use:
+    - leaf.yaml: ['shared-*']
 view-b:
-  imports:
-    - from: leaf.yaml
-      presets: ['shared-*']
+  use:
+    - leaf.yaml: ['shared-*']
 ```
 
 `presets/leaf.yaml`
