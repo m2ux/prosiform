@@ -11,6 +11,7 @@ holds, passes only options the contract declares, and leaves an output
 path as an output.
 """
 
+import json
 import re
 import shlex
 import shutil
@@ -53,7 +54,7 @@ INSTRUCTIONS = (
 )
 
 FENCE = re.compile(r"```bash\n(.*?)```", re.DOTALL)
-TAKES_VALUE = frozenset({"-o", "-d", "--budget", "--pick"})
+TAKES_VALUE = frozenset({"-o", "-d", "--budget", "--pick", "--explain-preset"})
 SWITCH = frozenset({"-c", "-C", "-v", "-h"})
 
 
@@ -134,7 +135,7 @@ def test_worked_commands_name_files_this_repository_holds() -> None:
 
 
 @pytest.mark.parametrize("document", SURFACES, ids=lambda path: path.name)
-def test_worked_commands_bundle_from_their_documented_directory(
+def test_worked_commands_run_from_their_documented_directory(
     document: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Copy the documented source tree so publishing never edits the corpus."""
@@ -146,6 +147,13 @@ def test_worked_commands_bundle_from_their_documented_directory(
         monkeypatch.chdir(copied)
         stdout, stderr = StringIO(), StringIO()
         assert bundle_main(argv, stdout, stderr) == 0, stderr.getvalue()
+        options = command_parser().parse_args(argv)
+        if options.explain_preset is not None:
+            result = json.loads(stdout.getvalue())
+            assert result["document"] == options.entry
+            assert [result["preset"]] == options.explain_preset
+            assert not list(copied.glob("*.bundles"))
+            continue
         assert stdout.getvalue() == ""
         if "-c" not in argv:
             assert list(copied.glob("*.bundles/**/*.bundle.md"))
