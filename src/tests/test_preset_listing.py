@@ -1,12 +1,14 @@
 """The JSON projection of selectable preset declarations."""
 
 import json
+from io import BytesIO, StringIO, TextIOWrapper
 from pathlib import Path
 
 import pytest
 from test_cli import invoke, written
 from test_derived_output import invoke as command
 
+from prosiform.cli import main
 from prosiform.diagnostics import Location
 from prosiform.limits import in_force
 from prosiform.listing import render
@@ -344,3 +346,17 @@ def test_explanation_checks_other_declarations_for_shape_only(tmp_path: Path) ->
     malformed = command(tmp_path, *args)
     assert malformed.status == 1 and malformed.stdout == ""
     assert malformed.diagnostics()[0]["code"] == "E_INVALID_CONVERSION_METADATA"
+
+
+def test_explanation_writes_utf8_to_a_redirected_stream(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    written(tmp_path, "work.md", "---\nprosiform:\n  fast: {level: café}\n---\n")
+    monkeypatch.chdir(tmp_path)
+    with BytesIO() as raw, TextIOWrapper(raw, encoding="ascii", newline="\r\n") as out:
+        err = StringIO()
+        status = main(["--explain-preset", "fast", "work.md"], out, err)
+        assert status == 0, err.getvalue()
+        response = raw.getvalue().decode("utf-8")
+    assert response.endswith("}\n")
+    assert json.loads(response)["fields"][0]["value"] == "café"

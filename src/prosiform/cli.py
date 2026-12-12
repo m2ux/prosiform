@@ -2039,7 +2039,7 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
             reference=document,
         ) from crossed
     recheck(root, {path: target.capture for path, target in imports.targets.items()})
-    publish(text, stdout)
+    publish_encoded(text, stdout)
 
 
 def declared_entries(
