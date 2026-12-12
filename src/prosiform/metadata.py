@@ -692,7 +692,8 @@ def settings(
     """Decode a settings file whose top-level keys name each preset.
 
     `importing` locates the import of a file declaring the reserved
-    `default` name. `_preset` decodes each named declaration.
+    `default` name or a name containing the selector wildcard `*`.
+    `_preset` decodes each named declaration.
     """
     root = _located_tree(text, file, max_depth)
     if root is None or root.kind != "map":
@@ -703,20 +704,26 @@ def settings(
         )
     pairs = tuple(zip(root.children[::2], root.children[1::2], strict=True))
     for key, _ in pairs:
-        if key.kind == "str" and key.value.strip().casefold() == DEFAULT:
-            related = RelatedLocation(
-                file, key.location.line, key.location.column, "declares default"
+        if key.kind != "str":
+            continue
+        if key.value.strip().casefold() == DEFAULT:
+            reserved = "default, which is reserved for documents"
+        elif "*" in key.value:
+            reserved = f"{key.value!r}, and '*' is reserved for selectors"
+        else:
+            continue
+        related = RelatedLocation(
+            file, key.location.line, key.location.column, f"declares {key.value}"
+        )
+        raise InvalidMetadata(
+            Diagnostic(
+                ERROR,
+                f"the settings file {file!r} declares {reserved}",
+                code=INVALID_CONVERSION_METADATA,
+                location=importing,
+                related=(related,),
             )
-            raise InvalidMetadata(
-                Diagnostic(
-                    ERROR,
-                    f"the settings file {file!r} declares default, which is reserved "
-                    "for documents",
-                    code=INVALID_CONVERSION_METADATA,
-                    location=importing,
-                    related=(related,),
-                )
-            )
+        )
     presets: list[Preset] = []
     for key, value in pairs:
         if key.kind != "str":
