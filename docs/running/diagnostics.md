@@ -57,7 +57,7 @@ Each check ends the run before anything is written. The page owning its rule sta
 
 | Check | Code | Exit |
 | --- | --- | --- |
-| A command line outside the grammar, an invalid entry selector or pick, a preset disagreement, a `subst` rule within one preset, or explicit off-entry run-configuration activation | `E_INVALID_USAGE` | `2` |
+| A command line outside the grammar, an invalid entry selector or pick, [incompatible preset contributions](../writing/presets.md#what-is-refused), a `subst` rule within one preset, or explicit off-entry run-configuration activation | `E_INVALID_USAGE` | `2` |
 | Several alternatives in one local group, a source link leaving a relevant group without a member or valid request, a dispatch leaving several groups open, or a brief depending on its open group | `E_ALTERNATIVE_UNRESOLVED` | `2` |
 | An entry outside the profile's suffixes | `E_UNSUPPORTED_ENTRY_SUFFIX` | `1` |
 | An entry written as an absolute or drive path, or with a scheme or authority | `E_SOURCE_OUTSIDE_ROOT` | `1` |
@@ -66,7 +66,7 @@ Each check ends the run before anything is written. The page owning its rule sta
 | A source that is not UTF-8 | `E_INVALID_ENCODING` | `1` |
 | Frontmatter that is not one safe YAML mapping, or has no closer | `E_INVALID_FRONTMATTER`, `E_UNTERMINATED_FRONTMATTER` | `1` |
 | A `prosiform` declaration outside its grammar, malformed choice group or choice mapping, colliding alternative names, a reserved preset name beginning with `?`, or invalid `stub`, `level` or `levels` | `E_INVALID_CONVERSION_METADATA` | `1` |
-| An invalid [import or imported preset](../writing/presets.md#what-is-refused) | `E_INVALID_CONVERSION_METADATA` | `1` |
+| An invalid [import declaration, YAML field or effective receiving preset](../writing/presets.md#what-is-refused) | `E_INVALID_CONVERSION_METADATA` | `1` |
 | An [import chain](../writing/presets.md#shared-settings) that returns to a preset already on it | `E_IMPORT_CYCLE` | `1` |
 | A dispatched target's [level](../writing/models.md) the entry's level map gives no model | `E_LEVEL_UNMAPPED` | `1` |
 | A `level` in force for the run's entry | `E_LEVEL_ON_ENTRY` | `1` |
@@ -82,7 +82,7 @@ Each check ends the run before anything is written. The page owning its rule sta
 | A chain of generated bundles returning to a bundle already on it | `E_DISPATCH_CYCLE` | `1` |
 | A budget crossed, or a numeric scalar beyond its ceiling | `E_RESOURCE_LIMIT` | `1` |
 | A boundary that absorbs one region into another | `E_UNSAFE_BUNDLE_BOUNDARY` | `1` |
-| A source that changed before publication | `E_SOURCE_CHANGED` | `1` |
+| A source or settings file that changed after capture | `E_SOURCE_CHANGED` | `1` |
 | A source or bundle differing from the ledger or absent, a file the ledger does not name, or a ledger `--verify` cannot hold a set to | `E_LEDGER_MISMATCH` | `1` |
 | A `--verify` folder holding no ledger, or a name that is no folder | `E_LEDGER_NOT_FOUND` | `1` |
 | A bundle that cannot be written | `E_PUBLICATION_FAILED` | `3` |

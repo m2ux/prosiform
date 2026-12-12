@@ -1,4 +1,5 @@
 strict:
+  brief: '#given'
   subst:
     pairs:
       - rules.md: strict-rules.md
