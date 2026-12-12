@@ -1,6 +1,6 @@
 ## Overview
 
-An author can keep every supported preset field in a YAML file and compose shared presets through explicit and wildcard selectors. A build produces the effective preset when its contributions agree and identifies the declarations to repair when they conflict.
+An author can keep every supported preset field in a YAML file and compose shared presets through explicit and wildcard selectors. A build produces the effective preset when its contributions agree and identifies the declarations to repair when they conflict. An author can inspect how one preset resolves before bundling.
 
 ## Problem
 
@@ -19,6 +19,8 @@ An author can keep every supported preset field in a YAML file and compose share
   Compose applicable YAML and Markdown fields, coalesce equal contributions and check the effective roles and scope before bundling uses them. Keep each source's existing path semantics.
 - **Use specific diagnostics.**
   A failed selection, malformed declaration, cycle or incompatible combination gets its own applicable diagnostic. An incompatible combination identifies the contributing declarations and prevents publication.
+- **Explain one effective preset.**
+  An opt-in command reports concrete matches, field values and declaration origins for one local preset. Preset discovery keeps its existing response shape.
 - **Document and verify the contract.**
   Authoring pages and a runnable nested example show valid uses and failure remedies. Corpus and focused compiler checks cover the build, listing and ledger.
 
@@ -28,6 +30,7 @@ An author can keep every supported preset field in a YAML file and compose share
 | --- | --- | --- | --- | --- |
 | [E00](https://github.com/m2ux/prosiform/issues/1002) | Import Selectors | AC1, AC3, AC4, AC5 | | |
 | [E01](https://github.com/m2ux/prosiform/issues/1003) | Effective Presets | AC1, AC2, AC3, AC4, AC5 | | |
+| [E02](https://github.com/m2ux/prosiform/issues/1004) | Preset Explanation | AC4, AC5, AC6 | | |
 
 ## Acceptance Criteria
 
@@ -36,6 +39,7 @@ An author can keep every supported preset field in a YAML file and compose share
 - [ ] **AC3.** A build with unresolved or incompatible composition preserves existing publication and reports an applicable code with the relevant source locations, as the negative import and publication fixtures show.
 - [ ] **AC4.** The published authoring and diagnostic guidance describes behavior exercised by the corpus and the executable examples, as `make check` shows.
 - [ ] **AC5.** The public documentation retains Prosiform's page layout, concise prose and diagram conventions, as `make prose` and the documentation review show.
+- [ ] **AC6.** An author can inspect one resolved preset's selector matches, effective values and declaration origins without publishing a bundle, as the explanation corpus shows.
 
 ## Non-Goals
 
