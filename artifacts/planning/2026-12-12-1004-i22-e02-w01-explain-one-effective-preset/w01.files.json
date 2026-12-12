@@ -1,4 +1,5 @@
 [
+  "main:checks/tests/test_authoring.py",
   "main:src/prosiform/cli.py",
   "main:src/prosiform/imports.py",
   "main:src/prosiform/listing.py",
