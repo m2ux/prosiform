@@ -3,11 +3,10 @@
 Each case runs the installed `pf` command as a process over a copy of
 `example/preset-imports/`, with the command lines its README gives. The
 imported run and the inline run write the same complete set of bundles, byte
-for byte; the imported run's ledger holds to the published schema and traces
-each imported setting to the declaration the README names; the listing names
-each import and the origin of each setting held through it; and the copy,
-edited to name an undeclared preset or to give the target a role, is
-refused before anything is published.
+for byte. The imported run's ledger holds to the published schema and
+records each settings file and the origins the README names. The listing
+is empty for the worker's implicit default. An unmatched selector or a
+target declaring a role is refused before publication.
 """
 
 import hashlib
@@ -140,6 +139,7 @@ def test_the_imported_ledger_traces_each_setting_to_its_declaration(
             ("worker.md", "content"),
             ("subject.md", "content"),
             ("strict-rules.md", "content"),
+            ("policy.yaml", "metadata"),
             ("settings.yaml", "metadata"),
         ]
     ]
@@ -152,10 +152,13 @@ def test_the_imported_ledger_traces_each_setting_to_its_declaration(
             "key": "rules.md",
             "substitute": "strict-rules.md",
             "kind": "routing",
-            "declared": "settings.yaml",
+            "declared": "policy.yaml",
             "preset": "strict",
             "scope": "document",
-            "imports": [{"document": "worker.md", "preset": "default"}],
+            "imports": [
+                {"document": "worker.md", "preset": "default"},
+                {"document": "settings.yaml", "preset": "review-policy"},
+            ],
         }
     ]
 
@@ -180,40 +183,40 @@ def refused(root: Path) -> dict[str, Any]:
     return diagnostic
 
 
-def test_an_import_naming_an_undeclared_preset_is_refused(tmp_path: Path) -> None:
+def test_an_import_selector_matching_no_preset_is_refused(tmp_path: Path) -> None:
     root = example_copy(tmp_path)
     worker = root / "worker.md"
-    worker.write_text(
-        worker.read_text().replace("presets: [strict]", "presets: [lenient]", 1)
-    )
+    worker.write_text(worker.read_text().replace("'review-*'", "'lenient-*'", 1))
     diagnostic = refused(root)
     assert diagnostic["code"] == "E_TARGET_NOT_FOUND"
-    assert "'models', 'strict'" in diagnostic["message"]
+    assert "'models', 'review-policy'" in diagnostic["message"]
     assert diagnostic["location"]["file"] == "worker.md"
 
 
-def test_verification_reports_an_edited_yaml_settings_source(tmp_path: Path) -> None:
+def test_verification_reports_an_edited_nested_yaml_source(tmp_path: Path) -> None:
     root = example_copy(tmp_path)
     built = pf(root, "--ledger", "-o", "out", "entry.md")
     assert built.returncode == 0, built.stderr
-    settings = root / "settings.yaml"
-    settings.write_text(settings.read_text() + "# Edited after publication\n")
+    current = pf(root, "--verify", "out/entry.bundles")
+    assert current.returncode == 0, current.stderr.decode()
+    policy = root / "policy.yaml"
+    policy.write_text(policy.read_text() + "# Edited after publication\n")
     verified = pf(root, "--verify", "out/entry.bundles")
     assert verified.returncode == 1, verified.stderr
     [diagnostic] = diagnostics(verified)
     assert (diagnostic["code"], diagnostic["source"]) == (
         "E_LEDGER_MISMATCH",
-        "settings.yaml",
+        "policy.yaml",
     )
 
 
 def test_an_import_of_a_preset_stating_a_role_is_refused(tmp_path: Path) -> None:
     root = example_copy(tmp_path)
-    settings = root / "settings.yaml"
-    settings.write_text(
-        settings.read_text().replace("strict:\n", "strict:\n  level: judgement\n", 1)
+    policy = root / "policy.yaml"
+    policy.write_text(
+        policy.read_text().replace("strict:\n", "strict:\n  level: judgement\n", 1)
     )
     diagnostic = refused(root)
     assert diagnostic["code"] == "E_INVALID_CONVERSION_METADATA"
     assert "strict.level" in diagnostic["message"]
-    assert diagnostic["location"]["file"] == "worker.md"
+    assert diagnostic["location"]["file"] == "settings.yaml"

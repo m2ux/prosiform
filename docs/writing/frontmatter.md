@@ -129,7 +129,7 @@ recorded:
 
 ### `imports`
 
-Each entry is a mapping of exactly `from` and `presets`, as `{from: settings.yaml, presets: [strict, models]}`. `from` is a nonempty string on one line, and `presets` a nonempty list of such strings. The list of entries may be empty. [Shared settings](presets.md#shared-settings) describes the files an import names.
+Each entry is a mapping of exactly `from` and `presets`. `from` is a nonempty string on one line, and `presets` a nonempty list of such strings. The list of entries may be empty. [Shared settings](presets.md#shared-settings) shows exact names and wildcard selectors.
 
 ## What is refused
 
