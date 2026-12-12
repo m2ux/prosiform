@@ -1,0 +1,79 @@
+description = "An explanation traces two importing presets to one physical field declaration."
+
+clauses = ["Preset imports — Imports flatten into the receiving preset", "Preset listing — Bounded listing output"]
+
+[invocation]
+cwd = "source"
+arguments = ["--explain-preset", "review", "review.md"]
+
+[expected]
+exit_status = 0
+diagnostics = []
+stdout_json = '''
+{
+  "document": "review.md",
+  "preset": "review",
+  "matches": [
+    {
+      "declared": {
+        "file": "review.md",
+        "preset": "review"
+      },
+      "selector": {
+        "text": "view-*",
+        "line": 5,
+        "column": 31
+      },
+      "target": "presets/shared.yaml",
+      "presets": [
+        "view-a",
+        "view-b"
+      ]
+    },
+    {
+      "declared": {
+        "file": "presets/shared.yaml",
+        "preset": "view-a"
+      },
+      "selector": {
+        "text": "shared-*",
+        "line": 3,
+        "column": 19
+      },
+      "target": "presets/leaf.yaml",
+      "presets": [
+        "shared-capability"
+      ]
+    },
+    {
+      "declared": {
+        "file": "presets/shared.yaml",
+        "preset": "view-b"
+      },
+      "selector": {
+        "text": "shared-*",
+        "line": 6,
+        "column": 19
+      },
+      "target": "presets/leaf.yaml",
+      "presets": [
+        "shared-capability"
+      ]
+    }
+  ],
+  "fields": [
+    {
+      "field": "level",
+      "value": "judgement",
+      "origins": [
+        {
+          "file": "presets/leaf.yaml",
+          "preset": "shared-capability",
+          "line": 2,
+          "column": 3
+        }
+      ]
+    }
+  ]
+}
+'''

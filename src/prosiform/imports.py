@@ -470,6 +470,17 @@ type Declaration = tuple[str, Location | str]
 type Edge = tuple[Import, str, Preset]
 
 
+@dataclass(frozen=True)
+class Match:
+    """One importer, selector and target with its ordered concrete declarations."""
+
+    document: str
+    preset: str
+    selector: Import
+    target: str
+    presets: tuple[Preset, ...]
+
+
 @dataclass
 class Resolver:
     """One traversal's imports: each target read once, each identity flattened once.
@@ -488,6 +499,7 @@ class Resolver:
     flattened: dict[Declaration, Preset] = field(default_factory=dict)
     checked: set[Declaration] = field(default_factory=set)
     walks: set[str] = field(default_factory=set)
+    matches: list[Match] | None = None
     size: int = field(default=0, init=False)
     steps: int = field(default=0, init=False)
 
@@ -608,7 +620,12 @@ class Resolver:
             found = references[entry.entry]
             target = self.target(found, entry, known, total, chain, frames)
             count = partial(self.count, entry, found.path, chain, frames)
-            for named in selected(found.path, target, entry, count):
+            names = selected(found.path, target, entry, count)
+            if self.matches is not None:
+                self.matches.append(
+                    Match(document, preset.name, entry, found.path, names)
+                )
+            for named in names:
                 count()
                 declared = declaration(found.path, named)
                 if earlier := reached.get(declared):

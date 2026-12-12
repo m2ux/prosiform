@@ -1,0 +1,6 @@
+view-a:
+  use:
+    - leaf.yaml: ['shared-*']
+view-b:
+  use:
+    - leaf.yaml: ['shared-*']
