@@ -648,6 +648,7 @@ def decode(
     span: tuple[int, int] | None,
     max_bytes: int,
     max_depth: int,
+    only: str | None = None,
 ) -> Conversion:
     """Decode a recognized payload's half-open byte span, without delimiters.
 
@@ -655,7 +656,9 @@ def decode(
     The raw limit includes body and BOM and is checked before UTF-8 decoding.
 
     `_tree` parses the payload under the frontmatter's rules. A prosiform
-    mapping is decoded through `_preset`.
+    mapping is decoded through `_preset`. When `only` names a preset,
+    check every declaration's shape but retain and validate receiving
+    roles only for that exact key.
     """
     if len(raw) > max_bytes:
         raise _fail(
@@ -736,6 +739,8 @@ def decode(
                 value.location,
             )
         preset = _preset(key.value, value, key.location)
+        if only is not None and key.value != only:
+            continue
         if not preset.imports:
             receiving_preset(preset)
         presets.append(preset)
