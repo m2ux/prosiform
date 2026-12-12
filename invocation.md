@@ -5,11 +5,12 @@ The command line of `pf`: what each option does, what each budget counts and wha
 ```text
 pf [OPTIONS] REF [--pick ALTERNATIVE]...
 pf --presets DOC
+pf --explain-preset PRESET DOC
 pf --verify FOLDER
 pf
 ```
 
-The first form bundles one local Markdown entry and its dependencies into a validated bundle, and each selection reached by a same-agent bundle link or dispatch into a bundle of its own. The other three publish nothing.
+The first form bundles one local Markdown entry and its dependencies into a validated bundle, and each selection reached by a same-agent bundle link or dispatch into a bundle of its own. The other forms publish nothing.
 
 ## Guide
 
@@ -40,6 +41,7 @@ Flags are case-sensitive. `pf -h` and these tables agree, and `make invocation` 
 | `-v, --version` | tool version and profile identifier |
 | `-h, --help` | usage, defaults and exit statuses |
 | `--presets DOC` | list one document's selectable presets as JSON; publish nothing |
+| `--explain-preset PRESET` | show one preset's matches, values and origins as JSON; publish nothing |
 | `--verify FOLDER` | hold one published run folder to its ledger and report each source or bundle that differs; publish nothing |
 | `--pick ALTERNATIVE` | one alternative for each open entry group; repeatable |
 
@@ -73,7 +75,7 @@ Four options are stated in full on the pages that own them:
 - **`--verify FOLDER`.**
   `--verify` names one published run folder and nothing else, and [Ledger](docs/running/ledger.md#verifying-a-published-set) states what it reads and reports.
 
-Informational invocations require no entry: `-C`, `-v`, `-h`, `--presets DOC` and the bare command.
+The bare command, `-C`, `-v`, `-h`, `--presets DOC` and `--explain-preset PRESET DOC` require no bundle entry.
 
 ### Budgets
 
@@ -122,6 +124,26 @@ $ pf --presets example/local-choice-groups/worker.md
 - **Its budget.**
   Distinct YAML files reached through imports count toward `input-bytes`. The Markdown frontmatter read is bounded by `file-bytes`.
   The `output-bytes` budget bounds the complete UTF-8 response, including the final line feed. A listing that crosses it is refused before any output is written.
+
+## Preset Explanation
+
+Run this command in the [explanation fixture](fixtures/listing/an-explanation-traces-effective-preset-fields/manifest.toml) to trace the capability level of `review`:
+
+```bash
+cd fixtures/listing/an-explanation-traces-effective-preset-fields/source
+pf --explain-preset review review.md
+```
+
+The selector `view-*` matches `view-a` and `view-b`. Both import `shared-capability`. The JSON response shows both paths to the same `level` declaration in `presets/leaf.yaml`.
+
+- **Which preset.**
+  Give the exact Markdown key, including case and spaces. Use `--explain-preset=-name` for a leading hyphen. You can inspect `default` when the document declares it.
+- **What it reads.**
+  The command checks the frontmatter structure and resolves only the named preset's [imports](docs/writing/presets.md#shared-settings). It shows the composed preset before default layering, follows no body links and writes no files.
+- **How to read it.**
+  `document` and `preset` identify the receiving preset. `matches` gives each selector on its first depth-first visit, with matching names in declaration order. `fields` gives effective values and their distinct `origins`. Paths resolve from the working directory.
+- **What may stand beside it.**
+  Give the option once with one plain document path, without a fragment or link. Only `-d` and `--budget` may accompany it. The [listing budgets](#preset-listing) apply, including the final line feed.
 
 ## Examples
 
@@ -184,7 +206,7 @@ This page states the command line alone. The rules for what a source says stand 
 - **The ledger.**
   `--ledger` adds the run's ledger and its digest to that folder, as [Ledger](docs/running/ledger.md) states.
 - **Standard output carries no bundle.**
-  The guide and the help, version, code-listing and preset-listing responses use standard output. So does the ledger of a check run given `--ledger`.
+  The guide, help, version, code listing, preset listing and preset explanation use standard output. So does the ledger of a check run given `--ledger`.
 
 [Bundles](docs/running/bundles.md) states the derived names, the output folder and delivery in full.
 
