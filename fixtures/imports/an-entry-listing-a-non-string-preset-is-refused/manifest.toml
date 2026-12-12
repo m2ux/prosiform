@@ -12,5 +12,5 @@ exit_status = 1
 [[expected.diagnostics]]
 severity = "error"
 code = "E_INVALID_CONVERSION_METADATA"
-message_contains = ["prosiform.default.imports[0]", "a non-empty list of such strings"]
+message_contains = ["prosiform.default.use[0]", "a non-empty list of non-empty one-line selectors"]
 location = {file = "entry.md", line = 5, column = 9}

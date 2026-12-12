@@ -1,9 +1,8 @@
 ---
 prosiform:
   default:
-    imports:
-      - from: absent.yaml
-        presets: [strict]
+    use:
+      - absent.yaml: [strict]
 ---
 # Review Subject
 

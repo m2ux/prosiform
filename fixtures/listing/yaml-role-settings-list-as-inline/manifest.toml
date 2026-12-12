@@ -1,0 +1,12 @@
+description = "The listing uses local Markdown names and describes the choices and stubs contributed by YAML."
+
+clauses = ["Preset listing — Declared roles and order", "Preset imports — Imports flatten into the receiving preset"]
+
+[invocation]
+cwd = "source"
+arguments = ["--presets", "entry.md"]
+
+[expected]
+exit_status = 0
+stdout_json = '{"groups":[{"name":"phase","alternatives":[{"name":"Review","choice":"Review the material."}]}],"presets":["Check"],"stubs":[{"name":"recorded","stub":"Reads the recorded service."}]}'
+diagnostics = []

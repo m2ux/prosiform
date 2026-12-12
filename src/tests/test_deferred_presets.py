@@ -113,3 +113,120 @@ def test_the_published_deferred_command_matches_immediate_selected_content(
     assert default.status == 0, default.stderr
     assert payloads(default.bundle) == ("Live payload.", "Draft payload.")
     assert (payloads(default.bundle) != payloads(activated.bundle)) is selected
+
+
+@pytest.mark.parametrize("stub", [True, False], ids=["stub", "padded-choice"])
+def test_plain_deferral_resolves_only_roles_that_change_carriage(
+    tmp_path: Path, stub: bool
+) -> None:
+    written(tmp_path, "guide.md", DECLARED + "# Guide\n\n[¬ Later](worker.md).\n")
+    local = "Recorded" if stub else "' Recorded '"
+    worker = f"---\nprosiform:\n  {local}:\n    use: [{{role.yaml: [example]}}]\n"
+    body = "---\n# Worker\n\nRead the service.\n"
+    written(
+        tmp_path,
+        "worker.md",
+        worker + "  other: {use: [{absent.yaml: [other]}]}\n" + body,
+    )
+    role = "stub: Reads recorded data." if stub else "choice: Review the data."
+    written(tmp_path, "role.yaml", f"example: {{{role}}}\n")
+    run = invoke("-o", "out", '[Plan](guide.md "recorded")', cwd=tmp_path)
+    assert run.status == 0, run.stderr
+    folder = tmp_path / "out" / "guide.bundles"
+    [link] = re.findall(
+        r"\[Later\]\([^\n]+\)", (folder / "guide.bundle.md").read_text()
+    )
+    assert (' "recorded"' in link) is stub
+    written(tmp_path, "worker.md", worker + body)
+    later = invoke(link, cwd=folder)
+    assert later.status == 0, later.stderr
+    assert "Read the service." in later.bundle
+
+
+@pytest.mark.parametrize("stub", [True, False], ids=["stub", "padded-choice"])
+def test_plain_deferral_leaves_imports_unread_when_the_inline_role_sets_carriage(
+    tmp_path: Path, stub: bool
+) -> None:
+    written(tmp_path, "guide.md", DECLARED + "# Guide\n\n[¬ Later](worker.md).\n")
+    name = "Recorded" if stub else "' Recorded '"
+    role = "stub: Reads recorded data." if stub else "choice: Review the data."
+    written(
+        tmp_path,
+        "worker.md",
+        f"---\nprosiform:\n  {name}:\n    {role}\n"
+        "    use: [{absent.yaml: [example]}]\n"
+        "---\n# Worker\n\nRead the service.\n",
+    )
+    run = invoke('[Plan](guide.md "recorded")', cwd=tmp_path)
+    assert run.status == 0, run.stderr
+    [link] = re.findall(r"\[Later\]\([^\n]+\)", run.bundle)
+    assert (' "recorded"' in link) is stub
+
+
+@pytest.mark.parametrize("present", [False, True], ids=["missing", "present"])
+def test_plain_deferral_keeps_unrelated_yaml_unread_during_choice_discovery(
+    tmp_path: Path, present: bool
+) -> None:
+    written(tmp_path, "guide.md", DECLARED + "# Guide\n\n[¬ Later](worker.md).\n")
+    written(
+        tmp_path,
+        "worker.md",
+        "---\nprosiform:\n"
+        "  alternative:\n"
+        "    choice: Read the alternative.\n"
+        "    subst: {pairs: [{page.md: option.md}]}\n"
+        "  recorded: {use: [{role.yaml: [trial]}]}\n"
+        "  other: {use: [{options.yaml: [other]}]}\n"
+        "---\n# Worker\n\nRead [the page](page.md).\n\n"
+        'Read [more](worker.md#details "alternative").\n\n'
+        "## Details\n\nRead [the page](page.md).\n",
+    )
+    written(tmp_path, "page.md", DECLARED + "# Page\n\nNormal.\n")
+    written(tmp_path, "option.md", DECLARED + "# Option\n\nSubstitute.\n")
+    written(tmp_path, "role.yaml", "trial: {stub: Reads recorded data.}\n")
+    if present:
+        written(tmp_path, "options.yaml", "other: {levels: {judgement: opus}}\n")
+
+    run = invoke("--ledger", "-o", "out", '[Plan](guide.md "recorded")', cwd=tmp_path)
+    assert run.status == 0, run.stderr
+    folder = tmp_path / "out/guide.bundles"
+    [link] = re.findall(
+        r"\[Later\]\([^\n]+\)", (folder / "guide.bundle.md").read_text()
+    )
+    assert ' "recorded"' in link
+    ledger = (folder / "ledger.yaml").read_text()
+    assert "role.yaml" in ledger
+    assert "options.yaml" not in ledger
+
+
+def test_choice_aware_deferral_uses_a_yaml_authored_choice(tmp_path: Path) -> None:
+    written(
+        tmp_path,
+        "guide.md",
+        DECLARED + '# Guide\n\n[¬ Later](worker.md "?phase").\n',
+    )
+    written(
+        tmp_path,
+        "worker.md",
+        "---\nprosiform:\n"
+        "  Review: {use: [{role.yaml: [option]}]}\n"
+        "---\n# Worker\n\nRead [the page](page.md).\n",
+    )
+    written(
+        tmp_path,
+        "role.yaml",
+        "option:\n  choice: {group: Phase, states: Review it.}\n"
+        "  subst: {pairs: [{page.md: review.md}]}\n",
+    )
+    written(tmp_path, "page.md", DECLARED + "# Page\n\nOriginal content.\n")
+    written(tmp_path, "review.md", DECLARED + "# Review\n\nReview content.\n")
+    run = invoke("-o", "out", "guide.md", cwd=tmp_path)
+    assert run.status == 0, run.stderr
+    folder = tmp_path / "out" / "guide.bundles"
+    [link] = re.findall(
+        r"\[Later\]\([^\n]+\)", (folder / "guide.bundle.md").read_text()
+    )
+    assert ' "?phase"' in link
+    later = invoke("--pick", "Review", link, cwd=folder)
+    assert later.status == 0, later.stderr
+    assert "Review content." in later.bundle

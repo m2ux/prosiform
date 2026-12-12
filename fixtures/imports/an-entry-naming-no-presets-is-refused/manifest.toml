@@ -1,4 +1,4 @@
-description = "An entry's presets lists at least one name. An empty list is refused at the entry, and the run publishes nothing."
+description = "A selector list contains at least one name. An empty list is refused at the entry, and the run publishes nothing."
 
 clauses = ["Preset imports — An entry names a file and its presets"]
 
@@ -12,5 +12,5 @@ exit_status = 1
 [[expected.diagnostics]]
 severity = "error"
 code = "E_INVALID_CONVERSION_METADATA"
-message_contains = ["a non-empty list of such strings"]
+message_contains = ["a non-empty list of non-empty one-line selectors"]
 location = {file = "entry.md", line = 5, column = 9}

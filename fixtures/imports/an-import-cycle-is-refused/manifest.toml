@@ -13,4 +13,4 @@ exit_status = 1
 severity = "error"
 code = "E_IMPORT_CYCLE"
 chain = ["cycle-a.yaml first", "cycle-b.yaml second", "cycle-a.yaml first"]
-location = {file = "cycle-a.yaml", line = 4, column = 17}
+location = {file = "cycle-a.yaml", line = 3, column = 22}

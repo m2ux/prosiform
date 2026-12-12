@@ -37,7 +37,7 @@ prosiform:
 | [`brief`](#brief) | A fragment naming a heading of the same document | [Briefs](briefs.md) |
 | [`level`](#level-and-levels) | A capability level's name | [Models](models.md) |
 | [`levels`](#level-and-levels) | Each capability level's model name | [Models](models.md#the-level-map) |
-| [`imports`](#imports) | A list of `from` and `presets` mappings | [Presets](presets.md#shared-settings) |
+| [`use`](#use) | A list of file-to-selector mappings | [Presets](presets.md#shared-settings) |
 
 ## In depth
 
@@ -119,7 +119,7 @@ recorded:
 ### `brief`
 
 - The fragment is `#` and a heading's text or slug, quoted as `"#given"`, since YAML reads a bare `#` as a comment.
-- A [**brief**](../glossary.md#sources) is a section of the document declaring it.
+- A [**brief**](../glossary.md#sources) is a section of the Markdown document whose effective preset carries the fragment.
 - Whether the fragment names a heading its document carries is checked where a dispatch carries the brief ([Briefs](briefs.md#what-is-refused)).
 
 ### `level` and `levels`
@@ -127,13 +127,13 @@ recorded:
 - `level` is the capability [**level**](../glossary.md#sources) the document's work needs, in a word the workflow chooses, as `level: judgement`.
 - `levels` may be empty, and reads as `levels: {retrieval: haiku, judgement: opus}`. Each key, each value and a `level` is a nonempty string holding no line break.
 
-### `imports`
+### `use`
 
-Each entry is a mapping of exactly `from` and `presets`. `from` is a nonempty string on one line, and `presets` a nonempty list of such strings. The list of entries may be empty. [Shared settings](presets.md#shared-settings) shows exact names and wildcard selectors.
+Each entry maps a settings file to a nonempty list of selectors. The file and each selector are nonempty strings on one line. The list of entries may be empty. [Shared settings](presets.md#shared-settings) covers how YAML presets compose into Markdown.
 
 ## What is refused
 
-Each row is refused where the field is declared, whether or not a link selects its preset.
+Field shape is checked at its declaration. Restrictions on a receiving Markdown preset apply to its effective fields.
 
 | Situation | Code | What to change |
 | --- | --- | --- |
@@ -143,20 +143,20 @@ Each row is refused where the field is declared, whether or not a link selects i
 | `prosiform` is null, a scalar or a list, or holds a key that is no string | `E_INVALID_CONVERSION_METADATA` | Write a mapping of preset names. |
 | A key of `prosiform` holds a value that is no mapping | `E_INVALID_CONVERSION_METADATA` | Write the field inside a preset. |
 | A preset holds a field outside the eight, a budget or a caller's option among them | `E_INVALID_CONVERSION_METADATA` | Remove it. Budgets and options go on the command line. |
-| An `imports` value is not a list of mappings of a string `from` and a nonempty `presets` list of strings | `E_INVALID_CONVERSION_METADATA` | Write a list of import entries. |
+| `use` has the wrong shape | `E_INVALID_CONVERSION_METADATA` | Write a list with one settings file and a nonempty selector list per entry. |
 | A settings file's root or a named preset is not a mapping | `E_INVALID_CONVERSION_METADATA` | Write one mapping of preset names to settings mappings. |
 | `root` is declared, under `prosiform` or within a preset | `E_INVALID_CONVERSION_METADATA` | Remove it. |
 | A preset's trimmed name begins with `?` | `E_INVALID_CONVERSION_METADATA` | Rename it. |
 | `group` is no mapping of one pair, its name is malformed, or its depth is no integer from `1` to `6` | `E_INVALID_CONVERSION_METADATA` | Write one pair, as `{modes: 1}`. |
 | `subst` is a list or no mapping, lacks `pairs`, holds an unknown key or an unknown `scope` | `E_INVALID_CONVERSION_METADATA` | Write `{pairs: [...]}` and a valid `scope`. |
 | A `subst` pair is no single entry, or a side is empty, no string, carries a scheme or an authority, or ends in a path separator | `E_INVALID_CONVERSION_METADATA` | Write each pair as `{rules.md: stub.md}`. |
-| `default` states `scope: run`, or a stub's `subst` states `scope: document` or none | `E_INVALID_CONVERSION_METADATA` | State `scope: run` in a stub and in no `default`. |
+| `default` has run substitution scope, or a stub's effective substitution settings lack explicit run scope | `E_INVALID_CONVERSION_METADATA` | Give the stub run scope. Put run scope in a named preset. |
 | One preset maps one key twice, maps a key to itself, maps to no Markdown document, or keys a fragment alone | `E_INVALID_USAGE` | Key a document or section once, to a Markdown substitute. |
 | `choice` is empty, holds a line break, or is a mapping without exactly the strings `group` and `states` | `E_INVALID_CONVERSION_METADATA` | Write one line, or `{group: ..., states: ...}`. |
 | A choice group name is blank or holds a reserved character | `E_INVALID_CONVERSION_METADATA` | Rename it. |
 | An alternative's name is blank, holds a comma, or repeats another's in its document once trimmed and case-folded, even across choice groups | `E_INVALID_CONVERSION_METADATA` | Give each a distinct name with no comma. |
 | `stub` is no string, is empty or holds a line break | `E_INVALID_CONVERSION_METADATA` | Write one line. |
-| `choice` or `stub` stands in `default`, or both stand in one preset | `E_INVALID_CONVERSION_METADATA` | Write each in a named preset of its own. |
+| The effective `default` has a choice or stub, or one declaration states both | `E_INVALID_CONVERSION_METADATA` | Give each role a named preset of its own. |
 | `brief` is no string, holds a line break, is `#` alone, or names a document, as `other.md#given` | `E_INVALID_CONVERSION_METADATA` | Write `#` and a heading of the same document. |
 | `level` is no such string, or `levels` is no mapping of such strings | `E_INVALID_CONVERSION_METADATA` | Write one word, and a mapping of words to model names. |
 | The block's collections nest past the `nesting` budget | `E_RESOURCE_LIMIT` | Flatten the block, or raise the budget. |

@@ -1,4 +1,4 @@
-description = "An import entry is a mapping of exactly from and presets. An entry holding path and preset is refused at the entry, and the run publishes nothing."
+description = "An import entry maps one file to its selectors. An entry holding path and preset is refused at the entry, and the run publishes nothing."
 
 clauses = ["Preset imports — An entry names a file and its presets"]
 
@@ -12,5 +12,5 @@ exit_status = 1
 [[expected.diagnostics]]
 severity = "error"
 code = "E_INVALID_CONVERSION_METADATA"
-message_contains = ["must be a mapping holding exactly from"]
+message_contains = ["must be a mapping of one file"]
 location = {file = "entry.md", line = 5, column = 9}

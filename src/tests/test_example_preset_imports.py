@@ -4,9 +4,9 @@ Each case runs the installed `pf` command as a process over a copy of
 `example/preset-imports/`, with the command lines its README gives. The
 imported run and the inline run write the same complete set of bundles, byte
 for byte. The imported run's ledger holds to the published schema and
-records each settings file and the origins the README names. The listing
-is empty for the worker's implicit default. An unmatched selector or a
-target declaring a role is refused before publication.
+records the settings sources, origins and lifted brief. The listing is
+empty for the worker's implicit default. Unmatched selectors, malformed
+values and conflicting contributions are refused before publication.
 """
 
 import hashlib
@@ -109,7 +109,11 @@ def test_the_bundles_read_as_the_readme_states(tmp_path: Path) -> None:
     _root, imported, _inline = runs(tmp_path)
     entry = imported["entry.bundle.md"].decode()
     worker = imported["worker.bundle.md"].decode()
-    assert "[⇉ Review the Change](worker.bundle.md) on opus" in entry
+    assert "[Review the Change](#review-the-change)" in entry
+    assert (
+        "## Review the Change\n\nGive the reviewer the proposed change.\n\n"
+        "[⇉ Review the Change](worker.bundle.md) on opus"
+    ) in entry
     assert "[review rules](#strict-review-rules)" in worker
     assert "# Strict Review Rules" in worker
     assert "# Shared Settings" not in entry + worker
@@ -146,6 +150,7 @@ def test_the_imported_ledger_traces_each_setting_to_its_declaration(
     entry, worker = ledger["bundles"]
     for bundle in (entry, worker):
         assert bundle["sha256"] == sha256(imported[bundle["file"]])
+    assert entry["briefs"] == [{"target": "worker.md", "section": "given"}]
     assert "substitutions" not in entry
     assert worker["substitutions"] == [
         {
@@ -174,10 +179,10 @@ def test_the_listing_of_an_importing_default_has_no_selectable_presets(
     assert files(root) == before
 
 
-def refused(root: Path) -> dict[str, Any]:
+def refused(root: Path, status: int = 1) -> dict[str, Any]:
     """The one diagnostic a run of the copy refuses with, nothing published."""
     result = pf(root, "-o", "out", ENTRY)
-    assert result.returncode == 1, result.stderr.decode()
+    assert result.returncode == status, result.stderr.decode()
     assert files(root / "out") == {}
     [diagnostic] = diagnostics(result)
     return diagnostic
@@ -210,13 +215,29 @@ def test_verification_reports_an_edited_nested_yaml_source(tmp_path: Path) -> No
     )
 
 
-def test_an_import_of_a_preset_stating_a_role_is_refused(tmp_path: Path) -> None:
+def test_an_import_of_a_malformed_level_is_refused(tmp_path: Path) -> None:
     root = example_copy(tmp_path)
     policy = root / "policy.yaml"
     policy.write_text(
-        policy.read_text().replace("strict:\n", "strict:\n  level: judgement\n", 1)
+        policy.read_text().replace("strict:\n", "strict:\n  level: [judgement]\n", 1)
     )
     diagnostic = refused(root)
     assert diagnostic["code"] == "E_INVALID_CONVERSION_METADATA"
     assert "strict.level" in diagnostic["message"]
-    assert diagnostic["location"]["file"] == "settings.yaml"
+    assert diagnostic["location"]["file"] == "policy.yaml"
+    assert "settings.yaml" in {one["file"] for one in diagnostic["related"]}
+
+
+def test_two_levels_in_the_worker_preset_report_both_declarations(
+    tmp_path: Path,
+) -> None:
+    root = example_copy(tmp_path)
+    policy = root / "policy.yaml"
+    policy.write_text(
+        policy.read_text().replace("strict:\n", "strict:\n  level: drafting\n", 1)
+    )
+    diagnostic = refused(root, status=2)
+    assert diagnostic["code"] == "E_INVALID_USAGE"
+    assert diagnostic["location"]["file"] == "policy.yaml"
+    [other] = diagnostic["related"]
+    assert other["file"] == "worker.md"

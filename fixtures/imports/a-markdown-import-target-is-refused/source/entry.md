@@ -1,7 +1,7 @@
 ---
 prosiform:
   default:
-    imports:
-      - {from: "settings.md", presets: ["strict"]}
+    use:
+      - {"settings.md": ["strict"]}
 ---
 # Review

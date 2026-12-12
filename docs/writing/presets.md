@@ -159,9 +159,8 @@ An [**import**](../glossary.md#sources) names settings in a reusable YAML file. 
 prosiform:
   default:
     level: judgement
-    imports:
-      - from: settings.yaml
-        presets: ['review-*']
+    use:
+      - settings.yaml: ['review-*']
 ---
 ```
 
@@ -169,35 +168,36 @@ The matched preset in `settings.yaml` declares its own import.
 
 ```yaml
 review-policy:
-  imports:
-    - from: policy.yaml
-      presets: [strict]
+  use:
+    - policy.yaml: [strict]
 ```
 
-Follow both imports to find the worker's substitution pair.
+Follow both imports to find the worker's brief and substitution pair.
 
 ```mermaid
 flowchart LR
   Worker["Worker preset"] -- "matches review-*" --> Settings["Shared policy preset"]
-  Settings -- "selects strict" --> Policy["Strict substitution pair"]
+  Settings -- "selects strict" --> Policy["Brief and substitution pair"]
 ```
 
-*Figure 2. The worker selects a preset in `settings.yaml` and takes its pair from `policy.yaml`.*
+*Figure 2. The worker takes the brief and substitution pair from a nested import.*
 
 - **Name a file and its selectors.**
-  Each entry names one local `.yaml` settings file under `from` and lists its selectors under `presets`. A settings file names its presets in its top-level keys. `default` belongs to documents, and `*` belongs to selectors.
+  Under `use`, each entry maps one local `.yaml` settings file to its selectors. A settings file names its presets in its top-level keys. `default` belongs to documents, and `*` belongs to selectors.
 - **Quote wildcard selectors.**
   Each selector matches a complete name after trimming and ignoring case. In a quoted pattern, `*` matches zero or more characters, and other punctuation is literal. For example, `'*'` matches every name in the file.
 - **Keep matches distinct.**
   The run follows selector order and expands each match in YAML declaration order. Use one entry per file and let each selected declaration match one selector in that entry.
 - **Reuse settings.**
-  A settings preset can hold `levels`, `subst.pairs` and further imports. The receiving preset owns the substitution scope and its roles. Its levels map dispatches only when the entry puts it in force.
+  A YAML preset can hold any preset field and can declare further imports. The receiving Markdown preset keeps its name. Its roles apply to that document, so a brief fragment names a heading in the Markdown.
 - **Keep paths relative.**
   An import path resolves from the file declaring it. A substitution key resolves from its settings file and the substitute from the key's directory.
 - **Combine settings before selection.**
-  The receiving preset holds its own settings and those reached through imports. Equal values combine with all their origins. Two different values for the same capability level or substitution key are refused.
+  The receiving preset holds its own fields and those reached through imports. Equal values retain their declaration locations. Prosiform reports conflicts before applying the receiving preset's rules.
+- **Apply substitution scope.**
+  An omitted scope leaves the setting open to a contribution. `document` applies when the effective preset has no explicit scope. A stub with substitution pairs requires explicit `run`.
 - **Inspect what was read.**
-  The [ledger](../running/ledger.md#what-the-ledger-records) records settings files and the import chains that supplied effective values.
+  The [ledger](../running/ledger.md#what-the-ledger-records) records the settings files that were read. It traces imported model mappings and substitution pairs to their declarations.
 - **Bound import work.**
   Builds and listings use the [`import-steps` budget](../../invocation.md#budgets) for selection and imported values.
 
@@ -225,7 +225,7 @@ A later run bundles a [**deferral**](../glossary.md#references) from the link as
 
 - The names of this run's entry title follow the tags the author wrote.
 - A name the title already states is not repeated.
-- A name matching a preset of the deferred target other than a stub is not carried.
+- A name matching a preset of the deferred target other than a stub is not carried. Imports are resolved when they can change which names the title carries.
 - A pick token the author wrote stays, and one of this run's entry title is not carried.
 - The `subst` pairs this run's entry put in force are not carried ([Substitution](substitution.md#scope)).
 
@@ -257,11 +257,11 @@ The last row is a warning: the run publishes.
 | An import path lacks the `.yaml` suffix | `E_INVALID_CONVERSION_METADATA` | Use a local YAML settings file. |
 | A selector matches two declarations of one normalized name | `E_INVALID_CONVERSION_METADATA` | Give the declarations distinct names. |
 | An import names or encounters `default`, or a settings file declares a name containing `*` | `E_INVALID_CONVERSION_METADATA` | Choose a valid YAML preset name and match it with the selector. |
-| An imported preset declares a role or substitution scope | `E_INVALID_CONVERSION_METADATA` | Put the role or scope in the receiving preset. |
+| A receiving `default` acquires a stub, a choice or run substitution scope | `E_INVALID_CONVERSION_METADATA` | Put the role or run scope in a named preset. |
 | A preset's entries name one settings file twice, or selectors within an entry overlap | `E_INVALID_CONVERSION_METADATA` | Use one entry per file and selectors with disjoint matches. |
 | An import names a missing file or a selector matches nothing | `E_TARGET_NOT_FOUND` | Name an existing settings file and select a preset it declares. |
 | A chain of imports returns to a preset already on it | `E_IMPORT_CYCLE` | Break the chain at one of its named imports. |
-| A preset receives incompatible values for one setting | `E_INVALID_USAGE` | Give the setting one value across the preset and its imports. |
+| A preset receives unequal values for one setting, or incompatible roles from separate declarations | `E_INVALID_USAGE` | Check the two declaration locations. Make the values agree or give each role its own preset. |
 | Import work crosses its budget | `E_RESOURCE_LIMIT` | Narrow the matches, simplify the imports, or raise the `import-steps` budget. |
 | No reference selects a named preset | `W_PRESET_UNUSED` | Select it in a link's title, or remove it. |
 
@@ -292,7 +292,7 @@ The design's [Presets](../design.md#presets) section states these rules. These f
 [a-run-naming-no-stub-raises-no-warning-for-it](../../fixtures/inclusion/a-run-naming-no-stub-raises-no-warning-for-it),
 and [a-deferred-target-keeps-its-preset](../../fixtures/inclusion/a-deferred-target-keeps-its-preset).
 
-The design's [Preset imports](../design.md#preset-imports) section governs shared settings. See [the inline control](../../fixtures/imports/an-imported-preset-bundles-as-its-inline-control), [one entry importing two presets](../../fixtures/imports/one-entry-imports-every-preset-it-lists), [nested wildcard imports](../../fixtures/imports/a-wildcard-import-expands-in-declaration-order), [the import cycle](../../fixtures/imports/an-import-cycle-is-refused) and [conflicting imports](../../fixtures/imports/conflicting-imported-values-are-refused).
+The design's [Preset imports](../design.md#preset-imports) section governs shared settings. See [roles in YAML](../../fixtures/imports/yaml-role-settings-compose-as-inline), [substitution scope in YAML](../../fixtures/imports/a-yaml-preset-contributes-its-substitution-scope), [deferred stub selection](../../fixtures/deferral/a-plain-deferral-carries-a-yaml-authored-stub), [nested wildcard imports](../../fixtures/imports/a-wildcard-import-expands-in-declaration-order), [the import cycle](../../fixtures/imports/an-import-cycle-is-refused) and [conflicting imports](../../fixtures/imports/conflicting-imported-values-are-refused).
 
 ## Next
 

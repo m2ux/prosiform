@@ -801,6 +801,7 @@ def _run_choices(root: Path, run: StatedRun) -> Resolution:
         limits,
         mode,
         Reads(),
+        raw=opened.source.conversion,
     )
     resolution = local_choices(
         reference.path,

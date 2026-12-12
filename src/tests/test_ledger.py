@@ -23,6 +23,7 @@ from ruamel.yaml.comments import CommentedMap, CommentedSeq
 from ruamel.yaml.scalarstring import DoubleQuotedScalarString
 
 from prosiform import cli
+from prosiform import imports as resolution
 from prosiform.ledger import (
     Invocation,
     Undeclared,
@@ -650,11 +651,11 @@ def test_a_pair_two_references_use_is_one_row_and_an_unheld_pair_is_refused(
 
 
 IMPORTED = {
-    "entry.md": "---\nprosiform:\n  default:\n    imports:\n"
-    "      - {from: settings.yaml, presets: [models]}\n---\n"
+    "entry.md": "---\nprosiform:\n  default:\n    use:\n"
+    "      - {settings.yaml: [models]}\n---\n"
     "# Run Review\n\nRun [⇉ Review Subject](worker.md).\n",
-    "worker.md": "---\nprosiform:\n  default:\n    level: judgement\n    imports:\n"
-    "      - {from: settings.yaml, presets: [strict]}\n---\n"
+    "worker.md": "---\nprosiform:\n  default:\n    level: judgement\n    use:\n"
+    "      - {settings.yaml: [strict]}\n---\n"
     "# Review Subject\n\nReview the [subject](subject.md) under the "
     "[rules](rules.md).\n",
     "settings.yaml": "models:\n  levels: {judgement: gpt-6.1-sol}\n"
@@ -969,6 +970,96 @@ def test_a_target_read_for_its_presets_alone_is_a_metadata_source(
     assert ledger["sources"][-1]["path"] == "settings.yaml"
 
 
+def deferred_roles(root: Path) -> Path:
+    """A later entry discovers an authored pick through a withheld page."""
+    return written(
+        root,
+        {
+            "entry.md": (
+                "---\nprosiform: {}\n---\n# Entry\n\n"
+                '[¬ Later](worker.md#start "?phase").\n'
+            ),
+            "worker.md": (
+                "---\nprosiform:\n"
+                "  Review: {use: [{role.yaml: [review]}]}\n"
+                "  Audit: {use: [{role.yaml: [audit]}]}\n"
+                "---\n# Worker\n\n## Start\n\n"
+                "Read [the page](page.md), [phase](phase.md) and [detail](detail.md).\n"
+                "\n## Notes\n\nNotes.\n"
+            ),
+            "page.md": (
+                "---\nprosiform:\n"
+                "  default:\n"
+                "    use: [{discovery.yaml: [participates]}]\n"
+                '---\n# Page\n\nFollow [the notes](worker.md#notes "Audit").\n'
+            ),
+            "role.yaml": (
+                "review:\n  choice: {group: Phase, states: Review it.}\n"
+                "  subst: {pairs: [{phase.md: picked.md}]}\n"
+                "audit:\n  choice: {group: Detail, states: Audit it.}\n"
+                "  subst: {pairs: [{detail.md: picked.md}]}\n"
+            ),
+            "discovery.yaml": "participates: {}\n",
+            "phase.md": "---\nprosiform: {}\n---\n# Phase\n",
+            "detail.md": "---\nprosiform: {}\n---\n# Detail\n",
+            "picked.md": "---\nprosiform: {}\n---\n# Picked\n",
+        },
+    )
+
+
+def test_discovery_only_yaml_is_captured_once_and_verified(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = deferred_roles(tmp_path)
+    read = resolution.read
+    reached = []
+
+    def counting(*args: Any, **kwargs: Any) -> resolution.Target:
+        target = read(*args, **kwargs)
+        reached.append(target.capture.walk)
+        return target
+
+    monkeypatch.setattr(resolution, "read", counting)
+    status, _, errors = invoked(root, "-o", "out", "--ledger", "entry.md")
+    assert status == 0, errors
+    assert reached == ["role.yaml", "discovery.yaml"]
+    ledger = YAML(typ="safe").load((root / "out/entry.bundles/ledger.yaml").read_text())
+    uses = {row["path"]: row["use"] for row in ledger["sources"]}
+    assert uses["role.yaml"] == uses["discovery.yaml"] == "metadata"
+    assert "page.md" not in uses
+    status, _, errors = invoked(root, "--verify", "out/entry.bundles")
+    assert status == 0, errors
+
+
+def test_yaml_mutation_at_the_discovery_handoff_preserves_published_bundles(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = deferred_roles(tmp_path)
+    command = ("-d", "json", "-o", "out", "--ledger", "entry.md")
+    status, _, errors = invoked(root, *command)
+    assert status == 0, errors
+    folder = root / "out/entry.bundles"
+    existing = published_in(folder)
+    traverse = cli.traverse
+
+    def editing(*args: Any, **kwargs: Any) -> Any:
+        if kwargs.get("captured_entry") is not None:
+            role = root / "role.yaml"
+            role.write_text(role.read_text().replace("Review it.", "Inspect it."))
+        return traverse(*args, **kwargs)
+
+    monkeypatch.setattr(cli, "traverse", editing)
+    status, _, errors = invoked(root, *command)
+    assert status == 1, errors
+    diagnostic = json.loads(errors)
+    assert (diagnostic["code"], diagnostic["source"]) == (
+        "E_SOURCE_CHANGED",
+        "role.yaml",
+    )
+    assert diagnostic["chain"][-1] == "role.yaml"
+    assert published_in(folder) == existing
+
+
 def test_an_equal_local_and_imported_pair_is_one_row_ordered_by_path(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1001,12 +1092,11 @@ def test_a_declaration_reached_along_two_chains_is_one_ledger_origin(
     files = {
         **IMPORTED,
         "worker.md": IMPORTED["worker.md"].replace(
-            "      - {from: settings.yaml, presets: [strict]}\n",
-            "      - {from: left.yaml, presets: [left]}\n"
-            "      - {from: right.yaml, presets: [right]}\n",
+            "      - {settings.yaml: [strict]}\n",
+            "      - {left.yaml: [left]}\n      - {right.yaml: [right]}\n",
         ),
-        "left.yaml": "left:\n  imports: [{from: settings.yaml, presets: [strict]}]\n",
-        "right.yaml": "right:\n  imports: [{from: settings.yaml, presets: [strict]}]\n",
+        "left.yaml": "left:\n  use: [{settings.yaml: [strict]}]\n",
+        "right.yaml": "right:\n  use: [{settings.yaml: [strict]}]\n",
     }
     ledger = imported_ledger(tmp_path, monkeypatch, files)
     _entry, worker = ledger["bundles"]
@@ -1029,8 +1119,8 @@ def test_two_selected_receivers_importing_one_declaration_join_their_importers(
             "(worker.md)", '(worker.md "tight, loose")'
         ),
         "worker.md": "---\nprosiform:\n  default:\n    level: judgement\n"
-        "  tight:\n    imports: [{from: settings.yaml, presets: [strict]}]\n"
-        "  loose:\n    imports: [{from: settings.yaml, presets: [strict]}]\n---\n"
+        "  tight:\n    use: [{settings.yaml: [strict]}]\n"
+        "  loose:\n    use: [{settings.yaml: [strict]}]\n---\n"
         "# Review Subject\n\nReview under the [rules](rules.md).\n",
     }
     ledger = imported_ledger(tmp_path, monkeypatch, files)
@@ -1049,9 +1139,8 @@ def test_two_imports_stating_one_value_are_one_row_with_both_origins(
     files = {
         **IMPORTED,
         "worker.md": IMPORTED["worker.md"].replace(
-            "      - {from: settings.yaml, presets: [strict]}\n",
-            "      - {from: settings.yaml, presets: [strict]}\n"
-            "      - {from: other.yaml, presets: [strict]}\n",
+            "      - {settings.yaml: [strict]}\n",
+            "      - {settings.yaml: [strict]}\n      - {other.yaml: [strict]}\n",
         ),
         "other.yaml": "strict:\n  subst: {pairs: [{./rules.md: ./strict-rules.md}]}\n",
     }

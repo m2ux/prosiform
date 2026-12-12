@@ -67,8 +67,8 @@ def test_a_listing_refuses_an_import_as_a_run_does(tmp_path: Path) -> None:
     written(
         tmp_path,
         "worker.md",
-        "---\nprosiform:\n  default:\n    imports:\n"
-        "      - {from: absent.yaml, presets: [strict]}\n---\n# Worker\n",
+        "---\nprosiform:\n  default:\n    use:\n"
+        "      - {absent.yaml: [strict]}\n---\n# Worker\n",
     )
     run = invoke("-d", "json", "--presets", "worker.md", cwd=tmp_path)
     assert run.status == 1
@@ -76,3 +76,53 @@ def test_a_listing_refuses_an_import_as_a_run_does(tmp_path: Path) -> None:
     [refusal] = run.diagnostics()
     assert refusal["code"] == "E_TARGET_NOT_FOUND"
     assert refusal["location"] == {"file": "worker.md", "line": 5, "column": 9}
+
+
+def test_listing_uses_effective_roles_and_counts_distinct_yaml_bytes(
+    tmp_path: Path,
+) -> None:
+    written(
+        tmp_path,
+        "worker.md",
+        "---\nprosiform:\n"
+        "  Review: {use: [{settings.yaml: [option]}]}\n"
+        "  Recorded: {use: [{settings.yaml: [trial]}]}\n"
+        "  Check: {use: [{local.yaml: [ordinary]}]}\n"
+        "---\n# Worker\n",
+    )
+    settings = (
+        "option: {choice: {group: Phase, states: Review it.}}\n"
+        "trial: {stub: Reads recorded data.}\n"
+    )
+    local = "ordinary: {}\n"
+    written(tmp_path, "settings.yaml", settings)
+    written(tmp_path, "local.yaml", local)
+    size = len((settings + local).encode("utf-8"))
+    listed = invoke(
+        "--presets", "worker.md", "--budget", f"input-bytes={size}", cwd=tmp_path
+    )
+    assert listed.status == 0, listed.stderr
+    assert json.loads(listed.stdout) == {
+        "groups": [
+            {
+                "name": "phase",
+                "alternatives": [{"name": "Review", "choice": "Review it."}],
+            }
+        ],
+        "presets": ["Check"],
+        "stubs": [{"name": "Recorded", "stub": "Reads recorded data."}],
+    }
+    crossed = invoke(
+        "-d",
+        "json",
+        "--presets",
+        "worker.md",
+        "--budget",
+        f"input-bytes={size - 1}",
+        cwd=tmp_path,
+    )
+    assert crossed.status == 1
+    assert crossed.stdout == ""
+    [diagnostic] = crossed.diagnostics()
+    assert diagnostic["code"] == "E_RESOURCE_LIMIT"
+    assert diagnostic["source"] == "local.yaml"

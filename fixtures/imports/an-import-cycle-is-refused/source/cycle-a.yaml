@@ -1,4 +1,3 @@
 first:
-  imports:
-    - from: cycle-b.yaml
-      presets: [second]
+  use:
+    - cycle-b.yaml: [second]

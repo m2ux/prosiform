@@ -91,7 +91,7 @@ Run as `pf '[Guide](guide.md "trial")'`, it publishes both of its stages on one 
 
 *From [an-entry-title-tag-selecting-levels-changes-the-models](../../fixtures/dispatch/an-entry-title-tag-selecting-levels-changes-the-models).*
 
-- The level map is the `levels` the presets the run's entry puts in force state. A `levels` any other document declares is not read.
+- The run builds its level map from the entry's effective `levels`. The entry can declare the mappings inline or reach them through [`use`](presets.md#shared-settings). A downstream document's `levels` do not change the run's map.
 - Every dispatch of the run resolves against it, in every bundle, [**dispatched bundles**](../glossary.md#references) among them, as a [**stub**](../glossary.md#sources) is selected for the whole run ([Substitution](substitution.md#stubs)).
 - A selected named preset's map layers over the map of `default`, one capability level at a time ([Presets](presets.md#layering)).
 - Two presets the entry selects that map one capability level to different models fail the run, and the diagnostic names both.

@@ -1,7 +1,7 @@
 ---
 prosiform:
   default:
-    imports:
-      - {from: settings.yaml, presets: [strict, "strict\nmodels"]}
+    use:
+      - {settings.yaml: [strict, "strict\nmodels"]}
 ---
 # Review

@@ -1,0 +1,12 @@
+description = "A receiving preset composes the settings of a wildcard match and an inline declaration."
+
+clauses = ["Preset imports — Imports flatten into the receiving preset"]
+
+[invocation]
+cwd = "source"
+arguments = ["--pick", "Review", "entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry-Review.bundle.md"]
+diagnostics = []

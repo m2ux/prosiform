@@ -1,7 +1,7 @@
 ---
 prosiform:
   default:
-    imports:
-      - {from: "linked.yaml", presets: ["strict"]}
+    use:
+      - {"linked.yaml": ["strict"]}
 ---
 # Review

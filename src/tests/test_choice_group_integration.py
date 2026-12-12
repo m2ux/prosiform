@@ -160,7 +160,9 @@ def test_choice_discovery_retains_known_context_at_a_depth_crossing() -> None:
         frozenset[str](),
         limits,
     )
-    context = cli.choice_context(*context_args, "defer", cli.Reads())
+    context = cli.choice_context(
+        *context_args, "defer", cli.Reads(), raw=opened.source.conversion
+    )
     assert context.references[0] == reference and context.pending is None
     with pytest.raises(cli.ChoiceFailure):
         cli.local_choices(
@@ -171,11 +173,15 @@ def test_choice_discovery_retains_known_context_at_a_depth_crossing() -> None:
             [reference],
             mode="defer",
         )
-    entry = cli.choice_context(*context_args, "entry", cli.Reads())
+    entry = cli.choice_context(
+        *context_args, "entry", cli.Reads(), raw=opened.source.conversion
+    )
     assert entry.references[0] == reference and entry.pending is not None
     assert entry.pending.diagnostic.code == "E_RESOURCE_LIMIT"
     with pytest.raises(Crossed):
-        cli.choice_context(*context_args, "dispatch", cli.Reads())
+        cli.choice_context(
+            *context_args, "dispatch", cli.Reads(), raw=opened.source.conversion
+        )
 
 
 def test_deferred_discovery_preserves_captured_target_integrity(tmp_path: Path) -> None:
@@ -205,6 +211,7 @@ def test_deferred_discovery_preserves_captured_target_integrity(tmp_path: Path) 
             limits,
             "defer",
             cli.Reads(),
+            raw=opened.source.conversion,
         )
     assert caught.value.diagnostic.code == "E_SOURCE_CHANGED"
 
