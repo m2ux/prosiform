@@ -464,9 +464,9 @@ def selecting(selectors: str, body: str = "# Document\n\nBody.\n") -> str:
         ),
         (
             "'strict*'",
-            "strict:\n  stub: Review\n",
+            "strict:\n  stub: [Review]\n",
             INVALID_CONVERSION_METADATA,
-            [("settings.yaml", 2)],
+            [("entry.md", 4)],
         ),
     ],
 )
@@ -480,7 +480,8 @@ def test_a_wildcard_refusal_locates_the_selection_and_related_declarations(
     sources(tmp_path, {"entry.md": selecting(selectors), "settings.yaml": settings})
     for options in ((), ("--presets",)):
         diagnostic = refusal(run(tmp_path, *options, "entry.md"), 1, code)
-        assert at(diagnostic)[:2] == ("entry.md", 4)
+        where = ("settings.yaml", 2) if "[Review]" in settings else ("entry.md", 4)
+        assert at(diagnostic)[:2] == where
         related_locations = diagnostic.get("related", [])
         assert [(one["file"], one["line"]) for one in related_locations] == related
         if selectors == "'strict*', STRICT":
@@ -995,6 +996,53 @@ def test_a_stub_receiving_imported_pairs_without_run_scope_is_refused(
     assert at(diagnostic)[0] == "entry.md"
 
 
+def test_imported_stub_origin_is_reported_with_local_pairs_needing_scope(
+    tmp_path: Path,
+) -> None:
+    scoped(
+        tmp_path,
+        "  recorded:\n    subst: {pairs: [{rules.md: strict-rules.md}]}\n"
+        "    imports: [{from: settings.yaml, presets: [trial]}]\n",
+    )
+    written(tmp_path, "settings.yaml", "trial: {stub: Reviews the recorded rules.}\n")
+    diagnostic = refusal(run(tmp_path, "entry.md"), 1, INVALID_CONVERSION_METADATA)
+    assert at(diagnostic)[0] == "entry.md"
+    [origin] = diagnostic["related"]
+    assert origin["file"] == "settings.yaml"
+
+
+@pytest.mark.parametrize("request_scope", [False, True])
+@pytest.mark.parametrize("own_mapping", [False, True])
+def test_imported_stub_and_scope_compose_and_empty_pairs_alone_are_neutral(
+    tmp_path: Path,
+    request_scope: bool,
+    own_mapping: bool,
+) -> None:
+    named = "stub, 'scope-*'" if request_scope else "stub, neutral"
+    worker = document(
+        f"  recorded:\n    imports: [{{from: settings.yaml, presets: [{named}]}}]\n",
+    )
+    stub = "  subst: {pairs: []}\n" if own_mapping else ""
+    sources(
+        tmp_path,
+        {
+            "entry.md": worker,
+            "settings.yaml": (
+                f"stub:\n  stub: Reviews the recorded service.\n{stub}"
+                "scope-run: {subst: {scope: run, pairs: []}}\n"
+                "neutral: {subst: {pairs: []}}\n"
+            ),
+        },
+    )
+    result = run(tmp_path, '[Review](entry.md "recorded")')
+    if own_mapping and not request_scope:
+        diagnostic = refusal(result, 1, INVALID_CONVERSION_METADATA)
+        assert at(diagnostic)[:2] == ("entry.md", 3)
+        assert diagnostic["related"][0]["file"] == "settings.yaml"
+    else:
+        assert result.status == 0, result.stderr
+
+
 @pytest.mark.parametrize(
     ("settings", "code", "status"),
     [(FIXTURE, INVALID_USAGE, 2), (RECORDED, STUB_OFF_ENTRY, 1)],
@@ -1024,12 +1072,11 @@ def test_imported_levels_on_a_dispatched_target_publish_no_model(
                 "# Entry\n\nRun [⇉ the worker](worker.md).\n",
             ),
             "worker.md": document(
-                "  default:\n    level: judgement\n"
-                "    imports: [{from: settings.yaml, presets: [models]}]\n",
+                "  default:\n    imports: [{from: settings.yaml, presets: [models]}]\n",
                 "# Worker\n\nBody.\n",
             ),
             "settings.yaml": yaml_settings(
-                "  models:\n    levels: {judgement: haiku}\n"
+                "  models:\n    level: judgement\n    levels: {judgement: haiku}\n"
             ),
         },
     )
@@ -1053,13 +1100,14 @@ def test_a_composed_copy_and_a_brief_route_by_their_own_imports(
                 "# Part\n\n## Checks\n\nRead [the rules](rules.md).\n",
             ),
             "worker.md": document(
-                "  briefed:\n    brief: '#given'\n"
-                "    imports: [{from: settings.yaml, presets: [strict]}]\n",
-                "# Worker\n\n## Given\n\nRead [the rules](rules.md).\n\n"
+                "  briefed:\n"
+                "    imports: [{from: settings.yaml, presets: [strict, given]}]\n",
+                "# Worker\n\n## Given\n\nBrief text. Read [the rules](rules.md).\n\n"
                 "## Work\n\nWork.\n",
             ),
             "settings.yaml": yaml_settings(
                 "  strict:\n    subst: {pairs: [{rules.md: strict-rules.md}]}\n"
+                "  given:\n    brief: '#given'\n"
             ),
             "rules.md": PLAIN + "# Rules\n\nThe ordinary rules.\n",
             "strict-rules.md": PLAIN + "# Strict\n\nThe strict rules.\n",
@@ -1068,6 +1116,7 @@ def test_a_composed_copy_and_a_brief_route_by_their_own_imports(
     one = run(tmp_path, "entry.md")
     assert one.status == 0, one.stderr
     assert "The ordinary rules." not in "".join(one.bundles.values())
+    assert "Brief text." in one.bundle
     assert all(
         "strict-rules.md" in text or "The strict rules." in text
         for text in one.bundles.values()
@@ -1320,6 +1369,230 @@ def test_a_resolver_reads_each_target_once(tmp_path: Path) -> None:
     assert target.capture.walk == "base.yaml"
     again = imports.flatten("entry.md", conversion, (), 0, ())
     assert again == imports.flatten("entry.md", again, (), 0, ())
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "field"),
+    [
+        ("group: {reviews: 1}", "group: {reviews: 2}", "group"),
+        (
+            "choice: {group: Harness, states: Run it.}",
+            "choice: {group: interface, states: Run it.}",
+            "choice",
+        ),
+        ("stub: Read it.", "stub: Write it.", "stub"),
+        ("brief: '#summary'", "brief: '#notes'", "brief"),
+        ("level: writing", "level: review", "level"),
+        (
+            "subst: {scope: document, pairs: []}",
+            "subst: {scope: run, pairs: []}",
+            "subst.scope",
+        ),
+    ],
+)
+def test_two_unequal_scalar_values_refuse_with_both_origins(
+    tmp_path: Path, first: str, second: str, field: str
+) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": document(
+                "  local:\n"
+                "    imports: [{from: wrapper.yaml, presets: [nested]}, "
+                "{from: fields.yaml, presets: ['role-*']}]\n"
+            ),
+            "wrapper.yaml": (
+                "nested:\n  imports: [{from: first.yaml, presets: [base]}]\n"
+            ),
+            "first.yaml": f"base:\n  {first}\n",
+            "fields.yaml": f"role-other:\n  {second}\n",
+        },
+    )
+    for options in ((), ("-c",)):
+        diagnostic = refusal(run(tmp_path, *options, "entry.md"), 2, INVALID_USAGE)
+        assert field in diagnostic["message"]
+        assert at(diagnostic)[:2] == ("fields.yaml", 2)
+        [other] = diagnostic["related"]
+        assert (other["file"], other["line"]) == ("first.yaml", 2)
+
+
+@pytest.mark.parametrize(
+    ("name", "first", "second"),
+    [
+        ("default", "choice: Plan it.", "stub: Review it."),
+        ("named", "stub: Review it.", "subst: {scope: document, pairs: []}"),
+        ("named", "level: review", "level: plan"),
+    ],
+)
+def test_mixed_inline_and_imported_fields_refuse_before_receiver_validation(
+    tmp_path: Path, name: str, first: str, second: str
+) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": document(
+                f"  {name}:\n    {first}\n"
+                "    imports: [{from: settings.yaml, presets: [part]}]\n"
+            ),
+            "settings.yaml": f"part:\n  {second}\n",
+        },
+    )
+    for options in ((), ("-c",)):
+        diagnostic = refusal(run(tmp_path, *options, "entry.md"), 2, INVALID_USAGE)
+        assert at(diagnostic)[:2] == ("entry.md", 4)
+        [other] = diagnostic["related"]
+        assert (other["file"], other["line"]) == ("settings.yaml", 2)
+
+
+@pytest.mark.parametrize(
+    ("fields", "role"),
+    [
+        ("group: {reviews: 0}", "group"),
+        ("choice: [Plan it.]", "choice"),
+        ("stub: {states: Review it.}", "stub"),
+        ("brief: other.md", "brief"),
+        ("level: [review]", "level"),
+        ("levels: {review: []}", "levels"),
+        ("subst: {scope: unchecked, pairs: []}", "subst"),
+        ("choice: Plan it.\n  stub: Review it.", "stub"),
+        ("stub: Review it.\n  subst: {scope: document, pairs: []}", "subst"),
+    ],
+)
+def test_intrinsically_invalid_roles_report_the_yaml_declaration(
+    tmp_path: Path, fields: str, role: str
+) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": selecting("'part*'"),
+            "settings.yaml": f"part:\n  {fields}\n",
+        },
+    )
+    for options in ((), ("-c",)):
+        diagnostic = refusal(
+            run(tmp_path, *options, "entry.md"), 1, INVALID_CONVERSION_METADATA
+        )
+        assert role in diagnostic["message"]
+        assert at(diagnostic)[:2] == ("settings.yaml", 1 + len(fields.splitlines()))
+        assert "entry.md" in {one["file"] for one in diagnostic["related"]}
+
+
+@pytest.mark.parametrize(
+    ("local", "role", "message"),
+    [
+        ("  default:\n", "stub: Review it.", "no stub"),
+        ("  default:\n", "choice: Plan it.", "no alternative"),
+        ("  'Red, Blue':\n", "choice: Plan it.", "without a comma"),
+        (
+            "  Red: {choice: First pick.}\n  ' RED ':\n",
+            "choice: Second pick.",
+            "repeats",
+        ),
+        ("  default:\n", "subst: {scope: run, pairs: []}", "document scope"),
+    ],
+)
+def test_imported_roles_report_receiving_name_restrictions(
+    tmp_path: Path, local: str, role: str, message: str
+) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": document(
+                local + "    imports: [{from: settings.yaml, presets: [part]}]\n"
+            ),
+            "settings.yaml": f"part:\n  {role}\n",
+        },
+    )
+    for options in ((), ("-c",), ("--presets",)):
+        diagnostic = refusal(
+            run(tmp_path, *options, "entry.md"), 1, INVALID_CONVERSION_METADATA
+        )
+        assert message in diagnostic["message"]
+        assert at(diagnostic)[0] == "entry.md"
+        assert "settings.yaml" in {one["file"] for one in diagnostic["related"]}
+
+
+def test_equal_fields_coalesce_with_physical_origins_and_receiving_membership(
+    tmp_path: Path,
+) -> None:
+    fields = (
+        "  group: {reviews: 1}\n"
+        "  choice: {group: ' HARNESS ', states: Plan it.}\n"
+        "  level: review\n"
+        "  brief: '#summary'\n"
+        "  subst: {scope: document, pairs: []}\n"
+    )
+    sources(
+        tmp_path,
+        {
+            "entry.md": document(
+                "  Local:\n"
+                "    imports: [{from: left.yaml, presets: [part]}, "
+                "{from: right.yaml, presets: [part]}, "
+                "{from: same.yaml, presets: [other]}]\n"
+            ),
+            "left.yaml": "part:\n  imports: [{from: same.yaml, presets: [base]}]\n",
+            "right.yaml": "part:\n  imports: [{from: same.yaml, presets: [base]}]\n",
+            "same.yaml": "base:\n"
+            + fields
+            + "other:\n"
+            + fields.replace(" HARNESS ", "harness"),
+        },
+    )
+    imports = Resolver(tmp_path, in_force({}), lambda _document, _preset: None)
+    [preset] = imports.flatten(
+        "entry.md", declared(tmp_path, "entry.md"), (), 0, ()
+    ).presets
+    assert preset.membership is not None
+    assert preset.membership.preset == "Local"
+    assert (preset.choice, preset.choice_group, preset.level, preset.brief) == (
+        "Plan it.",
+        "harness",
+        "review",
+        "#summary",
+    )
+    for _field_name, origins in preset.field_origins:
+        first, second = origins
+        assert (first.preset, second.preset) == ("base", "other")
+        assert first.imports == (
+            ("entry.md", "Local"),
+            ("left.yaml", "part"),
+            ("right.yaml", "part"),
+        )
+        assert second.imports == (("entry.md", "Local"),)
+
+
+@pytest.mark.parametrize("cached", [False, True])
+@pytest.mark.parametrize(
+    ("role", "code"),
+    [
+        ("stub: Read it.", STUB_OFF_ENTRY),
+        ("subst: {scope: run, pairs: []}", INVALID_USAGE),
+    ],
+)
+def test_imported_entry_roles_refuse_explicit_cold_and_cached_off_entry_selection(
+    tmp_path: Path,
+    cached: bool,
+    role: str,
+    code: str,
+) -> None:
+    first = "[Worker](worker.md).\n\n" if cached else ""
+    sources(
+        tmp_path,
+        {
+            "entry.md": PLAIN + f'# Entry\n\n{first}[Check](worker.md "local").\n',
+            "worker.md": document(
+                "  local:\n    imports: [{from: settings.yaml, presets: [part]}]\n"
+            ),
+            "settings.yaml": f"part:\n  {role}\n",
+        },
+    )
+    diagnostic = refusal(
+        run(tmp_path, "entry.md"), 1 if code == STUB_OFF_ENTRY else 2, code
+    )
+    assert at(diagnostic)[0] == "entry.md"
+    [origin] = diagnostic["related"]
+    assert (origin["file"], origin["line"]) == ("settings.yaml", 2)
 
 
 def test_an_import_target_changed_before_publication_refuses_the_run(

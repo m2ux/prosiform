@@ -27,7 +27,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from functools import lru_cache, partial
 from importlib.metadata import version
-from itertools import product
+from itertools import chain, product
 from math import prod
 from pathlib import Path
 from typing import IO, Any, NoReturn, cast
@@ -178,6 +178,7 @@ from prosiform.imports import CODES as IMPORT_CODES
 from prosiform.imports import Crossing as ImportCrossing
 from prosiform.imports import Refused as ImportRefused
 from prosiform.imports import Resolver
+from prosiform.imports import Target as ImportTarget
 from prosiform.ledger import (
     DIGEST_FILE,
     LEDGER_FILE,
@@ -1828,18 +1829,6 @@ def imported_pairs(found: Reference, preset: Preset) -> None:
         raise ImportRefused(failure.diagnostic) from failure
 
 
-def requested_presets(tags: frozenset[str]) -> Callable[[Preset], bool]:
-    """The presets of a selector-bearing reference's target request validation reads.
-
-    They are `default`, each alternative and each preset `tags` names: the
-    reference's title with the run names its later entry carries.
-    """
-    named = tag_names(tags)
-    return lambda preset: (
-        preset.name == DEFAULT or preset.choice is not None or preset.selector in named
-    )
-
-
 def read_document(
     root: Path, found: Reference, limits: Limits, total: int = 0
 ) -> Opened:
@@ -1981,10 +1970,8 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
         substs(importers)
     stated_once(importers, found)
     imports = Resolver(root, limits, imported_pairs)
-    with importing(found):
-        settings = imports.flatten(
-            found.path, settings, (found.path,), None, found.chain
-        )
+    with importing(found), delimiting(found):
+        settings = imports.flatten(found.path, settings, (found.path,), 0, found.chain)
     try:
         text = preset_listing(settings, limits)
     except Crossed as crossed:
@@ -1995,6 +1982,7 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
             remedy=crossed.remedy,
             reference=document,
         ) from crossed
+    recheck(root, {path: target.capture for path, target in imports.targets.items()})
     publish(text, stdout)
 
 
@@ -2404,6 +2392,11 @@ class Reads:
         self._passed: dict[Hashable, Asked] = {}
         self._parses: dict[int, SourceTokens] = {}
         self._probed: dict[tuple[str, str, bool], Probed] = {}
+        self.yaml: dict[str, ImportTarget] = {}
+
+    def yaml_captures(self) -> dict[str, Capture]:
+        """Every YAML capture reached by this invocation, including discovery."""
+        return {path: target.capture for path, target in self.yaml.items()}
 
     def probe(self, root: Path, limits: Limits, found: Reference) -> Probed:
         """`probe`'s answer for `found`, asked once for each path, walk and redirection.
@@ -3623,6 +3616,11 @@ def entry_choice_outcome(
     options = replace(options, required_groups=list(alternatives))
     disclosed = frozenset[str]().union(*alternatives.values())
     flat_count = prod(map(len, alternatives.values()))
+    imported = {
+        option.name
+        for option in prompt.opened.source.conversion.presets
+        if option.imports
+    }
     inert = bool(alternatives) and all(
         not (
             option.membership
@@ -3631,7 +3629,7 @@ def entry_choice_outcome(
             or option.brief
             or option.level
             or option.levels
-            or option.imports
+            or option.name in imported
         )
         for option in conversion.alternatives
         if option.selector in disclosed
@@ -3686,7 +3684,9 @@ def entry_choice_outcome(
                 trial_bundles=trial_bundles,
             )
             bundles = (first, *built.values())
-            selected_sources = captured_once(one.captured for one in bundles)
+            selected_sources = captured_once(
+                chain((reads.yaml_captures(),), (one.captured for one in bundles))
+            )
             captures = captured_once(iter((captures, selected_sources)))
             folder = run_folder(output, first.selection)
             hold_output_sources(root, selected_sources, folder)
@@ -3751,8 +3751,8 @@ def entry_choice_outcome(
         followups[key] = next_keys
         remaining.append(iter(next_keys))
 
+    recheck(root, captured_once(iter((reads.yaml_captures(), captures))))
     if exhausted or completions:
-        recheck(root, captures)
         paths = {key: {key} for key in completions}
         incomplete: set[frozenset[str]] = set()
         for key in sorted(followups, key=len, reverse=True):
@@ -3811,6 +3811,8 @@ def choice_context(
     limits: Limits,
     mode: ChoiceMode,
     reads: Reads,
+    *,
+    raw: Conversion,
 ) -> ChoiceContext:
     """Discover an included entry's selected union before resolving its requests.
 
@@ -3828,7 +3830,8 @@ def choice_context(
     group and union failures remain pending until authored requests, picks and
     cardinality are validated by the caller. `limits` supplies caller ceilings,
     and `traverse.load` owns captured-entry reuse. `prospective_entry` binds
-    supplied picks during discovery. `reads` passes to `traverse`.
+    supplied picks during discovery. `reads` passes to `traverse`. A caller
+    holding an effective conversion supplies its original declaration as `raw`.
     """
     direct = replace(reference, composes=False)
     if mode != "defer":
@@ -3866,7 +3869,14 @@ def choice_context(
             run | run_names(entry) if mode == "entry" else run,
             validate_withheld=False,
             discovery=discovered,
-            captured_entry=(reference.path, Opened(source, capture.size, capture)),
+            captured_entry=(
+                reference.path,
+                Opened(
+                    replace(source, conversion=raw),
+                    capture.size,
+                    capture,
+                ),
+            ),
             entry_owned=mode == "defer"
             or (mode == "entry" and source.conversion.run_entry),
             reads=reads,
@@ -3976,6 +3986,7 @@ def traverse(
     `EntryChoiceRequest` carries the captured entry to the run's choice check.
     """
     read: dict[str, Source] = {}
+    raw: dict[str, Conversion] = {}
     parsed: dict[str, SourceTokens] = {}
     defined: dict[str, dict[str, Definition]] = {}
     captured: dict[str, Capture] = {}
@@ -3994,7 +4005,11 @@ def traverse(
     entry = substitution.entry or requested[0].path
     entry_reference = requested[0]
     entry_opened: Opened | None = None
-    imports = Resolver(root, limits, imported_pairs)
+
+    def verify_import(found: Reference, capture: Capture) -> None:
+        recheck(root, {found.path: replace(capture, walk=found.walk or found.path)})
+
+    imports = Resolver(root, limits, imported_pairs, reads.yaml, verify_import)
 
     def opening(one: Reference) -> int:
         """Hold `files` for one more source, returning the bytes read before it.
@@ -4013,22 +4028,27 @@ def traverse(
         one: Reference,
         source: Source,
         counted: int,
-        resolving: Callable[[Preset], bool] = lambda _preset: True,
+        candidates: frozenset[str] | None = None,
     ) -> Source:
-        """One read source with the imports of each preset `resolving` admits flattened.
+        """Flatten each preset that may match the candidate run names.
 
         `counted` is the bytes read as content, this source among them.
         Each target the imports read joins the traversal's captures, a
-        target captured twice with different bytes refusing the run.
+        target captured twice with different bytes refusing the run. A
+        call without candidates flattens every preset.
         """
-        with importing(one):
+        with importing(one), delimiting(one):
             conversion = imports.flatten(
                 one.path,
                 source.conversion,
                 captured.keys(),
                 counted,
                 one.chain,
-                resolving,
+                lambda preset: (
+                    candidates is None
+                    or preset.name.casefold() in candidates
+                    or preset.name.strip().casefold() in candidates
+                ),
             )
         for path, target in imports.targets.items():
             capturing(replace(one, path=path), target.capture)
@@ -4066,14 +4086,15 @@ def traverse(
             opened = read_document(root, one, limits, before)
         if one is entry_reference:
             entry_opened = opened
-        if not (entry_owned and one is entry_reference):
-            stub_off_entry(one, opened.source.conversion)
+        raw[one.path] = opened.source.conversion
         capturing(one, opened.capture)
         source = stubbed(
             flattened(one, opened.source, total + opened.size),
             run,
             entry_owned and one.path == entry,
         )
+        if not (entry_owned and one is entry_reference):
+            stub_off_entry(one, source.conversion)
         try:
             tokens, references, depth = parsed_document(
                 one.path, source.text, limits.of(NESTING)
@@ -4120,6 +4141,7 @@ def traverse(
                     limits,
                     "entry",
                     reads,
+                    raw=raw[one.path],
                 )
                 try:
                     choices = local_choices(
@@ -4313,6 +4335,7 @@ def traverse(
                         dispatch_choices(
                             root,
                             read,
+                            raw,
                             parsed,
                             captured,
                             link.target,
@@ -4434,18 +4457,17 @@ def traverse(
                     suppressed, one.path, opened.source, one.chain
                 ) from suppressed
             total += opened.size
+            raw[one.path] = opened.source.conversion
             read[one.path] = stubbed(
                 opened.source, run, entry_owned and one.path == entry
             )
             capturing(one, opened.capture)
             parsed[one.path] = tokens
         if picks(one.tags):
-            read[one.path] = flattened(
-                one,
-                read[one.path],
-                total,
-                requested_presets(one.tags | read[one.path].conversion.carried()),
-            )
+            read[one.path] = flattened(one, read[one.path], total)
+        elif one.defers:
+            named = tag_names(read[one.path].conversion.run) - tag_names(one.tags)
+            read[one.path] = flattened(one, read[one.path], total, named)
         confirm(parsed[one.path], one)
         if validate_withheld and one.defers:
             source = read[one.path]
@@ -4477,6 +4499,7 @@ def traverse(
                 limits,
                 "defer",
                 reads,
+                raw=raw[one.path],
             )
             local_choices(
                 one.path,
@@ -4493,6 +4516,7 @@ def traverse(
             dispatch_choices(
                 root,
                 read,
+                raw,
                 parsed,
                 captured,
                 one,
@@ -4544,6 +4568,7 @@ def confirm(
 def dispatch_choices(
     root: Path,
     read: dict[str, Source],
+    raw: Mapping[str, Conversion],
     parsed: Mapping[str, SourceTokens],
     captured: Mapping[str, Capture],
     reference: Reference,
@@ -4577,6 +4602,7 @@ def dispatch_choices(
         limits,
         "dispatch",
         reads,
+        raw=raw[reference.path],
     )
     resolution = local_choices(
         reference.path,
@@ -6855,7 +6881,12 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
     try:
         first, built = bundle_graph(root, requested, options, mapping, reads)
         folder = run_folder(output, first.selection)
-        captured = captured_once(one.captured for one in (first, *built.values()))
+        captured = captured_once(
+            chain(
+                (reads.yaml_captures(),),
+                (one.captured for one in (first, *built.values())),
+            )
+        )
         hold_output_sources(root, captured, folder)
     except CaptureFailure:
         raise

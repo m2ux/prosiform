@@ -13,8 +13,9 @@ from collections.abc import Callable, Collection, Hashable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from functools import partial
-from itertools import chain, pairwise
+from itertools import pairwise
 from pathlib import Path
+from typing import cast
 
 from prosiform.access import Absent, Symlinked, opened, read_source
 from prosiform.closure import (
@@ -58,9 +59,12 @@ from prosiform.metadata import (
     Conversion,
     Import,
     InvalidMetadata,
+    Membership,
     Origin,
     Preset,
     Subst,
+    receiving_alternatives,
+    receiving_preset,
     settings,
 )
 from prosiform.source import (
@@ -77,9 +81,6 @@ from prosiform.source import (
 IMPORT_CYCLE = "E_IMPORT_CYCLE"
 CODES = (IMPORT_CYCLE,)
 """The codes an import alone reports."""
-
-IMPURE = (GROUP, CHOICE, STUB, BRIEF, LEVEL, SUBST_SCOPE)
-"""The fields a target's named preset may not state: the receiving preset's roles."""
 
 FOLDERS = ("", ".", "..")
 """The final path segments naming a folder rather than a document."""
@@ -268,7 +269,12 @@ def read(
     indexed: dict[str, list[Preset]] = {}
     for preset in presets:
         indexed.setdefault(preset.name.strip().casefold(), []).append(preset)
-    return Target(presets, indexed, capture_of(data, observed, chain, walk), len(data))
+    return Target(
+        presets,
+        indexed,
+        capture_of(data, observed, (*chain, found.path), walk),
+        len(data),
+    )
 
 
 def declared(
@@ -426,29 +432,6 @@ def unambiguous(document: str, declarations: list[Preset], entry: Import) -> Pre
     return declarations[0]
 
 
-def pure(document: str, preset: Preset, entry: Import, written: str) -> None:
-    """Refuse a named preset stating a role: `IMPURE`, the first one as `related`."""
-    for name, at in preset.fields:
-        if name in IMPURE:
-            raise refusal(
-                INVALID_CONVERSION_METADATA,
-                f"{written} names a preset stating {preset.name}.{name}, "
-                "and an imported preset holds levels, imports and subst pairs "
-                "alone; that role belongs to the receiving preset",
-                entry,
-                f"remove {name} from the preset of {document!r}, or import "
-                "another preset",
-                (
-                    RelatedLocation(
-                        at.file,
-                        at.line,
-                        at.column,
-                        f"{preset.name}.{name}",
-                    ),
-                ),
-            )
-
-
 @dataclass(frozen=True)
 class Step:
     """One import on a chain: the importing preset, its document and its entry."""
@@ -467,13 +450,14 @@ class Stated:
 
     `value` holds the setting and the value it gives it, each as what it
     resolves to; `shown` is how it is written, `origin` where it is
-    declared, and `pair` the substitution entry it is, where it is one.
+    declared, and `pair` or `membership` the source setting it carries.
     """
 
     value: tuple[Hashable, Hashable]
     shown: str
     origin: Origin
     pair: Subst | None = None
+    membership: Membership | None = None
 
     @property
     def order(self) -> tuple[str, int, int]:
@@ -498,6 +482,8 @@ class Resolver:
     root: Path
     limits: Limits
     check: Callable[[Reference, Preset], None]
+    snapshot: dict[str, Target] = field(default_factory=dict)
+    verify: Callable[[Reference, Capture], None] | None = None
     targets: dict[str, Target] = field(default_factory=dict)
     flattened: dict[Declaration, Preset] = field(default_factory=dict)
     checked: set[Declaration] = field(default_factory=set)
@@ -520,15 +506,14 @@ class Resolver:
         bytes it has read, so a target counts toward `files` and
         `input-bytes` when `total` is supplied; `chain` reaches the document.
         """
-        return replace(
-            conversion,
-            presets=tuple(
-                self.preset(document, one, known, total, chain)
-                if one.imports and resolving(one)
-                else one
-                for one in conversion.presets
-            ),
-        )
+        presets: list[Preset] = []
+        for one in conversion.presets:
+            if one.imports and resolving(one):
+                one = self.preset(document, one, known, total, chain)
+                receiving_preset(one)
+            presets.append(one)
+        receiving_alternatives(one for one in presets if not one.imports)
+        return replace(conversion, presets=tuple(presets))
 
     def target(
         self,
@@ -551,11 +536,33 @@ class Resolver:
             except Crossed as crossed:
                 raise Crossing(crossed, found.path, (*chain, found.path)) from crossed
             before = None if total is None else total + self.size
-            held = read(self.root, found, entry, self.limits, before, chain)
+            raw = self.snapshot.get(found.path)
+            if raw is None:
+                raw = read(self.root, found, entry, self.limits, before, chain)
+                self.snapshot[found.path] = raw
+            else:
+                if (found.walk or found.path) != raw.capture.walk:
+                    walked(self.root, found, entry)
+                if self.verify is not None:
+                    self.verify(found, replace(raw.capture, chain=(*chain, found.path)))
+                try:
+                    self.limits.hold(FILE_BYTES, raw.size)
+                    if before is not None:
+                        self.limits.hold(INPUT_BYTES, before + raw.size)
+                except Crossed as crossed:
+                    raise Crossing(
+                        crossed, found.path, (*chain, found.path)
+                    ) from crossed
+            held = replace(raw, selections={})
             self.targets[found.path] = held
             self.size += held.size
         elif (found.walk or found.path) not in self.walks:
             walked(self.root, found, entry)
+            if self.verify is not None:
+                self.verify(
+                    found,
+                    replace(held.capture, chain=(*route(chain, frames), found.path)),
+                )
         self.walks.add(found.walk or found.path)
         return held
 
@@ -623,7 +630,6 @@ class Resolver:
                     )
                 reached[declared] = entry
                 if declared not in self.checked:
-                    pure(found.path, named, entry, written(entry))
                     self.check(found, named)
                     self.checked.add(declared)
                 yield entry, found.path, named
@@ -720,38 +726,54 @@ def route(chain: tuple[str, ...], frames: Sequence[Frame]) -> tuple[str, ...]:
 def combined(frame: Frame, count: Callable[[Import, str], None]) -> Preset:
     """A preset whose imports are resolved, flattened with each of them.
 
-    Each imported setting's origins gain the receiving preset as their
-    first importer; a stub receiving imported pairs states run scope.
+    Each imported setting's origins gain the receiving preset as their first
+    importer. Distinct role contributions must agree before receiver checks.
     """
     preset = frame.preset
     receiving = (frame.document, preset.name)
     pairs: Groups = {}
     levels: Groups = {}
-    for one in chain(stated_pairs(preset), stated_levels(preset)):
-        accumulate(pairs if one.pair is not None else levels, one)
-    through = False
+    fields: Groups = {}
+    for groups, statements in contributions(preset, pairs, levels, fields):
+        for one in statements:
+            accumulate(groups, one)
     for entry, path, flat in frame.resolved:
         charge = partial(count, entry, path)
-        through |= bool(flat.substs)
-        for one in chain(stated_pairs(flat), stated_levels(flat)):
-            accumulate(
-                pairs if one.pair is not None else levels, one, receiving, charge
-            )
-    if preset.stub is not None and preset.subst_scope != "run" and through:
-        raise refusal(
-            INVALID_CONVERSION_METADATA,
-            f"prosiform.{preset.name} is a stub receiving imported subst pairs "
-            "without run scope, and a stub's substitution settings state "
-            "scope: run",
-            preset.imports[0],
-            f"state subst: {{scope: run, pairs: []}} in prosiform.{preset.name}",
-            location=preset.imports[0].entry,
-        )
+        for groups, statements in contributions(flat, pairs, levels, fields):
+            for one in statements:
+                accumulate(groups, one, receiving, charge)
     label = preset.name if frame.incoming is not None else f"prosiform.{preset.name}"
     merged_pairs = merged(pairs, f"{label}.{SUBST}")
     merged_levels = merged(levels, f"{label}.{LEVELS}")
+    roles = {
+        str(group[0].value[0]): group for group in merged(fields, label, scalar=True)
+    }
+    compatible(label, roles)
+    values = {name: group[0].value[1] for name, group in roles.items()}
+    choice_group, choice = cast(
+        tuple[str | None, str | None], values.get(CHOICE, (None, None))
+    )
+    membership = roles[GROUP][0].membership if GROUP in roles else None
     return replace(
         preset,
+        imports=(),
+        membership=None
+        if membership is None
+        else replace(membership, preset=preset.name),
+        choice_group=choice_group,
+        choice=choice,
+        stub=cast(str | None, values.get(STUB)),
+        stub_location=(roles[STUB][0].origin.location if STUB in roles else None),
+        stub_subst=preset.stub_subst
+        or any(flat.stub_subst for _, _, flat in frame.resolved),
+        brief=cast(str | None, values.get(BRIEF)),
+        level=cast(str | None, values.get(LEVEL)),
+        subst_scope=cast(str, values.get(SUBST_SCOPE, "document")),
+        subst_location=preset.subst_location
+        or (roles[SUBST_SCOPE][0].origin.location if SUBST_SCOPE in roles else None),
+        field_origins=tuple(
+            (name, tuple(one.origin for one in group)) for name, group in roles.items()
+        ),
         substs=tuple(
             replace(group[0].pair, origins=tuple(one.origin for one in group))
             for group in merged_pairs
@@ -764,6 +786,55 @@ def combined(frame: Frame, count: Callable[[Import, str], None]) -> Preset:
             tuple(one.origin for one in group) for group in merged_levels
         ),
     )
+
+
+def contributions(
+    preset: Preset, pairs: "Groups", levels: "Groups", fields: "Groups"
+) -> tuple[tuple["Groups", Iterator[Stated]], ...]:
+    """Pair each kind of statement with its own accumulation."""
+    return (
+        (pairs, stated_pairs(preset)),
+        (levels, stated_levels(preset)),
+        (fields, stated_fields(preset)),
+    )
+
+
+def stated_fields(preset: Preset) -> Iterator[Stated]:
+    """Each physical declaration of a scalar value, using the field's equality."""
+    membership = preset.membership
+    values = {
+        GROUP: None if membership is None else (membership.group, membership.depth),
+        CHOICE: (preset.choice_group, preset.choice),
+        STUB: preset.stub,
+        BRIEF: preset.brief,
+        LEVEL: preset.level,
+        SUBST_SCOPE: preset.subst_scope,
+    }
+    for name, origins in preset.field_origins:
+        value = values[name]
+        for origin in origins:
+            yield Stated(
+                (name, value),
+                f"{name}: {value!r}",
+                origin,
+                membership=membership if name == GROUP else None,
+            )
+
+
+def compatible(label: str, roles: dict[str, list[Stated]]) -> None:
+    """Refuse incompatible roles supplied by distinct declarations."""
+    stub = roles.get(STUB)
+    if stub is None:
+        return
+    choice = roles.get(CHOICE)
+    scope = roles.get(SUBST_SCOPE)
+    if choice is not None:
+        first, later = sorted((stub[0], choice[0]), key=lambda one: one.order)
+    elif scope is not None and scope[0].value[1] == "document":
+        first, later = sorted((stub[0], scope[0]), key=lambda one: one.order)
+    else:
+        return
+    raise conflict(label, first, later)
 
 
 def stated_pairs(preset: Preset) -> Iterator[Stated]:
@@ -824,7 +895,9 @@ def accumulate(
         held.importers[step] = None
 
 
-def merged(groups: Groups, field_name: str) -> list[list[Stated]]:
+def merged(
+    groups: Groups, field_name: str, *, scalar: bool = False
+) -> list[list[Stated]]:
     """Each setting's declarations, in the order its first one is stated.
 
     Equal values coalesce, ordered by path and declaration. A different value
@@ -842,7 +915,8 @@ def merged(groups: Groups, field_name: str) -> list[list[Stated]]:
         first = ordered[0]
         for later in ordered[1:]:
             if later.value != first.value:
-                raise conflict(field_name, first, later)
+                label = f"{field_name}.{first.value[0]}" if scalar else field_name
+                raise conflict(label, first, later)
         result.append(ordered)
     return result
 

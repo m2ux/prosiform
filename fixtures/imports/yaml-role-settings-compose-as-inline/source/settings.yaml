@@ -1,0 +1,6 @@
+models:
+  levels: {judgement: opus}
+review-choice:
+  choice: {group: Phase, states: Review the material.}
+review-layout:
+  group: {phases: 1}

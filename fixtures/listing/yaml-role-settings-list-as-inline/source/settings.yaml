@@ -1,0 +1,4 @@
+option:
+  choice: {group: Phase, states: Review the material.}
+trial:
+  stub: Reads the recorded service.
