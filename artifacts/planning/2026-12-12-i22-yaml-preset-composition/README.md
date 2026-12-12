@@ -12,12 +12,16 @@ The plan uses two epics and sequential dependencies. Effective field resolution 
 
 | Artifact | What it holds |
 | --- | --- |
+| [Initiative body](initiative.md) | Saved initiative scope and acceptance criteria |
+| [Import Selectors epic](e00.md) | Saved wildcard and nested authoring plan |
+| [Effective Presets epic](e01.md) | Saved role composition and diagnostic plan |
 | [Scope and conflict matrix](scope.md) | Goal clauses, proposed field resolution and applicable diagnostics |
 | [Import selectors W01](e00/w01.md) | Wildcard selector implementation |
 | [Import selectors W02](e00/w02.md) | Authoring guide and nested example |
 | [Effective presets W01](e01/w01.md) | Bundle field composition and refusals |
 | [Effective presets W02](e01/w02.md) | Discovery and ledger verification |
 | [Effective presets W03](e01/w03.md) | Public contract, diagnostics and worked example |
+| [Validation record](validation.md) | Saved issue and board checks |
 
 ## Links
 
@@ -25,3 +29,8 @@ The plan uses two epics and sequential dependencies. Effective field resolution 
 | --- | --- |
 | Feasibility investigation | [Source and CLI evidence](https://github.com/m2ux/prosiform/blob/ae53decaf2ed12c3b472e518cd564d9b787ab87c/artifacts/planning/2026-12-12-yaml-preset-composition/README.md) |
 | Grouped syntax baseline | [Issue #997](https://github.com/m2ux/prosiform/issues/997) |
+
+| Initiative | [I22 #1001](https://github.com/m2ux/prosiform/issues/1001) |
+| Import Selectors | [E00 #1002](https://github.com/m2ux/prosiform/issues/1002) |
+| Effective Presets | [E01 #1003](https://github.com/m2ux/prosiform/issues/1003) |
+| Planning board | [Prosiform Board 18](https://github.com/users/m2ux/projects/18) |
