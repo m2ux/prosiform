@@ -20,8 +20,11 @@ The plan uses three epics with task-level dependencies. Effective field resoluti
 | [Import selectors W01](e00/w01.md) | Wildcard selector implementation |
 | [Import selectors W02](e00/w02.md) | Authoring guide and nested example |
 | [Effective presets W01](e01/w01.md) | Bundle field composition and refusals |
+| [Effective field resolution files](e01/w01.files.json) | Delivery file inventory |
 | [Effective presets W02](e01/w02.md) | Discovery and ledger verification |
+| [Discovery and capture files](e01/w02.files.json) | Delivery file inventory |
 | [Effective presets W03](e01/w03.md) | Public contract, diagnostics and worked example |
+| [Composition guidance files](e01/w03.files.json) | Delivery file inventory |
 | [Preset Explanation W01](e02/w01.md) | Bounded effective-preset inspection |
 | [Plan review](review.md) | Ranked gaps and companion feature suggestions |
 | [Second review](review-02.md) | Capture, deferral, expansion and explanation findings |

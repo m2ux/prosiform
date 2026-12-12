@@ -1,0 +1,15 @@
+[
+  "main:src/prosiform/cli.py",
+  "main:src/tests/test_preset_listing.py",
+  "main:src/tests/test_ledger.py",
+  "main:src/tests/test_deferred_presets.py",
+  "main:invocation.md",
+  "main:fixtures/deferral/a-plain-deferral-carries-a-yaml-authored-stub/manifest.toml",
+  "main:fixtures/deferral/a-plain-deferral-carries-a-yaml-authored-stub/source/entry.md",
+  "main:fixtures/deferral/a-plain-deferral-carries-a-yaml-authored-stub/source/worker.md",
+  "main:fixtures/deferral/a-plain-deferral-carries-a-yaml-authored-stub/source/settings.yaml",
+  "main:fixtures/deferral/a-plain-deferral-carries-a-yaml-authored-stub/expected/entry.bundle.md",
+  "main:fixtures/listing/yaml-role-settings-list-as-inline/manifest.toml",
+  "main:fixtures/listing/yaml-role-settings-list-as-inline/source/entry.md",
+  "main:fixtures/listing/yaml-role-settings-list-as-inline/source/settings.yaml"
+]
