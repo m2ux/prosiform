@@ -2,6 +2,8 @@
   "main:src/prosiform/cli.py",
   "main:src/prosiform/imports.py",
   "main:src/prosiform/listing.py",
+  "main:src/prosiform/source.py",
+  "main:src/prosiform/metadata.py",
   "main:src/tests/test_preset_listing.py",
   "main:invocation.md",
   "main:fixtures/listing/an-explanation-traces-effective-preset-fields/manifest.toml",
