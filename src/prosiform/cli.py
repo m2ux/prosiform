@@ -3813,6 +3813,7 @@ def choice_context(
     reads: Reads,
     *,
     raw: Conversion,
+    plain_deferral: bool = False,
 ) -> ChoiceContext:
     """Discover an included entry's selected union before resolving its requests.
 
@@ -3832,6 +3833,7 @@ def choice_context(
     and `traverse.load` owns captured-entry reuse. `prospective_entry` binds
     supplied picks during discovery. `reads` passes to `traverse`. A caller
     holding an effective conversion supplies its original declaration as `raw`.
+    A `plain_deferral` replays only the target imports already resolved.
     """
     direct = replace(reference, composes=False)
     if mode != "defer":
@@ -3880,6 +3882,13 @@ def choice_context(
             entry_owned=mode == "defer"
             or (mode == "entry" and source.conversion.run_entry),
             reads=reads,
+            entry_imports=(
+                frozenset(
+                    one.name for one in source.conversion.presets if not one.imports
+                )
+                if plain_deferral
+                else None
+            ),
         )
     except Crossed as crossed:
         if mode == "entry":
@@ -3941,6 +3950,7 @@ def traverse(
     entry_owned: bool = True,
     *,
     reads: Reads,
+    entry_imports: frozenset[str] | None = None,
 ) -> tuple[
     dict[str, Source],
     dict[str, SourceTokens],
@@ -4011,6 +4021,17 @@ def traverse(
 
     imports = Resolver(root, limits, imported_pairs, reads.yaml, verify_import)
 
+    def carriage_candidate(preset: Preset, names: frozenset[str]) -> bool:
+        """Whether resolving a preset could change the names a deferral carries."""
+        return (
+            preset.stub is None
+            and preset.choice is None
+            and (
+                preset.name.casefold() in names
+                or preset.name.strip().casefold() in names
+            )
+        )
+
     def opening(one: Reference) -> int:
         """Hold `files` for one more source, returning the bytes read before it.
 
@@ -4028,15 +4049,13 @@ def traverse(
         one: Reference,
         source: Source,
         counted: int,
-        candidates: frozenset[str] | None = None,
+        resolving: Callable[[Preset], bool] = lambda _preset: True,
     ) -> Source:
-        """Flatten each preset that may match the candidate run names.
+        """Flatten the imports of each preset `resolving` admits.
 
         `counted` is the bytes read as content, this source among them.
         Each target the imports read joins the traversal's captures, a
-        target captured twice with different bytes refusing the run. A
-        call without candidates flattens every preset. An authored stub or
-        choice already settles carriage for a plain deferral.
+        target captured twice with different bytes refusing the run.
         """
         with importing(one), delimiting(one):
             conversion = imports.flatten(
@@ -4045,17 +4064,7 @@ def traverse(
                 captured.keys(),
                 counted,
                 one.chain,
-                lambda preset: (
-                    candidates is None
-                    or (
-                        preset.stub is None
-                        and preset.choice is None
-                        and (
-                            preset.name.casefold() in candidates
-                            or preset.name.strip().casefold() in candidates
-                        )
-                    )
-                ),
+                resolving,
             )
         for path, target in imports.targets.items():
             capturing(replace(one, path=path), target.capture)
@@ -4071,8 +4080,8 @@ def traverse(
         """Read and parse one path, or reuse its `captured_entry` snapshot.
 
         Snapshot reuse verifies the current access path's identity and counts
-        the captured bytes under this traversal's own budgets. Every preset
-        of the source is flattened with its imports.
+        the captured bytes under this traversal's own budgets. Discovery
+        with `entry_imports` resolves just those presets of its entry.
         """
         nonlocal total, entry_opened
         verify_cached(root, one, captured)
@@ -4095,8 +4104,14 @@ def traverse(
             entry_opened = opened
         raw[one.path] = opened.source.conversion
         capturing(one, opened.capture)
+        allowed = entry_imports if one.path == entry_reference.path else None
         source = stubbed(
-            flattened(one, opened.source, total + opened.size),
+            flattened(
+                one,
+                opened.source,
+                total + opened.size,
+                lambda preset: allowed is None or preset.name in allowed,
+            ),
             run,
             entry_owned and one.path == entry,
         )
@@ -4474,7 +4489,12 @@ def traverse(
             read[one.path] = flattened(one, read[one.path], total)
         elif one.defers:
             named = tag_names(read[one.path].conversion.run) - tag_names(one.tags)
-            read[one.path] = flattened(one, read[one.path], total, named)
+            read[one.path] = flattened(
+                one,
+                read[one.path],
+                total,
+                partial(carriage_candidate, names=named),
+            )
         confirm(parsed[one.path], one)
         if validate_withheld and one.defers:
             source = read[one.path]
@@ -4507,6 +4527,7 @@ def traverse(
                 "defer",
                 reads,
                 raw=raw[one.path],
+                plain_deferral=not picks(one.tags),
             )
             local_choices(
                 one.path,

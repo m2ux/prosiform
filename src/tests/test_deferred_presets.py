@@ -163,6 +163,42 @@ def test_plain_deferral_leaves_imports_unread_when_the_inline_role_sets_carriage
     assert (' "recorded"' in link) is stub
 
 
+@pytest.mark.parametrize("present", [False, True], ids=["missing", "present"])
+def test_plain_deferral_keeps_unrelated_yaml_unread_during_choice_discovery(
+    tmp_path: Path, present: bool
+) -> None:
+    written(tmp_path, "guide.md", DECLARED + "# Guide\n\n[¬ Later](worker.md).\n")
+    written(
+        tmp_path,
+        "worker.md",
+        "---\nprosiform:\n"
+        "  alternative:\n"
+        "    choice: Read the alternative.\n"
+        "    subst: {pairs: [{page.md: option.md}]}\n"
+        "  recorded: {use: [{role.yaml: [trial]}]}\n"
+        "  other: {use: [{options.yaml: [other]}]}\n"
+        "---\n# Worker\n\nRead [the page](page.md).\n\n"
+        'Read [more](worker.md#details "alternative").\n\n'
+        "## Details\n\nRead [the page](page.md).\n",
+    )
+    written(tmp_path, "page.md", DECLARED + "# Page\n\nNormal.\n")
+    written(tmp_path, "option.md", DECLARED + "# Option\n\nSubstitute.\n")
+    written(tmp_path, "role.yaml", "trial: {stub: Reads recorded data.}\n")
+    if present:
+        written(tmp_path, "options.yaml", "other: {levels: {judgement: opus}}\n")
+
+    run = invoke("--ledger", "-o", "out", '[Plan](guide.md "recorded")', cwd=tmp_path)
+    assert run.status == 0, run.stderr
+    folder = tmp_path / "out/guide.bundles"
+    [link] = re.findall(
+        r"\[Later\]\([^\n]+\)", (folder / "guide.bundle.md").read_text()
+    )
+    assert ' "recorded"' in link
+    ledger = (folder / "ledger.yaml").read_text()
+    assert "role.yaml" in ledger
+    assert "options.yaml" not in ledger
+
+
 def test_choice_aware_deferral_uses_a_yaml_authored_choice(tmp_path: Path) -> None:
     written(
         tmp_path,
