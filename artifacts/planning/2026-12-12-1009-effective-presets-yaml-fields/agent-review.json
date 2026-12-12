@@ -35,5 +35,24 @@
     "criteria": "AC1–AC8 were revalidated on the current corpus. The authoring example and declaration checks cover the use mappings for AC6 and AC7.",
     "validation": "218 focused tests passed. Two files with four selectors built and verified. Full make check passed with 2,447 product tests, 1,688 check-harness tests and 1,003 corpus fixtures. All 52 differences against the old E01 corpus occur on inputs using the retired authoring field.",
     "findings": []
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/1009",
+    "base": "489c1c756a9c5e07872e9dc5cb3c030835f1c861",
+    "head": "2bb156c51f432f872c6a896943cff70ad6ad008b",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-12-1009-effective-presets-yaml-fields/review-cycle.md",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-12T14:20:48+00:00",
+    "scope": "Reviewed E01 against its exact main base, including the use parser, composition and origins, capture and budgets, deferral, and authoring guidance. Reproduced the plain deferral fault on the earlier head. Rechecked the fixed target import selection, its callers and the model-map documentation.",
+    "criteria": "All AC1–AC8 were checked against current evidence. The follow-up cases directly recheck the import reach, capture and published deferred title under AC5 and AC8. The model-guide wording covers the entry-owned level map under AC6.",
+    "validation": "Both new cases failed before the fix and passed afterward. 225 focused tests passed. Full make check passed with 2,449 product tests, 1,688 check-harness tests and 1,003 corpus fixtures.",
+    "findings": [
+      {
+        "description": "Plain deferral choice discovery read unrelated target YAML, which could pollute the ledger or block the current run.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/7c51eaf29bf0d433777d1b093b7312b36281ca3b"
+      }
+    ]
   }
 ]
