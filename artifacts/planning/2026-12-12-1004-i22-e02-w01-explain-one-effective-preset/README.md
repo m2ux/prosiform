@@ -5,3 +5,5 @@
 ## Inspection scope
 
 The decoder validates every declaration's shape. Receiving rules apply to the requested preset only. An unrelated default with run scope exposed an early receiving check during review. The inventory includes source and metadata decoding for that boundary and the listing renderer for bounded output.
+
+[Validation](validation.md) records the CLI, fixture and repository checks.
