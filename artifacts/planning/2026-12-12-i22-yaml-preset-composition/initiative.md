@@ -20,7 +20,7 @@ An author can keep every supported preset field in a YAML file and compose share
 - **Use specific diagnostics.**
   A failed selection, malformed declaration, cycle or incompatible combination gets its own applicable diagnostic. An incompatible combination identifies the contributing declarations and prevents publication.
 - **Explain one effective preset.**
-  An opt-in command reports concrete matches, field values and declaration origins for one local preset. Preset discovery keeps its existing response shape.
+  An opt-in command reports concrete matches, composed values and declaration origins for one local preset named by its exact authored key. Preset discovery keeps its existing response shape.
 - **Document and verify the contract.**
   Authoring pages and a runnable nested example show valid uses and failure remedies. Corpus and focused compiler checks cover the build, listing and ledger.
 
