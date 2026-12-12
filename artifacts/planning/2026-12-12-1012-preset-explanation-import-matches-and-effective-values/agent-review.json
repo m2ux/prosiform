@@ -1,0 +1,14 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/1012",
+    "head": "316f95ec3c1bd8fa24fc4ce952cba11aba5eff92",
+    "base": "d17e68a29ad7240a3a93787f2a650db41a164a04",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-12-1012-preset-explanation-import-matches-and-effective-values/README.md#integration-review",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-12T15:03:36Z",
+    "scope": "Full twelve-file integration diff, including CLI routing, source and metadata decoding, composition, response encoding, fixtures, tests and invocation guidance. Checked callers and resolver traversal against the current index and source.",
+    "criteria": "AC1 matched ordered selectors and the single physical origin. AC2 checked exact selection, unrelated receiving rules, resource refusals and ordinary listing. AC3 exercised the guide and checked absence of publication.",
+    "validation": "Identical tested task tree. Full make check passed with 2480 product tests, 1689 harness tests and 1004 fixtures. All 1003 merged E01 fixtures passed independently. Both diagrams rendered.",
+    "findings": []
+  }
+]
