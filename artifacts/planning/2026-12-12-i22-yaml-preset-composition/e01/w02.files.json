@@ -11,5 +11,6 @@
   "main:fixtures/deferral/a-plain-deferral-carries-a-yaml-authored-stub/expected/entry.bundle.md",
   "main:fixtures/listing/yaml-role-settings-list-as-inline/manifest.toml",
   "main:fixtures/listing/yaml-role-settings-list-as-inline/source/entry.md",
-  "main:fixtures/listing/yaml-role-settings-list-as-inline/source/settings.yaml"
+  "main:fixtures/listing/yaml-role-settings-list-as-inline/source/settings.yaml",
+  "main:fixtures/listing/a-listing-reads-yaml-import-targets/manifest.toml"
 ]
