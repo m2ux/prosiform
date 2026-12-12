@@ -29,7 +29,6 @@ The plan uses two epics and sequential dependencies. Effective field resolution 
 | --- | --- |
 | Feasibility investigation | [Source and CLI evidence](https://github.com/m2ux/prosiform/blob/ae53decaf2ed12c3b472e518cd564d9b787ab87c/artifacts/planning/2026-12-12-yaml-preset-composition/README.md) |
 | Grouped syntax baseline | [Issue #997](https://github.com/m2ux/prosiform/issues/997) |
-
 | Initiative | [I22 #1001](https://github.com/m2ux/prosiform/issues/1001) |
 | Import Selectors | [E00 #1002](https://github.com/m2ux/prosiform/issues/1002) |
 | Effective Presets | [E01 #1003](https://github.com/m2ux/prosiform/issues/1003) |
