@@ -14,7 +14,7 @@ An author can keep every supported preset field in a YAML file and compose share
 ## Proposal
 
 - **Compose named YAML presets.**
-  Extend grouped selectors to wildcard matching inside the named file. Reuse the same resolver through nested files, retaining each declaration's origin.
+  Grouped `imports` selects exact names or wildcard matches inside the named file. The same resolver brings all supported preset fields through nested YAML files and retains each declaration's origin.
 - **Resolve the receiving preset before use.**
   Compose applicable YAML and Markdown fields, coalesce equal contributions and check the effective roles and scope before bundling uses them. Keep each source's existing path semantics.
 - **Use specific diagnostics.**
@@ -43,7 +43,7 @@ An author can keep every supported preset field in a YAML file and compose share
 
 ## References
 
-- **R1.** **Source.** [Initiative scope and conflict matrix](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-12-i22-yaml-preset-composition/scope.md) — the requested behavior and proposed diagnostic boundary.
+- **R1.** **Source.** [Initiative scope and conflict matrix](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-12-i22-yaml-preset-composition/scope.md) — the authoring contract and diagnostic boundary.
 - **R2.** [Planning record](https://github.com/m2ux/prosiform/tree/engineering/artifacts/planning/2026-12-12-i22-yaml-preset-composition) — the work items, dependencies and checks.
 - **R3.** [Feasibility investigation](https://github.com/m2ux/prosiform/blob/ae53decaf2ed12c3b472e518cd564d9b787ab87c/artifacts/planning/2026-12-12-yaml-preset-composition/README.md) — source and CLI evidence for the 0.46.0 baseline.
 - **R4.** [Grouped imports](https://github.com/m2ux/prosiform/issues/997) — the grouped selector grammar shipped in 0.46.0.

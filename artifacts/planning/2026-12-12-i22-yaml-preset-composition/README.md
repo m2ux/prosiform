@@ -6,7 +6,7 @@
 
 Authors can reuse all supported preset fields from YAML and select shared declarations by complete name or wildcard. Existing nested YAML composition gets a runnable example. Bundling combines compatible settings and reports incompatible combinations at the source declarations.
 
-The plan uses two epics and sequential dependencies. Effective field resolution and discovery share one pull request so both read the same rules at delivery. The authoring and diagnostic guides follow the tested contract. The Markdown binding syntax for YAML roles remains a decision before the roles epic begins.
+The plan uses two epics and sequential dependencies. Effective field resolution and discovery share one pull request so both read the same rules at delivery. The authoring and diagnostic guides follow the tested contract. Grouped `imports` supplies YAML-authored fields to the receiving Markdown preset.
 
 ## Artifacts
 
@@ -15,7 +15,7 @@ The plan uses two epics and sequential dependencies. Effective field resolution 
 | [Initiative body](initiative.md) | Saved initiative scope and acceptance criteria |
 | [Import Selectors epic](e00.md) | Saved wildcard and nested authoring plan |
 | [Effective Presets epic](e01.md) | Saved role composition and diagnostic plan |
-| [Scope and conflict matrix](scope.md) | Goal clauses, proposed field resolution and applicable diagnostics |
+| [Scope and conflict matrix](scope.md) | Goal clauses, field resolution and applicable diagnostics |
 | [Import selectors W01](e00/w01.md) | Wildcard selector implementation |
 | [Import selectors W02](e00/w02.md) | Authoring guide and nested example |
 | [Effective presets W01](e01/w01.md) | Bundle field composition and refusals |
