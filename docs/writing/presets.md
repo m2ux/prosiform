@@ -191,7 +191,7 @@ flowchart LR
 - **Keep matches distinct.**
   The run follows selector order and expands each match in YAML declaration order. Use one entry per file and let each selected declaration match one selector in that entry.
 - **Reuse settings.**
-  A YAML preset can hold any preset field, including further imports. The receiving Markdown preset keeps its name and roles apply to that document. A brief fragment therefore names a heading in the Markdown.
+  A YAML preset can hold any preset field and can declare further imports. The receiving Markdown preset keeps its name. Its roles apply to that document, so a brief fragment names a heading in the Markdown.
 - **Keep paths relative.**
   An import path resolves from the file declaring it. A substitution key resolves from its settings file and the substitute from the key's directory.
 - **Combine settings before selection.**

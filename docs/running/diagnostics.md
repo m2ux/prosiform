@@ -82,7 +82,7 @@ Each check ends the run before anything is written. The page owning its rule sta
 | A chain of generated bundles returning to a bundle already on it | `E_DISPATCH_CYCLE` | `1` |
 | A budget crossed, or a numeric scalar beyond its ceiling | `E_RESOURCE_LIMIT` | `1` |
 | A boundary that absorbs one region into another | `E_UNSAFE_BUNDLE_BOUNDARY` | `1` |
-| A source that changed before publication, including a settings file changed after capture | `E_SOURCE_CHANGED` | `1` |
+| A source or settings file that changed after capture | `E_SOURCE_CHANGED` | `1` |
 | A source or bundle differing from the ledger or absent, a file the ledger does not name, or a ledger `--verify` cannot hold a set to | `E_LEDGER_MISMATCH` | `1` |
 | A `--verify` folder holding no ledger, or a name that is no folder | `E_LEDGER_NOT_FOUND` | `1` |
 | A bundle that cannot be written | `E_PUBLICATION_FAILED` | `3` |
