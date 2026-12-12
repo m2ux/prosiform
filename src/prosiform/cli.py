@@ -211,6 +211,7 @@ from prosiform.limits import (
 from prosiform.limits import (
     CODES as LIMITS_CODES,
 )
+from prosiform.listing import explain as preset_explanation
 from prosiform.listing import render as preset_listing
 from prosiform.marks import (
     DEFERRAL_MARK,
@@ -1462,6 +1463,8 @@ def parser() -> Parser:
         add_help=False,
         allow_abbrev=False,
         usage=f"{NAME} [OPTIONS] REF [--pick ALTERNATIVE]...\n"
+        f"       {NAME} --presets DOC\n"
+        f"       {NAME} --explain-preset PRESET DOC\n"
         f"       {NAME} --verify FOLDER",
         description=(
             "Bundle the local Markdown closure of one entry reference, "
@@ -1544,6 +1547,12 @@ def parser() -> Parser:
         metavar="DOC",
         action="append",
         help="list one document's selectable presets as JSON; publish nothing",
+    )
+    grammar.add_argument(
+        "--explain-preset",
+        metavar="PRESET",
+        action="append",
+        help="show one preset's matches, values and origins as JSON; publish nothing",
     )
     grammar.add_argument(
         "entry",
@@ -1878,7 +1887,9 @@ def read_document(
     return Opened(source, len(data), capture)
 
 
-def read_declaration(root: Path, found: Reference, limits: Limits) -> Conversion:
+def read_declaration(
+    root: Path, found: Reference, limits: Limits, *, only: str | None = None
+) -> Conversion:
     """Read bounded frontmatter through the declaration probe's source owners.
 
     `access.read_head` stops at `source.closes_head`; `source.declaration`
@@ -1902,6 +1913,7 @@ def read_declaration(root: Path, found: Reference, limits: Limits) -> Conversion
             file=found.path,
             max_bytes=limits.of(FILE_BYTES),
             max_depth=limits.of(NESTING),
+            only=only,
         )
 
 
@@ -1921,28 +1933,54 @@ def probe(root: Path, found: Reference, limits: Limits) -> Probed:
     return Probed.DECLARING if settings.declared else Probed.SILENT
 
 
-def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
-    """Print one plain document's declarations without selecting or bundling it.
-
-    Listing accepts no fragment, published link, positional entry or entry
-    pick. `entry` owns path normalization and confinement; `read_declaration`
-    supplies the decoded settings, `imports.Resolver` flattens each preset's
-    imports from YAML settings files for validation, and `listing.render`
-    owns the JSON response.
-    """
+def preset_request(options: argparse.Namespace) -> tuple[str, str | None]:
+    """The document to inspect and the exact local key for an explanation."""
+    if options.explain_preset is not None:
+        if len(options.explain_preset) != 1 or options.entry is None:
+            raise usage_failure("give --explain-preset PRESET DOC exactly once")
+        if (
+            options.presets is not None
+            or options.verify is not None
+            or options.codes
+            or options.version
+            or options.help
+            or options.ledger
+            or options.output is not None
+            or options.check
+            or options.pick
+        ):
+            raise usage_failure(
+                "--explain-preset accepts only -d and --budget beside it"
+            )
+        return options.entry, options.explain_preset[0]
     if len(options.presets) != 1:
         raise usage_failure("--presets names exactly one document; give it once")
-    document = options.presets[0]
     if options.entry is not None or options.pick:
         raise usage_failure("--presets names one document, not an entry or --pick")
-    found = entered([entry(document, None)])[0]
-    if "#" in document or found.tags or published(document) is not None:
+    return options.presets[0], None
+
+
+def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
+    """List selectable presets or explain one before default layering.
+
+    Both read only the declaration and the YAML settings reached through
+    the inspected presets. Explanation also validates an inline preset's
+    own pairs and records selector matches during resolution.
+    """
+    document, name = preset_request(options)
+    option = "--presets" if name is None else "--explain-preset"
+    try:
+        link = published(document)
+    except NotOneLink as refused:
+        raise usage_failure(f"{document!r} {refused}", reference=document) from refused
+    if "#" in document or link is not None:
         raise usage_failure(
-            "--presets requires a plain document path without a fragment or link",
+            f"{option} requires a plain document path without a fragment or link",
             reference=document,
         )
+    found = entered([entry(document, None)])[0]
     if not found.path:
-        raise usage_failure("--presets requires a document path", reference=document)
+        raise usage_failure(f"{option} requires a document path", reference=document)
     if not is_markdown(found.path):
         raise input_failure(
             f"the document {document!r} has a suffix outside the {PROFILE} profile",
@@ -1954,7 +1992,7 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
     limits = budgets(options)
     root = Path.cwd().resolve()
     with reading(found):
-        settings = read_declaration(root, found, limits)
+        settings = read_declaration(root, found, limits, only=name)
     if not settings.declared:
         raise input_failure(
             f"{document!r} declares no prosiform mapping, so it has no presets to list",
@@ -1963,27 +2001,45 @@ def list_presets(options: argparse.Namespace, stdout: IO[str]) -> None:
             reference=document,
             chain=found.chain,
         )
-    importers = replace(
-        settings, presets=tuple(preset for preset in settings.presets if preset.imports)
-    )
+    if name is not None and not settings.presets:
+        raise input_failure(
+            f"{document!r} declares no preset named {name!r}",
+            code=TARGET_NOT_FOUND,
+            remedy="give the exact preset name declared in this document",
+            reference=document,
+            chain=found.chain,
+        )
+    checked = settings
+    if name is None:
+        checked = replace(
+            settings, presets=tuple(one for one in settings.presets if one.imports)
+        )
     with delimiting(found):
-        substs(importers)
-    stated_once(importers, found)
-    imports = Resolver(root, limits, imported_pairs)
+        substs(checked)
+    stated_once(checked, found)
+    imports = Resolver(
+        root, limits, imported_pairs, matches=[] if name is not None else None
+    )
     with importing(found), delimiting(found):
         settings = imports.flatten(found.path, settings, (found.path,), 0, found.chain)
     try:
-        text = preset_listing(settings, limits)
+        if imports.matches is None:
+            text = preset_listing(settings, limits)
+        else:
+            text = preset_explanation(
+                found.path, settings.presets[0], imports.matches, limits
+            )
     except Crossed as crossed:
+        mode = "listing" if name is None else "explanation"
         raise input_failure(
-            f"the preset listing reached {crossed.counted} bytes, which crosses "
+            f"the preset {mode} reached {crossed.counted} bytes, which crosses "
             f"the {crossed.budget.name} budget of {crossed.limit}",
             code=RESOURCE_LIMIT,
             remedy=crossed.remedy,
             reference=document,
         ) from crossed
     recheck(root, {path: target.capture for path, target in imports.targets.items()})
-    publish(text, stdout)
+    publish_encoded(text, stdout)
 
 
 def declared_entries(
@@ -6846,6 +6902,9 @@ def execute(arguments: Sequence[str], stdout: IO[str], reporter: Reporter) -> in
     grammar = parser()
     options = grammar.parse_args(list(arguments))
 
+    if options.explain_preset is not None:
+        list_presets(options, stdout)
+        return SUCCESS
     if options.verify is not None:
         return verify(options, reporter)
     if options.ledger > 1:

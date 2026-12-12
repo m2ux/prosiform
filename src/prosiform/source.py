@@ -361,6 +361,7 @@ def declaration(
     file: str = "",
     max_bytes: int = FILE_BYTES.default,
     max_depth: int = NESTING.default,
+    only: str | None = None,
 ) -> Conversion:
     """Decode conversion settings from a captured document head.
 
@@ -374,6 +375,7 @@ def declaration(
         span=None if found is None else found[0],
         max_bytes=max_bytes,
         max_depth=max_depth,
+        only=only,
     )
 
 
