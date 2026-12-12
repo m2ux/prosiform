@@ -21,6 +21,7 @@ The plan uses two epics and sequential dependencies. Effective field resolution 
 | [Effective presets W01](e01/w01.md) | Bundle field composition and refusals |
 | [Effective presets W02](e01/w02.md) | Discovery and ledger verification |
 | [Effective presets W03](e01/w03.md) | Public contract, diagnostics and worked example |
+| [Plan review](review.md) | Ranked gaps and companion feature suggestions |
 | [Validation record](validation.md) | Saved issue and board checks |
 
 ## Links
