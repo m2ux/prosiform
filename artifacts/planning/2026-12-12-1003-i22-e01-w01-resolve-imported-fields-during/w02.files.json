@@ -12,5 +12,6 @@
   "main:fixtures/listing/yaml-role-settings-list-as-inline/manifest.toml",
   "main:fixtures/listing/yaml-role-settings-list-as-inline/source/entry.md",
   "main:fixtures/listing/yaml-role-settings-list-as-inline/source/settings.yaml",
-  "main:fixtures/listing/a-listing-reads-yaml-import-targets/manifest.toml"
+  "main:fixtures/listing/a-listing-reads-yaml-import-targets/manifest.toml",
+  "main:src/tests/test_choice_group_integration.py"
 ]
