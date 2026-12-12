@@ -67,8 +67,8 @@ def test_a_listing_refuses_an_import_as_a_run_does(tmp_path: Path) -> None:
     written(
         tmp_path,
         "worker.md",
-        "---\nprosiform:\n  default:\n    imports:\n"
-        "      - {from: absent.yaml, presets: [strict]}\n---\n# Worker\n",
+        "---\nprosiform:\n  default:\n    use:\n"
+        "      - {absent.yaml: [strict]}\n---\n# Worker\n",
     )
     run = invoke("-d", "json", "--presets", "worker.md", cwd=tmp_path)
     assert run.status == 1
@@ -85,9 +85,9 @@ def test_listing_uses_effective_roles_and_counts_distinct_yaml_bytes(
         tmp_path,
         "worker.md",
         "---\nprosiform:\n"
-        "  Review: {imports: [{from: settings.yaml, presets: [option]}]}\n"
-        "  Recorded: {imports: [{from: settings.yaml, presets: [trial]}]}\n"
-        "  Check: {imports: [{from: local.yaml, presets: [ordinary]}]}\n"
+        "  Review: {use: [{settings.yaml: [option]}]}\n"
+        "  Recorded: {use: [{settings.yaml: [trial]}]}\n"
+        "  Check: {use: [{local.yaml: [ordinary]}]}\n"
         "---\n# Worker\n",
     )
     settings = (

@@ -1,10 +1,10 @@
 ---
 prosiform:
   default:
-    imports: [{from: settings.yaml, presets: [models]}]
+    use: [{settings.yaml: [models]}]
   Review:
     brief: '#notes'
-    imports: [{from: settings.yaml, presets: ['review-*']}]
+    use: [{settings.yaml: ['review-*']}]
 ---
 # Entry
 

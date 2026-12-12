@@ -651,11 +651,11 @@ def test_a_pair_two_references_use_is_one_row_and_an_unheld_pair_is_refused(
 
 
 IMPORTED = {
-    "entry.md": "---\nprosiform:\n  default:\n    imports:\n"
-    "      - {from: settings.yaml, presets: [models]}\n---\n"
+    "entry.md": "---\nprosiform:\n  default:\n    use:\n"
+    "      - {settings.yaml: [models]}\n---\n"
     "# Run Review\n\nRun [⇉ Review Subject](worker.md).\n",
-    "worker.md": "---\nprosiform:\n  default:\n    level: judgement\n    imports:\n"
-    "      - {from: settings.yaml, presets: [strict]}\n---\n"
+    "worker.md": "---\nprosiform:\n  default:\n    level: judgement\n    use:\n"
+    "      - {settings.yaml: [strict]}\n---\n"
     "# Review Subject\n\nReview the [subject](subject.md) under the "
     "[rules](rules.md).\n",
     "settings.yaml": "models:\n  levels: {judgement: gpt-6.1-sol}\n"
@@ -981,8 +981,8 @@ def deferred_roles(root: Path) -> Path:
             ),
             "worker.md": (
                 "---\nprosiform:\n"
-                "  Review: {imports: [{from: role.yaml, presets: [review]}]}\n"
-                "  Audit: {imports: [{from: role.yaml, presets: [audit]}]}\n"
+                "  Review: {use: [{role.yaml: [review]}]}\n"
+                "  Audit: {use: [{role.yaml: [audit]}]}\n"
                 "---\n# Worker\n\n## Start\n\n"
                 "Read [the page](page.md), [phase](phase.md) and [detail](detail.md).\n"
                 "\n## Notes\n\nNotes.\n"
@@ -990,7 +990,7 @@ def deferred_roles(root: Path) -> Path:
             "page.md": (
                 "---\nprosiform:\n"
                 "  default:\n"
-                "    imports: [{from: discovery.yaml, presets: [participates]}]\n"
+                "    use: [{discovery.yaml: [participates]}]\n"
                 '---\n# Page\n\nFollow [the notes](worker.md#notes "Audit").\n'
             ),
             "role.yaml": (
@@ -1092,12 +1092,11 @@ def test_a_declaration_reached_along_two_chains_is_one_ledger_origin(
     files = {
         **IMPORTED,
         "worker.md": IMPORTED["worker.md"].replace(
-            "      - {from: settings.yaml, presets: [strict]}\n",
-            "      - {from: left.yaml, presets: [left]}\n"
-            "      - {from: right.yaml, presets: [right]}\n",
+            "      - {settings.yaml: [strict]}\n",
+            "      - {left.yaml: [left]}\n      - {right.yaml: [right]}\n",
         ),
-        "left.yaml": "left:\n  imports: [{from: settings.yaml, presets: [strict]}]\n",
-        "right.yaml": "right:\n  imports: [{from: settings.yaml, presets: [strict]}]\n",
+        "left.yaml": "left:\n  use: [{settings.yaml: [strict]}]\n",
+        "right.yaml": "right:\n  use: [{settings.yaml: [strict]}]\n",
     }
     ledger = imported_ledger(tmp_path, monkeypatch, files)
     _entry, worker = ledger["bundles"]
@@ -1120,8 +1119,8 @@ def test_two_selected_receivers_importing_one_declaration_join_their_importers(
             "(worker.md)", '(worker.md "tight, loose")'
         ),
         "worker.md": "---\nprosiform:\n  default:\n    level: judgement\n"
-        "  tight:\n    imports: [{from: settings.yaml, presets: [strict]}]\n"
-        "  loose:\n    imports: [{from: settings.yaml, presets: [strict]}]\n---\n"
+        "  tight:\n    use: [{settings.yaml: [strict]}]\n"
+        "  loose:\n    use: [{settings.yaml: [strict]}]\n---\n"
         "# Review Subject\n\nReview under the [rules](rules.md).\n",
     }
     ledger = imported_ledger(tmp_path, monkeypatch, files)
@@ -1140,9 +1139,8 @@ def test_two_imports_stating_one_value_are_one_row_with_both_origins(
     files = {
         **IMPORTED,
         "worker.md": IMPORTED["worker.md"].replace(
-            "      - {from: settings.yaml, presets: [strict]}\n",
-            "      - {from: settings.yaml, presets: [strict]}\n"
-            "      - {from: other.yaml, presets: [strict]}\n",
+            "      - {settings.yaml: [strict]}\n",
+            "      - {settings.yaml: [strict]}\n      - {other.yaml: [strict]}\n",
         ),
         "other.yaml": "strict:\n  subst: {pairs: [{./rules.md: ./strict-rules.md}]}\n",
     }

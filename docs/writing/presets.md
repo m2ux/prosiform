@@ -159,9 +159,8 @@ An [**import**](../glossary.md#sources) names settings in a reusable YAML file. 
 prosiform:
   default:
     level: judgement
-    imports:
-      - from: settings.yaml
-        presets: ['review-*']
+    use:
+      - settings.yaml: ['review-*']
 ---
 ```
 
@@ -169,9 +168,8 @@ The matched preset in `settings.yaml` declares its own import.
 
 ```yaml
 review-policy:
-  imports:
-    - from: policy.yaml
-      presets: [strict]
+  use:
+    - policy.yaml: [strict]
 ```
 
 Follow both imports to find the worker's brief and substitution pair.
@@ -185,7 +183,7 @@ flowchart LR
 *Figure 2. The worker takes the brief and substitution pair from a nested import.*
 
 - **Name a file and its selectors.**
-  Each entry names one local `.yaml` settings file under `from` and lists its selectors under `presets`. A settings file names its presets in its top-level keys. `default` belongs to documents, and `*` belongs to selectors.
+  Under `use`, each entry maps one local `.yaml` settings file to its selectors. A settings file names its presets in its top-level keys. `default` belongs to documents, and `*` belongs to selectors.
 - **Quote wildcard selectors.**
   Each selector matches a complete name after trimming and ignoring case. In a quoted pattern, `*` matches zero or more characters, and other punctuation is literal. For example, `'*'` matches every name in the file.
 - **Keep matches distinct.**

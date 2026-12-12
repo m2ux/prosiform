@@ -1,9 +1,8 @@
 ---
 prosiform:
   default:
-    imports:
-      - from: settings.yaml
-        presets: [models, strict]
+    use:
+      - settings.yaml: [models, strict]
 ---
 # Run Review
 

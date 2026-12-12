@@ -121,15 +121,12 @@ def test_plain_deferral_resolves_only_roles_that_change_carriage(
 ) -> None:
     written(tmp_path, "guide.md", DECLARED + "# Guide\n\n[¬ Later](worker.md).\n")
     local = "Recorded" if stub else "' Recorded '"
-    worker = (
-        f"---\nprosiform:\n  {local}:\n"
-        "    imports: [{from: role.yaml, presets: [example]}]\n"
-    )
+    worker = f"---\nprosiform:\n  {local}:\n    use: [{{role.yaml: [example]}}]\n"
     body = "---\n# Worker\n\nRead the service.\n"
     written(
         tmp_path,
         "worker.md",
-        worker + "  other: {imports: [{from: absent.yaml, presets: [other]}]}\n" + body,
+        worker + "  other: {use: [{absent.yaml: [other]}]}\n" + body,
     )
     role = "stub: Reads recorded data." if stub else "choice: Review the data."
     written(tmp_path, "role.yaml", f"example: {{{role}}}\n")
@@ -157,7 +154,7 @@ def test_plain_deferral_leaves_imports_unread_when_the_inline_role_sets_carriage
         tmp_path,
         "worker.md",
         f"---\nprosiform:\n  {name}:\n    {role}\n"
-        "    imports: [{from: absent.yaml, presets: [example]}]\n"
+        "    use: [{absent.yaml: [example]}]\n"
         "---\n# Worker\n\nRead the service.\n",
     )
     run = invoke('[Plan](guide.md "recorded")', cwd=tmp_path)
@@ -176,7 +173,7 @@ def test_choice_aware_deferral_uses_a_yaml_authored_choice(tmp_path: Path) -> No
         tmp_path,
         "worker.md",
         "---\nprosiform:\n"
-        "  Review: {imports: [{from: role.yaml, presets: [option]}]}\n"
+        "  Review: {use: [{role.yaml: [option]}]}\n"
         "---\n# Worker\n\nRead [the page](page.md).\n",
     )
     written(

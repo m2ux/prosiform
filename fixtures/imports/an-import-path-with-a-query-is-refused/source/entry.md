@@ -1,7 +1,7 @@
 ---
 prosiform:
   default:
-    imports:
-      - {from: "settings.yaml?one", presets: ["strict"]}
+    use:
+      - {"settings.yaml?one": ["strict"]}
 ---
 # Review

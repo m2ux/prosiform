@@ -221,10 +221,10 @@ def distinct(document: str, preset: Preset) -> dict[Location, Reference]:
             continue
         raise refusal(
             INVALID_CONVERSION_METADATA,
-            f"prosiform.{preset.name}.imports names {one.path!r} in two entries; "
+            f"prosiform.{preset.name}.use names {one.path!r} in two entries; "
             "one entry lists every preset imported from a settings file",
             one,
-            f"list the presets of {one.path!r} in one entry's presets",
+            f"list all selectors for {one.path!r} under one entry",
             (
                 RelatedLocation(
                     held.entry.file,

@@ -1,8 +1,8 @@
 ---
 prosiform:
   default:
-    imports:
-      - {from: settings.yaml, presets: [strict]}
-      - {from: ./settings.yaml, presets: [models]}
+    use:
+      - {settings.yaml: [strict]}
+      - {./settings.yaml: [models]}
 ---
 # Review

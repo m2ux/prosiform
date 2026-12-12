@@ -1,7 +1,6 @@
 strict-review:
-  imports:
-    - from: settings.yaml
-      presets: ['policy-*']
+  use:
+    - settings.yaml: ['policy-*']
 policy-pair:
   subst:
     pairs:

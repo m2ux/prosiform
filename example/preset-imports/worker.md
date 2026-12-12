@@ -2,9 +2,8 @@
 prosiform:
   default:
     level: judgement
-    imports:
-      - from: settings.yaml
-        presets: ['review-*']
+    use:
+      - settings.yaml: ['review-*']
 ---
 # Review the Change
 

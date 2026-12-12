@@ -40,8 +40,8 @@ STUB = "stub"
 BRIEF = "brief"
 LEVEL = "level"
 LEVELS = "levels"
-IMPORTS = "imports"
-FIELDS = (GROUP, SUBST, CHOICE, STUB, BRIEF, LEVEL, LEVELS, IMPORTS)
+USE = "use"
+FIELDS = (GROUP, SUBST, CHOICE, STUB, BRIEF, LEVEL, LEVELS, USE)
 """Preset field names recognized by `_preset`."""
 SCOPE = "scope"
 SUBST_SCOPE = f"{SUBST}.{SCOPE}"
@@ -232,10 +232,9 @@ class Preset:
 
 @dataclass(frozen=True)
 class Import:
-    """One preset an import entry names: the entry's `from` as `path`, and `preset`.
+    """One selector in an import entry and the path the entry names.
 
-    `location` locates the name in the entry's `presets`, and `entry` the
-    entry itself.
+    `location` locates the selector, and `entry` locates its mapping.
     """
 
     path: str
@@ -905,7 +904,7 @@ def _preset(
                 "since it names one capability level",
                 value.location,
             )
-        if key.value == IMPORTS:
+        if key.value == USE:
             _imports(name, value)
         if key.value == LEVELS and not _models(value):
             raise _fail(
@@ -967,7 +966,7 @@ def _preset(
         scope,
         fields[SUBST].location if SUBST in fields else None,
         fields[STUB].location if STUB in fields else None,
-        _imports(named + IMPORTS, fields[IMPORTS]) if IMPORTS in fields else (),
+        _imports(named + USE, fields[USE]) if USE in fields else (),
         location,
         tuple(stated),
         tuple(
@@ -1168,56 +1167,44 @@ def _membership(preset: str, name: str, entry: _Node) -> Membership:
 def _imports(name: str, node: _Node) -> tuple[Import, ...]:
     """Each preset each entry of an import list names, in declaration order.
 
-    An entry is a mapping holding exactly `from`, a non-empty string
-    holding no line break, and `presets`, a non-empty list of such
-    strings. An entry lists a name once, compared after trimming and case
-    folding, the first listing `related`. `imports.Resolver` owns what
-    `from` names and which preset each name selects.
+    Each entry maps one file path to a non-empty list of selectors. The
+    path and selectors are non-empty single-line strings. An entry lists
+    a selector once, compared after trimming and case folding, the first
+    listing as a related location. `imports.Resolver` owns path
+    resolution and selection.
     """
     if node.kind != "seq":
         raise _fail(
             INVALID_CONVERSION_METADATA,
             f"{name} must be a list of imports, each as "
-            "{from: shared/settings.yaml, presets: [strict]}",
+            "{shared/settings.yaml: [strict]}",
             node.location,
         )
     imported: list[Import] = []
+    shape = "a mapping of one file to its selectors, as {settings.yaml: [strict]}"
     for at, entry in enumerate(node.children):
-        fields = (
-            {
-                key.value: value
-                for key, value in zip(
-                    entry.children[::2], entry.children[1::2], strict=True
-                )
-                if key.kind == "str"
-            }
-            if entry.kind == "map"
-            else {}
-        )
+        label = f"{name}[{at}]"
+        path, selectors = _pair(label, entry, shape, "settings file")
         if (
-            entry.kind != "map"
-            or len(entry.children) != 4
-            or set(fields) != {"from", "presets"}
-            or not _one_line(fields["from"])
-            or fields["presets"].kind != "seq"
-            or not fields["presets"].children
-            or not all(_one_line(one) for one in fields["presets"].children)
+            not _one_line(path)
+            or selectors.kind != "seq"
+            or not selectors.children
+            or not all(_one_line(one) for one in selectors.children)
         ):
             raise _fail(
                 INVALID_CONVERSION_METADATA,
-                f"{name}[{at}] must be a mapping holding exactly from, a non-empty "
-                "string holding no line break, and presets, a non-empty list of "
-                "such strings",
+                f"{label} must map a non-empty one-line file path to a non-empty "
+                "list of non-empty one-line selectors",
                 entry.location,
             )
         listed: dict[str, _Node] = {}
-        for item in fields["presets"].children:
+        for item in selectors.children:
             first = listed.setdefault(item.value.strip().casefold(), item)
             if first is not item:
                 raise InvalidMetadata(
                     Diagnostic(
                         ERROR,
-                        f"{name}[{at}].presets lists {item.value!r}, which it "
+                        f"{label} lists {item.value!r}, which it "
                         f"already lists as {first.value!r}; an entry names each "
                         "preset once",
                         INVALID_CONVERSION_METADATA,
@@ -1233,7 +1220,7 @@ def _imports(name: str, node: _Node) -> tuple[Import, ...]:
                     )
                 )
             imported.append(
-                Import(fields["from"].value, item.value, item.location, entry.location)
+                Import(path.value, item.value, item.location, entry.location)
             )
     return tuple(imported)
 

@@ -14,4 +14,4 @@ severity = "error"
 code = "E_TARGET_NOT_FOUND"
 reference = "settings.yaml"
 message_contains = ["declares none"]
-location = {file = "entry.md", line = 5, column = 43}
+location = {file = "entry.md", line = 5, column = 28}

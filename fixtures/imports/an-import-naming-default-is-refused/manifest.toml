@@ -14,4 +14,4 @@ severity = "error"
 code = "E_INVALID_CONVERSION_METADATA"
 reference = "settings.yaml"
 message_contains = ["default","reserved for documents"]
-location = {file = "entry.md", line = 5, column = 43}
+location = {file = "entry.md", line = 5, column = 28}

@@ -13,4 +13,4 @@ exit_status = 1
 severity = "error"
 code = "E_TARGET_NOT_FOUND"
 message_contains = ["'lenient'", "declares 'strict'"]
-location = {file = "entry.md", line = 5, column = 49}
+location = {file = "entry.md", line = 5, column = 34}

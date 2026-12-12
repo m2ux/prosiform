@@ -13,4 +13,4 @@ exit_status = 1
 severity = "error"
 code = "E_INVALID_CONVERSION_METADATA"
 message_contains = ["already lists as 'strict'"]
-location = {file = "entry.md", line = 5, column = 49}
+location = {file = "entry.md", line = 5, column = 34}

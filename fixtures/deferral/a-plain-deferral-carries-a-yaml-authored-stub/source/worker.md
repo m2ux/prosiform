@@ -1,7 +1,7 @@
 ---
 prosiform:
   recorded:
-    imports: [{from: settings.yaml, presets: [trial]}]
+    use: [{settings.yaml: [trial]}]
 ---
 # Worker
 

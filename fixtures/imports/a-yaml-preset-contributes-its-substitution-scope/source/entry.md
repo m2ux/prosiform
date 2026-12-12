@@ -1,7 +1,7 @@
 ---
 prosiform:
   local:
-    imports: [{from: settings.yaml, presets: [scope]}]
+    use: [{settings.yaml: [scope]}]
 ---
 # Entry
 

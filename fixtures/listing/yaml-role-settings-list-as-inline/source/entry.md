@@ -1,9 +1,9 @@
 ---
 prosiform:
   Review:
-    imports: [{from: settings.yaml, presets: [option]}]
+    use: [{settings.yaml: [option]}]
   Check: {}
   recorded:
-    imports: [{from: settings.yaml, presets: [trial]}]
+    use: [{settings.yaml: [trial]}]
 ---
 # Entry

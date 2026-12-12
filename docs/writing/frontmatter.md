@@ -37,7 +37,7 @@ prosiform:
 | [`brief`](#brief) | A fragment naming a heading of the same document | [Briefs](briefs.md) |
 | [`level`](#level-and-levels) | A capability level's name | [Models](models.md) |
 | [`levels`](#level-and-levels) | Each capability level's model name | [Models](models.md#the-level-map) |
-| [`imports`](#imports) | A list of `from` and `presets` mappings | [Presets](presets.md#shared-settings) |
+| [`use`](#use) | A list of file-to-selector mappings | [Presets](presets.md#shared-settings) |
 
 ## In depth
 
@@ -127,9 +127,9 @@ recorded:
 - `level` is the capability [**level**](../glossary.md#sources) the document's work needs, in a word the workflow chooses, as `level: judgement`.
 - `levels` may be empty, and reads as `levels: {retrieval: haiku, judgement: opus}`. Each key, each value and a `level` is a nonempty string holding no line break.
 
-### `imports`
+### `use`
 
-Each entry is a mapping of exactly `from` and `presets`. `from` is a nonempty string on one line, and `presets` is a nonempty list of such strings. The list of entries may be empty. YAML presets use the same field shapes. [Shared settings](presets.md#shared-settings) covers how they compose into Markdown.
+Each entry maps a settings file to a nonempty list of selectors. The file and each selector are nonempty strings on one line. The list of entries may be empty. [Shared settings](presets.md#shared-settings) covers how YAML presets compose into Markdown.
 
 ## What is refused
 
@@ -143,7 +143,7 @@ Field shape is checked at its declaration. Restrictions on a receiving Markdown 
 | `prosiform` is null, a scalar or a list, or holds a key that is no string | `E_INVALID_CONVERSION_METADATA` | Write a mapping of preset names. |
 | A key of `prosiform` holds a value that is no mapping | `E_INVALID_CONVERSION_METADATA` | Write the field inside a preset. |
 | A preset holds a field outside the eight, a budget or a caller's option among them | `E_INVALID_CONVERSION_METADATA` | Remove it. Budgets and options go on the command line. |
-| An `imports` value is not a list of mappings of a string `from` and a nonempty `presets` list of strings | `E_INVALID_CONVERSION_METADATA` | Write a list of import entries. |
+| `use` has the wrong shape | `E_INVALID_CONVERSION_METADATA` | Write a list with one settings file and a nonempty selector list per entry. |
 | A settings file's root or a named preset is not a mapping | `E_INVALID_CONVERSION_METADATA` | Write one mapping of preset names to settings mappings. |
 | `root` is declared, under `prosiform` or within a preset | `E_INVALID_CONVERSION_METADATA` | Remove it. |
 | A preset's trimmed name begins with `?` | `E_INVALID_CONVERSION_METADATA` | Rename it. |

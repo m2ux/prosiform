@@ -5,7 +5,7 @@ The entry imports a model map from YAML. The dispatched worker imports a brief a
 ## The Sources
 
 - [entry.md](entry.md) selects `models` in [settings.yaml](settings.yaml) to map `judgement` to `opus`, then dispatches [Review the Change](worker.md).
-- [worker.md](worker.md) states `level: judgement` and selects `review-policy` in [settings.yaml](settings.yaml) with `presets: ['review-*']`.
+- [worker.md](worker.md) states `level: judgement` and selects `review-policy` in [settings.yaml](settings.yaml) with `use: [{settings.yaml: ['review-*']}]`.
 - [settings.yaml](settings.yaml) imports `strict` from [policy.yaml](policy.yaml), relative to its own folder. The nested preset lifts the worker's `#given` brief into the entry bundle and routes the worker's link from [rules.md](rules.md) to [strict-rules.md](strict-rules.md).
 - [inline/entry.md](inline/entry.md) and [inline/worker.md](inline/worker.md) put the same settings in the receiving presets. The inline worker writes `../rules.md: strict-rules.md` because its pair has a different declaring folder.
 

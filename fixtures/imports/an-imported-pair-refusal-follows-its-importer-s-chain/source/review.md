@@ -1,9 +1,8 @@
 ---
 prosiform:
   default:
-    imports:
-      - from: shared/settings.yaml
-        presets: [strict]
+    use:
+      - shared/settings.yaml: [strict]
 ---
 # Review
 
