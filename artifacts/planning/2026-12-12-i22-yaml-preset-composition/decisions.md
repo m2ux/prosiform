@@ -10,6 +10,8 @@ The [plan review](review.md) identified five gaps. Each has a corresponding deli
 | Wildcard fan-out lacked a measurable gate | Count concrete resolutions and YAML captures on a broad match and nested diamond. Include distinct YAML sources in listing's aggregate input budget. | [E00 W01](e00/w01.md), [E01 W02](e01/w02.md) |
 | Existing purity fixtures and docs could obscure the release boundary | Hold settings-only eligibility through E00. Replace its former purity refusals in E01 and show the model and brief in the working example. | [E00 W01](e00/w01.md), [E01 W01](e01/w01.md), [E01 W03](e01/w03.md) |
 
+The [review-fix cycle](review-cycle.md) resolves the second pass's five findings.
+
 ## Companion features
 
 - **Include effective-preset explanation.** An opt-in command shows selector matches, effective fields and origins for one local preset. [E02 W01](e02/w01.md)
