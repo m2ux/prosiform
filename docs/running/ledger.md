@@ -25,7 +25,7 @@ The run's `ledger.yaml`, with one entry of each kind kept:
 schema: 1
 build:
   tool: "pf"
-  version: "0.39.0"
+  version: "0.46.0"
   profile: "prosiform-markdown"
 invocation:
   entry: "entry.md"
@@ -47,7 +47,7 @@ sources:
   …
 bundles:
   - file: "entry.bundle.md"
-    sha256: "1c771d0dafabf969918926a8d47f74911f92756f5ab032a3271df84e5dbaf7a1"
+    sha256: "056fde00554fa49b801114ecebd6f3c6071334158a152960ed1a9ba83cb9203c"
     role: "entry"
     document: "entry.md"
     selected: []
