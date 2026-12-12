@@ -43,7 +43,7 @@ flowchart LR
 - **Origins.**
   The response uses the physical declarations retained by composition. The resolver coalesces equal contributions and orders their origins by location.
 - **Limits.**
-  The encoder counts UTF-8 bytes as it works, including the final line feed. Publication waits for a complete response and a successful recheck of the YAML captures.
+  The encoder counts UTF-8 bytes as it works, including the final line feed. After rechecking the YAML captures, the command writes the complete response to stdout as UTF-8.
 
 ## Behaviour
 
@@ -91,17 +91,17 @@ sequenceDiagram
 
 ## Reading Order
 
-1. **[cli.py](https://github.com/m2ux/prosiform/blob/316f95ec3c1bd8fa24fc4ce952cba11aba5eff92/src/prosiform/cli.py#L1936-L2043)** — request validation and the shared inspection path.
-2. **[source.py](https://github.com/m2ux/prosiform/blob/316f95ec3c1bd8fa24fc4ce952cba11aba5eff92/src/prosiform/source.py#L358-L379)** — passing the key alongside the frontmatter span.
-3. **[metadata.py](https://github.com/m2ux/prosiform/blob/316f95ec3c1bd8fa24fc4ce952cba11aba5eff92/src/prosiform/metadata.py#L644-L748)** — the boundary between shape checks and receiving rules.
-4. **[imports.py](https://github.com/m2ux/prosiform/blob/316f95ec3c1bd8fa24fc4ce952cba11aba5eff92/src/prosiform/imports.py#L603-L654)** — recording each selector in traversal order.
-5. **[listing.py](https://github.com/m2ux/prosiform/blob/316f95ec3c1bd8fa24fc4ce952cba11aba5eff92/src/prosiform/listing.py#L33-L110)** — effective field projection and bounded encoding.
-6. **[Invocation guide](https://github.com/m2ux/prosiform/blob/316f95ec3c1bd8fa24fc4ce952cba11aba5eff92/invocation.md#L128-L146)** — worked example and scope.
-7. **[Authoring checks](https://github.com/m2ux/prosiform/blob/316f95ec3c1bd8fa24fc4ce952cba11aba5eff92/checks/tests/test_authoring.py#L138-L160)** — executing the guide and checking publication.
+1. **[cli.py](https://github.com/m2ux/prosiform/blob/848e054f8461ed5dcdc53af26638dd244b0b3787/src/prosiform/cli.py#L1936-L2043)** — request validation and the shared inspection path.
+2. **[source.py](https://github.com/m2ux/prosiform/blob/848e054f8461ed5dcdc53af26638dd244b0b3787/src/prosiform/source.py#L358-L379)** — passing the key alongside the frontmatter span.
+3. **[metadata.py](https://github.com/m2ux/prosiform/blob/848e054f8461ed5dcdc53af26638dd244b0b3787/src/prosiform/metadata.py#L644-L748)** — the boundary between shape checks and receiving rules.
+4. **[imports.py](https://github.com/m2ux/prosiform/blob/848e054f8461ed5dcdc53af26638dd244b0b3787/src/prosiform/imports.py#L603-L654)** — recording each selector in traversal order.
+5. **[listing.py](https://github.com/m2ux/prosiform/blob/848e054f8461ed5dcdc53af26638dd244b0b3787/src/prosiform/listing.py#L33-L110)** — effective field projection and bounded encoding.
+6. **[Invocation guide](https://github.com/m2ux/prosiform/blob/848e054f8461ed5dcdc53af26638dd244b0b3787/invocation.md#L128-L146)** — worked example and scope.
+7. **[Authoring checks](https://github.com/m2ux/prosiform/blob/848e054f8461ed5dcdc53af26638dd244b0b3787/checks/tests/test_authoring.py#L138-L160)** — executing the guide and checking publication.
 
 ## Risks and Watch Points
 
 - **Overlapping reach.**
-  The [diamond fixture](https://github.com/m2ux/prosiform/blob/316f95ec3c1bd8fa24fc4ce952cba11aba5eff92/fixtures/listing/an-explanation-traces-effective-preset-fields/manifest.toml#L1-L79) distinguishes separate selectors from a shared origin.
+  The [diamond fixture](https://github.com/m2ux/prosiform/blob/848e054f8461ed5dcdc53af26638dd244b0b3787/fixtures/listing/an-explanation-traces-effective-preset-fields/manifest.toml#L1-L79) distinguishes separate selectors from a shared origin.
 - **Validation scope.**
-  The [inspection tests](https://github.com/m2ux/prosiform/blob/316f95ec3c1bd8fa24fc4ce952cba11aba5eff92/src/tests/test_preset_listing.py#L329-L346) distinguish malformed declarations from unrelated receiving constraints.
+  The [inspection tests](https://github.com/m2ux/prosiform/blob/848e054f8461ed5dcdc53af26638dd244b0b3787/src/tests/test_preset_listing.py#L329-L346) distinguish malformed declarations from unrelated receiving constraints.

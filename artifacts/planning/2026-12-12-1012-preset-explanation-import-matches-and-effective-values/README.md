@@ -9,3 +9,5 @@ The twelve files in the integration diff match the [task inventory](../2026-12-1
 Reviewed option routing, exact selection during decoding, first-visit ordering, capture rechecks and byte accounting. Ordinary listing renders the selection response without collecting selector records. Both overview diagrams rendered successfully.
 
 The GitNexus index matched the integration head. Bulk change detection exhausted its JavaScript heap. The review used the complete Git diff, targeted symbol lookups and the listing flow. The caller check confirmed that execute routes inspection to list_presets, which invokes the shared resolver and selects the response renderer.
+
+The [follow-up review](review-cycle.md) records the UTF-8 stdout fix and verification.

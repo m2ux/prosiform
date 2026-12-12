@@ -10,5 +10,24 @@
     "criteria": "AC1 matched ordered selectors and the single physical origin. AC2 checked exact selection, unrelated receiving rules, resource refusals and ordinary listing. AC3 exercised the guide and checked absence of publication.",
     "validation": "Identical tested task tree. Full make check passed with 2480 product tests, 1689 harness tests and 1004 fixtures. All 1003 merged E01 fixtures passed independently. Both diagrams rendered.",
     "findings": []
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/1012",
+    "head": "848e054f8461ed5dcdc53af26638dd244b0b3787",
+    "base": "d17e68a29ad7240a3a93787f2a650db41a164a04",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-12-1012-preset-explanation-import-matches-and-effective-values/review-cycle.md",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-12T15:33:30Z",
+    "scope": "Two passes across the E02 integration diff. Traced option routing, receiving scope, resolver and output limits, and verified the UTF-8 writer on the fixed revision.",
+    "criteria": "AC1 checked the selector and origin fixture. AC2 checked scope, budgets and discovery, including UTF-8 output. AC3 ran the documented command and verified absence of bundle publication.",
+    "validation": "The regression failed before the fix and passed afterward. Full make check passed with 2481 product tests, 1689 harness tests and 1004 fixtures. The 1003-fixture E01 corpus passed against the candidate.",
+    "findings": [
+      {
+        "description": "Text stdout encoding could reject Unicode or translate the trailing line feed after UTF-8 budget accounting.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/848e054f8461ed5dcdc53af26638dd244b0b3787"
+      }
+    ]
   }
 ]
