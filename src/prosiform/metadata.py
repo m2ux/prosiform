@@ -316,7 +316,7 @@ def receiving_preset(preset: Preset) -> None:
     elif (default and preset.subst_scope == "run") or (
         preset.stub is not None
         and preset.subst_scope != "run"
-        and (preset.stub_subst or SUBST in dict(preset.fields) or preset.substs)
+        and (preset.stub_subst or preset.substs)
     ):
         field_name = SUBST_SCOPE
         reason = "requires document scope in default and explicit run scope in a stub"

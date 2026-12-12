@@ -1013,14 +1013,18 @@ def test_imported_stub_origin_is_reported_with_local_pairs_needing_scope(
 
 @pytest.mark.parametrize("request_scope", [False, True])
 @pytest.mark.parametrize("own_mapping", [False, True])
+@pytest.mark.parametrize("local_empty", [False, True])
 def test_imported_stub_and_scope_compose_and_empty_pairs_alone_are_neutral(
     tmp_path: Path,
     request_scope: bool,
     own_mapping: bool,
+    local_empty: bool,
 ) -> None:
     named = "stub, 'scope-*'" if request_scope else "stub, neutral"
+    own = "    subst: {pairs: []}\n" if local_empty else ""
     worker = document(
-        f"  recorded:\n    imports: [{{from: settings.yaml, presets: [{named}]}}]\n",
+        f"  recorded:\n{own}"
+        f"    imports: [{{from: settings.yaml, presets: [{named}]}}]\n",
     )
     stub = "  subst: {pairs: []}\n" if own_mapping else ""
     sources(
@@ -1037,7 +1041,7 @@ def test_imported_stub_and_scope_compose_and_empty_pairs_alone_are_neutral(
     result = run(tmp_path, '[Review](entry.md "recorded")')
     if own_mapping and not request_scope:
         diagnostic = refusal(result, 1, INVALID_CONVERSION_METADATA)
-        assert at(diagnostic)[:2] == ("entry.md", 3)
+        assert at(diagnostic)[:2] == ("entry.md", 4 if local_empty else 3)
         assert diagnostic["related"][0]["file"] == "settings.yaml"
     else:
         assert result.status == 0, result.stderr
