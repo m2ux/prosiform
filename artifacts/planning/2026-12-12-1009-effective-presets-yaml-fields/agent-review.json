@@ -1,0 +1,27 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/1009",
+    "base": "489c1c756a9c5e07872e9dc5cb3c030835f1c861",
+    "head": "cd67c89cddb17247ae8689784d90b3ed21d44683",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-12-1009-effective-presets-yaml-fields/review-cycle.md",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-12T11:48:43+00:00",
+    "scope": "Reviewed the full E01 integration from the E00 merge at the first-pass revision 100da35d9f66c0583747a1940c5e639583bbe622, including the compiler, discovery callers, evaluation caller, tests, public contract and executable example. Rechecked the two corrections on this final head. Used the full Git diff, GitNexus caller, flow and program-dependence evidence, and direct source inspection.",
+    "criteria": "AC1 and AC2 were checked against role equivalence and nested origins. AC3 was checked against conflict ordering and unchanged publication. AC4 and AC5 were checked against listing budgets, snapshot reuse and mutation refusal. AC6 and AC7 were checked against the runnable example, glossary, prose, links and diagrams. AC8 was checked by following emitted deferred titles and by verifying that only needed imports were read.",
+    "validation": "207 focused tests passed. Both independent normal-entry controls passed. Full make check passed with 2,445 product tests, 1,688 check-harness tests and 1,003 current fixtures. Both prior corpora differ only for the intended role, listing-budget and earlier ledger changes documented in the review cycle.",
+    "findings": [
+      {
+        "description": "A plain deferral resolved YAML imports despite an inline stub or choice already settling the published title.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/1382e80119cd84fa761ba7912ce75e71a6ad7f59"
+      },
+      {
+        "description": "An empty, unscoped receiving mapping forced an imported stub to declare run scope.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/commit/cd67c89cddb17247ae8689784d90b3ed21d44683"
+      }
+    ]
+  }
+]
