@@ -1,0 +1,14 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/1006",
+    "head": "0649139802b4365f27cc85ba6a0595c5ac0921eb",
+    "base": "9daaccdabb99b7c8d488d5a1657b08efdf517625",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-12-1006-import-selectors-wildcards-and/agent-review.json",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-12T10:51:05Z",
+    "scope": "Reviewed the full main-to-head diff, the build and listing entry points, selector and target identity, cache reuse and cycle detection, origin merge ordering, budget diagnostics, publication, example sources, and public documentation. The full GitNexus comparison reached its heap limit. The Git diff supplied the changed paths, and fresh GitNexus symbol contexts and the List_presets to Refused trace supplied the relationships verified against source.",
+    "criteria": "AC1 and AC2 are observed by exact versus wildcard controls, nested YAML and located refusals. AC3 and AC4 are observed by the paired public bundles, both metadata hashes, nested source verification, prose and rendered diagrams. AC5 is observed by at-limit and over-limit cases, cached matching and provenance charges, ledger defaults and custom budgets, and preservation of already-published bytes on refusal.",
+    "validation": "The E00 integration tree matches the W02 task head byte for byte. The committed W02 candidate passed make check with 2398 build tests, 1689 harness tests and 1004 fixtures. Both task-head GitHub Checks passed. The previous 0.46.0 corpus differs only in the 21 intended import-steps ledger entries. Both overview diagrams rendered. The E00 integration check is tracked at https://github.com/m2ux/prosiform/actions/runs/48965284863.",
+    "findings": []
+  }
+]
