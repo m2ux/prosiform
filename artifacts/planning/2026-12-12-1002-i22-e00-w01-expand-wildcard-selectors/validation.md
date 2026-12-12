@@ -16,4 +16,8 @@ The focused import and limit checks observe AC5. They cover indexed exact and wi
 
 ## Repository Checks
 
-The full committed-candidate check and exact prior corpus run are tracked in the pull request.
+The committed candidate passed make check. It ran 2,398 build tests, 1,689 check-harness tests and 1,004 corpus fixtures, plus the locked dependency check, Ruff, mypy, reachability, installed-wheel smoke, layout, command tables, links, vocabulary, prose, invocation, conformance, independence and release-tag checks.
+
+The frozen 0.46.0 corpus passed all 1,003 fixtures with its own build. When run with the committed W01 candidate, 982 pass with the preceding expectations. The other 21 ledgers each differ only by the invocation.budgets.import-steps field with value 65536. Each corresponding fixture update adds one line. The current corpus verifies the new ledgers and their digests.
+
+[GitHub Checks for the same head](https://github.com/m2ux/prosiform/actions/runs/48963973654) supplies remote run evidence.
