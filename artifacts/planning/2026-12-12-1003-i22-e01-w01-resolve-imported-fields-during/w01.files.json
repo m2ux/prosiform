@@ -21,5 +21,18 @@
   "main:fixtures/imports/a-yaml-preset-contributes-its-substitution-scope/manifest.toml",
   "main:fixtures/imports/a-yaml-preset-contributes-its-substitution-scope/source/entry.md",
   "main:fixtures/imports/a-yaml-preset-contributes-its-substitution-scope/source/settings.yaml",
-  "main:fixtures/imports/a-yaml-preset-contributes-its-substitution-scope/expected/entry.bundle.md"
+  "main:fixtures/imports/a-yaml-preset-contributes-its-substitution-scope/expected/entry.bundle.md",
+  "main:src/tests/test_example_preset_imports.py",
+  "main:fixtures/imports/an-import-target-stating-a-stub-is-refused/manifest.toml",
+  "main:fixtures/imports/an-import-target-stating-a-stub-is-refused/source/entry.md",
+  "main:fixtures/imports/an-import-target-stating-a-stub-is-refused/source/settings.yaml",
+  "main:fixtures/imports/an-import-target-stating-a-brief-is-refused/manifest.toml",
+  "main:fixtures/imports/an-import-target-stating-a-brief-is-refused/source/entry.md",
+  "main:fixtures/imports/an-import-target-stating-a-brief-is-refused/source/settings.yaml",
+  "main:fixtures/imports/an-import-target-stating-a-choice-is-refused/manifest.toml",
+  "main:fixtures/imports/an-import-target-stating-a-choice-is-refused/source/entry.md",
+  "main:fixtures/imports/an-import-target-stating-a-choice-is-refused/source/settings.yaml",
+  "main:fixtures/imports/an-import-target-stating-a-level-is-refused/manifest.toml",
+  "main:fixtures/imports/an-import-target-stating-a-level-is-refused/source/entry.md",
+  "main:fixtures/imports/an-import-target-stating-a-level-is-refused/source/settings.yaml"
 ]
