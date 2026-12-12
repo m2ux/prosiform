@@ -33,7 +33,7 @@ The package's `__init__` names the [**profile**](../glossary.md#the-act-and-the-
 | `pruning` | Omits empty generated wrappers, retaining authored and addressed structure. |
 | `candidate` | Reparses the candidate and holds it to its provenance before anything is published. |
 | `ledger` | Projects a build's capture and provenance records into its ledger, writes it as YAML with its digest, and reads a published ledger back as data. |
-| `limits` | Declares the eight budgets and counts each against its boundary. |
+| `limits` | Declares the [resource budgets](../design.md#resource-limits) and checks their limits. |
 | `diagnostics` | Writes the diagnostic stream as text or JSON. |
 
 The arranging modules rewrite each link as a group is built, and record its [**provenance**](../glossary.md#checking-and-delivery). Validation reads that record against the reparsed [**candidate**](../glossary.md#the-act-and-the-artifact). `ledger` projects the captured sources and that record into the run's [**ledger**](../glossary.md#the-act-and-the-artifact).

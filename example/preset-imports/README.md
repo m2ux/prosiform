@@ -1,16 +1,13 @@
 # Preset Imports
 
-A preset can import settings from a shared YAML file. In this example, the entry imports its level map and the worker imports its substitution pair. The [inline form](inline/) writes both settings in the documents that use them. Both forms produce byte-identical Markdown bundles.
+A preset can import settings from a shared YAML file. The entry names its level map exactly, and the worker selects a preset by wildcard and reaches a substitution pair in a second file. The [inline form](inline/) writes both settings in the documents that use them. Both forms produce byte-identical Markdown bundles.
 
 ## The Sources
 
-- [settings.yaml](settings.yaml) maps each preset name to its settings. `models` maps the level `judgement` to `opus`, and `strict` pairs `rules.md` with `strict-rules.md`.
-- [entry.md](entry.md) imports `models` into its `default` preset and dispatches [Review the Change](worker.md). The run's level map is the entry's, so the import reaches the run because the entry makes it.
-- [worker.md](worker.md) states its own `level` and imports `strict`. Its link to the [review rules](rules.md) stays authored; the imported pair routes it to the [strict rules](strict-rules.md). The pair's key resolves from the folder of `settings.yaml`, which declares it, so it names this folder's `rules.md` wherever an importer sits.
-- [inline/entry.md](inline/entry.md) and [inline/worker.md](inline/worker.md) state the same settings in place. The inline worker writes its pair as `../rules.md: strict-rules.md`, since a key resolves from the folder of the document declaring it and a substitute from the key's folder.
-- [subject.md](subject.md) and [strict-rules.md](strict-rules.md) are the plain documents both runs bundle. [rules.md](rules.md) is the document the worker's link names; the pair routes that link before the run reads it.
-
-The worker keeps every role: its `level`, its rule link and the text a reader holds it to are its own. `strict` could state no `level`, `group`, `choice`, `stub`, `brief` or `subst` scope, since those belong to the receiving preset.
+- [entry.md](entry.md) selects `models` in [settings.yaml](settings.yaml) to map `judgement` to `opus`, then dispatches [Review the Change](worker.md).
+- [worker.md](worker.md) states `level: judgement` and selects `review-policy` in [settings.yaml](settings.yaml) with `presets: ['review-*']`.
+- [settings.yaml](settings.yaml) imports `strict` from [policy.yaml](policy.yaml), relative to its own folder. The pair in `policy.yaml` routes the worker's link from [rules.md](rules.md) to [strict-rules.md](strict-rules.md).
+- [inline/entry.md](inline/entry.md) and [inline/worker.md](inline/worker.md) put the same settings in the receiving presets. The inline worker writes `../rules.md: strict-rules.md` because its pair has a different declaring folder.
 
 ## Running It
 
@@ -20,32 +17,32 @@ From this repository's root:
 cd example/preset-imports
 pf --ledger -o out entry.md
 pf --presets worker.md
+pf --verify out/entry.bundles
 cd inline
 pf -o ../out-inline entry.md
 ```
 
 The first run writes `out/entry.bundles/` holding `entry.bundle.md`, `worker.bundle.md`, `ledger.yaml` and `ledger.yaml.sha256`, and warns of nothing. Its entry bundle publishes the dispatch as `[⇉ Review the Change](worker.bundle.md) on opus`, and its worker bundle carries the subject and the strict rules, the review rules' link pointing at `#strict-review-rules`.
 
-The listing returns `{}`. The worker declares only `default`, which applies implicitly.
+The listing returns `{}` because the worker declares only `default`, which applies implicitly. Verification checks the recorded sources and bundles.
 
-The third run, from `inline/`, writes `out-inline/entry.bundles/` holding the same two bundles, and its `entry.bundle.md` and `worker.bundle.md` are the bytes of the first run's.
+The inline run writes `out-inline/entry.bundles/` holding the same two Markdown files byte for byte.
 
 ## What the Ledger States
 
-The first run's ledger traces each imported setting to its declaration, as the design's [Build ledger](../../docs/design.md#build-ledger) section states:
+The [build ledger](../../docs/design.md#build-ledger) traces each imported setting to its declaration.
 
-- **Levels:** one row, `judgement` to `opus`, `declared: settings.yaml` and `preset: models`, with `imports` naming `entry.md` and its `default`.
-- **Substitutions:** the worker bundle's one row, key `rules.md` and substitute `strict-rules.md`, `kind: routing` and `scope: document`, `declared: settings.yaml` and `preset: strict`, with `imports` naming `worker.md` and its `default`.
-- **Sources:** `entry.md`, `worker.md`, `subject.md` and `strict-rules.md` with the use `content`, and `settings.yaml` with the use `metadata`, since the run read it for its presets. `rules.md` is absent: the pair routed its one link before the run read it.
+- **Levels.** The `judgement` row names `opus`, `declared: settings.yaml` and `preset: models`. Its `imports` list names the entry's `default`.
+- **Substitutions.** The worker's row names `rules.md` and `strict-rules.md` with `kind: routing`, `scope: document`, `declared: policy.yaml` and `preset: strict`. Its `imports` list names the worker's `default` and `review-policy` in `settings.yaml`.
+- **Sources.** The ledger records hashes and `use: metadata` for both YAML files. The entry, the worker, the [subject](subject.md) and the strict rules have `use: content`.
 
 ## Refusals
 
-A run checks each import before publishing.
-
-- A path with any suffix other than `.yaml`, or a settings file declaring the reserved preset `default`, fails with `E_INVALID_CONVERSION_METADATA` at the import entry.
-- Naming a preset `settings.yaml` does not declare, as `presets: [lenient]` in `worker.md`, fails with `E_TARGET_NOT_FOUND` at that name, the message naming `models` and `strict`.
-- A target stating a role, as `level: judgement` added to `strict`, fails with `E_INVALID_CONVERSION_METADATA` at its name in the import entry, naming `strict.level`.
+| Situation | Code | What to change |
+| --- | --- | --- |
+| The worker selects `'lenient-*'`, which matches no preset in `settings.yaml` | `E_TARGET_NOT_FOUND` | Choose a selector that matches a declaration. |
+| The `strict` preset in `policy.yaml` declares `level: judgement` | `E_INVALID_CONVERSION_METADATA` | Put the level in the worker's preset. |
 
 ## Executable Evidence
 
-[test_example_preset_imports.py](../../src/tests/test_example_preset_imports.py) runs these commands through the build's command line over a copy of this folder, compares every bundle the imported and inline runs write, holds the ledger to the schema and to the facts above, and edits the copy to reach each refusal. [Shared settings](../../docs/writing/presets.md#shared-settings) describes the import grammar and how imported settings take effect.
+[The example test](../../src/tests/test_example_preset_imports.py) runs these commands on a copy, compares the two bundles and checks the ledger against its schema. It also verifies the published set, edits the nested YAML file and checks both refusals. [Shared settings](../../docs/writing/presets.md#shared-settings) gives the authoring rules.

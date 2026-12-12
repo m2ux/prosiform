@@ -1,7 +1,7 @@
 models:
   levels:
     judgement: opus
-strict:
-  subst:
-    pairs:
-      - rules.md: strict-rules.md
+review-policy:
+  imports:
+    - from: policy.yaml
+      presets: [strict]

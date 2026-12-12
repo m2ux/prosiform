@@ -152,7 +152,7 @@ flowchart LR
 
 ### Shared settings
 
-An [**import**](../glossary.md#sources) names settings in a reusable YAML file. In the [preset imports example](../../example/preset-imports/README.md), `worker.md` uses the `strict` preset of `settings.yaml`:
+An [**import**](../glossary.md#sources) names settings in a reusable YAML file. In the [preset imports example](../../example/preset-imports/README.md), `entry.md` names `models` exactly and `worker.md` selects `review-policy` with a wildcard.
 
 ```yaml
 ---
@@ -161,21 +161,35 @@ prosiform:
     level: judgement
     imports:
       - from: settings.yaml
-        presets: [strict]
+        presets: ['review-*']
 ---
 ```
 
-The `strict` declaration in that file redirects the worker's rules:
+The matched preset in `settings.yaml` declares its own import.
 
 ```yaml
-strict:
-  subst:
-    pairs:
-      - rules.md: strict-rules.md
+review-policy:
+  imports:
+    - from: policy.yaml
+      presets: [strict]
 ```
 
-- **Name a file and its presets.**
-  Each entry names a local `.yaml` settings file under `from`, and the complete names of the presets it imports under `presets`. One entry lists every preset imported from its file, each name once. Names match after trimming surrounding whitespace and ignoring case. The settings file has preset names as its top-level keys, with `default` reserved for documents.
+Follow both imports to find the worker's substitution pair.
+
+```mermaid
+flowchart LR
+  Worker["Worker preset"] -- "matches review-*" --> Settings["Shared policy preset"]
+  Settings -- "selects strict" --> Policy["Strict substitution pair"]
+```
+
+*Figure 2. The worker selects a preset in `settings.yaml` and takes its pair from `policy.yaml`.*
+
+- **Name a file and its selectors.**
+  Each entry names one local `.yaml` settings file under `from` and lists its selectors under `presets`. A settings file names its presets in its top-level keys. `default` belongs to documents, and `*` belongs to selectors.
+- **Quote wildcard selectors.**
+  Each selector matches a complete name after trimming and ignoring case. In a quoted pattern, `*` matches zero or more characters, and other punctuation is literal. For example, `'*'` matches every name in the file.
+- **Keep matches distinct.**
+  The run follows selector order and expands each match in YAML declaration order. Use one entry per file and let each selected declaration match one selector in that entry.
 - **Reuse settings.**
   A settings preset can hold `levels`, `subst.pairs` and further imports. The receiving preset owns the substitution scope and its roles. Its levels map dispatches only when the entry puts it in force.
 - **Keep paths relative.**
@@ -184,6 +198,8 @@ strict:
   The receiving preset holds its own settings and those reached through imports. Equal values combine with all their origins. Two different values for the same capability level or substitution key are refused.
 - **Inspect what was read.**
   The [ledger](../running/ledger.md#what-the-ledger-records) records settings files and the import chains that supplied effective values.
+- **Bound import work.**
+  Builds and listings use the [`import-steps` budget](../../invocation.md#budgets) for selection and imported values.
 
 ### Group pairs
 
@@ -238,12 +254,15 @@ The last row is a warning: the run publishes.
 | A token of a link's title states operator marks, as `"⇉ fast"` | `E_UNSUPPORTED_CONSTRUCT` | Write the marks at the start of the link's text. |
 | A token of the entry's title states operator marks | `E_INVALID_USAGE` | Remove the marks from the title. |
 | Presets one title selects state different `group` pairs | `E_INVALID_USAGE` | Select one preset, or state one pair in both. |
-| An import path lacks the `.yaml` suffix, its name matches two declarations, or the import names or encounters `default` | `E_INVALID_CONVERSION_METADATA` | Use a YAML settings file and a unique named preset. |
+| An import path lacks the `.yaml` suffix | `E_INVALID_CONVERSION_METADATA` | Use a local YAML settings file. |
+| A selector matches two declarations of one normalized name | `E_INVALID_CONVERSION_METADATA` | Give the declarations distinct names. |
+| An import names or encounters `default`, or a settings file declares a name containing `*` | `E_INVALID_CONVERSION_METADATA` | Choose a valid YAML preset name and match it with the selector. |
 | An imported preset declares a role or substitution scope | `E_INVALID_CONVERSION_METADATA` | Put the role or scope in the receiving preset. |
-| A preset's entries name one settings file twice, or an entry lists one name twice | `E_INVALID_CONVERSION_METADATA` | List each preset once, in the one entry naming its file. |
-| An import names a missing file or preset | `E_TARGET_NOT_FOUND` | Name a settings file and one of its presets. |
+| A preset's entries name one settings file twice, or selectors within an entry overlap | `E_INVALID_CONVERSION_METADATA` | Use one entry per file and selectors with disjoint matches. |
+| An import names a missing file or a selector matches nothing | `E_TARGET_NOT_FOUND` | Name an existing settings file and select a preset it declares. |
 | A chain of imports returns to a preset already on it | `E_IMPORT_CYCLE` | Break the chain at one of its named imports. |
 | A preset receives incompatible values for one setting | `E_INVALID_USAGE` | Give the setting one value across the preset and its imports. |
+| Import work crosses its budget | `E_RESOURCE_LIMIT` | Narrow the matches, simplify the imports, or raise the `import-steps` budget. |
 | No reference selects a named preset | `W_PRESET_UNUSED` | Select it in a link's title, or remove it. |
 
 ## Contract
@@ -273,7 +292,7 @@ The design's [Presets](../design.md#presets) section states these rules. These f
 [a-run-naming-no-stub-raises-no-warning-for-it](../../fixtures/inclusion/a-run-naming-no-stub-raises-no-warning-for-it),
 and [a-deferred-target-keeps-its-preset](../../fixtures/inclusion/a-deferred-target-keeps-its-preset).
 
-The design's [Preset imports](../design.md#preset-imports) section governs shared settings. See [the inline control](../../fixtures/imports/an-imported-preset-bundles-as-its-inline-control), [one entry importing two presets](../../fixtures/imports/one-entry-imports-every-preset-it-lists), [the import cycle](../../fixtures/imports/an-import-cycle-is-refused) and [conflicting imports](../../fixtures/imports/conflicting-imported-values-are-refused).
+The design's [Preset imports](../design.md#preset-imports) section governs shared settings. See [the inline control](../../fixtures/imports/an-imported-preset-bundles-as-its-inline-control), [one entry importing two presets](../../fixtures/imports/one-entry-imports-every-preset-it-lists), [nested wildcard imports](../../fixtures/imports/a-wildcard-import-expands-in-declaration-order), [the import cycle](../../fixtures/imports/an-import-cycle-is-refused) and [conflicting imports](../../fixtures/imports/conflicting-imported-values-are-refused).
 
 ## Next
 
