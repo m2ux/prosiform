@@ -146,6 +146,26 @@ def test_plain_deferral_resolves_only_roles_that_change_carriage(
     assert "Read the service." in later.bundle
 
 
+@pytest.mark.parametrize("stub", [True, False], ids=["stub", "padded-choice"])
+def test_plain_deferral_leaves_imports_unread_when_the_inline_role_sets_carriage(
+    tmp_path: Path, stub: bool
+) -> None:
+    written(tmp_path, "guide.md", DECLARED + "# Guide\n\n[¬ Later](worker.md).\n")
+    name = "Recorded" if stub else "' Recorded '"
+    role = "stub: Reads recorded data." if stub else "choice: Review the data."
+    written(
+        tmp_path,
+        "worker.md",
+        f"---\nprosiform:\n  {name}:\n    {role}\n"
+        "    imports: [{from: absent.yaml, presets: [example]}]\n"
+        "---\n# Worker\n\nRead the service.\n",
+    )
+    run = invoke('[Plan](guide.md "recorded")', cwd=tmp_path)
+    assert run.status == 0, run.stderr
+    [link] = re.findall(r"\[Later\]\([^\n]+\)", run.bundle)
+    assert (' "recorded"' in link) is stub
+
+
 def test_choice_aware_deferral_uses_a_yaml_authored_choice(tmp_path: Path) -> None:
     written(
         tmp_path,

@@ -4035,7 +4035,8 @@ def traverse(
         `counted` is the bytes read as content, this source among them.
         Each target the imports read joins the traversal's captures, a
         target captured twice with different bytes refusing the run. A
-        call without candidates flattens every preset.
+        call without candidates flattens every preset. An authored stub or
+        choice already settles carriage for a plain deferral.
         """
         with importing(one), delimiting(one):
             conversion = imports.flatten(
@@ -4046,8 +4047,14 @@ def traverse(
                 one.chain,
                 lambda preset: (
                     candidates is None
-                    or preset.name.casefold() in candidates
-                    or preset.name.strip().casefold() in candidates
+                    or (
+                        preset.stub is None
+                        and preset.choice is None
+                        and (
+                            preset.name.casefold() in candidates
+                            or preset.name.strip().casefold() in candidates
+                        )
+                    )
                 ),
             )
         for path, target in imports.targets.items():
