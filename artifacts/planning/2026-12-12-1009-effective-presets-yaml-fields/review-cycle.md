@@ -1,6 +1,6 @@
 # E01 Review-Fix Cycle
 
-[PR #1009](https://github.com/m2ux/prosiform/pull/1009) was reviewed against [main at 489c1c756](https://github.com/m2ux/prosiform/commit/489c1c756a9c5e07872e9dc5cb3c030835f1c861). The cycle ended after two of the allowed five passes.
+[PR #1009](https://github.com/m2ux/prosiform/pull/1009) was reviewed against [main at 489c1c756](https://github.com/m2ux/prosiform/commit/489c1c756a9c5e07872e9dc5cb3c030835f1c861). Two passes closed the original findings. A third pass reviewed the approved authoring syntax.
 
 ## Pass 1
 
@@ -21,4 +21,10 @@ Git supplied the complete diff. GitNexus supplied caller, ordered flow and progr
 
 [Exact-head GitHub Checks](https://github.com/m2ux/prosiform/actions/runs/48970338740) records the integration run.
 
-On the final revision, make check passed with 2,445 product tests, 1,688 check-harness tests and 1,003 current fixtures.
+At that revision, make check passed with 2,445 product tests, 1,688 check-harness tests and 1,003 current fixtures.
+
+## Pass 3
+
+The follow-up review covered the approved `use` syntax at [7f485681d](https://github.com/m2ux/prosiform/commit/7f485681de9b728d104f436de93aaeb99c6baf44). It traced the parser from `_preset`, checked both Markdown and YAML declarations, and checked that file and selector order, normalized duplicate rejection, lexical paths and declaration locations still hold. The previous field name and the two-key entry shape both receive a metadata refusal. No issue remained in the change.
+
+All 218 focused tests passed. A direct run with two selectors from each of two YAML files built paired bundles and verified its ledger. Full make check passed with 2,447 product tests, 1,688 check-harness tests and all 1,003 current fixtures. All 52 changed results on the preceding E01 corpus use the retired authored field. [GitHub Checks](https://github.com/m2ux/prosiform/actions/runs/48983010400) records this revision's CI.

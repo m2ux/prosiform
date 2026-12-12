@@ -23,5 +23,17 @@
         "evidence": "https://github.com/m2ux/prosiform/commit/cd67c89cddb17247ae8689784d90b3ed21d44683"
       }
     ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/1009",
+    "base": "489c1c756a9c5e07872e9dc5cb3c030835f1c861",
+    "head": "7f485681de9b728d104f436de93aaeb99c6baf44",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-12-1009-effective-presets-yaml-fields/review-cycle.md",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-12T14:04:09+00:00",
+    "scope": "Reviewed the approved syntax revision of E01 against its prior reviewed head. Inspected the parser and its callers, updated diagnostics, all migrated inputs and the authoring contract. Rechecked both earlier fixes through the focused and full suites.",
+    "criteria": "AC1–AC8 were revalidated on the current corpus. The authoring example and declaration checks cover the use mappings for AC6 and AC7.",
+    "validation": "218 focused tests passed. Two files with four selectors built and verified. Full make check passed with 2,447 product tests, 1,688 check-harness tests and 1,003 corpus fixtures. All 52 differences against the old E01 corpus occur on inputs using the retired authoring field.",
+    "findings": []
   }
 ]
