@@ -142,7 +142,7 @@ def package_files(package: Path, version: str, license_file: Path) -> None:
         "Section: utils\n"
         "Priority: optional\n"
         "Homepage: https://github.com/m2ux/prosiform\n"
-        "Description: Deterministic bundler for linked Markdown instruction sets\n"
+        "Description: Context assembler for agent skills written as linked Markdown\n"
         " Prosiform bundles linked Markdown source files using the pf command.\n"
     )
     launcher = package / "usr/bin/pf"
