@@ -61,4 +61,4 @@ Declare each source with `prosiform: {}` in its frontmatter, and link sources as
 
 Check a skill as you write it with `pf -c <entry-point>.md`, which validates and publishes nothing.
 
-Use of [Prosiform Studio](https://github.com/m2ux/prosiform-studio) for managing Prosiform’s linked Markdown files is strongly recommended.
+Reading and editing sources in [Prosiform Studio](https://github.com/m2ux/prosiform-studio) is strongly recommended: it follows the links in Mermaid diagrams and code spans that most renderers leave inert.
