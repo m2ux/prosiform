@@ -13,7 +13,7 @@ A context assembler for agent skills written as linked Markdown. Links state wha
 
 ## 🎯 Overview
 
-Agent skills are authored as collections of linked documents. Reaching the complete context for one operation means resolving that graph at read time. Prosiform moves that work into a deterministic bundling step, so retrieval stops being part of the reasoning task.
+Agent skills are authored as collections of linked documents. Reaching the complete context for one operation means resolving that graph at read time. Prosiform moves that work into a deterministic bundling step, so resolving a link stops being part of the reasoning task.
 
 Authors keep shared content in one canonical home and reuse it across skills. A mark on a link states when its target is read, and by which agent. Each agent receives its material as one continuous document, with repeated content carried once and links pointing to the sections they name. Every bundle is validated before publication, and a run that fails publishes nothing.
 
