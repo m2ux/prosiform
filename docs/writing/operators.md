@@ -27,8 +27,8 @@ An [**operator**](../glossary.md#references) is a mark opening a link's text, fo
 
 - **A mark needs its space.**
   A mark followed by no blank opens no operator: `[⇉Sync](a.md)`, `[⇉](a.md)` and `[↳](a.md)` are ordinary links, and the mark stays in the published text.
-- **Three marks withhold the target.**
-  Through a `¬`, `→` or `⇉` link, the target adds nothing to the bundle carrying the link: no content, no dependency and no layout group membership.
+- **`¬`, `→` and `⇉` withhold the target.**
+  Through such a link, the target adds nothing to the bundle carrying the link: no content, no dependency and no layout group membership.
 - **The parallel dispatch mark is refused.**
   A link or diagram element whose text opens with `⫽` and a space, or with another mark and then `⫽`, states no operation, so the run refuses it and names the link. A diagram draws parallel work as a fork ([Dispatch](dispatch.md#parallel-work)).
 - **The target must be there.**
@@ -73,7 +73,7 @@ A label opening with no operator can be an ordinary link: a footnote mark, a sup
 
 ### What each mark publishes
 
-One source writes each of the four marks:
+One source writes each mark:
 
 ```markdown
 …

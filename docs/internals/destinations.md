@@ -66,7 +66,7 @@ Design rule: [Source-local reference interpretation](../design.md#source-local-r
 
 ## What validation holds
 
-Four [**invariants**](../glossary.md#checking-and-delivery) read the map that assigned destinations: Resolution, Target integrity, Uniqueness and No new content, as [Validation](validation.md#the-invariants) states.
+These [**invariants**](../glossary.md#checking-and-delivery) read the map that assigned destinations: Resolution, Target integrity, Uniqueness and No new content, as [Validation](validation.md#the-invariants) states.
 
 ## Next
 

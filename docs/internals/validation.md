@@ -40,9 +40,9 @@ What an author's sources can break is refused while the bundle is built, under t
 
 Design rules: [Validation and failure contract](../design.md#validation-and-failure-contract) and [Post-bundling invariants](../design.md#post-bundling-invariants). Fixtures: [repeated identical prose in two regions](../../fixtures/candidate-validation/repeated-identical-prose-in-two-regions), [a nested list and the list below it](../../fixtures/boundary/a-nested-list-and-the-list-below-it), [a run that fails in itself](../../fixtures/diagnostics/a-run-that-fails-in-itself).
 
-## Two modes
+## Source and candidate modes
 
-The two modes share one grammar and differ in policy.
+The modes share one grammar and differ in policy.
 
 - **Source mode** enforces the declaration rules, resolves fragments against one document's headings and checks the self-references a source owns. A source fragment names one heading and carries no ordinal.
 - **Candidate mode** accepts generated headings, shifted heading levels and structural ancestors, and checks destinations, coverage and boundaries against the provenance.
@@ -62,7 +62,7 @@ flowchart TD
   S7 -. "a source changed" .-> Fail
 ```
 
-*Figure 1. The Steps in Order, and the Two That End a Run.*
+*Figure 1. The Steps in Order, and Those That End a Run.*
 
 Design rule: [Source and candidate validation modes](../design.md#source-and-candidate-validation-modes).
 
