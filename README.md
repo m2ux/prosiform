@@ -4,7 +4,7 @@
 [![Profile: prosiform-markdown](https://img.shields.io/badge/profile-prosiform--markdown-blue.svg)](docs/design.md)
 [![CommonMark](https://img.shields.io/badge/CommonMark-based-lightgrey.svg)](https://commonmark.org/)
 
-A context assembler for agent skills written as linked Markdown. Links state what an agent reads now, what waits for a later step and what a sub-agent receives; `pf` publishes each selection as a validated bundle.
+A context assembler for agent instructions written as linked Markdown. Links state what an agent reads now, what waits for a later step and what a sub-agent receives; `pf` publishes each selection as a validated bundle.
 
 ---
 **[Getting Started](docs/getting-started.md)** • **[Documentation](docs/README.md)** • **[Concepts](docs/concepts.md)** • **[Invocation](invocation.md)** • **[Architecture](docs/internals/architecture.md)** • **[Glossary](docs/glossary.md)** • **[Fixtures](fixtures/README.md)** • **[Engineering](https://github.com/users/m2ux/projects/18/views/4)**
@@ -13,7 +13,7 @@ A context assembler for agent skills written as linked Markdown. Links state wha
 
 ## 🎯 Overview
 
-Agent skills are authored as collections of linked documents. Reaching the complete context for one operation means resolving that graph at read time. Prosiform moves that work into a deterministic bundling step, so resolving a link stops being part of the reasoning task.
+Agent skills, and other instructions an agent follows, are authored as collections of linked documents. Reaching the complete context for one operation means resolving that graph at read time. Prosiform moves that work into a deterministic bundling step, so resolving a link stops being part of the reasoning task.
 
 Authors keep shared content in one canonical home and reuse it across skills. A mark on a link states when its target is read, and by which agent. Each bundle is one continuous document, with repeated content carried once and links pointing to the sections they name. Every bundle is validated before publication, and a run that fails publishes nothing.
 
