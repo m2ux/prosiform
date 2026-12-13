@@ -29,8 +29,8 @@ Leaving retrieval to the agent costs:
 
 ### What It Does
 
-* **Resolves the link graph** — follows each [link](docs/writing/references.md) to a declaring source, down to one section, and carries every region once
-* **Defers and places** — a [mark](docs/writing/operators.md) on a link leaves its target out for the agent to bundle later (`¬`), or [places it beneath the step](docs/writing/composition.md) that needs it (`↳`)
+* **Resolves the link graph** — follows each [link](docs/writing/references.md) to a declaring source, down to one section, carries every region once, and at a `↳` link [places the section](docs/writing/composition.md) beneath the step that needs it
+* **Bundles on demand** — a `¬` [mark](docs/writing/operators.md) leaves a link's target out until the agent runs `pf` on it
 * **Leaves open choices to the agent** — where a link leaves a choice open, `pf` lists the alternatives, each with the line stating when it fits, and the agent [picks](docs/writing/choices.md#the-pick-token) one
 * **Hands work to sub-agents** — `⇉` [dispatches](docs/writing/dispatch.md) a target as a bundle of its own, and a dispatch can carry a [brief](docs/writing/briefs.md) for the dispatching agent and name the [model](docs/writing/models.md) the sub-agent starts on; a dispatched bundle can dispatch in turn, and a chain past the [depth limit](docs/writing/dispatch.md#depth-and-cycles) raises a warning
 * **Varies one source tree** — [presets](docs/writing/presets.md), exclusive [choices](docs/writing/choices.md) and [substitution](docs/writing/substitution.md) yield a bundle per project, practice or trial, with no file copied
