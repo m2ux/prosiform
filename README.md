@@ -22,7 +22,7 @@ Authors keep shared content in one canonical home and reuse it across skills. A 
 Leaving retrieval to the agent costs:
 
 * **Missed prerequisites** — a link names a destination; it does not retrieve it
-* **Unbounded reads** — an agent opening a linked file reads the whole document where one section was needed
+* **Unbounded reads** — an agent opening a linked file reads the whole doc where one section was needed
 * **No completeness signal** — a prerequisite skipped and one never needed produce the same result
 * **Duplicated rules** — shared context gets copied into each document rather than linked once
 * **Lossy hand-offs** — an agent starting a sub-agent restates its instructions rather than passing them on
