@@ -66,7 +66,7 @@ A key is the identity a reference resolves to, so `./rules.md` and `rules.md` na
 - A substitute naming a section alone names a section of the key's document: `{rules.md#strict: "#lenient"}` leads links to `Strict` to `Lenient` in `rules.md`.
 - Either side may carry `..` to name a document above the working directory.
 
-At each key the run asks three layers in turn:
+At each key the run asks these layers in turn:
 
 1. Trial pairs: those of the [**stubs**](../glossary.md#sources) the run's entry selects.
 2. Configuration pairs: those of the entry's other selected run-scoped presets.
@@ -134,7 +134,7 @@ In [an-entry-stub-holds-over-a-stage-s-own-pair](../../fixtures/inclusion/an-ent
 
 ### Warnings
 
-The run warns, and still publishes, of three things:
+The run warns, and still publishes, of each of these:
 
 - A stub pair that redirects a link: once for each pair, at the first link it redirects, however many bundles use it.
 - A trial or configuration pair no link of the run names: once across the whole [**bundle set**](../glossary.md#the-act-and-the-artifact), naming the preset declaring the pair.
@@ -146,7 +146,7 @@ The run records the trial, configuration and writer's own pairs apart.
 
 ### Shared profile binding
 
-Four fixtures bind one profile for a whole run, independently of the harness. Their [entry](../../fixtures/run-substitution-scope/codex-production/source/entry.md) declares document-scoped `harness` alternatives and run-scoped `profile` alternatives. `production` maps the absent `profiles/current.md` to [profiles/production.md](../../fixtures/run-substitution-scope/codex-production/source/profiles/production.md), which resolves beside its key. The [dispatched source](../../fixtures/run-substitution-scope/codex-production/source/child.md) links one section of `profiles/current.md` and defers another. Its bundle carries the selected profile's board value and the deferred destination `../profiles/production.md#report-owner`. The run selects sections and parses no setting a section holds.
+The fixtures in the table below bind one profile for a whole run, independently of the harness. Their [entry](../../fixtures/run-substitution-scope/codex-production/source/entry.md) declares document-scoped `harness` alternatives and run-scoped `profile` alternatives. `production` maps the absent `profiles/current.md` to [profiles/production.md](../../fixtures/run-substitution-scope/codex-production/source/profiles/production.md), which resolves beside its key. The [dispatched source](../../fixtures/run-substitution-scope/codex-production/source/child.md) links one section of `profiles/current.md` and defers another. Its bundle carries the selected profile's board value and the deferred destination `../profiles/production.md#report-owner`. The run selects sections and parses no setting a section holds.
 
 | Case | Invocation | Entry | Dispatched |
 | --- | --- | --- | --- |

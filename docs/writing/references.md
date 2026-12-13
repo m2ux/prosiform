@@ -8,7 +8,7 @@ An author needs to know whether a link's target travels inside the bundle or sta
 
 ## Example
 
-One procedure carries four kinds of link:
+One procedure carries links of several kinds:
 
 ![Two sources beside their bundle: the first link rewritten to #tests, and the image, remote address and link to a document declaring nothing carried as written.](../images/references.svg)
 

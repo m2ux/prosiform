@@ -111,7 +111,7 @@ flowchart LR
 `-o DIR` names the output folder the run folder is written into, by default the working directory.
 
 - The run makes an absent output folder, with any absent parents.
-- Two folders are refused: `-o -`, as [Invocation](../../invocation.md#output) states, and a run folder holding any source the run reads.
+- These folders are refused: `-o -`, as [Invocation](../../invocation.md#output) states, and a run folder holding any source the run reads.
 - `-c` runs every check publication holds and writes no bundle: the output budget, the names, and what stands at the run folder's path. It makes an absent output folder as a publishing run does.
 
 ### Delivery

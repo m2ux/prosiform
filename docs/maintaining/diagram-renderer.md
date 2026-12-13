@@ -1,6 +1,6 @@
 # Diagram Renderer
 
-Two scripts draw a bundle. `render-diagram.py` takes any entry document and draws the files it opened beside the bundle. `render-example.py` draws the fixed cases the architecture pages carry, from the cases declared in `scripts/examples.json`.
+These scripts draw a bundle. `render-diagram.py` takes any entry document and draws the files it opened beside the bundle. `render-example.py` draws the fixed cases the architecture pages carry, from the cases declared in `scripts/examples.json`.
 
 Both use dark file panels, blue link labels and amber operator marks. The README's `run` example shows the source tree and skill, the documents selected by `panels` in the case, and the complete bundle. Arrows trace links to their destinations, and amber identifies deferred links. The other drawings mark heading levels at the left margin.
 

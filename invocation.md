@@ -47,7 +47,7 @@ Flags are case-sensitive. `pf -h` and these tables agree, and `make invocation` 
 
 A conformance run's fault is not an option. The run reads it from its environment, as the design's [Conformance faults](docs/design.md#conformance-faults) section states.
 
-The entry reference, `REF`, takes one of two forms:
+The entry reference, `REF`, is a published link or a plain path:
 
 - **`REF` is given exactly once.**
   Bundling requires exactly one `REF`: a published link or a plain path. Two entry references, and a text holding several links, are invalid usage.
@@ -64,7 +64,7 @@ The entry reference, `REF`, takes one of two forms:
 - **A leading `-`.**
   An entry reference beginning with `-` is read as an option. It is invalid usage unless a `--` separates it from the options before it.
 
-Four options are stated in full on the pages that own them:
+These options are stated in full on the pages that own them:
 
 - **`--pick`.**
   `--pick` answers an open choice group at the entry. [Choices](docs/writing/choices.md#picks-at-the-entry) states which picks a run admits.

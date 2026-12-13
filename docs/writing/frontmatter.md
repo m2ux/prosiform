@@ -25,8 +25,8 @@ prosiform:
   A document carrying `prosiform` is bundled where a link names it ([Sources](sources.md#the-basics)). An empty `prosiform: {}` declares and sets nothing.
 - **Each key names a preset.**
   Every key in `prosiform` is a [**preset**](../glossary.md#sources) name, and its value is a mapping of that preset's fields ([Presets](presets.md)).
-- **A preset holds eight optional fields.**
-  A field outside them is refused. Each row links the page stating what its field does.
+- **Every field of a preset is optional.**
+  A field the table does not list is refused. Each row links the page stating what its field does.
 
 | Field | Holds | Use |
 | --- | --- | --- |
@@ -142,7 +142,7 @@ Field shape is checked at its declaration. Restrictions on a receiving Markdown 
 | The block holds, anywhere, a key written twice in one mapping, an alias, a merge key or a custom tag | `E_INVALID_FRONTMATTER` | Write each key once, each value in place. |
 | `prosiform` is null, a scalar or a list, or holds a key that is no string | `E_INVALID_CONVERSION_METADATA` | Write a mapping of preset names. |
 | A key of `prosiform` holds a value that is no mapping | `E_INVALID_CONVERSION_METADATA` | Write the field inside a preset. |
-| A preset holds a field outside the eight, a budget or a caller's option among them | `E_INVALID_CONVERSION_METADATA` | Remove it. Budgets and options go on the command line. |
+| A preset holds a field outside those [The basics](#the-basics) lists, a budget or a caller's option among them | `E_INVALID_CONVERSION_METADATA` | Remove it. Budgets and options go on the command line. |
 | `use` has the wrong shape | `E_INVALID_CONVERSION_METADATA` | Write a list with one settings file and a nonempty selector list per entry. |
 | A settings file's root or a named preset is not a mapping | `E_INVALID_CONVERSION_METADATA` | Write one mapping of preset names to settings mappings. |
 | `root` is declared, under `prosiform` or within a preset | `E_INVALID_CONVERSION_METADATA` | Remove it. |

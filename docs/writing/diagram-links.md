@@ -80,7 +80,7 @@ The entry's bundle carries `rules.md` under the heading `Rules`, and `intake.md`
 
 ### What is carried as written
 
-The tooltip and the rest of the block keep their source text, with three exceptions:
+The tooltip and the rest of the block keep their source text, with these exceptions:
 
 - the text of an element that drops its marks ([Operators and titles](#operators-and-titles))
 - the run's names a deferring link's tooltip gains ([Presets](presets.md#what-a-deferral-carries)); with no tooltip, they are written as one, after the destination

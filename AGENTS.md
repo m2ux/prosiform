@@ -56,6 +56,7 @@ Review holds these.
 - **Codes.** A diagnostic code stands in the page's refusal table, never in a paragraph. `docs/running/diagnostics.md` states what each code means and its exit status.
 - **Overloaded words.** Each is qualified: layout group and choice group, heading level and capability level, composition scope and substitution scope, bundle set and set, grouping depth, expansion depth and dispatch depth.
 - **Present tense.** A page states the system as it is, with no history and no staging.
+- **Counts.** A page states no tally of a set the contract or the repository holds: its marks, fields, options, modes or fixtures. It names the set, and the list or table beside it shows its size. A quantity a rule defines is stated by the page owning the rule, and an example's narration may size the example it shows.
 - **Examples.** A command, an output or a bundle shown on a page comes from a run of the build or from a fixture the page cites. `scripts/render-example.py` generates the panels under `docs/images/`.
 - **Figures.** One idea to a figure, in at most nine nodes with labels in plain words. A flowchart runs left to right for a flow and top down for a tree or a decision, and a sequence diagram shows actors taking turns. The caption states the takeaway, and the figure follows the sentence it illustrates.
 

@@ -77,7 +77,7 @@ bundles:
 
 - **`--ledger` asks for the ledger.**
   A run writes a [**ledger**](../glossary.md#the-act-and-the-artifact) only when its command line carries [`--ledger`](../../invocation.md#options).
-- **Two files join the run folder.**
+- **The ledger and its digest join the run folder.**
   `ledger.yaml` is the record, and `ledger.yaml.sha256` its digest: the ledger's own SHA-256. Both are written in the swap [Bundles](bundles.md#publication) states, so the folder holds bundles, ledger and digest, or the run publishes nothing.
 - **A ledger changes nothing else.**
   The bundles, the diagnostics and the exit status are the same with the option and without it.

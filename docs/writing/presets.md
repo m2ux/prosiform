@@ -75,7 +75,7 @@ Every note the guide keeps.
 
 ### Title grammar
 
-A link's optional quoted title is read as preset names in four steps:
+A link's optional quoted title is read as preset names in these steps:
 
 1. Split the title on literal commas.
 2. Trim the Unicode whitespace around each token.
@@ -212,7 +212,7 @@ A `group` pair joins its document to a layout group at a depth ([Hierarchy](hier
 
 ### Unused presets
 
-The run warns of a named preset no reference selects, naming the document and the preset, and publishes. A preset counts as selected once any reference reaching its document selects it, in any bundle of the run. Four kinds never raise the warning:
+The run warns of a named preset no reference selects, naming the document and the preset, and publishes. A preset counts as selected once any reference reaching its document selects it, in any bundle of the run. These kinds never raise the warning:
 
 - `default`
 - an alternative no reference picked
