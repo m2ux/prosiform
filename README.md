@@ -4,40 +4,61 @@
 [![Profile: prosiform-markdown](https://img.shields.io/badge/profile-prosiform--markdown-blue.svg)](docs/design.md)
 [![CommonMark](https://img.shields.io/badge/CommonMark-based-lightgrey.svg)](https://commonmark.org/)
 
-A bundler for instruction sets written as linked Markdown. Give it a document or a section; it returns that content and the linked sources it reaches as validated bundles.
+A context assembler for agent skills written as linked Markdown. Links state what an agent reads now, what waits for a later step and what a sub-agent receives; `pf` delivers each selection as a validated bundle.
 
 ---
-**[Documentation](docs/README.md)** • **[Concepts](docs/concepts.md)** • **[Invocation](invocation.md)** • **[Architecture](docs/internals/architecture.md)** • **[Glossary](docs/glossary.md)** • **[Fixtures](fixtures/README.md)** • **[Engineering](https://github.com/users/m2ux/projects/18/views/4)**
+**[Getting Started](docs/getting-started.md)** • **[Documentation](docs/README.md)** • **[Concepts](docs/concepts.md)** • **[Invocation](invocation.md)** • **[Architecture](docs/internals/architecture.md)** • **[Glossary](docs/glossary.md)** • **[Fixtures](fixtures/README.md)** • **[Engineering](https://github.com/users/m2ux/projects/18/views/4)**
 
 ---
 
 ## 🎯 Overview
 
-Agent skills are authored as collections of linked documents. Reaching the complete context for one operation means resolving that graph at read time. Prosiform moves that work into a bundling step, so retrieval stops being part of the reasoning task.
+Agent skills are authored as collections of linked documents. Reaching the complete context for one operation means resolving that graph at read time. Prosiform moves that work into a deterministic bundling step, so retrieval stops being part of the reasoning task.
 
-Authors can maintain shared content in a canonical home and reuse it across skills. The agent receives the selected material in one continuous document, with repeated content carried once and links pointing to the relevant sections. Each bundle is validated before publication; invalid content produces an explicit failure. Completeness follows the links to declared sources.
+Authors keep shared content in one canonical home and reuse it across skills. A mark on a link states when its target is read, and by which agent. Each agent receives its material as one continuous document, with repeated content carried once and links pointing to the sections they name. Every bundle is validated before publication, and a run that fails publishes nothing.
 
 ### Why?
 
 Leaving retrieval to the agent costs:
 
 * **Missed prerequisites** — a link names a destination; it does not retrieve it
-* **Unbounded reads** — linked content in a real skill spans to many documents when read whole
+* **Unbounded reads** — an agent opening a linked file reads the whole document where one section was needed
 * **No completeness signal** — a prerequisite skipped and one never needed produce the same result
 * **Duplicated rules** — shared context gets copied into each document rather than linked once
+* **Lossy hand-offs** — an agent starting a sub-agent restates its instructions rather than passing them on
+
+### What It Does
+
+* **Resolves the link graph** — follows each [link](docs/writing/references.md) to a declared source, down to one section, and carries every region once
+* **Delivers on demand** — a [mark](docs/writing/operators.md) on a link leaves its target out for the agent to bundle later (`¬`), or [places it beneath the step](docs/writing/composition.md) that needs it (`↳`)
+* **Hands work to sub-agents** — `⇉` [dispatches](docs/writing/dispatch.md) a target as a bundle of its own, with a [brief](docs/writing/briefs.md) for the agent handing it on and the [model](docs/writing/models.md) it starts on
+* **Varies one source tree** — [presets](docs/writing/presets.md), exclusive [choices](docs/writing/choices.md) and [substitution](docs/writing/substitution.md) yield a bundle per project, practice or trial, with no file copied
+* **Follows diagrams** — a Mermaid node's [link](docs/writing/diagram-links.md) is followed as a prose link is, so a drawn workflow leads into its sections
+* **Validates before it publishes** — each bundle is [held to a record](docs/internals/validation.md) of what produced it, and a refusal carries a [stable code](docs/running/diagnostics.md) and names the source it concerns
+* **Records the run** — a [ledger](docs/running/ledger.md) hashes what was read and written, and `--verify` holds a published set to it
+* **Binds every build to one contract** — the [design](docs/design.md) and a [corpus](fixtures/README.md) of over a thousand fixtures state the behaviour in no implementation's terms
 
 ### How It Works
 
-In this example, _SKILL.md_ points to _procedure.md_, which declares _prosiform_ metadata. An agent loading the skill follows the instruction to run `pf`, acquires the returned grammar guide and interprets the _↳_ to bundle the procedure (`pf procedure.md`) which includes it tips, shared rules etc.
+In this example, _SKILL.md_ tells the agent to run `pf` and links _procedure.md_ with `↳`. Bare `pf` prints the guide, which tells the agent to bundle that link and follow the result. `pf procedure.md` follows the procedure's links to its tips and shared rules, and writes one validated bundle. The harness rules are marked `¬`, so each stays out until the agent bundles the one it needs.
 
 ![SKILL.md links to procedure.md. Both Rules links in Review point to the Rules heading, which contains a Tests subsection. Amber links point to deferred harness rules.](docs/images/run.svg)
 
+### Scope
+
+* **Not a workflow engine** — it executes no procedure, enforces no transition and cannot make an agent obey a bundle
+* **Explicit links only** — a prerequisite no link names is not inferred, and a remote address, an image or a document declaring nothing is carried as written
+* **Markdown only** — sources follow the `prosiform-markdown` profile, which [refuses](docs/writing/sources.md#what-is-refused) raw HTML
+* **A shell for the agent** — an agent following a bundle runs `pf`, so its harness needs the command on its path
+
 ## Installation
 
-Download the wheel from [GitHub Releases](https://github.com/m2ux/prosiform/releases) and follow [Getting Started](docs/getting-started.md#install) to verify and install it.
+`pf` runs on Linux and macOS with Python 3.13 or later. Download the wheel or the Debian package from [GitHub Releases](https://github.com/m2ux/prosiform/releases) and follow [Getting Started](docs/getting-started.md#install) to verify and install it.
 
 ## Usage
 
-Normal usage is to instruct an agent to run `pf` from your SKILL.md. This provides the agent with the grammar and guide it needs to deploy (`pf <entry-point>.md`) and follow your bundle(s).
+Declare each source with `prosiform: {}` in its frontmatter, and link sources as ordinary Markdown. In your SKILL.md, tell the agent to run `pf` and give it one `↳` link to the entry. `pf` prints the guide the agent needs to bundle that link (`pf <entry-point>.md`) and follow what it reads.
+
+Check a skill as you write it with `pf -c <entry-point>.md`, which validates and publishes nothing.
 
 Use of [Prosiform Studio](https://github.com/m2ux/prosiform-studio) for managing Prosiform’s linked Markdown files is strongly recommended.
