@@ -126,7 +126,7 @@ Until `#208` and `[I16]` close with published numbers, the full "autonomous self
 | --- | --- | --- |
 | Running multi-agent skill libraries across multiple harnesses (`Claude`, `Codex`, `Cursor`, `OpenCode`) or profiles (`prod` vs. `fixture`) | **Strong fit** | `scope: run`, Ports & Adapters `subst`, and choice groups directly eliminate copy-paste skill drift. |
 | Pushing high-volume worker stages onto cheap models (`haiku`, `deepseek-flash`) with empirical cost/reliability verification | **Strong fit** | `level`/`levels` routing, `brief` lifting, `bundle-set` dispatch, and `evals/diagram-following/` are built specifically for this. |
-| Needing auditable, reproducible instruction builds in regulated or enterprise workflows | **Good fit (compile-time only)** | `--ledger` + `--verify` gives strong build provenance, **provided** you pair it with a runtime that enforces model and tool policy. |
+| Needing auditable, reproducible instruction builds in regulated or enterprise workflows | **Strong fit (with an appropriate runtime)** | `--ledger`, `--verify`, invariant-checked candidate validation, and atomic publication deliver rigorous compile-time reproducibility and auditability, provided Prosiform is paired with a runtime or gateway that enforces execution-time model and tool policy. |
 | Small team maintaining a few single-agent `SKILL.md` files by hand | **Poor fit** | Unbundled Markdown trees already score 97–100% on single-agent tasks; the grammar weight is not justified. |
 | Expecting a turnkey runtime that guarantees cheap agents cannot read forbidden files or invoke unauthorized tools | **Poor fit** | Prosiform is a compile-time tool; runtime sandboxing and policy enforcement must come from your execution harness or gateway. |
 
