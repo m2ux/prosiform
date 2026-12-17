@@ -27,12 +27,19 @@ Leaving retrieval to the agent costs:
 * **Duplicated rules** — shared context gets copied into each document rather than linked once
 * **Lossy hand-offs** — an agent starting a sub-agent restates its instructions rather than passing them on
 
+### Where It Fits
+
+* **Pays off** — skills that dispatch sub-agents, run on more than one harness or profile, or put stages on cheaper models
+* **Pays less** — one agent reading a few documents: bundling saves tokens there and changes little else
+* **Evidence** — the [diagram-following eval](evals/diagram-following/README.md) records pass rate, tokens and cost per form, and [Adoption](adoption.md) weighs them
+
 ### What It Does
 
 * **Resolves the link graph** — follows each [link](docs/writing/references.md) to a declaring source, down to one section, carries every region once, and at a `↳` link [places the section](docs/writing/composition.md) beneath the step that needs it
 * **Bundles on demand** — a `¬` [mark](docs/writing/operators.md) leaves a link's target out until the agent runs `pf` on it
 * **Leaves open choices to the agent** — where a link leaves a choice open, `pf` lists the alternatives, each with the line stating when it fits, and the agent [picks](docs/writing/choices.md#the-pick-token) one
-* **Hands work to sub-agents** — `⇉` [dispatches](docs/writing/dispatch.md) a target as a bundle of its own, and a dispatch can carry a [brief](docs/writing/briefs.md) for the dispatching agent and name the [model](docs/writing/models.md) the sub-agent starts on; a dispatched bundle can dispatch in turn, and a chain past the [depth limit](docs/writing/dispatch.md#depth-and-cycles) raises a warning
+* **Hands work to sub-agents** — `⇉` [dispatches](docs/writing/dispatch.md) a target as a bundle of its own, and a dispatch can carry a [brief](docs/writing/briefs.md) for the dispatching agent; a dispatched bundle can dispatch in turn, and a chain past the [depth limit](docs/writing/dispatch.md#depth-and-cycles) raises a warning
+* **Names a model by capability** — a stage states the [level](docs/writing/models.md) its work needs, the entry maps each level to a model, and every dispatch of the stage carries the result
 * **Varies one source tree** — [presets](docs/writing/presets.md), exclusive [choices](docs/writing/choices.md) and [substitution](docs/writing/substitution.md) yield a bundle per project, practice or trial, with no file copied
 * **Follows diagrams** — a Mermaid node's [link](docs/writing/diagram-links.md) is followed as a prose link is, so a drawn workflow leads into its sections
 * **Validates before it publishes** — each bundle is [held to a record](docs/internals/validation.md) of what produced it, and every refusal carries a [stable code](docs/running/diagnostics.md)
@@ -47,14 +54,14 @@ In this example, _SKILL.md_ tells the agent to run `pf` and links _procedure.md_
 
 ### Scope
 
-* **Not a workflow engine** — it executes no procedure, enforces no transition and cannot make an agent obey a bundle
+* **Not a workflow engine** — it executes no procedure, enforces no transition and cannot make an agent obey a bundle; isolating a sub-agent's workspace and honouring the model a dispatch names fall to the harness
 * **Explicit links only** — a prerequisite no link names is not inferred, and a link to a remote address, an image or a document declaring nothing is carried as written
 * **Markdown only** — sources follow the `prosiform-markdown` profile, which [refuses](docs/writing/sources.md#what-is-refused) raw HTML
 * **A shell for the agent** — an agent following a bundle runs `pf`, so its harness needs the command on its path
 
 ## Installation
 
-`pf` runs on Linux and macOS with Python 3.13 or later. Download the wheel or the Debian package from [GitHub Releases](https://github.com/m2ux/prosiform/releases) and follow [Getting Started](docs/getting-started.md#install) to verify and install it.
+`pf` runs on Linux and macOS with Python 3.13 or later. The Python build is pre-1.0; [Versioning](docs/maintaining/versioning.md) states what its version number asserts. Download the wheel or the Debian package from [GitHub Releases](https://github.com/m2ux/prosiform/releases) and follow [Getting Started](docs/getting-started.md#install) to verify and install it.
 
 ## Usage
 
