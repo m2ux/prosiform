@@ -44,13 +44,23 @@ Prosiform replaces ambiguous prose delegation with explicit, statically checked 
 - **Caller/callee separation (`brief`):** A dispatched stage can declare a `brief` section that `pf` lifts into the caller's bundle around the dispatch link, keeping caller setup instructions out of the callee's hot path while preserving both in one source file.
 - **Mutually exclusive choice groups:** Orthogonal choices (such as `Harness` and `Profile`) enforce exact cardinality (`E_ALTERNATIVE_UNRESOLVED`), support interactive/agentic prompting (exit code `5`, `I_CHOICE_REQUIRED`, answered via `--pick`), and compile picking dispatches into one pre-built bundle per alternative.
 
-### 2.4 Stage-Level Mocking and Cryptographic Build Provenance
+### 2.4 First-Class Mermaid Diagram Link Compilation
 
-- **Non-destructive mocking (`stub`):** An entry stub swaps stand-in material anywhere down a multi-agent dispatch tree without editing production skill files. Off-entry stub hijacking is refused (`E_STUB_OFF_ENTRY`), and active stubs always emit `W_SUBST_USED` warnings so test fixtures cannot silently ship.
+Workflows drawn in Mermaid are treated as executable link graphs rather than passive illustrations ([`docs/writing/diagram-links.md`](https://github.com/m2ux/prosiform/blob/main/docs/writing/diagram-links.md)):
+
+- `pf` follows and rewrites local links inside `mermaid` blocks across **flowcharts** (`click`), **class diagrams** (`link`), **sequence diagrams** (`link` / `links`, including `#35;` fragment encoding), and **Gantt charts** (`click <task> href`).
+- Operator marks (`⇉`, `→`, `¬`, `↳`) are read from node/class labels, preset tags and `?` pick tokens are read from tooltips, and dispatched nodes receive `%% <node> on <model>` comments automatically.
+- Paired with [Prosiform Studio](https://github.com/m2ux/prosiform-studio), humans can click through Mermaid diagram links and code-span links that standard Markdown renderers leave inert ([`README.md`](https://github.com/m2ux/prosiform/blob/main/README.md)).
+
+### 2.5 Stage-Level Mocking, Substitution, and Cryptographic Build Provenance
+
+- **Non-destructive mocking (`stub`) and layered substitution:** An entry `stub` preset can redirect any link anywhere down a multi-agent dispatch tree (for example, swapping `review.md` to `recorded-review.md` two dispatches deep) without editing production skill files ([`docs/writing/substitution.md`](https://github.com/m2ux/prosiform/blob/main/docs/writing/substitution.md)). Lookup follows a strict hierarchy (**trial stubs** > **run-scoped configuration** > **writer-local pairs**, exact section before whole document). Off-entry stub hijacking is refused (`E_STUB_OFF_ENTRY`), active stubs always emit `W_SUBST_USED` so test stand-ins cannot silently ship, and stale pairs warn (`W_SUBST_UNUSED`).
+- **Self-bootstrapping agent guide:** Every compiled bundle opens with `# § Instructions` instructing the agent to run bare `pf` for the build's canonical operator guide—keeping protocol boilerplate out of every bundle while ensuring the agent always reads the version-matched rules ([`docs/running/bundles.md`](https://github.com/m2ux/prosiform/blob/main/docs/running/bundles.md)).
+- **Invariant-checked candidate reparsing and atomic publication:** Before publishing a single byte, `pf` reparses every candidate bundle against its provenance record to verify its **formal invariants**—including byte-level prose/code preservation, no accidental new links from literal brackets, exact region coverage, H6 depth bounds, and Markdown container boundary safety (`E_UNSAFE_BUNDLE_BOUNDARY`, preventing one section from being silently swallowed into a preceding list or block). It then re-hashes every source to catch mid-run edits and swaps the run folder atomically so a failed run publishes nothing ([`docs/internals/validation.md`](https://github.com/m2ux/prosiform/blob/main/docs/internals/validation.md), [`docs/running/bundles.md`](https://github.com/m2ux/prosiform/blob/main/docs/running/bundles.md)).
 - **Verifiable build ledgers (`--ledger` and `--verify`):** [`docs/running/ledger.md`](https://github.com/m2ux/prosiform/blob/main/docs/running/ledger.md) emits `ledger.yaml` and `ledger.yaml.sha256` atomically alongside bundles, recording every opened source hash, resolved preset/import origin, substitution pair, dispatch, capability level, and output bundle hash. `pf --verify FOLDER` independently validates that neither sources nor published bundles have drifted.
-- **Filesystem confinement and resource budgets:** Source access uses rooted, no-follow POSIX directory walks (`O_NOFOLLOW`, `O_DIRECTORY`, `O_CLOEXEC`) with symlink refusal, mid-run consistency checks, and explicit failure budgets (`files`, `file-bytes`, `input-bytes`, `output-bytes`, `targets`, `links`, `import-steps`, `nesting`, `depth`) that fail cleanly instead of silently truncating instructions.
+- **Filesystem confinement and resource budgets:** Source access uses rooted, no-follow POSIX directory walks (`O_NOFOLLOW`, `O_DIRECTORY`, `O_CLOEXEC`) with symlink refusal and explicit failure budgets (`files`, `file-bytes`, `input-bytes`, `output-bytes`, `targets`, `links`, `import-steps`, `nesting`, `depth`) that fail cleanly instead of silently truncating instructions.
 
-### 2.5 Unusually Rigorous Verification and Empirical Evaluation
+### 2.6 Unusually Rigorous Verification and Empirical Evaluation
 
 Most open-source agent tooling relies on anecdotal demos. Prosiform ships two verification systems that are rare in this category:
 
@@ -102,7 +112,9 @@ Until `#208` and `[I16]` close with published numbers, the full "autonomous self
 
 ### 3.5 Practical Constraints: Platform, Runtime, and Maturity
 
-- **POSIX-only:** Working-directory confinement depends on `O_NOFOLLOW`, `O_DIRECTORY`, and `O_CLOEXEC` (Linux and macOS; native Windows is unsupported, per [`invocation.md`](https://github.com/m2ux/prosiform/blob/main/invocation.md)).
+- **POSIX-only and Python 3.13+:** Working-directory confinement depends on `O_NOFOLLOW`, `O_DIRECTORY`, and `O_CLOEXEC` (Linux and macOS; native Windows is unsupported, per [`invocation.md`](https://github.com/m2ux/prosiform/blob/main/invocation.md)). Distribution currently requires Python 3.13+ (published as wheel and Debian `.deb` packages on [GitHub Releases](https://github.com/m2ux/prosiform/releases)).
+- **Strict Markdown profile (no raw HTML):** Sources must conform to `prosiform-markdown` (CommonMark-based); raw HTML in source documents is refused ([`README.md`](https://github.com/m2ux/prosiform/blob/main/README.md)).
+- **Shell access required for dynamic flows:** Agents following compiled bundles run bare `pf` for the guide and invoke `pf` again for deferrals (`¬`) or `--pick` choices, so the execution harness needs `pf` on `PATH` unless all bundles are pre-compiled externally.
 - **Pre-1.0 Python implementation:** The current release (`python/v0.47.0`) is actively shipping rapid changes (including hot-fixes [#1019](https://github.com/m2ux/prosiform/issues/1019)–[#1022](https://github.com/m2ux/prosiform/issues/1022)). A planned Rust production build ([#532 `[I13]`](https://github.com/m2ux/prosiform/issues/532)) has not yet been implemented.
 - **Requires a capable execution harness:** Because runtime enforcement intentionally sits outside Prosiform, your execution layer (`claude`, `codex`, `opencode`, `cursor`, or a custom runner/gateway) must honor `on <model>` routing and isolate worker workspaces.
 
