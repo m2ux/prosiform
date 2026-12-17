@@ -7,7 +7,7 @@
 A context assembler for agent instructions written as linked Markdown. Links state what an agent reads now, what waits for a later step and what a sub-agent receives; `pf` publishes each selection as a validated bundle.
 
 ---
-**[Getting Started](docs/getting-started.md)** • **[Documentation](docs/README.md)** • **[Concepts](docs/concepts.md)** • **[Invocation](invocation.md)** • **[Architecture](docs/internals/architecture.md)** • **[Glossary](docs/glossary.md)** • **[Fixtures](fixtures/README.md)** • **[Engineering](https://github.com/users/m2ux/projects/18/views/4)**
+**[Getting Started](docs/getting-started.md)** • **[Adoption](adoption.md)** • **[Documentation](docs/README.md)** • **[Concepts](docs/concepts.md)** • **[Invocation](invocation.md)** • **[Architecture](docs/internals/architecture.md)** • **[Glossary](docs/glossary.md)** • **[Fixtures](fixtures/README.md)** • **[Engineering](https://github.com/users/m2ux/projects/18/views/4)**
 
 ---
 
