@@ -18,7 +18,7 @@ If you evaluate Prosiform as a "Markdown bundler for humans to type by hand," it
 
 ---
 
-## 2. Genuine Strengths (Verified Against Source, Docs, and Evals)
+## 2. Strengths
 
 ### 2.1 Software-Engineering Architecture (SOLID & Ports-and-Adapters) for Agent Skills
 
