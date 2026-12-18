@@ -1,6 +1,6 @@
 # Adopting Prosiform
 
-**Repository:** [m2ux/prosiform](https://github.com/m2ux/prosiform) (Apache-2.0) | **Companion Editor:** [m2ux/prosiform-studio](https://github.com/m2ux/prosiform-studio) | **Evaluated at:** `python/v0.47.0` (December 2026)
+**Evaluated at:** `python/v0.47.0` (December 2026)
 
 ---
 
