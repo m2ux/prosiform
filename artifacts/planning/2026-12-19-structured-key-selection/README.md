@@ -6,7 +6,7 @@
 
 A Prosiform author should be able to include a static YAML or JSON value as precisely as a Markdown section. The reader receives the selected data and can trace its origin.
 
-The Work Package graph and workflow schema provide two concrete uses. A temporary adapter demonstrated selection and downstream composition. The preferred syntax uses ordinary relative links and pointer fragments. Explicit source selection governs composition and keeps unrelated resource links intact.
+The Work Package graph and workflow schema provide two concrete uses. A temporary adapter demonstrated selection and downstream composition. Ordinary local Markdown links and structured pointers must resolve after substitution. Presets declare eligible data files. Bare resources stay links.
 
 ## Artifacts
 

@@ -48,7 +48,7 @@ For this feature, a file suffix helps choose a parser. It cannot establish media
 
 Keep [resource links](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/design.md#L701-L707) intact outside the feature. The proposed opt-in is an explicit declaration of eligible local files in the active Prosiform preset. The [author surface](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-i23-structured-keys/design.md#author-surface) shows the planned declaration and links. Use a declaration that a compiler lacking the feature rejects. This prevents a required value silently passing through as a link.
 
-1. For a declared data source, use a relative path and a fragment beginning with `#/`. Keep ordinary links with no data selector as resources. Require explicit eligibility for any replacement file as well.
+1. A local `.yaml` or `.json` link with a pointer fragment beginning with `#/` requests data. Require eligibility for both the requested and replacement files. Keep bare file links as resources.
 2. Resolve the file path using the [existing local source rules](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/design.md#L667-L678). Decode the URI fragment once, then apply [JSON Pointer escaping](https://www.rfc-editor.org/rfc/rfc6901.html#section-3). Match mapping keys exactly, including case, dots and whitespace. An embedded slash is `~1` and a tilde is `~0`. A list selected by its key travels intact and in order.
 3. Apply the [existing substitution precedence](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/writing/substitution.md#L61-L95) once, before requiring the target to exist. A declared placeholder may resolve to a fixture. A missing effective key fails the build. Cite both the requested and effective targets when they differ.
 4. Emit the selected value as literal data. Repeated ordinary links share one destination. An explicit `↳` composes at each use. Neither form recursively interprets a string as instructions.
@@ -75,17 +75,17 @@ The phrase “active preset” leaves the reader unable to tell which files a ch
 
 **Recommendation**  Keep declarations local to their document by default. Resolve inline copies and dispatch briefs under their own selected presets. Share eligible sources across bundles only through an explicit run-scoped declaration on the selected entry preset. Check the same relative link in a composed section, a brief and a dispatched child with and without that declaration. Verify both eligibility and the resolved file for original and replacement targets. A fresh deferred compilation should establish its own scope from its entry.
 
-### Required selections
+### Local target resolution
 
-Both `[Cap](policy.json#/review/cap)` and the misspelled `[Cap](polciy.json#/review/cap)` built successfully in pf 0.47.0. Each emitted `W_RESOURCE_PORTABILITY` and preserved the link without including a value. If the compiler recognises a required selection only by matching a declared filename, a typo can still take this [resource path](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/design.md#L701-L707).
+Both `[Cap](policy.json#/review/cap)` and `[Cap](polciy.json#/review/cap)` built under pf 0.47.0 with a portability warning and no value. The [baseline contract](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/design.md#L615-L617) also accepts an ordinary link naming an absent Markdown file.
 
-**Recommendation**  Give authors a way to express that a value is required independently of filename matching. Check that an undeclared or misspelled source fails at the reference, a declared placeholder with a valid replacement succeeds, and a missing effective key fails. Keep an ordinary resource link to the same file as text.
+**Decision**  Resolve selected local Markdown links and structured pointers by default in both check and build modes. Apply the allowed substitution once before testing existence. A missing effective file, missing section in a declaring document or unresolved pointer is an error. An ordinary link to an existing non-declaring Markdown file stays text. Keep resource and remote links outside data traversal. The [resolution matrix](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-i23-structured-keys/design.md#link-resolution) lists the controls.
 
 ### Whole-file substitution
 
 One test used `[Policy](policy.json)` and `[Cap](policy.json#/review/cap)` together. Mapping `policy.json` to `fixture.md#cap` redirected both links. Mapping only `policy.json#/review/cap` redirected the second link alone. In both runs the ledger recorded the applied pair and pf emitted `W_SUBST_UNUSED` for that same pair.
 
-**Recommendation**  Decide whether a whole-file pair may replace the source of a structured selection. If supported, test [exact-key precedence](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/writing/substitution.md#L61-L95) and preservation of the pointer when the replacement names only a file. In either case, keep ordinary resource links intact under data substitutions. Verify that a pair recorded as applied never triggers an unused warning and that a genuinely unused pair still does.
+**Decision**  Allow a file swap for structured selections. Test [exact-key precedence](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/writing/substitution.md#L61-L95) and preservation of the pointer when the replacement names only a file. Keep ordinary resource links intact under data substitutions. Verify that a pair recorded as applied never triggers an unused warning and that a genuinely unused pair still does.
 
 ## Feasibility
 

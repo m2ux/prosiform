@@ -23,8 +23,8 @@ The review identified five risks. [I23](https://github.com/m2ux/prosiform/issues
   Selecting a parent and replacing one child can expose two values for the same key. Apply the replacement only to the direct reference, leave the parent intact and reject conflicting values in one bundle. Allow overlaps that agree.
 - **Declaration scope.**
   A source declared in one preset may be needed in a composed section, a brief or a dispatched child. Default to the declaring document and require explicit run scope on the entry preset to share sources across the run.
-- **Required selections.**
-  A misspelled filename can leave a required value out of a successful build. Use `!` at the start of a label to require a target independently of the filename. It can prefix any valid operator sequence, including `!↳` for inline placement. Fail the build if the selection is ineligible or its effective target cannot be resolved.
+- **Missing local targets.**
+  A typo in an ordinary Markdown link or structured pointer can silently omit required content. Apply substitution first, then require the effective target to resolve in both check mode and normal builds.
 - **Whole-file substitution.**
   A file-wide rule can redirect both a resource link and a key selection. Support file swaps that preserve a selection’s pointer. An exact key override takes precedence. Preserve ordinary resource links and ensure substitution warnings agree with the ledger.
 
@@ -35,8 +35,9 @@ The review identified five risks. [I23](https://github.com/m2ux/prosiform/issues
 - A selected value supports the same reuse, local placement and preset substitution as a referenced Markdown section.
 - A selected value retains its type and value or the build refuses it. Strings remain literal data even when they resemble links or instructions.
 - A reviewer can trace each contribution to the original structured file, exact key path and any effective substitution. Verification detects changes to the contributing file.
-- After substitution, a missing, invalid or ambiguous target stops the build with a diagnostic identifying the reference and its source.
-- Links outside the declared data selections retain their resource behavior. YAML preset imports keep their existing meaning.
+- In `pf -c` and normal builds, a missing local Markdown file or a missing section of a declaring document fails at the source link after substitution. An absent placeholder with a valid substitute succeeds.
+- A local YAML or JSON pointer must resolve to an eligible file and an unambiguous key. A missing, ineligible or invalid target stops publication and identifies the referring source.
+- Ordinary links to existing Markdown files without a Prosiform declaration stay as written. Remote links, images, bare data files and other resources keep their existing treatment. YAML preset imports keep their existing meaning.
 
 ## Non-Goals
 
@@ -55,4 +56,4 @@ The review identified five risks. [I23](https://github.com/m2ux/prosiform/issues
 - **R6.** [RFC 9512 §1.2](https://www.rfc-editor.org/rfc/rfc9512.html#section-1.2) — Pointer fragments in single-document `application/yaml` streams along JSON-compatible paths.
 - **R7.** [JSON Schema Core 2020-12 §5](https://json-schema.org/draft/2020-12/json-schema-core#section-5) — JSON Pointer fragments and named anchors for `application/schema+json`.
 - **R8.** [Review evidence for the five decisions](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-structured-key-selection/feasibility.md#open-decisions-for-initiative-planning) — Compiler observations, examples and proposed checks for all five decisions.
-- **R9.** [Delivery plan](https://github.com/m2ux/prosiform/issues/1025) and [required operator examples](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-i23-structured-keys/design.md#required-references) — Approved scope, order and syntax.
+- **R9.** [Delivery plan](https://github.com/m2ux/prosiform/issues/1025) and [link resolution examples](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-i23-structured-keys/design.md#link-resolution) — Approved scope, order and syntax.
