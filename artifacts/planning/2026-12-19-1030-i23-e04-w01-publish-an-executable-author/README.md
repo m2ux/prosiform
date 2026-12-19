@@ -10,6 +10,7 @@ A runnable review policy shows structured selections, inline placement and prese
 | --- | --- |
 | [Work item](w01.md) | Author example, documentation scope and acceptance checks |
 | [File inventory](w01.files.json) | Example, validation and author guidance paths |
+| [Verification results](results.md) | Installed replay, reference audit and repository checks |
 
 ## Links
 
