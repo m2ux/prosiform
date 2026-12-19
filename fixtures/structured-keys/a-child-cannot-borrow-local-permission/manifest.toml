@@ -1,0 +1,19 @@
+description = "A child cannot select data from a file available only to the entry's document scope, even when the entry reads it."
+
+clauses = ["Presets — Structured data scope"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+reference = "policy.json#/cap"
+resolved = "policy.json#/cap"
+chain = ["child.md", "policy.json#/cap"]
+location = {file = "child.md", line = 7, column = 1}
+message_contains = ["outside the selected data declarations"]

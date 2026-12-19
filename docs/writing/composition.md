@@ -1,6 +1,6 @@
 # Composition
 
-How a link places a section beneath the step that needs it.
+How a link places a section or a selected value beneath the step that needs it.
 
 ## Why
 
@@ -51,15 +51,15 @@ The text read.
 - **Mark.**
   A link whose text opens with `↳` and a space is a directive: `[↳ Inputs](read.md#inputs)`. The mark requests placement alone, and the run reads no meaning into the link's text or the placed section's title.
 - **Target.**
-  A directive names one section of a document that declares `prosiform`, never a whole document.
+  A directive names a declaring Markdown section. An immediate directive also accepts a [structured value](#the-target).
 - **Scope.**
   The [**scope**](../glossary.md#selection-and-arrangement) is the section holding the directive, at the heading the bundle emits for it. Everything the directive places stands beneath it.
 - **Destination section.**
-  Each target title heads one, a heading level below the scope. Directives in one scope naming same-titled targets share it, and sibling steps each carry their own.
+  Each Markdown target title heads one, a heading level below the scope. Directives in one scope naming same-titled sections share it, and sibling steps each carry their own.
 - **Contribution.**
-  Each directive adds a [**contribution**](../glossary.md#selection-and-arrangement) one heading level below its destination section: a heading naming the target's parent, then the target's body and subsections at their relative depth.
+  A Markdown directive adds a [**contribution**](../glossary.md#selection-and-arrangement) one heading level below its destination section. Its heading names the target's parent, with the target's body and subsections at their relative depth beneath it.
 - **Link.**
-  The link stays where it is written and points at its contribution's heading ([Operators](operators.md#what-each-mark-publishes)).
+  The link stays where it is written and points at the material the directive placed ([Operators](operators.md#what-each-mark-publishes)).
 - **Deferral.**
   `[¬↳ Inputs](read.md#inputs)`, the [**deferral**](../glossary.md#references) mark written against the composition mark, leaves the section to a later run ([Deferred directives](#deferred-directives)).
 
@@ -71,7 +71,9 @@ A reference-style link with the [composition mark](operators.md#the-basics) is a
 
 ### The target
 
-The target resolves as any reference does, through the writing document's [**substitution mapping**](../glossary.md#references) too ([Substitution](substitution.md)). A deferred directive's target is held to the same rules, because its contribution is named by the heading its target section opens with.
+The target resolves as any reference does, through the writing document's [**substitution mapping**](../glossary.md#references) too ([Substitution](substitution.md)).
+
+An immediate directive can place literal YAML or JSON data through a [**data pointer**](../glossary.md#references). The [placement contract](../design.md#section-composition) defines the copy and its headings. A deferred directive names a Markdown section, whose heading names the held contribution.
 
 A fragment's defect is reported ahead of a failure of the [**presets**](../glossary.md#sources) the link's title selects.
 
@@ -98,7 +100,7 @@ flowchart TD
 
 ### Composed content
 
-A contribution is its source's content.
+A Markdown contribution is its source's content.
 
 - Its links resolve from its source's directory and against its source's definitions, and a diagnostic inside it names that source.
 - A document it links is bundled, deferred or dispatched as from anywhere else.
@@ -119,7 +121,7 @@ Composition adds no [budget](../../invocation.md#budgets) of its own. Each contr
 
 ### Presets and substitution
 
-A directive's title tags select the target's presets ([Presets](presets.md#title-grammar)), which govern the contribution.
+A directive to a Markdown section selects the target's presets by its title tags ([Presets](presets.md#title-grammar)). Those presets govern the contribution.
 
 - A contribution's links resolve through the `subst` pairs of the presets its directive selects, layered over the target's `default`, and through no other preset ([Substitution](substitution.md#scope)).
 - A section composed once with a tag selecting a preset that routes one of its links, and once without, publishes each copy with its own route. Another reference reaching the document, composing or bundling, routes neither.

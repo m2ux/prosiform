@@ -72,6 +72,7 @@ from prosiform.candidate import (
     Unsafe,
     validate,
 )
+from prosiform.candidate import positions as reference_positions
 from prosiform.choice_groups import Mode as ChoiceMode
 from prosiform.choice_groups import Resolution as ChoiceResolution
 from prosiform.choice_groups import SelectorRefusal
@@ -262,6 +263,8 @@ from prosiform.provenance import (
     Deferral,
     Instruction,
     Located,
+    Placing,
+    Preamble,
     Range,
     Record,
     Served,
@@ -2782,6 +2785,17 @@ def refusals_of_operators(
             )
         if not operators(use.opening):
             continue
+        if not use.resource:
+            try:
+                data = data_target(path, use.destination)
+            except Unresolvable:
+                if provisional:
+                    continue
+                data = None
+            if data is not None:
+                if operators(use.opening) == (INLINE_MARK,):
+                    continue
+                raise refused_data_operator(use, data.reference, at, chain)
         target = (
             None
             if use.resource
@@ -2833,6 +2847,21 @@ def missing_operator(use: Use, found: Reference) -> Failure:
         resolved=identity(found) if found.redirected else None,
         source=found.origin,
         chain=found.chain,
+    )
+
+
+def refused_data_operator(
+    use: Use, found: Reference, origin: str, chain: Sequence[str]
+) -> Failure:
+    """A data link using an operator other than immediate placement."""
+    failure = input_failure(
+        f"the link {use.name!r} names structured data, which cannot be deferred "
+        "or built as a separate bundle",
+        UNSUPPORTED_CONSTRUCT,
+        remedy="use an ordinary link or the immediate composition mark",
+    )
+    return located_reference(
+        failure, replace(found, origin=origin, chain=(*chain, identity(found)))
     )
 
 
@@ -5274,6 +5303,7 @@ def assembled(
     copies: Held | None = None,
     within: Within | None = None,
     folder: BundleFolder = WORKING_FOLDER,
+    data: Mapping[Placing, DataContribution] | None = None,
 ) -> tuple[list[Group], Composed]:
     """Construct placed divisions and their composition destinations.
 
@@ -5398,6 +5428,7 @@ def assembled(
             copies,
             within,
             folder,
+            data,
         )
 
 
@@ -5698,21 +5729,15 @@ def settled_links(
     read: Mapping[str, Source],
     parsed: Mapping[str, SourceTokens],
     captured: dict[str, Capture],
-    entries: Collection[Reference],
     selected: Mapping[str, Sequence[Reference]],
     chains: Mapping[str, Sequence[str]],
     declarations: Declarations,
     substitution: Substitution,
     selectors: DataSelections,
     limits: Limits,
+    run_files: frozenset[str],
 ) -> tuple[DataContribution, ...]:
     """Validate and capture only references present in the bundle's selected regions."""
-    run_files = set().union(
-        *(
-            allowed_data(read[one.path].conversion, (one.tags,), "run")
-            for one in entries
-        )
-    )
     chosen = {
         path: tuple(one.tags for one in references)
         for path, references in selected.items()
@@ -5725,13 +5750,19 @@ def settled_links(
         for references in selected.values()
         for one in references
     }
-    for part, region in emitted_regions(groups, parsed):
+    for part in (part for held in groups for part in held.record.ranges):
         path = part.path
         source = read[path]
+        tokens = parsed[path]
+        region = region_of(tokens, part)
         route = chains.get(path, ())
         scope = (path, part.selecting)
         mapping = substitution.composed(path, part.selecting).unrecorded()
-        for use in uses(parsed[path], (region,)):
+        for use, position in zip(
+            uses(tokens, (region,)),
+            reference_positions(path, tokens, region),
+            strict=True,
+        ):
             if use.resource:
                 continue
             origin = location(path, source.line(use.line))
@@ -5754,20 +5785,34 @@ def settled_links(
                         found, origin=origin, chain=(*route, identity(found))
                     ),
                 )
+                marks = operators(use.opening)
+                if marks and marks != (INLINE_MARK,):
+                    raise refused_data_operator(use, found, origin, route)
+                placing: Placing = ()
+                if marks:
+                    if position is None or isinstance(part, Preamble):
+                        failure = input_failure(
+                            f"the data directive {use.name!r} has no section "
+                            "in which to place its selected value",
+                            UNSUPPORTED_CONSTRUCT,
+                        )
+                        raise located_reference(failure, structured.reference)
+                    placing = (*part.placing, position)
                 if scope not in eligible:
                     tags = (
                         chosen.get(path, ())
                         if part.selecting is None
                         else (part.selecting,)
                     )
-                    eligible[scope] = run_files | allowed_data(
-                        source.conversion, tags, "document"
+                    eligible[scope] = (
+                        allowed_data(source.conversion, tags, "document") | run_files
                     )
                 contribution = read_data_link(
                     selectors, structured, eligible[scope], limits, captured
                 )
-                contributions.append(contribution)
-                declarations.data[(path, use.destination)] = contribution.key
+                contributions.append(replace(contribution, placing=placing))
+                if not placing:
+                    declarations.data[(path, use.destination)] = contribution.key
                 targets.add(contribution.key)
                 try:
                     limits.hold(TARGETS, len(targets))
@@ -5848,6 +5893,7 @@ def compose(
     limits: Limits,
     selectors: DataSelections,
     bundle_file: Callable[[Reference], str],
+    run_files: frozenset[str],
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
     folder: BundleFolder = WORKING_FOLDER,
@@ -5949,14 +5995,23 @@ def compose(
         read,
         parsed,
         captured,
-        entries,
         selected,
         chains,
         declarations,
         substitution,
         selectors,
         limits,
+        run_files,
     )
+    inline = {one.placing: one for one in data if one.placing}
+    for placing, contribution in inline.items():
+        if placing not in contributed:
+            raise located_reference(
+                input_failure(
+                    "the data directive has no placement scope", UNSUPPORTED_CONSTRUCT
+                ),
+                contribution.target.reference,
+            )
     try:
         literals = data_groups(data, limits)
     except Crossed as crossed:
@@ -5985,6 +6040,7 @@ def compose(
         composing,
         within=within,
         folder=folder,
+        data=inline,
     )
     briefs = Composing(
         parsed,
@@ -5998,6 +6054,7 @@ def compose(
         composing,
         within=within,
         folder=folder,
+        data=inline,
     )
     with assembling(chains):
         groups, _ = subsections(
@@ -6031,6 +6088,7 @@ def compose(
             bundle_file=bundle_file,
             within=within,
             folder=folder,
+            inline_data={placing: one.key for placing, one in inline.items()},
         )
     except Unsafe as boundary:
         reached = chains.get(boundary.path or "", ())
@@ -6517,7 +6575,8 @@ class Bundled:
     each dispatched link the bundle carries, once for each target it
     reaches, and `deferrals` each deferring link it publishes, both in
     emission order. `substitution` records the substitutions this bundle
-    performed.
+    performed. `data` records the structured contributions this bundle emits,
+    and `run_files` holds the entry's shared data permissions.
     """
 
     text: str
@@ -6546,6 +6605,7 @@ class Bundled:
     deferrals: tuple[Deferral, ...] = ()
     follows: tuple[Dispatched, ...] = ()
     data: tuple[DataContribution, ...] = ()
+    run_files: frozenset[str] = frozenset()
 
     def mapping(self) -> Substitution:
         """The mapping the bundle's links resolved by, as `governed` makes it."""
@@ -6634,6 +6694,7 @@ def bundle_one(
     models: tuple[tuple[str, str], ...] | None = None,
     *,
     captured_entry: tuple[str, Opened] | None = None,
+    run_files: frozenset[str] = frozenset(),
 ) -> Bundled:
     """Build one selection from `bundle_inputs` and collect its evidence.
 
@@ -6667,6 +6728,12 @@ def bundle_one(
         )
     )
     requested = found[: len(requested)]
+    if entry is None:
+        run_files = frozenset(
+            file
+            for one in requested
+            for file in allowed_data(read[one.path].conversion, (one.tags,), "run")
+        )
     selected = bundle_selection(requested[0], read[requested[0].path].conversion)
     name = bundle_file(selected)
     named = {name: selected}
@@ -6701,6 +6768,7 @@ def bundle_one(
         limits,
         reads.structured(root),
         dispatched_relative,
+        run_files,
         declarations,
         governed(substitution, pairs, copied),
         folder,
@@ -6788,6 +6856,7 @@ def bundle_one(
         deferring,
         tuple(follows),
         data,
+        run_files,
     )
 
 
@@ -6994,10 +7063,15 @@ class TrialBundle:
         target: Reference,
         substitution: Substitution,
         models: tuple[tuple[str, str], ...],
+        run_files: frozenset[str],
     ) -> bool:
-        """Whether a trial shares this target's run routes and available models."""
+        """Whether this trial shares the target's routing, models and data files."""
         original = self.bundle.substitution
-        if target != self.target or substitution.entry != original.entry:
+        if (
+            target != self.target
+            or substitution.entry != original.entry
+            or run_files != self.bundle.run_files
+        ):
             return False
         for old, new in (
             (original.stubs, substitution.stubs),
@@ -7038,7 +7112,7 @@ def dispatched_set(
         target = replace(hop.target, origin=None, chain=(hop.name,))
         prior = None if trial_bundles is None else trial_bundles.get(selected)
         if prior is not None and prior.accepts(
-            target, entry.substitution, entry.models
+            target, entry.substitution, entry.models, entry.run_files
         ):
             one = prior.bundle
         else:
@@ -7051,6 +7125,7 @@ def dispatched_set(
                 run,
                 entry.selection,
                 entry.models,
+                run_files=entry.run_files,
             )
             if (
                 trial_bundles is not None
@@ -7149,6 +7224,11 @@ def inert_choice_witness(
     if any(
         first.selection.path in one.read or one.name.startswith(prefix)
         for one in others
+    ):
+        return False
+    if any(
+        preset.data is not None
+        for preset in first.read[first.selection.path].conversion.presets
     ):
         return False
     for one in (first, *others):

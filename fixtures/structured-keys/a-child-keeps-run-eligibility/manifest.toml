@@ -1,0 +1,12 @@
+description = "An entry's run-scoped file reaches its child and grandchild alongside the child's own local file. A deferred Markdown target keeps its separate entry."
+
+clauses = ["Presets — Structured data scope","Link classification and resource handling — Dispatched bundles","Link classification and resource handling — A deferred link's destination"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Review](entry.md \"review\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry-review.bundle.md","expected/child.bundle.md","expected/grandchild.bundle.md"]
+diagnostics = []

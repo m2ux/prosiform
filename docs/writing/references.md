@@ -60,7 +60,9 @@ The run validates preset declarations as it reads each document. An invalid decl
 
 ### Structured values
 
-With `workflow.schema.json` in the preset's `data.files`, `[supported types](workflow.schema.json#/properties/variable/properties/type/enum)` links to the selected list in the bundle. Another link to that same [**data pointer**](../glossary.md#references) shares the destination. See the [enum fixture](../../fixtures/structured-keys/one-enum-serves-two-links) and the [selection contract](../design.md#link-classification-and-resource-handling).
+With `workflow.schema.json` in the preset's `data.files`, `[supported types](workflow.schema.json#/properties/variable/properties/type/enum)` links to the selected list in the bundle. Another ordinary link to that same [**data pointer**](../glossary.md#references) shares the destination.
+
+Use [immediate composition](composition.md#the-target) to place a separate copy beneath a step. The [enum fixture](../../fixtures/structured-keys/one-enum-serves-two-links) holds ordinary links to the [selection contract](../design.md#link-classification-and-resource-handling).
 
 ### What is carried as text
 
