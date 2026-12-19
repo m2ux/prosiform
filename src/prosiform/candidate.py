@@ -8,6 +8,7 @@ failures raise `Invalid`. The module publishes no output.
 import re
 from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from itertools import pairwise
 from pathlib import PurePosixPath
 from typing import Any
 
@@ -1395,10 +1396,12 @@ def contributions(
 
     A contribution heading answers to no source target, so what a
     composing link's destination is held to is the kind of heading it
-    reaches.
+    reaches. An inline data heading must immediately precede its own
+    literal. Index those adjacencies once per record, by heading identity.
     """
     expected = {} if inline_data is None else inline_data
     linked: set[Chain] = set()
+    bodies: dict[int, dict[int, Part]] = {}
     for outer, links in composing.items():
         for at, destination in links.items():
             placing = (*outer, at)
@@ -1416,14 +1419,20 @@ def contributions(
                 )
             if target is not None:
                 record, heading = found
-                placed = next(
-                    (i for i, part in enumerate(record.parts) if part is heading), -1
-                )
-                body = record.parts[placed + 1 : placed + 2] if placed >= 0 else ()
-                if (
-                    not body
-                    or not isinstance(body[0], Literal)
-                    or (body[0].placing, body[0].target) != (placing, target)
+                indexed = bodies.get(id(record))
+                if indexed is None:
+                    indexed = {}
+                    for part, following in pairwise(record.parts):
+                        if (
+                            isinstance(part, Generated)
+                            and part.kind == INLINE_CONTRIBUTION
+                        ):
+                            indexed.setdefault(id(part), following)
+                    bodies[id(record)] = indexed
+                body = indexed.get(id(heading))
+                if not isinstance(body, Literal) or (body.placing, body.target) != (
+                    placing,
+                    target,
                 ):
                     raise Invalid(
                         TARGET_INTEGRITY,

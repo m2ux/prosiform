@@ -1,12 +1,14 @@
 """Evidence retained for scoped literal copies and independent bundle runs."""
 
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 
-from prosiform import cli
+from prosiform import candidate, cli
 from prosiform.closure import BundleSelection, Substitution
-from prosiform.provenance import Literal
+from prosiform.data_links import INLINE_CONTRIBUTION
+from prosiform.provenance import Generated, Literal, Located, Part, Placing, Record
 
 
 def graph(
@@ -78,3 +80,44 @@ def test_dispatched_and_deferred_uses_have_distinct_run_permissions(
     diagnostic = refused.value.diagnostic
     assert diagnostic.code == "E_INVALID_USAGE"
     assert diagnostic.reference == "policy.json#/cap"
+
+
+def test_candidate_reads_inline_adjacencies_once_per_record() -> None:
+    class CountedParts(tuple[Part, ...]):
+        visits = 0
+
+        def __iter__(self) -> Iterator[Part]:
+            for part in super().__iter__():
+                self.visits += 1
+                yield part
+
+    headings: dict[str, Generated] = {}
+    links: dict[Located, str] = {}
+    expected: dict[Placing, tuple[str, str]] = {}
+    parts: list[Part] = []
+    target = ("policy.json", "/cap")
+    for index in range(32):
+        anchor = f"policy-{index}"
+        site = ("entry.md", 6, 0, index)
+        heading = Generated("policy.json", 3, INLINE_CONTRIBUTION)
+        headings[anchor] = heading
+        links[site] = anchor
+        expected[(site,)] = target
+        parts.extend((heading, Literal("true", target, (site,))))
+    counted = CountedParts(parts)
+    record = Record("entry.md", None, tuple(headings.values()), counted)
+    reached = {anchor: (record, heading) for anchor, heading in headings.items()}
+
+    candidate.contributions(reached, {(): links}, expected)
+    assert counted.visits == len(parts)
+
+    with pytest.raises(candidate.Invalid) as mismatch:
+        candidate.contributions(
+            reached, {(): links}, {**expected, (site,): ("policy.json", "/other")}
+        )
+    assert mismatch.value.invariant == candidate.TARGET_INTEGRITY
+
+    links.pop(site)
+    with pytest.raises(candidate.Invalid) as incomplete:
+        candidate.contributions(reached, {(): links}, expected)
+    assert incomplete.value.invariant == candidate.EXACTLY_ONCE
