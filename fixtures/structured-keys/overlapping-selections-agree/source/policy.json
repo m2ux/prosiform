@@ -1,0 +1,7 @@
+{
+  "review": {
+    "rating/cap": {"amount": 9007199254740993.500, "criteria": [true, null, "final"]},
+    "exception": null
+  },
+  "reviewed": false
+}

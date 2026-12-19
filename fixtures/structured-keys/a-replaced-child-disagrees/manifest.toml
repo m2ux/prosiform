@@ -1,0 +1,20 @@
+description = "A reused object and an inline replacement for its child cannot present a Boolean and a number as the same policy value."
+
+clauses = ["Link classification and resource handling — Structured selection agreement"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+reference = "policy.json#/review/enabled"
+resolved = "replacement.yaml#/active"
+source = "entry.md:16"
+chain = ["entry.md", "policy.json#/review/enabled", "replacement.yaml#/active"]
+location = {file = "entry.md", line = 16, column = 1}
+message_contains = ["policy.json#/review'", "the values have different types"]
