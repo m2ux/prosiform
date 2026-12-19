@@ -1,0 +1,12 @@
+description = "Exact data keys win over the file swap. Replacement paths resolve from an existing key directory, and an exact pair preserves the requested pointer when its replacement has no fragment."
+
+clauses = ["Link classification and resource handling — Structured data substitutions","Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md"]
+diagnostics = []

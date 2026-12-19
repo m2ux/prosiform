@@ -1,0 +1,18 @@
+description = "A dispatched Markdown child refuses a data pair that names a Markdown section as its replacement."
+
+clauses = ["Link classification and resource handling — Structured data substitutions"]
+
+[invocation]
+cwd = "source"
+arguments = ["-c","entry.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+reference = "child.md"
+chain = ["entry.md","child.md"]
+location = {file = "child.md", line = 5, column = 21}
+message_contains = ["crosses between structured data","fixture.md#checks"]

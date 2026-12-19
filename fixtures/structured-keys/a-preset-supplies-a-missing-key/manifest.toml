@@ -1,0 +1,12 @@
+description = "A selected preset supplies a missing structured key using a declared replacement."
+
+clauses = ["Link classification and resource handling — Structured data substitutions"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Review](entry.md \"review\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry-review.bundle.md"]
+diagnostics = []

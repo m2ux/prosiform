@@ -1,0 +1,31 @@
+description = "A writer's exact key wins over a trial file swap. On exact keys a trial pair wins over an entry pair and an entry pair wins over a writer's."
+
+clauses = ["Link classification and resource handling — Structured data substitutions","Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Review](entry.md \"trial,profile\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry-profile+trial.bundle.md"]
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_SUBST_USED"
+source = "policy.json#/review/priority"
+resolved = "trial.json#/trial_priority"
+location = {file = "entry.md", line = 27, column = 1}
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_SUBST_USED"
+source = "policy.json#/review/labels"
+resolved = "trial.json#/review/labels"
+location = {file = "entry.md", line = 27, column = 1}
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_SUBST_UNUSED"
+source = "policy.json#/review/priority"
+message_contains = ["prosiform.profile"]

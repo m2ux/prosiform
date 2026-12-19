@@ -1,0 +1,25 @@
+description = "A redirected selection reads its winning value once. A second pair for that value and a file swap named only by a bare resource remain unused. A pointer in an unselected section still names its document-local pair."
+
+clauses = ["Link classification and resource handling — Structured data substitutions","Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md#selected"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry__selected.bundle.md"]
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_RESOURCE_PORTABILITY"
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_SUBST_UNUSED"
+source = "policy.json#/served"
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_SUBST_UNUSED"
+source = "unused.json"

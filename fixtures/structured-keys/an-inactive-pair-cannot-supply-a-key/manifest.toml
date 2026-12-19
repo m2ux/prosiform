@@ -1,0 +1,19 @@
+description = "An unselected preset cannot supply a replacement for a missing key."
+
+clauses = ["Link classification and resource handling — Structured data substitutions"]
+
+[invocation]
+cwd = "source"
+arguments = ["-c","entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_TARGET_NOT_FOUND"
+reference = "policy.json#/review/cap"
+resolved = "policy.json#/review/cap"
+chain = ["entry.md","policy.json#/review/cap"]
+location = {file = "entry.md", line = 9, column = 1}
+message_contains = ["names no key","'cap'"]
