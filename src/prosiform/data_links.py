@@ -6,8 +6,8 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 
 from prosiform.bundle import Group, escaped
-from prosiform.closure import Redirect
-from prosiform.data_selection import Selection, Target
+from prosiform.closure import Redirect, Unresolvable
+from prosiform.data_selection import Selection, Target, lookup
 from prosiform.diagnostics import Location
 from prosiform.limits import OUTPUT_BYTES, Limits
 from prosiform.provenance import Generated, Literal, Part, Placing, Record
@@ -37,6 +37,104 @@ class Contribution:
             key.replace("~", "~0").replace("/", "~1") for key in self.target.pointer
         )
         return self.target.reference.path, "/" + "/".join(escaped)
+
+
+class Overlap(Exception):
+    """Two selections disagree at the same requested value."""
+
+    def __init__(
+        self, other: Contribution, selected: Contribution, reason: str
+    ) -> None:
+        super().__init__(reason)
+        self.other = other
+        self.selected = selected
+
+
+def check_overlaps(contributions: Sequence[Contribution]) -> None:
+    """Require agreement at each requested path within one bundle.
+
+    Ordering the requested files and decoded tokens visits each selected
+    ancestor before its descendants. The nearest selected ancestor covers
+    earlier enclosing selections by transitivity. Equal requested paths
+    compare against their first occurrence and share its place in the index.
+    The requested suffix traverses the ancestor's effective value through
+    `data_selection.lookup`; the effective values themselves stay intact.
+    """
+    ordered = sorted(
+        contributions,
+        key=lambda one: (one.requested.reference.path, one.requested.pointer),
+    )
+    enclosing: list[Contribution] = []
+    compared: set[tuple[int, int]] = set()
+    for selected in ordered:
+        requested = selected.requested
+        while enclosing:
+            previous = enclosing[-1].requested
+            if (
+                previous.reference.path == requested.reference.path
+                and requested.pointer[: len(previous.pointer)] == previous.pointer
+            ):
+                break
+            enclosing.pop()
+        if not enclosing:
+            enclosing.append(selected)
+            continue
+        other = enclosing[-1]
+        suffix = requested.pointer[len(other.requested.pointer) :]
+        try:
+            inherited = lookup(other.selection.value, suffix)
+        except Unresolvable as error:
+            raise Overlap(
+                other, selected, f"the enclosing value cannot supply the path ({error})"
+            ) from error
+        different = _difference(inherited, selected.selection.value, compared)
+        if different is not None:
+            raise Overlap(other, selected, different)
+        if suffix:
+            enclosing.append(selected)
+
+
+def _difference(
+    inherited: Value, selected: Value, compared: set[tuple[int, int]]
+) -> str | None:
+    """Compare exact typed values without recursing through Python containers.
+
+    Mapping keys determine correspondence, and sequences retain order.
+    `structured.Number` compares exact numeric values; all types are
+    distinguished before comparing leaves. Previously visited container pairs
+    are equal when an earlier comparison in this bundle succeeded.
+    """
+    pending: list[Iterator[tuple[Value, Value]]] = [iter(((inherited, selected),))]
+    while pending:
+        try:
+            left, right = next(pending[-1])
+        except StopIteration:
+            pending.pop()
+            continue
+        if left is right:
+            continue
+        if type(left) is not type(right):
+            return "the values have different types"
+        if isinstance(left, (dict, list)):
+            pair = (id(left), id(right))
+            if pair in compared:
+                continue
+            compared.add(pair)
+        if isinstance(left, dict):
+            assert isinstance(right, dict)
+            if left.keys() != right.keys():
+                return "the mappings have different keys"
+            pending.append(
+                zip(left.values(), map(right.__getitem__, left), strict=True)
+            )
+        elif isinstance(left, list):
+            assert isinstance(right, list)
+            if len(left) != len(right):
+                return "the sequences have different lengths"
+            pending.append(zip(left, right, strict=True))
+        elif left != right:
+            return "the values differ"
+    return None
 
 
 class _Syntax(str):

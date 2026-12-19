@@ -29,8 +29,8 @@ def test_ordinary_and_copy_links_use_their_own_pairs(tmp_path: Path) -> None:
         "## Ordinary\n\n[Same](logical.json#/value).\n"
     )
     (tmp_path / "logical.json").write_text('{"value":null}')
-    (tmp_path / "first.json").write_text('{"first":true}')
-    (tmp_path / "second.json").write_text('{"second":false}')
+    (tmp_path / "first.json").write_text('{"first":null}')
+    (tmp_path / "second.json").write_text('{"second":null}')
 
     options = cli.parser().parse_args(["entry.md"])
     requested = cli.entered([cli.entry(options.entry, options.pick)])
