@@ -1,0 +1,16 @@
+description = "An omitted scope contributes document scope and conflicts with run scope in the same receiving preset."
+
+clauses = ["Preset imports — Structured source declarations", "Preset imports — Equal values coalesce, unequal ones refuse"]
+
+[invocation]
+cwd = "source"
+arguments = ["--explain-preset", "review", "entry.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+message_contains = ["prosiform.review.data.scope", "'entry.md'", "data.scope: 'run'", "'shared.yaml'", "data.scope: 'document'"]
+location = {file = "entry.md", line = 4, column = 41}

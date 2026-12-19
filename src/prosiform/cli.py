@@ -221,6 +221,7 @@ from prosiform.marks import (
     PARALLEL_MARK,
 )
 from prosiform.metadata import (
+    DATA_SCOPE,
     DEFAULT,
     GROUP,
     INVALID_CONVERSION_METADATA,
@@ -960,6 +961,13 @@ def preambled(
     )
 
 
+def run_scoped(preset: Preset) -> bool:
+    """Whether a preset supplies substitution or data scope for the run."""
+    return preset.subst_scope == "run" or (
+        preset.data is not None and preset.data.scope == "run"
+    )
+
+
 def routed(
     path: str,
     conversion: Conversion,
@@ -985,12 +993,10 @@ def routed(
     """
     alternatives = conversion.alternatives if alternatives is None else alternatives
     entry_scope = conversion.run_entry and grouped
-    if entry_scope and any(one.subst_scope == "run" for one in alternatives):
+    if entry_scope and any(run_scoped(one) for one in alternatives):
         return True
     if not entry_scope:
-        alternatives = tuple(
-            one for one in alternatives if one.subst_scope == "document"
-        )
+        alternatives = tuple(one for one in alternatives if not run_scoped(one))
     if grouped and any(one.membership is not None for one in alternatives):
         return True
     chosen = selection(path, tokens, references, entries)
@@ -3460,7 +3466,7 @@ def staked(
     )
 
 
-def stub_off_entry(one: Reference, conversion: Conversion) -> None:
+def preset_off_entry(one: Reference, conversion: Conversion) -> None:
     """Refuse explicit off-entry activation of a trial or run preset.
 
     Inactive declarations are permitted. Selection is checked on every
@@ -3470,9 +3476,14 @@ def stub_off_entry(one: Reference, conversion: Conversion) -> None:
     The diagnostic locates the selecting reference and the declaration.
     """
     for preset in matching_presets(replace(conversion, run_entry=False), one.tags):
-        if preset.stub is None and preset.subst_scope != "run":
+        if preset.stub is None and not run_scoped(preset):
             continue
         location = preset.subst_location or preset.stub_location
+        setting = SUBST if preset.subst_location is not None else STUB
+        if preset.stub is None and preset.subst_scope != "run":
+            assert preset.data is not None
+            location = preset.data.scope_origins[0].location
+            setting = DATA_SCOPE
         diagnostic = Diagnostic(
             ERROR,
             f"{one.path!r} selects {preset.name!r} off the run's entry",
@@ -3489,9 +3500,7 @@ def stub_off_entry(one: Reference, conversion: Conversion) -> None:
                     location.file,
                     location.line,
                     location.column,
-                    f"prosiform.{preset.name}."
-                    f"{SUBST if preset.subst_location is not None else STUB} "
-                    "is declared here",
+                    f"prosiform.{preset.name}.{setting} is declared here",
                 ),
             ),
         )
@@ -4042,7 +4051,7 @@ def traverse(
     admits no read under.
 
     `staked` binds the run mapping, `stubbed` attaches its names and
-    `stub_off_entry` checks explicit activation. `confirm` checks withheld
+    `preset_off_entry` checks explicit activation. `confirm` checks withheld
     targets after closure. `choice_context` supplies selected unions for
     `local_choices`, while `dispatch_choices` retains dispatch resolution.
     Discovery-only calls disable `validate_withheld`; `discovery` then retains
@@ -4143,7 +4152,7 @@ def traverse(
         verify_cached(root, one, captured)
         if one.path in read:
             if not (entry_owned and one is entry_reference):
-                stub_off_entry(one, read[one.path].conversion)
+                preset_off_entry(one, read[one.path].conversion)
             return
         before = opening(one)
         if captured_entry is not None and one.path == captured_entry[0]:
@@ -4172,7 +4181,7 @@ def traverse(
             entry_owned and one.path == entry,
         )
         if not (entry_owned and one is entry_reference):
-            stub_off_entry(one, source.conversion)
+            preset_off_entry(one, source.conversion)
         try:
             tokens, references, depth = parsed_document(
                 one.path, source.text, limits.of(NESTING)

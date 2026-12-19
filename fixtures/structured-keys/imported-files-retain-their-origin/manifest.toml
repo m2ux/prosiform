@@ -1,0 +1,58 @@
+description = "A preset explanation retains the physical declarations of an imported file under one canonical path and lists an unused missing file."
+
+clauses = ["Preset imports — Structured source declarations", "Preset listing — Structured source explanations"]
+
+[invocation]
+cwd = "source"
+arguments = ["--explain-preset", "review", "entry.md", "--budget", "files=3"]
+
+[expected]
+exit_status = 0
+diagnostics = []
+stdout_json = '''
+{
+  "document": "entry.md",
+  "preset": "review",
+  "matches": [
+    {
+      "declared": {"file": "entry.md", "preset": "review"},
+      "selector": {"text": "view-*", "line": 4, "column": 37},
+      "target": "profiles/settings.yaml",
+      "presets": ["view-primary", "view-secondary"]
+    },
+    {
+      "declared": {"file": "profiles/settings.yaml", "preset": "view-primary"},
+      "selector": {"text": "shared", "line": 3, "column": 24},
+      "target": "profiles/nested.yaml",
+      "presets": ["shared"]
+    }
+  ],
+  "fields": [
+    {
+      "field": "data.scope",
+      "value": "document",
+      "origins": [
+        {"file": "profiles/nested.yaml", "preset": "shared", "line": 2, "column": 9},
+        {"file": "profiles/settings.yaml", "preset": "view-primary", "line": 2, "column": 9},
+        {"file": "profiles/settings.yaml", "preset": "view-secondary", "line": 5, "column": 9}
+      ]
+    },
+    {
+      "field": "data.files",
+      "value": "profiles/policy.json",
+      "origins": [
+        {"file": "profiles/nested.yaml", "preset": "shared", "line": 2, "column": 18},
+        {"file": "profiles/settings.yaml", "preset": "view-primary", "line": 2, "column": 18},
+        {"file": "profiles/settings.yaml", "preset": "view-secondary", "line": 5, "column": 18}
+      ]
+    },
+    {
+      "field": "data.files",
+      "value": "profiles/unused.yaml",
+      "origins": [
+        {"file": "profiles/settings.yaml", "preset": "view-primary", "line": 2, "column": 31}
+      ]
+    }
+  ]
+}
+'''

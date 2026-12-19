@@ -1113,11 +1113,7 @@ def _data_path(name: str, node: _Node) -> str:
         found = resolve(node.value, posixpath.dirname(node.location.file))
     except Unresolvable as error:
         raise _fail(INVALID_CONVERSION_METADATA, message, node.location) from error
-    if (
-        found.external
-        or found.path.startswith("../")
-        or not (found.walk or "").endswith((".yaml", ".json"))
-    ):
+    if found.external or not (found.walk or "").endswith((".yaml", ".json")):
         raise _fail(INVALID_CONVERSION_METADATA, message, node.location)
     return found.path
 
