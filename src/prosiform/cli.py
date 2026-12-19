@@ -4148,6 +4148,7 @@ def traverse(
     *,
     reads: Reads,
     entry_imports: frozenset[str] | None = None,
+    charged_targets: set[tuple[str, str | None]] | None = None,
 ) -> tuple[
     dict[str, Source],
     dict[str, SourceTokens],
@@ -4172,6 +4173,8 @@ def traverse(
     `source.occurrences` supply the figures held by `limits.Limits.hold`.
     Expansion depth counts reference-chain links independently of
     fixed-point rounds; a shorter newly active route retains that depth.
+    When supplied, `charged_targets` retains the identities counted here
+    for the data selections in `settled_links`.
 
     Each round uses an unrecorded mapping: later selecting occurrences
     can change routing, so substitutions are recorded during `compose`.
@@ -4198,7 +4201,8 @@ def traverse(
     defined: dict[str, dict[str, Definition]] = {}
     captured: dict[str, Capture] = {}
     found = list(requested)
-    seen = {(one.path, one.fragment) for one in found}
+    seen = set() if charged_targets is None else charged_targets
+    seen.update((one.path, one.fragment) for one in found)
     titled: set[tuple[str, str | None, str | None, bool, frozenset[str]]] = set()
     limits.hold(TARGETS, len(seen))
     counted: dict[str, int] = {}
@@ -5797,8 +5801,9 @@ def settled_links(
     selectors: DataSelections,
     limits: Limits,
     run_files: frozenset[str],
+    charged_targets: set[tuple[str, str | None]],
 ) -> tuple[DataContribution, ...]:
-    """Validate and capture only references present in the bundle's selected regions."""
+    """Validate emitted references and add data targets to the traversal's budget."""
     chosen = {
         path: tuple(one.tags for one in references)
         for path, references in selected.items()
@@ -5806,11 +5811,6 @@ def settled_links(
     eligible: dict[tuple[str, frozenset[str] | None], set[str]] = {}
     contributions = []
     indexed = dict(parsed)
-    targets = {
-        (one.path, one.fragment)
-        for references in selected.values()
-        for one in references
-    }
     for part in (part for held in groups for part in held.record.ranges):
         path = part.path
         source = read[path]
@@ -5880,9 +5880,9 @@ def settled_links(
                 contributions.append(replace(contribution, placing=placing))
                 if not placing:
                     declarations.data[(*scope, use.destination)] = contribution.key
-                targets.add(contribution.key)
+                charged_targets.add(contribution.key)
                 try:
-                    limits.hold(TARGETS, len(targets))
+                    limits.hold(TARGETS, len(charged_targets))
                 except Crossed as crossed:
                     raise located_reference(
                         crossing(crossed), contribution.target.reference
@@ -6000,6 +6000,7 @@ def compose(
     selectors: DataSelections,
     bundle_file: Callable[[Reference], str],
     run_files: frozenset[str],
+    charged_targets: set[tuple[str, str | None]],
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
     folder: BundleFolder = WORKING_FOLDER,
@@ -6108,6 +6109,7 @@ def compose(
         selectors,
         limits,
         run_files,
+        charged_targets,
     )
     try:
         check_data_overlaps(data)
@@ -6758,6 +6760,7 @@ def bundle_inputs(
     reads: Reads,
     *,
     entry_owned: bool,
+    charged_targets: set[tuple[str, str | None]],
 ) -> tuple[
     dict[str, Source],
     dict[str, SourceTokens],
@@ -6781,6 +6784,7 @@ def bundle_inputs(
             captured_entry=captured_entry,
             entry_owned=entry_owned,
             reads=reads,
+            charged_targets=charged_targets,
         )
     except Crossed as crossed:
         raise crossing(crossed) from crossed
@@ -6823,6 +6827,7 @@ def bundle_one(
     limits = budgets(options)
     declared_entries(requested, Declarations(partial(reads.probe, root, limits)))
     declarations = Declarations(partial(reads.discover, root, limits))
+    charged_targets: set[tuple[str, str | None]] = set()
     read, parsed, defined, captured, found, _, substitution, models, choices = (
         bundle_inputs(
             root,
@@ -6835,6 +6840,7 @@ def bundle_one(
             captured_entry,
             reads,
             entry_owned=entry is None,
+            charged_targets=charged_targets,
         )
     )
     requested = found[: len(requested)]
@@ -6880,6 +6886,7 @@ def bundle_one(
         reads.structured(root),
         dispatched_relative,
         run_files,
+        charged_targets,
         declarations,
         governed(substitution, pairs, copied),
         folder,
