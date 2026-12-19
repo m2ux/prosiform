@@ -1468,6 +1468,41 @@ def test_data_permissions_coalesce_files_and_provenance_across_chains(
     assert set(resolver.targets) == {"left.yaml", "right.yaml", "shared/policy.yaml"}
 
 
+@pytest.mark.parametrize("imports_first", [False, True])
+def test_data_file_order_follows_local_and_imported_declarations(
+    tmp_path: Path, imports_first: bool
+) -> None:
+    local = "    data: {files: [local.json, common.json]}\n"
+    use = "    use: [{config/shared.yaml: ['part-*']}]\n"
+    sources(
+        tmp_path,
+        {
+            "entry.md": document(
+                "  review:\n" + (use + local if imports_first else local + use)
+            ),
+            "config/shared.yaml": (
+                "part-first: {data: {files: [imported.json, ../common.json]}}\n"
+                "part-second: {data: {files: [other.json]}}\n"
+            ),
+        },
+    )
+    resolver = Resolver(tmp_path, in_force({}), lambda _document, _preset: None)
+    [preset] = resolver.flatten(
+        "entry.md", declared(tmp_path, "entry.md"), (), 0, ()
+    ).presets
+    assert preset.data is not None
+    assert [one.path for one in preset.data.files] == (
+        ["config/imported.json", "common.json", "config/other.json", "local.json"]
+        if imports_first
+        else ["local.json", "common.json", "config/imported.json", "config/other.json"]
+    )
+    common = next(one for one in preset.data.files if one.path == "common.json")
+    assert {one.document for one in common.origins} == {
+        "entry.md",
+        "config/shared.yaml",
+    }
+
+
 @pytest.mark.parametrize(
     ("first", "second", "field"),
     [
@@ -1683,6 +1718,32 @@ def test_imported_entry_roles_refuse_explicit_cold_and_cached_off_entry_selectio
     assert at(diagnostic)[0] == "entry.md"
     [origin] = diagnostic["related"]
     assert (origin["file"], origin["line"]) == ("settings.yaml", 2)
+
+
+@pytest.mark.parametrize("options", [(), ("-c",)])
+def test_picking_dispatch_locates_run_data_refusal(
+    tmp_path: Path, options: tuple[str, ...]
+) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": PLAIN + '# Review\n\nSend [⇉ Review](worker.md "?").\n',
+            "worker.md": document(
+                "  global:\n"
+                "    choice: Uses the shared policy.\n"
+                "    data: {files: [policy.json], scope: run}\n"
+                "  local:\n"
+                "    choice: Uses local layout.\n"
+                "    group: {review: 2}\n",
+                "# Worker\n\n## Work\n\nProceed.\n",
+            ),
+        },
+    )
+    diagnostic = refusal(run(tmp_path, *options, "entry.md"), 2, INVALID_USAGE)
+    assert at(diagnostic)[:2] == ("entry.md", 6)
+    assert diagnostic["chain"] == ["entry.md", "worker.md"]
+    [related] = diagnostic["related"]
+    assert (related["file"], related["line"]) == ("worker.md", 5)
 
 
 def test_an_import_target_changed_before_publication_refuses_the_run(

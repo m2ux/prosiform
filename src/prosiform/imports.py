@@ -756,14 +756,24 @@ def combined(frame: Frame, count: Callable[[Import, str], None]) -> Preset:
     levels: Groups = {}
     fields: Groups = {}
     files: Groups = {}
-    for groups, statements in contributions(preset, pairs, levels, fields, files):
+    for groups, statements in contributions(preset, pairs, levels, fields):
         for one in statements:
             accumulate(groups, one)
+    local_files = tuple(stated_files(preset))
     for entry, path, flat in frame.resolved:
+        at = entry.entry
+        if local_files and local_files[0].order < (at.file, at.line, at.column):
+            for one in local_files:
+                accumulate(files, one)
+            local_files = ()
         charge = partial(count, entry, path)
-        for groups, statements in contributions(flat, pairs, levels, fields, files):
+        for groups, statements in contributions(flat, pairs, levels, fields):
             for one in statements:
                 accumulate(groups, one, receiving, charge)
+        for one in stated_files(flat):
+            accumulate(files, one, receiving, charge)
+    for one in local_files:
+        accumulate(files, one)
     label = preset.name if frame.incoming is not None else f"prosiform.{preset.name}"
     merged_pairs = merged(pairs, f"{label}.{SUBST}")
     merged_levels = merged(levels, f"{label}.{LEVELS}")
@@ -823,14 +833,13 @@ def combined(frame: Frame, count: Callable[[Import, str], None]) -> Preset:
 
 
 def contributions(
-    preset: Preset, pairs: "Groups", levels: "Groups", fields: "Groups", files: "Groups"
+    preset: Preset, pairs: "Groups", levels: "Groups", fields: "Groups"
 ) -> tuple[tuple["Groups", Iterator[Stated]], ...]:
     """Pair each kind of statement with its own accumulation."""
     return (
         (pairs, stated_pairs(preset)),
         (levels, stated_levels(preset)),
         (fields, stated_fields(preset)),
-        (files, stated_files(preset)),
     )
 
 

@@ -4677,7 +4677,8 @@ def dispatch_choices(
     carried/copy unions have their own resolution paths and store no record.
     A growing traversal replaces the key's result before publication.
     Target resolution uses child-entry metadata while cached source metadata
-    retains its original ownership role. `reads` passes to `choice_context`.
+    retains its original ownership role. Validate each expanded selection
+    at its authored dispatch. `reads` passes to `choice_context`.
     """
     source = read[reference.path]
     target_source = replace(
@@ -4713,13 +4714,14 @@ def dispatch_choices(
         for fragment, tags, result in source.conversion.choice_selections
         if (fragment, tags) != (reference.fragment, reference.tags)
     )
-    read[reference.path] = replace(
-        source,
-        conversion=replace(
-            source.conversion,
-            choice_selections=(*held, (reference.fragment, reference.tags, resolution)),
-        ),
+    conversion = replace(
+        source.conversion,
+        choice_selections=(*held, (reference.fragment, reference.tags, resolution)),
     )
+    if picks(reference.tags):
+        for target, _ in alternatives_of(reference, conversion):
+            preset_off_entry(target, conversion)
+    read[reference.path] = replace(source, conversion=conversion)
 
 
 def pair(conversion: Conversion, tags: frozenset[str]) -> Membership | None:
