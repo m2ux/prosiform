@@ -19,5 +19,7 @@
   "main:fixtures/structured-keys/imported-file-origins-exhaust-the-step-budget/manifest.toml",
   "main:fixtures/structured-keys/imported-file-origins-exhaust-the-step-budget/source/entry.md",
   "main:fixtures/structured-keys/imported-file-origins-exhaust-the-step-budget/source/shared.yaml",
-  "main:fixtures/structured-keys/imported-file-origins-exhaust-the-step-budget/source/nested.yaml"
+  "main:fixtures/structured-keys/imported-file-origins-exhaust-the-step-budget/source/nested.yaml",
+  "main:src/prosiform/metadata.py",
+  "main:src/tests/test_metadata.py"
 ]

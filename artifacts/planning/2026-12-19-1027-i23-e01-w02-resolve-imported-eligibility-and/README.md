@@ -12,6 +12,7 @@ Effective presets combine eligible files from their physical declarations and ex
 | --- | --- |
 | [Work item](w02.md) | Import and explanation scope and tests for AC3 through AC5 |
 | [File inventory](w02.files.json) | Source, tests, contract and corpus |
+| [Verification](verification.md) | Tested revision and observations |
 
 ## Links
 

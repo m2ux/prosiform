@@ -12,6 +12,7 @@ Selection traverses exact mapping keys and returns typed values from a bounded s
 | --- | --- |
 | [Work item](w02.md) | Pointer and capture scope and tests for AC3 through AC5 |
 | [File inventory](w02.files.json) | Source, tests and architecture inventory |
+| [Verification](verification.md) | Tested revision and observations |
 
 ## Links
 
