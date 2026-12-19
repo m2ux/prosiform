@@ -12,10 +12,10 @@
 | --- | --- | --- |
 | Opt in local files and isolate one mapping path | AC1, AC5 | E00 AC3–AC5, E01 AC1–AC5, E02 AC1–AC3 |
 | Interpret JSON pointers and read schemas as data | AC1, AC2 | E00 AC1–AC3, E02 AC1, E04 AC1 and AC3 |
-| Share, place and replace values | AC3 | E02 AC1 and AC4–AC11, E03 AC1 and AC3, E04 AC1 |
+| Share, place and replace values, including absent placeholders | AC3 | E02 AC1 and AC4–AC11, E03 AC1 and AC3, E04 AC1 |
 | Preserve literal types or refuse | AC2, AC5 | E00 AC1–AC2, E02 AC5 and AC8, E04 AC3–AC4 |
 | Trace and verify contributors | AC4 | E02 AC9, E03 AC1–AC5, E04 AC1 and AC3 |
-| Reject unresolved local Markdown and structured targets after substitution | AC5 | E00 AC2 and AC5, E02 AC2 and AC10, E03 AC5–AC6, E04 AC4 |
+| Reject unresolved local Markdown and structured targets after substitution | AC5 | E00 AC2 and AC5, E02 AC2 and AC7–AC8, E03 AC6, E04 AC4 |
 | Protect existing resources and preset imports | AC1, AC3, AC5 | E01 AC3–AC5, E02 AC3 and AC7, E04 AC2 and AC5 |
 
 ## Review findings and resolutions
@@ -54,3 +54,7 @@ The review uses the [published plan at the start of the cycle](https://github.co
 - **High · Schema collision.** The [unsupported-version fixture:18](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/fixtures/ledger/a-ledger-this-build-cannot-read-is-refused/manifest.toml#L18) expects “states schema 2, and this build reads schema 1”. E03 W01 owns the new closed shape, the invalid-version example, checksum and corresponding reader tests. W02 owns published-set verification fixtures alongside the in-process checks.
 - **High · Consumer compatibility.** [trial_run.py:49](https://github.com/m2ux/prosiform-skills/blob/acbfc0dc11f21f310bb74e72526e8399229b7499/skills/prosiform-authoring/scripts/trial_run.py#L49) requires `ledger["schema"] == 1`. E04 W02 reports compatibility separately at handoff. A passing compiler cannot establish readiness for structured trials.
 - **Medium · Byte equality.** [runner.py:528](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/checks/runner.py#L528) compares `versionless` data. E03 and the installed replay compare the two byte streams directly.
+
+### Pass 3 • Preset-only targets
+
+- **High · Premature failure.** The [absent-document control:1](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/fixtures/mock/a-key-naming-an-absent-document-is-substituted/manifest.toml#L1) relies on “the reference is redirected before its target is read”. The user confirmed this case must succeed. With pf 0.47.0, a named preset redirected both an absent Markdown file and an absent section to `review.md#checks`. Check and build ledgers matched byte for byte and verification passed. Omitting the preset exposed the missing section. E02 and E04 now require the [paired controls](replay.md#preset-only-targets) for files, headings, data keys, late choices and broken overrides. Native data results remain pending.

@@ -69,5 +69,10 @@
   "main:fixtures/structured-keys/a-missing-component-precedes-a-valid-walk/source/notes.md",
   "main:fixtures/structured-keys/a-cached-selection-still-checks-its-walk/manifest.toml",
   "main:fixtures/structured-keys/a-cached-selection-still-checks-its-walk/source/entry.md",
-  "main:fixtures/structured-keys/a-cached-selection-still-checks-its-walk/source/policy.json"
+  "main:fixtures/structured-keys/a-cached-selection-still-checks-its-walk/source/policy.json",
+  "main:fixtures/structured-keys/a-preset-supplies-a-missing-section/manifest.toml",
+  "main:fixtures/structured-keys/a-preset-supplies-a-missing-section/source/entry.md",
+  "main:fixtures/structured-keys/a-preset-supplies-a-missing-section/source/rules.md",
+  "main:fixtures/structured-keys/a-preset-supplies-a-missing-section/source/review.md",
+  "main:fixtures/structured-keys/a-preset-supplies-a-missing-section/expected/entry-review.bundle.md"
 ]

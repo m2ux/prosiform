@@ -20,7 +20,7 @@ Authors who need one field from a structured file must maintain a second copy or
 - **Declare data sources.**
   Select a declared value with `[Cap](policy.json#/review/rating_cap)`. Use `[↳ Cap](policy.json#/review/rating_cap)` for inline placement.
 - **Resolve local targets by default.**
-  After substitution, check local Markdown files, sections of declaring documents and structured pointers in both `pf -c` and normal builds. Preserve ordinary links to existing non-declaring documents, remote links, images and bare resources.
+  Settle the selected presets before checking existence in `pf -c` and normal builds. A link may name an absent file, section or key when its effective replacement resolves. Preserve ordinary links to existing non-declaring documents, remote links, images and bare resources.
 - **Compose literal values.**
   Share repeated targets and place inline copies at their callers. Apply exact overrides before file swaps. Report contradictory overlaps at both references.
 - **Make the result verifiable.**
@@ -40,7 +40,7 @@ Authors who need one field from a structured file must maintain a second copy or
 
 - [ ] **AC1.** The reader receives precisely the selected subtree in the source-to-bundle comparison.
 - [ ] **AC2.** Every emitted selection preserves its typed value as literal data in the independent round-trip checks.
-- [ ] **AC3.** A preset change affects only the intended contributions in the placement and substitution matrix.
+- [ ] **AC3.** A selected preset can supply an absent file, section or key while preserving unrelated contributions in the substitution matrix.
 - [ ] **AC4.** Each contribution is traceable to its original inputs in the ledger verification replay.
 - [ ] **AC5.** Both check mode and normal builds report a located error and exit nonzero for an unresolved local compilation target after substitution.
 
