@@ -532,7 +532,8 @@ def rewrite(
                     and not followed(click.opening)
                     and declarations.data_destination(
                         path, click.destination, substitution
-                    ) is None
+                    )
+                    is None
                 ):
                     continue
                 located = click_at(path, click)
