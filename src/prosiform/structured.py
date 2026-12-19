@@ -103,7 +103,7 @@ def read(raw: bytes, *, file: str, max_bytes: int, max_depth: int) -> Value:
         return _json_value(text, at, max_depth)
     if file.endswith(".yaml"):
         try:
-            root = _tree(text, at, max_depth)
+            root = _tree(text, at, max_depth, allow_literal_merge_name=True)
         except InvalidMetadata as error:
             diagnostic = error.diagnostic
             if diagnostic.code != RESOURCE_LIMIT:

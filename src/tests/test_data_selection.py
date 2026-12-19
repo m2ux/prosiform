@@ -76,6 +76,11 @@ def test_non_pointer_links_have_no_structured_target(destination: str) -> None:
         "policy.json?#/name",
         "pass%2Fpolicy.json#/name",
         "missing%ZZ/policy%2Ejson#/name",
+        "bad%ZZ%2Ejson#/name",
+        "bad%FF%2Eyaml#/name",
+        "bad%ZZ/policy.json/#/name",
+        "bad%ZZ/policy.json/%2E#/name",
+        "bad%ZZ/policy.json/sub/..#/name",
     ],
 )
 def test_malformed_data_links_are_refused(destination: str) -> None:

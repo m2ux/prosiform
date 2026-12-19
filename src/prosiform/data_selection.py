@@ -2,10 +2,11 @@
 
 import re
 from dataclasses import dataclass, replace
+from posixpath import normpath
+from urllib.parse import unquote
 
 from prosiform.closure import (
     FRAGMENT_PART,
-    PATH_PART,
     Malformed,
     Reference,
     Unresolvable,
@@ -46,12 +47,8 @@ def pointer(fragment: str) -> Pointer:
 
 
 def _structured_name(path: str) -> bool:
-    """Whether a malformed path's filename still identifies a data format."""
-    filename = path.rsplit("/", 1)[-1]
-    try:
-        return decoded(filename, PATH_PART).endswith(_SUFFIXES)
-    except Malformed:
-        return filename.endswith(_SUFFIXES)
+    """Identify data suffixes in rejected paths without resolving those paths."""
+    return normpath(unquote(path)).endswith(_SUFFIXES)
 
 
 def target(document: str, destination: str) -> Target | None:

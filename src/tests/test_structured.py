@@ -87,6 +87,11 @@ def test_json_surrogate_pairs_decode_to_unicode_scalars() -> None:
     assert parsed(r'{"\uD834\uDD1E": "\uD83D\uDE42"}') == {"𝄞": "🙂"}
 
 
+@pytest.mark.parametrize("name", ['"<<"', "!!str <<"])
+def test_yaml_merge_spelling_can_be_a_literal_string_key(name: str) -> None:
+    assert parsed(f"{name}: data\n", "yaml") == parsed('{"<<":"data"}')
+
+
 def test_large_decimal_integer_keeps_its_original_digits() -> None:
     digits = "1234567890" * 500
     for suffix in ("yaml", "json"):

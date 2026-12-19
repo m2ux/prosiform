@@ -443,6 +443,7 @@ class _Node:
     value: str = ""
     children: list["_Node"] = field(default_factory=list)
     identity: int = 0
+    merge_key: bool = False
 
 
 def _fail(
@@ -566,14 +567,22 @@ def _finite_float(value: str) -> tuple[str, int]:
     return (("-" if negative else "") + significant, power)
 
 
-def _tree(text: str, at: Callable[[int], Location], max_depth: int) -> _Node | None:
+def _tree(
+    text: str,
+    at: Callable[[int], Location],
+    max_depth: int,
+    *,
+    allow_literal_merge_name: bool = False,
+) -> _Node | None:
     """One YAML text parsed under the frontmatter's rules, or None where it is empty.
 
     Parse one YAML 1.2 document with an iterative collection stack bounded
     by max_depth. Aliases, custom tags and merge keys are refused. Interned
     tag-aware identities detect duplicate keys, including collection keys.
-    `_scalar` owns scalar validation and canonical equality. `at` locates
-    an offset into `text`.
+    Where `allow_literal_merge_name` holds, quoted or explicitly typed
+    strings can carry the merge spelling as a literal key. `_scalar`
+    owns scalar validation and canonical equality. `at` locates an offset
+    into `text`.
     """
     stack: list[_Node] = []
     root: _Node | None = None
@@ -631,7 +640,11 @@ def _tree(text: str, at: Callable[[int], Location], max_depth: int) -> _Node | N
                         zip(node.children[::2], node.children[1::2], strict=True)
                     )
                     for key, _ in pairs:
-                        if key.kind == "str" and key.value == "<<":
+                        if key.merge_key or (
+                            not allow_literal_merge_name
+                            and key.kind == "str"
+                            and key.value == "<<"
+                        ):
                             raise _fail(
                                 INVALID_FRONTMATTER,
                                 "YAML merge keys are not allowed",
@@ -655,7 +668,12 @@ def _tree(text: str, at: Callable[[int], Location], max_depth: int) -> _Node | N
                 kind, canonical = _scalar(
                     event.value, event.tag, event.implicit[0], location
                 )
-                finish(_Node(kind, location, event.value), canonical)
+                merge_key = (
+                    event.value == "<<" and event.tag is None and event.implicit[0]
+                )
+                finish(
+                    _Node(kind, location, event.value, merge_key=merge_key), canonical
+                )
     except MarkedYAMLError as error:
         mark = error.problem_mark or error.context_mark
         raise _fail(
