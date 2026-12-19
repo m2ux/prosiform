@@ -18,4 +18,4 @@ severity = "error"
 code = "E_TARGET_NOT_FOUND"
 reference = "#reading-list"
 source = "guide.md:12"
-chain = ["guide.md#procedure", "guide.md#reading-list"]
+chain = ["guide.md#procedure", "guide.md#appendix", "guide.md#reading-list"]
