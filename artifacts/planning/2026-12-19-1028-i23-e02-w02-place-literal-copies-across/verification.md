@@ -13,3 +13,11 @@ The replay parsed the generated fences as JSON, matched the selected object and 
 ## T3. Scope and handoff
 
 The replay checked that scoped entry permissions reached a dispatched child and grandchild and that the lifted brief retained its writer's declaration. The named copy could read its own declaration. A second copy and a dispatched child failed where the relevant writer lacked permission. Entry choices offered the alternative that granted the child access. Invalid lexical walks failed at the child even when another route reached the same file. A deferred Markdown target started a fresh run. Direct attempts to dispatch or defer a data value failed. The independent checks ran in check mode and normal builds.
+
+## Full checks
+
+The committed revision passed make check with 2,635 product tests, 1,716 harness tests, and all 1,031 corpus fixtures. Installation smoke, documentation links, contract conformance and corpus independence passed.
+
+## Delivery
+
+[GitHub Checks](https://github.com/m2ux/prosiform/actions/runs/50471268418) passed at the verified task head. [PR #1040](https://github.com/m2ux/prosiform/pull/1040) merged into i23/e02/main as 3924be345731ace94dee9b63fd62ea80cfa33bfe. The merge tree equals the tested task tree.
