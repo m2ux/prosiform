@@ -1,4 +1,4 @@
-schema: 2
+schema: 3
 build:
   tool: "pf"
   version: "0.38.0"

@@ -6110,6 +6110,7 @@ def settled_links(
                         contribution,
                         location=Location(path, line + source.first_line, column),
                         placing=placing,
+                        callers=part.placing,
                     )
                 )
                 if not placing:

@@ -169,11 +169,11 @@ CHANGES: dict[str, tuple[Callable[[Path], object], str, str, str]] = {
     ),
     "a ledger this build cannot read": (
         lambda root: rewritten(
-            root, lambda text: text.replace("schema: 1\n", "schema: 2\n", 1)
+            root, lambda text: text.replace("schema: 1\n", "schema: 3\n", 1)
         ),
         cli.LEDGER_MISMATCH,
         LEDGER,
-        "states schema 2, and this build reads schema 1",
+        "states schema 3, and this build reads schemas 1 and 2",
     ),
     "a changed ledger": (
         changed_model,
@@ -242,7 +242,7 @@ def test_the_text_format_names_the_path_and_both_hashes(tmp_path: Path) -> None:
 
 REFUSALS: dict[str, Callable[[Path], object]] = {
     "states another schema": lambda root: rewritten(
-        root, lambda text: text.replace("schema: 1\n", "schema: 2\n", 1)
+        root, lambda text: text.replace("schema: 1\n", "schema: 3\n", 1)
     ),
     "names a bundle twice": lambda root: rewritten(
         root,

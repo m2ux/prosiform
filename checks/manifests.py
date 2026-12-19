@@ -15,7 +15,7 @@ and `jsonschema`, which the locked development group carries.
 
 import json
 import tomllib
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -51,11 +51,44 @@ def ledger_schema() -> dict[str, Any]:
 def ledger_errors(ledger: Any) -> list[str]:
     """Every way one ledger, as data, departs from the ledger schema."""
     validator = Draft202012Validator(ledger_schema())
-    return [
+    errors = [
         f"{'.'.join(str(part) for part in error.absolute_path) or '(root)'}: "
         f"{error.message}"
         for error in validator.iter_errors(ledger)
     ]
+    if not errors and ledger["schema"] == 2:
+        errors.extend(data_evidence_errors(ledger))
+    return errors
+
+
+def data_evidence_errors(ledger: dict[str, Any]) -> Iterator[str]:
+    """Check the relationships between schema 2 selection records and sources."""
+    sources = {row["path"]: row["use"] for row in ledger["sources"]}
+    for index, bundle in enumerate(ledger["bundles"]):
+        for ordinal, selection in enumerate(bundle.get("data", ())):
+            at = f"bundles.{index}.data.{ordinal}"
+            requested, effective = selection["requested"], selection["effective"]
+            if selection["writer"] not in sources:
+                yield f"{at}.writer: names a source the ledger does not hold"
+            if sources.get(effective["path"]) != "content":
+                yield f"{at}.effective.path: names no content source"
+            substitution = selection.get("substitution")
+            if substitution is None:
+                if requested != effective:
+                    yield f"{at}: changes the requested target without a substitution"
+                continue
+            key, replacement = substitution["key"], substitution["substitute"]
+            pointer = requested["pointer"]
+            if (
+                key["path"] != requested["path"]
+                or key.get("pointer", pointer) != pointer
+            ):
+                yield f"{at}.substitution.key: does not name the requested target"
+            if (
+                replacement["path"] != effective["path"]
+                or replacement.get("pointer", pointer) != effective["pointer"]
+            ):
+                yield f"{at}.substitution.substitute: differs from the effective target"
 
 
 def severities() -> list[str]:

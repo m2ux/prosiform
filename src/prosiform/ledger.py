@@ -29,6 +29,7 @@ from prosiform.closure import (
     Unresolvable,
     alternatives_of,
     briefing,
+    components,
     identity,
     inside,
     level_of,
@@ -36,6 +37,8 @@ from prosiform.closure import (
     matching_presets,
     withholding,
 )
+from prosiform.data_links import Contribution
+from prosiform.data_selection import pointer
 from prosiform.dispatch import Dispatched, links_in, region_of
 from prosiform.limits import BUDGETS, NESTING, Limits
 from prosiform.metadata import (
@@ -67,7 +70,10 @@ if TYPE_CHECKING:
     from prosiform.cli import Bundled, Governed
 
 SCHEMA = 1
-"""The schema number this build writes."""
+"""The schema number for a run with only Markdown contributions."""
+
+DATA_SCHEMA = 2
+"""The schema number for a run carrying at least one structured contribution."""
 
 TOOL = "pf"
 
@@ -89,6 +95,8 @@ ROUTING = "routing"
 STAND_IN = "stand-in"
 DOCUMENT_SCOPE = "document"
 RUN_SCOPE = "run"
+INLINE = "inline"
+REUSABLE = "reusable"
 
 
 class Unrecorded(Exception):
@@ -395,6 +403,12 @@ def ordered_sources(
     for one in bundles:
         for row, _lines in carried(one):
             carrying.setdefault(row.source, one.name)
+    for one in bundles:
+        for selection in one.data:
+            writer = selection.location.file
+            if writer not in captured:
+                raise Unrecorded(writer, one.name)
+            carrying.setdefault(selection.target.reference.path, one.name)
     content = [path for path in order if path in carrying]
     content += [path for path in carrying if path not in content]
     for path in content:
@@ -497,13 +511,16 @@ def stubs(entry: "Bundled") -> CommentedSeq:
     )
 
 
-def serving(one: "Bundled", entry: "Bundled", served: Redirect) -> "Governed":
+def serving(
+    one: "Bundled", entry: "Bundled", served: Redirect, *, occurrence: bool = False
+) -> "Governed":
     """The pair in force that served one substitution a bundle performed.
 
     A writer's own pair is in force for its group or one of its composed
     copies in this bundle; the entry's configuration and trial pairs are
     the run's, held by the entry's bundle. A served substitution no pair
-    declares raises `Undeclared`.
+    declares raises `Undeclared`. Occurrence evidence identifies the
+    declaration through the origins of its selected pair.
     """
     document, key = served.pair
     if served.layer == DOCUMENT_SCOPE:
@@ -523,7 +540,13 @@ def serving(one: "Bundled", entry: "Bundled", served: Redirect) -> "Governed":
             if named == key and pair.routing != trial
         ]
     for pair in held:
-        if pair is not None and identity(pair.substitute) == served.declared:
+        if (
+            pair is not None
+            and identity(pair.substitute) == served.declared
+            and (
+                not occurrence or pair.substitute.substitution_origins == served.origins
+            )
+        ):
             return pair
     raise Undeclared(served, one.name)
 
@@ -570,6 +593,87 @@ def substitution(row: Substituted) -> CommentedMap:
         ),
         row.origins,
     )
+
+
+def data_path(path: str, keys: Sequence[str] | None = None) -> CommentedMap:
+    """A structured file and, where present, its exact decoded key tokens."""
+    row = mapping(("path", text(path)))
+    if keys is not None:
+        row["pointer"] = flow([text(key) for key in keys])
+    return row
+
+
+def data_substitution(
+    one: "Bundled", first: "Bundled", receipt: Redirect
+) -> CommentedMap:
+    """The exact declared pair, layer and origin that supplied one use."""
+    owner, (path, fragment) = receipt.pair
+    held = serving(one, first, receipt, occurrence=True)
+    replacement = held.substitute
+    written = components(held.pair.substitute)
+    return mapping(
+        ("owner", text(owner)),
+        ("layer", text(receipt.layer)),
+        ("scope", text(held.scope)),
+        ("key", data_path(path, None if fragment is None else pointer(fragment))),
+        (
+            "substitute",
+            data_path(
+                replacement.path,
+                None
+                if not written.fragment or replacement.fragment is None
+                else pointer(replacement.fragment),
+            ),
+        ),
+        (
+            "declarations",
+            CommentedSeq(
+                mapping(
+                    *declared(origin),
+                    ("line", origin.location.line),
+                    ("column", origin.location.column),
+                    *importing(origin),
+                )
+                for origin in receipt.origins
+            ),
+        ),
+    )
+
+
+def data_row(one: "Bundled", first: "Bundled", selection: Contribution) -> CommentedMap:
+    """Project a structured use and its caller positions in emission order."""
+    at = selection.location
+    requested, effective = selection.requested, selection.target
+    callers = selection.placing or selection.callers
+    row = mapping(
+        ("writer", text(at.file)),
+        ("line", at.line),
+        ("column", at.column),
+        ("reference", text(requested.reference.original)),
+        ("requested", data_path(requested.reference.path, requested.pointer)),
+        ("effective", data_path(effective.reference.path, effective.pointer)),
+        (
+            "placement",
+            mapping(
+                ("kind", text(INLINE if selection.placing else REUSABLE)),
+                (
+                    "callers",
+                    CommentedSeq(
+                        mapping(
+                            ("source", text(path)),
+                            ("line", line + one.read[path].first_line),
+                            ("cell", cell),
+                            ("position", position),
+                        )
+                        for path, line, cell, position in callers
+                    ),
+                ),
+            ),
+        ),
+    )
+    if selection.redirect is not None:
+        row["substitution"] = data_substitution(one, first, selection.redirect)
+    return row
 
 
 def dispatching(one: "Bundled", sent: Dispatched) -> Conversion:
@@ -721,6 +825,8 @@ def bundle(one: "Bundled", role: str, first: "Bundled") -> CommentedMap:
         written["level"] = text(level)
         written["model"] = text(dict(one.models)[level])
     written["content"] = CommentedSeq(entry(row, lines) for row, lines in carried(one))
+    if one.data:
+        written["data"] = CommentedSeq(data_row(one, first, each) for each in one.data)
     used = substitutions(one, first)
     if used:
         written["substitutions"] = CommentedSeq(substitution(row) for row in used)
@@ -775,7 +881,7 @@ def project(
     """
     first = bundles[0]
     ledger = mapping(
-        ("schema", SCHEMA),
+        ("schema", DATA_SCHEMA if any(one.data for one in bundles) else SCHEMA),
         (
             "build",
             mapping(
@@ -1027,10 +1133,57 @@ BUNDLE_FILE = Text(pattern=r"^(?:(?!\.{1,2}/)[^/]+/)*[^/]+\.bundle\.md$")
 NAMES = Items(NAME)
 IMPORTS = Items(Fields({"document": NAME, "preset": NAME}))
 ALSO = Items(Fields({"declared": NAME, "preset": NAME}, {"imports": IMPORTS}))
+POINTER = Items(Text(least=0), least=1)
+DATA_FILE = Text(pattern=r"\.(?:yaml|json)$")
+DATA_TARGET = Fields({"path": DATA_FILE, "pointer": POINTER})
+DATA_PAIR_SIDE = Fields({"path": DATA_FILE}, {"pointer": POINTER})
+DATA_COORDINATE = {"line": Whole(1), "column": Whole(1)}
+SELECTION = Fields(
+    {
+        "writer": NAME,
+        **DATA_COORDINATE,
+        "reference": NAME,
+        "requested": DATA_TARGET,
+        "effective": DATA_TARGET,
+        "placement": Fields(
+            {
+                "kind": OneOf((REUSABLE, INLINE)),
+                "callers": Items(
+                    Fields(
+                        {
+                            "source": NAME,
+                            "line": Whole(1),
+                            "cell": Whole(0),
+                            "position": Whole(0),
+                        }
+                    )
+                ),
+            }
+        ),
+    },
+    {
+        "substitution": Fields(
+            {
+                "owner": NAME,
+                "layer": OneOf((DOCUMENT_SCOPE, "configuration", "trial")),
+                "scope": OneOf((DOCUMENT_SCOPE, RUN_SCOPE)),
+                "key": DATA_PAIR_SIDE,
+                "substitute": DATA_PAIR_SIDE,
+                "declarations": Items(
+                    Fields(
+                        {"declared": NAME, "preset": NAME, **DATA_COORDINATE},
+                        {"imports": IMPORTS},
+                    ),
+                    least=1,
+                ),
+            }
+        ),
+    },
+)
 
 SHAPE = Fields(
     {
-        "schema": Exactly(SCHEMA),
+        "schema": Whole(SCHEMA),
         "build": Fields({"tool": Exactly(TOOL), "version": NAME, "profile": NAME}),
         "invocation": Fields(
             {"entry": NAME, "picks": NAMES, "budgets": Each(Whole(1))}
@@ -1066,6 +1219,7 @@ SHAPE = Fields(
                 {
                     "level": NAME,
                     "model": NAME,
+                    "data": Items(SELECTION, least=1),
                     "substitutions": Items(
                         Fields(
                             {
@@ -1135,7 +1289,7 @@ SHAPE = Fields(
         "stubs": Items(Fields({"name": NAME, "states": NAME, "declared": NAME})),
     },
 )
-"""Schema `1`, the ledger schema published beside the corpus, as this build reads it."""
+"""The common structure of both ledger versions, as this build reads it."""
 
 
 def twice(rows: Sequence[Mapping[str, Any]], key: str) -> str | None:
@@ -1148,13 +1302,60 @@ def twice(rows: Sequence[Mapping[str, Any]], key: str) -> str | None:
     return None
 
 
+def data_fault(data: Mapping[str, Any]) -> str | None:
+    """Validate version-specific presence and the evidence each data row connects."""
+    bundles = data["bundles"]
+    used = [index for index, bundle in enumerate(bundles) if "data" in bundle]
+    if data["schema"] == SCHEMA:
+        if used:
+            return f"the ledger.bundles[{used[0]}].data belongs to schema {DATA_SCHEMA}"
+        return None
+    if not used:
+        return "the ledger has no structured data contributions"
+    sources = {row["path"]: row["use"] for row in data["sources"]}
+    for bundle_index in used:
+        for index, selection in enumerate(bundles[bundle_index]["data"]):
+            at = f"the ledger.bundles[{bundle_index}].data[{index}]"
+            requested, effective = selection["requested"], selection["effective"]
+            if selection["writer"] not in sources:
+                return f"{at}.writer names a source the ledger does not hold"
+            if sources.get(effective["path"]) != CONTENT:
+                return f"{at}.effective.path names no content source"
+            placement = selection["placement"]
+            if placement["kind"] == INLINE and not placement["callers"]:
+                return f"{at}.placement.callers names no inline placement"
+            substitute = selection.get("substitution")
+            if substitute is None:
+                if requested != effective:
+                    return f"{at} changes the requested target without a substitution"
+                continue
+            layer = substitute["layer"]
+            scope = DOCUMENT_SCOPE if layer == DOCUMENT_SCOPE else RUN_SCOPE
+            if substitute["scope"] != scope:
+                return f"{at}.substitution.scope disagrees with the serving layer"
+            key, replacement = substitute["key"], substitute["substitute"]
+            if "pointer" not in key and "pointer" in replacement:
+                return f"{at}.substitution maps a whole file to one pointer"
+            keys = requested["pointer"]
+            if key["path"] != requested["path"] or key.get("pointer", keys) != keys:
+                return f"{at}.substitution.key does not name the requested target"
+            if (
+                replacement["path"] != effective["path"]
+                or replacement.get("pointer", keys) != effective["pointer"]
+            ):
+                return (
+                    f"{at}.substitution.substitute does not name the effective target"
+                )
+    return None
+
+
 def read(text: str) -> dict[str, Any]:
-    """One ledger's text as data, held to schema `1`.
+    """One ledger's text as data, held to its declared schema.
 
     The text is read under the rules a source's frontmatter is read by,
     as `metadata.loaded` applies them, within the default nesting budget.
-    A ledger stating another schema number, departing from `SHAPE`, or
-    naming one bundle file or one source path twice raises `Illegible`.
+    An unknown schema or a ledger departing from its shape or evidence rules
+    raises `Illegible`, as does a repeated bundle file or source path.
     """
     try:
         data = loaded(text, file=LEDGER_FILE, max_depth=NESTING.default)
@@ -1162,13 +1363,15 @@ def read(text: str) -> dict[str, Any]:
         raise Illegible(
             f"is not YAML the frontmatter's rules admit: {invalid}"
         ) from invalid
-    if isinstance(data, dict) and "schema" in data and data["schema"] != SCHEMA:
+    schema = data.get("schema", SCHEMA) if isinstance(data, dict) else SCHEMA
+    if not numeric(schema) or schema not in (SCHEMA, DATA_SCHEMA):
         raise Illegible(
-            f"states schema {data['schema']!r}, and this build reads schema {SCHEMA}"
+            f"states schema {schema!r}, and this build reads schemas "
+            f"{SCHEMA} and {DATA_SCHEMA}"
         )
     found = SHAPE.fault(data, "the ledger")
     if found is not None:
-        raise Illegible(f"departs from schema {SCHEMA}: {found}")
+        raise Illegible(f"departs from schema {schema}: {found}")
     assert isinstance(data, dict)
     bundle_named = twice(data["bundles"], "file")
     if bundle_named is not None:
@@ -1176,4 +1379,7 @@ def read(text: str) -> dict[str, Any]:
     source_named = twice(data["sources"], "path")
     if source_named is not None:
         raise Illegible(f"names the source {source_named!r} twice")
+    found = data_fault(data)
+    if found is not None:
+        raise Illegible(f"departs from schema {schema}: {found}")
     return data
