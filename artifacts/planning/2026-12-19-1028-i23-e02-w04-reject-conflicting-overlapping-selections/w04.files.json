@@ -1,7 +1,6 @@
 [
   "main:src/prosiform/data_links.py",
   "main:src/prosiform/cli.py",
-  "main:src/prosiform/candidate.py",
   "main:src/tests/test_data_overlap.py",
   "main:docs/design.md",
   "main:fixtures/structured-keys/overlapping-selections-agree/manifest.toml",
@@ -12,5 +11,6 @@
   "main:fixtures/structured-keys/a-replaced-child-disagrees/manifest.toml",
   "main:fixtures/structured-keys/a-replaced-child-disagrees/source/entry.md",
   "main:fixtures/structured-keys/a-replaced-child-disagrees/source/policy.json",
-  "main:fixtures/structured-keys/a-replaced-child-disagrees/source/replacement.yaml"
+  "main:fixtures/structured-keys/a-replaced-child-disagrees/source/replacement.yaml",
+  "main:src/tests/test_data_substitution.py"
 ]

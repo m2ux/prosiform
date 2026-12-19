@@ -12,6 +12,7 @@ Within a bundle, a descendant selected directly must agree with the value inside
 | --- | --- |
 | [Work item](w04.md) | Overlap scope and validation for AC10 and AC11 |
 | [File inventory](w04.files.json) | Source, tests, contract and corpus |
+| [Verification](verification.md) | Tested revision and acceptance observations |
 
 ## Links
 
