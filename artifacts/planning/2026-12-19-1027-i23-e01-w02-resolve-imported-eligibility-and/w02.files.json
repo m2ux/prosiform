@@ -1,0 +1,23 @@
+[
+  "main:src/prosiform/imports.py",
+  "main:src/prosiform/listing.py",
+  "main:src/prosiform/choice_groups.py",
+  "main:src/tests/test_preset_imports.py",
+  "main:src/tests/test_preset_listing.py",
+  "main:docs/design.md",
+  "main:fixtures/README.md",
+  "main:fixtures/structured-keys/imported-files-retain-their-origin/manifest.toml",
+  "main:fixtures/structured-keys/imported-files-retain-their-origin/source/entry.md",
+  "main:fixtures/structured-keys/imported-files-retain-their-origin/source/profiles/settings.yaml",
+  "main:fixtures/structured-keys/incompatible-declaration-scopes-fail/manifest.toml",
+  "main:fixtures/structured-keys/incompatible-declaration-scopes-fail/source/entry.md",
+  "main:fixtures/structured-keys/incompatible-declaration-scopes-fail/source/shared.yaml",
+  "main:src/prosiform/cli.py",
+  "main:fixtures/structured-keys/imported-files-retain-their-origin/source/policy.json",
+  "main:fixtures/structured-keys/imported-files-retain-their-origin/source/profiles/policy.json",
+  "main:fixtures/structured-keys/imported-files-retain-their-origin/source/profiles/nested.yaml",
+  "main:fixtures/structured-keys/imported-file-origins-exhaust-the-step-budget/manifest.toml",
+  "main:fixtures/structured-keys/imported-file-origins-exhaust-the-step-budget/source/entry.md",
+  "main:fixtures/structured-keys/imported-file-origins-exhaust-the-step-budget/source/shared.yaml",
+  "main:fixtures/structured-keys/imported-file-origins-exhaust-the-step-budget/source/nested.yaml"
+]
