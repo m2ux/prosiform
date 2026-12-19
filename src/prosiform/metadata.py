@@ -4,6 +4,7 @@
 and the scalar readers own Core type resolution and equality.
 """
 
+import posixpath
 import re
 from bisect import bisect_right
 from collections.abc import Callable, Hashable, Iterable
@@ -41,11 +42,14 @@ BRIEF = "brief"
 LEVEL = "level"
 LEVELS = "levels"
 USE = "use"
-FIELDS = (GROUP, SUBST, CHOICE, STUB, BRIEF, LEVEL, LEVELS, USE)
+DATA = "data"
+FIELDS = (GROUP, SUBST, CHOICE, STUB, BRIEF, LEVEL, LEVELS, USE, DATA)
 """Preset field names recognized by `_preset`."""
 SCOPE = "scope"
 SUBST_SCOPE = f"{SUBST}.{SCOPE}"
 """The name a preset's `fields` gives a `subst` stating its scope."""
+DATA_FILES = f"{DATA}.files"
+DATA_SCOPE = f"{DATA}.{SCOPE}"
 SCALAR_FIELDS = (GROUP, CHOICE, STUB, BRIEF, LEVEL, SUBST_SCOPE)
 DEFAULT = "default"
 """The name read by `Conversion.default`."""
@@ -168,6 +172,23 @@ class Subst:
 
 
 @dataclass(frozen=True)
+class DataFile:
+    """A canonical source path and the origins stating its authored spellings."""
+
+    path: str
+    origins: tuple[Origin, ...]
+
+
+@dataclass(frozen=True)
+class DataDeclaration:
+    """Allowed files in declaration order, with their scope and its origins."""
+
+    files: tuple[DataFile, ...]
+    scope: str
+    scope_origins: tuple[Origin, ...]
+
+
+@dataclass(frozen=True)
 class Preset:
     """One named preset's values.
 
@@ -186,6 +207,7 @@ class Preset:
     in declaration order, `SUBST_SCOPE` among them where its `subst`
     states a scope. `stub_subst` records a declaration holding its own stub
     and substitution mapping, even where the mapping is empty.
+    `data` holds the permitted structured sources and their scope when declared.
     """
 
     name: str
@@ -208,6 +230,7 @@ class Preset:
         default=(), compare=False
     )
     stub_subst: bool = field(default=False, compare=False)
+    data: DataDeclaration | None = None
 
     def origins(self, field_name: str) -> tuple[Origin, ...]:
         """The physical declarations of one scalar field."""
@@ -319,6 +342,9 @@ def receiving_preset(preset: Preset) -> None:
     ):
         field_name = SUBST_SCOPE
         reason = "requires document scope in default and explicit run scope in a stub"
+    elif default and preset.data is not None and preset.data.scope == "run":
+        field_name = DATA_SCOPE
+        reason = "run scope requires a selected named entry preset"
     else:
         return
     origin = preset.origins(field_name)
@@ -332,6 +358,11 @@ def receiving_preset(preset: Preset) -> None:
         location = dict(preset.fields).get(SUBST)
         if location is not None and preset.subst_location is not None:
             location = preset.subst_location
+    elif field_name == DATA_SCOPE:
+        assert preset.data is not None
+        origin = preset.data.scope_origins
+        label = f"{name}.{field_name} is refused: {reason}"
+        location = next((one.location for one in origin if not one.imports), None)
     else:
         label = f"{name}.{field_name} is refused: {reason}"
         location = dict(preset.fields).get(field_name)
@@ -998,7 +1029,97 @@ def _preset(
             if field_name in SCALAR_FIELDS
         ),
         stub_subst=STUB in fields and SUBST in fields,
+        data=_data(named + DATA, fields[DATA], preset) if DATA in fields else None,
     )
+
+
+def _data(name: str, node: _Node, preset: str) -> DataDeclaration:
+    """Read the allowed files and optional scope without opening any source.
+
+    A declaration lists one or more relative YAML or JSON paths, each canonical
+    path once. Scope defaults to document for each declaration.
+    """
+    if node.kind != "map":
+        raise _fail(
+            INVALID_CONVERSION_METADATA, f"{name} must be a mapping", node.location
+        )
+    fields: dict[str, _Node] = {}
+    for key, value in zip(node.children[::2], node.children[1::2], strict=True):
+        if key.kind != "str" or key.value not in {"files", SCOPE}:
+            raise _fail(
+                INVALID_CONVERSION_METADATA,
+                f"{name} holds only files and scope",
+                key.location,
+            )
+        fields[key.value] = value
+    files = fields.get("files", node)
+    if files.kind != "seq" or not files.children:
+        raise _fail(
+            INVALID_CONVERSION_METADATA,
+            f"{name}.files must be a non-empty list",
+            files.location,
+        )
+    scope = fields.get(SCOPE)
+    if scope is not None and (
+        scope.kind != "str" or scope.value not in {"document", "run"}
+    ):
+        raise _fail(
+            INVALID_CONVERSION_METADATA,
+            f"{name}.scope must be document or run",
+            scope.location,
+        )
+    selected = "document" if scope is None else scope.value
+    origin = Origin(
+        preset, (scope or node).location, setting=DATA_SCOPE, stated=selected
+    )
+    allowed: dict[str, DataFile] = {}
+    for index, item in enumerate(files.children):
+        label = f"{name}.files[{index}]"
+        path = _data_path(label, item)
+        if path in allowed:
+            first = allowed[path].origins[0]
+            raise InvalidMetadata(
+                Diagnostic(
+                    ERROR,
+                    f"{label} names {item.value!r}, also listed as {first.stated!r}",
+                    INVALID_CONVERSION_METADATA,
+                    location=item.location,
+                    related=(
+                        RelatedLocation(
+                            first.document,
+                            first.location.line,
+                            first.location.column,
+                            f"first lists {first.stated!r}",
+                        ),
+                    ),
+                )
+            )
+        allowed[path] = DataFile(
+            path,
+            (Origin(preset, item.location, setting=DATA_FILES, stated=item.value),),
+        )
+    return DataDeclaration(tuple(allowed.values()), selected, (origin,))
+
+
+def _data_path(name: str, node: _Node) -> str:
+    """A file's canonical path from its declaration using `closure.resolve`."""
+    from prosiform.closure import Unresolvable, components, resolve
+
+    message = f"{name} must name a relative .yaml or .json file"
+    written = components(node.value)
+    if not _one_line(node) or written.query is not None or written.fragment is not None:
+        raise _fail(INVALID_CONVERSION_METADATA, message, node.location)
+    try:
+        found = resolve(node.value, posixpath.dirname(node.location.file))
+    except Unresolvable as error:
+        raise _fail(INVALID_CONVERSION_METADATA, message, node.location) from error
+    if (
+        found.external
+        or found.path.startswith("../")
+        or not (found.walk or "").endswith((".yaml", ".json"))
+    ):
+        raise _fail(INVALID_CONVERSION_METADATA, message, node.location)
+    return found.path
 
 
 def _substitution(name: str, node: _Node) -> tuple[str, list[_Node], Location | None]:
