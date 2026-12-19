@@ -80,6 +80,7 @@ def test_equivalent_requests_bundle_once_under_the_contract_name(
         models: tuple[tuple[str, str], ...] | None = None,
         *,
         captured_entry: tuple[str, cli.Opened] | None = None,
+        run_files: frozenset[str] = frozenset(),
     ) -> cli.Bundled:
         result = build_bundle(
             root,
@@ -91,6 +92,7 @@ def test_equivalent_requests_bundle_once_under_the_contract_name(
             entry,
             models,
             captured_entry=captured_entry,
+            run_files=run_files,
         )
         observed.append(result.selection)
         return result
