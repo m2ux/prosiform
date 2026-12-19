@@ -13,3 +13,11 @@ Check mode and normal builds accepted an eligible absent original under its sele
 ## T3. Pair usage
 
 The replay observed no unused warning for applied pairs. A second pair that never served a reference still warned. Bare, empty-fragment, and named-fragment data resources preserved their authored destinations. The corpus distinguished a document-local pointer outside the selected section from an unused pair named only by a bare resource.
+
+## Full checks
+
+The committed revision passed make check with 2,639 product tests, 1,730 harness tests, and all 1,045 corpus fixtures. Installation smoke, documentation links, contract conformance and corpus independence passed.
+
+## Delivery
+
+[GitHub Checks](https://github.com/m2ux/prosiform/actions/runs/50472537811) passed at the verified task head. [PR #1041](https://github.com/m2ux/prosiform/pull/1041) merged into i23/e02/main as c45c2fc9abf11a39cd3530f534fde2bc07592244. The merge tree equals the tested task tree.
