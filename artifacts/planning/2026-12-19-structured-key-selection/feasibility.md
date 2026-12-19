@@ -73,6 +73,18 @@ The phrase “active preset” leaves the reader unable to tell which files a ch
 
 **Recommendation**  Keep declarations local to their document by default. Resolve inline copies and dispatch briefs under their own selected presets. Share eligible sources across bundles only through an explicit run-scoped declaration on the selected entry preset. Check the same relative link in a composed section, a brief and a dispatched child with and without that declaration. Verify both eligibility and the resolved file for original and replacement targets. A fresh deferred compilation should establish its own scope from its entry.
 
+### Required selections
+
+Both `[Cap](policy.json#/review/cap)` and the misspelled `[Cap](polciy.json#/review/cap)` built successfully in pf 0.47.0. Each emitted `W_RESOURCE_PORTABILITY` and preserved the link without including a value. If the compiler recognises a required selection only by matching a declared filename, a typo can still take this [resource path](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/design.md#L701-L707).
+
+**Recommendation**  Give authors a way to express that a value is required independently of filename matching. Check that an undeclared or misspelled source fails at the reference, a declared placeholder with a valid replacement succeeds, and a missing effective key fails. Keep an ordinary resource link to the same file as text.
+
+### Whole-file substitution
+
+One test used `[Policy](policy.json)` and `[Cap](policy.json#/review/cap)` together. Mapping `policy.json` to `fixture.md#cap` redirected both links. Mapping only `policy.json#/review/cap` redirected the second link alone. In both runs the ledger recorded the applied pair and pf emitted `W_SUBST_UNUSED` for that same pair.
+
+**Recommendation**  Decide whether a whole-file pair may replace the source of a structured selection. If supported, test [exact-key precedence](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/writing/substitution.md#L61-L95) and preservation of the pointer when the replacement names only a file. In either case, keep ordinary resource links intact under data substitutions. Verify that a pair recorded as applied never triggers an unused warning and that a genuinely unused pair still does.
+
 ## Feasibility
 
 The [Python implementation](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/src/pyproject.toml#L6-L14) already has YAML support and the standard library can read JSON. The larger work lies in the contract for identity, selection and faithful output.
