@@ -15,6 +15,7 @@ Integrate on `i23/main` and merge together after verification. Work Package migr
 | [evidence.md](evidence.md) | Source baseline, compiler probes and prior review findings |
 | [design.md](design.md) | Selection, scope, placement, substitution and evidence |
 | [replay.md](replay.md) | Native acceptance protocol and Work Package controls |
+| [acceptance.md](acceptance.md) | Installed candidate replay, corpus comparison and runner compatibility |
 | [review.md](review.md) | Goal trace, delivery decisions and findings |
 | [initiative.md](initiative.md) | [I23] Structured Keys: Compose and Verify YAML and JSON Values |
 | [e00.md](e00.md) | [I23:E00] Structured Values: Exact Pointers and Faithful Source Reads |
