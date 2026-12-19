@@ -150,6 +150,41 @@ def test_a_failing_run_publishes_no_ledger_and_leaves_the_earlier_set(
     assert (out, folder(root)) == ("", {})
 
 
+@pytest.mark.parametrize("missing", ["parent", "child"])
+@pytest.mark.parametrize("mode", [(), ("-c",)], ids=["build", "check"])
+def test_a_failed_structured_rebuild_keeps_every_published_file(
+    tmp_path: Path, missing: str, mode: tuple[str, ...]
+) -> None:
+    frontmatter = "---\nprosiform: {default: {data: {files: [policy.json]}}}\n---\n"
+    entry = tmp_path / "entry.md"
+    entry.write_text(
+        frontmatter + "# Entry\n\n[Parent](policy.json#/parent).\n\n"
+        "[⇉ Child](child.md).\n"
+    )
+    (tmp_path / "child.md").write_text(
+        frontmatter + "# Child\n\n[Child](policy.json#/child).\n"
+    )
+    policy = tmp_path / "policy.json"
+    policy.write_text('{"parent":true,"child":false}')
+    status, _, diagnostics = run(tmp_path, "--ledger", "entry.md")
+    assert status == cli.SUCCESS, diagnostics
+    standing = folder(tmp_path)
+    assert set(standing) == {
+        f"entry.bundles/{name}"
+        for name in ("entry.bundle.md", "child.bundle.md", LEDGER_FILE, DIGEST_FILE)
+    }
+
+    entry.write_text(entry.read_text() + "\nDraft text.\n")
+    policy.write_text('{"child":false}' if missing == "parent" else '{"parent":true}')
+    status, stdout, diagnostics = run(tmp_path, *mode, "--ledger", "entry.md")
+    assert status == cli.INPUT_FAILURE
+    assert f"policy.json#/{missing}" in diagnostics
+    assert "E_TARGET_NOT_FOUND" in diagnostics
+    assert stdout == ""
+    assert folder(tmp_path) == standing
+    assert [path.name for path in (tmp_path / "out").iterdir()] == ["entry.bundles"]
+
+
 def unprojectable(*_held: Any, **_named: Any) -> Any:
     raise Unrecorded("missing.md", "entry-recorded.bundle.md")
 
