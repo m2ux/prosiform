@@ -1,0 +1,39 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/1039",
+    "head": "783610dfc65cb494177c7ec107278627585a1b3c",
+    "base": "0c6d38ee305664626285a01bd98dba5e58ee0cc5",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/agent-review.json",
+    "reviewer": "Codex with independent source and candidate review passes",
+    "reviewed_at": "2026-12-19T10:07:00Z",
+    "scope": "Reviewed the complete integration diff and the correction delta. Inspected preset resolution and lexical source access, shared capture and target accounting, scoped inline and ordinary rendering, candidate destination and literal audits, substituted requested-path overlap, and supporting documentation and fixtures. The broad graph change report reached its resource limit. The complete Git inventory and exact-head call and dependence traces cover the reviewed paths.",
+    "criteria": "W01 observes AC1–AC3 in shared selections, effective target failures and resource compatibility. W02 observes AC4–AC6 in placement, literal audits and writer/run scope. W03 observes AC7–AC9 in precedence, effective sources and usage accounting. W04 observes AC10–AC11 in located conflicts and agreement across order and placement. The epic records all eleven delivered criteria.",
+    "validation": "The corrected exact head passed make check with 2,646 product tests, 1,734 harness tests and 1,049 corpus fixtures. All four independent criterion replays passed in normal and check modes. The preamble and mixed-target regressions and the focused candidate audit passed at this head. Exact recorded graph traces support the architecture overview.",
+    "findings": [
+      {
+        "description": "Grouped preamble diagram clicks naming selected data retained the source destination while candidate validation expected the bundle anchor. Both modes now compile the link to its shared data destination.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/verification.md#grouped-preamble"
+      },
+      {
+        "description": "The data phase omitted composed Markdown targets from the shared target budget. Both phases now use the same distinct identity set, including composed sections and briefs.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/verification.md#shared-target-budget"
+      },
+      {
+        "description": "Inline candidate validation rescanned the record for every placement. It now indexes each record once and retains literal mismatch and coverage checking.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/verification.md#inline-audit"
+      },
+      {
+        "description": "The resource description omitted existing independent Markdown aliases. The reference and substitution text now distinguishes a structured swap from ordinary Markdown routing.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/verification.md#resource-routing"
+      }
+    ]
+  }
+]
