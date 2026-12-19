@@ -14,6 +14,8 @@ The package's `__init__` names the [**profile**](../glossary.md#the-act-and-the-
 | `access` | Reads a source, or its frontmatter alone, through a rooted, no-follow directory walk, never past its budget. |
 | `source` | Holds one source: removes its byte-order mark and frontmatter, indexes its headings and their slugs, and lists its regions and the links it uses. |
 | `metadata` | Decodes YAML declarations from document frontmatter and settings files into presets. |
+| `structured` | Reads captured YAML and JSON as typed data with exact numbers and located diagnostics. |
+| `data_selection` | Resolves exact mapping paths against shared source captures. |
 | `imports` | Resolves settings files and flattens their effective values into receiving presets before selection. |
 | `listing` | Renders decoded presets, choice groups, stubs and imported values with their origins. |
 | `choice_groups` | Resolves local alternative cardinality, selector requests and entry picks before selected presets are combined. |
