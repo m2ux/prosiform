@@ -15,6 +15,7 @@ from dataclasses import dataclass, replace
 from importlib.metadata import version
 from io import StringIO
 from typing import TYPE_CHECKING, Any
+from urllib.parse import quote
 
 from markdown_it.token import Token
 from ruamel.yaml import YAML
@@ -35,10 +36,12 @@ from prosiform.closure import (
     level_of,
     level_origins,
     matching_presets,
+    resolve,
     withholding,
 )
 from prosiform.data_links import Contribution
 from prosiform.data_selection import pointer
+from prosiform.data_selection import target as data_target
 from prosiform.dispatch import Dispatched, links_in, region_of
 from prosiform.limits import BUDGETS, NESTING, Limits
 from prosiform.metadata import (
@@ -49,7 +52,7 @@ from prosiform.metadata import (
     coalesced,
     loaded,
 )
-from prosiform.profile import parse
+from prosiform.profile import is_markdown, parse
 from prosiform.provenance import (
     FILENAME_WRAPPER,
     MEMBER_OVERVIEW,
@@ -1302,6 +1305,103 @@ def twice(rows: Sequence[Mapping[str, Any]], key: str) -> str | None:
     return None
 
 
+def canonical_source(path: str) -> bool:
+    """Whether this decoded identity is a canonical local source path."""
+    try:
+        found = resolve(quote(path))
+    except (Unresolvable, UnicodeError):
+        return False
+    return not found.external and found.path == path
+
+
+def captured_markdown(path: str, sources: Mapping[str, str]) -> bool:
+    """Whether the source table holds this canonical Markdown document."""
+    return path in sources and is_markdown(path) and canonical_source(path)
+
+
+def placement_fault(
+    selection: Mapping[str, Any], at: str, sources: Mapping[str, str]
+) -> str | None:
+    """Check captured callers and the final position of an inline directive."""
+    placement = selection["placement"]
+    callers = placement["callers"]
+    for index, caller in enumerate(callers):
+        path = caller["source"]
+        if not captured_markdown(path, sources):
+            field = f"{at}.placement.callers[{index}].source"
+            return f"{field} names no captured Markdown source"
+    if placement["kind"] != INLINE:
+        return None
+    if not callers:
+        return f"{at}.placement.callers names no inline placement"
+    last = callers[-1]
+    if last["source"] != selection["writer"] or last["line"] > selection["line"]:
+        return f"{at}.placement.callers does not end at the inline directive's block"
+    return None
+
+
+def declaration_fault(
+    substitute: Mapping[str, Any], at: str, sources: Mapping[str, str]
+) -> str | None:
+    """Check that each declaration and its receiving path belong to the capture."""
+    owner = substitute["owner"]
+    for index, origin in enumerate(substitute["declarations"]):
+        here = f"{at}.substitution.declarations[{index}]"
+        document = origin["declared"]
+        if document not in sources or not canonical_source(document):
+            return f"{here}.declared names no captured source"
+        imports = origin.get("imports", [])
+        for step, importer in enumerate(imports):
+            path = importer["document"]
+            if path not in sources or not canonical_source(path):
+                return f"{here}.imports[{step}].document names no captured source"
+        receiver = imports[0]["document"] if imports else document
+        if receiver != owner:
+            return f"{here} does not reach the owner of the serving pair"
+    return None
+
+
+def substitution_fault(
+    selection: Mapping[str, Any],
+    at: str,
+    sources: Mapping[str, str],
+    entry_path: str,
+) -> str | None:
+    """Check the pair serving a data selection against both ends and its owner."""
+    requested, effective = selection["requested"], selection["effective"]
+    substitute = selection.get("substitution")
+    if substitute is None:
+        if requested != effective:
+            return f"{at} changes the requested target without a substitution"
+        return None
+    layer = substitute["layer"]
+    scope = DOCUMENT_SCOPE if layer == DOCUMENT_SCOPE else RUN_SCOPE
+    if substitute["scope"] != scope:
+        return f"{at}.substitution.scope disagrees with the serving layer"
+    owner = substitute["owner"]
+    if not captured_markdown(owner, sources):
+        return f"{at}.substitution.owner names no captured Markdown source"
+    owns = (
+        owner == selection["writer"]
+        if scope == DOCUMENT_SCOPE
+        else reference(owner) == entry_path
+    )
+    if not owns:
+        return f"{at}.substitution.owner disagrees with the serving layer"
+    key, replacement = substitute["key"], substitute["substitute"]
+    if "pointer" not in key and "pointer" in replacement:
+        return f"{at}.substitution maps a whole file to one pointer"
+    keys = requested["pointer"]
+    if key["path"] != requested["path"] or key.get("pointer", keys) != keys:
+        return f"{at}.substitution.key does not name the requested target"
+    if (
+        replacement["path"] != effective["path"]
+        or replacement.get("pointer", keys) != effective["pointer"]
+    ):
+        return f"{at}.substitution.substitute does not name the effective target"
+    return declaration_fault(substitute, at, sources)
+
+
 def data_fault(data: Mapping[str, Any]) -> str | None:
     """Validate version-specific presence and the evidence each data row connects."""
     bundles = data["bundles"]
@@ -1313,39 +1413,38 @@ def data_fault(data: Mapping[str, Any]) -> str | None:
     if not used:
         return "the ledger has no structured data contributions"
     sources = {row["path"]: row["use"] for row in data["sources"]}
+    entry_path = bundles[0]["document"].partition("#")[0]
     for bundle_index in used:
         for index, selection in enumerate(bundles[bundle_index]["data"]):
             at = f"the ledger.bundles[{bundle_index}].data[{index}]"
             requested, effective = selection["requested"], selection["effective"]
-            if selection["writer"] not in sources:
-                return f"{at}.writer names a source the ledger does not hold"
+            writer = selection["writer"]
+            if not captured_markdown(writer, sources):
+                return f"{at}.writer names no captured Markdown source"
+            try:
+                authored = data_target(writer, selection["reference"])
+            except (Unresolvable, UnicodeError):
+                authored = None
+            if authored is None:
+                return f"{at}.reference is not a valid local data pointer"
+            requested_identity = (requested["path"], tuple(requested["pointer"]))
+            if (authored.reference.path, authored.pointer) != requested_identity:
+                return f"{at}.reference does not name the requested target"
             if sources.get(effective["path"]) != CONTENT:
                 return f"{at}.effective.path names no content source"
-            placement = selection["placement"]
-            if placement["kind"] == INLINE and not placement["callers"]:
-                return f"{at}.placement.callers names no inline placement"
-            substitute = selection.get("substitution")
-            if substitute is None:
-                if requested != effective:
-                    return f"{at} changes the requested target without a substitution"
-                continue
-            layer = substitute["layer"]
-            scope = DOCUMENT_SCOPE if layer == DOCUMENT_SCOPE else RUN_SCOPE
-            if substitute["scope"] != scope:
-                return f"{at}.substitution.scope disagrees with the serving layer"
-            key, replacement = substitute["key"], substitute["substitute"]
-            if "pointer" not in key and "pointer" in replacement:
-                return f"{at}.substitution maps a whole file to one pointer"
-            keys = requested["pointer"]
-            if key["path"] != requested["path"] or key.get("pointer", keys) != keys:
-                return f"{at}.substitution.key does not name the requested target"
-            if (
-                replacement["path"] != effective["path"]
-                or replacement.get("pointer", keys) != effective["pointer"]
-            ):
-                return (
-                    f"{at}.substitution.substitute does not name the effective target"
-                )
+            if not canonical_source(effective["path"]):
+                return f"{at}.effective.path is not a canonical local source path"
+            try:
+                for token in effective["pointer"]:
+                    token.encode(ENCODING)
+            except UnicodeError:
+                return f"{at}.effective.pointer holds a key that is not valid Unicode"
+            fault = placement_fault(selection, at, sources)
+            if fault is not None:
+                return fault
+            fault = substitution_fault(selection, at, sources, entry_path)
+            if fault is not None:
+                return fault
     return None
 
 

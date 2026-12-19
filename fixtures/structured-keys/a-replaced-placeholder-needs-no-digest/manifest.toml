@@ -1,0 +1,11 @@
+description = "A valid replacement verifies against its captured source when the original requested file is absent."
+
+clauses = ["Verification — The ledger read", "Verification — Sources"]
+
+[invocation]
+cwd = "source"
+arguments = ["--verify", "out/entry.bundles"]
+
+[expected]
+exit_status = 0
+diagnostics = []

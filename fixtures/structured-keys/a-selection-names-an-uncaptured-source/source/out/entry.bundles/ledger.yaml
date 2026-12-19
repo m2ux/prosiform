@@ -1,0 +1,46 @@
+schema: 2
+build:
+  tool: "pf"
+  version: "0.47.0"
+  profile: "prosiform-markdown"
+invocation:
+  entry: "entry.md"
+  picks: []
+  budgets:
+    files: 256
+    file-bytes: 1048576
+    input-bytes: 16777216
+    output-bytes: 262144
+    targets: 4096
+    links: 32768
+    import-steps: 65536
+    nesting: 64
+    depth: 8
+sources:
+  - path: "entry.md"
+    sha256: "7c85c0025c915744e31b46a922cfc5983faf71c587ade92ddfcfe03b57bf44e6"
+    use: "content"
+bundles:
+  - file: "entry.bundle.md"
+    sha256: "11864003634f7d364599a18884466b559a2be8ce61bc0da46c06fde29197f677"
+    role: "entry"
+    document: "entry.md"
+    selected: []
+    content:
+      - source: "entry.md"
+        lines: [7, 9]
+        presets: ["default"]
+    data:
+      - writer: "entry.md"
+        line: 9
+        column: 10
+        reference: "policy.json#/cap"
+        requested:
+          path: "policy.json"
+          pointer: ["cap"]
+        effective:
+          path: "policy.json"
+          pointer: ["cap"]
+        placement:
+          kind: "reusable"
+          callers: []

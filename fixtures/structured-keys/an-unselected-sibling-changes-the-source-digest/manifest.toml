@@ -1,0 +1,16 @@
+description = "Changing an unselected key changes the captured source digest even when the bundle bytes stay the same."
+
+clauses = ["Verification — The ledger read", "Verification — Sources"]
+
+[invocation]
+cwd = "source"
+arguments = ["--verify", "out/entry.bundles"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_LEDGER_MISMATCH"
+source = "policy.json"
+message_contains = ["source", "recorded", "found"]
