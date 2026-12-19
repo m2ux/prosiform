@@ -15,4 +15,4 @@ exit_status = 1
 severity = "error"
 code = "E_LEDGER_MISMATCH"
 source = "bundles/entry-recorded.bundles/ledger.yaml"
-message_contains = ["states schema 2, and this build reads schema 1"]
+message_contains = ["states schema 3, and this build reads schemas 1 and 2"]

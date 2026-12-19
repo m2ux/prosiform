@@ -1,0 +1,105 @@
+schema: 2
+build:
+  tool: "pf"
+  version: "0.47.0"
+  profile: "prosiform-markdown"
+invocation:
+  entry: "entry.md"
+  picks: []
+  budgets:
+    files: 256
+    file-bytes: 1048576
+    input-bytes: 16777216
+    output-bytes: 262144
+    targets: 4096
+    links: 32768
+    import-steps: 65536
+    nesting: 64
+    depth: 8
+sources:
+  - path: "entry.md"
+    sha256: "7e961db83d7f59643bbddf645e7ceb23a2e53a008033eefbb2c6807e4b5df002"
+    use: "content"
+  - path: "trial.yaml"
+    sha256: "6730ebb549198cf9b84d60e7b2a10f401f17b6c10d1ecf4f9f57943d1490220b"
+    use: "content"
+bundles:
+  - file: "entry.bundle.md"
+    sha256: "fa3812785bf35093b0b5db5b79128743b474695f6d6096b05f3f01b6e027ee02"
+    role: "entry"
+    document: "entry.md"
+    selected: []
+    content:
+      - source: "entry.md"
+        lines: [11, 13]
+        presets: ["default"]
+    data:
+      - writer: "entry.md"
+        line: 13
+        column: 6
+        reference: "original.json#/rule"
+        requested:
+          path: "original.json"
+          pointer: ["rule"]
+        effective:
+          path: "trial.yaml"
+          pointer: ["active"]
+        placement:
+          kind: "reusable"
+          callers: []
+        substitution:
+          owner: "entry.md"
+          layer: "document"
+          scope: "document"
+          key:
+            path: "original.json"
+            pointer: ["rule"]
+          substitute:
+            path: "trial.yaml"
+            pointer: ["active"]
+          declarations:
+            - declared: "entry.md"
+              preset: "default"
+              line: 7
+              column: 11
+      - writer: "entry.md"
+        line: 13
+        column: 42
+        reference: "another.json#/threshold"
+        requested:
+          path: "another.json"
+          pointer: ["threshold"]
+        effective:
+          path: "trial.yaml"
+          pointer: ["active"]
+        placement:
+          kind: "reusable"
+          callers: []
+        substitution:
+          owner: "entry.md"
+          layer: "document"
+          scope: "document"
+          key:
+            path: "another.json"
+            pointer: ["threshold"]
+          substitute:
+            path: "trial.yaml"
+            pointer: ["active"]
+          declarations:
+            - declared: "entry.md"
+              preset: "default"
+              line: 8
+              column: 11
+    substitutions:
+      - key: "original.json#/rule"
+        substitute: "trial.yaml#/active"
+        kind: "routing"
+        declared: "entry.md"
+        preset: "default"
+        scope: "document"
+      - key: "another.json#/threshold"
+        substitute: "trial.yaml#/active"
+        kind: "routing"
+        declared: "entry.md"
+        preset: "default"
+        scope: "document"

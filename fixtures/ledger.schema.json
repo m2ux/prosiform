@@ -14,8 +14,11 @@
   "additionalProperties": false,
   "properties": {
     "schema": {
-      "const": 1,
-      "description": "The ledger's schema version."
+      "enum": [
+        1,
+        2
+      ],
+      "description": "The ledger's schema version. Runs with structured data use schema 2."
     },
     "build": {
       "type": "object",
@@ -346,6 +349,321 @@
               }
             }
           },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "writer",
+                "line",
+                "column",
+                "reference",
+                "requested",
+                "effective",
+                "placement"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "writer": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "column": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "reference": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "requested": {
+                  "type": "object",
+                  "required": [
+                    "path",
+                    "pointer"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "pattern": "\\.(?:yaml|json)$"
+                    },
+                    "pointer": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 1
+                    }
+                  }
+                },
+                "effective": {
+                  "type": "object",
+                  "required": [
+                    "path",
+                    "pointer"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "pattern": "\\.(?:yaml|json)$"
+                    },
+                    "pointer": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 1
+                    }
+                  }
+                },
+                "placement": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "callers"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "reusable",
+                        "inline"
+                      ]
+                    },
+                    "callers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "source",
+                          "line",
+                          "cell",
+                          "position"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "source": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "line": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "cell": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "position": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "kind": {
+                            "const": "inline"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "callers": {
+                            "minItems": 1
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "substitution": {
+                  "type": "object",
+                  "required": [
+                    "owner",
+                    "layer",
+                    "scope",
+                    "key",
+                    "substitute",
+                    "declarations"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "owner": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "layer": {
+                      "enum": [
+                        "document",
+                        "configuration",
+                        "trial"
+                      ]
+                    },
+                    "scope": {
+                      "enum": [
+                        "document",
+                        "run"
+                      ]
+                    },
+                    "key": {
+                      "type": "object",
+                      "required": [
+                        "path"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "pattern": "\\.(?:yaml|json)$"
+                        },
+                        "pointer": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "minItems": 1
+                        }
+                      }
+                    },
+                    "substitute": {
+                      "type": "object",
+                      "required": [
+                        "path"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "pattern": "\\.(?:yaml|json)$"
+                        },
+                        "pointer": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "minItems": 1
+                        }
+                      }
+                    },
+                    "declarations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "declared",
+                          "preset",
+                          "line",
+                          "column"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "declared": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "preset": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "line": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "column": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "imports": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "document",
+                                "preset"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "document": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "preset": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "layer": {
+                            "const": "document"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "scope": {
+                            "const": "document"
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "scope": {
+                            "const": "run"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "key": {
+                            "not": {
+                              "required": [
+                                "pointer"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "substitute": {
+                            "not": {
+                              "required": [
+                                "pointer"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "minItems": 1
+          },
           "substitutions": {
             "type": "array",
             "items": {
@@ -618,5 +936,40 @@
       },
       "minItems": 1
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bundles": {
+            "items": {
+              "not": {
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "bundles": {
+            "contains": {
+              "required": [
+                "data"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
 }

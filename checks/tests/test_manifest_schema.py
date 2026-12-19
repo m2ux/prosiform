@@ -32,7 +32,8 @@ place is rejected.
 from typing import Any
 
 import pytest
-from manifests import catalogue, errors
+from manifests import CORPUS, catalogue, errors, ledger_errors
+from ruamel.yaml import YAML
 
 DECLARATIONS = {
     "invocation": ("invocation", "arguments"),
@@ -437,3 +438,20 @@ def test_a_fault_as_a_flag_fails() -> None:
     manifest = complete()
     manifest["fault"] = True
     assert errors(manifest), "a bare flag passed where the fault is named"
+
+
+@pytest.mark.parametrize("change", ["version", "source", "pointer", "file-to-key"])
+def test_corpus_ledger_requires_closed_structured_evidence(change: str) -> None:
+    fixture = CORPUS / "structured-keys/a-substitution-records-both-paths"
+    ledger = YAML(typ="safe").load((fixture / "expected/ledger.yaml").read_text())
+    assert ledger_errors(ledger) == []
+    first = ledger["bundles"][0]["data"][0]
+    if change == "version":
+        ledger["schema"] = 1
+    elif change == "source":
+        first["writer"] = "substituted-placeholder.md"
+    elif change == "pointer":
+        first["substitution"]["substitute"]["pointer"] = ["other"]
+    else:
+        first["substitution"]["key"].pop("pointer")
+    assert ledger_errors(ledger)
