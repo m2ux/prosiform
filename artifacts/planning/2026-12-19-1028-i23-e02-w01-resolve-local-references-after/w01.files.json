@@ -1,9 +1,7 @@
 [
   "main:src/prosiform/cli.py",
   "main:src/prosiform/closure.py",
-  "main:src/prosiform/profile.py",
   "main:src/prosiform/bundle.py",
-  "main:src/prosiform/rewrite.py",
   "main:src/prosiform/provenance.py",
   "main:src/prosiform/candidate.py",
   "main:src/prosiform/data_links.py",
@@ -36,7 +34,6 @@
   "main:fixtures/structured-keys/a-nested-route-preserves-exact-types/expected/entry.bundle.md",
   "main:src/prosiform/imports.py",
   "main:src/tests/test_closure.py",
-  "main:src/tests/test_cli.py",
   "main:docs/writing/references.md",
   "main:docs/writing/sources.md",
   "main:docs/writing/diagram-links.md",
@@ -75,5 +72,17 @@
   "main:fixtures/structured-keys/a-preset-supplies-a-missing-section/source/rules.md",
   "main:fixtures/structured-keys/a-preset-supplies-a-missing-section/source/review.md",
   "main:fixtures/structured-keys/a-preset-supplies-a-missing-section/expected/entry-review.bundle.md",
-  "main:docs/internals/architecture.md"
+  "main:docs/internals/architecture.md",
+  "main:docs/glossary.md",
+  "main:docs/writing/hierarchy.md",
+  "main:src/tests/test_file_roots.py",
+  "main:src/tests/test_preset_imports.py",
+  "main:src/tests/test_shared_reads.py",
+  "main:fixtures/dispatch/a-dispatched-bundle-checks-each-valid-walk/manifest.toml",
+  "main:fixtures/dispatch/a-dispatched-bundle-checks-each-valid-walk/source/guide.md",
+  "main:fixtures/dispatch/a-dispatched-bundle-checks-each-valid-walk/source/step.md",
+  "main:fixtures/dispatch/a-dispatched-bundle-checks-each-valid-walk/source/x.md",
+  "main:fixtures/dispatch/a-dispatched-bundle-checks-each-valid-walk/source/walk/.keep",
+  "main:fixtures/dispatch/a-dispatched-bundle-checks-each-valid-walk/expected/guide.bundle.md",
+  "main:fixtures/dispatch/a-dispatched-bundle-checks-each-valid-walk/expected/step.bundle.md"
 ]

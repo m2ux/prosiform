@@ -12,6 +12,7 @@ Selected local references resolve against the effective preset. Structured selec
 | --- | --- |
 | [Work item](w01.md) | Reference and rendering scope and tests for AC1 through AC3 |
 | [File inventory](w01.files.json) | Source, tests, contract and corpus |
+| [Verification](verification.md) | Tested revision and acceptance observations |
 
 ## Links
 
