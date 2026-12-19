@@ -10,6 +10,8 @@ from prosiform.limits import OUTPUT_BYTES, Limits
 from prosiform.metadata import (
     BRIEF,
     CHOICE,
+    DATA_FILES,
+    DATA_SCOPE,
     GROUP,
     LEVEL,
     LEVELS,
@@ -46,6 +48,10 @@ def fields(preset: Preset) -> Iterator[dict[str, object]]:
         }
     for pair in preset.substs:
         yield {"field": "subst.pairs", "value": pair, "origins": pair.origins}
+    if data := preset.data:
+        yield {"field": DATA_SCOPE, "value": data.scope, "origins": data.scope_origins}
+        for item in data.files:
+            yield {"field": DATA_FILES, "value": item.path, "origins": item.origins}
     if preset.choice is not None:
         yield {
             "field": CHOICE,

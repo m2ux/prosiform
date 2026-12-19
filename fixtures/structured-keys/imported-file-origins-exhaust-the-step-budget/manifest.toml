@@ -1,0 +1,18 @@
+description = "Nested file and scope origins charge each importing preset at the import budget boundary."
+
+clauses = ["Preset imports — Structured source declarations", "Resource limits — import-steps"]
+
+[invocation]
+cwd = "source"
+arguments = ["--presets", "entry.md", "--budget", "import-steps=13"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_RESOURCE_LIMIT"
+reference = "shared.yaml"
+chain = ["entry.md", "shared.yaml"]
+message_contains = ["14", "import-steps budget of 13"]
+location = {file = "entry.md", line = 4, column = 26}

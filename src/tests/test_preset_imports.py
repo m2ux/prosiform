@@ -1051,6 +1051,61 @@ def test_a_run_scoped_receiving_preset_activated_off_the_entry_is_refused(
     refusal(run(tmp_path, "entry.md"), status, code)
 
 
+@pytest.mark.parametrize("cached", [False, True])
+def test_inactive_run_data_is_permitted_until_selected_off_the_entry(
+    tmp_path: Path,
+    cached: bool,
+) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": PLAIN + "# Entry\n\n[Local worker](worker.md).\n",
+            "worker.md": document("  review: {use: [{settings.yaml: [remote]}]}\n"),
+            "settings.yaml": "remote: {data: {files: [missing.json], scope: run}}\n",
+        },
+    )
+    assert run(tmp_path, "-c", "entry.md").status == 0
+    assert run(tmp_path, "-c", '[Review](worker.md "review")').status == 0
+    links = "[Local worker](worker.md).\n\n" if cached else ""
+    written(
+        tmp_path,
+        "entry.md",
+        PLAIN + f'# Entry\n\n{links}[Global worker](worker.md "review").\n',
+    )
+    diagnostic = refusal(run(tmp_path, "-c", "entry.md"), 2, INVALID_USAGE)
+    assert diagnostic["reference"] == "worker.md"
+    assert diagnostic["location"]["file"] == "entry.md"
+    assert diagnostic["related"] == [
+        {
+            "file": "settings.yaml",
+            "line": 1,
+            "column": 47,
+            "message": "prosiform.review.data.scope is declared here",
+        }
+    ]
+
+
+def test_imported_run_data_makes_an_entry_choice_relevant(tmp_path: Path) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": document(
+                "  Review:\n"
+                "    choice: Selects shared review data.\n"
+                "    use: [{settings.yaml: [remote]}]\n"
+                "  Ordinary: {choice: Reviews without shared data.}\n"
+            ),
+            "settings.yaml": "remote: {data: {files: [missing.json], scope: run}}\n",
+        },
+    )
+    pending = run(tmp_path, "-c", "entry.md")
+    assert pending.status == 5
+    [diagnostic] = pending.diagnostics()
+    assert diagnostic["code"] == "I_CHOICE_REQUIRED"
+    assert diagnostic["required_groups"] == [None]
+    assert run(tmp_path, "-c", "--pick", "Review", "entry.md").status == 0
+
+
 def test_imported_levels_on_a_dispatched_target_publish_no_model(
     tmp_path: Path,
 ) -> None:
@@ -1356,6 +1411,61 @@ def test_a_resolver_reads_each_target_once(tmp_path: Path) -> None:
     assert target.capture.walk == "base.yaml"
     again = imports.flatten("entry.md", conversion, (), 0, ())
     assert again == imports.flatten("entry.md", again, (), 0, ())
+
+
+def test_data_permissions_coalesce_files_and_provenance_across_chains(
+    tmp_path: Path,
+) -> None:
+    sources(
+        tmp_path,
+        {
+            "entry.md": document(
+                "  local:\n"
+                "    data: {files: [own.json]}\n"
+                "    use: [{left.yaml: [part]}, {right.yaml: [part]}]\n"
+                "  global:\n"
+                "    use: [{shared/policy.yaml: [for-run]}]\n"
+            ),
+            "left.yaml": (
+                "part:\n  data: {files: [shared/common.json]}\n"
+                "  use: [{shared/policy.yaml: [local]}]\n"
+            ),
+            "right.yaml": "part: {use: [{shared/policy.yaml: [local]}]}\n",
+            "shared/policy.yaml": (
+                "local: {data: {files: [common.json, local.json]}}\n"
+                "for-run: {data: {files: [common.json], scope: run}}\n"
+            ),
+        },
+    )
+    resolver = Resolver(tmp_path, in_force({}), lambda _document, _preset: None)
+    local, global_ = resolver.flatten(
+        "entry.md", declared(tmp_path, "entry.md"), (), 0, ()
+    ).presets
+    assert local.data is not None and global_.data is not None
+    assert local.data.scope == "document" and global_.data.scope == "run"
+    assert [one.path for one in local.data.files] == [
+        "own.json",
+        "shared/common.json",
+        "shared/local.json",
+    ]
+    assert [one.path for one in global_.data.files] == ["shared/common.json"]
+    _, common, extra = local.data.files
+    assert [one.document for one in common.origins] == [
+        "left.yaml",
+        "shared/policy.yaml",
+    ]
+    assert (
+        common.origins[1].imports
+        == extra.origins[0].imports
+        == (
+            ("entry.md", "local"),
+            ("left.yaml", "part"),
+            ("right.yaml", "part"),
+        )
+    )
+    assert common.origins[1].stated == "common.json"
+    assert global_.data.files[0].origins[0].imports == (("entry.md", "global"),)
+    assert set(resolver.targets) == {"left.yaml", "right.yaml", "shared/policy.yaml"}
 
 
 @pytest.mark.parametrize(
