@@ -1,0 +1,4 @@
+[
+  "main:src/prosiform/metadata.py",
+  "main:src/tests/test_metadata.py"
+]
