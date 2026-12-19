@@ -60,5 +60,14 @@
   "main:fixtures/structured-keys/resources-stay-as-authored/manifest.toml",
   "main:fixtures/structured-keys/resources-stay-as-authored/source/entry.md",
   "main:fixtures/structured-keys/resources-stay-as-authored/source/notes.md",
-  "main:fixtures/structured-keys/resources-stay-as-authored/expected/entry.bundle.md"
+  "main:fixtures/structured-keys/resources-stay-as-authored/expected/entry.bundle.md",
+  "main:fixtures/structured-keys/a-valid-walk-cannot-mask-a-missing-component/manifest.toml",
+  "main:fixtures/structured-keys/a-valid-walk-cannot-mask-a-missing-component/source/entry.md",
+  "main:fixtures/structured-keys/a-valid-walk-cannot-mask-a-missing-component/source/notes.md",
+  "main:fixtures/structured-keys/a-missing-component-precedes-a-valid-walk/manifest.toml",
+  "main:fixtures/structured-keys/a-missing-component-precedes-a-valid-walk/source/entry.md",
+  "main:fixtures/structured-keys/a-missing-component-precedes-a-valid-walk/source/notes.md",
+  "main:fixtures/structured-keys/a-cached-selection-still-checks-its-walk/manifest.toml",
+  "main:fixtures/structured-keys/a-cached-selection-still-checks-its-walk/source/entry.md",
+  "main:fixtures/structured-keys/a-cached-selection-still-checks-its-walk/source/policy.json"
 ]

@@ -38,3 +38,13 @@ The other shared edits are ordered by dependencies. The two independent starting
 ## Publication check
 
 Work Planner checked [the initiative](https://github.com/m2ux/prosiform/issues/1025), five saved epic bodies and twelve work items against the project declarations. The dependency and numbering checks found no problems. The test plan covers unresolved local references, successfully replaced placeholders and preserved resources. Implementation and the [candidate replay](replay.md) remain delivery work.
+
+## Review cycle
+
+The review uses the [published plan at the start of the cycle](https://github.com/m2ux/prosiform/tree/65ef2f4dcc032f9f5d6ba8b912f2d2a403c4d8b2/artifacts/planning/2026-12-19-i23-structured-keys) and the pinned compiler. All findings fit the five approved epics and twelve work items. The resolutions need no priority or scope decision.
+
+### Pass 1 • Resolution and precedence
+
+- **High · Cached paths.** [closure.py:956](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/src/prosiform/closure.py#L956) reads `self._answers.get(found.path)`. In pf 0.47.0, a declaring entry linking both `notes.md` and `absent/../notes.md` succeeded in either order in both modes with a silent file and no `absent` directory. E02 W01 checks each effective walk even on a cache hit.
+- **High · Failure signal.** Initial initiative.md:45 asks only that failure “prevents publication”. Successful checks also publish nothing. I23 and E04 require nonzero exits in both modes, a located error and preservation of prior output.
+- **Medium · Pair shape.** Initial design.md:50 says “An exact pair supplies the replacement key.” [closure.py:430](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/src/prosiform/closure.py#L430) uses `found.fragment if named.fragment is None`. E02 W03 covers inherited pointers, cross-layer specificity and file swaps that must preserve the pointer.
