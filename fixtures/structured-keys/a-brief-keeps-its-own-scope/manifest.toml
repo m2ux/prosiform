@@ -1,0 +1,12 @@
+description = "A lifted brief resolves ordinary and composing data references through the local files of the preset selected by its dispatch."
+
+clauses = ["Presets — Structured data scope","Section composition — Structured values in composition","Link classification and resource handling — Dispatch briefs"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md","expected/child-brief.bundle.md"]
+diagnostics = []

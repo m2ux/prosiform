@@ -23,7 +23,7 @@ An [**operator**](../glossary.md#references) is a mark opening a link's text, fo
 | `¬` | [**deferral**](../glossary.md#references) | Leaves the target out, to be bundled by a run of its own | The text without the mark, pointing at the target's source file |
 | `→` | [**same-agent bundle link**](../glossary.md#references) | Bundles the target on its own in the same run folder | An ordinary link to the generated bundle, which the current agent opens and reads |
 | `⇉` | [**dispatch**](../glossary.md#references) | Bundles the target on its own, as a further bundle in the same run folder | The link with its mark, where it was written, pointing at that bundle's file |
-| `↳` | [**composition**](../glossary.md#references) | Places the target's section beneath the section writing the link, as [Composition](composition.md) states | The text without the mark, pointing at the heading placed for it |
+| `↳` | [**composition**](../glossary.md#references) | Places the target's section or selected value beneath the section writing the link, as [Composition](composition.md) states | The text without the mark, pointing at the heading placed for it |
 
 - **A mark needs its space.**
   A mark followed by no blank opens no operator: `[⇉Sync](a.md)`, `[⇉](a.md)` and `[↳](a.md)` are ordinary links, and the mark stays in the published text.
@@ -32,7 +32,7 @@ An [**operator**](../glossary.md#references) is a mark opening a link's text, fo
 - **The parallel dispatch mark is refused.**
   A link or diagram element whose text opens with `⫽` and a space, or with another mark and then `⫽`, states no operation, so the run refuses it and names the link. A diagram draws parallel work as a fork ([Dispatch](dispatch.md#parallel-work)).
 - **The target must be there.**
-  An operator's target must exist, declare `prosiform` and carry the heading the link names.
+  The marks that withhold a target require declaring Markdown and any heading the link names. For an immediate `↳` directive, see [Composition](composition.md#the-target).
 - **Marks are written together.**
   Two marks stand with no blank between them, and one blank before the link's text. The run accepts one pair, `¬↳`.
 - **The guide speaks to the agent.**
@@ -46,9 +46,9 @@ flowchart TD
   Second -- "yes, as ¬ ⇉ or ¬ ↳:<br/>symbols are written together" --> Refused["refused"]
   Second -- no --> Combined{"the marks written<br/>together"}
   Combined -- "any other combination" --> Refused
-  Combined -- "¬, →, ⇉, ↳ or ¬↳" --> Target{"names a Markdown document<br/>or section that declares?"}
+  Combined -- "¬, →, ⇉, ↳ or ¬↳" --> Target{"does the target<br/>suit the mark?"}
   Target -- no --> Refused
-  Target -- yes --> Operator["an operator: withheld from this bundle,<br/>bundled as the mark states"]
+  Target -- yes --> Operator["bundled as the mark states"]
 ```
 
 *Figure 1. How a Mark Is Read.*
@@ -145,7 +145,8 @@ A [brief](../glossary.md#sources), a [pick token](../glossary.md#references) or 
 | `→` is combined with another mark | `E_UNSUPPORTED_CONSTRUCT` | Keep one |
 | A link or diagram element's opening marks hold the parallel dispatch mark `⫽`, alone, beside another, or after another mark and a blank | `E_UNSUPPORTED_CONSTRUCT` | Open the link's text with `⇉` alone, and draw parallel work as a Mermaid fork |
 | A link's label is exactly one arrow, as `[→](…)` | `E_UNSUPPORTED_CONSTRUCT` | Write `↳`, a space and the link's text |
-| A `¬`, `→` or `⇉` link or image names a remote address, a resource or a document declaring nothing | `E_UNSUPPORTED_CONSTRUCT` | Declare `prosiform` in the target, or remove the mark |
+| A `¬`, `→` or `⇉` link or image names a remote address, a resource or a document declaring nothing | `E_UNSUPPORTED_CONSTRUCT` | Declare `prosiform` in a Markdown target, or remove the mark |
+| A deferral or handoff names a structured value | `E_UNSUPPORTED_CONSTRUCT` | Use immediate [composition](composition.md#the-target) to place the value |
 | An operator names a document that does not exist, or a heading its document lacks | `E_TARGET_NOT_FOUND` | Name an existing document and heading |
 
 ## Contract

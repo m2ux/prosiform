@@ -1,0 +1,18 @@
+description = "A deferral cannot name a structured value as a future entry."
+
+clauses = ["Link classification and resource handling — An operator's target"]
+
+[invocation]
+cwd = "source"
+arguments = ["-c","entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_UNSUPPORTED_CONSTRUCT"
+reference = "policy.json#/cap"
+source = "entry.md:8"
+chain = ["entry.md", "policy.json#/cap"]
+message_contains = ["names structured data"]

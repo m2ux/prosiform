@@ -1,0 +1,15 @@
+review:
+  routing:
+    route:
+      cap: 1.234567890123456789
+      enabled: true
+      "$ref": https://example.invalid/schema
+      message: |
+        ## A heading in the data
+        [A link in the data](missing.md)
+        ```
+"Report [alpha](missing.md)": null
+blank:
+  "": [false, 2]
+appendix:
+  body: Nested copy data.
