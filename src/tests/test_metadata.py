@@ -9,12 +9,17 @@ import pytest
 from prosiform.diagnostics import Location
 from prosiform.limits import FILE_BYTES, SCALAR_DIGITS
 from prosiform.metadata import (
+    DATA_FILES,
+    DATA_SCOPE,
     Conversion,
+    DataFile,
     InvalidMetadata,
     Membership,
+    Origin,
     Preset,
     Subst,
     decode,
+    settings,
 )
 
 
@@ -106,7 +111,7 @@ def test_a_preset_key_holding_anything_but_a_mapping_is_refused(value: str) -> N
     assert diagnostic.location == Location("rules/a.md", 3, 11)
 
 
-@pytest.mark.parametrize("field", ["group", "subst"])
+@pytest.mark.parametrize("field", ["group", "subst", "data"])
 def test_a_field_outside_its_preset_names_the_preset_it_belongs_in(
     field: str,
 ) -> None:
@@ -164,6 +169,160 @@ def test_substitution_records_retain_scope_pair_order_and_lexical_origins() -> N
             Location("rules/a.md", 8, 11),
         ),
     )
+
+
+def test_data_declarations_resolve_from_their_own_file_without_reading() -> None:
+    result = parse(
+        "prosiform:\n"
+        "  default:\n"
+        "    data:\n"
+        "      files: [normal.yaml, missing/../trial%20policy.json]\n"
+        "  review:\n"
+        "    data:\n"
+        "      files: [../exceptions.yaml]\n"
+        "      scope: run"
+    )
+    default, review = result.presets
+    assert default.data is not None
+    assert default.data.scope == "document"
+    assert default.data.scope_origins == (
+        Origin(
+            "default",
+            Location("rules/a.md", 5, 7),
+            setting=DATA_SCOPE,
+            stated="document",
+        ),
+    )
+    assert default.data.files == (
+        DataFile(
+            "rules/normal.yaml",
+            (
+                Origin(
+                    "default",
+                    Location("rules/a.md", 5, 15),
+                    setting=DATA_FILES,
+                    stated="normal.yaml",
+                ),
+            ),
+        ),
+        DataFile(
+            "rules/trial policy.json",
+            (
+                Origin(
+                    "default",
+                    Location("rules/a.md", 5, 28),
+                    setting=DATA_FILES,
+                    stated="missing/../trial%20policy.json",
+                ),
+            ),
+        ),
+    )
+    assert review.data is not None
+    assert review.data.scope == "run"
+    assert review.data.scope_origins[0].location == Location("rules/a.md", 9, 14)
+    assert [entry.path for entry in review.data.files] == ["exceptions.yaml"]
+    assert review.subst_scope == "document"
+
+
+def test_data_scope_and_paths_retain_the_imported_fragment_base() -> None:
+    one, two = settings(
+        "one: {data: {files: [policy.json], scope: run}}\n"
+        "two: {data: {files: [policy.json]}}\n",
+        file="shared/imports/settings.yaml",
+        max_depth=64,
+        importing=Location("rules/a.md", 4, 3),
+    )
+    assert one.data is not None and two.data is not None
+    assert one.data.scope == "run"
+    assert two.data.scope == "document"
+    for declaration in (one.data, two.data):
+        (entry,) = declaration.files
+        assert entry.path == "shared/imports/policy.json"
+        assert entry.origins[0].document == "shared/imports/settings.yaml"
+
+
+@pytest.mark.parametrize(
+    ("data", "message", "column"),
+    [
+        ("null", "data must be a mapping", 11),
+        ("{}", "data.files must be a non-empty list", 11),
+        ("{files: []}", "data.files must be a non-empty list", 19),
+        ("{files: x.yaml}", "data.files must be a non-empty list", 19),
+        ("{extra: true}", "data holds only files and scope", 12),
+        ("{files: [x.yaml], scope: child}", "data.scope must be document or run", 36),
+        ("{files: [x.yaml], scope: true}", "data.scope must be document or run", 36),
+    ],
+)
+def test_invalid_data_shapes_are_located(data: str, message: str, column: int) -> None:
+    with pytest.raises(InvalidMetadata) as caught:
+        parse("prosiform:\n  review:\n    data: " + data)
+    assert caught.value.diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+    assert f"prosiform.review.{message}" in caught.value.diagnostic.message
+    assert caught.value.diagnostic.location == Location("rules/a.md", 4, column)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "",
+        None,
+        True,
+        2,
+        "policy.yml",
+        "policy.toml",
+        "policy.json/",
+        "https://example.org/policy.json",
+        "//example.org/policy.json",
+        "C:/rules/policy.yaml",
+        "/policy.yaml",
+        "../../policy.yaml",
+        "a\\policy.yaml",
+        "policy.json?",
+        "policy.json?mode=1",
+        "policy.json#",
+        "policy.json#/cap",
+        "policy%GG.json",
+        "policy%FF.json",
+        "nested%2fpolicy.json",
+        "policy%00.json",
+    ],
+)
+def test_invalid_data_file_paths_are_located(value: object) -> None:
+    with pytest.raises(InvalidMetadata) as caught:
+        parse(
+            "prosiform:\n  review:\n    data:\n      files: [" + json.dumps(value) + "]"
+        )
+    assert caught.value.diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+    assert "prosiform.review.data.files[0]" in caught.value.diagnostic.message
+    assert caught.value.diagnostic.location == Location("rules/a.md", 5, 15)
+
+
+def test_duplicate_data_source_reports_both_spellings() -> None:
+    with pytest.raises(InvalidMetadata) as caught:
+        parse(
+            "prosiform:\n  default:\n    data:\n      files:\n"
+            "        - policy.json\n        - nested/../poli%63y.json"
+        )
+    diagnostic = caught.value.diagnostic
+    assert "data.files[1] names 'nested/../poli%63y.json'" in diagnostic.message
+    assert diagnostic.location == Location("rules/a.md", 7, 11)
+    assert diagnostic.related is not None
+    assert [
+        (one.file, one.line, one.column, one.message) for one in diagnostic.related
+    ] == [("rules/a.md", 6, 11, "first lists 'policy.json'")]
+
+
+def test_default_data_has_no_run_scope() -> None:
+    with pytest.raises(InvalidMetadata) as caught:
+        parse(
+            "prosiform:\n  default:\n    data:\n"
+            "      files: [policy.yaml]\n      scope: run"
+        )
+    diagnostic = caught.value.diagnostic
+    assert diagnostic.code == "E_INVALID_CONVERSION_METADATA"
+    assert "prosiform.default.data.scope" in diagnostic.message
+    assert "selected named entry preset" in diagnostic.message
+    assert diagnostic.location == Location("rules/a.md", 6, 14)
 
 
 def test_a_choice_line_declares_an_alternative() -> None:
