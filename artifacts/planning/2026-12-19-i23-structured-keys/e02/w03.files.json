@@ -31,7 +31,7 @@
   "main:fixtures/structured-keys/a-writer-key-beats-a-trial-file/source/entry.md",
   "main:fixtures/structured-keys/a-writer-key-beats-a-trial-file/source/trial.json",
   "main:fixtures/structured-keys/a-writer-key-beats-a-trial-file/source/exceptions.yaml",
-  "main:fixtures/structured-keys/a-writer-key-beats-a-trial-file/expected/entry.bundle.md",
+  "main:fixtures/structured-keys/a-writer-key-beats-a-trial-file/expected/entry-trial.bundle.md",
   "main:fixtures/structured-keys/a-file-swap-cannot-force-one-key/manifest.toml",
   "main:fixtures/structured-keys/a-file-swap-cannot-force-one-key/source/entry.md",
   "main:fixtures/structured-keys/a-substituted-key-is-missing/manifest.toml",

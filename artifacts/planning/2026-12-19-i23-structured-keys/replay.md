@@ -34,8 +34,8 @@ prosiform:
 3. Compare the ledger to the exact source paths, digests and requested pointers. Run `pf --verify out/entry.bundles`. Edit an unrelated key in the staged schema. Verification must detect that file change. Restore its exact bytes and verify success. Change a selected value and a published bundle independently, restoring after each. Verify each failure names the altered path.
 4. Remove the enum in a disposable copy. Repeat with a mistyped filename and an out-of-scope data source. In each case check both `pf -c` and a normal build. Require a located failure and byte-identical prior output. Restore the files. Repeat for an ordinary local Markdown link to an absent file and for a missing section in a declaring document. Run the [preset-only controls](#preset-only-targets).
    Check a separate control containing an existing non-declaring Markdown file, image, bare data link and remote URL. All remain as authored without fetching remote data.
-5. Run the [policy specimen](design.md#scope-and-substitution) with deliberately distinct policy, trial and exception values. Inspect the selected sources, positions, substitutions and warning set. The cap comes from the exact override. Other selected keys keep their pointers in the swapped file. The bare link remains a resource, so the mixed example can legitimately warn about resource portability.
-6. Run `make check` with `PROSIFORM_BUILD` pointing to this executable. In a separate worktree of the previous contract tag run `make corpus` against the same executable. Record the tag and every difference, including the [three baseline cases](evidence.md#missing-markdown-targets-in-the-baseline). Confirm the release impact under the versioning policy. A baseline executable or a generated Markdown adapter invalidates this evidence.
+5. Run the [policy comparison](#policy-comparison) from a separate folder.
+6. Run `make check` with `PROSIFORM_BUILD` pointing to this executable. In a separate worktree of the previous contract tag run `make corpus` against the same executable. Record the tag and every difference, including the [three missing Markdown cases](evidence.md#missing-markdown-targets-in-the-baseline) and the [obsolete schema 2 refusal](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/fixtures/ledger/a-ledger-this-build-cannot-read-is-refused/manifest.toml#L18). Require the current checks to pass. Distinguish expected prior contract changes from unexplained failures and resolve the latter before integration. Confirm the release impact under the versioning policy. A baseline executable or a generated Markdown adapter invalidates this evidence.
 
 ```json
 {
@@ -46,6 +46,12 @@ prosiform:
   "assumptions-approved": ["contract-tests", "implement"]
 }
 ```
+
+## Policy comparison
+
+Make `entry.md` from the [four-link review specimen](evidence.md#observed-with-pf-0470). Replace its entire frontmatter mapping with the [named review preset](design.md#scope-and-substitution), retaining the delimiters. Use the [original policy](design.md#author-surface) as `policy.json`. Write `{"review":{"rating_cap":4,"labels":["trial"],"escalation":true}}` to `trial.json` and `cap: 7` to `exceptions.yaml`.
+
+Run `pf --ledger -o out '[Review](entry.md "review")'` and its `-c` counterpart. The title activates the preset. Expect the number `7` and list `["trial"]` at shared destinations, the boolean `true` beneath its caller and the bare resource link intact. Verify the two pair identities and three contributions. Permit the bare link’s portability warning. Neither applied pair is unused. Run `pf --verify out/entry-review.bundles`.
 
 ## Preset-only targets
 
@@ -69,12 +75,12 @@ prosiform:
 
 1. Run `pf --ledger -o out '[Review](entry.md "review")'` and `pf -c --ledger -o out '[Review](entry.md "review")'`. Require success, one numeric `7`, matching ledgers and a substitution from the written pointer to the effective pointer. Only the entry and the exception file supply bytes. Run `pf --verify out/entry-review.bundles`.
 2. On the same files run `pf -c entry.md` and `pf -o out entry.md`. Both must fail at the missing key. Omit `policy.json` entirely and repeat both pairs. The selected preset still succeeds. The unselected runs now fail at the missing file. Keep its declaration throughout.
-3. Restore the original with a valid cap. Supply a valid file swap as well. Remove the exception key alone and repeat the selected pair. Require failure identifying both paths and the link. Neither the original nor the file swap may rescue a broken exact override. Compare the contents and names of the last good output before and after both attempts.
+3. Restore the original with a valid cap. Declare `trial.json` beside the other files, give it a different valid cap and add `- "policy.json": "trial.json"` beside the exact pair. Build successfully and snapshot the output. Remove the exception key alone and repeat the selected pair. Require failure identifying both paths and the link. Neither the original nor the file swap may rescue a broken exact override. Compare the contents and names of the last good output before and after both attempts.
 4. Repeat the comparison for Markdown with a missing `current.md#checks` mapped by `current.md` to `review.md`, then a missing `rules.md#missing` mapped exactly to `review.md#checks`. Use declaring documents, with `## Checks` only in `review.md`. Test each link separately so neither masks a failure.
 5. Exercise a dispatched child with a run-scoped swap set by an entry choice. While the choice is open, expect the choice response. With `--pick review`, require the child to resolve the placeholder through the selected mapping. Repeat with a choice that supplies no mapping and require a located error at the child link.
 
 ## Handoff
 
-Store the commands, report links, observed results and candidate identity in the engineering acceptance record. Keep the migration blocked until the verified build is available from the merged revision. Confirm checks on that revision and repeat the probes against it if its inputs differ. Attach the evidence to the [migration decision](https://github.com/m2ux/prosiform-skills/issues/13) before resolving the compiler question. These checks concern compiler behaviour only. Neither skill's runtime evaluation is implied.
+Before merge, E04 records commands, reports, observed results and the exact `i23/main` candidate identity in `acceptance.md`. Keep merged verification pending. After merge, the I23 owner adds the merge SHA, checks and comparison of build inputs to the record. If inputs differ, rebuild and repeat the acceptance protocol at that revision. Link the evidence from [P10](https://github.com/m2ux/prosiform/issues/1024) and the [migration decision](https://github.com/m2ux/prosiform-skills/issues/13) before resolving the compiler prerequisite. Keep migration blocked until this evidence exists. These checks concern compiler behaviour only. Neither skill's runtime evaluation is implied.
 
 The [pinned authoring runner](https://github.com/m2ux/prosiform-skills/blob/acbfc0dc11f21f310bb74e72526e8399229b7499/skills/prosiform-authoring/scripts/trial_run.py#L39-L55) accepts only schema 1. Recheck its actual revision at handoff. Provide an ordinary ledger and a structured ledger with the verified compiler identity. If the runner rejects schema 2, flag the incompatibility to [I17](https://github.com/m2ux/prosiform-skills/issues/12) for resolution before structured trials. Require the runner to accept genuine evidence and reject altered source or bundle digests. Keep runner changes in the skills repository and retain the original compiler output.
