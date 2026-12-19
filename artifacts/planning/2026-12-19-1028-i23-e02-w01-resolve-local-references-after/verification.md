@@ -17,3 +17,7 @@ The mixed-link corpus and independent replay preserved the authored destinations
 ## Full checks
 
 The committed revision passed make check with 2,633 product tests, 1,708 harness tests, and 1,023 corpus fixtures. Installation smoke, documentation links, contract conformance, and corpus independence passed.
+
+## Delivery
+
+[GitHub Checks](https://github.com/m2ux/prosiform/actions/runs/50469423389) passed at the verified task head. [PR #1038](https://github.com/m2ux/prosiform/pull/1038) merged into i23/e02/main as 25178edc7a880aa4c5f60e31c462657e9a922159. The merge tree equals the tested task tree.
