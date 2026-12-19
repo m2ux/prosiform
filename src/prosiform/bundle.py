@@ -527,7 +527,13 @@ def rewrite(
             prepared: list[tuple[Click, str | Titled | Followed]] = []
             local: set[str] = set()
             for click in clicks(fence):
-                if contextual and not followed(click.opening):
+                if (
+                    contextual
+                    and not followed(click.opening)
+                    and declarations.data_destination(
+                        path, click.destination, substitution
+                    ) is None
+                ):
                     continue
                 located = click_at(path, click)
                 given = (

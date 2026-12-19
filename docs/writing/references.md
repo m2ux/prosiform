@@ -66,7 +66,7 @@ Use [immediate composition](composition.md#the-target) to place a separate copy 
 
 ### What is carried as text
 
-Images and links to remote addresses, existing Markdown documents that declare nothing, and other resources keep their authored destinations. A bare YAML or JSON file link is a resource.
+Images and links to remote addresses, existing Markdown documents that declare nothing, and other resources keep their authored destinations. A bare YAML or JSON link that resolves to data is a resource.
 
 - No scheme is fetched or judged.
 - A document that declares nothing adds no content, no layout group and nothing to any source budget ([Sources](sources.md#the-basics)).
