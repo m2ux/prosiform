@@ -1,4 +1,5 @@
 [
   "main:src/prosiform/structured.py",
-  "main:src/tests/test_structured.py"
+  "main:src/tests/test_structured.py",
+  "main:docs/internals/architecture.md"
 ]

@@ -13,3 +13,7 @@ The same suite observed duplicate key locations, unsupported YAML constructs, in
 ## T3. Source checks
 
 Ruff lint, Ruff format and strict mypy passed for the reader and its test module.
+
+## T4. Architecture inventory
+
+The harness detected that the new module needed an architecture inventory entry. Revision bb67239e6a31dac282131f3a3e42bfee8c142364 lists the reader. All 32 authoring tests and the prose check passed on that change.

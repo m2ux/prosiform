@@ -74,5 +74,6 @@
   "main:fixtures/structured-keys/a-preset-supplies-a-missing-section/source/entry.md",
   "main:fixtures/structured-keys/a-preset-supplies-a-missing-section/source/rules.md",
   "main:fixtures/structured-keys/a-preset-supplies-a-missing-section/source/review.md",
-  "main:fixtures/structured-keys/a-preset-supplies-a-missing-section/expected/entry-review.bundle.md"
+  "main:fixtures/structured-keys/a-preset-supplies-a-missing-section/expected/entry-review.bundle.md",
+  "main:docs/internals/architecture.md"
 ]
