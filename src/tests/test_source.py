@@ -1133,7 +1133,7 @@ def test_a_fence_s_diagram_is_read_once_however_often_it_is_asked(
         assert [one.destination for one in uses(tokens, list(regions(tokens)))] == [
             "a.md"
         ]
-    assert occurrences(tokens, list(regions(tokens))) == 1
+    assert len(occurrences(tokens, list(regions(tokens)))) == 1
     assert len(calls) == 1
 
 
@@ -1173,7 +1173,7 @@ def test_each_sequence_menu_destination_is_one_use_on_its_line() -> None:
         ("b.md", 4),
     ]
     tokens = parse(text)
-    assert occurrences(tokens, list(regions(tokens))) == 3
+    assert len(occurrences(tokens, list(regions(tokens)))) == 3
 
 
 def test_diagram_and_inline_uses_arrive_in_source_order() -> None:
@@ -1266,17 +1266,17 @@ def test_container_nesting_is_the_deepest_run_rather_than_the_last() -> None:
 
 def test_link_and_image_uses_are_counted_once_per_occurrence() -> None:
     tokens = parse("# Guide\n\n[a](a.md) and [a](a.md) and ![p](p.png).\n")
-    assert occurrences(tokens, tuple(regions(tokens))) == 3
+    assert len(occurrences(tokens, tuple(regions(tokens)))) == 3
 
 
 def test_a_use_inside_image_alternative_content_is_counted() -> None:
     text = "# Guide\n\nA picture ![of the [¬ rules](rules.md) it names](plan.png).\n"
-    assert occurrences(parse(text), tuple(regions(parse(text)))) == 2
+    assert len(occurrences(parse(text), tuple(regions(parse(text))))) == 2
 
 
 def test_each_diagram_click_is_counted_once_per_occurrence() -> None:
     tokens = parse(DIAGRAM + "\nSee [open](states/open.md).\n")
-    assert occurrences(tokens, tuple(regions(tokens))) == 3
+    assert len(occurrences(tokens, tuple(regions(tokens)))) == 3
 
 
 def test_a_diagram_click_outside_the_given_regions_is_not_counted() -> None:
@@ -1284,7 +1284,7 @@ def test_a_diagram_click_outside_the_given_regions_is_not_counted() -> None:
     tokens = parse(text)
     chosen = section(tokens, "two")
     assert chosen is not None
-    assert occurrences(tokens, chosen) == 0
+    assert len(occurrences(tokens, chosen)) == 0
 
 
 def test_a_use_outside_the_given_regions_is_not_counted() -> None:
@@ -1292,7 +1292,7 @@ def test_a_use_outside_the_given_regions_is_not_counted() -> None:
     tokens = parse(text)
     chosen = section(tokens, "two")
     assert chosen is not None
-    assert occurrences(tokens, chosen) == 1
+    assert len(occurrences(tokens, chosen)) == 1
 
 
 def test_the_tokens_within_the_given_regions_exclude_the_rest() -> None:

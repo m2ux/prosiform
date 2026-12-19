@@ -8,6 +8,7 @@ import pytest
 
 from prosiform import cli
 from prosiform.closure import Substitution
+from prosiform.diagnostics import PICKS_REQUIRED
 
 
 def test_ordinary_and_copy_links_use_their_own_pairs(tmp_path: Path) -> None:
@@ -134,3 +135,60 @@ def test_data_swap_leaves_a_separate_markdown_route_visible(tmp_path: Path) -> N
     assert diagnostic.code == "E_INVALID_USAGE"
     assert diagnostic.reference == "policy.json#/flag"
     assert diagnostic.resolved == "alias.md#/flag"
+
+
+def test_local_data_substitutions_make_a_choice_relevant(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "entry.md").write_text(
+        "---\nprosiform:\n"
+        "  default: {data: {files: [policy.json]}}\n"
+        "  conservative:\n"
+        "    choice: {group: profile, states: Use the conservative cap.}\n"
+        '    subst: {pairs: [{"policy.json#/cap": "#/conservative"}]}\n'
+        "  permissive:\n"
+        "    choice: {group: profile, states: Use the permissive cap.}\n"
+        '    subst: {pairs: [{"policy.json#/cap": "#/permissive"}]}\n'
+        "---\n# Review\n\nRead the [cap](policy.json#%2Fcap).\n"
+    )
+    (tmp_path / "policy.json").write_text(
+        '{"cap":2,"conservative":1,"permissive":3,"override":4}'
+    )
+    (tmp_path / "driver.md").write_text(
+        '---\nprosiform: {}\n---\n# Driver\n\n[⇉ Review](entry.md "?profile").\n'
+    )
+    (tmp_path / "shadow.md").write_text(
+        "---\nprosiform:\n  fixed:\n"
+        '    subst: {scope: run, pairs: [{"policy.json#/cap": "#/override"}]}\n'
+        "---\n# Shadow\n\n[Review](entry.md).\n"
+    )
+
+    diagnostics = StringIO()
+    status = cli.main(["-d", "json", "entry.md"], StringIO(), diagnostics)
+    assert status == PICKS_REQUIRED
+    question = json.loads(diagnostics.getvalue())
+    assert question["code"] == "I_CHOICE_REQUIRED"
+    assert question["required_groups"] == ["profile"]
+    assert cli.main(["--pick", "conservative", "entry.md"], StringIO(), StringIO()) == (
+        cli.SUCCESS
+    )
+    picked = tmp_path / "entry-conservative.bundles" / "entry-conservative.bundle.md"
+    text = picked.read_text()
+    assert "[cap](#conservative)" in text
+    assert "\n1\n" in text
+
+    assert cli.main(["driver.md"], StringIO(), StringIO()) == cli.SUCCESS
+    dispatched = tmp_path / "driver.bundles"
+    for alternative, cap in (("conservative", 1), ("permissive", 3)):
+        text = (dispatched / f"entry-{alternative}.bundle.md").read_text()
+        assert f"[cap](#{alternative})" in text
+        assert f"\n{cap}\n" in text
+
+    assert cli.main(['[Shadow](shadow.md "fixed")'], StringIO(), StringIO()) == (
+        cli.SUCCESS
+    )
+    shadowed = tmp_path / "shadow-fixed.bundles" / "shadow-fixed.bundle.md"
+    text = shadowed.read_text()
+    assert "[cap](#override)" in text
+    assert "\n4\n" in text

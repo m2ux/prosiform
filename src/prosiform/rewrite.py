@@ -5,6 +5,7 @@ and `rewritten` applies edits without re-rendering surrounding source text.
 """
 
 import re
+from bisect import bisect_right
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from itertools import accumulate, pairwise
@@ -39,16 +40,21 @@ from prosiform.profile import (
 )
 from prosiform.source import (
     CODE_INLINE,
+    FENCE,
     HREF,
     LINE_FEED,
     LINK_CLOSE,
     LINK_OPEN,
     TEXT,
+    bare,
+    clicks,
     events,
+    lines,
     link_operator,
     opening_markers,
     opening_text,
     shown,
+    within,
 )
 from prosiform.source import (
     IMAGE as IMAGE_TOKEN,
@@ -951,6 +957,69 @@ def heading_spans(
             )
 
 
+def scan_inline(
+    physical: Sequence[str],
+    inline: Token,
+    defined: Mapping[str, Definition],
+    code: list[tuple[int, int, int]] | None = None,
+) -> tuple[str, list[Use]]:
+    """Return the original text and the inline use spans within it."""
+    text = "".join(physical)
+    column = inline.meta.get(COLUMN)
+    scanned = text
+    if physical and ">" in opening_markers(physical[0]):
+        scanned = "".join(
+            markers.replace(">", SPACE) + line[len(markers) :]
+            for line in physical
+            for markers in (continuing_markers(line),)
+        )
+    if column is not None:
+        start, end = cell(text, column)
+        scanned = f"{SPACE * start}{scanned[start:end]}{SPACE * (len(text) - end)}"
+    return text, uses(scanned, defined, bool(inline.meta.get(MARKER)), code=code)
+
+
+def authored_positions(
+    physical: Sequence[str],
+    tokens: Sequence[Token],
+    region: Token,
+    defined: Mapping[str, Definition],
+) -> Iterator[tuple[int, int]]:
+    """Locate each use in a region in source order as a content line and column.
+
+    Content lines are zero-based and columns one-based. Inline positions
+    identify the start of the use, and diagram positions its destination.
+    When an inline scan cannot align with the parsed uses, each use of
+    that block retains its block's opening line.
+    """
+    for token in within(tokens, (region,)):
+        if token.type == INLINE and token.map is not None:
+            count = carried(token.children)
+            if not count:
+                continue
+            start, end = token.map
+            held = physical[start:end]
+            _, found = scan_inline(held, token, defined)
+            if len(found) != count:
+                yield from ((start, 1) for _ in range(count))
+                continue
+            starts = list(accumulate(map(len, held), initial=0))
+            for use in found:
+                line = bisect_right(starts, use.opening) - 1
+                yield start + line, use.opening - starts[line] + 1
+        elif token.type == FENCE and token.map is not None:
+            diagrams = clicks(token)
+            if not diagrams:
+                continue
+            body = lines(token.content)
+            for click in diagrams:
+                line = click.line - 1
+                prefix = len(bare(physical[line])) - len(
+                    bare(body[line - token.map[0] - 1])
+                )
+                yield line, prefix + click.offset + 1
+
+
 def rewritten(
     physical: Sequence[str],
     inline: Token,
@@ -972,22 +1041,8 @@ def rewritten(
     remain inside the entry receiving them; a line boundary swallowed by an
     edit maps to that replacement's end.
     """
-    text = "".join(physical)
-    column = inline.meta.get(COLUMN)
-    scanned = text
-    if physical and ">" in opening_markers(physical[0]):
-        scanned = "".join(
-            markers.replace(">", SPACE) + line[len(markers) :]
-            for line in physical
-            for markers in (continuing_markers(line),)
-        )
-    if column is not None:
-        start, end = cell(text, column)
-        scanned = f"{SPACE * start}{scanned[start:end]}{SPACE * (len(text) - end)}"
     code: list[tuple[int, int, int]] = []
-    found = uses(
-        scanned, defined, bool(inline.meta.get(MARKER)), code=code if heading else None
-    )
+    text, found = scan_inline(physical, inline, defined, code if heading else None)
     if len(found) != carried(inline.children):
         raise Unrewritable(
             f"the parser read {carried(inline.children)} use(s) against the "

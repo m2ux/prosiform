@@ -12,11 +12,13 @@ from prosiform.closure import Substitution
 
 @pytest.mark.parametrize("mode", [[], ["-c"]], ids=["build", "check"])
 @pytest.mark.parametrize("descendant_first", [False, True])
+@pytest.mark.parametrize("separator", ["\n", " "], ids=["multiline", "same-line"])
 def test_conflict_locates_both_uses_and_retains_output(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     mode: list[str],
     descendant_first: bool,
+    separator: str,
 ) -> None:
     monkeypatch.chdir(tmp_path)
     ancestor = "[Parent](policy.json#/parent)"
@@ -27,7 +29,7 @@ def test_conflict_locates_both_uses_and_retains_output(
         "    data: {files: [policy.json, replacement.json]}\n"
         "    subst:\n      pairs:\n"
         '        - "policy.json#/parent/flag": "replacement.json#/flag"\n'
-        "---\n# Review\n\n" + "\n\n".join(links) + "\n"
+        f"---\n# Review\n\nÉdit {links[0]}{separator}then {links[1]}.\n"
     )
     (tmp_path / "entry.md").write_text(source)
     (tmp_path / "policy.json").write_text('{"parent":{"flag":false,"sibling":3}}')
@@ -48,16 +50,20 @@ def test_conflict_locates_both_uses_and_retains_output(
     assert failure["code"] == "E_INVALID_USAGE"
     assert failure["reference"] == "policy.json#%2Fparent/flag"
     assert failure["resolved"] == "replacement.json#/flag"
+    descended = source.index(descendant)
+    descended_line = source.count("\n", 0, descended) + 1
     assert failure["location"] == {
         "file": "entry.md",
-        "line": source.splitlines().index(descendant) + 1,
-        "column": 1,
+        "line": descended_line,
+        "column": descended - source.rfind("\n", 0, descended),
     }
+    assert failure["source"] == f"entry.md:{descended_line}"
     [related] = failure["related"]
+    enclosed = source.index(ancestor)
     assert (related["file"], related["line"], related["column"]) == (
         "entry.md",
-        source.splitlines().index(ancestor) + 1,
-        1,
+        source.count("\n", 0, enclosed) + 1,
+        enclosed - source.rfind("\n", 0, enclosed),
     )
     assert "policy.json#/parent" in related["message"]
     assert "different types" in failure["message"]

@@ -12,11 +12,61 @@ from prosiform.provenance import Generated, Literal, Located, Part, Placing, Rec
 
 
 def graph(
-    root: Path, destination: str
+    root: Path, destination: str, *arguments: str
 ) -> tuple[cli.Bundled, dict[BundleSelection, cli.Bundled]]:
-    options = cli.parser().parse_args([destination])
+    options = cli.parser().parse_args([destination, *arguments])
     requested = cli.entered([cli.entry(options.entry, options.pick)])
     return cli.bundle_graph(root, requested, options, Substitution(), cli.Reads())
+
+
+def test_grouped_preamble_data_link_counts_toward_link_limit(tmp_path: Path) -> None:
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (tmp_path / "entry.md").write_text(
+        "---\nprosiform: {}\n---\n# Review\n\n[Step](docs/rules.md#step).\n"
+    )
+    (docs / "rules.md").write_text(
+        "---\nprosiform:\n  default:\n    group: {checks: 2}\n"
+        "    data: {files: [policy.json]}\n---\n# Rules\n\n"
+        '```mermaid\nflowchart LR\n  Flag[Flag]\n  click Flag "policy.json#/flag"\n'
+        "```\n\n"
+        "## Step\n\nFinish.\n"
+    )
+    (docs / "policy.json").write_text('{"flag":true}')
+
+    with pytest.raises(cli.Failure) as refused:
+        graph(tmp_path, "entry.md", "--budget", "links=1")
+    assert refused.value.diagnostic.code == "E_RESOURCE_LIMIT"
+    assert refused.value.diagnostic.reference == "policy.json#/flag"
+    result, _ = graph(tmp_path, "entry.md", "--budget", "links=2")
+    assert [one.key for one in result.data] == [("docs/policy.json", "/flag")]
+
+
+@pytest.mark.parametrize("section", ["other", "deep"])
+def test_data_depth_uses_nearest_reference_selecting_its_region(
+    tmp_path: Path, section: str
+) -> None:
+    (tmp_path / "entry.md").write_text(
+        "---\nprosiform: {}\n---\n# Review\n\n"
+        f"[Guide](guide.md) and [Selection](policy.md#{section}).\n"
+    )
+    (tmp_path / "guide.md").write_text(
+        "---\nprosiform: {}\n---\n# Guide\n\n[Deep](policy.md#deep).\n"
+    )
+    (tmp_path / "policy.md").write_text(
+        "---\nprosiform: {default: {data: {files: [policy.json]}}}\n---\n"
+        "# Policy\n\n## Other\n\nOverview.\n\n## Deep\n\n[Cap](policy.json#/cap).\n"
+    )
+    (tmp_path / "policy.json").write_text('{"cap":true}')
+
+    if section == "other":
+        with pytest.raises(cli.Failure) as refused:
+            graph(tmp_path, "entry.md", "--budget", "depth=2")
+        assert refused.value.diagnostic.code == "E_RESOURCE_LIMIT"
+        assert refused.value.diagnostic.reference == "policy.json#/cap"
+    else:
+        result, _ = graph(tmp_path, "entry.md", "--budget", "depth=2")
+        assert [one.key for one in result.data] == [("policy.json", "/cap")]
 
 
 def test_copies_keep_distinct_placements_and_one_source_capture(tmp_path: Path) -> None:

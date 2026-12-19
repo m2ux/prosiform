@@ -278,11 +278,12 @@ from prosiform.provenance import (
     Target,
 )
 from prosiform.pruning import prune
-from prosiform.rewrite import Definition, definitions
+from prosiform.rewrite import Definition, authored_positions, definitions
 from prosiform.source import (
     AMBIGUOUS_SOURCE_HEADING,
     CLOSERS,
     ENCODING,
+    HEADING_OPEN,
     INVALID_ENCODING,
     NESTED_SECTION_TARGET,
     SOURCE_ACCESS,
@@ -1048,8 +1049,9 @@ def routed(
     regions and `preambled` decides whether to add the introduction.
     `subst_identity` owns declaration keys. The supplied
     `alternatives` narrow the query to one group; an absent value queries
-    them all. Candidate lookup uses `Substitution.redirect` with an isolated
-    record; a document-layer contribution establishes local relevance.
+    them all. Candidate lookup uses an isolated substitution record; a
+    document-layer contribution establishes local relevance for Markdown
+    and structured links.
     """
     alternatives = conversion.alternatives if alternatives is None else alternatives
     entry_scope = conversion.run_entry and grouped
@@ -1076,9 +1078,19 @@ def routed(
         entries,
     ):
         read_regions += introduction.regions
-    written = tuple(
-        use.destination for use in uses(tokens, read_regions) if not use.resource
-    )
+    written: list[str] = []
+    structured: list[DataTarget] = []
+    for use in uses(tokens, read_regions):
+        if use.resource:
+            continue
+        try:
+            target = data_target(path, use.destination)
+        except Unresolvable:
+            continue
+        if target is None:
+            written.append(use.destination)
+        else:
+            structured.append(target)
     for one in alternatives:
         candidate = Substitution(
             entry=substitution.entry,
@@ -1095,6 +1107,13 @@ def routed(
             named(path, destination, candidate)
         if any(record.layer == "document" for record in candidate.redirects.targets()):
             return True
+        for target in structured:
+            try:
+                _, receipt = effective_data(target, candidate)
+            except Unresolvable:
+                continue
+            if receipt is not None and receipt.layer == "document":
+                return True
     return False
 
 
@@ -4149,6 +4168,7 @@ def traverse(
     reads: Reads,
     entry_imports: frozenset[str] | None = None,
     charged_targets: set[tuple[str, str | None]] | None = None,
+    charged_links: set[int] | None = None,
 ) -> tuple[
     dict[str, Source],
     dict[str, SourceTokens],
@@ -4173,8 +4193,8 @@ def traverse(
     `source.occurrences` supply the figures held by `limits.Limits.hold`.
     Expansion depth counts reference-chain links independently of
     fixed-point rounds; a shorter newly active route retains that depth.
-    When supplied, `charged_targets` retains the identities counted here
-    for the data selections in `settled_links`.
+    `charged_targets` and `charged_links` retain the identities counted
+    here for the final reference checks in `settled_links`.
 
     Each round uses an unrecorded mapping: later selecting occurrences
     can change routing, so substitutions are recorded during `compose`.
@@ -4205,7 +4225,7 @@ def traverse(
     seen.update((one.path, one.fragment) for one in found)
     titled: set[tuple[str, str | None, str | None, bool, frozenset[str]]] = set()
     limits.hold(TARGETS, len(seen))
-    counted: dict[str, int] = {}
+    counted: dict[str, set[int]] = {}
     postponed: dict[
         tuple[str, str | None, str | None, bool, frozenset[str], bool], Reference
     ] = {}
@@ -4450,7 +4470,7 @@ def traverse(
                 tuple(regions(parsed[path])) if chosen is None else chosen.regions
             )
             counted[path] = occurrences(parsed[path], regions_read)
-            limits.hold(LINKS, sum(counted.values()))
+            limits.hold(LINKS, sum(map(len, counted.values())))
             reached = min((one.chain for one in selecting), key=len)
             reads.checked(
                 "constructs",
@@ -4665,8 +4685,8 @@ def traverse(
         if not links_here:
             continue
         reached = min((one.chain for one in references), key=len)
-        counted[path] += len(links_here)
-        limits.hold(LINKS, sum(counted.values()))
+        counted[path].update(map(id, links_here))
+        limits.hold(LINKS, sum(map(len, counted.values())))
         refusals_of_operators(path, source, links_here, reached, declarations, mapping)
         refusals_of_picks(path, source, links_here, reached, declarations, mapping)
         for written_link in dispatched_links(
@@ -4772,6 +4792,8 @@ def traverse(
                 declarations,
                 reads,
             )
+    if charged_links is not None:
+        charged_links.update(*counted.values())
     return (
         read,
         parsed,
@@ -5788,13 +5810,43 @@ def read_data_link(
     return DataContribution(target, requested, located(origin), selected, receipt)
 
 
+def settled_regions(
+    groups: Sequence[Group],
+    parsed: Mapping[str, SourceTokens],
+    selected: Mapping[str, Sequence[Reference]],
+) -> Iterator[tuple[Range, Token, bool]]:
+    """Yield each carried range and each selected heading represented by other text.
+
+    Group and file headings can stand in for an authored heading while its
+    selected links still require validation. The boolean records whether
+    the authored content has a live publishing position.
+    """
+    carried: set[tuple[str, tuple[int, int]]] = set()
+    for held in groups:
+        for part in held.record.ranges:
+            if part.selecting is None:
+                carried.add((part.path, part.lines))
+            yield part, region_of(parsed[part.path], part), True
+    for path, references in selected.items():
+        chosen = selection(path, parsed[path], references, ())
+        assert chosen is not None
+        for token in chosen.regions:
+            if token.type != HEADING_OPEN or token.map is None:
+                continue
+            start, end = token.map
+            if (path, (start, end)) not in carried:
+                yield Range(path, (start, end), ()), token, False
+
+
 def settled_links(
     root: Path,
     groups: Sequence[Group],
     read: Mapping[str, Source],
     parsed: Mapping[str, SourceTokens],
+    defined: Mapping[str, Mapping[str, Definition]],
     captured: dict[str, Capture],
     selected: Mapping[str, Sequence[Reference]],
+    contributing_sources: Mapping[str, Sequence[Reference]],
     chains: Mapping[str, Sequence[str]],
     declarations: Declarations,
     substitution: Substitution,
@@ -5802,32 +5854,49 @@ def settled_links(
     limits: Limits,
     run_files: frozenset[str],
     charged_targets: set[tuple[str, str | None]],
+    charged_links: set[int],
 ) -> tuple[DataContribution, ...]:
-    """Validate emitted references and add data targets to the traversal's budget."""
+    """Validate selected references and account for their remaining budget costs."""
     chosen = {
         path: tuple(one.tags for one in references)
         for path, references in selected.items()
     }
     eligible: dict[tuple[str, frozenset[str] | None], set[str]] = {}
     contributions = []
+    nearest: dict[tuple[str, str | None], tuple[int, Reference]] = {}
+    depths: dict[tuple[str, frozenset[str] | None, tuple[int, int]], int] = {}
     indexed = dict(parsed)
-    for part in (part for held in groups for part in held.record.ranges):
+    physical: dict[str, list[str]] = {}
+    sites: dict[int, tuple[tuple[int, int], ...]] = {}
+    for part, region, live in settled_regions(groups, parsed, selected):
         path = part.path
         source = read[path]
         tokens = parsed[path]
-        region = region_of(tokens, part)
         route = chains.get(path, ())
         scope = (path, part.selecting)
         mapping = substitution.composed(path, part.selecting)
         markdown = mapping.unrecorded()
-        for use, position in zip(
-            uses(tokens, (region,)),
-            reference_positions(path, tokens, region),
-            strict=True,
+        positions = (
+            at if live else None for at in reference_positions(path, tokens, region)
+        )
+        for ordinal, (use, position) in enumerate(
+            zip(uses(tokens, (region,)), positions, strict=True)
         ):
+            origin = location(path, source.line(use.line))
+            if id(use) not in charged_links:
+                charged_links.add(id(use))
+                try:
+                    limits.hold(LINKS, len(charged_links))
+                except Crossed as crossed:
+                    refused = Reference(
+                        use.destination,
+                        components(use.destination).path,
+                        origin=origin,
+                        chain=(*route, use.destination),
+                    )
+                    raise located_reference(crossing(crossed), refused) from crossed
             if use.resource:
                 continue
-            origin = location(path, source.line(use.line))
             try:
                 structured = data_target(path, use.destination)
             except Unresolvable as error:
@@ -5877,9 +5946,50 @@ def settled_links(
                     limits,
                     captured,
                 )
-                contributions.append(replace(contribution, placing=placing))
+                key = id(region)
+                if key not in sites:
+                    if path not in physical:
+                        physical[path] = lines(source.text)
+                    sites[key] = tuple(
+                        authored_positions(
+                            physical[path], tokens, region, defined[path]
+                        )
+                    )
+                line, column = sites[key][ordinal]
+                contributions.append(
+                    replace(
+                        contribution,
+                        location=Location(path, line + source.first_line, column),
+                        placing=placing,
+                    )
+                )
                 if not placing:
                     declarations.data[(*scope, use.destination)] = contribution.key
+                region_key = (*scope, part.lines)
+                if region_key not in depths:
+                    references = (
+                        selected[path]
+                        if part.selecting is None
+                        else [
+                            one
+                            for one in contributing_sources[path]
+                            if one.composes and one.tags == part.selecting
+                        ]
+                    )
+                    depths[region_key] = min(
+                        len(one.chain)
+                        for one in references
+                        if one.fragment is None
+                        or isinstance(part, Preamble)
+                        or any(
+                            token is region
+                            for token in rooted(tokens, one, one.fragment) or ()
+                        )
+                    )
+                depth = depths[region_key]
+                previous = nearest.get(contribution.key)
+                if previous is None or depth < previous[0]:
+                    nearest[contribution.key] = (depth, contribution.target.reference)
                 charged_targets.add(contribution.key)
                 try:
                     limits.hold(TARGETS, len(charged_targets))
@@ -5907,6 +6017,11 @@ def settled_links(
                 continue
             found = replace(found, origin=origin, chain=(*route, identity(found)))
             settled_markdown(root, found, use, indexed, captured, limits)
+    for depth, reference in nearest.values():
+        try:
+            limits.hold(EXPANSION_DEPTH, depth)
+        except Crossed as crossed:
+            raise located_reference(crossing(crossed), reference) from crossed
     return tuple(contributions)
 
 
@@ -5926,26 +6041,30 @@ def data_overlap(conflict: DataOverlap) -> Failure:
         repr(enclosing) if enclosing == supplied else f"{enclosing!r} via {supplied!r}"
     )
     at = other.location
-    return located_reference(
-        Failure(
-            USAGE_FAILURE,
-            Diagnostic(
-                ERROR,
-                f"the selection {named} conflicts with the selection {previous} "
-                f"because {conflict}",
-                INVALID_USAGE,
-                remedy="make overlapping selections agree in this bundle",
-                related=(
-                    RelatedLocation(
-                        at.file,
-                        at.line,
-                        at.column,
-                        f"overlapping selection {previous}",
-                    ),
+    where = selected.location
+    found = selected.target.reference
+    return Failure(
+        USAGE_FAILURE,
+        Diagnostic(
+            ERROR,
+            f"the selection {named} conflicts with the selection {previous} "
+            f"because {conflict}",
+            INVALID_USAGE,
+            reference=found.original,
+            resolved=effective,
+            source=location(where.file, where.line),
+            location=where,
+            chain=found.chain or None,
+            remedy="make overlapping selections agree in this bundle",
+            related=(
+                RelatedLocation(
+                    at.file,
+                    at.line,
+                    at.column,
+                    f"overlapping selection {previous}",
                 ),
             ),
         ),
-        selected.target.reference,
     )
 
 
@@ -6001,6 +6120,7 @@ def compose(
     bundle_file: Callable[[Reference], str],
     run_files: frozenset[str],
     charged_targets: set[tuple[str, str | None]],
+    charged_links: set[int],
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
     folder: BundleFolder = WORKING_FOLDER,
@@ -6037,7 +6157,8 @@ def compose(
     the ones the bundle text is assembled from, with their provenance,
     and `published_deferrals` reads the deferrals they publish.
     """
-    chains = reaching(contributing(found))
+    contributing_sources = contributing(found)
+    chains = reaching(contributing_sources)
     selected, placers = placement(
         read, parsed, found, entries, declarations, substitution
     )
@@ -6101,8 +6222,10 @@ def compose(
         headed,
         read,
         parsed,
+        defined,
         captured,
         selected,
+        contributing_sources,
         chains,
         declarations,
         substitution,
@@ -6110,6 +6233,7 @@ def compose(
         limits,
         run_files,
         charged_targets,
+        charged_links,
     )
     try:
         check_data_overlaps(data)
@@ -6201,6 +6325,7 @@ def compose(
             within=within,
             folder=folder,
             inline_data={placing: one.key for placing, one in inline.items()},
+            reusable_data={one.key for one in data if not one.placing},
         )
     except Unsafe as boundary:
         reached = chains.get(boundary.path or "", ())
@@ -6761,6 +6886,7 @@ def bundle_inputs(
     *,
     entry_owned: bool,
     charged_targets: set[tuple[str, str | None]],
+    charged_links: set[int],
 ) -> tuple[
     dict[str, Source],
     dict[str, SourceTokens],
@@ -6785,6 +6911,7 @@ def bundle_inputs(
             entry_owned=entry_owned,
             reads=reads,
             charged_targets=charged_targets,
+            charged_links=charged_links,
         )
     except Crossed as crossed:
         raise crossing(crossed) from crossed
@@ -6828,6 +6955,7 @@ def bundle_one(
     declared_entries(requested, Declarations(partial(reads.probe, root, limits)))
     declarations = Declarations(partial(reads.discover, root, limits))
     charged_targets: set[tuple[str, str | None]] = set()
+    charged_links: set[int] = set()
     read, parsed, defined, captured, found, _, substitution, models, choices = (
         bundle_inputs(
             root,
@@ -6841,6 +6969,7 @@ def bundle_one(
             reads,
             entry_owned=entry is None,
             charged_targets=charged_targets,
+            charged_links=charged_links,
         )
     )
     requested = found[: len(requested)]
@@ -6887,6 +7016,7 @@ def bundle_one(
         dispatched_relative,
         run_files,
         charged_targets,
+        charged_links,
         declarations,
         governed(substitution, pairs, copied),
         folder,

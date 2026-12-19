@@ -1391,17 +1391,29 @@ def contributions(
     reached: Mapping[str, tuple[Record, Emitted]],
     composing: Contributing,
     inline_data: Mapping[Chain, tuple[str, str]] | None = None,
+    reusable_data: Mapping[tuple[str, str], str | None] | None = None,
 ) -> None:
-    """Hold each composing link's destination to a contribution heading.
+    """Hold each composing link and reusable data selection to its destination.
 
-    A contribution heading answers to no source target, so what a
-    composing link's destination is held to is the kind of heading it
-    reaches. An inline data heading must immediately precede its own
-    literal. Index those adjacencies once per record, by heading identity.
+    A composing link must reach the heading kind for its contribution.
+    Each structured selection must immediately follow its destination
+    heading. Index these adjacencies once per record, by heading identity.
     """
     expected = {} if inline_data is None else inline_data
     linked: set[Chain] = set()
     bodies: dict[int, dict[int, Part]] = {}
+
+    def following(found: tuple[Record, Emitted]) -> Part | None:
+        record, heading = found
+        indexed = bodies.get(id(record))
+        if indexed is None:
+            indexed = {}
+            for part, body in pairwise(record.parts):
+                if isinstance(part, Generated):
+                    indexed.setdefault(id(part), body)
+            bodies[id(record)] = indexed
+        return indexed.get(id(heading))
+
     for outer, links in composing.items():
         for at, destination in links.items():
             placing = (*outer, at)
@@ -1418,18 +1430,7 @@ def contributions(
                     f"of {path!r} was given reaches no contribution heading",
                 )
             if target is not None:
-                record, heading = found
-                indexed = bodies.get(id(record))
-                if indexed is None:
-                    indexed = {}
-                    for part, following in pairwise(record.parts):
-                        if (
-                            isinstance(part, Generated)
-                            and part.kind == INLINE_CONTRIBUTION
-                        ):
-                            indexed.setdefault(id(part), following)
-                    bodies[id(record)] = indexed
-                body = indexed.get(id(heading))
+                body = following(found)
                 if not isinstance(body, Literal) or (body.placing, body.target) != (
                     placing,
                     target,
@@ -1444,6 +1445,15 @@ def contributions(
         raise Invalid(
             EXACTLY_ONCE, "the candidate does not link each inline data selection"
         )
+    for target, anchor in ({} if reusable_data is None else reusable_data).items():
+        found = None if anchor is None else reached.get(anchor)
+        body = None if found is None else following(found)
+        if not isinstance(body, Literal) or body.placing or body.target != target:
+            raise Invalid(
+                TARGET_INTEGRITY,
+                f"the destination {anchor!r} does not carry the reusable "
+                f"data selection {target!r}",
+            )
 
 
 def activation(
@@ -1489,6 +1499,7 @@ def validate(
     within: Mapping[Chain, Mapping[tuple[str, str | None], str]] | None = None,
     folder: BundleFolder = WORKING_FOLDER,
     inline_data: Mapping[Chain, tuple[str, str]] | None = None,
+    reusable_data: Collection[tuple[str, str]] = (),
 ) -> None:
     """Validate provenance and the completed candidate against their sources.
 
@@ -1523,18 +1534,26 @@ def validate(
     dispatch_sections(tokens, assigned, served, bundle_file, read, paired)
     contributing = {} if composing is None else composing
     owned = {} if within is None else within
-    contributions(reached, contributing, inline_data)
-    inline = [
-        part.placing
-        for _, part, _ in paired
-        if isinstance(part, Literal) and part.placing
-    ]
+    contributions(
+        reached,
+        contributing,
+        inline_data,
+        {target: targets.get(target) for target in sorted(reusable_data)},
+    )
+    literals = [part for _, part, _ in paired if isinstance(part, Literal)]
+    inline = [part.placing for part in literals if part.placing]
     if (
         len(inline) != len(set(inline))
         or set(inline) != ({} if inline_data is None else inline_data).keys()
     ):
         raise Invalid(
             EXACTLY_ONCE, "the candidate does not emit each inline data selection once"
+        )
+    reusable = [part.target for part in literals if not part.placing]
+    if len(reusable) != len(set(reusable)) or set(reusable) != set(reusable_data):
+        raise Invalid(
+            EXACTLY_ONCE,
+            "the candidate does not emit each reusable data selection once",
         )
     for record, part, span in paired:
         if isinstance(part, Ancestor):

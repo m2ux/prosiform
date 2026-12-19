@@ -76,6 +76,33 @@ def test_settings_and_data_share_one_physical_source_read(
     assert only.selection.capture is result.captured["policy.yaml"]
 
 
+@pytest.mark.parametrize("destination", ["absent.md", "policy.json#/flag"])
+def test_selected_absorbed_title_checks_references(
+    tmp_path: Path, destination: str
+) -> None:
+    (tmp_path / "entry.md").write_text(
+        "---\nprosiform: {}\n---\n# Entry\n\n[Rules](rules.md).\n"
+    )
+    (tmp_path / "rules.md").write_text(
+        "---\nprosiform:\n  default: {data: {files: [policy.json]}}\n---\n"
+        f"# Rules [Linked title]({destination})\n\n## Step\n\nFollow the rules.\n"
+    )
+    (tmp_path / "policy.json").write_text("{}")
+    with pytest.raises(cli.Failure) as refused:
+        built(tmp_path)
+    diagnostic = refused.value.diagnostic
+    assert diagnostic.code == "E_TARGET_NOT_FOUND"
+    assert diagnostic.reference == destination
+    assert diagnostic.location == Location("rules.md", 5, 1)
+
+    (tmp_path / "entry.md").write_text(
+        "---\nprosiform: {}\n---\n# Entry\n\n[Rules](rules.md#step).\n"
+    )
+    partial = built(tmp_path)
+    assert "Follow the rules." in partial.text
+    assert not partial.data
+
+
 @pytest.mark.parametrize("malformed", [False, True])
 def test_a_later_preset_supplies_the_effective_section_and_file(
     tmp_path: Path, malformed: bool
