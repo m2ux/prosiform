@@ -248,6 +248,7 @@ from prosiform.metadata import (
     Origin,
     Preset,
     Subst,
+    coalesced,
 )
 from prosiform.preamble import grouped as preamble_group
 from prosiform.preamble import selected as preamble_selection
@@ -1511,10 +1512,22 @@ def layer(
         declarations = first.declarations + (
             () if (preset.name, pair) in first.declarations else one.declarations
         )
-        above[key] = replace(
-            one if first.routing and not one.routing else first,
-            declarations=declarations,
-        )
+        selected = one if first.routing and not one.routing else first
+        substitute = selected.substitute
+        if (
+            len(declarations) > 1
+            and structured_path(key[0])
+            and structured_path(substitute.path)
+        ):
+            substitute = replace(
+                substitute,
+                substitution_origins=coalesced(
+                    origin
+                    for _, declared in declarations
+                    for origin in declared.origins
+                ),
+            )
+        above[key] = replace(selected, substitute=substitute, declarations=declarations)
     return None
 
 

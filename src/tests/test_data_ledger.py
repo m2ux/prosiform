@@ -296,3 +296,70 @@ def test_repeated_opening_titles_keep_each_caller(
     assert rendered.count("[the flag](#flag)") == 2
     assert rendered.count("\ntrue\n") == 1
     assert cli.main(["--verify", output.name], StringIO(), StringIO()) == cli.SUCCESS
+
+
+@pytest.mark.parametrize("scope", ["document", "run"])
+def test_equal_pairs_from_selected_presets_retain_both_origins(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scope: str
+) -> None:
+    pair = (
+        f"    subst: {{scope: {scope}, "
+        'pairs: [{"logical.json#/cap": "actual.json#/cap"}]}\n'
+    )
+    (tmp_path / "entry.md").write_text(
+        "---\nprosiform:\n  default: {data: {files: [logical.json, actual.json]}}\n"
+        f"  alpha:\n{pair}  beta:\n{pair}---\n"
+        "# Entry\n\n[Cap](logical.json#/cap).\n"
+    )
+    (tmp_path / "actual.json").write_text('{"cap":true}')
+
+    ledger, _, diagnostics = publish(
+        tmp_path, '[Review](entry.md "alpha,beta")', monkeypatch
+    )
+    assert not diagnostics
+    [bundle] = ledger["bundles"]
+    assert bundle["selected"] == ["alpha", "beta"]
+    [summary] = bundle["substitutions"]
+    assert summary["scope"] == scope
+    assert summary["preset"] == "alpha"
+    assert summary["also"] == [{"declared": "entry.md", "preset": "beta"}]
+    [contribution] = bundle["data"]
+    selected = contribution["substitution"]
+    assert selected["layer"] == ("document" if scope == "document" else "configuration")
+    assert [
+        (one["declared"], one["preset"], one["line"])
+        for one in selected["declarations"]
+    ] == [
+        ("entry.md", "alpha", 5),
+        ("entry.md", "beta", 7),
+    ]
+
+
+def test_copies_distinguish_one_serving_origin_from_two(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "entry.md").write_text(
+        PLAIN + "# Entry\n\n"
+        '[↳ Alpha](writer.md#work "alpha") and [↳ Both](writer.md#work "alpha,beta").\n'
+    )
+    pair = '    subst: {pairs: [{"logical.json#/cap": "actual.json#/cap"}]}\n'
+    (tmp_path / "writer.md").write_text(
+        "---\nprosiform:\n  default: {data: {files: [logical.json, actual.json]}}\n"
+        f"  alpha:\n{pair}  beta:\n{pair}---\n"
+        "# Writer\n\n## Work\n\n[Cap](logical.json#/cap).\n"
+    )
+    (tmp_path / "actual.json").write_text('{"cap":true}')
+
+    ledger, _, diagnostics = publish(tmp_path, "entry.md", monkeypatch)
+    assert not diagnostics
+    [bundle] = ledger["bundles"]
+    by_caller = {
+        row["placement"]["callers"][0]["position"]: [
+            origin["preset"] for origin in row["substitution"]["declarations"]
+        ]
+        for row in bundle["data"]
+    }
+    assert by_caller == {0: ["alpha"], 1: ["alpha", "beta"]}
+    [summary] = bundle["substitutions"]
+    assert summary["preset"] == "alpha"
+    assert summary["also"] == [{"declared": "writer.md", "preset": "beta"}]
