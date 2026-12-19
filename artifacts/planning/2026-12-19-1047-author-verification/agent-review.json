@@ -1,0 +1,14 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/1047",
+    "head": "4bd5f371f5a6cf973c8211a8b6f2e2ef446669c2",
+    "base": "54965d2cd4f915e2e15d9b2974550e31e27f3fc0",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1047-author-verification/agent-review.json",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-19T13:46:51Z",
+    "scope": "Reviewed all 21 changed paths, including the runnable example, pointer refusal and classification guidance, ledger guidance and installed-command tests. GitNexus independently measured the exact head and the test calls. Replayed the author commands from a clean copy and compared the tested W01 tree with the E04 merge tree.",
+    "criteria": "AC1 and AC2 are supported by the installed author example, documented failure and selected-origin controls, and the reference audit. AC3 and AC4 are supported by the exact installed candidate replay against the two pinned workflow sources, including check and publication negatives with retained output. AC5 is supported by the prior and current corpus comparison.",
+    "validation": "The exact candidate passed GitHub Checks for PR #1047 and the installed-binary repository gate with 2,712 product tests, 1,758 harness tests and 1,054 current corpus fixtures. The previous unmodified corpus passed 999 of 1,004, with five explained differences. The negative controls returned the exact authored reference with the containing block location in both modes. The pinned trial reader accepted genuine schema 1 and refused altered source or bundle bytes and genuine schema 2.",
+    "findings": []
+  }
+]

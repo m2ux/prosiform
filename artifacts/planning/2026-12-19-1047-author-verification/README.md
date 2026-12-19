@@ -9,6 +9,7 @@ The executable review policy and independent candidate replay show how selected 
 | Artifact | What it holds |
 | --- | --- |
 | [Architecture overview](architecture-overview.md) | The example structure, verification sequence and reading order |
+| [Agent review](agent-review.json) | Exact integration revision, criteria and validation results |
 
 ## Links
 
