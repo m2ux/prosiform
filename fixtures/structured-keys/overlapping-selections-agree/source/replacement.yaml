@@ -1,0 +1,4 @@
+limit:
+  criteria: [true, null, final]
+  amount: 9007199254740993.5
+exception: null

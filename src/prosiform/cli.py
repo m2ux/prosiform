@@ -145,6 +145,8 @@ from prosiform.composition import (
     owned,
 )
 from prosiform.data_links import Contribution as DataContribution
+from prosiform.data_links import Overlap as DataOverlap
+from prosiform.data_links import check_overlaps as check_data_overlaps
 from prosiform.data_links import reusable as data_groups
 from prosiform.data_selection import NonData
 from prosiform.data_selection import Selections as DataSelections
@@ -5908,6 +5910,45 @@ def settled_links(
     return tuple(contributions)
 
 
+def data_overlap(conflict: DataOverlap) -> Failure:
+    """Locate the two authored sites of a structured selection conflict."""
+    other, selected = conflict.other, conflict.selected
+    requested = identity(selected.requested.reference)
+    effective = identity(selected.target.reference)
+    enclosing = identity(other.requested.reference)
+    supplied = identity(other.target.reference)
+    named = (
+        repr(requested)
+        if requested == effective
+        else f"{requested!r} via {effective!r}"
+    )
+    previous = (
+        repr(enclosing) if enclosing == supplied else f"{enclosing!r} via {supplied!r}"
+    )
+    at = other.location
+    return located_reference(
+        Failure(
+            USAGE_FAILURE,
+            Diagnostic(
+                ERROR,
+                f"the selection {named} conflicts with the selection {previous} "
+                f"because {conflict}",
+                INVALID_USAGE,
+                remedy="make overlapping selections agree in this bundle",
+                related=(
+                    RelatedLocation(
+                        at.file,
+                        at.line,
+                        at.column,
+                        f"overlapping selection {previous}",
+                    ),
+                ),
+            ),
+        ),
+        selected.target.reference,
+    )
+
+
 def protected_headings(
     groups: Sequence[Group],
     read: Mapping[str, Source],
@@ -6068,6 +6109,10 @@ def compose(
         limits,
         run_files,
     )
+    try:
+        check_data_overlaps(data)
+    except DataOverlap as conflict:
+        raise data_overlap(conflict) from conflict
     inline = {one.placing: one for one in data if one.placing}
     for placing, contribution in inline.items():
         if placing not in contributed:
