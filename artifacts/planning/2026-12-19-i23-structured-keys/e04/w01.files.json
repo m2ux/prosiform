@@ -14,10 +14,10 @@
   "main:docs/writing/presets.md",
   "main:docs/writing/frontmatter.md",
   "main:docs/writing/sources.md",
-  "main:docs/writing/operators.md",
   "main:docs/running/ledger.md",
   "main:docs/running/diagnostics.md",
   "main:docs/internals/selection.md",
   "main:docs/internals/validation.md",
-  "main:invocation.md"
+  "main:invocation.md",
+  "main:docs/writing/diagram-links.md"
 ]

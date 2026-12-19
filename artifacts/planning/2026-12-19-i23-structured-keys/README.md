@@ -4,7 +4,7 @@
 
 ## Executive Summary
 
-Select a typed value or subtree from a local YAML or JSON file using a relative Markdown link. Presets control access and substitution. Readers can trace the result to the original file and key.
+Select a typed value or subtree from a local YAML or JSON file using a relative Markdown link. Presets control access and substitution. Check mode and normal builds reject unresolved local compilation targets by default. Readers can trace the result to the original file and key.
 
 Integrate on `i23/main` and merge together after verification. Work Package migration waits for evidence from the delivered build. P10 remains open during delivery.
 
@@ -28,7 +28,7 @@ Integrate on `i23/main` and merge together after verification. Work Package migr
 | [e01/w02.md](e01/w02.md) | Resolve imported eligibility and explain origins |
 | [e01/w02.files.json](e01/w02.files.json) | Exact files for E01 W02 |
 | [e02.md](e02.md) | [I23:E02] Data Composition: Reusable Values, Local Placement and Substitution |
-| [e02/w01.md](e02/w01.md) | Compile required and ordinary key links |
+| [e02/w01.md](e02/w01.md) | Resolve local references after substitution |
 | [e02/w01.files.json](e02/w01.files.json) | Exact files for E02 W01 |
 | [e02/w02.md](e02/w02.md) | Place literal copies across bundle scopes |
 | [e02/w02.files.json](e02/w02.files.json) | Exact files for E02 W02 |

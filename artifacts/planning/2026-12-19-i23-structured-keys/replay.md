@@ -22,19 +22,20 @@ prosiform:
 ---
 # Routing audit
 
-[!↳ Expected exits](workflow.yaml#/graph/assumptions-review)
-[! Permitted types](workflow.schema.json#/definitions/workflow/properties/variables/items/properties/type/enum)
+[↳ Expected exits](workflow.yaml#/graph/assumptions-review)
+[Permitted types](workflow.schema.json#/definitions/workflow/properties/variables/items/properties/type/enum)
 [Types again](workflow.schema.json#/definitions/workflow/properties/variables/items/properties/type/enum)
 ```
 
 ## Expected observations
 
 1. In a clean environment record the candidate commit, installed executable path, package digest and `pf -v`. Invoke that executable as `pf --ledger -o out entry.md`. Check exit zero and no portability or unused-pair warning. Run `pf -c --ledger entry.md` and check the same selection identities.
-2. Parse the emitted literal data independently. The mapping contains only the five entries below. Its approval list retains its order. Compare `!↳` with `↳` on the same exits in a separate run. Both must place the same mapping. The published label reads `Permitted types` with the operator stripped. Both type links resolve to one list equal to `["string","number","boolean","array","object"]`. Exclude neighbouring routes, schema constraints and descriptions.
+2. Parse the emitted literal data independently. The mapping contains only the five entries below. Its approval list retains its order. Both type links resolve to one list equal to `["string","number","boolean","array","object"]`. Exclude neighbouring routes, schema constraints and descriptions.
 3. Compare the ledger to the exact source paths, digests and requested pointers. Run `pf --verify out/entry.bundles`. Edit an unrelated key in the staged schema. Verification must detect that file change. Restore its exact bytes and repeat.
-4. Remove the required enum from a disposable copy. Expect a diagnostic at the referring link and no partial publication. Repeat with a misspelled required filename. Confirm the prior successful directory remains byte-identical. Restore both files.
+4. Remove the enum in a disposable copy. Repeat with a mistyped filename and an out-of-scope data source. In each case check both `pf -c` and a normal build. Require a located failure and byte-identical prior output. Restore the files. Repeat for an ordinary local Markdown link to an absent file and for a missing section in a declaring document. Verify success when a preset replaces an absent placeholder with a valid target. Fail when the replacement is missing.
+   Check a separate control containing an existing non-declaring Markdown file, image, bare data link and remote URL. All remain as authored without fetching remote data.
 5. Run the [policy specimen](design.md#scope-and-substitution) with deliberately distinct policy, trial and exception values. Inspect the selected sources, positions, substitutions and warning set. The cap comes from the exact override. Other selected keys keep their pointers in the swapped file. The bare link remains a resource, so the mixed example can legitimately warn about resource portability.
-6. Run `make check` with `PROSIFORM_BUILD` pointing to this executable. In a separate worktree of the previous contract tag run `make corpus` against the same executable. Record the tag and every difference. A baseline executable or a generated Markdown adapter invalidates this evidence.
+6. Run `make check` with `PROSIFORM_BUILD` pointing to this executable. In a separate worktree of the previous contract tag run `make corpus` against the same executable. Record the tag and every difference, including the [three baseline cases](evidence.md#missing-markdown-targets-in-the-baseline). Confirm the release impact under the versioning policy. A baseline executable or a generated Markdown adapter invalidates this evidence.
 
 ```json
 {
