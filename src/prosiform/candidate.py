@@ -67,6 +67,7 @@ from prosiform.provenance import (
     Emitted,
     Generated,
     Instruction,
+    Literal,
     Located,
     Part,
     Range,
@@ -366,6 +367,15 @@ def intended(
     """
     if one.kind == IMAGE:
         return one
+    data = declarations.data.get((path, one.destination))
+    if data is not None:
+        anchor = f"{ANCHOR}{targets[data]}"
+        return Use(
+            one.kind,
+            one.text,
+            one.title,
+            anchor if one.kind == CLICK else normalizeLink(anchor),
+        )
     opening = one.text if one.kind == CLICK else opening_text(children, at)
     found = bundled(path, one.destination, opening, declarations, substitution)
     if contextual and found is not None:
@@ -1483,6 +1493,18 @@ def validate(
         if isinstance(part, Instruction):
             if part.activates is not None:
                 activation(part, span, tokens, folder)
+            continue
+        if isinstance(part, Literal):
+            if (
+                span.type != FENCE
+                or span.info != "json"
+                or span.content != part.text + "\n"
+            ):
+                raise Invalid(
+                    PRESERVATION,
+                    f"the literal selection {part.target!r} differs from its "
+                    "data record",
+                )
             continue
         if isinstance(part, Generated):
             continue

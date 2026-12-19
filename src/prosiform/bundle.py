@@ -717,6 +717,9 @@ def target(
     In a contextual preamble, links other than same-agent bundle links
     address already carried headings where one is assigned.
     """
+    data = declarations.data.get((path, destination))
+    if data is not None:
+        return f"{anchor}{assigned[data]}"
     if contextual and not followed(opening):
         reference = inside(path, destination, substitution.unrecorded().writing(path))
         given = (
