@@ -17,5 +17,9 @@
   "main:fixtures/structured-keys/a-substitution-records-both-paths/source/trial.yaml",
   "main:fixtures/structured-keys/a-substitution-records-both-paths/expected/entry.bundle.md",
   "main:fixtures/structured-keys/one-line-has-two-key-identities/expected/ledger.yaml",
-  "main:fixtures/structured-keys/a-substitution-records-both-paths/expected/ledger.yaml"
+  "main:fixtures/structured-keys/a-substitution-records-both-paths/expected/ledger.yaml",
+  "main:src/tests/test_ledger_verify.py",
+  "main:fixtures/ledger/a-ledger-this-build-cannot-read-is-refused/manifest.toml",
+  "main:fixtures/ledger/a-ledger-this-build-cannot-read-is-refused/source/bundles/entry-recorded.bundles/ledger.yaml",
+  "main:fixtures/ledger/a-ledger-this-build-cannot-read-is-refused/source/bundles/entry-recorded.bundles/ledger.yaml.sha256"
 ]
