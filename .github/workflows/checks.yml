@@ -31,6 +31,8 @@ on:
 
 permissions:
   contents: read
+  issues: read
+  pull-requests: read
 
 jobs:
   check:
@@ -103,12 +105,8 @@ jobs:
         if: steps.scope.outputs.checked == 'true'
         run: make check
         env:
-          # The link check reads four issues and a user-level project board
-          # through the GitHub API, because a private repository answers an
-          # unauthenticated request with 404. A user-owned project sits
-          # outside the repository scope the built-in token is confined to,
-          # so the job supplies a token carrying read:project.
-          GH_TOKEN: ${{ secrets.PROJECT_READ_TOKEN }}
+          # The link check reads public tracker references through the API.
+          GH_TOKEN: ${{ github.token }}
           # The corpus and the documented invocation are both held against a
           # build named here and nowhere else, so the fixtures and the
           # documentation bind an implementation rather than importing one.
