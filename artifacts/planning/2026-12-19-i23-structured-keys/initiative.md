@@ -40,7 +40,7 @@ Authors who need one field from a structured file must maintain a second copy or
 
 - [ ] **AC1.** The reader receives precisely the selected subtree in the source-to-bundle comparison.
 - [ ] **AC2.** Every emitted selection preserves its typed value as literal data in the independent round-trip checks.
-- [ ] **AC3.** A selected preset can supply an absent file, section or key while preserving unrelated contributions in the substitution matrix.
+- [ ] **AC3.** Only intended contributions change in the placement and substitution matrix, including when a selected preset supplies an absent file, section or key.
 - [ ] **AC4.** Each contribution is traceable to its original inputs in the ledger verification replay.
 - [ ] **AC5.** Both check mode and normal builds report a located error and exit nonzero for an unresolved local compilation target after substitution.
 

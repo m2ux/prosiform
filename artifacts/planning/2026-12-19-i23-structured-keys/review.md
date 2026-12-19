@@ -12,9 +12,9 @@
 | --- | --- | --- |
 | Opt in local files and isolate one mapping path | AC1, AC5 | E00 AC3–AC5, E01 AC1–AC5, E02 AC1–AC3 |
 | Interpret JSON pointers and read schemas as data | AC1, AC2 | E00 AC1–AC3, E02 AC1, E04 AC1 and AC3 |
-| Share, place and replace values, including absent placeholders | AC3 | E02 AC1 and AC4–AC11, E03 AC1 and AC3, E04 AC1 |
-| Preserve literal types or refuse | AC2, AC5 | E00 AC1–AC2, E02 AC5 and AC8, E04 AC3–AC4 |
-| Trace and verify contributors | AC4 | E02 AC9, E03 AC1–AC5, E04 AC1 and AC3 |
+| Share, place and replace values, including absent placeholders | AC3 | E02 AC1 and AC4–AC11, E03 AC1 and AC3, E04 AC1 and AC4 |
+| Preserve literal types or refuse | AC2 | E00 AC1–AC2, E02 AC5 and AC10–AC11, E04 AC3 |
+| Trace and verify contributors | AC4 | E00 AC4, E02 AC9, E03 AC1–AC5, E04 AC1 and AC3 |
 | Reject unresolved local Markdown and structured targets after substitution | AC5 | E00 AC2 and AC5, E02 AC2 and AC7–AC8, E03 AC6, E04 AC4 |
 | Protect existing resources and preset imports | AC1, AC3, AC5 | E01 AC3–AC5, E02 AC3 and AC7, E04 AC2 and AC5 |
 
@@ -64,3 +64,8 @@ The review uses the [published plan at the start of the cycle](https://github.co
 - **High · Imported access.** [design.md:723](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/design.md#L723) charges each “imported field origin” and “provenance link”. E01 now accounts for both, supplies actual decoy paths and checks that merging an implicit document scope with run scope cannot silently widen access.
 - **Medium · Inactive example.** Initial replay.md:37 asks to “Run the policy specimen” without selecting the named preset. The [invocation rule](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/running/bundles.md#L75) says “Those names qualify the bundle’s file name”. The replay specifies the title, data, expected values and folder. The cross-layer fixture names the trial-qualified entry.
 - **Medium · Handoff timing.** Initial replay.md:52 says “Confirm checks on that revision” without assigning post-merge ownership. E04 owns candidate results. The I23 owner confirms the merged build before the migration prerequisite can close. The prior-corpus comparison also includes the unsupported-version control.
+
+### Pass 5 • Acceptance coverage
+
+- **Medium · Goal trace.** [Review at pass 4, line 16](https://github.com/m2ux/prosiform/blob/5469d0e118dda97cb6f2d5947faaace4c0d31cab/artifacts/planning/2026-12-19-i23-structured-keys/review.md#L16) attributed “Preserve literal types or refuse” to E02 AC8, which covers substitution eligibility. The trace now cites the reader, literal rendering, typed overlaps and independent replay. I23 retains placement coverage and E02 explicitly covers replacement eligibility in dispatched children.
+- **Checks.** The plan indexes 35 files and 12 inventories. Both source hashes and the independent routing and enumeration values match the pinned workflow-server revisions. The Markdown preset control passed on the baseline. The planned structured fixtures and candidate replay still require implementation.
