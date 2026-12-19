@@ -1,0 +1,18 @@
+description = "A check-only run refuses a missing local Markdown file at the referring site."
+
+clauses = ["Link classification and resource handling — A target that resolves to nothing"]
+
+[invocation]
+cwd = "source"
+arguments = ["-c","entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_TARGET_NOT_FOUND"
+reference = "missing.markdown"
+resolved = "missing.markdown"
+chain = ["entry.md","missing.markdown"]
+location = {file = "entry.md", line = 7, column = 1}

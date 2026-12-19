@@ -1,0 +1,15 @@
+description = "A silent Markdown document with an unresolved fragment, a remote link, a bare file resource and an image all retain their authored destinations."
+
+clauses = ["Link classification and resource handling — A link naming a document that declares nothing","Link classification and resource handling — Everything else","Link classification and resource handling — Resources"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md"]
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_RESOURCE_PORTABILITY"

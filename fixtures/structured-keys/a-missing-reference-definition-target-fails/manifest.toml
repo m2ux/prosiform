@@ -1,0 +1,18 @@
+description = "A selected use of a reference definition fails at the referring site when its local Markdown target is missing."
+
+clauses = ["Link classification and resource handling — A target that resolves to nothing","Source-local reference interpretation — step 3"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_TARGET_NOT_FOUND"
+reference = "missing.md"
+resolved = "missing.md"
+chain = ["entry.md","missing.md"]
+location = {file = "entry.md", line = 7, column = 1}

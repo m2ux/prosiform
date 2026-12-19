@@ -82,7 +82,7 @@ A document joining a merged group through fragment selections alone, with no lin
 - The parent folder's name heads one preamble group at H2 for all such documents in that folder. Each filename without its Markdown suffix heads an H3 subsection carrying that document's preamble once, however many sections are selected. Both take title case.
 - Preamble groups follow the bundle's other groups, in the order their folders first contribute. Documents within each follow the source [**placement order**](../glossary.md#selection-and-arrangement). A document at the working-directory root takes none, nor does a titled entry fragment already standing in its own group.
 - The subsection absorbs a title whose [**slug**](../glossary.md#addressing) agrees with the filename stem; any other title stays beneath it.
-- A preamble's links resolve from their source document to targets the bundle carries, and an absent target keeps its readable source link. They create no [**dependency**](../glossary.md#references) and open no composition or dispatch.
+- A preamble's links resolve from their source document under [References](references.md). They can point at a target the bundle carries and open no composition or dispatch.
 - The [**structural ancestors**](../glossary.md#selection-and-arrangement) that place selected sections stay in the declared merged group and are no content for a member subsection. An unselected absorbed title creates no empty member subsection, and selected sections keep their declared grouping and variants.
 
 ### Member names

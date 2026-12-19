@@ -1,0 +1,12 @@
+description = "A selected YAML subtree is published as fenced JSON with its exact types and values."
+
+clauses = ["Link classification and resource handling — Structured data pointers"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md"]
+diagnostics = []

@@ -1,0 +1,20 @@
+description = "Duplicate keys in a structured source are refused when a link selects data from it."
+
+clauses = ["Link classification and resource handling — Structured data pointers"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+reference = "policy.yaml#/review/cap"
+resolved = "policy.yaml#/review/cap"
+chain = ["entry.md","policy.yaml#/review/cap"]
+location = {file = "policy.yaml", line = 3, column = 3}
+source = "entry.md:8"
+message_contains = ["duplicate YAML key","'cap'"]

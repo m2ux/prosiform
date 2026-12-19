@@ -1,4 +1,4 @@
-description = "A definition whose destination and title the author spelled across two lines is published inline carrying both as authored where its destination names no document, takes the bundle destination where its destination names a declaring document, and is not emitted either way."
+description = "A definition spelled across two lines publishes its multiline title inline, with its authored destination for an existing silent document or its bundle destination for a declaring document. The definition itself is omitted."
 
 clauses = [
   "Source-local reference interpretation — step 1",

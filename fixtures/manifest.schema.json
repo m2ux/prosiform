@@ -244,7 +244,7 @@
           "minLength": 1
         },
         "resolved": {
-          "description": "The identity the reference resolved to: the canonical source path of the document it names.",
+          "description": "The effective source identity the reference resolved to, including a heading or selected value when the diagnostic names one.",
           "type": "string",
           "minLength": 1
         },
