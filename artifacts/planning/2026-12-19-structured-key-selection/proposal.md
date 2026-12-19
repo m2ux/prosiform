@@ -15,7 +15,7 @@ A reader that needs one value from a structured source depends on a separately m
 - **Preset names serve a different purpose.**
   [YAML imports](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/writing/presets.md#L182-L192) select named compiler settings. They cannot select an arbitrary nested field as content.
 
-Five decisions remain open for initiative planning. The review recommends the following boundaries.
+The review identified five risks. [I23](https://github.com/m2ux/prosiform/issues/1025) records how delivery addresses them.
 
 - **Substitution targets.**
   A preset can redirect a data link to Markdown and bring further instructions into a dispatched child. Allow structured selections to redirect only to other explicitly declared data selections.
@@ -24,9 +24,9 @@ Five decisions remain open for initiative planning. The review recommends the fo
 - **Declaration scope.**
   A source declared in one preset may be needed in a composed section, a brief or a dispatched child. Default to the declaring document and require explicit run scope on the entry preset to share sources across the run.
 - **Required selections.**
-  A misspelled filename can leave a required value out of a successful build. Let authors mark a selection as required independently of the filename. Fail the build if the selection is ineligible or its effective target cannot be resolved.
+  A misspelled filename can leave a required value out of a successful build. Use `!` at the start of a label to require a target independently of the filename. It can prefix any valid operator sequence, including `!↳` for inline placement. Fail the build if the selection is ineligible or its effective target cannot be resolved.
 - **Whole-file substitution.**
-  A file-wide rule can redirect both a resource link and a key selection. Decide whether these rules apply to structured selections. Preserve ordinary resource links and ensure substitution warnings agree with the ledger.
+  A file-wide rule can redirect both a resource link and a key selection. Support file swaps that preserve a selection’s pointer. An exact key override takes precedence. Preserve ordinary resource links and ensure substitution warnings agree with the ledger.
 
 ## Goal
 
@@ -54,4 +54,5 @@ Five decisions remain open for initiative planning. The review recommends the fo
 - **R5.** [RFC 6901 §6](https://www.rfc-editor.org/rfc/rfc6901.html#section-6) — JSON Pointer in URI fragments and the limit for plain `application/json`.
 - **R6.** [RFC 9512 §1.2](https://www.rfc-editor.org/rfc/rfc9512.html#section-1.2) — Pointer fragments in single-document `application/yaml` streams along JSON-compatible paths.
 - **R7.** [JSON Schema Core 2020-12 §5](https://json-schema.org/draft/2020-12/json-schema-core#section-5) — JSON Pointer fragments and named anchors for `application/schema+json`.
-- **R8.** [Open decisions for initiative planning](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-structured-key-selection/feasibility.md#open-decisions-for-initiative-planning) — Compiler observations, examples and proposed checks for all five decisions.
+- **R8.** [Review evidence for the five decisions](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-structured-key-selection/feasibility.md#open-decisions-for-initiative-planning) — Compiler observations, examples and proposed checks for all five decisions.
+- **R9.** [Delivery plan](https://github.com/m2ux/prosiform/issues/1025) and [required operator examples](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-i23-structured-keys/design.md#required-references) — Approved scope, order and syntax.

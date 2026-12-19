@@ -46,7 +46,7 @@ For this feature, a file suffix helps choose a parser. It cannot establish media
 
 ## Source selection
 
-Keep [resource links](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/design.md#L701-L707) intact outside the feature. The proposed opt-in is an explicit declaration of eligible local files in the active Prosiform preset. Its precise spelling remains a design decision. Use a declaration that a compiler lacking the feature rejects. This prevents a required value silently passing through as a link.
+Keep [resource links](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/design.md#L701-L707) intact outside the feature. The proposed opt-in is an explicit declaration of eligible local files in the active Prosiform preset. The [author surface](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-i23-structured-keys/design.md#author-surface) shows the planned declaration and links. Use a declaration that a compiler lacking the feature rejects. This prevents a required value silently passing through as a link.
 
 1. For a declared data source, use a relative path and a fragment beginning with `#/`. Keep ordinary links with no data selector as resources. Require explicit eligibility for any replacement file as well.
 2. Resolve the file path using the [existing local source rules](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/design.md#L667-L678). Decode the URI fragment once, then apply [JSON Pointer escaping](https://www.rfc-editor.org/rfc/rfc6901.html#section-3). Match mapping keys exactly, including case, dots and whitespace. An embedded slash is `~1` and a tilde is `~0`. A list selected by its key travels intact and in order.
@@ -55,7 +55,7 @@ Keep [resource links](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa69
 
 ## Open decisions for initiative planning
 
-These recommendations remain open. The experiments used pf 0.47.0 and its existing link and Markdown substitution behavior. Native structured selection was unavailable.
+The [I23 selection contract](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-i23-structured-keys/design.md) resolves the following review questions. The observations below explain the choices. The experiments used pf 0.47.0 and its existing link and Markdown substitution behavior. Native structured selection was unavailable.
 
 ### Substitution targets
 

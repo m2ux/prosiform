@@ -1,0 +1,21 @@
+[
+  "main:src/prosiform/ledger.py",
+  "main:src/prosiform/provenance.py",
+  "main:src/prosiform/cli.py",
+  "main:src/tests/test_ledger.py",
+  "main:src/tests/test_data_ledger.py",
+  "main:fixtures/ledger.schema.json",
+  "main:checks/manifests.py",
+  "main:checks/tests/test_manifest_schema.py",
+  "main:docs/design.md",
+  "main:fixtures/structured-keys/one-line-has-two-key-identities/manifest.toml",
+  "main:fixtures/structured-keys/one-line-has-two-key-identities/source/entry.md",
+  "main:fixtures/structured-keys/one-line-has-two-key-identities/source/policy.json",
+  "main:fixtures/structured-keys/one-line-has-two-key-identities/expected/entry.bundle.md",
+  "main:fixtures/structured-keys/a-substitution-records-both-paths/manifest.toml",
+  "main:fixtures/structured-keys/a-substitution-records-both-paths/source/entry.md",
+  "main:fixtures/structured-keys/a-substitution-records-both-paths/source/trial.yaml",
+  "main:fixtures/structured-keys/a-substitution-records-both-paths/expected/entry.bundle.md",
+  "main:fixtures/structured-keys/one-line-has-two-key-identities/expected/ledger.yaml",
+  "main:fixtures/structured-keys/a-substitution-records-both-paths/expected/ledger.yaml"
+]

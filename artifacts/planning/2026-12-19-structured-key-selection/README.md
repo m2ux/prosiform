@@ -22,3 +22,4 @@ The Work Package graph and workflow schema provide two concrete uses. A temporar
 | Compiler baseline | [Prosiform 0.47.0](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/src/pyproject.toml#L6-L14) |
 | Source selection | [Section contract](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/design.md#L25-L31) |
 | Tracker | [P10 — Structured Keys](https://github.com/m2ux/prosiform/issues/1024) |
+| Implementation plan | [I23 — Structured Keys](https://github.com/m2ux/prosiform/issues/1025) |

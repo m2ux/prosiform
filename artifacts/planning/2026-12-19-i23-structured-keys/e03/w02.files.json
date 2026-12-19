@@ -1,0 +1,8 @@
+[
+  "main:src/prosiform/cli.py",
+  "main:src/prosiform/ledger.py",
+  "main:src/tests/test_ledger_verify.py",
+  "main:src/tests/test_ledger_publication.py",
+  "main:src/tests/test_data_verification.py",
+  "main:docs/design.md"
+]

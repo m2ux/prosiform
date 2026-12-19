@@ -1,0 +1,23 @@
+[
+  "main:example/structured-keys/README.md",
+  "main:example/structured-keys/entry.md",
+  "main:example/structured-keys/policy.json",
+  "main:example/structured-keys/trial.json",
+  "main:example/structured-keys/exceptions.yaml",
+  "main:src/tests/test_example_structured_keys.py",
+  "main:README.md",
+  "main:docs/README.md",
+  "main:docs/glossary.md",
+  "main:docs/writing/references.md",
+  "main:docs/writing/composition.md",
+  "main:docs/writing/substitution.md",
+  "main:docs/writing/presets.md",
+  "main:docs/writing/frontmatter.md",
+  "main:docs/writing/sources.md",
+  "main:docs/writing/operators.md",
+  "main:docs/running/ledger.md",
+  "main:docs/running/diagnostics.md",
+  "main:docs/internals/selection.md",
+  "main:docs/internals/validation.md",
+  "main:invocation.md"
+]

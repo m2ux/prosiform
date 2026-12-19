@@ -1,0 +1,51 @@
+# Native selection acceptance
+
+Run after the candidate compiler and documentation are integrated. These are expected results. The [baseline probes](evidence.md) ran on 0.47.0 and supply no passing native evidence.
+
+## Inputs
+
+Stage the two files from the pinned revisions in [the source baseline](evidence.md). Verify raw bytes before running. Keep the oracle separate from the test entry.
+
+| Local name | SHA-256 |
+| --- | --- |
+| `workflow.yaml` | `c73e679d349e8cdfebead777bb68a6109fb86548b78bf3f6b92375cc2d53559f` |
+| `workflow.schema.json` | `277064be1dbb34decbb3da8c3c390dd2d60a4d4516ce3bf696c2773a0f324244` |
+
+Save this as `entry.md` beside the files.
+
+```markdown
+---
+prosiform:
+  default:
+    data:
+      files: [workflow.yaml, workflow.schema.json]
+---
+# Routing audit
+
+[!↳ Expected exits](workflow.yaml#/graph/assumptions-review)
+[! Permitted types](workflow.schema.json#/definitions/workflow/properties/variables/items/properties/type/enum)
+[Types again](workflow.schema.json#/definitions/workflow/properties/variables/items/properties/type/enum)
+```
+
+## Expected observations
+
+1. In a clean environment record the candidate commit, installed executable path, package digest and `pf -v`. Invoke that executable as `pf --ledger -o out entry.md`. Check exit zero and no portability or unused-pair warning. Run `pf -c --ledger entry.md` and check the same selection identities.
+2. Parse the emitted literal data independently. The mapping contains only the five entries below. Its approval list retains its order. Compare `!↳` with `↳` on the same exits in a separate run. Both must place the same mapping. The published label reads `Permitted types` with the operator stripped. Both type links resolve to one list equal to `["string","number","boolean","array","object"]`. Exclude neighbouring routes, schema constraints and descriptions.
+3. Compare the ledger to the exact source paths, digests and requested pointers. Run `pf --verify out/entry.bundles`. Edit an unrelated key in the staged schema. Verification must detect that file change. Restore its exact bytes and repeat.
+4. Remove the required enum from a disposable copy. Expect a diagnostic at the referring link and no partial publication. Repeat with a misspelled required filename. Confirm the prior successful directory remains byte-identical. Restore both files.
+5. Run the [policy specimen](design.md#scope-and-substitution) with deliberately distinct policy, trial and exception values. Inspect the selected sources, positions, substitutions and warning set. The cap comes from the exact override. Other selected keys keep their pointers in the swapped file. The bare link remains a resource, so the mixed example can legitimately warn about resource portability.
+6. Run `make check` with `PROSIFORM_BUILD` pointing to this executable. In a separate worktree of the previous contract tag run `make corpus` against the same executable. Record the tag and every difference. A baseline executable or a generated Markdown adapter invalidates this evidence.
+
+```json
+{
+  "needs-comprehension": "codebase-comprehension",
+  "needs-plan-revision": "plan-prepare",
+  "needs-further-discussion": "assumptions-review",
+  "review-mode": "lean-coding-audit",
+  "assumptions-approved": ["contract-tests", "implement"]
+}
+```
+
+## Handoff
+
+Store the commands, report links, observed results and candidate identity in the engineering acceptance record. Keep the migration blocked until the verified build is available from the merged revision. Confirm checks on that revision and repeat the probes against it if its inputs differ. Attach the evidence to the [migration decision](https://github.com/m2ux/prosiform-skills/issues/13) before resolving the compiler question. These checks concern compiler behaviour only. Neither skill's runtime evaluation is implied.

@@ -4,7 +4,7 @@ The [approved goals](https://github.com/m2ux/prosiform/blob/c2f8fd43feb127bea15c
 
 ## Observed with pf 0.47.0
 
-The [Python baseline](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/src/pyproject.toml#L6-L14) uses markdown-it-py and ruamel-yaml. Running `pf -c entry.md` with this proposed specimen produced `E_INVALID_CONVERSION_METADATA` at line 4, column 5 for the unknown data field.
+The [Python baseline](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/src/pyproject.toml#L6-L14) uses markdown-it-py and ruamel-yaml. Running `pf -c required-entry.md` with this proposed specimen produced `E_INVALID_CONVERSION_METADATA` at line 4, column 5 for the unknown data field.
 
 ```markdown
 ---
@@ -15,13 +15,13 @@ prosiform:
 ---
 # Review
 
-[Rating cap](policy.json#/review/rating_cap "pf:required")
+[! Rating cap](policy.json#/review/rating_cap)
 [Review labels](policy.json#/review/labels)
-[↳ Escalation](policy.json#/review/escalation)
+[!↳ Escalation](policy.json#/review/escalation)
 [Full policy](policy.json)
 ```
 
-With an empty default preset and the inline directive removed, the same compiler emitted `W_RESOURCE_PORTABILITY` and left all three links as written, including the required title. Earlier experiments also found a redirect into a Markdown child, divergent parent and child values, and unused warnings for pairs the ledger recorded as applied. These results establish the starting point. They provide no evidence that a build implements native key selection.
+With an empty default preset and the inline directive removed, the same compiler emitted `W_RESOURCE_PORTABILITY` and left all three links as written, including the literal `!` character. A separate baseline run preserved `!↳`, `!⇉` and `!¬↳` as literal label text. Earlier experiments also found a redirect into a Markdown child, divergent parent and child values, and unused warnings for pairs the ledger recorded as applied. These results establish the starting point. They provide no evidence that a build implements native key selection.
 
 ## Where the work lands
 
