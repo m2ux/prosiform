@@ -1,0 +1,19 @@
+description = "An invalid escape in a mapping pointer is refused at the reference."
+
+clauses = ["Link classification and resource handling — Structured data pointers"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+reference = "policy.json#/bad~2key"
+resolved = "policy.json"
+chain = ["entry.md","policy.json#/bad~2key"]
+location = {file = "entry.md", line = 8, column = 1}
+message_contains = ["invalid data pointer escape","'~2'"]

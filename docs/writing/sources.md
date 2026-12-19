@@ -21,7 +21,7 @@ One fixed rule says which files a run opens, and what a file must say to be carr
 - **Dependency.**
   A link to a declaring document is carried: a [**dependency**](../glossary.md#references).
 - **Text.**
-  Any other link, naming a document that declares nothing or does not exist, is emitted as authored. The run reads the first's frontmatter and no further byte.
+  An ordinary link naming an existing document that declares nothing is emitted as authored. The run reads its frontmatter and no further byte.
 - **Resolution.**
   A link resolves from the directory of the file that wrote it, reaching its [**target**](../glossary.md#references). A link resolves first, and the target's own declaration then decides whether it is bundled.
 - **Location.**
@@ -124,7 +124,7 @@ The design states these rules under [Explicitly linked source structure](../desi
 [a-declaring-target-is-bundled](../../fixtures/inclusion/a-declaring-target-is-bundled),
 [a-silent-target-is-text](../../fixtures/inclusion/a-silent-target-is-text),
 [a-probe-follows-no-link](../../fixtures/inclusion/a-probe-follows-no-link),
-[a-link-naming-no-document-is-text](../../fixtures/inclusion/a-link-naming-no-document-is-text),
+[a-missing-local-link-is-refused](../../fixtures/inclusion/a-missing-local-link-is-refused),
 [an-entry-naming-a-silent-document](../../fixtures/inclusion/an-entry-naming-a-silent-document),
 [a-target-above-the-writing-directory-is-bundled](../../fixtures/inclusion/a-target-above-the-writing-directory-is-bundled),
 [a-declaring-target-above-the-working-directory-is-bundled](../../fixtures/inclusion/a-declaring-target-above-the-working-directory-is-bundled),

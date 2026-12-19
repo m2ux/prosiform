@@ -89,8 +89,10 @@ The tooltip and the rest of the block keep their source text, with these excepti
 Each of these is carried as written and opens nothing:
 
 - a `click` naming a callback
-- a destination naming a document that declares nothing, or naming no document
+- an ordinary destination naming an existing Markdown document that declares nothing
 - a C4 diagram's `$link`
+
+Other destinations follow the [reference rules](references.md#what-is-refused).
 
 A Kanban ticket's link, and an `<a>` element Mermaid draws in a label, are not followed. One naming a local Markdown document is refused, and one naming a remote address is carried as written.
 

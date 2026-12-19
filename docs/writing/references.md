@@ -19,30 +19,29 @@ One procedure carries links of several kinds:
 - **Every link is a reference.**
   The run decides what each [**reference**](../glossary.md#day-one-terms) means before it bundles anything.
 - **The target answers.**
-  The document a link names, its [**target**](../glossary.md#references), decides, never the source linking it ([Sources](sources.md#the-basics)).
-- **A dependency names a declaring document.**
-  A reference is a [**dependency**](../glossary.md#references) when it carries no scheme and no authority and names a Markdown document that declares `prosiform`, or a section of one.
+  For a Markdown link, its [**target**](../glossary.md#references) supplies its own declaration ([Sources](sources.md#the-basics)).
+- **A dependency names declaring content.**
+  A reference is a [**dependency**](../glossary.md#references) when it names a local Markdown document that declares `prosiform`, a section of one, or an eligible structured value.
 - **A dependency is followed, bundled and rewritten.**
   Its link points at the [**destination**](../glossary.md#addressing) the bundle gives its target ([Destinations](../internals/destinations.md)).
-- **Everything else is text.**
-  Any other reference is carried byte for byte and never opened ([What is carried as text](#what-is-carried-as-text)).
+- **Resources are text.**
+  Links and images listed under [What is carried as text](#what-is-carried-as-text) retain their destinations as authored.
 - **A fragment selects one section.**
   A reference with no fragment selects the whole document, and one such as `rules.md#tests` selects one [**section**](../glossary.md#day-one-terms).
 - **A mark changes how the target is bundled.**
   A mark opening a link's text is an [**operator**](../glossary.md#references) ([Operators](operators.md)).
 - **A substitution is asked first.**
-  A reference that a [**substitution mapping**](../glossary.md#references) of the writing document redirects is a dependency on the substitute, whatever its authored path names ([Substitution](substitution.md)).
+  The [**substitution mapping**](../glossary.md#references) supplies the effective target. The run checks that target once the applying presets are settled ([Substitution](substitution.md)).
 
 ```mermaid
 flowchart TD
-  Ref["a reference in selected content"] --> Scheme{"carries a scheme<br/>or an authority?"}
-  Scheme -- yes --> Text["text: carried as authored, never opened"]
-  Scheme -- no --> Mapped{"a subst key of the writing<br/>document names its identity?"}
-  Mapped -- yes --> Sub["substitute: resolved from<br/>the key's document"]
-  Mapped -- no --> Declares{"names a Markdown document<br/>that declares prosiform?"}
-  Declares -- no --> Text
-  Declares -- yes --> Dep["dependency: followed,<br/>bundled, rewritten"]
-  Sub --> Dep
+  Ref["a reference in selected content"] --> Resolve["apply the selected substitution"]
+  Resolve --> Kind{"what does the effective target name?"}
+  Kind -- "remote address or resource" --> Text["carry the destination as authored"]
+  Kind -- "local Markdown or data pointer" --> Local{"what does resolution find?"}
+  Local -- "missing or invalid target" --> Error["report the referring site"]
+  Local -- "existing document without a declaration" --> Text
+  Local -- "declaring document or eligible data value" --> Dep["bundle the selected content<br/>and rewrite the link"]
 ```
 
 *Figure 1. How a Reference Is Classified.*
@@ -59,15 +58,19 @@ flowchart TD
 
 The run validates preset declarations as it reads each document. An invalid declaration, a [run-scoped preset](substitution.md#scope) selected off the entry or a conflict between the entry's run-scoped substitutions can be reported before a fragment error. The run validates the fragments of the references it is following before checking how their document-scoped presets combine.
 
+### Structured values
+
+With `workflow.schema.json` in the preset's `data.files`, `[supported types](workflow.schema.json#/properties/variable/properties/type/enum)` links to the selected list in the bundle. Another link to that same [**data pointer**](../glossary.md#references) shares the destination. See the [enum fixture](../../fixtures/structured-keys/one-enum-serves-two-links) and the [selection contract](../design.md#link-classification-and-resource-handling).
+
 ### What is carried as text
 
-These are no dependency: any image, and a link to a remote address, to a non-Markdown file, or to a document that declares nothing or does not exist.
+Images and links to remote addresses, existing Markdown documents that declare nothing, and other resources keep their authored destinations. A bare YAML or JSON file link is a resource.
 
 - No scheme is fetched or judged.
 - A document that declares nothing adds no content, no layout group and nothing to any source budget ([Sources](sources.md#the-basics)).
 - Image syntax embeds, so a document an image names is not bundled.
 
-An image or a link to a non-Markdown file is a [**resource**](../glossary.md#references). The run publishes, and warns once that a resource the bundle names may not be found where the bundle is read.
+The run warns once that a local [**resource**](../glossary.md#references) the bundle names may be unavailable where the bundle is read.
 
 A mark makes none of these a dependency ([Operators](operators.md#what-is-refused)).
 
@@ -75,10 +78,11 @@ A mark makes none of these a dependency ([Operators](operators.md#what-is-refuse
 
 | Situation | Code | What to change |
 | --- | --- | --- |
+| A selected link's effective local Markdown file is missing | `E_TARGET_NOT_FOUND` | Follow the [target rules](../design.md#link-classification-and-resource-handling) |
 | A fragment names no heading in its document | `E_TARGET_NOT_FOUND` | Spell the heading's slug, or add the heading |
 | A fragment names a heading nested in a list or a block quote | `E_NESTED_SECTION_TARGET` | Name the document-level section holding it |
 | A fragment names a slug two headings share | `E_AMBIGUOUS_SOURCE_HEADING` | Retitle one |
-| A bundle names an image or a non-Markdown file | `W_RESOURCE_PORTABILITY` | A warning; nothing, where the reader can reach the resource |
+| A bundle names a local image or another resource | `W_RESOURCE_PORTABILITY` | A warning; nothing, where the reader can reach the resource |
 
 ## Contract
 
@@ -89,7 +93,7 @@ The design states these rules under [Link classification and resource handling](
 [a-scheme-and-an-authority-in-selected-content](../../fixtures/normalization/a-scheme-and-an-authority-in-selected-content),
 [a-silent-target-is-text](../../fixtures/inclusion/a-silent-target-is-text),
 [an-oversized-silent-target-is-text](../../fixtures/inclusion/an-oversized-silent-target-is-text),
-[a-link-naming-no-document-is-text](../../fixtures/inclusion/a-link-naming-no-document-is-text),
+[a-missing-local-link-is-refused](../../fixtures/inclusion/a-missing-local-link-is-refused),
 [a-relative-resource-warns](../../fixtures/traversal/a-relative-resource-warns),
 and [an-image-naming-a-local-document](../../fixtures/resource/an-image-naming-a-local-document).
 

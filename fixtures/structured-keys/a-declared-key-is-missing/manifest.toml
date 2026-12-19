@@ -1,0 +1,19 @@
+description = "A pointer into an eligible source fails at the referring site when the selected key is missing."
+
+clauses = ["Link classification and resource handling — Structured data pointers"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_TARGET_NOT_FOUND"
+reference = "policy.yaml#/review/cap"
+resolved = "policy.yaml#/review/cap"
+chain = ["entry.md","policy.yaml#/review/cap"]
+location = {file = "entry.md", line = 8, column = 1}
+message_contains = ["names no key","'cap'"]

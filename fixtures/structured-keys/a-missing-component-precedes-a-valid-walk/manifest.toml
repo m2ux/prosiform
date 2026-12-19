@@ -1,0 +1,18 @@
+description = "A valid second link cannot supply a missing directory in the first link's walk."
+
+clauses = ["Link classification and resource handling — A target that resolves to nothing"]
+
+[invocation]
+cwd = "source"
+arguments = ["-c","entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_TARGET_NOT_FOUND"
+reference = "absent/../notes.md"
+resolved = "notes.md"
+chain = ["entry.md","notes.md"]
+location = {file = "entry.md", line = 7, column = 1}

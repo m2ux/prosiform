@@ -194,7 +194,8 @@ def test_a_held_read_serves_only_declarations_giving_its_answers() -> None:
     assert reading(bundle("declaring"), "second") == [target]
     assert reading(bundle("absent"), "third") == []
     assert read_by == ["first", "third"]
-    assert probed == ["declaring", "declaring", "absent"]
+    # The failed agreement supplies no durable declaration for the fresh reader.
+    assert probed == ["declaring", "declaring", "absent", "absent"]
 
 
 def test_a_read_that_raises_holds_nothing_and_raises_along_each_route() -> None:

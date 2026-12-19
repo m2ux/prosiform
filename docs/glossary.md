@@ -58,8 +58,9 @@ The [two-axis example](../example/local-choice-groups/README.md) shows independe
 | Term | Definition | Stated in |
 | --- | --- | --- |
 | **link entry** | An entry reference given as a published link, quoted as one argument. | [Invocation](../invocation.md#options) |
-| **target** | The document or section a reference resolves to, after path and fragment normalization. | [References](writing/references.md) |
-| **dependency** | A target whose document declares `prosiform`, unless an operator withholds it from the bundle carrying the link. | [References](writing/references.md) |
+| **target** | The document, section or structured value a reference resolves to. | [References](writing/references.md) |
+| **dependency** | A target carrying declared Markdown or a selected structured value into the bundle that links to it. | [References](writing/references.md) |
+| **data pointer** | A slash-led fragment of a local YAML or JSON reference naming one value by its mapping keys. | [References](writing/references.md#structured-values) |
 | **operator** | A mark opening a link's text, followed by a space, stating how the link's material is bundled: `¬`, `⇉` or `↳`. | [Operators](writing/operators.md) |
 | **deferral** | An author's statement that a reference is bundled in a run of its own, written `¬`, or `¬↳` against the composition mark. | [Operators](writing/operators.md#what-each-mark-publishes) |
 | **same-agent bundle link** | An authored `→` link that generates a separate bundle and publishes as a plain link to that file. | [Operators](writing/operators.md#what-each-mark-publishes) |

@@ -22,6 +22,8 @@ PICKS_REQUIRED = 5
 INVALID_USAGE = "E_INVALID_USAGE"
 """A command line or a preset rule the run cannot apply as written."""
 
+SOURCE_CHANGED = "E_SOURCE_CHANGED"
+
 INDENT = "  "
 HOP = " → "
 

@@ -1,7 +1,8 @@
-description = "The entry names x.md along a walk through a directory that does not exist, so it reads x.md as text, and the step it dispatches names x.md directly. The step's bundle asks of x.md along its own walk, finds a declaring document and carries it."
+description = "A dispatched bundle's valid walk cannot supply the missing directory in the entry's local reference."
 
 clauses = [
   "Link classification and resource handling — Dispatched bundles",
+  "Link classification and resource handling — A target that resolves to nothing",
 ]
 
 [invocation]
@@ -9,6 +10,12 @@ cwd = "source"
 arguments = ["guide.md"]
 
 [expected]
-exit_status = 0
-bundles = ["expected/guide.bundle.md", "expected/step.bundle.md"]
-diagnostics = []
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_TARGET_NOT_FOUND"
+reference = "nodir/../x.md"
+resolved = "x.md"
+chain = ["guide.md","x.md"]
+location = {file = "guide.md", line = 6, column = 1}

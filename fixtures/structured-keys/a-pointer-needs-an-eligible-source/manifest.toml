@@ -1,0 +1,19 @@
+description = "A pointer to an existing JSON file is refused when the effective preset does not declare it eligible."
+
+clauses = ["Link classification and resource handling — Structured data pointers"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+reference = "policy.json#/cap"
+resolved = "policy.json#/cap"
+chain = ["entry.md","policy.json#/cap"]
+location = {file = "entry.md", line = 7, column = 1}
+message_contains = ["outside the selected data declarations"]

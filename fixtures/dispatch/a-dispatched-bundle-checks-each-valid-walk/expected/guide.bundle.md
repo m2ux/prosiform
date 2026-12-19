@@ -4,6 +4,10 @@ Run `pf` with no arguments, then follow the guidance it prints. Follow the Guide
 
 # Guide
 
-See [x](nodir/../x.md).
+See [x](#x).
 
 - [⇉ Step](step.bundle.md)
+
+# X
+
+Text of x.

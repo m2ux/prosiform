@@ -944,18 +944,22 @@ class Declarations:
 
     def __init__(self, probe: Callable[[Reference], Probed]) -> None:
         self._probe = probe
-        self._answers: dict[str, Probed] = {}
+        self._answers: dict[tuple[str, str], Probed] = {}
         self._log: list[tuple[Reference, Probed]] | None = None
+        self.data: dict[tuple[str, str], tuple[str, str]] = {}
 
     def answer(self, found: Reference) -> Probed:
-        """Probe a canonical path once, using its first reference's context.
+        """Probe each lexical walk where its declaration state is unknown.
 
-        Later references to that path reuse the cached answer. Inside
-        `logged`, each answer given is appended with the reference asking.
+        An absent provisional target is not a cached declaration. Inside
+        `logged`, each answer is appended with the reference asking.
         """
-        answer = self._answers.get(found.path)
+        key = found.path, found.walk or found.path
+        answer = self._answers.get(key)
         if answer is None:
-            answer = self._answers[found.path] = self._probe(found)
+            answer = self._probe(found)
+            if answer is not Probed.ABSENT:
+                self._answers[key] = answer
         if self._log is not None:
             self._log.append((found, answer))
         return answer

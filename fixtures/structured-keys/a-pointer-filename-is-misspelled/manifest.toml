@@ -1,0 +1,19 @@
+description = "A misspelled filename still requests a structured selection and fails the source eligibility check."
+
+clauses = ["Link classification and resource handling — Structured data pointers"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+reference = "polciy.json#/cap"
+resolved = "polciy.json#/cap"
+chain = ["entry.md","polciy.json#/cap"]
+location = {file = "entry.md", line = 8, column = 1}
+message_contains = ["outside the selected data declarations","'polciy.json'"]
