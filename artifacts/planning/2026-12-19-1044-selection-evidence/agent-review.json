@@ -17,5 +17,42 @@
         "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1044-selection-evidence/verification.md#acceptance-criteria"
       }
     ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/1044",
+    "head": "d84b8b34d573a246c668e98ee6d8d06900b1d8ec",
+    "base": "9be7f2c72728b3540eb0d3847be4a69b2a6a5c36",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1044-selection-evidence/agent-review.json",
+    "reviewer": "Codex with independent provenance and corpus review",
+    "reviewed_at": "2026-12-19T13:10:12Z",
+    "scope": "Three passes reviewed the integrated diff and the subsequent correction deltas. Review covered captured structured occurrences, repeated copy and brief positions, exact declaration provenance, the closed ledger reader and independent corpus checks. The complete Git diff, exact-head focused traces, direct source inspection, and real compiler replays covered the changed paths.",
+    "criteria": "AC1 through AC3 pass for copied titles, separate serving declarations, co-selected equal pairs, escaped pointers, schema 1 byte parity, and check/published schema 2 ledger bytes. AC4 through AC6 pass for source-byte comparison, malformed-evidence rejection, and preservation of prior output. All six criteria remain checked.",
+    "validation": "The exact third-pass head passed the complete local suite with 2,705 product tests, 1,758 harness tests and 1,054 corpus fixtures. Independent verification passed all 19 successful structured corpus compilations through publication, check mode, the corpus ledger checker and the runtime verifier. Both review lenses were clean.",
+    "findings": [
+      {
+        "description": "Repeated copies and lifted briefs lost individual structured uses in their replaced opening titles",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1044-selection-evidence/review-cycle.md#pass-1"
+      },
+      {
+        "description": "The substitution summary could attribute a structured route to a declaration that never served it",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1044-selection-evidence/review-cycle.md#pass-1"
+      },
+      {
+        "description": "The corpus ledger validator missed inconsistent authored and captured relationships checked by the runtime reader",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1044-selection-evidence/review-cycle.md#pass-1"
+      },
+      {
+        "description": "Co-selected presets with an equal data route lost additional serving declaration origins",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1044-selection-evidence/review-cycle.md#pass-2"
+      }
+    ]
   }
 ]

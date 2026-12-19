@@ -26,10 +26,10 @@ flowchart LR
     Verify -->|Validated evidence| Compare
 ```
 
-- **Projection.** Requested and effective path and key identities remain separate. Each occurrence carries its writer, placement and any applied pair with declaration evidence. [Contribution projection](https://github.com/m2ux/prosiform/blob/35d497ca0faf24eb0b90e587d94fb1d4c8331ede/src/prosiform/ledger.py#L646)
-- **Versioning.** Schema 1 covers ordinary runs. A selection in any bundle puts the entire run in schema 2. Check mode and publication use the same serialized ledger. [Ledger projection](https://github.com/m2ux/prosiform/blob/35d497ca0faf24eb0b90e587d94fb1d4c8331ede/src/prosiform/ledger.py#L872)
-- **Verification.** The reader checks the ledger’s declared shape and selection relationships. Verification compares the captured files and published bundles using the established source reader. [Ledger reader](https://github.com/m2ux/prosiform/blob/35d497ca0faf24eb0b90e587d94fb1d4c8331ede/src/prosiform/ledger.py#L1451) · [Verification entry](https://github.com/m2ux/prosiform/blob/35d497ca0faf24eb0b90e587d94fb1d4c8331ede/src/prosiform/cli.py#L8001)
-- **Publication.** The compiler prepares the complete next set before switching the published folder. A failed build leaves the previous set available. [Publication](https://github.com/m2ux/prosiform/blob/35d497ca0faf24eb0b90e587d94fb1d4c8331ede/src/prosiform/cli.py#L6784)
+- **Projection.** Requested and effective path and key identities remain separate. Each occurrence carries its writer, placement and any applied pair with declaration evidence. [Contribution projection](https://github.com/m2ux/prosiform/blob/d84b8b34d573a246c668e98ee6d8d06900b1d8ec/src/prosiform/ledger.py#L661)
+- **Versioning.** Schema 1 covers ordinary runs. A selection in any bundle puts the entire run in schema 2. Check mode and publication use the same serialized ledger. [Ledger projection](https://github.com/m2ux/prosiform/blob/d84b8b34d573a246c668e98ee6d8d06900b1d8ec/src/prosiform/ledger.py#L887)
+- **Verification.** The reader checks the ledger’s declared shape and selection relationships. Verification compares the captured files and published bundles using the established source reader. [Ledger reader](https://github.com/m2ux/prosiform/blob/d84b8b34d573a246c668e98ee6d8d06900b1d8ec/src/prosiform/ledger.py#L1466) · [Verification entry](https://github.com/m2ux/prosiform/blob/d84b8b34d573a246c668e98ee6d8d06900b1d8ec/src/prosiform/cli.py#L8003)
+- **Publication.** The compiler prepares the complete next set before switching the published folder. A failed build leaves the previous set available. [Publication](https://github.com/m2ux/prosiform/blob/d84b8b34d573a246c668e98ee6d8d06900b1d8ec/src/prosiform/cli.py#L6786)
 
 ## Verification Flow
 
@@ -49,9 +49,9 @@ sequenceDiagram
 
 ## Reading Order
 
-1. Follow the receiving bundle’s data records into ledger projection. [ledger.py](https://github.com/m2ux/prosiform/blob/35d497ca0faf24eb0b90e587d94fb1d4c8331ede/src/prosiform/ledger.py#L872)
-2. Read the version-specific evidence checks before comparing captured files. [Evidence validation](https://github.com/m2ux/prosiform/blob/35d497ca0faf24eb0b90e587d94fb1d4c8331ede/src/prosiform/ledger.py#L1405)
-3. Follow the verification and publication boundaries. [Verification](https://github.com/m2ux/prosiform/blob/35d497ca0faf24eb0b90e587d94fb1d4c8331ede/src/prosiform/cli.py#L8001) · [Publication](https://github.com/m2ux/prosiform/blob/35d497ca0faf24eb0b90e587d94fb1d4c8331ede/src/prosiform/cli.py#L6784)
+1. Follow the receiving bundle’s data records into ledger projection. [ledger.py](https://github.com/m2ux/prosiform/blob/d84b8b34d573a246c668e98ee6d8d06900b1d8ec/src/prosiform/ledger.py#L887)
+2. Read the version-specific evidence checks before comparing captured files. [Evidence validation](https://github.com/m2ux/prosiform/blob/d84b8b34d573a246c668e98ee6d8d06900b1d8ec/src/prosiform/ledger.py#L1420)
+3. Follow the verification and publication boundaries. [Verification](https://github.com/m2ux/prosiform/blob/d84b8b34d573a246c668e98ee6d8d06900b1d8ec/src/prosiform/cli.py#L8003) · [Publication](https://github.com/m2ux/prosiform/blob/d84b8b34d573a246c668e98ee6d8d06900b1d8ec/src/prosiform/cli.py#L6786)
 
 ## References
 
