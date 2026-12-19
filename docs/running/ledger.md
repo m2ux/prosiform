@@ -90,7 +90,7 @@ bundles:
 
 ### What the ledger records
 
-The ledger is projected from the run's own records, and no run reads one. It is YAML, with each string double-quoted, and its `schema` key numbers its schema `1`.
+The build projects the ledger from its own records and writes YAML with double-quoted strings. The `schema` key is `1` for a run without structured contributions. One structured contribution makes the entire run's ledger schema `2`.
 
 | Part | Records |
 | --- | --- |
@@ -108,19 +108,25 @@ A ledger records the build alone. Outside it stand:
 - **What a sub-agent ran on.**
   A ledger's model is the name the build published on a dispatch. The model, provider or effort a sub-agent ran on, delivery, and how well the work was done are the agent harness's evidence.
 - **Warnings,** which stay on standard error.
-- **Line numbers of settings.**
-  No row names the line a setting is declared on.
+- **Line numbers of ordinary settings.**
+  The level and bundle summary rows name settings by their source and preset. Structured substitution declarations carry their own coordinates in the contribution rows.
 - **Policy.**
   What a reader accepts of a ledger's facts is the reader's to decide.
 
 A failing run writes no ledger and no digest. A ledger the run cannot project or write fails the run, and any earlier set stays where it stands.
+
+### Structured contributions
+
+Each bundle's `data` rows record the writer and reference site, written and effective files and pointer tokens, and placement. A row that uses a substitution records the winning pair and its declarations.
+
+Files that supply values appear in `sources` as content. A substituted placeholder appears only in the request unless the run also captures it. The [review policy example](../../example/structured-keys/README.md#reading-the-ledger) shows both kinds of source identity.
 
 ### Verifying a published set
 
 Verification reads in a fixed order, and each step must hold before the next begins:
 
 1. The ledger's bytes are held to `ledger.yaml.sha256`, and a ledger failing here is reported and not read.
-2. The ledger is read under the rules frontmatter is read by, and held to schema `1`.
+2. The ledger is read under the rules frontmatter is read by and held to the schema it declares. Verification supports schemas `1` and `2`.
 3. Each source is opened from the working directory as a build opens one, and hashed. A path with parent segments is walked as the build walked it, and an absolute path or a symbolic link is refused as a build refuses it.
 4. Each bundle is read from the folder as a regular file, and the folder's files are compared with the ledger's list in both directions.
 
@@ -128,7 +134,7 @@ Each differing path is a diagnostic of its own, naming the path from the working
 
 ```mermaid
 flowchart LR
-  Digest["1. the digest<br/>the ledger's bytes held<br/>to ledger.yaml.sha256"] --> Ledger["2. the ledger<br/>read and held<br/>to schema 1"]
+  Digest["1. the digest<br/>the ledger's bytes held<br/>to ledger.yaml.sha256"] --> Ledger["2. the ledger<br/>read and held<br/>to its schema"]
   Ledger --> Sources["3. sources<br/>each opened<br/>and hashed"]
   Sources --> Bundles["4. bundles<br/>each read, and the folder's files<br/>compared with the ledger's list"]
   Bundles --> Report["the report<br/>one diagnostic for<br/>each differing path"]

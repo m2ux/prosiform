@@ -92,7 +92,7 @@ Each of these is carried as written and opens nothing:
 - an ordinary destination naming an existing Markdown document that declares nothing
 - a C4 diagram's `$link`
 
-Other destinations follow the [reference rules](references.md#what-is-refused).
+Other destinations follow the [reference rules](references.md#what-is-refused). A diagram link can select a [structured value](references.md#structured-values) through a data pointer.
 
 A Kanban ticket's link, and an `<a>` element Mermaid draws in a label, are not followed. One naming a local Markdown document is refused, and one naming a remote address is carried as written.
 

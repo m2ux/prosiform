@@ -58,6 +58,7 @@ Each check ends the run before anything is written. The page owning its rule sta
 | Check | Code | Exit |
 | --- | --- | --- |
 | A command line outside the grammar, an invalid entry selector or pick, [incompatible preset contributions](../writing/presets.md#what-is-refused), a `subst` rule within one preset, or explicit off-entry run-configuration activation | `E_INVALID_USAGE` | `2` |
+| An invalid or ineligible [data selection](../writing/references.md#what-is-refused) | `E_INVALID_USAGE` | `2` |
 | Several alternatives in one local group, a source link leaving a relevant group without a member or valid request, a dispatch leaving several groups open, or a brief depending on its open group | `E_ALTERNATIVE_UNRESOLVED` | `2` |
 | An entry outside the profile's suffixes | `E_UNSUPPORTED_ENTRY_SUFFIX` | `1` |
 | An entry written as an absolute or drive path, or with a scheme or authority | `E_SOURCE_OUTSIDE_ROOT` | `1` |
@@ -72,7 +73,7 @@ Each check ends the run before anything is written. The page owning its rule sta
 | A `level` in force for the run's entry | `E_LEVEL_ON_ENTRY` | `1` |
 | Explicit selection of a `stub` off the run's entry, also on a cached source | `E_STUB_OFF_ENTRY` | `1` |
 | Two depths for one group | `E_GROUP_CONFLICT` | `1` |
-| A missing target, fragment heading, imported preset or prosiform declaration required by a preset listing | `E_TARGET_NOT_FOUND` | `1` |
+| A missing target, fragment heading, [data file or key](../writing/references.md#what-is-refused), imported preset or prosiform declaration required by a preset listing | `E_TARGET_NOT_FOUND` | `1` |
 | A fragment naming a heading two headings share, or one inside a container | `E_AMBIGUOUS_SOURCE_HEADING`, `E_NESTED_SECTION_TARGET` | `1` |
 | Raw HTML in selected content, outside a [command block](../writing/sources.md#command-blocks) | `E_RAW_HTML` | `1` |
 | A construct the profile does not support, an invalid source selector, an operator or directive refused, a composition cycle | `E_UNSUPPORTED_CONSTRUCT` | `1` |

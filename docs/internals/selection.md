@@ -46,6 +46,8 @@ A destination is assigned from the target a reference resolved to, not from the 
 
 Reachability is settled before any output is arranged: a source the closure reaches late has its own dependencies followed before the closure is complete.
 
+A structured selection contributes one value and adds no outgoing links to the closure. Ordinary [data pointers](../writing/references.md#structured-values) reuse the destination for the captured file and decoded path.
+
 Fixtures: [a child then its whole document](../../fixtures/consolidation/a-child-then-its-whole-document), [a subsection and its section](../../fixtures/consolidation/a-subsection-and-its-section).
 
 ## Placement order

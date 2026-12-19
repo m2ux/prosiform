@@ -31,17 +31,20 @@ One procedure carries links of several kinds:
 - **A mark changes how the target is bundled.**
   A mark opening a link's text is an [**operator**](../glossary.md#references) ([Operators](operators.md)).
 - **A substitution is asked first.**
-  The [**substitution mapping**](../glossary.md#references) supplies the effective target. The run checks that target once the applying presets are settled ([Substitution](substitution.md)).
+  The [**substitution mapping**](../glossary.md#references) supplies the effective target. Check mode and normal builds check it after the applying presets are settled ([Substitution](substitution.md)).
 
 ```mermaid
 flowchart TD
   Ref["a reference in selected content"] --> Resolve["apply the selected substitution"]
   Resolve --> Kind{"what does the effective target name?"}
-  Kind -- "remote address or resource" --> Text["carry the destination as authored"]
-  Kind -- "local Markdown or data pointer" --> Local{"what does resolution find?"}
-  Local -- "missing or invalid target" --> Error["report the referring site"]
-  Local -- "existing document without a declaration" --> Text
-  Local -- "declaring document or eligible data value" --> Dep["bundle the selected content<br/>and rewrite the link"]
+  Kind -- "image, remote link or other resource" --> Text["carry the destination as authored"]
+  Kind -- "local Markdown" --> Md{"what does the document supply?"}
+  Kind -- "local data pointer" --> Data{"does the declared value resolve?"}
+  Md -- "missing file or unresolved section" --> Error["report the referring site"]
+  Md -- "existing document without a declaration" --> Text
+  Md -- "declaring document or section" --> Dep["bundle the selected content<br/>and rewrite the link"]
+  Data -- "missing, invalid or out of scope" --> Error
+  Data -- "yes" --> Dep
 ```
 
 *Figure 1. How a Reference Is Classified.*
@@ -60,13 +63,19 @@ The run validates preset declarations as it reads each document. An invalid decl
 
 ### Structured values
 
-With `workflow.schema.json` in the preset's `data.files`, `[supported types](workflow.schema.json#/properties/variable/properties/type/enum)` links to the selected list in the bundle. Another ordinary link to that same [**data pointer**](../glossary.md#references) shares the destination.
+With `workflow.schema.json` in the selected preset's [`data.files`](frontmatter.md#data), the [enum fixture](../../fixtures/structured-keys/one-enum-serves-two-links) selects a list. JSON Schema is read as ordinary JSON data. Its validation keywords and references have no role in the selection.
 
-Use [immediate composition](composition.md#the-target) to place a separate copy beneath a step. The [enum fixture](../../fixtures/structured-keys/one-enum-serves-two-links) holds ordinary links to the [selection contract](../design.md#link-classification-and-resource-handling).
+A [**data pointer**](../glossary.md#references) begins with a slash after URI decoding. Each token follows one exact mapping key. Use `~0` for a tilde and `~1` for a slash within a key. A list can be selected whole.
+
+Each ordinary link to the same effective file and key path shares a destination containing the selected value as literal JSON. Use [immediate composition](composition.md#the-target) to place a copy beneath a step.
+
+The [review policy example](../../example/structured-keys/README.md) runs both placements with selected substitutions and verifies their origins.
 
 ### What is carried as text
 
-Images and links to remote addresses, existing Markdown documents that declare nothing, and other resources keep their authored destinations. A bare YAML or JSON link that resolves to data is a resource.
+Images, remote addresses and links to existing Markdown documents that declare nothing keep their authored destinations. The non-declaring document's fragment is kept as written.
+
+A bare YAML or JSON link, an empty data fragment and a named data fragment are resources. Only a slash-led data fragment requests selection.
 
 - No scheme is fetched or judged.
 - A document that declares nothing adds no content, no layout group and nothing to any source budget ([Sources](sources.md#the-basics)).
@@ -80,10 +89,16 @@ A mark makes none of these a dependency ([Operators](operators.md#what-is-refuse
 
 | Situation | Code | What to change |
 | --- | --- | --- |
-| A selected link's effective local Markdown file is missing | `E_TARGET_NOT_FOUND` | Follow the [target rules](../design.md#link-classification-and-resource-handling) |
-| A fragment names no heading in its document | `E_TARGET_NOT_FOUND` | Spell the heading's slug, or add the heading |
+| A selected link's effective local Markdown file is missing | `E_TARGET_NOT_FOUND` | Supply the file or select a [substitution](substitution.md) that resolves |
+| A fragment names no heading in a declaring document | `E_TARGET_NOT_FOUND` | Spell the heading's slug, add it or substitute the fragment |
 | A fragment names a heading nested in a list or a block quote | `E_NESTED_SECTION_TARGET` | Name the document-level section holding it |
 | A fragment names a slug two headings share | `E_AMBIGUOUS_SOURCE_HEADING` | Retitle one |
+| A data pointer's effective file or key is missing | `E_TARGET_NOT_FOUND` | Fix the path or key, or select a [substitution](substitution.md#structured-data) that resolves |
+| A pointer continues past a list or scalar | `E_TARGET_NOT_FOUND` | End the path at that value |
+| A pointer is malformed | `E_INVALID_USAGE` | Use a slash-led path of exact mapping keys and escape slashes or tildes within a key |
+| A requested or replacement data file is outside the selected declarations | `E_INVALID_USAGE` | Add the files to applicable [data declarations](frontmatter.md#data) |
+| A data file holds invalid or ambiguous YAML or JSON | `E_INVALID_USAGE` | Supply one unambiguous value with string mapping keys |
+| A data pointer asks for dispatch, deferral or a same-agent bundle | `E_UNSUPPORTED_CONSTRUCT` | Use an ordinary link or [immediate composition](composition.md#the-target) |
 | A bundle names a local image or another resource | `W_RESOURCE_PORTABILITY` | A warning; nothing, where the reader can reach the resource |
 
 ## Contract

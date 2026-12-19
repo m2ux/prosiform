@@ -60,7 +60,7 @@ The [two-axis example](../example/local-choice-groups/README.md) shows independe
 | **link entry** | An entry reference given as a published link, quoted as one argument. | [Invocation](../invocation.md#options) |
 | **target** | The document, section or structured value a reference resolves to. | [References](writing/references.md) |
 | **dependency** | A target carrying declared Markdown or a selected structured value into the bundle that links to it. | [References](writing/references.md) |
-| **data pointer** | A slash-led fragment of a local YAML or JSON reference naming one value by its mapping keys. | [References](writing/references.md#structured-values) |
+| **data pointer** | A fragment of a local YAML or JSON reference that begins with a slash after URI decoding and names one value by its mapping keys. | [References](writing/references.md#structured-values) |
 | **operator** | A mark opening a link's text, followed by a space, stating how the link's material is bundled: `¬`, `⇉` or `↳`. | [Operators](writing/operators.md) |
 | **deferral** | An author's statement that a reference is bundled in a run of its own, written `¬`, or `¬↳` against the composition mark. | [Operators](writing/operators.md#what-each-mark-publishes) |
 | **same-agent bundle link** | An authored `→` link that generates a separate bundle and publishes as a plain link to that file. | [Operators](writing/operators.md#what-each-mark-publishes) |
@@ -76,7 +76,7 @@ The [two-axis example](../example/local-choice-groups/README.md) shows independe
 | **substitution mapping** | The effective reference-to-substitute pairs from writer-local declarations and the entry's captured configuration and trial layers. | [Substitution](writing/substitution.md#lookup-order) |
 | **substitute** | The target a substitution mapping names: the target outright, not an overlay of its bytes. | [Substitution](writing/substitution.md) |
 | **pick token** | A bare `?` or named `?group` title token requesting choices of relevant unfixed local groups. | [Choices](writing/choices.md#the-pick-token) |
-| **resource** | A reference the bundle carries as authored text and never opens, rebases or resolves: an image, a remote address, any other link naming no local Markdown document. | [References](writing/references.md#what-is-carried-as-text) |
+| **resource** | An image or a link carried as authored text. Remote addresses, existing non-declaring Markdown and bare data links are resources. | [References](writing/references.md#what-is-carried-as-text) |
 
 ## Selection and arrangement
 

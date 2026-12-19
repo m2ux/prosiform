@@ -50,7 +50,7 @@ What do I write?
 | Page | Answers |
 | --- | --- |
 | [Sources](writing/sources.md) | What makes a file a source, and what confines a run? |
-| [References](writing/references.md) | Which links are followed, and how does a link name a section? |
+| [References](writing/references.md) | Which links are followed, and how does a link name a section or data value? |
 | [Operators](writing/operators.md) | What does each mark on a link ask `pf` to do? |
 | [Hierarchy](writing/hierarchy.md) | Where does each source stand in the bundle? |
 | [Composition](writing/composition.md) | How do I place a section beneath the section that links it? |
@@ -100,6 +100,7 @@ Pages read by looking something up, on any path.
 | --- | --- |
 | [Glossary](glossary.md) | What does this term mean, and which page states its rules? |
 | [Fixture corpus](../fixtures/README.md) | What must a build do, stated as cases? |
+| [Structured keys example](../example/structured-keys/README.md) | How do I bundle, substitute and verify selected YAML and JSON values? |
 | [Contract design](design.md) | What is the contract a build implements? |
 
 ## Maintaining

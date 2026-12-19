@@ -100,7 +100,9 @@ flowchart TD
 
 A [**data pointer**](../glossary.md#references) looks for an exact key before a file swap. Each lookup uses the layer order above. A file swap or an exact pair naming a replacement file keeps the requested pointer.
 
-The declared original may be a placeholder. The [substitution contract](../design.md#link-classification-and-resource-handling) defines eligibility and validates the winning source and key. Bare data links keep their written destinations.
+The written and effective files both need to be eligible under [`data.files`](frontmatter.md#data). The winning destination must exist and contain the key. An absent file or key may serve as the original, as the [review policy example](../../example/structured-keys/README.md#without-the-preset) shows.
+
+A broken winning pair fails at the link. Supply its effective file and key, or change the pair. Bare data links follow the [resource rules](references.md#what-is-carried-as-text).
 
 ### Scope
 
