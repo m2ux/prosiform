@@ -1,6 +1,8 @@
 # Selecting structured keys
 
-**Recommendation**  Support exact, explicit selection of static YAML and JSON data as literal sections. The strongest use is an author maintaining a second copy of a small part of a larger source. Keep ordinary instruction writing in Markdown. The Work Package migration can proceed independently.
+**Recommendation**  Support exact, explicit selection of static YAML and JSON data as literal sections. The strongest use is an author maintaining a second copy of a small part of a larger source. Keep ordinary instruction writing in Markdown.
+
+The [Work Package migration](https://github.com/m2ux/prosiform-skills/issues/12) depends on delivery of P10. Its [first epic](https://github.com/m2ux/prosiform-skills/issues/13) waits for a [verified compiler build](https://github.com/m2ux/prosiform-skills/blob/engineering/artifacts/planning/2026-12-19-i17-workflow-migration/review.md#compiler-prerequisite) before decomposition begins.
 
 ## Where this helps
 
