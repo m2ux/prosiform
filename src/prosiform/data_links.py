@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 
 from prosiform.bundle import Group, escaped
+from prosiform.closure import Redirect
 from prosiform.data_selection import Selection, Target
 from prosiform.diagnostics import Location
 from prosiform.limits import OUTPUT_BYTES, Limits
@@ -23,8 +24,10 @@ class Contribution:
     """One authored use and the typed selection it contributes."""
 
     target: Target
+    requested: Target
     location: Location
     selection: Selection
+    redirect: Redirect | None = None
     placing: Placing = ()
 
     @property

@@ -8,17 +8,19 @@ from urllib.parse import unquote
 from prosiform.closure import (
     FRAGMENT_PART,
     Malformed,
+    Redirect,
     Reference,
+    Substitution,
     Unresolvable,
     components,
     decoded,
     inside,
+    structured_path,
 )
 from prosiform.limits import FILE_BYTES, FILES, NESTING, Limits
 from prosiform.source import Capture, Changed, SourceReads
 from prosiform.structured import Value, read
 
-_SUFFIXES = (".yaml", ".json")
 _POINTER_STARTS = ("/", "%2F", "%2f")
 _INVALID_ESCAPE = re.compile(r"~(?![01])")
 
@@ -31,6 +33,14 @@ class Target:
 
     reference: Reference
     pointer: Pointer
+
+
+class NonData(Unresolvable):
+    """The winning reference resolves outside structured data."""
+
+    def __init__(self, found: Reference) -> None:
+        super().__init__(f"the substitute {found.path!r} names no structured data file")
+        self.found = found
 
 
 def pointer(fragment: str) -> Pointer:
@@ -48,7 +58,7 @@ def pointer(fragment: str) -> Pointer:
 
 def _structured_name(path: str) -> bool:
     """Identify data suffixes in rejected paths without resolving those paths."""
-    return normpath(unquote(path)).endswith(_SUFFIXES)
+    return structured_path(normpath(unquote(path)))
 
 
 def target(document: str, destination: str) -> Target | None:
@@ -70,7 +80,7 @@ def target(document: str, destination: str) -> Target | None:
         if _structured_name(parts.path):
             raise
         return None
-    if found.external or not found.path.endswith(_SUFFIXES):
+    if found.external or not structured_path(found.path):
         return None
     if parts.query is not None:
         raise Malformed("a local data reference cannot carry a query")
@@ -78,6 +88,21 @@ def target(document: str, destination: str) -> Target | None:
     return Target(
         replace(found, original=destination, fragment=fragment), pointer(fragment)
     )
+
+
+def effective(
+    requested: Target, substitution: Substitution
+) -> tuple[Target, Redirect | None]:
+    """Apply the winning pair once, refusing a substitute outside structured data."""
+    reference = requested.reference
+    found, receipt = substitution.apply(reference, reference.origin, for_data=True)
+    if receipt is None:
+        return requested, None
+    found = replace(found, chain=(*reference.chain, receipt.resolved))
+    if not structured_path(found.path):
+        raise NonData(found)
+    assert found.fragment is not None
+    return Target(found, pointer(found.fragment)), receipt
 
 
 def lookup(value: Value, keys: Pointer) -> Value:
