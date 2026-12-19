@@ -73,7 +73,7 @@ A reference-style link with the [composition mark](operators.md#the-basics) is a
 
 The target resolves as any reference does, through the writing document's [**substitution mapping**](../glossary.md#references) too ([Substitution](substitution.md)).
 
-An immediate directive can place literal YAML or JSON data through a [**data pointer**](../glossary.md#references). The [placement contract](../design.md#section-composition) defines the copy and its headings. A deferred directive names a Markdown section, whose heading names the held contribution.
+An immediate directive can place literal YAML or JSON data through a [**data pointer**](../glossary.md#references). In the [review policy example](../../example/structured-keys/README.md), `↳ Escalation` places the boolean beneath the section writing the link. The [placement contract](../design.md#section-composition) defines the copy and its headings. A deferred directive names a Markdown section, whose heading names the held contribution.
 
 A fragment's defect is reported ahead of a failure of the [**presets**](../glossary.md#sources) the link's title selects.
 

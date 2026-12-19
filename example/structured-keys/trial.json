@@ -1,0 +1,7 @@
+{
+  "review": {
+    "rating_cap": 4,
+    "labels": ["trial"],
+    "escalation": true
+  }
+}
