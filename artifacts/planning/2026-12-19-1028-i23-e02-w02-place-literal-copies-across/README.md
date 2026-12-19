@@ -12,6 +12,7 @@ Each inline data link receives a literal copy in its caller's section. A selecte
 | --- | --- |
 | [Work item](w02.md) | Scope and validation for AC4 through AC6 |
 | [File inventory](w02.files.json) | Source, tests, contract and corpus |
+| [Verification](verification.md) | Tested revision and acceptance observations |
 
 ## Links
 
