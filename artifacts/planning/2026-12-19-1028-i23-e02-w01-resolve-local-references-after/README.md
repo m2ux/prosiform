@@ -19,3 +19,7 @@ Selected local references resolve against the effective preset. Structured selec
 - [Initiative plan](../2026-12-19-i23-structured-keys/README.md)
 - [E00 integration #1034](https://github.com/m2ux/prosiform/pull/1034)
 - [E01 integration #1035](https://github.com/m2ux/prosiform/pull/1035)
+
+## Verified base
+
+Both prerequisite epics are closed as completed. Their heads are ancestors of 47109a0089aac3d2c6251e62ee3cac63ad2fa8ec on i23/main. The combined revision passed make check with 2,618 product tests, 1,692 harness tests, and all 1,007 corpus fixtures.
