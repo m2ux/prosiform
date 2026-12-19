@@ -3,16 +3,19 @@
 import json
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from pathlib import PurePosixPath
 
 from prosiform.bundle import Group, escaped
 from prosiform.data_selection import Selection, Target
 from prosiform.diagnostics import Location
 from prosiform.limits import OUTPUT_BYTES, Limits
-from prosiform.provenance import Generated, Literal, Part, Record
+from prosiform.provenance import Generated, Literal, Part, Placing, Record
 from prosiform.source import slug
 from prosiform.structured import Number, Value
 
 TITLE = "Structured data"
+INLINE_CONTRIBUTION = "inline structured contribution"
+FENCE = "```"
 
 
 @dataclass(frozen=True)
@@ -22,6 +25,7 @@ class Contribution:
     target: Target
     location: Location
     selection: Selection
+    placing: Placing = ()
 
     @property
     def key(self) -> tuple[str, str]:
@@ -82,7 +86,7 @@ def _encoded(value: Value, limits: Limits, before: int) -> str:
     return "".join(parts)
 
 
-def _label(key: str) -> str:
+def label(key: str) -> str:
     """A visible heading label for any exact mapping key."""
     if not key:
         return "Empty key"
@@ -90,9 +94,30 @@ def _label(key: str) -> str:
     return label if slug(label) else f"Key {label}"
 
 
+def parent(target: Target) -> str:
+    """Name the mapping holding an inline value or the source of a top-level key."""
+    return (
+        "/".join(label(each) for each in target.pointer[:-1])
+        if len(target.pointer) > 1
+        else label(PurePosixPath(target.reference.path).name)
+    )
+
+
+def literal(
+    contribution: Contribution, limits: Limits, before: int
+) -> tuple[str, Literal]:
+    """The fenced JSON and exact value record emitted for a selection."""
+    encoded = _encoded(contribution.selection.value, limits, before)
+    return (
+        f"{FENCE}json\n{encoded}\n{FENCE}",
+        Literal(encoded, contribution.key, contribution.placing),
+    )
+
+
 def reusable(contributions: Sequence[Contribution], limits: Limits) -> list[Group]:
     """Emit one literal section per effective identity, in first-use order."""
-    if not contributions:
+    plain = [one for one in contributions if not one.placing]
+    if not plain:
         return []
     wrapper = Generated(TITLE, 1, "structured data group")
     headings = [wrapper]
@@ -100,19 +125,18 @@ def reusable(contributions: Sequence[Contribution], limits: Limits) -> list[Grou
     records: list[Part] = []
     seen: set[tuple[str, str]] = set()
     size = len(parts[0].encode()) + 2
-    fence = "```"
-    for one in contributions:
+    for one in plain:
         key = one.key
         if key in seen:
             continue
         seen.add(key)
-        label = _label(one.target.pointer[-1])
-        heading = Generated(label, 2, "structured data key", (key,))
-        title = f"## {escaped(label)}"
-        size += len(title.encode()) + 2 + len(f"{fence}json\n\n{fence}\n\n")
-        encoded = _encoded(one.selection.value, limits, size)
-        size += len(encoded)
+        name = label(one.target.pointer[-1])
+        heading = Generated(name, 2, "structured data key", (key,))
+        title = f"## {escaped(name)}"
+        size += len(title.encode()) + 2 + len(f"{FENCE}json\n\n{FENCE}\n\n")
+        text, record = literal(one, limits, size)
+        size += len(record.text)
         headings.append(heading)
-        records.extend((heading, Literal(encoded, key)))
-        parts.extend((title, f"{fence}json\n{encoded}\n{fence}"))
+        records.extend((heading, record))
+        parts.extend((title, text))
     return [Group(tuple(parts), Record(TITLE, None, tuple(headings), tuple(records)))]

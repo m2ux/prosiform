@@ -50,6 +50,7 @@ from prosiform.closure import (
     resolve,
     withholding_target,
 )
+from prosiform.data_links import INLINE_CONTRIBUTION
 from prosiform.dispatch import file_destination
 from prosiform.marks import FOLLOW_MARK, Opened
 from prosiform.metadata import Conversion
@@ -1388,6 +1389,7 @@ def dispatch_sections(
 def contributions(
     reached: Mapping[str, tuple[Record, Emitted]],
     composing: Contributing,
+    inline_data: Mapping[Chain, tuple[str, str]] | None = None,
 ) -> None:
     """Hold each composing link's destination to a contribution heading.
 
@@ -1395,18 +1397,44 @@ def contributions(
     composing link's destination is held to is the kind of heading it
     reaches.
     """
-    for (path, line, _column, _at), destination in (
-        each for links in composing.values() for each in links.items()
-    ):
-        found = reached.get(destination)
-        if found is None or not (
-            isinstance(found[1], Generated) and found[1].kind == CONTRIBUTION_HEADING
-        ):
-            raise Invalid(
-                TARGET_INTEGRITY,
-                f"the destination {destination!r} a directive at line {line + 1} "
-                f"of {path!r} was given reaches no contribution heading",
-            )
+    expected = {} if inline_data is None else inline_data
+    linked: set[Chain] = set()
+    for outer, links in composing.items():
+        for at, destination in links.items():
+            placing = (*outer, at)
+            target = expected.get(placing)
+            found = reached.get(destination)
+            kind = CONTRIBUTION_HEADING if target is None else INLINE_CONTRIBUTION
+            if found is None or not (
+                isinstance(found[1], Generated) and found[1].kind == kind
+            ):
+                path, line, _column, _at = at
+                raise Invalid(
+                    TARGET_INTEGRITY,
+                    f"the destination {destination!r} a directive at line {line + 1} "
+                    f"of {path!r} was given reaches no contribution heading",
+                )
+            if target is not None:
+                record, heading = found
+                placed = next(
+                    (i for i, part in enumerate(record.parts) if part is heading), -1
+                )
+                body = record.parts[placed + 1 : placed + 2] if placed >= 0 else ()
+                if (
+                    not body
+                    or not isinstance(body[0], Literal)
+                    or (body[0].placing, body[0].target) != (placing, target)
+                ):
+                    raise Invalid(
+                        TARGET_INTEGRITY,
+                        f"the destination {destination!r} carries another "
+                        "data selection",
+                    )
+                linked.add(placing)
+    if linked != expected.keys():
+        raise Invalid(
+            EXACTLY_ONCE, "the candidate does not link each inline data selection"
+        )
 
 
 def activation(
@@ -1451,6 +1479,7 @@ def validate(
     bundle_file: Callable[[Reference], str],
     within: Mapping[Chain, Mapping[tuple[str, str | None], str]] | None = None,
     folder: BundleFolder = WORKING_FOLDER,
+    inline_data: Mapping[Chain, tuple[str, str]] | None = None,
 ) -> None:
     """Validate provenance and the completed candidate against their sources.
 
@@ -1485,7 +1514,19 @@ def validate(
     dispatch_sections(tokens, assigned, served, bundle_file, read, paired)
     contributing = {} if composing is None else composing
     owned = {} if within is None else within
-    contributions(reached, contributing)
+    contributions(reached, contributing, inline_data)
+    inline = [
+        part.placing
+        for _, part, _ in paired
+        if isinstance(part, Literal) and part.placing
+    ]
+    if (
+        len(inline) != len(set(inline))
+        or set(inline) != ({} if inline_data is None else inline_data).keys()
+    ):
+        raise Invalid(
+            EXACTLY_ONCE, "the candidate does not emit each inline data selection once"
+        )
     for record, part, span in paired:
         if isinstance(part, Ancestor):
             structural(record, part, span, tokens)

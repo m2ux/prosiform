@@ -199,6 +199,7 @@ class Literal:
 
     text: str
     target: Target
+    placing: Placing = ()
     kind: str = field(default="structured data", init=False)
 
 
