@@ -10,6 +10,7 @@ Verification checks the recorded source and bundle bytes. A schema 2 evidence er
 | --- | --- |
 | [Work item](w02.md) | Verification and publication coverage for AC4 through AC6 |
 | [File inventory](w02.files.json) | Source, verification, publication and corpus paths |
+| [Test results](results.md) | Exact revision and verification, read-order, publication and repository checks |
 
 ## Links
 
