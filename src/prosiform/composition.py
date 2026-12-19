@@ -247,6 +247,7 @@ class Composing:
         within: Within | None = None,
         folder: BundleFolder = WORKING_FOLDER,
         data: Mapping[Placing, Contribution] | None = None,
+        copy_titles: list[Range] | None = None,
     ) -> None:
         self.parsed = parsed
         self.read = read
@@ -262,6 +263,7 @@ class Composing:
         self.within: Within = {} if within is None else within
         self.folder = folder
         self.data = data
+        self.copy_titles = copy_titles
         self.outer: Placing = ()
         """The placing of the copy writing the dispatch whose brief is composed."""
         self.counted = 0
@@ -539,6 +541,11 @@ class Composing:
         chosen = section(tokens, one.target.fragment or "") or ()
         opening = chosen[0]
         placed = (*self.outer, *(each.at for each in placing))
+        if self.copy_titles is not None and opening.map is not None:
+            start, end = opening.map
+            self.copy_titles.append(
+                Range(path, (start, end), (), placed, one.target.tags)
+            )
         shows = shown_text(
             path,
             tokens,
@@ -757,6 +764,7 @@ def compositions(
     within: Within | None = None,
     folder: BundleFolder = WORKING_FOLDER,
     data: Mapping[Placing, Contribution] | None = None,
+    copy_titles: list[Range] | None = None,
 ) -> tuple[list[Group], Composed]:
     """Rebuild groups through `Composing.group` and return the contribution headings."""
     composer = Composing(
@@ -773,6 +781,7 @@ def compositions(
         within,
         folder,
         data,
+        copy_titles,
     )
     return [composer.group(one) for one in groups], composer.placed
 

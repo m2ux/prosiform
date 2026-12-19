@@ -1,0 +1,16 @@
+description = "A ledger whose effective data source has no capture is refused before the published set is compared."
+
+clauses = ["Verification — The ledger read", "Verification — Sources"]
+
+[invocation]
+cwd = "source"
+arguments = ["--verify", "out/entry.bundles"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_LEDGER_MISMATCH"
+source = "out/entry.bundles/ledger.yaml"
+message_contains = ["effective.path", "names no content source"]

@@ -32,7 +32,8 @@ place is rejected.
 from typing import Any
 
 import pytest
-from manifests import catalogue, errors
+from manifests import CORPUS, catalogue, errors, ledger_errors
+from ruamel.yaml import YAML
 
 DECLARATIONS = {
     "invocation": ("invocation", "arguments"),
@@ -437,3 +438,126 @@ def test_a_fault_as_a_flag_fails() -> None:
     manifest = complete()
     manifest["fault"] = True
     assert errors(manifest), "a bare flag passed where the fault is named"
+
+
+@pytest.fixture
+def structured_ledger() -> dict[str, Any]:
+    fixture = CORPUS / "structured-keys/a-substitution-records-both-paths"
+    ledger: dict[str, Any] = YAML(typ="safe").load(
+        (fixture / "expected/ledger.yaml").read_text()
+    )
+    assert ledger_errors(ledger) == []
+    return ledger
+
+
+@pytest.mark.parametrize("change", ["version", "source", "pointer", "file-to-key"])
+def test_corpus_ledger_requires_closed_structured_evidence(
+    change: str, structured_ledger: dict[str, Any]
+) -> None:
+    ledger = structured_ledger
+    first = ledger["bundles"][0]["data"][0]
+    if change == "version":
+        ledger["schema"] = 1
+    elif change == "source":
+        first["writer"] = "substituted-placeholder.md"
+    elif change == "pointer":
+        first["substitution"]["substitute"]["pointer"] = ["other"]
+    else:
+        first["substitution"]["key"].pop("pointer")
+    assert ledger_errors(ledger)
+
+
+@pytest.mark.parametrize(
+    ("keys", "value", "message"),
+    [
+        (("reference",), "original.json#/other", ".reference:"),
+        (("reference",), "other.json#/rule", ".reference:"),
+        (
+            ("placement", "callers", 0, "source"),
+            "missing.md",
+            ".placement.callers.0.source:",
+        ),
+        (
+            ("placement", "callers", 0, "source"),
+            "other.markdown",
+            ".placement.callers: does not end",
+        ),
+        (
+            ("placement", "callers", 0, "line"),
+            14,
+            ".placement.callers: does not end",
+        ),
+        (("substitution", "owner"), "missing.md", ".substitution.owner: names no"),
+        (("substitution", "owner"), "other.markdown", ".substitution.owner: disagrees"),
+        (
+            ("substitution", "declarations", 0, "declared"),
+            "missing.yaml",
+            ".declarations.0.declared:",
+        ),
+        (
+            ("substitution", "declarations", 0, "imports", 0, "document"),
+            "other.markdown",
+            ".declarations.0: does not reach",
+        ),
+        (
+            ("substitution", "declarations", 0, "imports", 1, "document"),
+            "missing.yaml",
+            ".declarations.0.imports.1.document:",
+        ),
+    ],
+)
+def test_corpus_checks_structured_evidence_relationships(
+    structured_ledger: dict[str, Any],
+    keys: tuple[str | int, ...],
+    value: str | int,
+    message: str,
+) -> None:
+    ledger = structured_ledger
+    for path in ("other.markdown", "outer.yaml", "settings.yaml"):
+        ledger["sources"].append({"path": path, "sha256": "a" * 64, "use": "metadata"})
+    first = ledger["bundles"][0]["data"][0]
+    first["placement"] = {
+        "kind": "inline",
+        "callers": [{"source": "entry.md", "line": 12, "cell": 0, "position": 0}],
+    }
+    [origin] = first["substitution"]["declarations"]
+    origin.update(
+        declared="settings.yaml",
+        imports=[
+            {"document": "entry.md", "preset": "default"},
+            {"document": "outer.yaml", "preset": "rules"},
+        ],
+    )
+    assert ledger_errors(ledger) == []
+
+    target = first
+    for key in keys[:-1]:
+        target = target[key]
+    target[keys[-1]] = value
+    assert any(message in error for error in ledger_errors(ledger))
+
+
+@pytest.mark.parametrize("layer", ["document", "configuration", "trial"])
+def test_corpus_resolves_escaped_requested_keys_from_a_nested_writer(
+    structured_ledger: dict[str, Any], layer: str
+) -> None:
+    ledger = structured_ledger
+    writer = "docs/writer.MARKDOWN"
+    ledger["sources"].append({"path": writer, "sha256": "a" * 64, "use": "content"})
+    first = ledger["bundles"][0]["data"][0]
+    first.update(
+        writer=writer,
+        reference="../../rules%23old.json#%2Fbin~1name%2F~0~0%2F",
+        requested={"path": "../rules#old.json", "pointer": ["bin/name", "~~", ""]},
+    )
+    owner = writer
+    if layer != "document":
+        owner = "entry#scope.md"
+        ledger["sources"].append({"path": owner, "sha256": "a" * 64, "use": "content"})
+        ledger["bundles"][0]["document"] = "entry%23scope.md#review"
+    pair = first["substitution"]
+    scope = "document" if layer == "document" else "run"
+    pair.update(owner=owner, layer=layer, scope=scope)
+    pair["key"] = first["requested"]
+    pair["declarations"][0]["declared"] = owner
+    assert ledger_errors(ledger) == []

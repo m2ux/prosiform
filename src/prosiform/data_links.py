@@ -21,7 +21,11 @@ FENCE = "```"
 
 @dataclass(frozen=True)
 class Contribution:
-    """One authored use and the typed selection it contributes."""
+    """One authored use and the typed selection it contributes.
+
+    `placing` binds an inline literal. `callers` holds the enclosing
+    compositions and briefs for any use carried in a copy.
+    """
 
     target: Target
     requested: Target
@@ -29,6 +33,7 @@ class Contribution:
     selection: Selection
     redirect: Redirect | None = None
     placing: Placing = ()
+    callers: Placing = ()
 
     @property
     def key(self) -> tuple[str, str]:

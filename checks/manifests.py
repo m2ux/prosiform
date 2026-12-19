@@ -14,11 +14,13 @@ and `jsonschema`, which the locked development group carries.
 """
 
 import json
+import posixpath
 import tomllib
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from functools import cache
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
+from urllib.parse import unquote
 
 from jsonschema import Draft202012Validator
 
@@ -49,13 +51,126 @@ def ledger_schema() -> dict[str, Any]:
 
 
 def ledger_errors(ledger: Any) -> list[str]:
-    """Every way one ledger, as data, departs from the ledger schema."""
+    """Describe the ledger's schema failures and inconsistent structured evidence."""
     validator = Draft202012Validator(ledger_schema())
-    return [
+    errors = [
         f"{'.'.join(str(part) for part in error.absolute_path) or '(root)'}: "
         f"{error.message}"
         for error in validator.iter_errors(ledger)
     ]
+    if not errors and ledger["schema"] == 2:
+        errors.extend(data_evidence_errors(ledger))
+    return errors
+
+
+def requested_matches_reference(selection: dict[str, Any]) -> bool:
+    """Compare an authored spelling to the requested identity recorded for it.
+
+    The corpus compares the decoded spelling; the build owns admission of
+    reference syntax and source access.
+    """
+    path, mark, pointer = selection["reference"].partition("#")
+    if not path or not mark:
+        return False
+    try:
+        decoded_path = unquote(path, errors="strict")
+        decoded_pointer = unquote(pointer, errors="strict")
+    except UnicodeDecodeError:
+        return False
+    requested = selection["requested"]
+    path_from_writer = posixpath.normpath(
+        posixpath.join(posixpath.dirname(selection["writer"]), decoded_path)
+    )
+    recorded_pointer = "/" + "/".join(
+        key.replace("~", "~0").replace("/", "~1") for key in requested["pointer"]
+    )
+    return path_from_writer == requested["path"] and decoded_pointer == recorded_pointer
+
+
+def captured_markdown(path: str, sources: dict[str, str]) -> bool:
+    """Whether a path names a Markdown document in the ledger's source table."""
+    suffix = PurePosixPath(path).suffix.lower()
+    return path in sources and suffix in (".md", ".markdown")
+
+
+def placement_errors(
+    selection: dict[str, Any], at: str, sources: dict[str, str]
+) -> Iterator[str]:
+    """Check the captured callers and the terminating caller of an inline use."""
+    placement = selection["placement"]
+    callers = placement["callers"]
+    for index, caller in enumerate(callers):
+        if not captured_markdown(caller["source"], sources):
+            yield (
+                f"{at}.placement.callers.{index}.source: "
+                "names no captured Markdown source"
+            )
+    if placement["kind"] == "inline":
+        last = callers[-1]
+        if last["source"] != selection["writer"] or last["line"] > selection["line"]:
+            yield f"{at}.placement.callers: does not end at the writer's directive"
+
+
+def substitution_errors(
+    selection: dict[str, Any], at: str, sources: dict[str, str], entry: str
+) -> Iterator[str]:
+    """Check which target a structured pair serves and how it reached its owner."""
+    requested, effective = selection["requested"], selection["effective"]
+    substitution = selection.get("substitution")
+    if substitution is None:
+        if requested != effective:
+            yield f"{at}: changes the requested target without a substitution"
+        return
+    owner = substitution["owner"]
+    if not captured_markdown(owner, sources):
+        yield f"{at}.substitution.owner: names no captured Markdown source"
+    else:
+        encoded_owner = owner.replace("%", "%25").replace("#", "%23")
+        owns = (
+            owner == selection["writer"]
+            if substitution["layer"] == "document"
+            else encoded_owner == entry
+        )
+        if not owns:
+            yield f"{at}.substitution.owner: disagrees with the serving layer"
+    key, replacement = substitution["key"], substitution["substitute"]
+    pointer = requested["pointer"]
+    if key["path"] != requested["path"] or key.get("pointer", pointer) != pointer:
+        yield f"{at}.substitution.key: does not name the requested target"
+    if (
+        replacement["path"] != effective["path"]
+        or replacement.get("pointer", pointer) != effective["pointer"]
+    ):
+        yield f"{at}.substitution.substitute: differs from the effective target"
+    for index, origin in enumerate(substitution["declarations"]):
+        here = f"{at}.substitution.declarations.{index}"
+        declared = origin["declared"]
+        if declared not in sources:
+            yield f"{here}.declared: names no captured source"
+        imports = origin.get("imports", ())
+        for step, importer in enumerate(imports):
+            if importer["document"] not in sources:
+                yield f"{here}.imports.{step}.document: names no captured source"
+        receiver = imports[0]["document"] if imports else declared
+        if receiver != owner:
+            yield f"{here}: does not reach the owner of the serving pair"
+
+
+def data_evidence_errors(ledger: dict[str, Any]) -> Iterator[str]:
+    """Check relationships between selection records after schema validation."""
+    sources = {row["path"]: row["use"] for row in ledger["sources"]}
+    entry = ledger["bundles"][0]["document"].partition("#")[0]
+    for index, bundle in enumerate(ledger["bundles"]):
+        for ordinal, selection in enumerate(bundle.get("data", ())):
+            at = f"bundles.{index}.data.{ordinal}"
+            if not captured_markdown(selection["writer"], sources):
+                yield f"{at}.writer: names no captured Markdown source"
+            if not requested_matches_reference(selection):
+                yield f"{at}.reference: does not name the requested target"
+            if sources.get(selection["effective"]["path"]) != "content":
+                yield f"{at}.effective.path: names no content source"
+            yield from placement_errors(selection, at, sources)
+            yield from substitution_errors(selection, at, sources, entry)
 
 
 def severities() -> list[str]:

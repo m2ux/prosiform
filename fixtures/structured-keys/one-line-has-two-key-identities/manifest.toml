@@ -1,0 +1,19 @@
+description = "Two keys on one source line have separate ledger identities. An ordinary use has a shared destination, and each immediate directive records its own placement."
+
+clauses = [
+  "Build ledger — The schema",
+  "What the ledger records — data",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md"]
+diagnostics = []
+
+[expected.ledger]
+file = "expected/ledger.yaml"
+to = "folder"

@@ -1,0 +1,96 @@
+schema: 2
+build:
+  tool: "pf"
+  version: "0.47.0"
+  profile: "prosiform-markdown"
+invocation:
+  entry: "entry.md"
+  picks: []
+  budgets:
+    files: 256
+    file-bytes: 1048576
+    input-bytes: 16777216
+    output-bytes: 262144
+    targets: 4096
+    links: 32768
+    import-steps: 65536
+    nesting: 64
+    depth: 8
+sources:
+  - path: "entry.md"
+    sha256: "a75f8991fe88daf0f685610d1dc18f658d882a89ca40eaad5f866f9bfefc5404"
+    use: "content"
+  - path: "policy.json"
+    sha256: "09a226c2038cd77c2f9f4383ef8d4bb5903f2a9b17afc86fe50772d1c5c9547d"
+    use: "content"
+bundles:
+  - file: "entry.bundle.md"
+    sha256: "8df1445d54bfec1a3a3eb6f64d699956a8b3e0df6915c454783ed7b01255bc44"
+    role: "entry"
+    document: "entry.md"
+    selected: []
+    content:
+      - source: "entry.md"
+        lines: [6, 10]
+        presets: ["default"]
+    data:
+      - writer: "entry.md"
+        line: 8
+        column: 6
+        reference: "policy.json#/limit"
+        requested:
+          path: "policy.json"
+          pointer: ["limit"]
+        effective:
+          path: "policy.json"
+          pointer: ["limit"]
+        placement:
+          kind: "reusable"
+          callers: []
+      - writer: "entry.md"
+        line: 8
+        column: 42
+        reference: "policy.json#/switch"
+        requested:
+          path: "policy.json"
+          pointer: ["switch"]
+        effective:
+          path: "policy.json"
+          pointer: ["switch"]
+        placement:
+          kind: "reusable"
+          callers: []
+      - writer: "entry.md"
+        line: 10
+        column: 1
+        reference: "policy.json#/switch"
+        requested:
+          path: "policy.json"
+          pointer: ["switch"]
+        effective:
+          path: "policy.json"
+          pointer: ["switch"]
+        placement:
+          kind: "inline"
+          callers:
+            - source: "entry.md"
+              line: 10
+              cell: 0
+              position: 0
+      - writer: "entry.md"
+        line: 10
+        column: 41
+        reference: "policy.json#/switch"
+        requested:
+          path: "policy.json"
+          pointer: ["switch"]
+        effective:
+          path: "policy.json"
+          pointer: ["switch"]
+        placement:
+          kind: "inline"
+          callers:
+            - source: "entry.md"
+              line: 10
+              cell: 0
+              position: 1

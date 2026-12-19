@@ -1,0 +1,20 @@
+description = "The ledger retains each declared placeholder request, the effective file and key shared by both references, and the applied pair's scope and declaration."
+
+clauses = [
+  "Build ledger — The schema",
+  "What the ledger records — data",
+  "What the ledger records — substitutions",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["--ledger", "entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md"]
+diagnostics = []
+
+[expected.ledger]
+file = "expected/ledger.yaml"
+to = "folder"
