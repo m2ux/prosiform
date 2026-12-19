@@ -114,6 +114,20 @@ class Limits:
         """The number one budget stands at for this run."""
         return self.declared[budget]
 
+    def source_window(self, before: int | None) -> int:
+        """The byte allowance for one source given the aggregate already counted."""
+        window = self.of(FILE_BYTES)
+        if before is None:
+            return window
+        self.hold(INPUT_BYTES, before)
+        return min(window, self.of(INPUT_BYTES) - before)
+
+    def hold_source(self, size: int, before: int | None) -> None:
+        """Charge a captured source's bytes, including aggregate bytes when supplied."""
+        self.hold(FILE_BYTES, size)
+        if before is not None:
+            self.hold(INPUT_BYTES, before + size)
+
 
 def in_force(named: Mapping[Budget, int]) -> Limits:
     """Every budget in force: each figure `named` holds, the rest at default.

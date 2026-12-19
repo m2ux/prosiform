@@ -7,12 +7,14 @@ headings, and `section` selects its regions. `uses` enumerates references;
 
 import hashlib
 import json
+import os
 import re
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from functools import cached_property
 from itertools import pairwise
+from pathlib import Path
 
 from markdown_it.token import Token
 from ruamel.yaml import YAML
@@ -28,7 +30,9 @@ from ruamel.yaml.tokens import (
     ValueToken,
 )
 
-from prosiform.limits import FILE_BYTES, NESTING
+from prosiform.access import Outside, read_source
+from prosiform.access import opened as open_source
+from prosiform.limits import FILE_BYTES, NESTING, Limits
 from prosiform.marks import FOLLOW_MARK, Opened, opened
 from prosiform.metadata import (
     INVALID_CONVERSION_METADATA,
@@ -254,6 +258,68 @@ class Capture:
     directories: tuple[tuple[str, int, int], ...]
     file_identity: tuple[int, int]
     size: int
+
+
+@dataclass(frozen=True)
+class CapturedBytes:
+    """One source's immutable bytes and the capture that identifies them."""
+
+    raw: bytes
+    capture: Capture
+
+
+class Changed(Exception):
+    """A source whose current identity differs from its captured identity."""
+
+
+class SourceReads:
+    """An invocation's captured bytes, keyed by canonical source path."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self._sources: dict[str, CapturedBytes] = {}
+
+    def read(
+        self,
+        path: str,
+        *,
+        walk: str,
+        chain: tuple[str, ...],
+        limits: Limits,
+        before: int | None,
+    ) -> CapturedBytes:
+        """Open the lexical `walk`, capture or reuse `path`, and charge its bytes.
+
+        `chain` reaches the source. `before` gives the caller's aggregate
+        byte baseline, or None when the source is already counted there.
+        The lexical walk normalizes to `path` and is checked on each occurrence.
+        """
+        if os.path.isabs(walk) or os.path.normpath(walk) != path:
+            raise Outside(walk)
+        observed: list[tuple[str, int, int]] = []
+        held = self._sources.get(path)
+        if held is not None:
+            os.close(open_source(self.root, walk, observed))
+            if observed[-1][1:] != held.capture.file_identity:
+                raise Changed(f"the source {path!r} changed identity")
+            directories = {
+                name: (device, inode)
+                for name, device, inode in held.capture.directories
+            }
+            for name, device, inode in observed[:-1]:
+                if directories.get(name, (device, inode)) != (device, inode):
+                    raise Changed(
+                        f"a directory to the source {path!r} changed identity"
+                    )
+            limits.hold_source(held.capture.size, before)
+            return held
+        raw = read_source(
+            self.root, walk, limit=limits.source_window(before), observed=observed
+        )
+        limits.hold_source(len(raw), before)
+        held = CapturedBytes(raw, capture_of(raw, observed, chain, walk))
+        self._sources[path] = held
+        return held
 
 
 def capture_of(
