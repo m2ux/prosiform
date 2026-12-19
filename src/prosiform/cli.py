@@ -5462,6 +5462,7 @@ def assembled(
     within: Within | None = None,
     folder: BundleFolder = WORKING_FOLDER,
     data: Mapping[Placing, DataContribution] | None = None,
+    copy_titles: list[Range] | None = None,
 ) -> tuple[list[Group], Composed]:
     """Construct placed divisions and their composition destinations.
 
@@ -5587,6 +5588,7 @@ def assembled(
             within,
             folder,
             data,
+            copy_titles,
         )
 
 
@@ -5897,14 +5899,14 @@ def settled_regions(
     groups: Sequence[Group],
     parsed: Mapping[str, SourceTokens],
     selected: Mapping[str, Sequence[Reference]],
-    contributing_sources: Mapping[str, Sequence[Reference]],
+    copy_titles: Sequence[Range],
 ) -> Iterator[tuple[Range, Token, bool]]:
     """Yield each carried range and each selected heading represented by other text.
 
-    Group and file headings can stand in for an authored heading, and
-    compositions and briefs carry their opening headings as text. Their
-    selected links still require validation. The boolean records whether
-    the authored content has a live publishing position.
+    Group and file headings can stand in for an authored heading.
+    `copy_titles` holds each opening heading that a composition or brief
+    carries as text. The boolean records whether the authored content
+    has a live publishing position.
     """
     carried: set[tuple[str, tuple[int, int]]] = set()
     for held in groups:
@@ -5937,24 +5939,8 @@ def settled_regions(
             start, end = token.map
             if (path, (start, end)) not in carried:
                 yield Range(path, (start, end), ()), token, False
-    for path, references in contributing_sources.items():
-        indexed: set[tuple[str, frozenset[str]]] = set()
-        for one in references:
-            fragment = one.fragment
-            if not one.composes or one.defers or fragment is None:
-                continue
-            selected_copy = fragment, one.tags
-            if selected_copy in indexed:
-                continue
-            indexed.add(selected_copy)
-            copy_regions = rooted(parsed[path], one, fragment)
-            if not copy_regions:
-                continue
-            token = copy_regions[0]
-            if token.map is None:
-                continue
-            start, end = token.map
-            yield Range(path, (start, end), (), selecting=one.tags), token, False
+    for part in copy_titles:
+        yield part, region_of(parsed[part.path], part), False
 
 
 def settled_links(
@@ -5966,6 +5952,7 @@ def settled_links(
     captured: dict[str, Capture],
     selected: Mapping[str, Sequence[Reference]],
     contributing_sources: Mapping[str, Sequence[Reference]],
+    copy_titles: Sequence[Range],
     declarations: Declarations,
     substitution: Substitution,
     selectors: DataSelections,
@@ -6015,9 +6002,7 @@ def settled_links(
             routes[scope] = selection_routes(parsed[path], references)
         return routes[scope][id(region)]
 
-    for part, region, live in settled_regions(
-        groups, parsed, selected, contributing_sources
-    ):
+    for part, region, live in settled_regions(groups, parsed, selected, copy_titles):
         path = part.path
         source = read[path]
         tokens = parsed[path]
@@ -6293,6 +6278,7 @@ def compose(
     )
     joins = joined(read, parsed, selected, entries)
     copies: Held = {}
+    copy_titles: list[Range] = []
     try:
         built, contributed = assembled(
             read,
@@ -6310,6 +6296,7 @@ def compose(
             substitution,
             copies=copies,
             folder=folder,
+            copy_titles=copy_titles,
         )
         briefs = Composing(
             parsed,
@@ -6320,6 +6307,7 @@ def compose(
             substitution=substitution,
             held=copies,
             folder=folder,
+            copy_titles=copy_titles,
         )
         with assembling(chains):
             headed, placed = subsections(
@@ -6356,6 +6344,7 @@ def compose(
         captured,
         selected,
         contributing_sources,
+        copy_titles,
         declarations,
         substitution,
         selectors,

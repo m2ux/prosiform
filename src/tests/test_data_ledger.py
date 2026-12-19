@@ -124,6 +124,38 @@ def test_decoded_keys_and_copy_callers_keep_each_occurrence(
     assert 'pointer: ["/"]' in written
 
 
+@pytest.mark.parametrize("ordinary_use", [False, True])
+def test_ledger_collects_the_origins_that_actually_served_data(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ordinary_use: bool
+) -> None:
+    (tmp_path / "entry.md").write_text(
+        PLAIN + "# Entry\n\n"
+        '[Overview](writer.md#other) and [↳ Selected](writer.md#content "profile").\n'
+    )
+    overview = "[Cap](logical.json#/cap)." if ordinary_use else "Read the overview."
+    (tmp_path / "writer.md").write_text(
+        "---\nprosiform:\n"
+        "  default:\n    data: {files: [logical.json, actual.json]}\n"
+        '    subst: {pairs: [{"logical.json#/cap": "actual.json#/cap"}]}\n'
+        '  profile: {subst: {pairs: [{"logical.json#/cap": "actual.json#/cap"}]}}\n'
+        "---\n# Writer\n\n"
+        f"## Other\n\n{overview}\n\n"
+        "## Content\n\nUse [cap](logical.json#/cap).\n"
+    )
+    (tmp_path / "actual.json").write_text('{"cap":true}')
+
+    recorded, _, _ = publish(tmp_path, "entry.md", monkeypatch)
+    [bundle] = recorded["bundles"]
+    [summary] = bundle["substitutions"]
+    presets = [summary["preset"], *(row["preset"] for row in summary.get("also", []))]
+    observed = [
+        row["substitution"]["declarations"][0]["preset"] for row in bundle["data"]
+    ]
+    expected = ["default", "profile"] if ordinary_use else ["profile"]
+    assert presets == expected
+    assert sorted(observed) == expected
+
+
 def test_ledger_receipts_preserve_layer_scope_and_import_origin(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -224,3 +256,43 @@ def test_reader_checks_data_relationships(field: str) -> None:
     assert changed != text
     with pytest.raises(Illegible):
         read(changed)
+
+
+@pytest.mark.parametrize("placement", ["copy", "brief"])
+def test_repeated_opening_titles_keep_each_caller(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, placement: str
+) -> None:
+    links = (
+        "[↳ First](writer.md#section-flag) and [↳ Again](writer.md#section-flag)."
+        if placement == "copy"
+        else '[⇉ First](writer.md#job-one "profile") and '
+        '[⇉ Again](writer.md#job-two "profile").'
+    )
+    (tmp_path / "entry.md").write_text(f"{PLAIN}# Entry\n\n{links}\n")
+    heading = "## Section [Flag](policy.json#/flag)"
+    authored = (
+        "---\nprosiform:\n  default: {data: {files: [policy.json]}}\n"
+        '  profile: {brief: "#section-flag"}\n---\n'
+        f"# Writer\n\n{heading}\n\nRead [the flag](policy.json#/flag).\n\n"
+        "## Job One\n\nFirst work.\n\n## Job Two\n\nSecond work.\n"
+    )
+    (tmp_path / "writer.md").write_text(authored)
+    (tmp_path / "policy.json").write_text('{"flag":true}')
+
+    ledger, _, _ = publish(tmp_path, "entry.md", monkeypatch)
+    opening_line = authored.splitlines().index(heading) + 1
+    rows = ledger["bundles"][0]["data"]
+    titles = [row for row in rows if row["line"] == opening_line]
+    assert len(rows) == 4
+    assert [row["placement"] for row in titles] == [
+        {
+            "kind": "reusable",
+            "callers": [{"source": "entry.md", "line": 6, "cell": 0, "position": at}],
+        }
+        for at in (0, 1)
+    ]
+    output = tmp_path / "entry.bundles"
+    rendered = (output / "entry.bundle.md").read_text()
+    assert rendered.count("[the flag](#flag)") == 2
+    assert rendered.count("\ntrue\n") == 1
+    assert cli.main(["--verify", output.name], StringIO(), StringIO()) == cli.SUCCESS

@@ -27,6 +27,7 @@ from prosiform.bundle import document_title, source_fragments
 from prosiform.closure import (
     Redirect,
     Reference,
+    Served,
     Unresolvable,
     alternatives_of,
     briefing,
@@ -559,25 +560,39 @@ def substitutions(one: "Bundled", entry: "Bundled") -> list[Substituted]:
 
     The bundle's own record, `cli.Bundled.substitution`, holds what it
     served, so a pair two bundles use is a row of each, and a pair two
-    references of one bundle use is one row. `serving` finds the pair in
-    force; equal declarations it coalesced stand as further origins, in
-    path and declaration order.
+    references of one bundle use is one row. Structured uses supply the
+    origins of their actual receipts across all participating selections.
+    Each further origin stands in path and declaration order.
     """
+    data_uses: dict[tuple[Served, str, str], list[Redirect]] = {}
+    for selection in one.data:
+        receipt = selection.redirect
+        if receipt is not None:
+            data_uses.setdefault(
+                (receipt.pair, receipt.declared, receipt.layer), []
+            ).append(receipt)
     rows: list[Substituted] = []
     for served in one.substitution.redirects.targets():
         _document, key = served.pair
-        pair = serving(one, entry, served)
+        receipts = data_uses.get((served.pair, served.declared, served.layer))
+        if receipts is None:
+            pair = serving(one, entry, served)
+            origins = coalesced(
+                origin
+                for _preset, held in pair.declarations or ((pair.preset, pair.pair),)
+                for origin in held.origins
+            )
+        else:
+            pair = serving(one, entry, receipts[0], occurrence=True)
+            origins = coalesced(
+                origin for receipt in receipts for origin in receipt.origins
+            )
         rows.append(
             Substituted(
                 reference(*key),
                 reference(pair.substitute.path, pair.substitute.fragment),
                 ROUTING if pair.routing else STAND_IN,
-                coalesced(
-                    origin
-                    for _preset, held in pair.declarations
-                    or ((pair.preset, pair.pair),)
-                    for origin in held.origins
-                ),
+                origins,
                 DOCUMENT_SCOPE if served.layer == DOCUMENT_SCOPE else RUN_SCOPE,
             )
         )
