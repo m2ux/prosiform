@@ -51,6 +51,28 @@ Keep [resource links](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa69
 3. Apply the [existing substitution precedence](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/writing/substitution.md#L61-L95) once, before requiring the target to exist. A declared placeholder may resolve to a fixture. A missing effective key fails the build. Cite both the requested and effective targets when they differ.
 4. Emit the selected value as literal data. Repeated ordinary links share one destination. An explicit `↳` composes at each use. Neither form recursively interprets a string as instructions.
 
+## Open decisions for initiative planning
+
+These recommendations remain open. The experiments used pf 0.47.0 and its existing link and Markdown substitution behavior. Native structured selection was unavailable.
+
+### Substitution targets
+
+A run-scoped pair mapped `policy.json#/review/cap` to `fixture.md#cap`. A dispatched child linked to the JSON path. Its bundle included the Markdown fixture and a further definition reached through `indirect.md#read`. The [current substitute check](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/src/prosiform/cli.py#L792-L802) expects Markdown.
+
+**Recommendation**  For a declared data selection, accept only a selection from another eligible data source or a different key in the same source. Reject a Markdown target before traversing it. Check that a dispatched child accepts a data replacement containing literal link text without following it. Preserve existing substitutions and resource links outside the opt-in.
+
+### Overlapping selections
+
+A Markdown test selected a parent section and its child, then substituted the child alone. The bundle contained both `BASE_CAP` inside the parent and `FIXTURE_CAP` at the direct reference. The equivalent structured case is `[Review](policy.json#/review)` alongside `[Rating cap](policy.json#/review/rating_cap)` when a preset replaces only the latter.
+
+**Recommendation**  Apply the [substitution](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/writing/substitution.md#L61-L65) to the direct reference. Leave the enclosing object intact. If the same requested file and key path would expose conflicting typed values in one bundle, fail and identify both references. Check that matching overlaps pass, repeated ordinary links share a destination and each `↳` places a copy.
+
+### Declaration scope
+
+The phrase “active preset” leaves the reader unable to tell which files a child may select. The [preset rules](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/design.md#L521-L523) distinguish a document's settings, independently composed copies and the entry configuration captured by dispatched bundles.
+
+**Recommendation**  Keep declarations local to their document by default. Resolve inline copies and dispatch briefs under their own selected presets. Share eligible sources across bundles only through an explicit run-scoped declaration on the selected entry preset. Check the same relative link in a composed section, a brief and a dispatched child with and without that declaration. Verify both eligibility and the resolved file for original and replacement targets. A fresh deferred compilation should establish its own scope from its entry.
+
 ## Feasibility
 
 The [Python implementation](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/src/pyproject.toml#L6-L14) already has YAML support and the standard library can read JSON. The larger work lies in the contract for identity, selection and faithful output.

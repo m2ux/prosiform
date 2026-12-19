@@ -15,6 +15,15 @@ A reader that needs one value from a structured source depends on a separately m
 - **Preset names serve a different purpose.**
   [YAML imports](https://github.com/m2ux/prosiform/blob/f87f033036fc658aa692dd3bb1e0495b6e2a4d26/docs/writing/presets.md#L182-L192) select named compiler settings. They cannot select an arbitrary nested field as content.
 
+Three decisions remain open for initiative planning. The review recommends the following boundaries.
+
+- **Substitution targets.**
+  A preset can redirect a data link to Markdown and bring further instructions into a dispatched child. Allow structured selections to redirect only to other explicitly declared data selections.
+- **Overlapping selections.**
+  Selecting a parent and replacing one child can expose two values for the same key. Apply the replacement only to the direct reference, leave the parent intact and reject conflicting values in one bundle. Allow overlaps that agree.
+- **Declaration scope.**
+  A source declared in one preset may be needed in a composed section, a brief or a dispatched child. Default to the declaring document and require explicit run scope on the entry preset to share sources across the run.
+
 ## Goal
 
 - An author can opt local YAML and JSON sources into composition and select a key or subtree through a relative link with a JSON Pointer fragment, without including unrelated siblings.
@@ -41,3 +50,4 @@ A reader that needs one value from a structured source depends on a separately m
 - **R5.** [RFC 6901 §6](https://www.rfc-editor.org/rfc/rfc6901.html#section-6) — JSON Pointer in URI fragments and the limit for plain `application/json`.
 - **R6.** [RFC 9512 §1.2](https://www.rfc-editor.org/rfc/rfc9512.html#section-1.2) — Pointer fragments in single-document `application/yaml` streams along JSON-compatible paths.
 - **R7.** [JSON Schema Core 2020-12 §5](https://json-schema.org/draft/2020-12/json-schema-core#section-5) — JSON Pointer fragments and named anchors for `application/schema+json`.
+- **R8.** [Open decisions for initiative planning](https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-structured-key-selection/feasibility.md#open-decisions-for-initiative-planning) — Compiler observations, examples and proposed checks for all three decisions.
