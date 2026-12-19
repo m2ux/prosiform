@@ -1,0 +1,15 @@
+description = "A file swap supplies ordinary and inline selections at their requested pointers while a bare link keeps the authored file destination."
+
+clauses = ["Link classification and resource handling — Structured data substitutions","Link classification and resource handling — Resources"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md"]
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_RESOURCE_PORTABILITY"

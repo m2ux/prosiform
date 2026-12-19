@@ -1,0 +1,19 @@
+description = "A missing key in the winning exact replacement fails even when the original file and the file swap both supply a value."
+
+clauses = ["Link classification and resource handling — Structured data substitutions"]
+
+[invocation]
+cwd = "source"
+arguments = ["-c","entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_TARGET_NOT_FOUND"
+reference = "policy.json#/review/cap"
+resolved = "exceptions.yaml#/cap"
+chain = ["entry.md", "policy.json#/review/cap", "exceptions.yaml#/cap"]
+location = {file = "entry.md", line = 13, column = 1}
+message_contains = ["names no key","'cap'"]

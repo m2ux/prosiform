@@ -1,0 +1,19 @@
+description = "A file swap selects its replacement once and reports a missing effective pointer at the referring link."
+
+clauses = ["Link classification and resource handling — Structured data substitutions"]
+
+[invocation]
+cwd = "source"
+arguments = ["-c","entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_TARGET_NOT_FOUND"
+reference = "policy.json#/review/cap"
+resolved = "trial.json#/review/cap"
+chain = ["entry.md", "policy.json#/review/cap", "trial.json#/review/cap"]
+location = {file = "entry.md", line = 10, column = 1}
+message_contains = ["names no key","'cap'"]

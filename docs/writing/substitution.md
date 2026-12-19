@@ -50,7 +50,7 @@ Every rule the stand-in states.
 - **A pair reaches the links its own document writes.**
   A linked document, a substitute and a generated target document each resolve their links under their own presets. Only the run's entry reaches further ([Scope](#scope)).
 - **The substitute is the target outright.**
-  The run uses its title, [**layout group**](../glossary.md#selection-and-arrangement), declaration and links.
+  For Markdown the run uses its title, [**layout group**](../glossary.md#selection-and-arrangement), declaration and links. A data substitution supplies the selected value.
 - **The pairs in force form one mapping.**
   The [**substitution mapping**](../glossary.md#references) is every pair that applies to a link.
 
@@ -60,7 +60,7 @@ Every rule the stand-in states.
 
 A key is the identity a reference resolves to, so `./rules.md` and `rules.md` name one key.
 
-- A key carrying a fragment redirects that section alone. A whole-document key covers the document and every fragment of it.
+- A Markdown key carrying a fragment redirects that section alone. A whole-document key covers the document and every fragment of it.
 - A key resolves from its declaring document's folder, as that document's other paths do.
 - A substitute resolves from the key's folder, so `{../references/rules.md: strict-rules.md}` names a file beside its key.
 - A substitute naming a section alone names a section of the key's document: `{rules.md#strict: "#lenient"}` leads links to `Strict` to `Lenient` in `rules.md`.
@@ -90,11 +90,17 @@ flowchart TD
 
 - A substitute's fragment wins, and a substitute carrying none keeps the link's. Under `{rules.md: stand-in.md}`, `rules.md#escalation` leads to `Escalation` in `stand-in.md`.
 - A reference is redirected once: a substitute that is itself a key is read as it stands.
-- A redirected link keeps its title, whose tags select presets the substitute declares.
+- A redirected link keeps its title. For a Markdown substitute, its tags select that document's presets.
 - The mapping is asked before anything else about the link is decided, so a key may name a document that declares nothing or does not exist. The reference is a [**dependency**](../glossary.md#references) on the substitute either way.
 - A link with an operator is redirected as an ordinary one is. A fragment-only link is looked up by the section it resolves to, and one in a substitute names a section of that substitute.
 - The run's entry is never redirected: no document writes the entry reference.
 - Presets one title selects that map one key to two substitutes in one layer are refused, and the diagnostic names both declarations. Two mapping it to one substitute both apply, and the run records each declaration.
+
+### Structured data
+
+A [**data pointer**](../glossary.md#references) looks for an exact key before a file swap. Each lookup uses the layer order above. A file swap or an exact pair naming a replacement file keeps the requested pointer.
+
+The declared original may be a placeholder. The [substitution contract](../design.md#link-classification-and-resource-handling) defines eligibility and validates the winning source and key. Bare data links keep their written destinations.
 
 ### Scope
 
@@ -137,10 +143,12 @@ In [an-entry-stub-holds-over-a-stage-s-own-pair](../../fixtures/inclusion/an-ent
 The run warns, and still publishes, of each of these:
 
 - A stub pair that redirects a link: once for each pair, at the first link it redirects, however many bundles use it.
-- A trial or configuration pair no link of the run names: once across the whole [**bundle set**](../glossary.md#the-act-and-the-artifact), naming the preset declaring the pair.
+- A trial or configuration pair that no link used: once across the whole [**bundle set**](../glossary.md#the-act-and-the-artifact), naming the preset declaring the pair.
 - A writer's own pair whose key no link of its document names: the warning names the key.
 
 No warning is raised for a configuration or writer's own pair a link uses, nor for a writer's own pair whose key a link of its document names outside the selected content.
+
+A bare resource does not use a data pair.
 
 The run records the trial, configuration and writer's own pairs apart.
 
@@ -175,6 +183,8 @@ The [project-lifecycle example](../../example/project-lifecycle/README.md) and t
 ## Contract
 
 The design states these rules in [Link classification and resource handling](../design.md#link-classification-and-resource-handling) and [Presets](../design.md#presets). Fixtures under [`fixtures/mock`](../../fixtures/mock), [`fixtures/run-substitution-scope`](../../fixtures/run-substitution-scope) and [`fixtures/run-substitution-refusals`](../../fixtures/run-substitution-refusals) hold a build to them, among them:
+[a-writer-key-beats-a-trial-file](../../fixtures/structured-keys/a-writer-key-beats-a-trial-file),
+[a-file-swap-preserves-the-pointer](../../fixtures/structured-keys/a-file-swap-preserves-the-pointer),
 [a-substitute-resolves-from-its-keys-folder](../../fixtures/inclusion/a-substitute-resolves-from-its-keys-folder),
 [a-fragment-key-redirects-one-section](../../fixtures/mock/a-fragment-key-redirects-one-section),
 [a-document-key-and-a-section-key-together](../../fixtures/mock/a-document-key-and-a-section-key-together),

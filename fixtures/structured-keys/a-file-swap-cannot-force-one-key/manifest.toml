@@ -1,0 +1,18 @@
+description = "A whole-file data swap cannot replace every requested pointer with one key."
+
+clauses = ["Link classification and resource handling — Structured data substitutions"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 2
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_INVALID_USAGE"
+reference = "entry.md"
+chain = ["entry.md"]
+location = {file = "entry.md", line = 5, column = 21}
+message_contains = ["maps the whole file","to one key"]

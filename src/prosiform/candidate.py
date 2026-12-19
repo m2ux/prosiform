@@ -368,7 +368,7 @@ def intended(
     """
     if one.kind == IMAGE:
         return one
-    data = declarations.data.get((path, one.destination))
+    data = declarations.data_destination(path, one.destination, substitution)
     if data is not None:
         anchor = f"{ANCHOR}{targets[data]}"
         return Use(

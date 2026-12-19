@@ -124,7 +124,9 @@ from prosiform.closure import (
     rebased,
     resolve,
     retired,
+    structured_path,
     subst_identity,
+    subst_key,
     subst_reference,
     withholding,
     withholding_target,
@@ -144,8 +146,11 @@ from prosiform.composition import (
 )
 from prosiform.data_links import Contribution as DataContribution
 from prosiform.data_links import reusable as data_groups
+from prosiform.data_selection import NonData
 from prosiform.data_selection import Selections as DataSelections
 from prosiform.data_selection import Target as DataTarget
+from prosiform.data_selection import effective as effective_data
+from prosiform.data_selection import pointer as data_pointer
 from prosiform.data_selection import target as data_target
 from prosiform.diagnostics import (
     CHOICE_REQUIRED,
@@ -715,12 +720,21 @@ def substs(conversion: Conversion, *, namespace: str = "prosiform.") -> None:
     """
     for preset in conversion.presets:
         for at, pair in enumerate(preset.substs):
-            for side in (pair.original, pair.substitute):
+            for side, resolve_side in (
+                (pair.original, subst_key),
+                (pair.substitute, subst_reference),
+            ):
                 try:
+                    resolved = resolve_side(pair)
+                    if structured_path(resolved.path) and (
+                        resolved.fragment or ""
+                    ).startswith(SEPARATOR):
+                        assert resolved.fragment is not None
+                        data_pointer(resolved.fragment)
                     refusal = (
                         "carries a scheme or an authority, so it names no local "
                         "document"
-                        if resolve(side).external
+                        if resolved.external
                         else "ends in a path separator, so it names a folder, and a "
                         "pair names one document or one section"
                         if components(side).path.endswith(SEPARATOR)
@@ -783,8 +797,8 @@ def stated_once(
     naming a section alone states a rule the run cannot apply as written,
     so each is invalid usage at the entry. A key names the document whose
     references it redirects, which a section alone does not. A
-    substitute naming no Markdown document is refused the same way,
-    because the reference it redirects could only be published as text.
+    Data pairs stay within structured sources and whole-file pairs
+    preserve the pointer. Other substitutes name Markdown documents.
     Identities are read as `subst_identity` and `subst_reference` read
     them, from the document declaring each pair; `found` is the reference
     a refusal reports and `namespace` qualifies field names.
@@ -803,7 +817,40 @@ def stated_once(
                 )
             key = subst_identity(pair)
             substitute = subst_reference(pair)
-            if not is_markdown(substitute.path):
+            data = structured_path(key[0])
+            replacement_data = structured_path(substitute.path)
+            if (replacement_data and not data) or (
+                data and (key[1] or "").startswith(SEPARATOR) and not replacement_data
+            ):
+                raise preset_refusal(
+                    f"{entry} maps {pair.original!r} to {pair.substitute!r}, "
+                    "which crosses between structured data and another kind of source",
+                    "pair two structured data references or name a Markdown substitute",
+                    found,
+                    pair.location,
+                )
+            fragment = substitute.fragment
+            if replacement_data:
+                if any(
+                    each is not None and not each.startswith(SEPARATOR)
+                    for each in (key[1], fragment)
+                ):
+                    raise preset_refusal(
+                        f"{entry} maps {pair.original!r} to {pair.substitute!r} "
+                        "with a fragment that is not a data pointer",
+                        "use a slash-led mapping pointer or name the whole file",
+                        found,
+                        pair.location,
+                    )
+                if key[1] is None and fragment is not None:
+                    raise preset_refusal(
+                        f"{entry} maps the whole file {pair.original!r} to one key "
+                        f"{pair.substitute!r}",
+                        "name a whole file as the substitute for a whole data file",
+                        found,
+                        pair.location,
+                    )
+            elif not is_markdown(substitute.path):
                 raise preset_refusal(
                     f"{entry} maps {pair.original!r} to {pair.substitute!r}, which "
                     f"names no Markdown document, so the reference it redirects "
@@ -812,7 +859,7 @@ def stated_once(
                     found,
                     pair.location,
                 )
-            if key == (substitute.path, substitute.fragment):
+            if key == (substitute.path, fragment):
                 raise preset_refusal(
                     f"{entry} maps {pair.original!r} to {pair.substitute!r}, which "
                     f"name one identity, so the substitute stands in for itself",
@@ -5687,21 +5734,33 @@ def allowed_data(
 
 def read_data_link(
     selectors: DataSelections,
-    target: DataTarget,
+    requested: DataTarget,
+    substitution: Substitution,
     eligible: Collection[str],
     limits: Limits,
     captured: dict[str, Capture],
 ) -> DataContribution:
-    """Read a permitted structured source and report refusals at its reference."""
-    found = target.reference
-    assert found.origin is not None
+    """Check both names and read the winning source at its authored reference."""
+    found = requested.reference
+    origin = found.origin
+    assert origin is not None
     try:
+        target, receipt = effective_data(requested, substitution)
+        found = target.reference
+        original = requested.reference.path
+        if original not in eligible:
+            raise usage_failure(
+                f"the file {original!r} is outside the selected data declarations"
+            )
         if found.path not in eligible:
             raise usage_failure(
-                f"the file {found.path!r} is outside the selected data declarations"
+                f"the substitute file {found.path!r} is outside the selected "
+                "data declarations"
             )
         with reading(found):
             selected = selectors(target, limits, captured)
+    except NonData as error:
+        raise located_reference(usage_failure(str(error)), error.found) from error
     except InvalidStructured as invalid:
         diagnostic = invalid.diagnostic
         failure = Failure(
@@ -5720,7 +5779,7 @@ def read_data_link(
         raise located_reference(crossing(crossed), found) from crossed
     except Failure as failure:
         raise located_reference(failure, found) from failure
-    return DataContribution(target, located(found.origin), selected)
+    return DataContribution(target, requested, located(origin), selected, receipt)
 
 
 def settled_links(
@@ -5757,7 +5816,8 @@ def settled_links(
         region = region_of(tokens, part)
         route = chains.get(path, ())
         scope = (path, part.selecting)
-        mapping = substitution.composed(path, part.selecting).unrecorded()
+        mapping = substitution.composed(path, part.selecting)
+        markdown = mapping.unrecorded()
         for use, position in zip(
             uses(tokens, (region,)),
             reference_positions(path, tokens, region),
@@ -5808,21 +5868,26 @@ def settled_links(
                         allowed_data(source.conversion, tags, "document") | run_files
                     )
                 contribution = read_data_link(
-                    selectors, structured, eligible[scope], limits, captured
+                    selectors,
+                    structured,
+                    mapping.writing(path),
+                    eligible[scope],
+                    limits,
+                    captured,
                 )
                 contributions.append(replace(contribution, placing=placing))
                 if not placing:
-                    declarations.data[(path, use.destination)] = contribution.key
+                    declarations.data[(*scope, use.destination)] = contribution.key
                 targets.add(contribution.key)
                 try:
                     limits.hold(TARGETS, len(targets))
                 except Crossed as crossed:
                     raise located_reference(
-                        crossing(crossed), structured.reference
+                        crossing(crossed), contribution.target.reference
                     ) from crossed
                 continue
             try:
-                found = inside(path, use.destination, mapping, origin, tags=use.tags)
+                found = inside(path, use.destination, markdown, origin, tags=use.tags)
             except OutsideRoot:
                 continue
             except Malformed as error:
@@ -6755,8 +6820,9 @@ def bundle_one(
             dispatched_file(reference), posixpath.dirname(name) or "."
         )
 
-    pairs = governing(read, parsed, contributing(found), requested, substitution)
-    copied = copies(read, contributing(found))
+    reached = contributing(found)
+    pairs = governing(read, parsed, reached, requested, substitution)
+    copied = copies(read, reached)
     bundled, coinciding, carried, itself, composed, deferring, data = compose(
         root,
         read,
@@ -6814,11 +6880,21 @@ def bundle_one(
         ],
         trailing,
         captured,
-        unselected(read, parsed, contributing(found), requested),
+        unselected(read, parsed, reached, requested),
         pairs,
         copied,
         {
-            path: linked(path, parsed[path], tuple(regions(parsed[path])))
+            path: linked(
+                path,
+                parsed[path],
+                tuple(regions(parsed[path])),
+                run_files
+                | allowed_data(
+                    read[path].conversion,
+                    (one.tags for one in reached[path]),
+                    "document",
+                ),
+            )
             for path in {
                 *(
                     path
@@ -6847,11 +6923,8 @@ def bundle_one(
         tuple(one.record for one in composed),
         read,
         requested[0],
-        {path: tuple(held) for path, held in contributing(found).items()},
-        {
-            path: tuple(included(held, parsed, read))
-            for path, held in contributing(found).items()
-        },
+        {path: tuple(held) for path, held in reached.items()},
+        {path: tuple(included(held, parsed, read)) for path, held in reached.items()},
         tuple(sent),
         deferring,
         tuple(follows),
@@ -6861,19 +6934,35 @@ def bundle_one(
 
 
 def linked(
-    document: str, tokens: SourceTokens, selected: Sequence[Token]
+    document: str,
+    tokens: SourceTokens,
+    selected: Sequence[Token],
+    eligible: Collection[str],
 ) -> frozenset[tuple[str, str | None]]:
     """The document and section each link in the selected regions of one document names.
 
     An identity is the one the link was written to name, before any
-    `subst` pair redirects it, and a link naming no local Markdown
-    document names none.
+    `subst` pair redirects it. Markdown and eligible data pointers carry
+    identities.
     """
-    return frozenset(
-        (found.path, found.fragment)
-        for use in uses(tokens, selected)
-        if not use.resource and (found := named(document, use.destination)) is not None
-    )
+    identities = set()
+    for use in uses(tokens, selected):
+        if use.resource:
+            continue
+        try:
+            structured = data_target(document, use.destination)
+        except Unresolvable:
+            continue
+        found = (
+            named(document, use.destination)
+            if structured is None
+            else structured.reference
+            if structured.reference.path in eligible
+            else None
+        )
+        if found is not None:
+            identities.add((found.path, found.fragment))
+    return frozenset(identities)
 
 
 def names(
@@ -6955,7 +7044,8 @@ def unused_pairs(bundles: Iterable[Bundled], mapping: Substitution) -> list[Diag
     held: dict[tuple[str, str, tuple[str, str | None]], Governed] = {}
     written: dict[str, frozenset[tuple[str, str | None]]] = {}
     for one in bundles:
-        written.update(one.linked)
+        for path, identities in one.linked.items():
+            written[path] = written.get(path, frozenset()) | identities
         for path, key, pair in one.in_force():
             held.setdefault((path, pair.preset, key), pair)
     declarations: dict[
@@ -6966,19 +7056,23 @@ def unused_pairs(bundles: Iterable[Bundled], mapping: Substitution) -> list[Diag
         stating = [((origin.location, key), origin) for origin in serving.pair.origins]
         for declared, origin in stating:
             declarations.setdefault(declared, (serving, origin))
-        if (
-            names(written.get(path, frozenset()), key)
-            if serving.routing and serving.scope == "document"
-            else mapping.redirects.served(
-                (path, key),
-                serving.substitute,
-                "document"
-                if serving.scope == "document"
-                else "configuration"
-                if serving.routing
-                else "trial",
-            )
-        ):
+        local = serving.routing and serving.scope == "document"
+        data = structured_path(serving.substitute.path)
+        authored = (
+            local
+            and (data or not structured_path(key[0]))
+            and names(written.get(path, frozenset()), key)
+        )
+        applied = (not local or data) and mapping.redirects.served(
+            (path, key),
+            serving.substitute,
+            "document"
+            if serving.scope == "document"
+            else "configuration"
+            if serving.routing
+            else "trial",
+        )
+        if authored or applied:
             used.update(declared for declared, _origin in stating)
     return [
         Diagnostic(
@@ -7023,6 +7117,15 @@ def trial_links(
             return None
         try:
             target = inside(path, use.destination)
+            if structured_path(target.path) and (target.fragment or "").startswith(
+                SEPARATOR
+            ):
+                structured = (
+                    None if use.resource else data_target(path, use.destination)
+                )
+                if structured is None:
+                    continue
+                target = structured.reference
         except Unresolvable:
             continue
         if not target.external:
@@ -7077,11 +7180,19 @@ class TrialBundle:
             (original.stubs, substitution.stubs),
             (original.configuration, substitution.configuration),
         ):
-            if any(
-                old.get(key) != new.get(key) and names(self.links, key)
-                for key in old.keys() | new.keys()
-            ):
-                return False
+            for key in old.keys() | new.keys():
+                if not names(self.links, key):
+                    continue
+                earlier, later = old.get(key), new.get(key)
+                if earlier != later:
+                    return False
+                if (
+                    structured_path(key[0])
+                    and earlier is not None
+                    and later is not None
+                    and earlier.substitution_origins != later.substitution_origins
+                ):
+                    return False
         return {key: value for key, value in models if key in self.levels} == {
             key: value for key, value in self.bundle.models if key in self.levels
         }

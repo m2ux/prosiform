@@ -50,7 +50,9 @@ from prosiform.data_links import (
     literal,
     parent,
 )
+from prosiform.data_selection import NonData
 from prosiform.data_selection import Target as DataTarget
+from prosiform.data_selection import effective as effective_data
 from prosiform.data_selection import target as data_target
 from prosiform.dispatch import Link, region_of
 from prosiform.limits import OUTPUT_BYTES, Limits
@@ -335,6 +337,12 @@ class Composing:
             except Unresolvable:
                 return
             if selected is not None:
+                try:
+                    selected, _ = effective_data(
+                        selected, self.substitution.unrecorded().writing(path)
+                    )
+                except NonData:
+                    pass  # Settled links report the winning pair at the authored use.
                 yield Directive(
                     selected.reference,
                     written,
