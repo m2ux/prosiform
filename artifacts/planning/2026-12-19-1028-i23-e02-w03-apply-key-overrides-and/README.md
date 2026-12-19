@@ -12,6 +12,7 @@ An exact key takes precedence over a file swap. The selected replacement resolve
 | --- | --- |
 | [Work item](w03.md) | Substitution scope and validation for AC7 through AC9 |
 | [File inventory](w03.files.json) | Source, tests, contract and corpus |
+| [Verification](verification.md) | Tested revision and acceptance observations |
 
 ## Links
 
