@@ -42,6 +42,37 @@ def test_grouped_preamble_data_link_counts_toward_link_limit(tmp_path: Path) -> 
     assert [one.key for one in result.data] == [("docs/policy.json", "/flag")]
 
 
+def test_preamble_depth_uses_the_route_that_groups_it(tmp_path: Path) -> None:
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    prefix = "---\nprosiform: {}\n---\n"
+    (tmp_path / "entry.md").write_text(
+        prefix + "# Review\n\n[Guide](guide.md) and [Overview](docs/rules.md#other).\n"
+    )
+    (tmp_path / "guide.md").write_text(
+        prefix + '# Guide\n\n[Step](docs/rules.md#step "grouped").\n'
+    )
+    (docs / "rules.md").write_text(
+        "---\nprosiform:\n  default: {data: {files: [policy.json]}}\n"
+        "  grouped: {group: {checks: 2}}\n---\n"
+        "# Rules\n\n[Cap](policy.json#/cap).\n\n"
+        "## Other\n\nOverview.\n\n## Step\n\nFollow the rule.\n"
+    )
+    (docs / "policy.json").write_text('{"cap":true}')
+
+    with pytest.raises(cli.Failure) as refused:
+        graph(tmp_path, "entry.md", "--budget", "depth=2")
+    assert refused.value.diagnostic.code == "E_RESOURCE_LIMIT"
+    assert refused.value.diagnostic.chain == (
+        "entry.md",
+        "guide.md",
+        "docs/rules.md#step",
+        "docs/policy.json#/cap",
+    )
+    result, _ = graph(tmp_path, "entry.md", "--budget", "depth=3")
+    assert [one.key for one in result.data] == [("docs/policy.json", "/cap")]
+
+
 @pytest.mark.parametrize("section", ["other", "deep"])
 @pytest.mark.parametrize("mark", ["", "↳ "])
 def test_data_depth_uses_nearest_reference_selecting_its_region(
@@ -54,10 +85,12 @@ def test_data_depth_uses_nearest_reference_selecting_its_region(
     (tmp_path / "guide.md").write_text(
         f"---\nprosiform: {{}}\n---\n# Guide\n\n[{mark}Deep](policy.md#deep).\n"
     )
-    (tmp_path / "policy.md").write_text(
+    writer = tmp_path / "policy.md"
+    text = (
         "---\nprosiform: {default: {data: {files: [policy.json]}}}\n---\n"
         "# Policy\n\n## Other\n\nOverview.\n\n## Deep\n\n[Cap](policy.json#/cap).\n"
     )
+    writer.write_text(text)
     (tmp_path / "policy.json").write_text('{"cap":true}')
 
     if section == "other":
@@ -76,6 +109,14 @@ def test_data_depth_uses_nearest_reference_selecting_its_region(
             graph(tmp_path, "entry.md")
         assert absent.value.diagnostic.code == "E_TARGET_NOT_FOUND"
         assert absent.value.diagnostic.chain == refused.value.diagnostic.chain
+        writer.write_text(text.replace("policy.json#/cap", "missing.md"))
+        with pytest.raises(cli.Failure) as missing_markdown:
+            graph(tmp_path, "entry.md")
+        assert missing_markdown.value.diagnostic.code == "E_TARGET_NOT_FOUND"
+        assert missing_markdown.value.diagnostic.chain == (
+            *refused.value.diagnostic.chain[:-1],
+            "missing.md",
+        )
     else:
         result, _ = graph(tmp_path, "entry.md", "--budget", "depth=2")
         assert {one.key for one in result.data} == {("policy.json", "/cap")}

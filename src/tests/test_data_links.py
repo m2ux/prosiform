@@ -103,6 +103,45 @@ def test_selected_absorbed_title_checks_references(
     assert not partial.data
 
 
+@pytest.mark.parametrize("preamble_body", ["", "Overview.\n\n"])
+def test_absorbed_grouped_preamble_title_checks_data(
+    tmp_path: Path, preamble_body: str
+) -> None:
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (tmp_path / "entry.md").write_text(
+        '---\nprosiform: {}\n---\n# Entry\n\n[Step](docs/rules.md#step "profile").\n'
+    )
+    (docs / "rules.md").write_text(
+        "---\nprosiform:\n  profile:\n"
+        "    group: {checks: 2}\n    data: {files: [policy.json]}\n"
+        "---\n# [Rules](policy.json#/flag)\n\n"
+        f"{preamble_body}## Step\n\nFinish.\n"
+    )
+    policy = docs / "policy.json"
+    policy.write_text("{}")
+    with pytest.raises(cli.Failure) as refused:
+        built(tmp_path)
+    diagnostic = refused.value.diagnostic
+    assert diagnostic.code == "E_TARGET_NOT_FOUND"
+    assert diagnostic.reference == "policy.json#/flag"
+    assert diagnostic.chain == (
+        "entry.md",
+        "docs/rules.md#step",
+        "docs/policy.json#/flag",
+    )
+
+    policy.write_text('{"flag":true}')
+    with pytest.raises(cli.Failure) as over_budget:
+        built(tmp_path, "--budget", "links=1")
+    assert over_budget.value.diagnostic.code == "E_RESOURCE_LIMIT"
+    result = built(tmp_path, "--budget", "links=2", "--budget", "depth=2")
+    [contribution] = result.data
+    assert contribution.key == ("docs/policy.json", "/flag")
+    assert contribution.selection.value is True
+    assert any(record.preamble for record in result.records) == bool(preamble_body)
+
+
 @pytest.mark.parametrize("placement", ["copy", "brief"])
 @pytest.mark.parametrize("destination", ["absent.md", "policy.json#/flag"])
 def test_copy_and_brief_titles_check_selected_references(

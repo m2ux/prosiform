@@ -29,7 +29,7 @@ from functools import lru_cache, partial
 from importlib.metadata import version
 from itertools import chain, product
 from math import prod
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import IO, Any, NoReturn, cast
 from urllib.parse import quote
 
@@ -57,6 +57,7 @@ from prosiform.bundle import (
     Group,
     Overflow,
     Unplaced,
+    absorbed,
     assemble,
     carries_title,
     document_title,
@@ -266,8 +267,10 @@ from prosiform.profile import (
     refusals,
 )
 from prosiform.provenance import (
+    PREAMBLE_HEADING,
     Contributing,
     Deferral,
+    Generated,
     Instruction,
     Located,
     Placing,
@@ -5909,6 +5912,22 @@ def settled_regions(
             if part.selecting is None:
                 carried.add((part.path, part.lines))
             yield part, region_of(parsed[part.path], part), True
+        if held.record.preamble:
+            for heading in held.record.headings:
+                if (
+                    not isinstance(heading, Generated)
+                    or heading.kind != PREAMBLE_HEADING
+                ):
+                    continue
+                for path, _ in heading.answers:
+                    token = absorbed(parsed[path], PurePosixPath(path).stem)
+                    if token is None or token.map is None:
+                        continue
+                    start, end = token.map
+                    key = path, (start, end)
+                    if key not in carried:
+                        carried.add(key)
+                        yield Preamble(path, (start, end), ()), token, False
     for path, references in selected.items():
         chosen = selection(path, parsed[path], references, ())
         assert chosen is not None
@@ -5947,7 +5966,6 @@ def settled_links(
     captured: dict[str, Capture],
     selected: Mapping[str, Sequence[Reference]],
     contributing_sources: Mapping[str, Sequence[Reference]],
-    chains: Mapping[str, Sequence[str]],
     declarations: Declarations,
     substitution: Substitution,
     selectors: DataSelections,
@@ -5965,15 +5983,25 @@ def settled_links(
     contributions = []
     nearest: dict[tuple[str, str | None], tuple[int, Reference]] = {}
     routes: dict[tuple[str, frozenset[str] | None], dict[int, tuple[str, ...]]] = {}
+    preamble_routes: dict[str, tuple[str, ...]] = {}
     indexed = dict(parsed)
     physical: dict[str, list[str]] = {}
     sites: dict[int, tuple[tuple[int, int], ...]] = {}
 
-    def data_route(part: Range, region: Token) -> tuple[str, ...]:
+    def selecting_route(part: Range, region: Token) -> tuple[str, ...]:
         path = part.path
         scope = (path, part.selecting)
         if isinstance(part, Preamble):
-            return min((one.chain for one in selected[path]), key=len)
+            if path not in preamble_routes:
+                preamble_routes[path] = min(
+                    (
+                        one.chain
+                        for one in selected[path]
+                        if pair(read[path].conversion, one.tags) is not None
+                    ),
+                    key=len,
+                )
+            return preamble_routes[path]
         if scope not in routes:
             references = (
                 selected[path]
@@ -5993,7 +6021,6 @@ def settled_links(
         path = part.path
         source = read[path]
         tokens = parsed[path]
-        route = chains.get(path, ())
         scope = (path, part.selecting)
         mapping = substitution.composed(path, part.selecting)
         markdown = mapping.unrecorded()
@@ -6003,6 +6030,7 @@ def settled_links(
         for ordinal, (use, position) in enumerate(
             zip(uses(tokens, (region,)), positions, strict=True)
         ):
+            route = selecting_route(part, region)
             origin = location(path, source.line(use.line))
             if id(use) not in charged_links:
                 charged_links.add(id(use))
@@ -6026,21 +6054,20 @@ def settled_links(
                     use.destination,
                     components(use.destination).path,
                     origin=origin,
-                    chain=(*data_route(part, region), use.destination),
+                    chain=(*route, use.destination),
                 )
                 raise located_reference(failure, refused) from error
             if structured is not None:
-                selecting = data_route(part, region)
                 found = structured.reference
                 structured = replace(
                     structured,
                     reference=replace(
-                        found, origin=origin, chain=(*selecting, identity(found))
+                        found, origin=origin, chain=(*route, identity(found))
                     ),
                 )
                 marks = operators(use.opening)
                 if marks and marks != (INLINE_MARK,):
-                    raise refused_data_operator(use, found, origin, selecting)
+                    raise refused_data_operator(use, found, origin, route)
                 placing: Placing = ()
                 if marks:
                     if position is None or isinstance(part, Preamble):
@@ -6087,7 +6114,7 @@ def settled_links(
                 )
                 if not placing:
                     declarations.data[(*scope, use.destination)] = contribution.key
-                depth = len(selecting)
+                depth = len(route)
                 previous = nearest.get(contribution.key)
                 if previous is None or depth < previous[0]:
                     nearest[contribution.key] = (depth, contribution.target.reference)
@@ -6307,6 +6334,7 @@ def compose(
         protected = protected_headings(
             headed, read, parsed, entries, chains, declarations, substitution
         )
+        unpruned = headed
         headed, positions = prune(headed, parsed, protected)
     except Refused as refusal:
         raise Failure(INPUT_FAILURE, refusal.diagnostic) from refusal
@@ -6320,14 +6348,13 @@ def compose(
     }
     data = settled_links(
         root,
-        headed,
+        unpruned,
         read,
         parsed,
         defined,
         captured,
         selected,
         contributing_sources,
-        chains,
         declarations,
         substitution,
         selectors,
