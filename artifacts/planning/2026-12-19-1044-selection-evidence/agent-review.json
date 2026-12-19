@@ -1,0 +1,21 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/1044",
+    "head": "35d497ca0faf24eb0b90e587d94fb1d4c8331ede",
+    "base": "9be7f2c72728b3540eb0d3847be4a69b2a6a5c36",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1044-selection-evidence/agent-review.json",
+    "reviewer": "Codex with independent source, ledger, and publication review",
+    "reviewed_at": "2026-12-19T12:42:20Z",
+    "scope": "Reviewed the complete integration Git diff, exact indexed projection and verification traces, the shared reader and corpus schema, source and placement identities, pair precedence and attribution, and publication boundaries. The broad candidate graph report timed out. Exact Git inventory, focused dependence queries, source inspection, and independent replays covered the changed behavior.",
+    "criteria": "AC1 through AC3 pass in same-line, copied, child-only and imported ledger cases, schema version and exact byte comparisons, and writer, configuration, and trial receipts. AC4 through AC6 pass in original-byte, no-follow, malformed evidence, synthetic read-order and atomic publication checks. Both task rows and all six criteria are recorded as complete.",
+    "validation": "The exact head passed make check with 2,698 product tests, 1,745 harness tests and 1,054 corpus fixtures. Independent replay passed nested and escaped references, imported declarations, copied and lifted occurrences, schema 1 byte parity, source edits, and malformed evidence before source reads. GitHub Checks are linked from the verification record.",
+    "findings": [
+      {
+        "description": "The schema 2 reader now rejects an authored reference that disagrees with its requested identity before opening captured source or bundle files.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1044-selection-evidence/verification.md#acceptance-criteria"
+      }
+    ]
+  }
+]
