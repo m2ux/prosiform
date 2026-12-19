@@ -2507,6 +2507,13 @@ class Reads:
                 self._probed[key] = answer
         return answer
 
+    def discover(self, root: Path, limits: Limits, found: Reference) -> Probed:
+        """Answer a provisional dependency without settling its input refusals."""
+        try:
+            return self.probe(root, limits, found)
+        except Failure:
+            return Probed.ABSENT
+
     def key(
         self,
         path: str,
@@ -6593,7 +6600,6 @@ def bundle_inputs(
     tuple[ChoiceScope, ...],
 ]:
     """Discover one bundle's inputs and validate its choices and dispatch models."""
-    declared_entries(requested, declarations)
     try:
         read, parsed, defined, captured, found, hops, _ = traverse(
             root,
@@ -6644,7 +6650,8 @@ def bundle_one(
     by and adds to; its declarations are its own, as on any bundle.
     """
     limits = budgets(options)
-    declarations = Declarations(partial(reads.probe, root, limits))
+    declared_entries(requested, Declarations(partial(reads.probe, root, limits)))
+    declarations = Declarations(partial(reads.discover, root, limits))
     read, parsed, defined, captured, found, _, substitution, models, choices = (
         bundle_inputs(
             root,

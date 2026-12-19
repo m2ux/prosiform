@@ -76,7 +76,10 @@ def test_settings_and_data_share_one_physical_source_read(
     assert only.selection.capture is result.captured["policy.yaml"]
 
 
-def test_a_later_preset_supplies_a_missing_section_and_file(tmp_path: Path) -> None:
+@pytest.mark.parametrize("malformed", [False, True])
+def test_a_later_preset_supplies_the_effective_section_and_file(
+    tmp_path: Path, malformed: bool
+) -> None:
     start = "---\nprosiform: {}\n---\n"
     (tmp_path / "entry.md").write_text(
         start + "# Entry\n\n[Writer](writer.md) and [Selector](selector.md).\n"
@@ -90,7 +93,11 @@ def test_a_later_preset_supplies_a_missing_section_and_file(tmp_path: Path) -> N
     (tmp_path / "selector.md").write_text(
         start + '# Selector\n\n[Choose the writer](writer.md "live").\n'
     )
-    (tmp_path / "placeholder.md").write_text(start + "# Placeholder\n")
+    (tmp_path / "placeholder.md").write_text(
+        "---\nprosiform: [\n---\n# Placeholder\n"
+        if malformed
+        else start + "# Placeholder\n"
+    )
     (tmp_path / "resolved.md").write_text(
         start + "# Resolved\n\n## Available\n\nSection.\n"
     )
@@ -98,3 +105,16 @@ def test_a_later_preset_supplies_a_missing_section_and_file(tmp_path: Path) -> N
     result = built(tmp_path)
     assert "[Section](#available) and [File](#present)." in result.text
     assert "Placeholder" not in result.text
+
+    (tmp_path / "selector.md").write_text(
+        start + "# Selector\n\n[Writer](writer.md).\n"
+    )
+    with pytest.raises(cli.Failure) as refused:
+        built(tmp_path)
+    diagnostic = refused.value.diagnostic
+    assert diagnostic.reference == "placeholder.md#missing"
+    if malformed:
+        assert diagnostic.code == "E_INVALID_FRONTMATTER"
+        assert diagnostic.location == Location("placeholder.md", 3, 1)
+    else:
+        assert diagnostic.code == "E_TARGET_NOT_FOUND"
