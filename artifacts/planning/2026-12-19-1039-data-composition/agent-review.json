@@ -35,5 +35,96 @@
         "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/verification.md#resource-routing"
       }
     ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/1039",
+    "head": "6ee0dfd0eedca0f7c30ed02ddc43208b5bcfabcb",
+    "base": "0c6d38ee305664626285a01bd98dba5e58ee0cc5",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/agent-review.json",
+    "reviewer": "Codex with independent source, candidate, and corpus review",
+    "reviewed_at": "2026-12-19T11:49:13Z",
+    "scope": "Five passes against i23/main covered selection ranges, grouped preambles, copy and brief scopes, authored link counts, dependency routes, fixed and local preset precedence, candidate integrity, and diagnostic locations. Exact Git diffs, indexed call traces, and independent build and check replays covered the changed paths.",
+    "criteria": "W01 covers AC1–AC3 in shared typed values, effective reference validation and resources. W02 covers AC4–AC6 in placement, the candidate audit and writer/run scopes. W03 covers AC7–AC9 in precedence, effective sources and pair usage. W04 covers AC10–AC11 in exact overlap sites and agreement. The epic records all eleven criteria.",
+    "validation": "The exact fifth-pass head passed the complete local check suite with 2,669 product tests, 1,734 harness tests and 1,049 corpus fixtures. All four independent acceptance replays passed in both modes. Independent reviewers verified the complete sibling route and the unselected sibling control. GitHub Checks are linked from the review cycle.",
+    "findings": [
+      {
+        "description": "Grouped preambles now charge authored data references to the link budget.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/review-cycle.md#pass-1"
+      },
+      {
+        "description": "Structured targets now count the shortest selected dependency route against the depth budget.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/review-cycle.md#pass-1"
+      },
+      {
+        "description": "Selected headings represented by other text now validate their authored links.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/review-cycle.md#pass-1"
+      },
+      {
+        "description": "Document-local data routes now participate in choice relevance.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/review-cycle.md#pass-1"
+      },
+      {
+        "description": "Overlap refusals now identify both authored line and column positions.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/review-cycle.md#pass-1"
+      },
+      {
+        "description": "Candidate validation now binds reusable literals to the correct destination and checks coverage.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/review-cycle.md#pass-1"
+      },
+      {
+        "description": "Governing exact substitutions now suppress choices whose file swaps they shadow.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/review-cycle.md#pass-2"
+      },
+      {
+        "description": "Copied and lifted brief headings now validate under their selected presets.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/review-cycle.md#pass-2"
+      },
+      {
+        "description": "Included, copied, and transitive data references now carry their regional selection routes.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/review-cycle.md#pass-2"
+      },
+      {
+        "description": "Grouped preamble titles are validated before pruning can remove a title-only wrapper.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/review-cycle.md#pass-3"
+      },
+      {
+        "description": "Grouped preamble depth now follows the reference that activates grouping.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/review-cycle.md#pass-3"
+      },
+      {
+        "description": "Resolved Markdown failures now carry the route that selected the referring region.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/review-cycle.md#pass-3"
+      },
+      {
+        "description": "The sibling-scope fixture now asserts the selecting appendix in the complete diagnostic chain.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1039-data-composition/review-cycle.md#pass-4"
+      }
+    ]
   }
 ]

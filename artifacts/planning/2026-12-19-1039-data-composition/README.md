@@ -12,6 +12,7 @@ The compiler resolves effective Markdown links and structured pointers, renders 
 | --- | --- |
 | [Architecture overview](architecture-overview.md) | Compiler structure, flows and diff reading order |
 | [Verification](verification.md) | Reproduced findings and exact integration check results |
+| [Bounded review cycle](review-cycle.md) | Pass findings, corrections, and final checks |
 | [Agent review](agent-review.json) | Exact head, base, coverage and confirmed dispositions |
 
 ## Links
