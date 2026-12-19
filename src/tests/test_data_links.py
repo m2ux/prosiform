@@ -103,6 +103,45 @@ def test_selected_absorbed_title_checks_references(
     assert not partial.data
 
 
+@pytest.mark.parametrize("placement", ["copy", "brief"])
+@pytest.mark.parametrize("destination", ["absent.md", "policy.json#/flag"])
+def test_copy_and_brief_titles_check_selected_references(
+    tmp_path: Path, placement: str, destination: str
+) -> None:
+    link = (
+        '[↳ Rules](rules.md#step-linked-title "profile")'
+        if placement == "copy"
+        else '[⇉ Rules](rules.md#work "profile")'
+    )
+    declaration = "---\nprosiform: {}\n---\n"
+    (tmp_path / "entry.md").write_text(f"{declaration}# Entry\n\n{link}.\n")
+    (tmp_path / "rules.md").write_text(
+        "---\nprosiform:\n  profile:\n"
+        '    brief: "#step-linked-title"\n    data: {files: [policy.json]}\n'
+        "---\n# Rules\n\n"
+        f"## Step [Linked title]({destination})\n\nFollow the rules.\n\n"
+        "## Work\n\nComplete the work.\n"
+    )
+    policy = tmp_path / "policy.json"
+    policy.write_text("{}")
+    with pytest.raises(cli.Failure) as refused:
+        built(tmp_path)
+    diagnostic = refused.value.diagnostic
+    assert diagnostic.code == "E_TARGET_NOT_FOUND"
+    assert diagnostic.reference == destination
+    assert diagnostic.location is not None
+    assert (diagnostic.location.file, diagnostic.location.line) == ("rules.md", 9)
+
+    if destination == "absent.md":
+        (tmp_path / destination).write_text(f"{declaration}# Target\n\nRead this.\n")
+        assert "Read this." in built(tmp_path).text
+    else:
+        policy.write_text('{"flag":true}')
+        [contribution] = built(tmp_path).data
+        assert contribution.key == ("policy.json", "/flag")
+        assert contribution.selection.value is True
+
+
 @pytest.mark.parametrize("malformed", [False, True])
 def test_a_later_preset_supplies_the_effective_section_and_file(
     tmp_path: Path, malformed: bool

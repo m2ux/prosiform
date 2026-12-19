@@ -43,15 +43,16 @@ def test_grouped_preamble_data_link_counts_toward_link_limit(tmp_path: Path) -> 
 
 
 @pytest.mark.parametrize("section", ["other", "deep"])
+@pytest.mark.parametrize("mark", ["", "↳ "])
 def test_data_depth_uses_nearest_reference_selecting_its_region(
-    tmp_path: Path, section: str
+    tmp_path: Path, section: str, mark: str
 ) -> None:
     (tmp_path / "entry.md").write_text(
         "---\nprosiform: {}\n---\n# Review\n\n"
         f"[Guide](guide.md) and [Selection](policy.md#{section}).\n"
     )
     (tmp_path / "guide.md").write_text(
-        "---\nprosiform: {}\n---\n# Guide\n\n[Deep](policy.md#deep).\n"
+        f"---\nprosiform: {{}}\n---\n# Guide\n\n[{mark}Deep](policy.md#deep).\n"
     )
     (tmp_path / "policy.md").write_text(
         "---\nprosiform: {default: {data: {files: [policy.json]}}}\n---\n"
@@ -64,9 +65,52 @@ def test_data_depth_uses_nearest_reference_selecting_its_region(
             graph(tmp_path, "entry.md", "--budget", "depth=2")
         assert refused.value.diagnostic.code == "E_RESOURCE_LIMIT"
         assert refused.value.diagnostic.reference == "policy.json#/cap"
+        assert refused.value.diagnostic.chain == (
+            "entry.md",
+            "guide.md",
+            "policy.md#deep",
+            "policy.json#/cap",
+        )
+        (tmp_path / "policy.json").write_text("{}")
+        with pytest.raises(cli.Failure) as absent:
+            graph(tmp_path, "entry.md")
+        assert absent.value.diagnostic.code == "E_TARGET_NOT_FOUND"
+        assert absent.value.diagnostic.chain == refused.value.diagnostic.chain
     else:
         result, _ = graph(tmp_path, "entry.md", "--budget", "depth=2")
-        assert [one.key for one in result.data] == [("policy.json", "/cap")]
+        assert {one.key for one in result.data} == {("policy.json", "/cap")}
+
+
+def test_data_depth_keeps_the_selecting_route_through_intermediate_documents(
+    tmp_path: Path,
+) -> None:
+    prefix = "---\nprosiform: {}\n---\n"
+    (tmp_path / "entry.md").write_text(
+        prefix + "# Review\n\n[Guide](guide.md) and [Overview](policy.md#overview).\n"
+    )
+    (tmp_path / "guide.md").write_text(prefix + "# Guide\n\n[Deep](policy.md#deep).\n")
+    (tmp_path / "policy.md").write_text(
+        prefix + "# Policy\n\n## Overview\n\nOverview.\n\n"
+        "## Deep\n\n[Consumer](consumer.md).\n"
+    )
+    (tmp_path / "consumer.md").write_text(
+        "---\nprosiform: {default: {data: {files: [policy.json]}}}\n---\n"
+        "# Consumer\n\n[Cap](policy.json#/cap).\n"
+    )
+    (tmp_path / "policy.json").write_text('{"cap":true}')
+
+    with pytest.raises(cli.Failure) as refused:
+        graph(tmp_path, "entry.md", "--budget", "depth=3")
+    assert refused.value.diagnostic.code == "E_RESOURCE_LIMIT"
+    assert refused.value.diagnostic.chain == (
+        "entry.md",
+        "guide.md",
+        "policy.md#deep",
+        "consumer.md",
+        "policy.json#/cap",
+    )
+    result, _ = graph(tmp_path, "entry.md", "--budget", "depth=4")
+    assert [one.key for one in result.data] == [("policy.json", "/cap")]
 
 
 def test_copies_keep_distinct_placements_and_one_source_capture(tmp_path: Path) -> None:

@@ -143,7 +143,9 @@ def test_local_data_substitutions_make_a_choice_relevant(
     monkeypatch.chdir(tmp_path)
     (tmp_path / "entry.md").write_text(
         "---\nprosiform:\n"
-        "  default: {data: {files: [policy.json]}}\n"
+        "  default:\n"
+        "    data: {files: [policy.json]}\n"
+        '    subst: {pairs: [{"policy.json#/cap": "#/ordinary"}]}\n'
         "  conservative:\n"
         "    choice: {group: profile, states: Use the conservative cap.}\n"
         '    subst: {pairs: [{"policy.json#/cap": "#/conservative"}]}\n'
@@ -153,7 +155,7 @@ def test_local_data_substitutions_make_a_choice_relevant(
         "---\n# Review\n\nRead the [cap](policy.json#%2Fcap).\n"
     )
     (tmp_path / "policy.json").write_text(
-        '{"cap":2,"conservative":1,"permissive":3,"override":4}'
+        '{"ordinary":2,"conservative":1,"permissive":3,"override":4}'
     )
     (tmp_path / "driver.md").write_text(
         '---\nprosiform: {}\n---\n# Driver\n\n[⇉ Review](entry.md "?profile").\n'
@@ -192,3 +194,29 @@ def test_local_data_substitutions_make_a_choice_relevant(
     text = shadowed.read_text()
     assert "[cap](#override)" in text
     assert "\n4\n" in text
+
+
+@pytest.mark.parametrize("preset", ["default", "exact"])
+def test_current_exact_data_route_shadows_local_file_swaps(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, preset: str
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    exact = "" if preset == "default" else "  exact:\n"
+    (tmp_path / "entry.md").write_text(
+        "---\nprosiform:\n"
+        "  default:\n"
+        "    data: {files: [policy.json, actual.json, fallback.json]}\n"
+        f"{exact}"
+        '    subst: {pairs: [{"policy.json#/cap": "actual.json#/cap"}]}\n'
+        "  proposed:\n"
+        "    choice: Read the fallback policy.\n"
+        "    subst: {pairs: [{policy.json: fallback.json}]}\n"
+        "---\n# Review\n\nRead the [cap](policy.json#/cap).\n"
+    )
+    (tmp_path / "actual.json").write_text('{"cap":4}')
+    (tmp_path / "fallback.json").write_text('{"cap":1}')
+    destination = "entry.md" if preset == "default" else '[Review](entry.md "exact")'
+    assert cli.main([destination], StringIO(), StringIO()) == cli.SUCCESS
+    stem = "entry" if preset == "default" else "entry-exact"
+    output = tmp_path / f"{stem}.bundles" / f"{stem}.bundle.md"
+    assert "\n4\n" in output.read_text()

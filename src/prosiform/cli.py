@@ -1029,6 +1029,54 @@ def run_scoped(preset: Preset) -> bool:
     )
 
 
+def routed_data(
+    path: str,
+    conversion: Conversion,
+    references: Sequence[Reference],
+    alternatives: Sequence[Preset],
+    substitution: Substitution,
+    targets: Sequence[DataTarget],
+) -> bool:
+    """Whether a local alternative changes a selected structured target's route.
+
+    Apply the same default and selected-preset layers as `governing`.
+    `effective_data` resolves each candidate with the inherited run map.
+    A route compares its effective source, decoded pointer and access walk.
+    """
+    if not targets or not alternatives:
+        return False
+    varying = {one.selector for one in alternatives}
+    tags = frozenset(tag for reference in references for tag in reference.tags)
+    standing = defaults(conversion)
+    fixed: dict[tuple[str, str | None], Governed] = {}
+    for preset in matching_presets(conversion, tags - varying):
+        layer(fixed, preset)
+    writer = substitution.writing(path).composed(path, None)
+
+    def routes(
+        named: Mapping[tuple[str, str | None], Governed],
+    ) -> Iterator[tuple[str, tuple[str, ...], str] | None]:
+        mapping = governed(writer.unrecorded(), {path: {**standing, **named}}, {})
+        for target in targets:
+            try:
+                effective, _receipt = effective_data(target, mapping)
+            except Unresolvable:
+                yield None
+                continue
+            found = effective.reference
+            yield found.path, effective.pointer, found.walk or found.path
+
+    unchanged = tuple(routes(fixed))
+    for preset in alternatives:
+        proposed = fixed.copy()
+        if layer(proposed, preset) is None and any(
+            after is not None and after != before
+            for before, after in zip(unchanged, routes(proposed), strict=True)
+        ):
+            return True
+    return False
+
+
 def routed(
     path: str,
     conversion: Conversion,
@@ -1049,9 +1097,8 @@ def routed(
     regions and `preambled` decides whether to add the introduction.
     `subst_identity` owns declaration keys. The supplied
     `alternatives` narrow the query to one group; an absent value queries
-    them all. Candidate lookup uses an isolated substitution record; a
-    document-layer contribution establishes local relevance for Markdown
-    and structured links.
+    them all. Markdown candidates establish relevance through their
+    document-layer contributions. `routed_data` compares structured routes.
     """
     alternatives = conversion.alternatives if alternatives is None else alternatives
     entry_scope = conversion.run_entry and grouped
@@ -1107,14 +1154,9 @@ def routed(
             named(path, destination, candidate)
         if any(record.layer == "document" for record in candidate.redirects.targets()):
             return True
-        for target in structured:
-            try:
-                _, receipt = effective_data(target, candidate)
-            except Unresolvable:
-                continue
-            if receipt is not None and receipt.layer == "document":
-                return True
-    return False
+    return routed_data(
+        path, conversion, references, alternatives, substitution, structured
+    )
 
 
 def compatible_entry_options(
@@ -2502,6 +2544,21 @@ def selection(
     if whole:
         return None if entered else Selection(tuple(regions(tokens)))
     return Selection(tuple(token for token in regions(tokens) if id(token) in wanted))
+
+
+def selection_routes(
+    tokens: SourceTokens, references: Sequence[Reference]
+) -> dict[int, tuple[str, ...]]:
+    """The shortest selecting route for each authored region."""
+    routes: dict[int, tuple[str, ...]] = {}
+    for one in sorted(references, key=lambda reference: len(reference.chain)):
+        if one.fragment is None:
+            for region in regions(tokens):
+                routes.setdefault(id(region), one.chain)
+            break
+        for region in rooted(tokens, one, one.fragment) or ():
+            routes.setdefault(id(region), one.chain)
+    return routes
 
 
 type Asked = tuple[tuple[Reference, Probed], ...]
@@ -4501,6 +4558,14 @@ def traverse(
             for references, reading in readings:
                 part = selection(path, parsed[path], references, requested)
                 key = reads.key(path, read[path], parsed[path], part, reading)
+                routes: dict[int | None, tuple[str, ...]] = {}
+                if any(one.chain != reached for one in references):
+                    regional = selection_routes(parsed[path], references)
+                    routes = {
+                        read[path].line(use.line): regional[id(region)]
+                        for region in (regions_read if part is None else part.regions)
+                        for use in uses(parsed[path], (region,))
+                    }
                 reads.checked(
                     "refusals",
                     key,
@@ -4588,6 +4653,15 @@ def traverse(
                         reading,
                     ),
                 ):
+                    route = routes.get(link.location.line, reached)
+                    if route != reached:
+                        link = replace(
+                            link,
+                            target=replace(
+                                link.target,
+                                chain=(*route, *link.target.chain[len(reached) :]),
+                            ),
+                        )
                     dispatching.setdefault(
                         (link.name, link.target.tags, link.follow), link
                     )
@@ -4608,25 +4682,31 @@ def traverse(
                     brief = briefed(link, read[link.target.path].conversion)
                     if brief is not None:
                         briefs.append(brief)
-                for one in [
-                    *reads.region(
-                        "required",
-                        key,
+                required_here = reads.region(
+                    "required",
+                    key,
+                    reached,
+                    declarations,
+                    partial(
+                        required,
+                        path,
+                        read[path],
+                        parsed[path],
+                        part,
                         reached,
                         declarations,
-                        partial(
-                            required,
-                            path,
-                            read[path],
-                            parsed[path],
-                            part,
-                            reached,
-                            declarations,
-                            reading,
-                        ),
+                        reading,
                     ),
-                    *briefs,
-                ]:
+                )
+                dependencies = [
+                    replace(one, chain=(*routes[at], *one.chain[len(reached) :]))
+                    if routes
+                    and one.origin is not None
+                    and (at := located(one.origin).line) in routes
+                    else one
+                    for one in required_here
+                ]
+                for one in [*dependencies, *briefs]:
                     verify_cached(root, one, captured)
                     occurrence = (
                         one.path,
@@ -5814,10 +5894,12 @@ def settled_regions(
     groups: Sequence[Group],
     parsed: Mapping[str, SourceTokens],
     selected: Mapping[str, Sequence[Reference]],
+    contributing_sources: Mapping[str, Sequence[Reference]],
 ) -> Iterator[tuple[Range, Token, bool]]:
     """Yield each carried range and each selected heading represented by other text.
 
-    Group and file headings can stand in for an authored heading while its
+    Group and file headings can stand in for an authored heading, and
+    compositions and briefs carry their opening headings as text. Their
     selected links still require validation. The boolean records whether
     the authored content has a live publishing position.
     """
@@ -5836,6 +5918,24 @@ def settled_regions(
             start, end = token.map
             if (path, (start, end)) not in carried:
                 yield Range(path, (start, end), ()), token, False
+    for path, references in contributing_sources.items():
+        indexed: set[tuple[str, frozenset[str]]] = set()
+        for one in references:
+            fragment = one.fragment
+            if not one.composes or one.defers or fragment is None:
+                continue
+            selected_copy = fragment, one.tags
+            if selected_copy in indexed:
+                continue
+            indexed.add(selected_copy)
+            copy_regions = rooted(parsed[path], one, fragment)
+            if not copy_regions:
+                continue
+            token = copy_regions[0]
+            if token.map is None:
+                continue
+            start, end = token.map
+            yield Range(path, (start, end), (), selecting=one.tags), token, False
 
 
 def settled_links(
@@ -5864,11 +5964,32 @@ def settled_links(
     eligible: dict[tuple[str, frozenset[str] | None], set[str]] = {}
     contributions = []
     nearest: dict[tuple[str, str | None], tuple[int, Reference]] = {}
-    depths: dict[tuple[str, frozenset[str] | None, tuple[int, int]], int] = {}
+    routes: dict[tuple[str, frozenset[str] | None], dict[int, tuple[str, ...]]] = {}
     indexed = dict(parsed)
     physical: dict[str, list[str]] = {}
     sites: dict[int, tuple[tuple[int, int], ...]] = {}
-    for part, region, live in settled_regions(groups, parsed, selected):
+
+    def data_route(part: Range, region: Token) -> tuple[str, ...]:
+        path = part.path
+        scope = (path, part.selecting)
+        if isinstance(part, Preamble):
+            return min((one.chain for one in selected[path]), key=len)
+        if scope not in routes:
+            references = (
+                selected[path]
+                if part.selecting is None
+                else [
+                    one
+                    for one in contributing_sources[path]
+                    if one.composes and one.tags == part.selecting
+                ]
+            )
+            routes[scope] = selection_routes(parsed[path], references)
+        return routes[scope][id(region)]
+
+    for part, region, live in settled_regions(
+        groups, parsed, selected, contributing_sources
+    ):
         path = part.path
         source = read[path]
         tokens = parsed[path]
@@ -5905,20 +6026,21 @@ def settled_links(
                     use.destination,
                     components(use.destination).path,
                     origin=origin,
-                    chain=(*route, use.destination),
+                    chain=(*data_route(part, region), use.destination),
                 )
                 raise located_reference(failure, refused) from error
             if structured is not None:
+                selecting = data_route(part, region)
                 found = structured.reference
                 structured = replace(
                     structured,
                     reference=replace(
-                        found, origin=origin, chain=(*route, identity(found))
+                        found, origin=origin, chain=(*selecting, identity(found))
                     ),
                 )
                 marks = operators(use.opening)
                 if marks and marks != (INLINE_MARK,):
-                    raise refused_data_operator(use, found, origin, route)
+                    raise refused_data_operator(use, found, origin, selecting)
                 placing: Placing = ()
                 if marks:
                     if position is None or isinstance(part, Preamble):
@@ -5965,28 +6087,7 @@ def settled_links(
                 )
                 if not placing:
                     declarations.data[(*scope, use.destination)] = contribution.key
-                region_key = (*scope, part.lines)
-                if region_key not in depths:
-                    references = (
-                        selected[path]
-                        if part.selecting is None
-                        else [
-                            one
-                            for one in contributing_sources[path]
-                            if one.composes and one.tags == part.selecting
-                        ]
-                    )
-                    depths[region_key] = min(
-                        len(one.chain)
-                        for one in references
-                        if one.fragment is None
-                        or isinstance(part, Preamble)
-                        or any(
-                            token is region
-                            for token in rooted(tokens, one, one.fragment) or ()
-                        )
-                    )
-                depth = depths[region_key]
+                depth = len(selecting)
                 previous = nearest.get(contribution.key)
                 if previous is None or depth < previous[0]:
                     nearest[contribution.key] = (depth, contribution.target.reference)
