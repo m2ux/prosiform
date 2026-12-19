@@ -527,7 +527,14 @@ def rewrite(
             prepared: list[tuple[Click, str | Titled | Followed]] = []
             local: set[str] = set()
             for click in clicks(fence):
-                if contextual and not followed(click.opening):
+                if (
+                    contextual
+                    and not followed(click.opening)
+                    and declarations.data_destination(
+                        path, click.destination, substitution
+                    )
+                    is None
+                ):
                     continue
                 located = click_at(path, click)
                 given = (
@@ -717,6 +724,9 @@ def target(
     In a contextual preamble, links other than same-agent bundle links
     address already carried headings where one is assigned.
     """
+    data = declarations.data_destination(path, destination, substitution)
+    if data is not None:
+        return f"{anchor}{assigned[data]}"
     if contextual and not followed(opening):
         reference = inside(path, destination, substitution.unrecorded().writing(path))
         given = (

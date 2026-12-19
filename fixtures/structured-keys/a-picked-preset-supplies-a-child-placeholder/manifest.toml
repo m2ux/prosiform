@@ -1,0 +1,12 @@
+description = "An entry pick installs a run-scoped file swap before a dispatched child resolves its absent source. Both shared and inline links carry the selected value."
+
+clauses = ["Link classification and resource handling — Structured data substitutions","Link classification and resource handling — Dispatched bundles","Local choice groups — Entry picks"]
+
+[invocation]
+cwd = "source"
+arguments = ["--pick","review","entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry-review.bundle.md","expected/child.bundle.md"]
+diagnostics = []

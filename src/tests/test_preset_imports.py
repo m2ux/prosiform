@@ -1856,7 +1856,7 @@ def test_each_target_document_is_read_once_per_bundle(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     diamond(tmp_path)
-    import prosiform.imports as imports_module
+    import prosiform.source as source_module
     from prosiform.access import read_source
 
     reads: list[str] = []
@@ -1865,7 +1865,7 @@ def test_each_target_document_is_read_once_per_bundle(
         reads.append(arguments[1])
         return read_source(*arguments, **named)
 
-    monkeypatch.setattr(imports_module, "read_source", counting)
+    monkeypatch.setattr(source_module, "read_source", counting)
     one = run(tmp_path, "entry.md")
     assert one.status == 0, one.stderr
     assert sorted(reads) == ["base.yaml", "left.yaml", "right.yaml"]

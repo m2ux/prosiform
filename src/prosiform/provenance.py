@@ -193,7 +193,17 @@ class Preamble(Range):
     """A source preamble grouped beside a partial section selection."""
 
 
-Part = Range | Ancestor | Generated | Instruction
+@dataclass(frozen=True)
+class Literal:
+    """The JSON text and effective identity of one emitted data selection."""
+
+    text: str
+    target: Target
+    placing: Placing = ()
+    kind: str = field(default="structured data", init=False)
+
+
+Part = Range | Ancestor | Generated | Instruction | Literal
 
 
 @dataclass(frozen=True)

@@ -17,7 +17,7 @@ from itertools import pairwise
 from pathlib import Path
 from typing import cast
 
-from prosiform.access import Absent, Symlinked, opened, read_source
+from prosiform.access import Absent, Symlinked, opened
 from prosiform.closure import (
     OutsideRoot,
     Reference,
@@ -31,15 +31,14 @@ from prosiform.closure import (
 from prosiform.diagnostics import (
     ERROR,
     INVALID_USAGE,
+    SOURCE_CHANGED,
     Diagnostic,
     Location,
     RelatedLocation,
 )
 from prosiform.limits import (
-    FILE_BYTES,
     FILES,
     IMPORT_STEPS,
-    INPUT_BYTES,
     NESTING,
     RESOURCE_LIMIT,
     Crossed,
@@ -78,7 +77,8 @@ from prosiform.source import (
     SOURCE_SYMLINK,
     TARGET_NOT_FOUND,
     Capture,
-    capture_of,
+    Changed,
+    SourceReads,
     decode,
 )
 
@@ -243,12 +243,12 @@ def distinct(document: str, preset: Preset) -> dict[Location, Reference]:
 
 
 def read(
-    root: Path,
     found: Reference,
     entry: Import,
     limits: Limits,
     total: int | None,
     chain: tuple[str, ...],
+    sources: SourceReads,
 ) -> Target:
     """Read the whole settings file within the byte budgets.
 
@@ -256,28 +256,35 @@ def read(
     read before it. `chain` reaches the importing source. `declared` owns
     decoding.
     """
-    observed: list[tuple[str, int, int]] = []
-    walk = found.walk or found.path
-    limit = limits.of(FILE_BYTES)
-    if total is not None:
-        limit = min(limit, limits.of(INPUT_BYTES) - total)
-    with reaching(entry):
-        data = read_source(root, walk, limit=limit, observed=observed)
     try:
-        limits.hold(FILE_BYTES, len(data))
-        if total is not None:
-            limits.hold(INPUT_BYTES, total + len(data))
+        with reaching(entry):
+            held = sources.read(
+                found.path,
+                walk=found.walk or found.path,
+                chain=(*chain, found.path),
+                limits=limits,
+                before=total,
+            )
     except Crossed as crossed:
         raise Crossing(crossed, found.path, (*chain, found.path)) from crossed
-    presets = declared(found, entry, data, limits)
+    except Changed as changed:
+        raise refusal(
+            SOURCE_CHANGED,
+            str(changed),
+            entry,
+            "bundle again, over sources nothing is writing",
+            location=entry.entry,
+            chain=(*chain, found.path),
+        ) from changed
+    presets = declared(found, entry, held.raw, limits)
     indexed: dict[str, list[Preset]] = {}
     for preset in presets:
         indexed.setdefault(preset.name.strip().casefold(), []).append(preset)
     return Target(
         presets,
         indexed,
-        capture_of(data, observed, (*chain, found.path), walk),
-        len(data),
+        held.capture,
+        held.capture.size,
     )
 
 
@@ -506,6 +513,7 @@ class Resolver:
     matches: list[Match] | None = None
     size: int = field(default=0, init=False)
     steps: int = field(default=0, init=False)
+    sources: SourceReads | None = None
 
     def flatten(
         self,
@@ -554,7 +562,9 @@ class Resolver:
             before = None if total is None else total + self.size
             raw = self.snapshot.get(found.path)
             if raw is None:
-                raw = read(self.root, found, entry, self.limits, before, chain)
+                if self.sources is None:
+                    self.sources = SourceReads(self.root)
+                raw = read(found, entry, self.limits, before, chain, self.sources)
                 self.snapshot[found.path] = raw
             else:
                 if (found.walk or found.path) != raw.capture.walk:
@@ -562,9 +572,7 @@ class Resolver:
                 if self.verify is not None:
                     self.verify(found, replace(raw.capture, chain=(*chain, found.path)))
                 try:
-                    self.limits.hold(FILE_BYTES, raw.size)
-                    if before is not None:
-                        self.limits.hold(INPUT_BYTES, before + raw.size)
+                    self.limits.hold_source(raw.size, before)
                 except Crossed as crossed:
                     raise Crossing(
                         crossed, found.path, (*chain, found.path)

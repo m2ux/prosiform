@@ -1,0 +1,15 @@
+description = "Bare data links, empty fragments and named fragments remain resources even for an eligible file."
+
+clauses = ["Link classification and resource handling — Resources","Link classification and resource handling — Structured data pointers"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md"]
+
+[[expected.diagnostics]]
+severity = "warning"
+code = "W_RESOURCE_PORTABILITY"

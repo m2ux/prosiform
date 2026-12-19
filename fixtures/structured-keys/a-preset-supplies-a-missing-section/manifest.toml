@@ -1,0 +1,12 @@
+description = "A selected preset replaces a missing Markdown section before the run validates the effective target."
+
+clauses = ["Link classification and resource handling — A target that resolves to nothing","Link classification and resource handling — The substitution mapping"]
+
+[invocation]
+cwd = "source"
+arguments = ["[Review](entry.md \"review\")"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry-review.bundle.md"]
+diagnostics = []

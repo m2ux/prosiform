@@ -32,6 +32,7 @@ prosiform:
 | --- | --- | --- |
 | [`group`](#group) | A layout group's name and a depth from `1` to `6` | [Hierarchy](hierarchy.md#the-basics) |
 | [`subst`](#subst) | Ordered `pairs` and an optional `scope` | [Substitution](substitution.md) |
+| [`data`](#data) | Ordered `files` and an optional `scope` | [References](references.md#structured-values) |
 | [`choice`](#choice) | One line, or a mapping of `group` and `states` | [Choices](choices.md) |
 | [`stub`](#stub) | One line | [Substitution](substitution.md#stubs) |
 | [`brief`](#brief) | A fragment naming a heading of the same document | [Briefs](briefs.md) |
@@ -90,6 +91,10 @@ checks:
 - A side holding a colon followed by a space is quoted, since YAML splits a plain key there.
 - `scope` is `document` or `run`, and `document` when absent.
 - Two keys of one preset may not name one identity, as `rules.md` and `./rules.md` do.
+
+### `data`
+
+List eligible local YAML and JSON paths in `files`. The [data declaration rules](../design.md#preset-imports) define permitted paths and scope, and [Substitution](substitution.md#structured-data) explains how pairs redirect selections.
 
 ### `choice`
 
@@ -151,7 +156,7 @@ Field shape is checked at its declaration. Restrictions on a receiving Markdown 
 | `subst` is a list or no mapping, lacks `pairs`, holds an unknown key or an unknown `scope` | `E_INVALID_CONVERSION_METADATA` | Write `{pairs: [...]}` and a valid `scope`. |
 | A `subst` pair is no single entry, or a side is empty, no string, carries a scheme or an authority, or ends in a path separator | `E_INVALID_CONVERSION_METADATA` | Write each pair as `{rules.md: stub.md}`. |
 | `default` has run substitution scope, or a stub's effective substitution settings lack explicit run scope | `E_INVALID_CONVERSION_METADATA` | Give the stub run scope. Put run scope in a named preset. |
-| One preset maps one key twice, maps a key to itself, maps to no Markdown document, or keys a fragment alone | `E_INVALID_USAGE` | Key a document or section once, to a Markdown substitute. |
+| One preset maps one key twice, maps a key to itself, keys a fragment alone, or names an incompatible substitute | `E_INVALID_USAGE` | Follow [Substitution](substitution.md#lookup-order) for allowed keys and substitutes. |
 | `choice` is empty, holds a line break, or is a mapping without exactly the strings `group` and `states` | `E_INVALID_CONVERSION_METADATA` | Write one line, or `{group: ..., states: ...}`. |
 | A choice group name is blank or holds a reserved character | `E_INVALID_CONVERSION_METADATA` | Rename it. |
 | An alternative's name is blank, holds a comma, or repeats another's in its document once trimmed and case-folded, even across choice groups | `E_INVALID_CONVERSION_METADATA` | Give each a distinct name with no comma. |

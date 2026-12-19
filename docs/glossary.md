@@ -58,8 +58,9 @@ The [two-axis example](../example/local-choice-groups/README.md) shows independe
 | Term | Definition | Stated in |
 | --- | --- | --- |
 | **link entry** | An entry reference given as a published link, quoted as one argument. | [Invocation](../invocation.md#options) |
-| **target** | The document or section a reference resolves to, after path and fragment normalization. | [References](writing/references.md) |
-| **dependency** | A target whose document declares `prosiform`, unless an operator withholds it from the bundle carrying the link. | [References](writing/references.md) |
+| **target** | The document, section or structured value a reference resolves to. | [References](writing/references.md) |
+| **dependency** | A target carrying declared Markdown or a selected structured value into the bundle that links to it. | [References](writing/references.md) |
+| **data pointer** | A slash-led fragment of a local YAML or JSON reference naming one value by its mapping keys. | [References](writing/references.md#structured-values) |
 | **operator** | A mark opening a link's text, followed by a space, stating how the link's material is bundled: `¬`, `⇉` or `↳`. | [Operators](writing/operators.md) |
 | **deferral** | An author's statement that a reference is bundled in a run of its own, written `¬`, or `¬↳` against the composition mark. | [Operators](writing/operators.md#what-each-mark-publishes) |
 | **same-agent bundle link** | An authored `→` link that generates a separate bundle and publishes as a plain link to that file. | [Operators](writing/operators.md#what-each-mark-publishes) |
@@ -68,7 +69,7 @@ The [two-axis example](../example/local-choice-groups/README.md) shows independe
 | **parallel dispatch mark** | `⫽`, which opens no operator: a link or diagram element whose opening marks hold it is refused. | [Operators](writing/operators.md#the-basics) |
 | **set** | Dispatches run at once, which a diagram draws as unlabelled fork and join bars, each linking the section stating its meaning, with a `⇉` dispatch per flow between them. pf publishes no structure for a set. | [Dispatch](writing/dispatch.md#parallel-work) |
 | **arrow** | A scalar stating no operation, which the run refuses as a link's whole label. | [Operators](writing/operators.md#arrow-labels) |
-| **composition directive** | A link opening with `↳`, alone or as `¬↳`, which places the section it names beneath the section writing it. | [Composition](writing/composition.md) |
+| **composition directive** | A link opening with `↳` that places a Markdown section or a selected value beneath the section writing it. The `¬↳` form defers a Markdown section's placement. | [Composition](writing/composition.md) |
 | **dispatch depth** | Hops along one chain of bundles, counted from the run's entry. | [Dispatch](writing/dispatch.md#depth-and-cycles) |
 | **closure** | Every declaring target reachable from the entry reference through the references selected content carries. | [Selection](internals/selection.md#closure) |
 | **expansion depth** | Link hops from the nearest entry reference to a target, along its shortest path. | [Invocation](../invocation.md#budgets) |
@@ -93,7 +94,7 @@ The [two-axis example](../example/local-choice-groups/README.md) shows independe
 | **overview** | The section a merged group gathers its member subheadings beneath, where it also emits merged sections. | [Hierarchy](writing/hierarchy.md) |
 | **scope** | A composition scope: the section holding a composition directive, at the heading the bundle emits for it. | [Composition](writing/composition.md#where-it-lands) |
 | **destination section** | The section a scope gains, one level below it, for each heading title its directives' targets carry. | [Composition](writing/composition.md#where-it-lands) |
-| **contribution** | What one composition directive places in its destination section: a heading naming the target's immediate parent, then the target's body and subsections. | [Composition](writing/composition.md#where-it-lands) |
+| **contribution** | The section content or structured value one composition directive places, together with its contribution heading. | [Composition](writing/composition.md#where-it-lands) |
 | **title case** | Every generated heading's spelling: each word capitalized, every separator kept. | [Hierarchy](writing/hierarchy.md#title-case) |
 
 ## Addressing

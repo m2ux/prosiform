@@ -1,0 +1,12 @@
+description = "Two caller sections receive independent copies of one literal value and an ordinary link reaches a shared destination. The same run places a top-level key, an empty key and a value in a nested Markdown copy."
+
+clauses = ["Section composition — Structured values in composition","Presets — Structured data scope","Section composition — Nested directives"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md"]
+diagnostics = []

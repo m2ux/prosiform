@@ -29,7 +29,7 @@ from functools import lru_cache, partial
 from importlib.metadata import version
 from itertools import chain, product
 from math import prod
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import IO, Any, NoReturn, cast
 from urllib.parse import quote
 
@@ -57,6 +57,7 @@ from prosiform.bundle import (
     Group,
     Overflow,
     Unplaced,
+    absorbed,
     assemble,
     carries_title,
     document_title,
@@ -72,6 +73,7 @@ from prosiform.candidate import (
     Unsafe,
     validate,
 )
+from prosiform.candidate import positions as reference_positions
 from prosiform.choice_groups import Mode as ChoiceMode
 from prosiform.choice_groups import Resolution as ChoiceResolution
 from prosiform.choice_groups import SelectorRefusal
@@ -123,7 +125,9 @@ from prosiform.closure import (
     rebased,
     resolve,
     retired,
+    structured_path,
     subst_identity,
+    subst_key,
     subst_reference,
     withholding,
     withholding_target,
@@ -141,6 +145,16 @@ from prosiform.composition import (
     contributions,
     owned,
 )
+from prosiform.data_links import Contribution as DataContribution
+from prosiform.data_links import Overlap as DataOverlap
+from prosiform.data_links import check_overlaps as check_data_overlaps
+from prosiform.data_links import reusable as data_groups
+from prosiform.data_selection import NonData
+from prosiform.data_selection import Selections as DataSelections
+from prosiform.data_selection import Target as DataTarget
+from prosiform.data_selection import effective as effective_data
+from prosiform.data_selection import pointer as data_pointer
+from prosiform.data_selection import target as data_target
 from prosiform.diagnostics import (
     CHOICE_REQUIRED,
     ERROR,
@@ -153,6 +167,7 @@ from prosiform.diagnostics import (
     RelatedLocation,
     Reporter,
 )
+from prosiform.diagnostics import SOURCE_CHANGED as SOURCE_CHANGED
 from prosiform.dispatch import CODES as DISPATCH_CODES
 from prosiform.dispatch import (
     DISPATCH_CYCLE,
@@ -252,21 +267,26 @@ from prosiform.profile import (
     refusals,
 )
 from prosiform.provenance import (
+    PREAMBLE_HEADING,
     Contributing,
     Deferral,
+    Generated,
     Instruction,
     Located,
+    Placing,
+    Preamble,
     Range,
     Record,
     Served,
     Target,
 )
 from prosiform.pruning import prune
-from prosiform.rewrite import Definition, definitions
+from prosiform.rewrite import Definition, authored_positions, definitions
 from prosiform.source import (
     AMBIGUOUS_SOURCE_HEADING,
     CLOSERS,
     ENCODING,
+    HEADING_OPEN,
     INVALID_ENCODING,
     NESTED_SECTION_TARGET,
     SOURCE_ACCESS,
@@ -276,9 +296,11 @@ from prosiform.source import (
     UNTERMINATED_FRONTMATTER,
     Ambiguous,
     Capture,
+    Changed,
     Nested,
     Selection,
     Source,
+    SourceReads,
     SourceTokens,
     Unterminated,
     Use,
@@ -302,6 +324,7 @@ from prosiform.source import (
 from prosiform.source import (
     CODES as SOURCE_CODES,
 )
+from prosiform.structured import InvalidStructured
 from prosiform.tags import PICK, picks
 from prosiform.tags import names as tag_names
 from prosiform.tags import read as read_tags
@@ -326,7 +349,6 @@ LEDGER_NOT_FOUND = "E_LEDGER_NOT_FOUND"
 LEVEL_ON_ENTRY = "E_LEVEL_ON_ENTRY"
 LEVEL_UNMAPPED = "E_LEVEL_UNMAPPED"
 PUBLICATION_FAILED = "E_PUBLICATION_FAILED"
-SOURCE_CHANGED = "E_SOURCE_CHANGED"
 STUB_OFF_ENTRY = "E_STUB_OFF_ENTRY"
 UNEXPECTED_INTERNAL_ERROR = "E_UNEXPECTED_INTERNAL_ERROR"
 UNSUPPORTED_ENTRY_SUFFIX = "E_UNSUPPORTED_ENTRY_SUFFIX"
@@ -704,12 +726,21 @@ def substs(conversion: Conversion, *, namespace: str = "prosiform.") -> None:
     """
     for preset in conversion.presets:
         for at, pair in enumerate(preset.substs):
-            for side in (pair.original, pair.substitute):
+            for side, resolve_side in (
+                (pair.original, subst_key),
+                (pair.substitute, subst_reference),
+            ):
                 try:
+                    resolved = resolve_side(pair)
+                    if structured_path(resolved.path) and (
+                        resolved.fragment or ""
+                    ).startswith(SEPARATOR):
+                        assert resolved.fragment is not None
+                        data_pointer(resolved.fragment)
                     refusal = (
                         "carries a scheme or an authority, so it names no local "
                         "document"
-                        if resolve(side).external
+                        if resolved.external
                         else "ends in a path separator, so it names a folder, and a "
                         "pair names one document or one section"
                         if components(side).path.endswith(SEPARATOR)
@@ -772,8 +803,8 @@ def stated_once(
     naming a section alone states a rule the run cannot apply as written,
     so each is invalid usage at the entry. A key names the document whose
     references it redirects, which a section alone does not. A
-    substitute naming no Markdown document is refused the same way,
-    because the reference it redirects could only be published as text.
+    Data pairs stay within structured sources and whole-file pairs
+    preserve the pointer. Other substitutes name Markdown documents.
     Identities are read as `subst_identity` and `subst_reference` read
     them, from the document declaring each pair; `found` is the reference
     a refusal reports and `namespace` qualifies field names.
@@ -792,7 +823,40 @@ def stated_once(
                 )
             key = subst_identity(pair)
             substitute = subst_reference(pair)
-            if not is_markdown(substitute.path):
+            data = structured_path(key[0])
+            replacement_data = structured_path(substitute.path)
+            if (replacement_data and not data) or (
+                data and (key[1] or "").startswith(SEPARATOR) and not replacement_data
+            ):
+                raise preset_refusal(
+                    f"{entry} maps {pair.original!r} to {pair.substitute!r}, "
+                    "which crosses between structured data and another kind of source",
+                    "pair two structured data references or name a Markdown substitute",
+                    found,
+                    pair.location,
+                )
+            fragment = substitute.fragment
+            if replacement_data:
+                if any(
+                    each is not None and not each.startswith(SEPARATOR)
+                    for each in (key[1], fragment)
+                ):
+                    raise preset_refusal(
+                        f"{entry} maps {pair.original!r} to {pair.substitute!r} "
+                        "with a fragment that is not a data pointer",
+                        "use a slash-led mapping pointer or name the whole file",
+                        found,
+                        pair.location,
+                    )
+                if key[1] is None and fragment is not None:
+                    raise preset_refusal(
+                        f"{entry} maps the whole file {pair.original!r} to one key "
+                        f"{pair.substitute!r}",
+                        "name a whole file as the substitute for a whole data file",
+                        found,
+                        pair.location,
+                    )
+            elif not is_markdown(substitute.path):
                 raise preset_refusal(
                     f"{entry} maps {pair.original!r} to {pair.substitute!r}, which "
                     f"names no Markdown document, so the reference it redirects "
@@ -801,7 +865,7 @@ def stated_once(
                     found,
                     pair.location,
                 )
-            if key == (substitute.path, substitute.fragment):
+            if key == (substitute.path, fragment):
                 raise preset_refusal(
                     f"{entry} maps {pair.original!r} to {pair.substitute!r}, which "
                     f"name one identity, so the substitute stands in for itself",
@@ -968,6 +1032,54 @@ def run_scoped(preset: Preset) -> bool:
     )
 
 
+def routed_data(
+    path: str,
+    conversion: Conversion,
+    references: Sequence[Reference],
+    alternatives: Sequence[Preset],
+    substitution: Substitution,
+    targets: Sequence[DataTarget],
+) -> bool:
+    """Whether a local alternative changes a selected structured target's route.
+
+    Apply the same default and selected-preset layers as `governing`.
+    `effective_data` resolves each candidate with the inherited run map.
+    A route compares its effective source, decoded pointer and access walk.
+    """
+    if not targets or not alternatives:
+        return False
+    varying = {one.selector for one in alternatives}
+    tags = frozenset(tag for reference in references for tag in reference.tags)
+    standing = defaults(conversion)
+    fixed: dict[tuple[str, str | None], Governed] = {}
+    for preset in matching_presets(conversion, tags - varying):
+        layer(fixed, preset)
+    writer = substitution.writing(path).composed(path, None)
+
+    def routes(
+        named: Mapping[tuple[str, str | None], Governed],
+    ) -> Iterator[tuple[str, tuple[str, ...], str] | None]:
+        mapping = governed(writer.unrecorded(), {path: {**standing, **named}}, {})
+        for target in targets:
+            try:
+                effective, _receipt = effective_data(target, mapping)
+            except Unresolvable:
+                yield None
+                continue
+            found = effective.reference
+            yield found.path, effective.pointer, found.walk or found.path
+
+    unchanged = tuple(routes(fixed))
+    for preset in alternatives:
+        proposed = fixed.copy()
+        if layer(proposed, preset) is None and any(
+            after is not None and after != before
+            for before, after in zip(unchanged, routes(proposed), strict=True)
+        ):
+            return True
+    return False
+
+
 def routed(
     path: str,
     conversion: Conversion,
@@ -988,8 +1100,8 @@ def routed(
     regions and `preambled` decides whether to add the introduction.
     `subst_identity` owns declaration keys. The supplied
     `alternatives` narrow the query to one group; an absent value queries
-    them all. Candidate lookup uses `Substitution.redirect` with an isolated
-    record; a document-layer contribution establishes local relevance.
+    them all. Markdown candidates establish relevance through their
+    document-layer contributions. `routed_data` compares structured routes.
     """
     alternatives = conversion.alternatives if alternatives is None else alternatives
     entry_scope = conversion.run_entry and grouped
@@ -1016,9 +1128,19 @@ def routed(
         entries,
     ):
         read_regions += introduction.regions
-    written = tuple(
-        use.destination for use in uses(tokens, read_regions) if not use.resource
-    )
+    written: list[str] = []
+    structured: list[DataTarget] = []
+    for use in uses(tokens, read_regions):
+        if use.resource:
+            continue
+        try:
+            target = data_target(path, use.destination)
+        except Unresolvable:
+            continue
+        if target is None:
+            written.append(use.destination)
+        else:
+            structured.append(target)
     for one in alternatives:
         candidate = Substitution(
             entry=substitution.entry,
@@ -1035,7 +1157,9 @@ def routed(
             named(path, destination, candidate)
         if any(record.layer == "document" for record in candidate.redirects.targets()):
             return True
-    return False
+    return routed_data(
+        path, conversion, references, alternatives, substitution, structured
+    )
 
 
 def compatible_entry_options(
@@ -1751,6 +1875,15 @@ def reading(found: Reference) -> Iterator[None]:
             source=found.origin,
             chain=found.chain,
         ) from absent
+    except Outside as outside:
+        raise input_failure(
+            str(outside),
+            code=SOURCE_OUTSIDE_ROOT,
+            remedy="name a source by a local relative path",
+            reference=reference,
+            source=found.origin,
+            chain=found.chain,
+        ) from outside
     except OSError as error:
         raise input_failure(
             str(error),
@@ -1926,15 +2059,13 @@ def read_declaration(
 def probe(root: Path, found: Reference, limits: Limits) -> Probed:
     """Answer whether a target exists and declares, without retaining a capture.
 
-    `read_declaration` owns the head read. An absent ordinary target returns
-    `closure.Probed.ABSENT`; `reading` reports an absent redirected target.
+    `read_declaration` owns the head read. An absent target returns
+    `closure.Probed.ABSENT`, a choice-dependent discovery result.
     """
     with reading(found):
         try:
             settings = read_declaration(root, found, limits)
         except Absent:
-            if found.redirected:
-                raise
             return Probed.ABSENT
     return Probed.DECLARING if settings.declared else Probed.SILENT
 
@@ -2367,6 +2498,16 @@ def rooted(
         ) from nested
 
 
+def provisional_section(tokens: SourceTokens, one: Reference) -> bool:
+    """Whether a discovered reference can contribute before its routing settles."""
+    if one.fragment is None:
+        return True
+    try:
+        return section(tokens, one.fragment) is not None
+    except (Ambiguous, Nested):
+        return False
+
+
 def selection(
     path: str,
     tokens: SourceTokens,
@@ -2406,6 +2547,21 @@ def selection(
     if whole:
         return None if entered else Selection(tuple(regions(tokens)))
     return Selection(tuple(token for token in regions(tokens) if id(token) in wanted))
+
+
+def selection_routes(
+    tokens: SourceTokens, references: Sequence[Reference]
+) -> dict[int, tuple[str, ...]]:
+    """The shortest selecting route for each authored region."""
+    routes: dict[int, tuple[str, ...]] = {}
+    for one in sorted(references, key=lambda reference: len(reference.chain)):
+        if one.fragment is None:
+            for region in regions(tokens):
+                routes.setdefault(id(region), one.chain)
+            break
+        for region in rooted(tokens, one, one.fragment) or ():
+            routes.setdefault(id(region), one.chain)
+    return routes
 
 
 type Asked = tuple[tuple[Reference, Probed], ...]
@@ -2455,6 +2611,13 @@ class Reads:
         self._parses: dict[int, SourceTokens] = {}
         self._probed: dict[tuple[str, str, bool], Probed] = {}
         self.yaml: dict[str, ImportTarget] = {}
+        self._data: dict[Path, DataSelections] = {}
+
+    def structured(self, root: Path) -> DataSelections:
+        """The invocation's selections and its shared raw settings and data bytes."""
+        if root not in self._data:
+            self._data[root] = DataSelections(SourceReads(root))
+        return self._data[root]
 
     def yaml_captures(self) -> dict[str, Capture]:
         """Every YAML capture reached by this invocation, including discovery."""
@@ -2470,8 +2633,17 @@ class Reads:
         key = (found.path, found.walk or found.path, found.redirected)
         answer = self._probed.get(key)
         if answer is None:
-            answer = self._probed[key] = probe(root, found, limits)
+            answer = probe(root, found, limits)
+            if answer is not Probed.ABSENT:
+                self._probed[key] = answer
         return answer
+
+    def discover(self, root: Path, limits: Limits, found: Reference) -> Probed:
+        """Answer a provisional dependency without settling its input refusals."""
+        try:
+            return self.probe(root, limits, found)
+        except Failure:
+            return Probed.ABSENT
 
     def key(
         self,
@@ -2629,6 +2801,8 @@ def refusals_of_operators(
     chain: Sequence[str],
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
+    *,
+    provisional: bool = False,
 ) -> None:
     """Report operator combinations or targets that cannot be bundled.
 
@@ -2739,6 +2913,17 @@ def refusals_of_operators(
             )
         if not operators(use.opening):
             continue
+        if not use.resource:
+            try:
+                data = data_target(path, use.destination)
+            except Unresolvable:
+                if provisional:
+                    continue
+                data = None
+            if data is not None:
+                if operators(use.opening) == (INLINE_MARK,):
+                    continue
+                raise refused_data_operator(use, data.reference, at, chain)
         target = (
             None
             if use.resource
@@ -2748,16 +2933,10 @@ def refusals_of_operators(
         if answer is Probed.DECLARING:
             continue
         if answer is Probed.ABSENT:
-            raise input_failure(
-                f"the link {use.name!r} opens with an operator and names "
-                f"{use.destination!r}, which names no document, so the operator "
-                f"states a bundling no run can read",
-                code=TARGET_NOT_FOUND,
-                remedy="name a Markdown document that exists, or remove the operator",
-                reference=use.destination,
-                source=at,
-                chain=(*chain, use.destination),
-            )
+            if provisional:
+                continue
+            assert target is not None
+            raise missing_operator(use, target)
         if answer is Probed.SILENT:
             raise input_failure(
                 f"the link {use.name!r} opens with an operator and names "
@@ -2782,6 +2961,36 @@ def refusals_of_operators(
             source=at,
             chain=(*chain, use.destination),
         )
+
+
+def missing_operator(use: Use, found: Reference) -> Failure:
+    """Locate the operator that requires an absent Markdown target."""
+    return input_failure(
+        f"the link {use.name!r} opens with an operator and names "
+        f"{use.destination!r}, which names no document, so the operator "
+        "states a bundling no run can read",
+        code=TARGET_NOT_FOUND,
+        remedy="name a Markdown document that exists, or remove the operator",
+        reference=use.destination,
+        resolved=identity(found) if found.redirected else None,
+        source=found.origin,
+        chain=found.chain,
+    )
+
+
+def refused_data_operator(
+    use: Use, found: Reference, origin: str, chain: Sequence[str]
+) -> Failure:
+    """A data link using an operator other than immediate placement."""
+    failure = input_failure(
+        f"the link {use.name!r} names structured data, which cannot be deferred "
+        "or built as a separate bundle",
+        UNSUPPORTED_CONSTRUCT,
+        remedy="use an ordinary link or the immediate composition mark",
+    )
+    return located_reference(
+        failure, replace(found, origin=origin, chain=(*chain, identity(found)))
+    )
 
 
 def refusals_of_picks(
@@ -2833,7 +3042,9 @@ def refusals_of_links(
     """
     selected = tuple(regions(tokens)) if chosen is None else chosen.regions
     links = tuple(uses(tokens, selected))
-    refusals_of_operators(path, source, links, chain, declarations, substitution)
+    refusals_of_operators(
+        path, source, links, chain, declarations, substitution, provisional=True
+    )
     refusals_of_picks(path, source, links, chain, declarations, substitution)
 
 
@@ -4016,6 +4227,8 @@ def traverse(
     *,
     reads: Reads,
     entry_imports: frozenset[str] | None = None,
+    charged_targets: set[tuple[str, str | None]] | None = None,
+    charged_links: set[int] | None = None,
 ) -> tuple[
     dict[str, Source],
     dict[str, SourceTokens],
@@ -4040,6 +4253,8 @@ def traverse(
     `source.occurrences` supply the figures held by `limits.Limits.hold`.
     Expansion depth counts reference-chain links independently of
     fixed-point rounds; a shorter newly active route retains that depth.
+    `charged_targets` and `charged_links` retain the identities counted
+    here for the final reference checks in `settled_links`.
 
     Each round uses an unrecorded mapping: later selecting occurrences
     can change routing, so substitutions are recorded during `compose`.
@@ -4066,10 +4281,11 @@ def traverse(
     defined: dict[str, dict[str, Definition]] = {}
     captured: dict[str, Capture] = {}
     found = list(requested)
-    seen = {(one.path, one.fragment) for one in found}
+    seen = set() if charged_targets is None else charged_targets
+    seen.update((one.path, one.fragment) for one in found)
     titled: set[tuple[str, str | None, str | None, bool, frozenset[str]]] = set()
     limits.hold(TARGETS, len(seen))
-    counted: dict[str, int] = {}
+    counted: dict[str, set[int]] = {}
     postponed: dict[
         tuple[str, str | None, str | None, bool, frozenset[str], bool], Reference
     ] = {}
@@ -4081,10 +4297,23 @@ def traverse(
     entry_reference = requested[0]
     entry_opened: Opened | None = None
 
-    def verify_import(found: Reference, capture: Capture) -> None:
-        recheck(root, {found.path: replace(capture, walk=found.walk or found.path)})
+    source_reads = reads.structured(root).sources
 
-    imports = Resolver(root, limits, imported_pairs, reads.yaml, verify_import)
+    def verify_import(found: Reference, capture: Capture) -> None:
+        try:
+            source_reads.read(
+                found.path,
+                walk=found.walk or found.path,
+                chain=capture.chain,
+                limits=limits,
+                before=None,
+            )
+        except (Changed, Unreadable, OSError) as error:
+            raise changed(found.path, str(error), capture.chain) from error
+
+    imports = Resolver(
+        root, limits, imported_pairs, reads.yaml, verify_import, sources=source_reads
+    )
 
     def carriage_candidate(preset: Preset, names: frozenset[str]) -> bool:
         """Whether resolving a preset could change the names a deferral carries."""
@@ -4199,8 +4428,13 @@ def traverse(
     frontier = list(requested)
     entered_choices = False
     while frontier:
+        unavailable: set[int] = set()
         for one in frontier:
             load(one)
+            if one not in requested and not provisional_section(parsed[one.path], one):
+                unavailable.add(id(one))
+        if unavailable:
+            found = [one for one in found if id(one) not in unavailable]
         substitution = staked(
             substitution, requested[0], read, parsed[requested[0].path]
         )
@@ -4296,7 +4530,7 @@ def traverse(
                 tuple(regions(parsed[path])) if chosen is None else chosen.regions
             )
             counted[path] = occurrences(parsed[path], regions_read)
-            limits.hold(LINKS, sum(counted.values()))
+            limits.hold(LINKS, sum(map(len, counted.values())))
             reached = min((one.chain for one in selecting), key=len)
             reads.checked(
                 "constructs",
@@ -4327,6 +4561,14 @@ def traverse(
             for references, reading in readings:
                 part = selection(path, parsed[path], references, requested)
                 key = reads.key(path, read[path], parsed[path], part, reading)
+                routes: dict[int | None, tuple[str, ...]] = {}
+                if any(one.chain != reached for one in references):
+                    regional = selection_routes(parsed[path], references)
+                    routes = {
+                        read[path].line(use.line): regional[id(region)]
+                        for region in (regions_read if part is None else part.regions)
+                        for use in uses(parsed[path], (region,))
+                    }
                 reads.checked(
                     "refusals",
                     key,
@@ -4414,6 +4656,15 @@ def traverse(
                         reading,
                     ),
                 ):
+                    route = routes.get(link.location.line, reached)
+                    if route != reached:
+                        link = replace(
+                            link,
+                            target=replace(
+                                link.target,
+                                chain=(*route, *link.target.chain[len(reached) :]),
+                            ),
+                        )
                     dispatching.setdefault(
                         (link.name, link.target.tags, link.follow), link
                     )
@@ -4434,25 +4685,31 @@ def traverse(
                     brief = briefed(link, read[link.target.path].conversion)
                     if brief is not None:
                         briefs.append(brief)
-                for one in [
-                    *reads.region(
-                        "required",
-                        key,
+                required_here = reads.region(
+                    "required",
+                    key,
+                    reached,
+                    declarations,
+                    partial(
+                        required,
+                        path,
+                        read[path],
+                        parsed[path],
+                        part,
                         reached,
                         declarations,
-                        partial(
-                            required,
-                            path,
-                            read[path],
-                            parsed[path],
-                            part,
-                            reached,
-                            declarations,
-                            reading,
-                        ),
+                        reading,
                     ),
-                    *briefs,
-                ]:
+                )
+                dependencies = [
+                    replace(one, chain=(*routes[at], *one.chain[len(reached) :]))
+                    if routes
+                    and one.origin is not None
+                    and (at := located(one.origin).line) in routes
+                    else one
+                    for one in required_here
+                ]
+                for one in [*dependencies, *briefs]:
                     verify_cached(root, one, captured)
                     occurrence = (
                         one.path,
@@ -4511,8 +4768,8 @@ def traverse(
         if not links_here:
             continue
         reached = min((one.chain for one in references), key=len)
-        counted[path] += len(links_here)
-        limits.hold(LINKS, sum(counted.values()))
+        counted[path].update(map(id, links_here))
+        limits.hold(LINKS, sum(map(len, counted.values())))
         refusals_of_operators(path, source, links_here, reached, declarations, mapping)
         refusals_of_picks(path, source, links_here, reached, declarations, mapping)
         for written_link in dispatched_links(
@@ -4618,6 +4875,8 @@ def traverse(
                 declarations,
                 reads,
             )
+    if charged_links is not None:
+        charged_links.update(*counted.values())
     return (
         read,
         parsed,
@@ -5031,17 +5290,21 @@ def placement(
     composed: set[tuple[str, str | None, frozenset[str]]] = set()
 
     def place(
-        path: str, chosen: Selection | None, holder: str, reading: Substitution
+        path: str,
+        chosen: Selection | None,
+        holder: str,
+        reading: Substitution,
+        reached: tuple[str, ...],
     ) -> None:
         briefs = (
             briefed(hop, read[hop.target.path].conversion)
             for hop in dispatches(
-                path, read[path], parsed[path], chosen, (), declarations, reading
+                path, read[path], parsed[path], chosen, reached, declarations, reading
             )
         )
         for one in [
             *required(
-                path, read[path], parsed[path], chosen, (), declarations, reading
+                path, read[path], parsed[path], chosen, reached, declarations, reading
             ),
             *(brief for brief in briefs if brief is not None),
         ]:
@@ -5054,6 +5317,7 @@ def placement(
                         section_of,
                         holder,
                         substitution.composed(one.path, one.tags),
+                        one.chain,
                     )
                 continue
             if one.path not in selected:
@@ -5073,6 +5337,7 @@ def placement(
             selection(path, parsed[path], selected[path], entries),
             path,
             substitution,
+            min((one.chain for one in selected[path]), key=len),
         )
     return {path: selected[path] for path in order}, placers
 
@@ -5196,6 +5461,7 @@ def assembled(
     copies: Held | None = None,
     within: Within | None = None,
     folder: BundleFolder = WORKING_FOLDER,
+    data: Mapping[Placing, DataContribution] | None = None,
 ) -> tuple[list[Group], Composed]:
     """Construct placed divisions and their composition destinations.
 
@@ -5320,6 +5586,7 @@ def assembled(
             copies,
             within,
             folder,
+            data,
         )
 
 
@@ -5480,6 +5747,455 @@ def emitted_regions(
                 yield part, region_of(parsed[part.path], part)
 
 
+def located_reference(
+    failure: Failure, found: Reference, *, report_target: bool = True
+) -> Failure:
+    """Attach the authored occurrence and effective destination to a refusal."""
+    diagnostic = failure.diagnostic
+    at = None if found.origin is None else located(found.origin)
+    related = diagnostic.related or ()
+    if at is not None and diagnostic.location not in (None, at):
+        related += (RelatedLocation(at.file, at.line, at.column, "authored reference"),)
+    return type(failure)(
+        failure.status,
+        replace(
+            diagnostic,
+            reference=found.original,
+            resolved=diagnostic.resolved
+            or (identity(found) if report_target else None),
+            source=found.origin,
+            location=diagnostic.location or at,
+            related=related or None,
+            chain=found.chain or None,
+        ),
+    )
+
+
+def settled_markdown(
+    root: Path,
+    found: Reference,
+    use: Use,
+    parsed: dict[str, SourceTokens],
+    captured: dict[str, Capture],
+    limits: Limits,
+) -> None:
+    """Validate an effective Markdown walk and its declaring section, if any."""
+    try:
+        answer = probe(root, found, limits)
+        if answer is Probed.ABSENT:
+            if operators(use.opening):
+                raise missing_operator(use, found)
+            raise input_failure(
+                f"the reference {found.original!r} names no document",
+                code=TARGET_NOT_FOUND,
+                remedy="name a document that exists",
+            )
+        verify_cached(root, found, captured)
+        if answer is not Probed.DECLARING or found.fragment is None:
+            return
+        if found.path not in parsed:
+            parsed[found.path] = checked_section_source(root, found, captured, limits)
+        if withholding(use.opening):
+            confirm(parsed[found.path], replace(found, composes=directive(use.opening)))
+        else:
+            selection(found.path, parsed[found.path], (found,), ())
+    except Failure as failure:
+        raise located_reference(
+            failure, found, report_target=found.redirected or not operators(use.opening)
+        ) from failure
+
+
+def checked_section_source(
+    root: Path, found: Reference, captured: dict[str, Capture], limits: Limits
+) -> SourceTokens:
+    """Index a declaring preamble target without adding it to the bundle closure."""
+    try:
+        limits.hold(FILES, len(captured) + 1)
+        opened = read_document(
+            root, found, limits, sum(one.size for one in captured.values())
+        )
+        tokenized, _, depth = parsed_document(
+            found.path, opened.source.text, limits.of(NESTING)
+        )
+        limits.hold(NESTING, depth)
+    except Crossed as crossed:
+        raise unindexable(crossed, found.path, found.chain) from crossed
+    except Suppressed as suppressed:
+        raise declined(
+            suppressed, found.path, opened.source, found.chain
+        ) from suppressed
+    captured[found.path] = opened.capture
+    return tokenized
+
+
+def allowed_data(
+    conversion: Conversion, tags: Iterable[frozenset[str]], scope: str
+) -> set[str]:
+    """The structured files declared at `scope` by this preset selection."""
+    presets = [conversion.default]
+    for each in tags:
+        presets.extend(matching_presets(conversion, each))
+    return {
+        file.path
+        for preset in presets
+        if preset.data is not None and preset.data.scope == scope
+        for file in preset.data.files
+    }
+
+
+def read_data_link(
+    selectors: DataSelections,
+    requested: DataTarget,
+    substitution: Substitution,
+    eligible: Collection[str],
+    limits: Limits,
+    captured: dict[str, Capture],
+) -> DataContribution:
+    """Check both names and read the winning source at its authored reference."""
+    found = requested.reference
+    origin = found.origin
+    assert origin is not None
+    try:
+        target, receipt = effective_data(requested, substitution)
+        found = target.reference
+        original = requested.reference.path
+        if original not in eligible:
+            raise usage_failure(
+                f"the file {original!r} is outside the selected data declarations"
+            )
+        if found.path not in eligible:
+            raise usage_failure(
+                f"the substitute file {found.path!r} is outside the selected "
+                "data declarations"
+            )
+        with reading(found):
+            selected = selectors(target, limits, captured)
+    except NonData as error:
+        raise located_reference(usage_failure(str(error)), error.found) from error
+    except InvalidStructured as invalid:
+        diagnostic = invalid.diagnostic
+        failure = Failure(
+            USAGE_FAILURE if diagnostic.code == INVALID_USAGE else INPUT_FAILURE,
+            diagnostic,
+        )
+        raise located_reference(failure, found) from invalid
+    except Unresolvable as error:
+        failure = input_failure(str(error), TARGET_NOT_FOUND)
+        raise located_reference(failure, found) from error
+    except Changed as error:
+        raise located_reference(
+            changed(found.path, str(error), found.chain), found
+        ) from error
+    except Crossed as crossed:
+        raise located_reference(crossing(crossed), found) from crossed
+    except Failure as failure:
+        raise located_reference(failure, found) from failure
+    return DataContribution(target, requested, located(origin), selected, receipt)
+
+
+def settled_regions(
+    groups: Sequence[Group],
+    parsed: Mapping[str, SourceTokens],
+    selected: Mapping[str, Sequence[Reference]],
+    contributing_sources: Mapping[str, Sequence[Reference]],
+) -> Iterator[tuple[Range, Token, bool]]:
+    """Yield each carried range and each selected heading represented by other text.
+
+    Group and file headings can stand in for an authored heading, and
+    compositions and briefs carry their opening headings as text. Their
+    selected links still require validation. The boolean records whether
+    the authored content has a live publishing position.
+    """
+    carried: set[tuple[str, tuple[int, int]]] = set()
+    for held in groups:
+        for part in held.record.ranges:
+            if part.selecting is None:
+                carried.add((part.path, part.lines))
+            yield part, region_of(parsed[part.path], part), True
+        if held.record.preamble:
+            for heading in held.record.headings:
+                if (
+                    not isinstance(heading, Generated)
+                    or heading.kind != PREAMBLE_HEADING
+                ):
+                    continue
+                for path, _ in heading.answers:
+                    token = absorbed(parsed[path], PurePosixPath(path).stem)
+                    if token is None or token.map is None:
+                        continue
+                    start, end = token.map
+                    key = path, (start, end)
+                    if key not in carried:
+                        carried.add(key)
+                        yield Preamble(path, (start, end), ()), token, False
+    for path, references in selected.items():
+        chosen = selection(path, parsed[path], references, ())
+        assert chosen is not None
+        for token in chosen.regions:
+            if token.type != HEADING_OPEN or token.map is None:
+                continue
+            start, end = token.map
+            if (path, (start, end)) not in carried:
+                yield Range(path, (start, end), ()), token, False
+    for path, references in contributing_sources.items():
+        indexed: set[tuple[str, frozenset[str]]] = set()
+        for one in references:
+            fragment = one.fragment
+            if not one.composes or one.defers or fragment is None:
+                continue
+            selected_copy = fragment, one.tags
+            if selected_copy in indexed:
+                continue
+            indexed.add(selected_copy)
+            copy_regions = rooted(parsed[path], one, fragment)
+            if not copy_regions:
+                continue
+            token = copy_regions[0]
+            if token.map is None:
+                continue
+            start, end = token.map
+            yield Range(path, (start, end), (), selecting=one.tags), token, False
+
+
+def settled_links(
+    root: Path,
+    groups: Sequence[Group],
+    read: Mapping[str, Source],
+    parsed: Mapping[str, SourceTokens],
+    defined: Mapping[str, Mapping[str, Definition]],
+    captured: dict[str, Capture],
+    selected: Mapping[str, Sequence[Reference]],
+    contributing_sources: Mapping[str, Sequence[Reference]],
+    declarations: Declarations,
+    substitution: Substitution,
+    selectors: DataSelections,
+    limits: Limits,
+    run_files: frozenset[str],
+    charged_targets: set[tuple[str, str | None]],
+    charged_links: set[int],
+) -> tuple[DataContribution, ...]:
+    """Validate selected references and account for their remaining budget costs."""
+    chosen = {
+        path: tuple(one.tags for one in references)
+        for path, references in selected.items()
+    }
+    eligible: dict[tuple[str, frozenset[str] | None], set[str]] = {}
+    contributions = []
+    nearest: dict[tuple[str, str | None], tuple[int, Reference]] = {}
+    routes: dict[tuple[str, frozenset[str] | None], dict[int, tuple[str, ...]]] = {}
+    preamble_routes: dict[str, tuple[str, ...]] = {}
+    indexed = dict(parsed)
+    physical: dict[str, list[str]] = {}
+    sites: dict[int, tuple[tuple[int, int], ...]] = {}
+
+    def selecting_route(part: Range, region: Token) -> tuple[str, ...]:
+        path = part.path
+        scope = (path, part.selecting)
+        if isinstance(part, Preamble):
+            if path not in preamble_routes:
+                preamble_routes[path] = min(
+                    (
+                        one.chain
+                        for one in selected[path]
+                        if pair(read[path].conversion, one.tags) is not None
+                    ),
+                    key=len,
+                )
+            return preamble_routes[path]
+        if scope not in routes:
+            references = (
+                selected[path]
+                if part.selecting is None
+                else [
+                    one
+                    for one in contributing_sources[path]
+                    if one.composes and one.tags == part.selecting
+                ]
+            )
+            routes[scope] = selection_routes(parsed[path], references)
+        return routes[scope][id(region)]
+
+    for part, region, live in settled_regions(
+        groups, parsed, selected, contributing_sources
+    ):
+        path = part.path
+        source = read[path]
+        tokens = parsed[path]
+        scope = (path, part.selecting)
+        mapping = substitution.composed(path, part.selecting)
+        markdown = mapping.unrecorded()
+        positions = (
+            at if live else None for at in reference_positions(path, tokens, region)
+        )
+        for ordinal, (use, position) in enumerate(
+            zip(uses(tokens, (region,)), positions, strict=True)
+        ):
+            route = selecting_route(part, region)
+            origin = location(path, source.line(use.line))
+            if id(use) not in charged_links:
+                charged_links.add(id(use))
+                try:
+                    limits.hold(LINKS, len(charged_links))
+                except Crossed as crossed:
+                    refused = Reference(
+                        use.destination,
+                        components(use.destination).path,
+                        origin=origin,
+                        chain=(*route, use.destination),
+                    )
+                    raise located_reference(crossing(crossed), refused) from crossed
+            if use.resource:
+                continue
+            try:
+                structured = data_target(path, use.destination)
+            except Unresolvable as error:
+                failure = usage_failure(str(error))
+                refused = Reference(
+                    use.destination,
+                    components(use.destination).path,
+                    origin=origin,
+                    chain=(*route, use.destination),
+                )
+                raise located_reference(failure, refused) from error
+            if structured is not None:
+                found = structured.reference
+                structured = replace(
+                    structured,
+                    reference=replace(
+                        found, origin=origin, chain=(*route, identity(found))
+                    ),
+                )
+                marks = operators(use.opening)
+                if marks and marks != (INLINE_MARK,):
+                    raise refused_data_operator(use, found, origin, route)
+                placing: Placing = ()
+                if marks:
+                    if position is None or isinstance(part, Preamble):
+                        failure = input_failure(
+                            f"the data directive {use.name!r} has no section "
+                            "in which to place its selected value",
+                            UNSUPPORTED_CONSTRUCT,
+                        )
+                        raise located_reference(failure, structured.reference)
+                    placing = (*part.placing, position)
+                if scope not in eligible:
+                    tags = (
+                        chosen.get(path, ())
+                        if part.selecting is None
+                        else (part.selecting,)
+                    )
+                    eligible[scope] = (
+                        allowed_data(source.conversion, tags, "document") | run_files
+                    )
+                contribution = read_data_link(
+                    selectors,
+                    structured,
+                    mapping.writing(path),
+                    eligible[scope],
+                    limits,
+                    captured,
+                )
+                key = id(region)
+                if key not in sites:
+                    if path not in physical:
+                        physical[path] = lines(source.text)
+                    sites[key] = tuple(
+                        authored_positions(
+                            physical[path], tokens, region, defined[path]
+                        )
+                    )
+                line, column = sites[key][ordinal]
+                contributions.append(
+                    replace(
+                        contribution,
+                        location=Location(path, line + source.first_line, column),
+                        placing=placing,
+                    )
+                )
+                if not placing:
+                    declarations.data[(*scope, use.destination)] = contribution.key
+                depth = len(route)
+                previous = nearest.get(contribution.key)
+                if previous is None or depth < previous[0]:
+                    nearest[contribution.key] = (depth, contribution.target.reference)
+                charged_targets.add(contribution.key)
+                try:
+                    limits.hold(TARGETS, len(charged_targets))
+                except Crossed as crossed:
+                    raise located_reference(
+                        crossing(crossed), contribution.target.reference
+                    ) from crossed
+                continue
+            try:
+                found = inside(path, use.destination, markdown, origin, tags=use.tags)
+            except OutsideRoot:
+                continue
+            except Malformed as error:
+                if not is_markdown(components(use.destination).path):
+                    continue
+                failure = input_failure(str(error), TARGET_NOT_FOUND)
+                refused = Reference(
+                    use.destination,
+                    components(use.destination).path,
+                    origin=origin,
+                    chain=(*route, use.destination),
+                )
+                raise located_reference(failure, refused) from error
+            if found.external or not is_markdown(found.path):
+                continue
+            found = replace(found, origin=origin, chain=(*route, identity(found)))
+            settled_markdown(root, found, use, indexed, captured, limits)
+    for depth, reference in nearest.values():
+        try:
+            limits.hold(EXPANSION_DEPTH, depth)
+        except Crossed as crossed:
+            raise located_reference(crossing(crossed), reference) from crossed
+    return tuple(contributions)
+
+
+def data_overlap(conflict: DataOverlap) -> Failure:
+    """Locate the two authored sites of a structured selection conflict."""
+    other, selected = conflict.other, conflict.selected
+    requested = identity(selected.requested.reference)
+    effective = identity(selected.target.reference)
+    enclosing = identity(other.requested.reference)
+    supplied = identity(other.target.reference)
+    named = (
+        repr(requested)
+        if requested == effective
+        else f"{requested!r} via {effective!r}"
+    )
+    previous = (
+        repr(enclosing) if enclosing == supplied else f"{enclosing!r} via {supplied!r}"
+    )
+    at = other.location
+    where = selected.location
+    found = selected.target.reference
+    return Failure(
+        USAGE_FAILURE,
+        Diagnostic(
+            ERROR,
+            f"the selection {named} conflicts with the selection {previous} "
+            f"because {conflict}",
+            INVALID_USAGE,
+            reference=found.original,
+            resolved=effective,
+            source=location(where.file, where.line),
+            location=where,
+            chain=found.chain or None,
+            remedy="make overlapping selections agree in this bundle",
+            related=(
+                RelatedLocation(
+                    at.file,
+                    at.line,
+                    at.column,
+                    f"overlapping selection {previous}",
+                ),
+            ),
+        ),
+    )
+
+
 def protected_headings(
     groups: Sequence[Group],
     read: Mapping[str, Source],
@@ -5520,13 +6236,19 @@ def protected_headings(
 
 
 def compose(
+    root: Path,
     read: dict[str, Source],
     parsed: dict[str, SourceTokens],
     defined: dict[str, dict[str, Definition]],
+    captured: dict[str, Capture],
     entries: Collection[Reference],
     found: Sequence[Reference],
     limits: Limits,
+    selectors: DataSelections,
     bundle_file: Callable[[Reference], str],
+    run_files: frozenset[str],
+    charged_targets: set[tuple[str, str | None]],
+    charged_links: set[int],
     declarations: Declarations = DECLARING,
     substitution: Substitution = UNSUBSTITUTED,
     folder: BundleFolder = WORKING_FOLDER,
@@ -5537,6 +6259,7 @@ def compose(
     list[Diagnostic],
     tuple[Group, ...],
     tuple[Deferral, ...],
+    tuple[DataContribution, ...],
 ]:
     """The validated bundle, warnings, published dispatches, groups and deferrals.
 
@@ -5562,7 +6285,8 @@ def compose(
     the ones the bundle text is assembled from, with their provenance,
     and `published_deferrals` reads the deferrals they publish.
     """
-    chains = reaching(contributing(found))
+    contributing_sources = contributing(found)
+    chains = reaching(contributing_sources)
     selected, placers = placement(
         read, parsed, found, entries, declarations, substitution
     )
@@ -5610,6 +6334,7 @@ def compose(
         protected = protected_headings(
             headed, read, parsed, entries, chains, declarations, substitution
         )
+        unpruned = headed
         headed, positions = prune(headed, parsed, protected)
     except Refused as refusal:
         raise Failure(INPUT_FAILURE, refusal.diagnostic) from refusal
@@ -5621,7 +6346,42 @@ def compose(
         }
         for key, served in placed.items()
     }
-    headed = opened(headed)
+    data = settled_links(
+        root,
+        unpruned,
+        read,
+        parsed,
+        defined,
+        captured,
+        selected,
+        contributing_sources,
+        declarations,
+        substitution,
+        selectors,
+        limits,
+        run_files,
+        charged_targets,
+        charged_links,
+    )
+    try:
+        check_data_overlaps(data)
+    except DataOverlap as conflict:
+        raise data_overlap(conflict) from conflict
+    inline = {one.placing: one for one in data if one.placing}
+    for placing, contribution in inline.items():
+        if placing not in contributed:
+            raise located_reference(
+                input_failure(
+                    "the data directive has no placement scope", UNSUPPORTED_CONSTRUCT
+                ),
+                contribution.target.reference,
+            )
+    try:
+        literals = data_groups(data, limits)
+    except Crossed as crossed:
+        failure = crossing(crossed)
+        raise BundleOutputFailure(failure.status, failure.diagnostic) from crossed
+    headed = opened([*headed, *literals])
     assigned = fragments([heading for one in headed for heading in one.headings])
     targets = destination_map(headed, assigned)
     dispatching = anchors(placed, assigned)
@@ -5644,6 +6404,7 @@ def compose(
         composing,
         within=within,
         folder=folder,
+        data=inline,
     )
     briefs = Composing(
         parsed,
@@ -5657,6 +6418,7 @@ def compose(
         composing,
         within=within,
         folder=folder,
+        data=inline,
     )
     with assembling(chains):
         groups, _ = subsections(
@@ -5672,7 +6434,7 @@ def compose(
         groups, read, parsed, entries, chains, declarations, substitution
     )
     groups, _positions = prune(groups, parsed, protected)
-    groups = opened(groups)
+    groups = opened([*groups, *literals])
     bundled = assemble(groups)
     try:
         validate(
@@ -5690,6 +6452,8 @@ def compose(
             bundle_file=bundle_file,
             within=within,
             folder=folder,
+            inline_data={placing: one.key for placing, one in inline.items()},
+            reusable_data={one.key for one in data if not one.placing},
         )
     except Unsafe as boundary:
         reached = chains.get(boundary.path or "", ())
@@ -5716,6 +6480,7 @@ def compose(
         list(itself.values()),
         tuple(groups),
         published_deferrals(groups, read, parsed, declarations, substitution, folder),
+        data,
     )
 
 
@@ -6175,7 +6940,8 @@ class Bundled:
     each dispatched link the bundle carries, once for each target it
     reaches, and `deferrals` each deferring link it publishes, both in
     emission order. `substitution` records the substitutions this bundle
-    performed.
+    performed. `data` records the structured contributions this bundle emits,
+    and `run_files` holds the entry's shared data permissions.
     """
 
     text: str
@@ -6203,6 +6969,8 @@ class Bundled:
     dispatches: tuple[Dispatched, ...] = ()
     deferrals: tuple[Deferral, ...] = ()
     follows: tuple[Dispatched, ...] = ()
+    data: tuple[DataContribution, ...] = ()
+    run_files: frozenset[str] = frozenset()
 
     def mapping(self) -> Substitution:
         """The mapping the bundle's links resolved by, as `governed` makes it."""
@@ -6245,6 +7013,8 @@ def bundle_inputs(
     reads: Reads,
     *,
     entry_owned: bool,
+    charged_targets: set[tuple[str, str | None]],
+    charged_links: set[int],
 ) -> tuple[
     dict[str, Source],
     dict[str, SourceTokens],
@@ -6257,7 +7027,6 @@ def bundle_inputs(
     tuple[ChoiceScope, ...],
 ]:
     """Discover one bundle's inputs and validate its choices and dispatch models."""
-    declared_entries(requested, declarations)
     try:
         read, parsed, defined, captured, found, hops, _ = traverse(
             root,
@@ -6269,6 +7038,8 @@ def bundle_inputs(
             captured_entry=captured_entry,
             entry_owned=entry_owned,
             reads=reads,
+            charged_targets=charged_targets,
+            charged_links=charged_links,
         )
     except Crossed as crossed:
         raise crossing(crossed) from crossed
@@ -6292,6 +7063,7 @@ def bundle_one(
     models: tuple[tuple[str, str], ...] | None = None,
     *,
     captured_entry: tuple[str, Opened] | None = None,
+    run_files: frozenset[str] = frozenset(),
 ) -> Bundled:
     """Build one selection from `bundle_inputs` and collect its evidence.
 
@@ -6308,7 +7080,10 @@ def bundle_one(
     by and adds to; its declarations are its own, as on any bundle.
     """
     limits = budgets(options)
-    declarations = Declarations(partial(reads.probe, root, limits))
+    declared_entries(requested, Declarations(partial(reads.probe, root, limits)))
+    declarations = Declarations(partial(reads.discover, root, limits))
+    charged_targets: set[tuple[str, str | None]] = set()
+    charged_links: set[int] = set()
     read, parsed, defined, captured, found, _, substitution, models, choices = (
         bundle_inputs(
             root,
@@ -6321,9 +7096,17 @@ def bundle_one(
             captured_entry,
             reads,
             entry_owned=entry is None,
+            charged_targets=charged_targets,
+            charged_links=charged_links,
         )
     )
     requested = found[: len(requested)]
+    if entry is None:
+        run_files = frozenset(
+            file
+            for one in requested
+            for file in allowed_data(read[one.path].conversion, (one.tags,), "run")
+        )
     selected = bundle_selection(requested[0], read[requested[0].path].conversion)
     name = bundle_file(selected)
     named = {name: selected}
@@ -6345,16 +7128,23 @@ def bundle_one(
             dispatched_file(reference), posixpath.dirname(name) or "."
         )
 
-    pairs = governing(read, parsed, contributing(found), requested, substitution)
-    copied = copies(read, contributing(found))
-    bundled, coinciding, carried, itself, composed, deferring = compose(
+    reached = contributing(found)
+    pairs = governing(read, parsed, reached, requested, substitution)
+    copied = copies(read, reached)
+    bundled, coinciding, carried, itself, composed, deferring, data = compose(
+        root,
         read,
         parsed,
         defined,
+        captured,
         requested,
         found,
         limits,
+        reads.structured(root),
         dispatched_relative,
+        run_files,
+        charged_targets,
+        charged_links,
         declarations,
         governed(substitution, pairs, copied),
         folder,
@@ -6400,11 +7190,21 @@ def bundle_one(
         ],
         trailing,
         captured,
-        unselected(read, parsed, contributing(found), requested),
+        unselected(read, parsed, reached, requested),
         pairs,
         copied,
         {
-            path: linked(path, parsed[path], tuple(regions(parsed[path])))
+            path: linked(
+                path,
+                parsed[path],
+                tuple(regions(parsed[path])),
+                run_files
+                | allowed_data(
+                    read[path].conversion,
+                    (one.tags for one in reached[path]),
+                    "document",
+                ),
+            )
             for path in {
                 *(
                     path
@@ -6433,31 +7233,46 @@ def bundle_one(
         tuple(one.record for one in composed),
         read,
         requested[0],
-        {path: tuple(held) for path, held in contributing(found).items()},
-        {
-            path: tuple(included(held, parsed, read))
-            for path, held in contributing(found).items()
-        },
+        {path: tuple(held) for path, held in reached.items()},
+        {path: tuple(included(held, parsed, read)) for path, held in reached.items()},
         tuple(sent),
         deferring,
         tuple(follows),
+        data,
+        run_files,
     )
 
 
 def linked(
-    document: str, tokens: SourceTokens, selected: Sequence[Token]
+    document: str,
+    tokens: SourceTokens,
+    selected: Sequence[Token],
+    eligible: Collection[str],
 ) -> frozenset[tuple[str, str | None]]:
     """The document and section each link in the selected regions of one document names.
 
     An identity is the one the link was written to name, before any
-    `subst` pair redirects it, and a link naming no local Markdown
-    document names none.
+    `subst` pair redirects it. Markdown and eligible data pointers carry
+    identities.
     """
-    return frozenset(
-        (found.path, found.fragment)
-        for use in uses(tokens, selected)
-        if not use.resource and (found := named(document, use.destination)) is not None
-    )
+    identities = set()
+    for use in uses(tokens, selected):
+        if use.resource:
+            continue
+        try:
+            structured = data_target(document, use.destination)
+        except Unresolvable:
+            continue
+        found = (
+            named(document, use.destination)
+            if structured is None
+            else structured.reference
+            if structured.reference.path in eligible
+            else None
+        )
+        if found is not None:
+            identities.add((found.path, found.fragment))
+    return frozenset(identities)
 
 
 def names(
@@ -6539,7 +7354,8 @@ def unused_pairs(bundles: Iterable[Bundled], mapping: Substitution) -> list[Diag
     held: dict[tuple[str, str, tuple[str, str | None]], Governed] = {}
     written: dict[str, frozenset[tuple[str, str | None]]] = {}
     for one in bundles:
-        written.update(one.linked)
+        for path, identities in one.linked.items():
+            written[path] = written.get(path, frozenset()) | identities
         for path, key, pair in one.in_force():
             held.setdefault((path, pair.preset, key), pair)
     declarations: dict[
@@ -6550,19 +7366,23 @@ def unused_pairs(bundles: Iterable[Bundled], mapping: Substitution) -> list[Diag
         stating = [((origin.location, key), origin) for origin in serving.pair.origins]
         for declared, origin in stating:
             declarations.setdefault(declared, (serving, origin))
-        if (
-            names(written.get(path, frozenset()), key)
-            if serving.routing and serving.scope == "document"
-            else mapping.redirects.served(
-                (path, key),
-                serving.substitute,
-                "document"
-                if serving.scope == "document"
-                else "configuration"
-                if serving.routing
-                else "trial",
-            )
-        ):
+        local = serving.routing and serving.scope == "document"
+        data = structured_path(serving.substitute.path)
+        authored = (
+            local
+            and (data or not structured_path(key[0]))
+            and names(written.get(path, frozenset()), key)
+        )
+        applied = (not local or data) and mapping.redirects.served(
+            (path, key),
+            serving.substitute,
+            "document"
+            if serving.scope == "document"
+            else "configuration"
+            if serving.routing
+            else "trial",
+        )
+        if authored or applied:
             used.update(declared for declared, _origin in stating)
     return [
         Diagnostic(
@@ -6607,6 +7427,15 @@ def trial_links(
             return None
         try:
             target = inside(path, use.destination)
+            if structured_path(target.path) and (target.fragment or "").startswith(
+                SEPARATOR
+            ):
+                structured = (
+                    None if use.resource else data_target(path, use.destination)
+                )
+                if structured is None:
+                    continue
+                target = structured.reference
         except Unresolvable:
             continue
         if not target.external:
@@ -6647,20 +7476,33 @@ class TrialBundle:
         target: Reference,
         substitution: Substitution,
         models: tuple[tuple[str, str], ...],
+        run_files: frozenset[str],
     ) -> bool:
-        """Whether a trial shares this target's run routes and available models."""
+        """Whether this trial shares the target's routing, models and data files."""
         original = self.bundle.substitution
-        if target != self.target or substitution.entry != original.entry:
+        if (
+            target != self.target
+            or substitution.entry != original.entry
+            or run_files != self.bundle.run_files
+        ):
             return False
         for old, new in (
             (original.stubs, substitution.stubs),
             (original.configuration, substitution.configuration),
         ):
-            if any(
-                old.get(key) != new.get(key) and names(self.links, key)
-                for key in old.keys() | new.keys()
-            ):
-                return False
+            for key in old.keys() | new.keys():
+                if not names(self.links, key):
+                    continue
+                earlier, later = old.get(key), new.get(key)
+                if earlier != later:
+                    return False
+                if (
+                    structured_path(key[0])
+                    and earlier is not None
+                    and later is not None
+                    and earlier.substitution_origins != later.substitution_origins
+                ):
+                    return False
         return {key: value for key, value in models if key in self.levels} == {
             key: value for key, value in self.bundle.models if key in self.levels
         }
@@ -6691,7 +7533,7 @@ def dispatched_set(
         target = replace(hop.target, origin=None, chain=(hop.name,))
         prior = None if trial_bundles is None else trial_bundles.get(selected)
         if prior is not None and prior.accepts(
-            target, entry.substitution, entry.models
+            target, entry.substitution, entry.models, entry.run_files
         ):
             one = prior.bundle
         else:
@@ -6704,6 +7546,7 @@ def dispatched_set(
                 run,
                 entry.selection,
                 entry.models,
+                run_files=entry.run_files,
             )
             if (
                 trial_bundles is not None
@@ -6802,6 +7645,11 @@ def inert_choice_witness(
     if any(
         first.selection.path in one.read or one.name.startswith(prefix)
         for one in others
+    ):
+        return False
+    if any(
+        preset.data is not None
+        for preset in first.read[first.selection.path].conversion.presets
     ):
         return False
     for one in (first, *others):

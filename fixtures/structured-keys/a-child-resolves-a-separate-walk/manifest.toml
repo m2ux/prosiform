@@ -1,0 +1,12 @@
+description = "A child validates its own walk to a declaring Markdown file captured by the entry through a different valid walk."
+
+clauses = ["Link classification and resource handling — Dispatched bundles","Link classification and resource handling — A target that resolves to nothing"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md","expected/child.bundle.md"]
+diagnostics = []

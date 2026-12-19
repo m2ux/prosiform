@@ -35,6 +35,7 @@ from prosiform.closure import (
     Declarations,
     Reference,
     Substitution,
+    Unresolvable,
     carried_names,
     deferred,
     deferred_title,
@@ -42,6 +43,17 @@ from prosiform.closure import (
     rebased,
     resolvable,
 )
+from prosiform.data_links import (
+    INLINE_CONTRIBUTION,
+    Contribution,
+    label,
+    literal,
+    parent,
+)
+from prosiform.data_selection import NonData
+from prosiform.data_selection import Target as DataTarget
+from prosiform.data_selection import effective as effective_data
+from prosiform.data_selection import target as data_target
 from prosiform.dispatch import Link, region_of
 from prosiform.limits import OUTPUT_BYTES, Limits
 from prosiform.marks import INLINE_MARK
@@ -197,6 +209,12 @@ class Directive:
     deferred: bool = False
     link_title: str | None = None
     kind: str = "directive"
+    data: DataTarget | None = None
+
+    @property
+    def pending_key(self) -> str | Located:
+        """A section's grouping title or a data placement's individual occurrence."""
+        return self.title if self.data is None else self.at
 
     def overflowing(self, heading: str, depth: int) -> Overflowing:
         """The refusal of a heading this directive would compose past H6."""
@@ -228,6 +246,7 @@ class Composing:
         held: Held | None = None,
         within: Within | None = None,
         folder: BundleFolder = WORKING_FOLDER,
+        data: Mapping[Placing, Contribution] | None = None,
     ) -> None:
         self.parsed = parsed
         self.read = read
@@ -242,6 +261,7 @@ class Composing:
         self.held: Held = {} if held is None else held
         self.within: Within = {} if within is None else within
         self.folder = folder
+        self.data = data
         self.outer: Placing = ()
         """The placing of the copy writing the dispatch whose brief is composed."""
         self.counted = 0
@@ -249,7 +269,7 @@ class Composing:
         self.emitted: list[str] = []
         self.parts: list[Part] = []
         self.headings: list[Emitted] = []
-        self.pending: dict[str, list[Directive]] = {}
+        self.pending: dict[str | Located, list[Directive]] = {}
         self.opened: dict[int, Directive] = {}
         self.level: int | None = None
 
@@ -311,6 +331,27 @@ class Composing:
         section yields nothing. `bundle.shown_text` supplies the target title
         under the mapping `closure.Substitution.composed` selects.
         """
+        if not deferred(opening):
+            try:
+                selected = data_target(path, written)
+            except Unresolvable:
+                return
+            if selected is not None:
+                try:
+                    selected, _ = effective_data(
+                        selected, self.substitution.unrecorded().writing(path)
+                    )
+                except NonData:
+                    pass  # Settled links report the winning pair at the authored use.
+                yield Directive(
+                    selected.reference,
+                    written,
+                    line,
+                    at,
+                    label(selected.pointer[-1]),
+                    data=selected,
+                )
+                return
         found = resolvable(
             path,
             written,
@@ -465,6 +506,23 @@ class Composing:
         finally:
             self.substitution = outer
 
+    def inline_data(
+        self, one: Directive, depth: int, chain: tuple[Directive, ...]
+    ) -> None:
+        """Place one data destination under its caller and emit the bound literal."""
+        assert one.data is not None
+        if depth + 1 > MAX_LEVEL:
+            raise one.overflowing(one.title, depth + 1)
+        placing = (*self.outer, *(each.at for each in chain), one.at)
+        self.heading(Generated(one.title, depth, DESTINATION_SECTION))
+        contribution = Generated(parent(one.data), depth + 1, INLINE_CONTRIBUTION)
+        self.placed[placing] = contribution
+        self.heading(contribution)
+        if self.data is not None:
+            text, record = literal(self.data[placing], self.limits, self.counted)
+            self.emit(text)
+            self.parts.append(record)
+
     def copy(self, one: Directive, depth: int, placing: tuple[Directive, ...]) -> None:
         """Emit a selected section's body and subsections at the supplied depth.
 
@@ -515,7 +573,7 @@ class Composing:
             )
         )
         named = source_fragments(tokens)
-        pending: dict[str, list[Directive]] = {}
+        pending: dict[str | Located, list[Directive]] = {}
         holding = depth
         for token in body:
             carried = carried_headings(tokens, token)
@@ -557,7 +615,7 @@ class Composing:
             )
             self.emit(region(written, tokens, token, by, removed))
             for found in self.directives(path, token):
-                pending.setdefault(found.title, []).append(found)
+                pending.setdefault(found.pending_key, []).append(found)
         self.flush(pending, holding, placing)
 
     def cycle(self, one: Directive, chain: tuple[Directive, ...]) -> None:
@@ -566,7 +624,7 @@ class Composing:
         A deferred directive composes nothing in this run, so it closes
         no cycle.
         """
-        if one.deferred:
+        if one.deferred or one.data is not None:
             return
         tokens = self.parsed[one.target.path]
         chosen = section(tokens, one.target.fragment or "") or ()
@@ -581,7 +639,7 @@ class Composing:
 
     def flush(
         self,
-        pending: Mapping[str, Sequence[Directive]],
+        pending: Mapping[str | Located, Sequence[Directive]],
         holding: int | None,
         chain: tuple[Directive, ...],
     ) -> None:
@@ -597,10 +655,13 @@ class Composing:
             for one in each:
                 self.cycle(one, chain)
         depth = holding + 1
-        for title, found in pending.items():
+        for key, found in pending.items():
+            if not isinstance(key, str):
+                self.inline_data(found[0], depth, chain)
+                continue
             if depth > MAX_LEVEL:
-                raise found[0].overflowing(title, depth)
-            destination = Generated(title, depth, DESTINATION_SECTION)
+                raise found[0].overflowing(key, depth)
+            destination = Generated(key, depth, DESTINATION_SECTION)
             self.opened[id(destination)] = found[0]
             self.heading(destination)
             for one in found:
@@ -668,7 +729,7 @@ class Composing:
                 at += held
                 if not part.composed and not isinstance(part, Preamble):
                     for found in self.directives(part.path, token):
-                        self.pending.setdefault(found.title, []).append(found)
+                        self.pending.setdefault(found.pending_key, []).append(found)
             self.emit(text)
             self.parts.append(part)
         self.close()
@@ -695,6 +756,7 @@ def compositions(
     held: Held | None = None,
     within: Within | None = None,
     folder: BundleFolder = WORKING_FOLDER,
+    data: Mapping[Placing, Contribution] | None = None,
 ) -> tuple[list[Group], Composed]:
     """Rebuild groups through `Composing.group` and return the contribution headings."""
     composer = Composing(
@@ -710,6 +772,7 @@ def compositions(
         held,
         within,
         folder,
+        data,
     )
     return [composer.group(one) for one in groups], composer.placed
 

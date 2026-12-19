@@ -1,0 +1,14 @@
+description = "A data link drawn in a grouped preamble takes the selected value's shared destination."
+clauses = [
+    "Link classification and resource handling — Examples",
+    "Link classification and resource handling — Structured data pointers",
+]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 0
+bundles = ["expected/entry.bundle.md"]
+diagnostics = []

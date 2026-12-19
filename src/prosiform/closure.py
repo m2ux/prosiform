@@ -64,6 +64,7 @@ CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 
 PATH_PART = "path segment"
 FRAGMENT_PART = "fragment"
+DATA_SUFFIXES = (".yaml", ".json")
 
 ADMITTED = (
     (DEFERRAL_MARK,),
@@ -102,7 +103,8 @@ class Reference:
     `title` the containing section's title, `tags` the requested preset
     names, and `composes` and `defers` the occurrence's operation flags.
     `entry_picks` holds unvalidated command-line occurrences and `choices`
-    an entry's validated local selection facts.
+    an entry's validated local selection facts. A declared substitute
+    carries its pair's `substitution_origins`.
     """
 
     original: str
@@ -119,6 +121,9 @@ class Reference:
     defers: bool = False
     entry_picks: tuple[str, ...] = ()
     choices: Resolution | None = None
+    substitution_origins: tuple[Origin, ...] = field(
+        default=(), compare=False, repr=False
+    )
 
 
 def matching_presets(
@@ -193,7 +198,8 @@ class Redirect:
     `source` the authored destination, and `origin` its optional source
     position. `pair` identifies the serving declaration and key;
     `declared` holds that pair's substitute identity and `layer` identifies
-    document routing, entry configuration or trial use.
+    document routing, entry configuration or trial use. `origins` locates
+    the pair and its importing presets.
     """
 
     resolved: str
@@ -203,6 +209,7 @@ class Redirect:
     pair: Served
     declared: str
     layer: str = "document"
+    origins: tuple[Origin, ...] = ()
 
 
 class Redirects:
@@ -230,8 +237,8 @@ class Redirects:
         found: Reference,
         origin: str | None = None,
         layer: str = "document",
-    ) -> None:
-        """Record a served pair and substitute, retaining the first occurrence.
+    ) -> Redirect:
+        """Return this occurrence's receipt and retain the first use of its pair.
 
         A layer, pair and declared target identify one record. Its first
         reference supplies the original destination and resolved substitute.
@@ -239,21 +246,24 @@ class Redirects:
         """
         named = (pair, (declared.path, declared.fragment), layer)
         self._served.add(named)
+        receipt = Redirect(
+            identity(substitute),
+            identity(found),
+            found.original,
+            origin,
+            pair,
+            identity(declared),
+            layer,
+            declared.substitution_origins,
+        )
         earlier = self._records.get(named)
         if earlier is None:
-            self._records[named] = Redirect(
-                identity(substitute),
-                identity(found),
-                found.original,
-                origin,
-                pair,
-                identity(declared),
-                layer,
-            )
+            self._records[named] = receipt
         elif earlier.origin is None and origin is not None:
             self._records[named] = replace(earlier, origin=origin)
         if self._run is not None:
             self._run.record(pair, declared, substitute, found, origin, layer)
+        return receipt
 
     def served(
         self, pair: Served, declared: Reference, layer: str = "document"
@@ -387,21 +397,36 @@ class Substitution:
         return replace(self, writer=document)
 
     def redirect(self, found: Reference, origin: str | None = None) -> Reference:
-        """Resolve a reference through the current writer's pairs and record it.
+        """Redirect a Markdown reference through `apply`."""
+        return self.apply(found, origin)[0]
+
+    def apply(
+        self,
+        found: Reference,
+        origin: str | None = None,
+        *,
+        for_data: bool = False,
+    ) -> tuple[Reference, Redirect | None]:
+        """Apply the one winning pair and return its occurrence receipt.
 
         `pairs` supplies the writer's pairs. External references and a mapping
-        without a writer return their input. Lookup asks for the exact
-        document and section before the document alone, asking the entry's
-        trial stubs, configuration and writer's pairs for each key. A stub naming the
-        writer as a stand-in is excluded unless its key names the writer.
+        without a writer return their input. Data pointer selection uses
+        `for_data`; only it considers structured substitutes. Lookup asks
+        for the exact section or pointer before the document alone, asking
+        the entry's trial stubs, configuration and writer's pairs for each
+        key. A stub naming the writer as a stand-in is excluded unless its
+        key names the writer.
 
         The substitute supplies its path and access walk. Its fragment holds
         when present; otherwise the input fragment stays. Requested tags,
         authored destination and diagnostic context stay with the occurrence.
         `Redirects.record` owns the shared record's first-occurrence rule.
         """
-        if found.external or self.writer is None:
-            return found
+        pointer = structured_path(found.path) and (found.fragment or "").startswith(
+            SEPARATOR
+        )
+        if found.external or self.writer is None or for_data != pointer:
+            return found, None
         pairs = self.pairs(self.writer)
         stubs = {
             key: one
@@ -417,12 +442,14 @@ class Substitution:
                     (self.entry, self.configuration, "configuration"),
                     (self.writer, pairs, "document"),
                 )
-                if serving is not None and key in held
+                if serving is not None
+                and key in held
+                and (for_data or not structured_path(held[key].path))
             ),
             None,
         )
         if served is None:
-            return found
+            return found, None
         serving, key, named, layer = served
         substituted = replace(
             found,
@@ -431,8 +458,9 @@ class Substitution:
             walk=named.walk,
             redirected=True,
         )
-        self.redirects.record((serving, key), named, substituted, found, origin, layer)
-        return substituted
+        return substituted, self.redirects.record(
+            (serving, key), named, substituted, found, origin, layer
+        )
 
 
 UNSUBSTITUTED = Substitution()
@@ -503,6 +531,11 @@ def admissible(text: str, part: str) -> str:
             f"no document name the bundle opens holds"
         )
     return text
+
+
+def structured_path(path: str) -> bool:
+    """Whether a local path can supply a structured data pointer."""
+    return path.endswith(DATA_SUFFIXES)
 
 
 def segment(written: str) -> str:
@@ -878,7 +911,11 @@ def directive(opening: str) -> bool:
 
 @lru_cache(maxsize=4096)
 def resolve(
-    text: str, base: str = "", *, tags: frozenset[str] = frozenset()
+    text: str,
+    base: str = "",
+    *,
+    tags: frozenset[str] = frozenset(),
+    fragment_file: str = "",
 ) -> Reference:
     """Resolve a destination against `base`, retaining its authored access walk.
 
@@ -886,7 +923,9 @@ def resolve(
     `normalized` supplies the path identity. Drive-qualified and absolute
     paths raise `OutsideRoot`; a local query or backslash raises `Malformed`.
     `source.external` owns external-path classification. A nonempty
-    fragment passes through `decoded` and `admissible`.
+    fragment passes through `decoded`. `admissible` holds for headings;
+    a structured pointer preserves exact key characters. `fragment_file`
+    supplies the format of the file a fragment-only reference names.
     """
     written = components(text)
     if DRIVE.match(written.path) is not None:
@@ -916,10 +955,14 @@ def resolve(
     walk = "/".join(parts) if written.path else None
     if written.fragment is None or not written.fragment:
         return Reference(text, path, walk=walk, tags=tags)
+    fragment = decoded(written.fragment, FRAGMENT_PART)
+    file = path if written.path else fragment_file
+    if not (structured_path(file) and fragment.startswith(SEPARATOR)):
+        fragment = admissible(fragment, FRAGMENT_PART)
     return Reference(
         text,
         path,
-        admissible(decoded(written.fragment, FRAGMENT_PART), FRAGMENT_PART),
+        fragment,
         walk=walk,
         tags=tags,
     )
@@ -944,18 +987,30 @@ class Declarations:
 
     def __init__(self, probe: Callable[[Reference], Probed]) -> None:
         self._probe = probe
-        self._answers: dict[str, Probed] = {}
+        self._answers: dict[tuple[str, str], Probed] = {}
         self._log: list[tuple[Reference, Probed]] | None = None
+        self.data: dict[tuple[str, frozenset[str] | None, str], tuple[str, str]] = {}
+
+    def data_destination(
+        self, document: str, destination: str, substitution: Substitution
+    ) -> tuple[str, str] | None:
+        """The selected data identity for a use written in this copy or group."""
+        scope = substitution.selection
+        tags = scope[1] if scope is not None and scope[0] == document else None
+        return self.data.get((document, tags, destination))
 
     def answer(self, found: Reference) -> Probed:
-        """Probe a canonical path once, using its first reference's context.
+        """Probe each lexical walk where its declaration state is unknown.
 
-        Later references to that path reuse the cached answer. Inside
-        `logged`, each answer given is appended with the reference asking.
+        An absent provisional target is not a cached declaration. Inside
+        `logged`, each answer is appended with the reference asking.
         """
-        answer = self._answers.get(found.path)
+        key = found.path, found.walk or found.path
+        answer = self._answers.get(key)
         if answer is None:
-            answer = self._answers[found.path] = self._probe(found)
+            answer = self._probe(found)
+            if answer is not Probed.ABSENT:
+                self._answers[key] = answer
         if self._log is not None:
             self._log.append((found, answer))
         return answer
@@ -994,7 +1049,7 @@ def inside(
     directly. The writer's `Substitution.redirect` receives `origin`.
     """
     base = posixpath.dirname(document)
-    found = resolve(text, base, tags=tags)
+    found = resolve(text, base, tags=tags, fragment_file=document)
     if found.external:
         return found
     substitution = substitution.writing(document)
@@ -1169,9 +1224,13 @@ def subst_identity(pair: Subst) -> tuple[str, str | None]:
     does, so one declaration reads the same wherever the run starts and
     whichever preset imports it.
     """
-    document = pair.location.file
-    found = resolve(pair.original, posixpath.dirname(document))
-    return (found.path or document, found.fragment)
+    found = subst_key(pair)
+    return found.path, found.fragment
+
+
+def subst_key(pair: Subst) -> Reference:
+    """The key's authored route from the physical declaration of the pair."""
+    return inside(pair.location.file, pair.original)
 
 
 def subst_reference(pair: Subst) -> Reference:
@@ -1183,12 +1242,21 @@ def subst_reference(pair: Subst) -> Reference:
     resolves from the declaring document, as `subst_identity` states,
     and its walk is the one the declaring document's link to it takes.
     """
-    document = pair.location.file
-    key = resolve(pair.original, posixpath.dirname(document))
-    walk = posixpath.join(posixpath.dirname(document), key.walk or key.path)
-    found = resolve(pair.substitute, posixpath.dirname(key.path))
+    key = subst_key(pair)
+    walk = key.walk or key.path
+    found = resolve(
+        pair.substitute, posixpath.dirname(key.path), fragment_file=key.path
+    )
+    found = replace(found, substitution_origins=pair.origins)
     if not components(pair.substitute).path:
         return replace(found, path=key.path, walk=walk)
+    if (
+        found.fragment is None
+        and structured_path(found.path)
+        and structured_path(key.path)
+        and (key.fragment or "").startswith(SEPARATOR)
+    ):
+        found = replace(found, fragment=key.fragment)
     return replace(
         found, walk=posixpath.join(posixpath.dirname(walk), found.walk or found.path)
     )

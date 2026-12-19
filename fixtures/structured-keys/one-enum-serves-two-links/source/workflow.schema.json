@@ -1,0 +1,1 @@
+{"properties":{"variable":{"properties":{"type":{"enum":["string","number","boolean","array","object"],"default":"string","description":"This sibling is not selected."}}}}}

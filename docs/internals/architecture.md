@@ -24,6 +24,7 @@ The package's `__init__` names the [**profile**](../glossary.md#the-act-and-the-
 | `marks` | Reads the operator marks a link's text opens with, a diagram link's element text among them. |
 | `profile` | Configures the `prosiform-markdown` parser, reads the diagram links in `mermaid` fences as uses, and refuses what the profile does not admit. |
 | `closure` | Normalises each reference from the file that writes it, classifies it by its target's declaration, and reads its operators and any directive label. |
+| `data_links` | Resolves eligible data pointers and gives repeated selections a shared literal destination. |
 | `bundle` | Builds one file group per contributing source from its selected regions, under a file heading with any structural ancestors, and joins the groups into the candidate behind the `§ Instructions` heading and the run-pf line. |
 | `grouping` | Merges the members of a declared layout group under one heading, with their overview and variants. |
 | `preamble` | Groups the title and introduction of each fragment-selected document beneath its parent folder, and resolves its preamble links to carried destinations. |
@@ -46,7 +47,7 @@ The arranging modules rewrite each link as a group is built, and record its [**p
 flowchart LR
   Access["access<br/><i>bytes</i>"] --> Source["source · metadata<br/><i>content, settings, headings</i>"]
   Source --> Profile["profile<br/><i>tokens and uses</i>"]
-  Profile --> Closure["closure<br/><i>classified references</i>"]
+  Profile --> Closure["closure · data_links<br/><i>resolved references</i>"]
   Closure --> Arrange["bundle · grouping<br/>composition · dispatch · rewrite<br/><i>groups</i>"]
   Arrange --> Candidate["candidate<br/><i>a validated bundle</i>"]
   Arrange -. "records" .-> Provenance["provenance"]

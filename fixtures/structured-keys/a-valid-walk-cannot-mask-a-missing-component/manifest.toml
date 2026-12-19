@@ -1,0 +1,18 @@
+description = "A successful probe of a silent document does not validate a later walk through a missing directory."
+
+clauses = ["Link classification and resource handling — A target that resolves to nothing"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_TARGET_NOT_FOUND"
+reference = "absent/../notes.md"
+resolved = "notes.md"
+chain = ["entry.md","notes.md"]
+location = {file = "entry.md", line = 9, column = 1}

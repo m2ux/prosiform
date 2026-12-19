@@ -522,12 +522,12 @@ def test_a_withheld_link_naming_a_silent_document_withholds_nothing() -> None:
     )
 
 
-def test_a_target_is_probed_once_however_many_links_name_it() -> None:
+def test_each_lexical_walk_is_probed_once() -> None:
     declarations, asked = probing({"rules.md": Probed.DECLARING})
     bundled("guide.md", "rules.md", "the rules", declarations)
     bundled("guide.md", "rules.md#alpha", "alpha", declarations)
     withholding_target("guide.md", "./rules.md", "¬ the rules", declarations)
-    assert [one.path for one in asked] == ["rules.md"]
+    assert [one.walk for one in asked] == ["rules.md", "./rules.md"]
 
 
 def test_a_citation_naming_no_markdown_document_is_never_probed() -> None:

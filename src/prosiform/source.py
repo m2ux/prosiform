@@ -1590,13 +1590,13 @@ def events(
             yield from events(child.children or [])
 
 
-def occurrences(tokens: SourceTokens, selected: Sequence[Token]) -> int:
-    """Count the occurrences `uses` yields for the selected regions.
+def occurrences(tokens: SourceTokens, selected: Sequence[Token]) -> set[int]:
+    """Identify each authored occurrence `uses` yields for the selected regions.
 
     The count is per written occurrence rather than per target identity,
     so repeated references each contribute to the budget.
     """
-    return sum(1 for _ in uses(tokens, selected))
+    return {id(use) for use in uses(tokens, selected)}
 
 
 def nesting(tokens: Sequence[Token]) -> int:

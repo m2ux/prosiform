@@ -11,11 +11,13 @@ works.
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from pathlib import Path
 from typing import Any
 
 import pytest
 from markdown_it.token import Token
 
+from prosiform import cli
 from prosiform.bundle import Group, assemble
 from prosiform.candidate import (
     DEPTH_SAFETY,
@@ -45,10 +47,11 @@ from prosiform.cli import (
     bundle_file,
     destination_map,
 )
-from prosiform.closure import BundleSelection, Reference, bundle_selection
+from prosiform.closure import BundleSelection, Reference, Substitution, bundle_selection
 from prosiform.composition import contributions
+from prosiform.data_links import Contribution, reusable
 from prosiform.grouping import merged, prepared
-from prosiform.limits import NESTING, in_force
+from prosiform.limits import NESTING, Limits, in_force
 from prosiform.marks import DISPATCH_MARK
 from prosiform.profile import REFERENCES, parse
 from prosiform.provenance import (
@@ -1078,3 +1081,33 @@ def test_a_raw_tag_outside_a_command_block_is_not_read_as_text() -> None:
     )
     one.bundled = one.bundled.replace("[&lt;folder&gt;]", "[<folder>]")
     assert refused(one).invariant == REFERENCE_PRESERVATION
+
+
+def test_reusable_data_must_follow_its_own_destination(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "entry.md").write_text(
+        "---\nprosiform:\n  default: {data: {files: [policy.json]}}\n---\n"
+        "# Entry\n\n[One](policy.json#/one) and [Two](policy.json#/two).\n"
+    )
+    (tmp_path / "policy.json").write_text('{"one":1,"two":2}')
+
+    def exchanged(data: Sequence[Contribution], limits: Limits) -> list[Group]:
+        [result] = reusable(data, limits)
+        wrapper, heading_one, json_one, heading_two, json_two = result.parts
+        first, one, second, two = result.record.parts
+        return [
+            replace(
+                result,
+                parts=(wrapper, heading_one, json_two, heading_two, json_one),
+                record=replace(result.record, parts=(first, two, second, one)),
+            )
+        ]
+
+    options = cli.parser().parse_args(["entry.md"])
+    requested = cli.entered([cli.entry(options.entry, options.pick)])
+    monkeypatch.setattr(cli, "data_groups", exchanged)
+    with pytest.raises(Invalid) as caught:
+        cli.bundle_graph(tmp_path, requested, options, Substitution(), cli.Reads())
+    assert caught.value.invariant == TARGET_INTEGRITY
+    assert "does not carry the reusable data selection" in caught.value.detail

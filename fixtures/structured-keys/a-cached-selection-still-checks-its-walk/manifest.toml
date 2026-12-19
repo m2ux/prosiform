@@ -1,0 +1,18 @@
+description = "A structured pointer's lexical walk is checked again even when its canonical source and value are already captured."
+
+clauses = ["Link classification and resource handling — A target that resolves to nothing","Link classification and resource handling — Structured data pointers"]
+
+[invocation]
+cwd = "source"
+arguments = ["entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_TARGET_NOT_FOUND"
+reference = "absent/../policy.json#/cap"
+resolved = "policy.json#/cap"
+chain = ["entry.md","policy.json#/cap"]
+location = {file = "entry.md", line = 10, column = 1}

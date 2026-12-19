@@ -1,0 +1,18 @@
+description = "An ordinary document, a composed section, a dispatch brief and a selected value all count with the entry under one target budget."
+
+clauses = ["Resource limits — targets"]
+
+[invocation]
+cwd = "source"
+arguments = ["--budget", "targets=4", "entry.md"]
+
+[expected]
+exit_status = 1
+
+[[expected.diagnostics]]
+severity = "error"
+code = "E_RESOURCE_LIMIT"
+reference = "policy.json#/cap"
+resolved = "policy.json#/cap"
+location = {file = "entry.md", line = 14, column = 1}
+message_contains = ["5 distinct document and section targets", "targets budget of 4"]

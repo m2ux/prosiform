@@ -17,10 +17,12 @@ def declared(text: str) -> str:
 def test_entries_and_linked_files_default_to_invocation_directory(
     tmp_path: Path,
 ) -> None:
-    written(tmp_path, "entry/a.md", declared("# A\n\n[B](../linked/b.md)\n"))
-    written(tmp_path, "linked/b.md", declared("# B\n\n[C](../c.md)\n"))
-    written(tmp_path, "c.md", declared("# C\n\nShared cwd.\n\n[Above](../c.md)\n"))
-    run = invoke("entry/a.md", cwd=tmp_path)
+    caller = tmp_path / "caller"
+    written(caller, "entry/a.md", declared("# A\n\n[B](../linked/b.md)\n"))
+    written(caller, "linked/b.md", declared("# B\n\n[C](../c.md)\n"))
+    written(caller, "c.md", declared("# C\n\nShared cwd.\n\n[Above](../c.md)\n"))
+    written(tmp_path, "c.md", "# Above the caller\n")
+    run = invoke("entry/a.md", cwd=caller)
     assert run.status == 0
     assert "Shared cwd." in run.bundle
     assert "[Above](../c.md)" in run.bundle
