@@ -1,0 +1,21 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/1035",
+    "head": "d4d1b3e0ba00a10b606b276aa2301735f1776d90",
+    "base": "3684da0e142863b67407ac291b589598e6f86714",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1035-source-declarations/agent-review.json",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-19T07:59:18Z",
+    "scope": "Reviewed the full integration diff, from the data declaration parser through the import merger, off-entry activation, preset explanation, updated contract and corpus. Checked canonical path parity and coalescing, location provenance, implied scope, contribution accounting and the unchanged listing shape.",
+    "criteria": "AC1 and AC2 are observed in the declaration parser tests for task 1033. Task 1037 observes AC3 at the import-step boundary and scope collision, AC4 in the preset explanation with distinct physical origins, and AC5 in the existing discovery corpus. The epic issue records all five criteria.",
+    "validation": "The verified task tree matches this integration head. Full make check passed on that tree with 2,520 product tests, 1,692 harness tests and 1,007 corpus fixtures. Both task revisions passed GitHub Checks. Targeted source relationships were confirmed against the current detached integration index.",
+    "findings": [
+      {
+        "description": "A declaration could refuse a relative parent path that the existing no-follow source rules allow. The parser and source access now agree, and declaration tests cover the preserved relative path.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1027-i23-e01-w02-resolve-imported-eligibility-and/verification.md#t1-imports-and-limits"
+      }
+    ]
+  }
+]

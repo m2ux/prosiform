@@ -1,0 +1,21 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/prosiform/pull/1034",
+    "head": "b27afb84de88b088b472c3e079bdd9f16746c39a",
+    "base": "3684da0e142863b67407ac291b589598e6f86714",
+    "url": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1034-structured-values/agent-review.json",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-19T07:59:18Z",
+    "scope": "Reviewed the full integration diff and its callers from selection.target and Selections through the URI resolver, capture, budget checks, strict scalar and collection readers, architecture inventory and tests. Checked malformed selection handling and the file and directory identity boundaries.",
+    "criteria": "AC1 and AC2 are observed in the typed and refusal suites linked from task 1032. AC3, AC4 and AC5 are observed in the pointer identity, shared capture and budget tests linked from task 1036. The epic issue records all five criteria.",
+    "validation": "The verified task tree matches this integration head. Full make check passed on that tree with 2,579 product tests, 1,689 harness tests and 1,004 corpus fixtures. Both task revisions passed GitHub Checks. Targeted source relationships were confirmed against the current detached integration index.",
+    "findings": [
+      {
+        "description": "The new reader module was missing from the architecture inventory. The inventory and its harness validation now cover the reader and selector.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/prosiform/blob/engineering/artifacts/planning/2026-12-19-1026-i23-e00-w01-read-lossless-yaml-and/verification.md#t4-architecture-inventory"
+      }
+    ]
+  }
+]
