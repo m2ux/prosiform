@@ -186,6 +186,7 @@ This page states the command line alone. The rules for what a source says stand 
 - [Sources](docs/writing/sources.md): the declaration, how a link resolves and the working directory.
 - [Frontmatter](docs/writing/frontmatter.md): each field's shape and allowed values.
 - [References](docs/writing/references.md): which links a run follows.
+- [Structured keys example](example/structured-keys/README.md): commands that select data, apply a preset and verify the result.
 - [Operators](docs/writing/operators.md): the marks on a link's text.
 - [Hierarchy](docs/writing/hierarchy.md): file headings, layout groups and grouping depth.
 - [Composition](docs/writing/composition.md): composition directives and where a section lands.

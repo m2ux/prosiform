@@ -14,7 +14,7 @@ A candidate is held to every [**invariant**](../glossary.md#checking-and-deliver
 
 | Invariant | Holds when |
 | --- | --- |
-| Resolution | every supported reference resolves to a known document or section |
+| Resolution | every dependency resolves to a known document, section or structured value |
 | Target integrity | every rewritten link reaches the destination its own target was assigned, not one whose slug coincides |
 | One member per destination | no two members of a layout group share a destination |
 | Uniqueness | each destination occurs once and resolves in the renderer reading the bundle |
@@ -22,6 +22,7 @@ A candidate is held to every [**invariant**](../glossary.md#checking-and-deliver
 | Preservation | selected wording and code survive the declared transformations unchanged, a [command block's](../writing/sources.md#command-blocks) compaction among them |
 | No new content | the bundle carries no link and no link-reference definition its sources did not write, so literal bracketed text becomes no link |
 | Coverage | each selected region appears exactly once, and the closure is complete |
+| Literal data | each structured contribution appears within its expected fence, preserves its typed value and adds no link |
 | Expansion | the only unselected content emitted is a required structural ancestor's heading |
 | Group isolation | each layout group opens on one heading at its level, and each source sits beneath its own group's heading |
 | Outline | each selected heading keeps its ancestor chain and relative depth |

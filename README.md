@@ -36,6 +36,7 @@ Leaving retrieval to the agent costs:
 ### What It Does
 
 * **Resolves the link graph** — follows each [link](docs/writing/references.md) to a declaring source, down to one section, carries every region once, and at a `↳` link [places the section](docs/writing/composition.md) beneath the step that needs it
+* **Selects literal data** — [structured keys](example/structured-keys/README.md) bring a YAML or JSON value into the bundle through an ordinary link or a `↳` placement
 * **Bundles on demand** — a `¬` [mark](docs/writing/operators.md) leaves a link's target out until the agent runs `pf` on it
 * **Leaves open choices to the agent** — where a link leaves a choice open, `pf` lists the alternatives, each with the line stating when it fits, and the agent [picks](docs/writing/choices.md#the-pick-token) one
 * **Hands work to sub-agents** — `⇉` [dispatches](docs/writing/dispatch.md) a target as a bundle of its own, and a dispatch can carry a [brief](docs/writing/briefs.md) for the dispatching agent; a dispatched bundle can dispatch in turn, and a chain past the [depth limit](docs/writing/dispatch.md#depth-and-cycles) raises a warning
@@ -56,7 +57,7 @@ In this example, _SKILL.md_ tells the agent to run `pf` and links _procedure.md_
 
 * **Not a workflow engine** — it executes no procedure, enforces no transition and cannot make an agent obey a bundle; isolating a sub-agent's workspace and honouring the model a dispatch names fall to the harness
 * **Explicit links only** — a prerequisite no link names is not inferred, and a link to a remote address, an image or a document declaring nothing is carried as written
-* **Markdown only** — sources follow the `prosiform-markdown` profile, which [refuses](docs/writing/sources.md#what-is-refused) raw HTML
+* **Markdown for instructions** — source documents follow the `prosiform-markdown` profile, which [refuses](docs/writing/sources.md#what-is-refused) raw HTML
 * **A shell for the agent** — an agent following a bundle runs `pf`, so its harness needs the command on its path
 
 ## Installation

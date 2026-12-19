@@ -46,6 +46,8 @@ flowchart LR
 
 The run keeps each source's path, bytes, hash and metadata and rechecks each before [**publication**](../glossary.md#checking-and-delivery). A changed source causes a [failure](../running/diagnostics.md#failure). Only regular files on paths without symbolic links serve as sources.
 
+A selected YAML or JSON value comes from a capture of its entire file. The [data pointer rules](references.md#structured-values) say which value the run selects. The [ledger](../running/ledger.md#structured-contributions) identifies the captured bytes.
+
 ### The working directory
 
 An entry's parent segments, as in `../guide.md`, resolve from the working directory too, so an entry may sit above it.

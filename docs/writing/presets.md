@@ -154,6 +154,8 @@ flowchart LR
 
 An [**import**](../glossary.md#sources) names settings in a reusable YAML file. In the [preset imports example](../../example/preset-imports/README.md), `entry.md` names `models` exactly and `worker.md` selects `review-policy` with a wildcard.
 
+To bring a literal value into a bundle, write a [data pointer](references.md#structured-values). To share its file declarations between documents, import a preset holding [`data.files`](frontmatter.md#data).
+
 ```yaml
 ---
 prosiform:

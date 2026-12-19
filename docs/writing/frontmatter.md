@@ -94,7 +94,11 @@ checks:
 
 ### `data`
 
-List eligible local YAML and JSON paths in `files`. The [data declaration rules](../design.md#preset-imports) define permitted paths and scope, and [Substitution](substitution.md#structured-data) explains how pairs redirect selections.
+List distinct local YAML and JSON paths in a nonempty `files` list. Paths resolve from the file declaring them and carry neither a query nor a fragment.
+
+`scope` defaults to `document`, which grants eligibility to the declaring preset's document. A named entry preset can use `scope: run` to grant eligibility throughout the run.
+
+A declaration grants eligibility. A [data pointer](references.md#structured-values) selects the value to read. [Substitution](substitution.md#structured-data) explains how pairs redirect a selection.
 
 ### `choice`
 

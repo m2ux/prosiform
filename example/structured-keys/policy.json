@@ -1,0 +1,6 @@
+{
+  "review": {
+    "labels": ["legal", "style"],
+    "escalation": false
+  }
+}
