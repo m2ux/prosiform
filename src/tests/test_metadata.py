@@ -241,6 +241,14 @@ def test_data_scope_and_paths_retain_the_imported_fragment_base() -> None:
         assert entry.origins[0].document == "shared/imports/settings.yaml"
 
 
+def test_data_sources_keep_a_relative_walk_above_the_working_directory() -> None:
+    result = parse(preset("data: {files: [../../policy.yaml]}")).default
+    assert result.data is not None
+    (entry,) = result.data.files
+    assert entry.path == "../policy.yaml"
+    assert entry.origins[0].stated == "../../policy.yaml"
+
+
 @pytest.mark.parametrize(
     ("data", "message", "column"),
     [
@@ -275,7 +283,6 @@ def test_invalid_data_shapes_are_located(data: str, message: str, column: int) -
         "//example.org/policy.json",
         "C:/rules/policy.yaml",
         "/policy.yaml",
-        "../../policy.yaml",
         "a\\policy.yaml",
         "policy.json?",
         "policy.json?mode=1",

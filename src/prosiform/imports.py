@@ -1,8 +1,8 @@
 """Capture the presets imports name and flatten them into the presets receiving them.
 
 `Resolver` reads the YAML settings file an import names and flattens
-each receiving preset's levels and substitution pairs with the settings
-it imports. An import fails with `Refused`, which carries its diagnostic.
+each receiving preset's settings with those it imports. An import fails
+with `Refused`, which carries its diagnostic.
 A budget a target crosses is `Crossing`, naming the target and the chain
 reaching it, as a crossing names any source.
 """
@@ -48,6 +48,8 @@ from prosiform.limits import (
 from prosiform.metadata import (
     BRIEF,
     CHOICE,
+    DATA_FILES,
+    DATA_SCOPE,
     DEFAULT,
     GROUP,
     INVALID_CONVERSION_METADATA,
@@ -57,6 +59,8 @@ from prosiform.metadata import (
     SUBST,
     SUBST_SCOPE,
     Conversion,
+    DataDeclaration,
+    DataFile,
     Import,
     InvalidMetadata,
     Membership,
@@ -751,12 +755,13 @@ def combined(frame: Frame, count: Callable[[Import, str], None]) -> Preset:
     pairs: Groups = {}
     levels: Groups = {}
     fields: Groups = {}
-    for groups, statements in contributions(preset, pairs, levels, fields):
+    files: Groups = {}
+    for groups, statements in contributions(preset, pairs, levels, fields, files):
         for one in statements:
             accumulate(groups, one)
     for entry, path, flat in frame.resolved:
         charge = partial(count, entry, path)
-        for groups, statements in contributions(flat, pairs, levels, fields):
+        for groups, statements in contributions(flat, pairs, levels, fields, files):
             for one in statements:
                 accumulate(groups, one, receiving, charge)
     label = preset.name if frame.incoming is not None else f"prosiform.{preset.name}"
@@ -789,7 +794,9 @@ def combined(frame: Frame, count: Callable[[Import, str], None]) -> Preset:
         subst_location=preset.subst_location
         or (roles[SUBST_SCOPE][0].origin.location if SUBST_SCOPE in roles else None),
         field_origins=tuple(
-            (name, tuple(one.origin for one in group)) for name, group in roles.items()
+            (name, tuple(one.origin for one in group))
+            for name, group in roles.items()
+            if name != DATA_SCOPE
         ),
         substs=tuple(
             replace(group[0].pair, origins=tuple(one.origin for one in group))
@@ -802,17 +809,28 @@ def combined(frame: Frame, count: Callable[[Import, str], None]) -> Preset:
         level_origins=tuple(
             tuple(one.origin for one in group) for group in merged_levels
         ),
+        data=DataDeclaration(
+            tuple(
+                DataFile(str(group[0].value[0]), tuple(one.origin for one in group))
+                for group in merged(files, f"{label}.{DATA_FILES}")
+            ),
+            str(values[DATA_SCOPE]),
+            tuple(one.origin for one in roles[DATA_SCOPE]),
+        )
+        if DATA_SCOPE in roles
+        else None,
     )
 
 
 def contributions(
-    preset: Preset, pairs: "Groups", levels: "Groups", fields: "Groups"
+    preset: Preset, pairs: "Groups", levels: "Groups", fields: "Groups", files: "Groups"
 ) -> tuple[tuple["Groups", Iterator[Stated]], ...]:
     """Pair each kind of statement with its own accumulation."""
     return (
         (pairs, stated_pairs(preset)),
         (levels, stated_levels(preset)),
         (fields, stated_fields(preset)),
+        (files, stated_files(preset)),
     )
 
 
@@ -836,6 +854,18 @@ def stated_fields(preset: Preset) -> Iterator[Stated]:
                 origin,
                 membership=membership if name == GROUP else None,
             )
+    if preset.data is not None:
+        scope = preset.data.scope
+        for origin in preset.data.scope_origins:
+            yield Stated((DATA_SCOPE, scope), f"{DATA_SCOPE}: {scope!r}", origin)
+
+
+def stated_files(preset: Preset) -> Iterator[Stated]:
+    """Each physical file declaration, grouped by canonical path on import."""
+    if preset.data is not None:
+        for item in preset.data.files:
+            for origin in item.origins:
+                yield Stated((item.path, item.path), origin.stated, origin)
 
 
 def compatible(label: str, roles: dict[str, list[Stated]]) -> None:

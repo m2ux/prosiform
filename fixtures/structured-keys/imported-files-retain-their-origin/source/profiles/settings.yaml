@@ -1,0 +1,5 @@
+view-primary:
+  data: {files: [policy.json, unused.yaml]}
+  use: [{nested.yaml: [shared]}]
+view-secondary:
+  data: {files: ['./policy.json']}

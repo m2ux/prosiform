@@ -132,6 +132,36 @@ def test_listing_uses_effective_roles_and_counts_distinct_yaml_bytes(
     assert diagnostic["source"] == "local.yaml"
 
 
+def test_nested_wildcard_data_origins_fit_their_exact_listing_budget() -> None:
+    root = Path(__file__).resolve().parents[2] / (
+        "fixtures/structured-keys/imported-file-origins-exhaust-the-step-budget/source"
+    )
+    listed = invoke("--presets", "entry.md", "--budget", "import-steps=14", cwd=root)
+    assert listed.status == 0, listed.stderr
+    assert json.loads(listed.stdout) == {"presets": ["review"]}
+
+
+def test_default_cannot_receive_run_data_from_an_import(tmp_path: Path) -> None:
+    written(
+        tmp_path,
+        "entry.md",
+        "---\nprosiform:\n  default: {use: [{settings.yaml: [remote]}]}\n---\n",
+    )
+    written(
+        tmp_path,
+        "settings.yaml",
+        "remote: {data: {files: [policy.json], scope: run}}\n",
+    )
+    listed = invoke("-d", "json", "--presets", "entry.md", cwd=tmp_path)
+    assert listed.status == 1
+    assert listed.stdout == ""
+    [diagnostic] = listed.diagnostics()
+    assert diagnostic["code"] == "E_INVALID_CONVERSION_METADATA"
+    assert "prosiform.default.data.scope" in diagnostic["message"]
+    assert diagnostic["location"] == {"file": "entry.md", "line": 3, "column": 3}
+    assert diagnostic["related"][0]["file"] == "settings.yaml"
+
+
 @pytest.mark.parametrize("name", ["fast", "Fast", " fast ", "-fast", "default"])
 def test_explanation_selects_one_exact_key_before_default_layering(
     tmp_path: Path, name: str

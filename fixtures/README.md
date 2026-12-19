@@ -56,6 +56,7 @@ A family is a directory of fixtures sharing a subject. The design clauses each f
 | [`self-reference/`](self-reference/) | A link to its own section, file or an including ancestor. |
 | [`source-consistency/`](source-consistency/) | A source that changes during bundling. |
 | [`structural-ancestors/`](structural-ancestors/) | Heading-only structural ancestors above a selection. |
+| [`structured-keys/`](structured-keys/) | Structured source declarations, their import origins and permitted scopes. |
 | [`traversal/`](traversal/) | Which references are followed as dependencies, cycles among them. |
 | [`validation-scope/`](validation-scope/) | A defect outside the selection, and the run that later includes it. |
 
